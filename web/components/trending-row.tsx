@@ -38,7 +38,7 @@ export default function TrendingRow({ businesses, limit = 12, favoriteIds = new 
             <span className={styles.titleIcon}>
               <TrendingUpIcon size={22} />
             </span>
-            <h2 className={styles.title}>الترند</h2>
+            <h2 className={styles.title}>EAH الترند</h2>
           </div>
 
           <Link href="/trends" className={styles.viewAll}>
