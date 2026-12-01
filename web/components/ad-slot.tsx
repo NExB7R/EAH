@@ -37,13 +37,21 @@ export default function AdSlot({ ads, variant = 'banner' }: Props) {
             <TagIcon size={32} />
           </div>
         )}
+        {variant !== 'inline' && (
+          <span className={styles.badge} aria-label="محتوى إعلاني">
+            <TagIcon size={11} />
+            إعلان
+          </span>
+        )}
       </div>
 
       <div className={styles.body}>
-        <span className={styles.badge}>
-          <TagIcon size={11} />
-          إعلان
-        </span>
+        {variant === 'inline' && (
+          <span className={styles.badge}>
+            <TagIcon size={11} />
+            إعلان
+          </span>
+        )}
         <h3 className={styles.title}>{ad.title}</h3>
         {ad.business && (
           <p className={styles.biz}>
