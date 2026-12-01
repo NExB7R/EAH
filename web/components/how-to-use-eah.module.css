@@ -1,0 +1,154 @@
+.section {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-family: var(--font-cairo), system-ui, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #f4f2fa;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 0;
+  font-family: var(--font-tajawal), system-ui, sans-serif;
+  font-size: 0.9rem;
+  color: #a0a0b0;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(13, 10, 20, 0.6);
+  border: 1px solid rgba(157, 78, 221, 0.15);
+  transition:
+    border-color 200ms ease,
+    transform 200ms ease;
+  animation: fadeInUp 400ms ease-out both;
+}
+
+.step:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.step:nth-child(2) {
+  animation-delay: 100ms;
+}
+
+.step:nth-child(3) {
+  animation-delay: 200ms;
+}
+
+.step:hover {
+  border-color: rgba(157, 78, 221, 0.4);
+  transform: translateY(-2px);
+}
+
+.iconWrap {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(157, 78, 221, 0.18), rgba(199, 125, 255, 0.08));
+  color: #c77dff;
+  border: 1px solid rgba(199, 125, 255, 0.25);
+}
+
+.textWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepTitle {
+  margin: 0 0 6px;
+  font-family: var(--font-cairo), system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f4f2fa;
+}
+
+.stepDesc {
+  margin: 0;
+  font-family: var(--font-tajawal), system-ui, sans-serif;
+  font-size: 0.88rem;
+  color: #a0a0b0;
+  line-height: 1.6;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding: 64px 20px;
+  }
+
+  .title {
+    font-size: 1.7rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .steps {
+    flex-direction: row;
+    gap: 24px;
+  }
+
+  .step {
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 24px;
+  }
+
+  .iconWrap {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+    transition: none;
+  }
+
+  .step:hover {
+    transform: none;
+  }
+}

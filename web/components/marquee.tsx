@@ -38,15 +38,25 @@ function pickRandomIndices(length: number, count: number): number[] {
   return shuffle(indices).slice(0, count)
 }
 
+function subscribeToReducedMotion(onChange: () => void): () => void {
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY)
+  mediaQuery.addEventListener('change', onChange)
+  return () => mediaQuery.removeEventListener('change', onChange)
+}
+
+function getReducedMotionSnapshot(): boolean {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches
+}
+
+function getReducedMotionServerSnapshot(): boolean {
+  return false
+}
+
 function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia(REDUCED_MOTION_QUERY)
-      mq.addEventListener('change', onChange)
-      return () => mq.removeEventListener('change', onChange)
-    },
-    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
-    () => false,
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
   )
 }
 
@@ -60,7 +70,7 @@ export default function Marquee({ businesses }: Props) {
     if (withImage.length < VISIBLE_COUNT) return []
     const featured = withImage.filter((b) => b.is_featured)
     const others = withImage.filter((b) => !b.is_featured)
-    return [...shuffle(featured), ...shuffle(others)].slice(0, VISIBLE_COUNT)
+    return [...featured, ...others].slice(0, VISIBLE_COUNT)
   }, [withImage])
 
   const [visible, setVisible] = useState(initialVisible)
