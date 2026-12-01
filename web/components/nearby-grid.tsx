@@ -56,7 +56,7 @@ export default function NearbyGrid({ businesses, favoriteIds = new Set() }: Prop
               <NavigationIcon size={22} />
             </span>
             <div className={styles.titleText}>
-              <h2 className={styles.title}>قريب منك</h2>
+              <h2 className={styles.title}>EAH القريب منك</h2>
               <p className={styles.subtitle}>{subtitle}</p>
             </div>
           </div>
@@ -88,7 +88,9 @@ export default function NearbyGrid({ businesses, favoriteIds = new Set() }: Prop
             <Link href="/explore">استكشف كل الأنشطة</Link>
           </div>
         ) : useGrid ? (
-          <div className={`${styles.centeredGrid} ${visible.length === 1 ? styles.singleCard : ''}`}>
+          <div
+            className={`${styles.centeredGrid} ${visible.length === 1 ? styles.singleCard : ''}`}
+          >
             {cards}
           </div>
         ) : (
