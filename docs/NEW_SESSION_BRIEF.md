@@ -125,7 +125,7 @@ HANDOFF, RULES, QUALITY_GATES, SCREENSHOT_PROTOCOL, COMMON_AI_MISTAKES, AI_LIMIT
 1. **اختبار بصري** (screenshots) — 4 صفحات
 2. **AI Enhancement — Knowledge Base** (`lib/ai/knowledge.ts`) — 30 دقيقة
    - الباقات، التسجيل، إضافة نشاط، لماذا EAH، vs alternatives
-3. **Home rebuild** (4 أقسام مختصرة) — 4 ساعات
+3. **Home rebuild** — 10 أقسام (راجع `HOME_BRIEF_2026_v2.md`) — 2-3 أيام
    - Hero (موجود) + "ليه EAH" + 3 worlds (أزرار) + Footer (موجود)
 
 ### P2 — قريباً (2-3 أيام)
