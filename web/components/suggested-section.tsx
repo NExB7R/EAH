@@ -17,7 +17,7 @@ export default function SuggestedSection() {
             <span className={styles.titleIcon}>
               <SparkleStarIcon size={22} />
             </span>
-            <h2 className={styles.title}>ارشحلك</h2>
+            <h2 className={styles.title}>EAH المرشح ليك</h2>
           </div>
         </header>
 
@@ -28,7 +28,7 @@ export default function SuggestedSection() {
             <SparkleStarIcon size={40} />
           </span>
 
-          <p className={styles.text}>لسه محتاجين نعرفك أكتر — تصفح أنشطة وابدأ رحلتك</p>
+          <p className={styles.text}>اقتراحات مبدئية من EAH — تصفح أنشطة وابدأ رحلتك</p>
 
           <Link href="/explore" className={styles.cta}>
             <span>اكتشف أنشطة</span>
