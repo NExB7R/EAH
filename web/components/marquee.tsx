@@ -1,0 +1,127 @@
+'use client'
+
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import Link from 'next/link'
+import WmImage from './wm-image'
+import type { MarqueeBusiness } from '@/lib/data/marquee-businesses'
+import styles from './marquee.module.css'
+
+// ============================================================
+// EAH — Marquee (Home Hero)
+//   - Circular activity avatars (64-80px)
+//   - Random swaps every 2.5s (2 items per swap)
+//   - Pauses on hover / touch / focus
+//   - Requires >= 8 published businesses
+//   - Static under prefers-reduced-motion
+// ============================================================
+
+type Props = { businesses: MarqueeBusiness[] }
+
+const VISIBLE_COUNT = 8
+const SWAP_INTERVAL_MS = 2500
+const SWAP_COUNT = 2
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+function shuffle<T>(arr: readonly T[]): T[] {
+  const copy = [...arr]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const tmp = copy[i]!
+    copy[i] = copy[j]!
+    copy[j] = tmp
+  }
+  return copy
+}
+
+function pickRandomIndices(length: number, count: number): number[] {
+  const indices = Array.from({ length }, (_, i) => i)
+  return shuffle(indices).slice(0, count)
+}
+
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(REDUCED_MOTION_QUERY)
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false,
+  )
+}
+
+export default function Marquee({ businesses }: Props) {
+  const withImage = useMemo(
+    () => businesses.filter((b) => b.cover_image_url || b.logo_url),
+    [businesses],
+  )
+
+  const initialVisible = useMemo(() => {
+    if (withImage.length < VISIBLE_COUNT) return []
+    const featured = withImage.filter((b) => b.is_featured)
+    const others = withImage.filter((b) => !b.is_featured)
+    return [...shuffle(featured), ...shuffle(others)].slice(0, VISIBLE_COUNT)
+  }, [withImage])
+
+  const [visible, setVisible] = useState(initialVisible)
+  const [paused, setPaused] = useState(false)
+  const reducedMotion = usePrefersReducedMotion()
+
+  useEffect(() => {
+    if (paused || reducedMotion || visible.length === 0) return
+    const interval = setInterval(() => {
+      setVisible((prev) => {
+        const next = [...prev]
+        const visibleIds = new Set(prev.map((b) => b.id))
+        const candidates = withImage.filter((b) => !visibleIds.has(b.id))
+        if (candidates.length === 0) return prev
+        const swapIndices = pickRandomIndices(next.length, SWAP_COUNT)
+        swapIndices.forEach((idx) => {
+          const pick = candidates[Math.floor(Math.random() * candidates.length)]
+          if (pick) next[idx] = pick
+        })
+        return next
+      })
+    }, SWAP_INTERVAL_MS)
+    return () => clearInterval(interval)
+  }, [paused, reducedMotion, withImage, visible.length])
+
+  if (visible.length === 0) return null
+
+  return (
+    <div
+      className={styles.wrap}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      role="region"
+      aria-label="أنشطة مقترحة"
+    >
+      {visible.map((b) => {
+        const src = b.cover_image_url ?? b.logo_url
+        if (!src) return null
+        return (
+          <Link
+            key={b.id}
+            href={`/businesses/${b.slug}`}
+            className={styles.item}
+            aria-label={b.name}
+            tabIndex={0}
+          >
+            <WmImage
+              src={src}
+              alt={b.name}
+              fill
+              sizes="80px"
+              noWatermark
+              className={styles.image}
+            />
+          </Link>
+        )
+      })}
+    </div>
+  )
+}
