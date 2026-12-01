@@ -24,7 +24,7 @@ export default function OffersStrip({ offers }: Props) {
             <span className={styles.titleIcon}>
               <TagIcon size={22} />
             </span>
-            <h2 className={styles.title}>العروض</h2>
+            <h2 className={styles.title}>EAH العروض</h2>
           </div>
 
           <Link href="/offers" className={styles.viewAll}>
@@ -45,12 +45,18 @@ export default function OffersStrip({ offers }: Props) {
   )
 }
 
-export function OfferCard({ offer, layout = 'carousel' }: { offer: Offer; layout?: 'carousel' | 'grid' }) {
+export function OfferCard({
+  offer,
+  layout = 'carousel',
+}: {
+  offer: Offer
+  layout?: 'carousel' | 'grid'
+}) {
   const href = offer.business?.slug ? `/businesses/${offer.business.slug}` : '/offers'
   const isTestOffer = offer.title.includes('اختبار EAH') || offer.description?.includes('اصطناعي')
 
   return (
-    <Link href={href} className={`${styles.card} ${layout === "grid" ? styles.gridCard : ""}`}>
+    <Link href={href} className={`${styles.card} ${layout === 'grid' ? styles.gridCard : ''}`}>
       <div className={styles.imageWrap}>
         {offer.image_url ? (
           <WmImage
@@ -79,9 +85,7 @@ export function OfferCard({ offer, layout = 'carousel' }: { offer: Offer; layout
 
       <div className={styles.body}>
         <h3 className={styles.name}>{offer.title}</h3>
-        {offer.description?.trim() && (
-          <p className={styles.description}>{offer.description}</p>
-        )}
+        {offer.description?.trim() && <p className={styles.description}>{offer.description}</p>}
         {offer.business && (
           <p className={styles.meta}>
             <span className={styles.biz}>{offer.business.name}</span>
