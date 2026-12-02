@@ -1,5 +1,5 @@
 // EAH — Role theme + badges (shared across all profile pages)
-export type ProfileRole = 'super_admin' | 'admin' | 'merchant' | 'advertiser' | 'customer'
+export type ProfileRole = 'super_admin' | 'merchant' | 'customer'
 export type BadgeKind = 'verified' | 'premium' | 'new' | 'advertiser' | 'merchant'
 
 export const ROLE_THEME: Record<
@@ -12,23 +12,11 @@ export const ROLE_THEME: Record<
     soft: '#ede9fe',
     onSoft: '#5b21b6',
   },
-  admin: {
-    label: 'أدمن',
-    gradient: 'linear-gradient(135deg,#6366f1,#4338ca)',
-    soft: '#e0e7ff',
-    onSoft: '#3730a3',
-  },
   merchant: {
     label: 'البايع',
     gradient: 'linear-gradient(135deg,#10b981,#047857)',
     soft: '#d1fae5',
     onSoft: '#065f46',
-  },
-  advertiser: {
-    label: 'معلن',
-    gradient: 'linear-gradient(135deg,#f59e0b,#b45309)',
-    soft: '#fef3c7',
-    onSoft: '#92400e',
   },
   customer: {
     label: 'المشتري',
