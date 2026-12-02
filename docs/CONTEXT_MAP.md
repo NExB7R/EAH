@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (132)
+## Lib (133)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -262,6 +262,7 @@
 | `data/ads.ts` | getActiveAdsForSlot, getMyAds, getAllAds, getAdSlots | EAH — Ads Data |
 | `data/announcements.ts` | getActiveAnnouncements | EAH — Announcements Data |
 | `data/app-texts.ts` | getAppTexts | EAH — App Texts Reader (cached 60s) |
+| `data/area-list.ts` | AREAS | Static area names shared by server and client UI. Keep this module browser-safe. |
 | `data/areas.ts` | AREAS, getActiveAreas | EAH — Areas (قرى وعزب في نطاق 15 كم من شبين القناطر) |
 | `data/audit.ts` | getUserAuditEvents | — |
 | `data/badges.ts` | getBadgeCatalogWithStatus, runBadgeChecks | EAH — Badges Data |
