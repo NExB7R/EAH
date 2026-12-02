@@ -7,7 +7,7 @@ import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { createNotification } from '@/lib/notifications/server'
 import { runBadgeChecks } from '@/lib/data/badges'
 import { reviewQualityScore } from '@/lib/review-dimensions'
-import { checkCanInteract } from '@/lib/auth/standing'
+import { checkCanInteract, getStandingErrorMessage } from '@/lib/auth/standing'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
@@ -36,9 +36,7 @@ export async function submitReview(
   // Standing check: restricted/suspended users cannot interact
   const standing = await checkCanInteract(user.id)
   if (!standing.can) {
-    const expiry = standing.expiresAt ? (" لحد " + new Date(standing.expiresAt).toLocaleDateString("ar-EG")) : ""
-    const statusLabel = standing.standing === "suspended" ? "موقوف" : "مقيد"
-    return { ok: false, error: "حسابك " + statusLabel + " من التفاعل" + expiry + ". السبب: " + (standing.reason ?? "مخالفة الشروط") }
+    return { ok: false, error: getStandingErrorMessage(standing) }
   }
 
   const { data: publishedBusiness, error: businessError } = await supabase
@@ -188,9 +186,7 @@ export async function replyToReview(
   // Standing check: restricted/suspended merchants cannot reply
   const standing = await checkCanInteract(user.id)
   if (!standing.can) {
-    const expiry = standing.expiresAt ? (" لحد " + new Date(standing.expiresAt).toLocaleDateString("ar-EG")) : ""
-    const statusLabel = standing.standing === "suspended" ? "موقوف" : "مقيد"
-    return { ok: false, error: "حسابك " + statusLabel + " من التفاعل" + expiry + ". السبب: " + (standing.reason ?? "مخالفة الشروط") }
+    return { ok: false, error: getStandingErrorMessage(standing) }
   }
 
   const parsed = merchantReplySchema.safeParse({
