@@ -417,6 +417,19 @@ BEGIN
 END;
 $function$;
 
+-- These three self-service RPCs are for registered sessions only.
+REVOKE ALL PRIVILEGES ON FUNCTION public.start_chat(uuid, text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.start_chat(uuid, text) TO authenticated;
+
+REVOKE ALL PRIVILEGES ON FUNCTION public.request_promo_post(uuid, text, text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.request_promo_post(uuid, text, text) TO authenticated;
+
+REVOKE ALL PRIVILEGES ON FUNCTION public.reply_to_review(uuid, text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.reply_to_review(uuid, text) TO authenticated;
+
 -- Trigger functions are invoked by PostgreSQL triggers, not through PostgREST RPC.
 -- Revoke direct execution without affecting trigger invocation.
 ALTER FUNCTION public.notify_merchant_on_review() SET search_path = pg_catalog, public;
