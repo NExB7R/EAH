@@ -1535,3 +1535,13 @@
 - **مخاطرة إنتاج مفتوحة:** الفحص المباشر للقراءة فقط أكد أن `can_interact(uuid)` ما زالت SECURITY DEFINER مع EXECUTE عام وتسمح بفحص UUID حساب آخر وكشف standing/reason/expiry. Migration الإصلاح `2026-11-20-can-interact-scope-authenticated-user.sql` واختبارها موجودان في Git/CI chain فقط، ولم يطبقا على EAH. لا تعتبر هذا التسريب مغلقًا.
 - آخر SHA كود وقت هذا التحديث `5959ddd74565187be0b4ce469babd91b3aca6291`. آخر SHA اكتملت عليه Quality Gate وCodeQL وInvariants وContext Map بالكامل `5d694ea94f3bfa37b4ec2dd56ed28f22f6b6e968`; فحوص الكود الأحدث كانت قيد التشغيل. تحقّق من النتائج المرتبطة بالـSHA الحالي قبل أي اعتماد.
 - لا توجد تغييرات على قاعدة Supabase أو بياناتها أو Storage، ولا نشر Vercel. EAH قبل الإطلاق والعمل على main فقط.
+
+## متابعة 2026-12-02 — توسيع حد RPCs العامة
+
+- راجعت تعريفات SECURITY DEFINER الحية قراءةً فقط، وأضافت Migration 2026-12 حواجز النشاط المنشور غير QA إلى `start_chat(uuid,text)` و`request_promo_post(uuid,text,text)` و`reply_to_review(uuid,text)`؛ مع الحفاظ على شرط المستخدم المسجل والملكية واعتماد التقييم وعدم تكرار الرد.
+- أُعيد تعريف `get_business_follower_count(uuid)` و`get_follower_counts(uuid[])` و`has_feature(uuid,text)` لتُرجع بيانات الأنشطة المنشورة غير QA فقط، مع تثبيت search_path.
+- تم إدراج `2026-11-06-registered-interaction-rpc-hardening.sql` في سلسلة CI قبل hardening 2026-12، حتى توجد الدوال القديمة في قاعدة الاختبار قبل تعديلها.
+- pgTAP boundary test أصبح `plan(69)` بالتركيب 20 `results_eq` + 19 `is` + 30 `ok`. فحوص SQL ما زالت غير منفذة؛ RLS job في CI يتخطى تطبيق migrations وpgTAP دون قاعدة QA مستقلة.
+- الفحص الحي لا يزال يثبت أن `can_interact(uuid)` تسمح لـanon وauthenticated بالتحقق من UUID آخر وكشف standing/reason/expiry. Migration الإصلاح واختبارها في Git/CI فقط؛ لا تعتبر المشكلة مغلقة قبل تطبيق مُصرّح به والتحقق.
+- آخر SHA في `main` بعد تحديث سلسلة CI: `a85ba92464745cfe85f5741bd279875491f70180`. آخر SHA نجحت عليه جميع فحوص الكود الأربع بالكامل: `2834beff6657b8fdeaf79d7559ffbf1ad5416e27`. تحقق من تشغيلات SHA الأحدث قبل ادعاء اكتمال CI.
+- لم تحدث أي كتابة على Supabase أو Storage، ولم تُطبق أي migration، ولم يحدث نشر Vercel. لا تزال EAH قبل الإطلاق.
