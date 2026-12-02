@@ -2,7 +2,7 @@
 -- Run only after 2026-12-02-public-qa-fixture-boundary.sql on the isolated QA database.
 BEGIN;
 
-SELECT plan(43);
+SELECT plan(46);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -226,6 +226,28 @@ SELECT ok(
    WHERE schemaname='public' AND tablename='reward_catalog'
      AND policyname='reward_catalog_public_read'),
   'business-specific rewards are scoped to non-QA published businesses'
+);
+
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='business_branches'
+     AND policyname='branches_public_read'),
+  'public branches are scoped to non-QA published businesses'
+);
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='business_locations'
+     AND policyname='bl_read_public'),
+  'public business locations are scoped to non-QA published businesses'
+);
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='business_menu_items'
+     AND policyname='menu_read_all'),
+  'public menu items are scoped to non-QA published businesses'
 );
 
 SELECT * FROM finish();
