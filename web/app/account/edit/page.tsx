@@ -32,13 +32,12 @@ export default async function EditPage() {
       ? 'super_admin'
       : session.role === 'merchant'
         ? 'merchant'
-        : session.hasActiveAds
-          ? 'advertiser'
-          : 'customer'
+        : 'customer'
 
   const headerBadges: BadgeKind[] = []
   if (session.isVerified) headerBadges.push('verified')
   if (session.isPaidMember) headerBadges.push('premium')
+  if (session.hasActiveAds) headerBadges.push('advertiser')
 
   return (
     <div>
