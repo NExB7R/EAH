@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(46);
+SELECT plan(49);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -248,6 +248,45 @@ SELECT ok(
    WHERE schemaname='public' AND tablename='business_menu_items'
      AND policyname='menu_read_all'),
   'public menu items are scoped to non-QA published businesses'
+);
+
+SELECT ok(
+  (
+    SELECT roles @> ARRAY['authenticated']::name[]
+      AND NOT roles @> ARRAY['anon']::name[]
+      AND qual ILIKE '%user_id%'
+      AND qual ILIKE '%auth.uid%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_activities'
+      AND policyname='activities_select_self'
+  ),
+  'activity rows are readable only by their own authenticated user'
+);
+
+SELECT ok(
+  (
+    SELECT roles @> ARRAY['authenticated']::name[]
+      AND NOT roles @> ARRAY['anon']::name[]
+      AND qual ILIKE '%user_id%'
+      AND qual ILIKE '%auth.uid%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_likes'
+      AND policyname='likes_select_self'
+  ),
+  'comment like rows are readable only by their own authenticated user'
+);
+
+SELECT ok(
+  (
+    SELECT roles @> ARRAY['authenticated']::name[]
+      AND NOT roles @> ARRAY['anon']::name[]
+      AND qual ILIKE '%user_id%'
+      AND qual ILIKE '%auth.uid%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_thread_follows'
+      AND policyname='ctf_read_self'
+  ),
+  'thread follower identities are readable only by their own authenticated user'
 );
 
 SELECT * FROM finish();
