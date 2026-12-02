@@ -152,6 +152,8 @@ export const getActiveAreas = unstable_cache(
       .from('businesses')
       .select('area')
       .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
+      .not('slug', 'like', 'eah-qa-test-%')
       .not('area', 'is', null)
 
     if (error || !data) return []
@@ -168,6 +170,6 @@ export const getActiveAreas = unstable_cache(
       .map(([area, count]) => ({ area, count }))
       .sort((a, b) => b.count - a.count || a.area.localeCompare(b.area, 'ar'))
   },
-  ['active-areas'],
+  ['active-areas-v2'],
   { revalidate: 300, tags: ['businesses'] },
 )
