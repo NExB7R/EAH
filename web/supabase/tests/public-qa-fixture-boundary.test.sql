@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(79);
+SELECT plan(83);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -208,35 +208,35 @@ SELECT is(has_function_privilege('authenticated', 'public.search_businesses(text
 
 
 SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_food_categories'
      AND policyname='bfc_read'),
   'public food categories are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_comments'
      AND policyname='comments_public_read'),
   'approved comments are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_reviews'
      AND policyname='reviews_select_approved_or_self'),
   'approved reviews are scoped to non-QA published businesses while own review access is preserved'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='coupons'
      AND policyname='coupons_public_read'),
   'public coupons are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='reward_catalog'
      AND policyname='reward_catalog_public_read'),
@@ -244,21 +244,21 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_branches'
      AND policyname='branches_public_read'),
   'public branches are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_locations'
      AND policyname='bl_read_public'),
   'public business locations are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_menu_items'
      AND policyname='menu_read_all'),
@@ -307,8 +307,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%qa-test-%'
-      AND with_check ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_activities'
       AND policyname='registered_account_only_business_activities_insert'
@@ -319,8 +319,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%qa-test-%'
-      AND with_check ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_comments'
       AND policyname='registered_account_only_business_comments_insert'
@@ -331,10 +331,10 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%qa-test-%'
-      AND qual ILIKE '%eah-qa-test-%'
-      AND with_check ILIKE '%qa-test-%'
-      AND with_check ILIKE '%eah-qa-test-%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_comments'
       AND policyname='registered_account_only_business_comments_update'
@@ -345,8 +345,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%qa-test-%'
-      AND with_check ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_reviews'
       AND policyname='registered_account_only_business_reviews_insert'
@@ -357,10 +357,10 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%qa-test-%'
-      AND qual ILIKE '%eah-qa-test-%'
-      AND with_check ILIKE '%qa-test-%'
-      AND with_check ILIKE '%eah-qa-test-%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_reviews'
       AND policyname='registered_account_only_business_reviews_update'
@@ -371,8 +371,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%qa-test-%'
-      AND with_check ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_likes'
       AND policyname='registered_account_only_comment_likes_insert'
@@ -383,8 +383,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%qa-test-%'
-      AND with_check ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
       AND with_check ILIKE '%root_comment_id%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_thread_follows'
@@ -396,10 +396,10 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%qa-test-%'
-      AND qual ILIKE '%eah-qa-test-%'
-      AND with_check ILIKE '%qa-test-%'
-      AND with_check ILIKE '%eah-qa-test-%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_thread_follows'
       AND policyname='registered_account_only_comment_thread_follows_update'
@@ -410,8 +410,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%qa-test-%'
-      AND qual ILIKE '%eah-qa-test-%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_activities'
       AND policyname='registered_account_only_business_activities_delete'
@@ -422,8 +422,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%qa-test-%'
-      AND qual ILIKE '%eah-qa-test-%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_comments'
       AND policyname='registered_account_only_business_comments_delete'
@@ -434,8 +434,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%qa-test-%'
-      AND qual ILIKE '%eah-qa-test-%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_likes'
       AND policyname='registered_account_only_comment_likes_delete'
@@ -446,8 +446,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%qa-test-%'
-      AND qual ILIKE '%eah-qa-test-%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%is_public_non_qa_business%'
       AND qual ILIKE '%root_comment_id%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_thread_follows'
@@ -578,6 +578,45 @@ SELECT ok(
     true
   ),
   'legacy viewer lookup is absent or restricted to service_role'
+);
+
+SELECT ok(
+  (
+    SELECT roles @> ARRAY['anon']::name[]
+      AND NOT roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='businesses'
+      AND policyname='businesses_public_select'
+  ),
+  'public business rows are not readable through authenticated table access'
+);
+
+SELECT ok(
+  (
+    SELECT prosecdef
+      AND proconfig @> ARRAY['search_path=pg_catalog, public']
+    FROM pg_proc
+    WHERE oid='public.is_public_non_qa_business(uuid)'::regprocedure
+  ),
+  'public parent visibility helper is SECURITY DEFINER with a fixed search_path'
+);
+
+SELECT ok(
+  has_function_privilege('anon', 'public.is_public_non_qa_business(uuid)', 'EXECUTE')
+    AND has_function_privilege('authenticated', 'public.is_public_non_qa_business(uuid)', 'EXECUTE'),
+  'public parent visibility helper is executable by RLS roles'
+);
+
+SELECT ok(
+  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.is_public_non_qa_business(uuid)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
+    pg_get_functiondef('public.is_public_non_qa_business(uuid)'::regprocedure)) > 0
+  AND position('is_published' IN
+    pg_get_functiondef('public.is_public_non_qa_business(uuid)'::regprocedure)) > 0,
+  'public parent visibility helper checks publication and both QA fixture prefixes'
 );
 
 SELECT * FROM finish();
