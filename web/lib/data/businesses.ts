@@ -1,5 +1,4 @@
 import { unstable_cache } from 'next/cache'
-import { createPublicClient } from '@/lib/supabase/public'
 import { createServiceClient } from '@/lib/supabase/service'
 import { sortByTrend } from '@/lib/ranking'
 import { getBusinessReputationScore } from '@/lib/reputation'
@@ -449,7 +448,7 @@ export type Offer = {
 
 export const getActiveOffers = unstable_cache(
   async (limit = 8): Promise<Offer[]> => {
-    const supabase = createPublicClient()
+    const supabase = createServiceClient()
     const now = new Date().toISOString()
     const { data, error } = await supabase
       .from('offers')
