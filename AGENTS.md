@@ -10,9 +10,17 @@ Canonical product, permission and security decisions live in the linked document
 3. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
 4. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
 
+## Current lifecycle and working mode (owner-confirmed 2026-12-02)
+
+- EAH is **pre-launch**: it has not entered the market and has no live public customer/merchant operations. Do not describe it as launched or assume the existing records are live market data.
+- Work directly on `main`. Do not create feature branches, PRs, paid Supabase branches or extra projects for routine development. The previous discovery fix was merged back to `main`; continue from the current `main` SHA.
+- The connected EAH Supabase project is the primary working database, but its environment label does not mean the product has launched. Preserve existing rows unless a specific cleanup is reviewed; do not mistake pre-launch QA fixtures for real activities.
+- Do not incur paid QA/branch costs. When isolated database tests cannot run, report them as unverified; do not imply they passed. Prefer read-only schema/data inspection and safe static checks until an affordable test environment is explicitly authorized.
+- Pre-launch status is not permission to expose secrets, skip authorization, or claim unrun tests. Keep migrations reviewed and separate from Git-only code changes.
+
 ## Product rules
 
-- Exactly three registered roles: الأدمن (`super_admin`), العميل (`customer`) and التاجر (`merchant`). Visitor is an access state, not a fourth role. Use these exact Arabic labels in user-facing text; keep stored role keys unchanged.
+- Exactly three registered roles: الأدمن (`super_admin`), البايع (`merchant`) and المشتري (`customer`). Visitor is an access state, not a fourth role. Use these exact Arabic labels in user-facing text; keep stored role keys unchanged.
 - Keep stored role values and existing routes stable unless a reviewed migration and authorization tests explicitly require a change.
 - Role, ownership, standing, verification, subscription, publication and order eligibility are separate facts. Never infer permissions from one another.
 - Admin may create activities without an owner. Linking an existing user is optional and does not require that user's personal phone number.
