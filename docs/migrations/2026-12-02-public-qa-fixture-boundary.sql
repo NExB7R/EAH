@@ -242,6 +242,77 @@ USING (
   )
 );
 
+DROP POLICY IF EXISTS branches_public_read ON public.business_branches;
+CREATE POLICY branches_public_read
+ON public.business_branches
+FOR SELECT
+TO public
+USING (
+  is_active = true
+  AND EXISTS (
+    SELECT 1
+    FROM public.businesses AS b
+    WHERE b.id = business_branches.business_id
+      AND b.is_published = true
+      AND b.slug NOT ILIKE 'qa-test-%'
+      AND b.slug NOT ILIKE 'eah-qa-test-%'
+  )
+);
+
+DROP POLICY IF EXISTS bl_read_public ON public.business_locations;
+CREATE POLICY bl_read_public
+ON public.business_locations
+FOR SELECT
+TO anon
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.businesses AS b
+    WHERE b.id = business_locations.business_id
+      AND b.is_published = true
+      AND b.slug NOT ILIKE 'qa-test-%'
+      AND b.slug NOT ILIKE 'eah-qa-test-%'
+  )
+);
+
+DROP POLICY IF EXISTS bl_read_owner_admin ON public.business_locations;
+CREATE POLICY bl_read_owner_admin
+ON public.business_locations
+FOR SELECT
+TO authenticated
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.businesses AS b
+    WHERE b.id = business_locations.business_id
+      AND (
+        (
+          b.is_published = true
+          AND b.slug NOT ILIKE 'qa-test-%'
+          AND b.slug NOT ILIKE 'eah-qa-test-%'
+        )
+        OR b.owner_profile_id = (SELECT auth.uid())
+        OR (SELECT private.is_admin())
+      )
+  )
+);
+
+DROP POLICY IF EXISTS menu_read_all ON public.business_menu_items;
+CREATE POLICY menu_read_all
+ON public.business_menu_items
+FOR SELECT
+TO anon, authenticated
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.businesses AS b
+    WHERE b.id = business_menu_items.business_id
+      AND b.is_published = true
+      AND b.slug NOT ILIKE 'qa-test-%'
+      AND b.slug NOT ILIKE 'eah-qa-test-%'
+  )
+);
+
 -- The public SECURITY DEFINER search RPC must enforce the same boundary itself.
 CREATE OR REPLACE FUNCTION public.search_businesses(
   p_query text,
