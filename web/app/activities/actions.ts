@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { createNotification } from '@/lib/notifications/server'
 import { runBadgeChecks } from '@/lib/data/badges'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
@@ -35,7 +36,8 @@ async function toggleActivity(
   const rl = await checkRateLimit(apiLimiter, `activity:${user.id}`, { failClosed: true })
   if (!rl.ok) return { ok: false, error: rl.error }
 
-  const { data: business, error: businessError } = await supabase
+  const privileged = createServiceClient()
+  const { data: business, error: businessError } = await privileged
     .from('businesses')
     .select('id, slug, name, owner_profile_id')
     .eq('id', businessId)
