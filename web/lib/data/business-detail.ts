@@ -190,8 +190,8 @@ export const getBusinessDetail = unstable_cache(
       )
       .eq('slug', slug)
       .eq('is_published', true)
-      .not('slug', 'like', 'qa-test-%')
-      .not('slug', 'like', 'eah-qa-test-%')
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
       .maybeSingle()
 
     if (!biz) return null
@@ -473,8 +473,8 @@ export const getSimilarBusinesses = unstable_cache(
       )
       .eq('business_type', businessType)
       .eq('is_published', true)
-      .not('slug', 'like', 'qa-test-%')
-      .not('slug', 'like', 'eah-qa-test-%')
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
       .neq('id', businessId)
       .order('is_verified', { ascending: false })
       .order('rating_count', { ascending: false })
