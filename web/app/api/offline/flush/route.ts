@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -53,8 +54,29 @@ export async function POST(req: NextRequest) {
   // 5. favorite/follow → business_activities
   if (type === 'favorite' || type === 'follow') {
     const { businessId, action } = payload as { businessId?: unknown; action?: unknown }
-    if (typeof businessId !== 'string' || (action !== 'add' && action !== 'remove')) {
+    if (
+      typeof businessId !== 'string' ||
+      !z.string().uuid().safeParse(businessId).success ||
+      (action !== 'add' && action !== 'remove')
+    ) {
       return NextResponse.json({ ok: false, error: 'invalid_payload' }, { status: 400 })
+    }
+
+    const { data: business, error: businessError } = await supabase
+      .from('businesses')
+      .select('id, slug')
+      .eq('id', businessId)
+      .eq('is_published', true)
+      .maybeSingle()
+
+    if (businessError) {
+      return NextResponse.json({ ok: false, error: 'business_unavailable' }, { status: 503 })
+    }
+    if (!business || isQaFixtureBusinessSlug(business.slug)) {
+      return NextResponse.json(
+        { ok: false, error: 'activity_unavailable', discard: true },
+        { status: 409 },
+      )
     }
 
     if (action === 'add') {
@@ -94,8 +116,46 @@ export async function POST(req: NextRequest) {
   // 6. like → comment_likes
   if (type === 'like') {
     const { commentId, action } = payload as { commentId?: unknown; action?: unknown }
-    if (typeof commentId !== 'string' || (action !== 'add' && action !== 'remove')) {
+    if (
+      typeof commentId !== 'string' ||
+      !z.string().uuid().safeParse(commentId).success ||
+      (action !== 'add' && action !== 'remove')
+    ) {
       return NextResponse.json({ ok: false, error: 'invalid_payload' }, { status: 400 })
+    }
+
+    const { data: comment, error: commentError } = await supabase
+      .from('business_comments')
+      .select('business_id')
+      .eq('id', commentId)
+      .eq('status', 'approved')
+      .maybeSingle()
+
+    if (commentError) {
+      return NextResponse.json({ ok: false, error: 'comment_unavailable' }, { status: 503 })
+    }
+    if (!comment) {
+      return NextResponse.json(
+        { ok: false, error: 'comment_unavailable', discard: true },
+        { status: 409 },
+      )
+    }
+
+    const { data: business, error: businessError } = await supabase
+      .from('businesses')
+      .select('slug')
+      .eq('id', comment.business_id)
+      .eq('is_published', true)
+      .maybeSingle()
+
+    if (businessError) {
+      return NextResponse.json({ ok: false, error: 'business_unavailable' }, { status: 503 })
+    }
+    if (!business || isQaFixtureBusinessSlug(business.slug)) {
+      return NextResponse.json(
+        { ok: false, error: 'comment_unavailable', discard: true },
+        { status: 409 },
+      )
     }
 
     if (action === 'add') {
