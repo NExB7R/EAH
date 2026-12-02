@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { AREAS } from '@/lib/data/areas'
+import { AREAS } from '@/lib/data/area-list'
 import styles from './area-dropdown.module.css'
 
 export default function AreaDropdown({
