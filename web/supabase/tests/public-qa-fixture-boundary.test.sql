@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(62);
+SELECT plan(63);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -180,6 +180,16 @@ SELECT is(
   ),
   6,
   'all six reviewed functions use a fixed search_path'
+);
+
+SELECT ok(
+  position($guard$p_user_id = v_admin_id$guard$ IN
+    pg_get_functiondef('public.admin_manage_standing(uuid, text, text, timestamp with time zone, text)'::regprocedure)) > 0
+  AND position($guard$role = 'super_admin'$guard$ IN
+    pg_get_functiondef('public.admin_manage_standing(uuid, text, text, timestamp with time zone, text)'::regprocedure)) > 0
+  AND position($guard$v_expected_standing$guard$ IN
+    pg_get_functiondef('public.admin_manage_standing(uuid, text, text, timestamp with time zone, text)'::regprocedure)) > 0,
+  'standing RPC independently blocks self/admin targets and validates action state'
 );
 
 SELECT is(
