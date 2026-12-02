@@ -1545,3 +1545,11 @@
 - الفحص الحي لا يزال يثبت أن `can_interact(uuid)` تسمح لـanon وauthenticated بالتحقق من UUID آخر وكشف standing/reason/expiry. Migration الإصلاح واختبارها في Git/CI فقط؛ لا تعتبر المشكلة مغلقة قبل تطبيق مُصرّح به والتحقق.
 - آخر SHA في `main` بعد تحديث سلسلة CI: `a85ba92464745cfe85f5741bd279875491f70180`. آخر SHA نجحت عليه جميع فحوص الكود الأربع بالكامل: `2834beff6657b8fdeaf79d7559ffbf1ad5416e27`. تحقق من تشغيلات SHA الأحدث قبل ادعاء اكتمال CI.
 - لم تحدث أي كتابة على Supabase أو Storage، ولم تُطبق أي migration، ولم يحدث نشر Vercel. لا تزال EAH قبل الإطلاق.
+
+## متابعة 2026-12-02 — تثبيت صلاحيات RPC وعدد اختبارات SQL
+
+- Migration 2026-12 تضيف `REVOKE/GRANT` صريحًا لـ`start_chat`, `request_promo_post`, `reply_to_review`: لا `PUBLIC` ولا `anon`، مع استمرار `authenticated` فقط. كما تضيف parent public/non-QA filters للدوال الثلاث.
+- اختبار `public-qa-fixture-boundary.test.sql` أصبح `plan(78)` (20 `results_eq`, 25 `is`, 33 `ok`)، ويتحقق من body filters وsearch_path وACLs للدوال الثلاث، إضافة إلى بقية حدود QA/التفاعلات/standing.
+- تمت إضافة `2026-11-06-registered-interaction-rpc-hardening.sql` إلى سلسلة RLS قبل hardening 2026-12 حتى تنشأ `start_chat` و`request_promo_post` في قاعدة الاختبار قبل تعديلهما.
+- على SHA `a85ba92464745cfe85f5741bd279875491f70180`: Quality Gate `46880219693` ✅، CodeQL `46880219520` ✅، Invariants `46880219512` ✅. SHA الحالي `8fdb22b19f9fe47927f06a99bb8940a9ad003b23` أحدث من ذلك وفحوصه قيد التشغيل.
+- RLS/pgTAP غير منفذ لأن لا توجد قاعدة QA منفصلة؛ تخطي CI لا يثبت صحة PostgreSQL أو سياسات الإنتاج. لا تطبيق migrations ولا تعديل بيانات ولا نشر.
