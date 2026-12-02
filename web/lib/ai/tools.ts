@@ -1,5 +1,4 @@
 import 'server-only'
-import { createPublicClient } from '@/lib/supabase/public'
 import { createServiceClient } from '@/lib/supabase/service'
 import { createClient } from '@/lib/supabase/server'
 import { getWhatsAppDestinationBusinessIds } from '@/lib/data/contact-availability'
@@ -150,7 +149,7 @@ async function toolSearchBusinesses(args: {
   type?: string
   limit?: number
 }): Promise<SearchResult> {
-  const supabase = createPublicClient()
+  const supabase = createServiceClient()
   const limit = Math.min(Math.max(args.limit ?? 5, 1), 10)
 
   const query = sanitizeSearchInput(args.query)
@@ -211,7 +210,7 @@ async function toolGetBusinessDetails(args: { slug: string }) {
     return { ok: false, error: 'النشاط مش موجود' }
   }
 
-  const supabase = createPublicClient()
+  const supabase = createServiceClient()
   const { data, error } = await supabase
     .from('businesses')
     .select(
@@ -314,7 +313,7 @@ async function toolGetMyStats(): Promise<{
 // ─── Offers (العروض النشطة) ───
 
 async function toolGetOffers(args: { limit?: number }) {
-  const supabase = createPublicClient()
+  const supabase = createServiceClient()
   const limit = Math.min(Math.max(args.limit ?? 8, 1), 10)
   const now = new Date().toISOString()
 
@@ -399,7 +398,7 @@ async function toolGetTrending(args: { limit?: number }) {
 // ─── Categories (أنواع الأنشطة) ───
 
 async function toolGetCategories() {
-  const supabase = createPublicClient()
+  const supabase = createServiceClient()
 
   const { data, error } = await supabase
     .from('businesses')
@@ -442,7 +441,7 @@ async function toolGetBusinessesByArea(args: { area: string; limit?: number }) {
   const area = sanitizeSearchInput(args.area)
   if (!area) return { ok: false, error: 'اكتب اسم المنطقة' }
 
-  const supabase = createPublicClient()
+  const supabase = createServiceClient()
   const limit = Math.min(Math.max(args.limit ?? 10, 1), 20)
 
   const { data, error } = await supabase
