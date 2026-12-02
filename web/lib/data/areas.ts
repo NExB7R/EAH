@@ -137,7 +137,7 @@ export const AREAS = [
 // ═══════════════════════════════════════════════════════════
 
 import { unstable_cache } from 'next/cache'
-import { createPublicClient } from '@/lib/supabase/public'
+import { createServiceClient } from '@/lib/supabase/service'
 
 export type ActiveArea = {
   area: string
@@ -146,7 +146,7 @@ export type ActiveArea = {
 
 export const getActiveAreas = unstable_cache(
   async (): Promise<ActiveArea[]> => {
-    const supabase = createPublicClient()
+    const supabase = createServiceClient()
 
     const { data, error } = await supabase
       .from('businesses')
