@@ -166,6 +166,62 @@ GRANT EXECUTE ON FUNCTION public.admin_manage_standing(
   uuid, text, text, timestamptz, text
 ) TO authenticated;
 
+-- Public aggregate/feature helpers must be scoped to public, non-QA parents too.
+-- They expose aggregate counts/feature state only, never follower identities.
+CREATE OR REPLACE FUNCTION public.get_business_follower_count(p_business uuid)
+RETURNS integer
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+  SELECT count(f.id)::integer
+  FROM public.businesses AS b
+  LEFT JOIN public.business_follows AS f ON f.business_id = b.id
+  WHERE b.id = p_business
+    AND b.is_published IS TRUE
+    AND b.slug NOT ILIKE 'qa-test-%'
+    AND b.slug NOT ILIKE 'eah-qa-test-%';
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_follower_counts(p_business_ids uuid[])
+RETURNS TABLE(business_id uuid, follower_count integer)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+  SELECT b.id, count(f.id)::integer
+  FROM unnest(coalesce(p_business_ids, ARRAY[]::uuid[])) AS requested(id)
+  JOIN public.businesses AS b ON b.id = requested.id
+  LEFT JOIN public.business_follows AS f ON f.business_id = b.id
+  WHERE b.is_published IS TRUE
+    AND b.slug NOT ILIKE 'qa-test-%'
+    AND b.slug NOT ILIKE 'eah-qa-test-%'
+  GROUP BY b.id;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.has_feature(p_business_id uuid, p_feature text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.business_features AS feature
+    JOIN public.businesses AS b ON b.id = feature.business_id
+    WHERE b.id = p_business_id
+      AND b.is_published IS TRUE
+      AND b.slug NOT ILIKE 'qa-test-%'
+      AND b.slug NOT ILIKE 'eah-qa-test-%'
+      AND feature.feature_key = p_feature
+      AND feature.enabled IS TRUE
+      AND (feature.expires_at IS NULL OR feature.expires_at > now())
+  );
+$function$;
+
 -- Trigger functions are invoked by PostgreSQL triggers, not through PostgREST RPC.
 -- Revoke direct execution without affecting trigger invocation.
 ALTER FUNCTION public.notify_merchant_on_review() SET search_path = pg_catalog, public;
