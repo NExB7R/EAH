@@ -5,8 +5,8 @@ test.describe('Published business discovery (isolated QA data)', () => {
     const publishedSlug = process.env.EAH_E2E_PUBLISHED_BUSINESS_SLUG?.trim()
     const draftName = process.env.EAH_E2E_DRAFT_BUSINESS_NAME?.trim()
 
-    if (!publishedSlug || !/^eah-qa-test-[a-z0-9-]+$/.test(publishedSlug)) {
-      throw new Error('Set EAH_E2E_PUBLISHED_BUSINESS_SLUG to a published QA fixture slug.')
+    if (!publishedSlug || !/^eah-e2e-public-[a-z0-9-]+$/.test(publishedSlug)) {
+      throw new Error('Set EAH_E2E_PUBLISHED_BUSINESS_SLUG to a published E2E activity slug in the isolated QA database.')
     }
     if (!draftName) {
       throw new Error('Set EAH_E2E_DRAFT_BUSINESS_NAME to the exact name of an unpublished QA fixture.')
