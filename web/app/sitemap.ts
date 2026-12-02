@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { createPublicClient } from '@/lib/supabase/public'
+import { createServiceClient } from '@/lib/supabase/service'
 import { SITE_URL } from '@/lib/site-config'
 
 // ═══════════════════════════════════════════════════════════
@@ -41,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   // businesses
-  const supabase = createPublicClient()
+  const supabase = createServiceClient()
   const { data: businesses } = await supabase
     .from('businesses')
     .select('slug, updated_at')
