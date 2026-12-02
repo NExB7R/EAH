@@ -46,14 +46,12 @@ export default async function AccountPage() {
       ? 'super_admin'
       : session.role === 'merchant'
         ? 'merchant'
-        : session.hasActiveAds
-          ? 'advertiser'
-          : 'customer'
+        : 'customer'
 
   const headerBadges: BadgeKind[] = []
   if (session.isVerified) headerBadges.push('verified')
   if (session.isPaidMember) headerBadges.push('premium')
-  if (session.hasActiveAds && primaryRole !== 'advertiser') headerBadges.push('advertiser')
+  if (session.hasActiveAds) headerBadges.push('advertiser')
 
   return (
     <div className={styles.dashboard}>
