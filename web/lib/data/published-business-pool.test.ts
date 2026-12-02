@@ -50,7 +50,7 @@ describe('published business discovery pool', () => {
       { slug: 'draft-business', is_published: false },
     ]
 
-    expect(withoutQaFixtureBusinessRows(rows)).toEqual([rows[0], rows[3]])
+    expect(withoutQaFixtureBusinessRows(rows)).toEqual([rows[0], rows[4]])
     expect(onlyPublicBusinessRows(rows)).toEqual([rows[0]])
   })
 
