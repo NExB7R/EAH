@@ -70,8 +70,8 @@ jobs:
             process.exit(1);
           }
 
-          if (!/^eah-qa-test-[a-z0-9-]+$/.test(process.env.EAH_E2E_PUBLISHED_BUSINESS_SLUG)) {
-            console.error('::error::Published fixture slug must use the eah-qa-test- prefix.');
+          if (!/^eah-e2e-public-[a-z0-9-]+$/.test(process.env.EAH_E2E_PUBLISHED_BUSINESS_SLUG)) {
+            console.error('::error::Published E2E activity slug must use the eah-e2e-public- prefix in the isolated QA project.');
             process.exit(1);
           }
           console.log('Isolated QA configuration validated.');

@@ -11,6 +11,7 @@ export type { ContactOption } from './contact-options'
 import { isWhatsAppChannelAvailable } from './contact-availability-utils'
 import { isPromotionActive } from './promotion-status'
 import { filterPublicContactMethods, type PublicContactMethod } from './public-contacts'
+import { isQaFixtureBusinessSlug } from './published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Business Detail (Full Page Data)
@@ -165,6 +166,8 @@ export async function isBusinessOwner(businessId: string, userId: string): Promi
 
 export const getBusinessDetail = unstable_cache(
   async (slug: string): Promise<BusinessDetail | null> => {
+    if (isQaFixtureBusinessSlug(slug)) return null
+
     const supabase = createServiceClient()
 
     // 1. Business
@@ -187,6 +190,8 @@ export const getBusinessDetail = unstable_cache(
       )
       .eq('slug', slug)
       .eq('is_published', true)
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
       .maybeSingle()
 
     if (!biz) return null
@@ -336,7 +341,7 @@ export const getBusinessDetail = unstable_cache(
       openNowOverride,
     }
   },
-  ['business-detail-v6'],
+  ['business-detail-v7'],
   { revalidate: 60, tags: ['businesses'] },
 )
 
@@ -468,6 +473,8 @@ export const getSimilarBusinesses = unstable_cache(
       )
       .eq('business_type', businessType)
       .eq('is_published', true)
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
       .neq('id', businessId)
       .order('is_verified', { ascending: false })
       .order('rating_count', { ascending: false })
@@ -477,7 +484,7 @@ export const getSimilarBusinesses = unstable_cache(
 
     return await normalizeBusinessRows(data, supabase)
   },
-  ['business-similar-v4'],
+  ['business-similar-v5'],
   { revalidate: 60, tags: ['businesses'] },
 )
 

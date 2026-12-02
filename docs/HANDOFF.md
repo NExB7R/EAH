@@ -3,6 +3,19 @@
 > **🆕 اقرأ `docs/NEW_SESSION_BRIEF.md` أولاً — هذا الملف تفاصيل.**
 
 
+## تحديث أمني وتشغيلي — 2026-12-02
+
+> هذا التحديث أحدث من أجزاء تاريخية أدناه، ويجب تقديمه عليها عند التعارض.
+
+- `main` وقت المراجعة: `0b72b24c5fcaafae07f5d8e0893c67be7be4253c`. التغييرات الحالية في PR Draft #59 على فرع `fix/public-discovery-qa-fixtures-2026-12-02`، ولم تُدمج.
+- فحص Supabase كان قراءة فقط: 50 نشاطًا منشورًا كلها ببادئة `qa-test-*` و10 عروض منشورة مرتبطة بها. لا توجد قاعدة QA منفصلة.
+- كان التطبيق يستبعد `eah-qa-test-*` فقط، فكان لا يستبعد البادئة الحالية `qa-test-*`. PR #59 يضيف استبعاد البادئتين إلى الاكتشاف والاقتراحات والتفاصيل والعروض وSitemap والإحصائيات ومساعد AI وعمليات التواصل والطلب.
+- سياسات القراءة العامة وRPC البحث وبعض سياسات الجداول التابعة (العروض والوسائط ووسائل التواصل والتعليقات والتقييمات والتصنيفات والكوبونات والأنشطة والمكافآت المرتبطة بنشاط) كانت لا تستبعد QA؛ PR #59 يضيف حدودًا موحدة واختبارات pgTAP، لكن migration **غير مطبقة** لأن مشروع Supabase الوحيد هو الإنتاج.
+- فحص Security Advisor كشف أن `expire_standings()` و`check_trigger_status(text,text)` وبعض دوال triggers لديها EXECUTE أوسع من المطلوب. PR #59 يقترح حصر دوال الصيانة/الفحص في `service_role` وسحب EXECUTE المباشر عن دوال trigger، مع اختبار الصلاحيات. لم تُغيّر صلاحيات الإنتاج.
+- جرى حذف مكوّن `trust-bar` غير المستخدم من الفرع فقط، استجابة لنتيجة Knip على main. لا يوجد حذف على main.
+- لم تُنفذ أي كتابة أو migration أو seed أو cleanup على Supabase. لم يحدث نشر Vercel. يستمر حظر النشر حتى 2026-12-15 وإعادة التحقق.
+- لا تُشغّل ملفات SQL المحلية في `docs/seeds` أو ملفات cleanup التاريخية قبل مراجعتها ومطابقتها مع schema؛ لم يصل أرشيفها للمراجعة بعد.
+
 ## الحالة التشغيلية المعتمدة — 2026-11-21
 
 > هذا القسم هو المصدر الحالي للتسليم. السجلات التي تليه تاريخية؛ لا تعتمد أي SHA أو حالة اختبار أو قرار قديم دون مطابقته مع الأدلة الحديثة أدناه.
@@ -316,7 +329,7 @@ cd ~/EAH && git status && git pull origin main && git log -5
 - `find_by_phone`: REVOKED من anon/authenticated (service بعد rate-limit)
 - `is_phone_registered`: service_role فقط
 - `can_interact`: authenticated (للتحقق من standing)
-- `check_trigger_status`: authenticated (للـ health)
+- `check_trigger_status`: يستهلكه فحص الصحة عبر `service_role` من الخادم؛ PR #59 يقترح إلغاء EXECUTE من anon/authenticated بعد اختبار QA (لم يطبق بعد)
 
 ### 🎨 قواعد التصميم
 
@@ -330,7 +343,7 @@ cd ~/EAH && git status && git pull origin main && git log -5
 
 - RLS إجباري على أي جدول جديد
 - service_role في Server Actions فقط
-- Demo data يبدأ بـ `demo-` أو `eah-qa-test-`
+- Demo/QA fixtures تبدأ بـ `demo-` أو `qa-test-` أو البادئة التاريخية `eah-qa-test-`؛ هذه العلامات ليست تصريحًا بالحذف
 - CHECK constraints للحقول الحساسة
 - Triggers لازم تتحقق من أعمدة الجدول
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { getPublishedBusinessLimit, onlyPublishedBusinessRows } from './published-business-pool'
+import {
+  getPublishedBusinessLimit,
+  isQaFixtureBusinessSlug,
+  onlyPublicBusinessRows,
+  onlyPublishedBusinessRows,
+  withoutQaFixtureBusinessRows,
+} from './published-business-pool'
 
 describe('published business discovery pool', () => {
   it('keeps the home/default pool lightweight', () => {
@@ -24,6 +30,28 @@ describe('published business discovery pool', () => {
       { id: 'string', is_published: 'true' },
     ]
     expect(onlyPublishedBusinessRows(rows)).toEqual([{ id: 'published', is_published: true }])
+  })
+
+  it('recognizes current and legacy QA fixture slug prefixes', () => {
+    expect(isQaFixtureBusinessSlug('qa-test-restaurant-01')).toBe(true)
+    expect(isQaFixtureBusinessSlug('QA-TEST-restaurant-01')).toBe(true)
+    expect(isQaFixtureBusinessSlug('eah-qa-test-restaurant-01')).toBe(true)
+    expect(isQaFixtureBusinessSlug('EAH-QA-TEST-restaurant-01')).toBe(true)
+    expect(isQaFixtureBusinessSlug('real-restaurant-in-shibin')).toBe(false)
+    expect(isQaFixtureBusinessSlug(null)).toBe(false)
+  })
+
+  it('keeps QA fixture rows out of public business pools', () => {
+    const rows = [
+      { slug: 'real-restaurant', is_published: true },
+      { slug: 'qa-test-restaurant-01', is_published: true },
+      { slug: 'QA-TEST-pharmacy-01', is_published: true },
+      { slug: 'eah-qa-test-pharmacy-01', is_published: true },
+      { slug: 'draft-business', is_published: false },
+    ]
+
+    expect(withoutQaFixtureBusinessRows(rows)).toEqual([rows[0], rows[4]])
+    expect(onlyPublicBusinessRows(rows)).toEqual([rows[0]])
   })
 
   it('returns an empty pool for null database results', () => {

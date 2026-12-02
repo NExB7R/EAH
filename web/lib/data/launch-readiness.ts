@@ -116,8 +116,9 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       .from('businesses')
       .select('*', { count: 'exact', head: true })
       .eq('is_published', true)
-      .not('slug', 'like', 'demo-%')
-      .not('slug', 'like', 'eah-qa-test-%')
+      .not('slug', 'ilike', 'demo-%')
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
     const n = realCount ?? 0
     items.push({
       id: 'real-businesses',

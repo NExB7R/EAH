@@ -43,9 +43,3 @@ export async function checkCanInteract(userId: string): Promise<StandingCheck> {
   }
 }
 
-export async function runStandingsExpiry(): Promise<number> {
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('expire_standings')
-  if (error) return 0
-  return typeof data === 'number' && Number.isFinite(data) ? data : 0
-}
