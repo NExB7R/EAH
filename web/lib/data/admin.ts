@@ -1,5 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
+import 'server-only'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Data
@@ -194,9 +196,31 @@ export type FeaturedBusiness = {
 }
 
 export async function getFeaturedBusinesses(): Promise<FeaturedBusiness[]> {
-  const supabase = await createClient()
+  const service = createServiceClient()
+  const { data, error } = await service
+    .from('businesses')
+    .select(
+      'id, name, slug, business_type, area, cover_image_url, is_published, is_featured, featured_pin, featured_order, featured_until, created_at',
+    )
+    .eq('is_published', true)
+    .not('slug', 'ilike', 'qa-test-%')
+    .not('slug', 'ilike', 'eah-qa-test-%')
+    .order('is_featured', { ascending: false })
+    .order('featured_pin', { ascending: false })
+    .order('featured_order', { ascending: true })
+    .order('created_at', { ascending: false })
+    .limit(200)
 
-  const { data } = await supabase
+  if (error) {
+    console.error('[featured] public business lookup failed:', error.message)
+    return []
+  }
+  return (data ?? []) as FeaturedBusiness[]
+}
+
+export async function getAdminFeaturedBusinesses(): Promise<FeaturedBusiness[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
     .from('businesses')
     .select(
       'id, name, slug, business_type, area, cover_image_url, is_published, is_featured, featured_pin, featured_order, featured_until, created_at',
@@ -208,6 +232,7 @@ export async function getFeaturedBusinesses(): Promise<FeaturedBusiness[]> {
     .order('created_at', { ascending: false })
     .limit(200)
 
+  if (error) return []
   return (data ?? []) as FeaturedBusiness[]
 }
 
