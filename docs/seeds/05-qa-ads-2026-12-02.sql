@@ -1,0 +1,61 @@
+-- ============================================================
+-- EAH — QA Seed: Ads (2026-12-02)
+-- Requires: 01 (50 businesses) + ad_slots exist
+-- Creates: 2 home_banner + 2 home_feed active + 1 paused + 1 pending
+-- Cleanup: 99-cleanup-qa-2026-12-02.sql
+-- ============================================================
+
+BEGIN;
+
+DO $$
+BEGIN
+  IF (SELECT COUNT(*) FROM businesses WHERE slug LIKE 'qa-test-%') != 50 THEN
+    RAISE EXCEPTION 'Requires 50 QA businesses.';
+  END IF;
+  IF (SELECT COUNT(*) FROM ad_slots WHERE code IN ('home_banner','home_feed')) < 2 THEN
+    RAISE EXCEPTION 'ad_slots missing home_banner/home_feed.';
+  END IF;
+END $$;
+
+INSERT INTO ads (
+  slot_id, title, description, image_url, link_url, link_type,
+  target_business_id, starts_at, ends_at, status, impressions, clicks
+)
+SELECT
+  (SELECT id FROM ad_slots WHERE code = 'home_banner'),
+  v.title, v.description, v.image_url, v.link_url, 'business',
+  b.id, NOW() - INTERVAL '3 days', NOW() + INTERVAL '27 days',
+  v.status, v.impressions, v.clicks
+FROM (VALUES
+  ('عرض افتتاح كشري التحرير', 'خصم 20% لأول 100 طلب — جرّب طعم البيت', 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=1200&h=600&fit=crop&q=80', 'qa-test-koshary-tahrir', 'active', 3420, 128),
+  ('مشويات البركة — العرض الأول', 'ميكس مشاوي لشخصين بسعر خاص، الأسبوع ده بس', 'https://images.unsplash.com/photo-1544025162-d76694265947?w=1200&h=600&fit=crop&q=80', 'qa-test-mashawi-baraka', 'active', 2180, 95),
+  ('صيدلية العزبي — 24 ساعة', 'توصيل مجاني لأي مكان في شبين القناطر', 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=1200&h=600&fit=crop&q=80', 'qa-test-pharmacy-ezaby', 'paused', 890, 34),
+  ('مطعم الشرق — عرض الجمعة', 'وجبة عائلية 4 أفراد بسعر مميز', 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&h=600&fit=crop&q=80', 'qa-test-sharq-rest', 'pending', 0, 0)
+) AS v(title, description, image_url, business_slug, status, impressions, clicks)
+JOIN businesses b ON b.slug = v.business_slug;
+
+INSERT INTO ads (
+  slot_id, title, description, image_url, link_url, link_type,
+  target_business_id, starts_at, ends_at, status, impressions, clicks
+)
+SELECT
+  (SELECT id FROM ad_slots WHERE code = 'home_feed'),
+  v.title, v.description, v.image_url, v.link_url, 'business',
+  b.id, NOW() - INTERVAL '2 days', NOW() + INTERVAL '28 days',
+  'active', v.impressions, v.clicks
+FROM (VALUES
+  ('برجر هاوس — دبل برجر', 'برجر لحم مزدوج + بطاطس + مشروب بسعر خاص', 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&h=400&fit=crop&q=80', 'qa-test-burger-house', 1540, 67),
+  ('توصيل السريع — 30 دقيقة', 'توصيل في 30 دقيقة أو مجاناً', 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&h=400&fit=crop&q=80', 'qa-test-delivery-sareea', 2310, 112)
+) AS v(title, description, image_url, business_slug, impressions, clicks)
+JOIN businesses b ON b.slug = v.business_slug;
+
+DO $$
+DECLARE n_active INT; n_total INT;
+BEGIN
+  SELECT COUNT(*) INTO n_total FROM ads;
+  SELECT COUNT(*) INTO n_active FROM ads WHERE status = 'active';
+  RAISE NOTICE 'Ads: total %, active %', n_total, n_active;
+  IF n_active < 4 THEN RAISE EXCEPTION 'Expected 4+ active ads, got %', n_active; END IF;
+END $$;
+
+COMMIT;
