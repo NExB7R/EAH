@@ -19,7 +19,7 @@ export default async function MerchantTrustPage() {
     <div>
       <AccountPageHeader
         title="سمعة نشاطك"
-        description="بيانات واضحة تساعد العملاء على فهم نشاطك وسجل التعاملات."
+        description="بيانات واضحة تساعد المشترين على فهم نشاطك وسجل التعاملات."
       />
       <section className={styles.summaryGrid} aria-label="مؤشرات سمعة النشاط">
         <article className={styles.summaryCard}>
@@ -34,7 +34,7 @@ export default async function MerchantTrustPage() {
         </article>
         <article className={styles.summaryCard}>
           <span className={styles.summaryIcon}><StarIcon size={20} /></span>
-          <span className={styles.summaryLabel}>تقييمات العملاء</span>
+          <span className={styles.summaryLabel}>تقييمات المشترين</span>
           <strong className={styles.summaryValue}>
             {business.rating_count > 0 ? `${business.rating_avg.toFixed(1)} / 5` : 'لا توجد تقييمات بعد'}
           </strong>
@@ -54,7 +54,7 @@ export default async function MerchantTrustPage() {
         <h2 className={styles.helpTitle}>إزاي تحسن سمعة نشاطك؟</h2>
         <ul className={styles.helpList}>
           <li>✅ حافظ على معلومات النشاط وصوره ومواعيده محدثة.</li>
-          <li>✅ وضّح حالة الطلب للعميل وتابع الطلبات حتى اكتمالها.</li>
+          <li>✅ وضّح حالة الطلب للمشتري وتابع الطلبات حتى اكتمالها.</li>
           <li>✅ اطلب تقييمًا بعد تجربة حقيقية، وتجنب التقييمات الوهمية أو المتبادلة.</li>
           <li>✅ تعامل مع الشكاوى بجدية؛ البلاغ وحده لا يثبت مخالفة، لكن الأدلة المثبتة قد تستدعي مراجعة الإدارة.</li>
         </ul>
@@ -63,7 +63,7 @@ export default async function MerchantTrustPage() {
       <section className={styles.noticeCard}>
         <AlertIcon size={17} />
         <p>
-          نقاط المشاركة والمشاهدات والإعجابات ليست دليلًا على جودة التعامل، ولا ترفع ترتيب سمعة نشاطك. لن يظهر للعميل رقم مصداقية افتراضي؛ تظهر له التقييمات وسجل الطلبات والتوثيق كلٌّ بمعناه.
+          نقاط المشاركة والمشاهدات والإعجابات ليست دليلًا على جودة التعامل، ولا ترفع ترتيب سمعة نشاطك. لن يظهر للمشتري رقم مصداقية افتراضي؛ تظهر له التقييمات وسجل الطلبات والتوثيق كلٌّ بمعناه.
         </p>
       </section>
       <section className={styles.footer}>
