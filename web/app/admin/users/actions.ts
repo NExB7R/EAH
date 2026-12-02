@@ -5,7 +5,6 @@ import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
 import { logAudit } from '@/lib/logging/audit'
-import { createClient } from '@/lib/supabase/server'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Users Actions
@@ -333,44 +332,97 @@ export async function togglePremium(userId: string): Promise<Result> {
 // Standing Cockpit Actions (Admin Only)
 // ═══════════════════════════════════════════════════════════
 
-export async function manageStandingAction(formData: FormData) {
-  const userId = formData.get('userId') as string
-  const action = formData.get('action') as string // 'pardon', 'warn', 'restrict', 'suspend'
-  const reason = formData.get('reason') as string
-  const durationDays = parseInt(formData.get('durationDays') as string || '0', 10)
+const manageStandingSchema = z.object({
+  userId: z.string().uuid(),
+  action: z.enum(['pardon', 'warn', 'restrict', 'suspend']),
+  reason: z.string().trim().max(300).optional(),
+  durationDays: z.coerce.number().int().min(0).max(3650),
+})
 
-  const supabase = await createClient()
-  
-  // حساب تاريخ الانتهاء لو مؤقت
-  let expiresAt = null
-  if (durationDays > 0) {
-    expiresAt = new Date()
-    expiresAt.setDate(expiresAt.getDate() + durationDays)
+export async function manageStandingAction(formData: FormData): Promise<Result> {
+  const ctx = await requireAdmin()
+  if (!ctx.ok) return ctx
+
+  const parsed = manageStandingSchema.safeParse({
+    userId: String(formData.get('userId') ?? ''),
+    action: String(formData.get('action') ?? ''),
+    reason: String(formData.get('reason') ?? ''),
+    durationDays: formData.get('durationDays') ?? '0',
+  })
+  if (!parsed.success) {
+    return { ok: false, error: 'بيانات إجراء الالتزام غير صحيحة' }
   }
 
-  // تحديد الحالة الجديدة بناءً على الإجراء
-  let newStanding = 'good'
-  if (action === 'warn') newStanding = 'warning'
-  if (action === 'restrict') newStanding = 'restricted'
-  if (action === 'suspend') newStanding = 'suspended'
-  if (action === 'pardon') {
-    newStanding = 'good'
-    expiresAt = null // إعفاء بيمسح التاريخ
+  const { userId, action, durationDays } = parsed.data
+  const reason = parsed.data.reason || 'تعديل يدوي من الإدارة'
+  if (userId === ctx.userId) {
+    return { ok: false, error: 'لا يمكن تعديل حالة الالتزام لحسابك من هذه الشاشة' }
   }
 
-  const { data, error } = await supabase.rpc('admin_manage_standing', {
+  const admin = createServiceClient()
+  const { data: profile, error: profileError } = await admin
+    .from('profiles')
+    .select('id')
+    .eq('id', userId)
+    .maybeSingle()
+  if (profileError) return { ok: false, error: 'تعذر التحقق من المستخدم المستهدف' }
+  if (!profile) return { ok: false, error: 'المستخدم المستهدف غير موجود' }
+
+  const { data: targetRole, error: roleError } = await admin
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (roleError) return { ok: false, error: 'تعذر التحقق من دور المستخدم المستهدف' }
+  if (targetRole?.role === 'super_admin') {
+    return { ok: false, error: 'لا يمكن تعديل حالة التزام حساب الأدمن المحمي' }
+  }
+
+  const newStanding: Record<typeof action, string> = {
+    pardon: 'good',
+    warn: 'warning',
+    restrict: 'restricted',
+    suspend: 'suspended',
+  }
+
+  let expiresAt: string | null = null
+  if (action !== 'pardon' && durationDays > 0) {
+    const expiry = new Date()
+    expiry.setDate(expiry.getDate() + durationDays)
+    expiresAt = expiry.toISOString()
+  }
+
+  const { error } = await ctx.supabase.rpc('admin_manage_standing', {
     p_user_id: userId,
     p_action: action,
-    p_new_standing: newStanding,
-    p_expires_at: expiresAt ? expiresAt.toISOString() : null,
-    p_reason: reason || 'تعديل يدوي من الإدارة'
+    p_new_standing: newStanding[action],
+    p_expires_at: expiresAt,
+    p_reason: reason,
   })
 
   if (error) {
-    console.error('Standing action failed:', error)
-    return { ok: false, error: 'حدث خطأ أثناء تنفيذ الإجراء' }
+    console.error('[admin-standing] update failed:', error.message)
+    return { ok: false, error: 'تعذر حفظ إجراء الالتزام. لم يتم تأكيد التغيير.' }
   }
 
+  try {
+    await logAudit(admin, {
+      actorUserId: ctx.userId,
+      action: 'user.standing.update',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: {
+        standing_action: action,
+        new_standing: newStanding[action],
+        expires_at: expiresAt,
+        reason,
+      },
+    })
+  } catch (auditError) {
+    console.error('[admin-standing] audit logging failed:', auditError)
+  }
+
+  revalidatePath('/admin/users')
   revalidatePath(`/admin/users/${userId}`)
   return { ok: true }
 }
