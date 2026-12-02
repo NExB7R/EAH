@@ -7,7 +7,7 @@ export const ROLE_THEME: Record<
   { label: string; gradient: string; soft: string; onSoft: string }
 > = {
   super_admin: {
-    label: 'سوبر أدمن',
+    label: 'الأدمن',
     gradient: 'linear-gradient(135deg,#8b5cf6,#6d28d9)',
     soft: '#ede9fe',
     onSoft: '#5b21b6',
@@ -19,7 +19,7 @@ export const ROLE_THEME: Record<
     onSoft: '#3730a3',
   },
   merchant: {
-    label: 'تاجر',
+    label: 'البايع',
     gradient: 'linear-gradient(135deg,#10b981,#047857)',
     soft: '#d1fae5',
     onSoft: '#065f46',
@@ -31,7 +31,7 @@ export const ROLE_THEME: Record<
     onSoft: '#92400e',
   },
   customer: {
-    label: 'عميل',
+    label: 'المشتري',
     gradient: 'linear-gradient(135deg,#0ea5e9,#0369a1)',
     soft: '#e0f2fe',
     onSoft: '#075985',
@@ -43,5 +43,5 @@ export const BADGE_META: Record<BadgeKind, { label: string; bg: string; fg: stri
   premium: { label: 'مميز', bg: '#f59e0b', fg: '#1f2937' },
   new: { label: 'جديد', bg: '#22c55e', fg: '#ffffff' },
   advertiser: { label: 'معلن', bg: '#f59e0b', fg: '#1f2937' },
-  merchant: { label: 'تاجر', bg: '#10b981', fg: '#ffffff' },
+  merchant: { label: 'البايع', bg: '#10b981', fg: '#ffffff' },
 }
