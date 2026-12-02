@@ -69,7 +69,8 @@ export async function submitOrder(
 
   // Check publication, ownership and the activity-level order flag before reading order settings.
   // This is authoritative even when a client bypasses the order button or submits stale page data.
-  const { data: biz, error: businessError } = await supabase
+  const privileged = createServiceClient()
+  const { data: biz, error: businessError } = await privileged
     .from('businesses')
     .select('id, name, slug, owner_profile_id, is_published, accepts_orders')
     .eq('id', businessId)
