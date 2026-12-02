@@ -8,6 +8,7 @@ import { toInAppOrderCandidate } from './in-app-order-availability-core'
 import { isWhatsAppChannelAvailable } from './contact-availability-utils'
 import { isPromotionActive } from './promotion-status'
 import type { Business, BusinessType } from './businesses'
+import { isQaFixtureBusinessSlug } from './published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Suggested Businesses (Recommendation)
@@ -70,6 +71,7 @@ function normalizeBusiness(raw: Record<string, unknown>): Business {
 async function normalizeBusinesses(data: unknown[] | null): Promise<Business[]> {
   if (!data || data.length === 0) return []
   const rows = data.map((row) => row as Record<string, unknown>)
+    .filter((row) => !isQaFixtureBusinessSlug(row.slug))
   let configuredWhatsAppIds = new Set<string>()
 
   let configuredInAppOrderIds = new Set<string>()
@@ -119,6 +121,7 @@ const getTopRated = unstable_cache(
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
       .not('slug', 'like', 'eah-qa-test-%')
       .order('rating_count', { ascending: false })
       .order('rating_avg', { ascending: false })
@@ -130,7 +133,7 @@ const getTopRated = unstable_cache(
     if (error) return []
     return await normalizeBusinesses(data)
   },
-  ['suggest-top-rated-v2'],
+  ['suggest-top-rated-v3'],
   { revalidate: 60, tags: ['businesses'] },
 )
 
@@ -212,6 +215,7 @@ export async function getSuggestedBusinesses(userId: string | null): Promise<Sug
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
       .not('slug', 'like', 'eah-qa-test-%')
       .eq('area', AREA_DEFAULT)
       .order('rating_count', { ascending: false })
@@ -238,7 +242,8 @@ export async function getSuggestedBusinesses(userId: string | null): Promise<Sug
     .from('businesses')
     .select(BUSINESS_COLUMNS)
     .eq('is_published', true)
-    .not('slug', 'like', 'eah-qa-test-%')
+    .not('slug', 'like', 'qa-test-%')
+      .not('slug', 'like', 'eah-qa-test-%')
     .in('business_type', rankedTypes)
     .order('rating_count', { ascending: false })
     .order('rating_avg', { ascending: false })
