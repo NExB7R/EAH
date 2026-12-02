@@ -7,6 +7,8 @@ import OffersStrip from '@/components/offers-strip'
 import NewRow from '@/components/new-row'
 import NearbyGrid from '@/components/nearby-grid'
 import SuggestedSection from '@/components/suggested-section'
+import HowToUseEah from '@/components/how-to-use-eah'
+import ThreeWorlds from '@/components/three-worlds'
 import AdSlot from '@/components/ad-slot'
 import ChipScrollHandler from '@/components/chip-scroll-handler'
 import {
@@ -53,6 +55,7 @@ export default async function Home({ searchParams }: Props) {
       />
       <ChipScrollHandler target={params.scroll} />
       <HomeHero isLoggedIn={!!session} hasBusiness={!!business} />
+      <HowToUseEah />
       <Suspense fallback={null}>
         <HomeSections typeFilter={params.type} />
       </Suspense>
@@ -165,6 +168,7 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
       <div id="suggested">
         <SuggestedSection />
       </div>
+      <ThreeWorlds />
     </>
   )
 }
