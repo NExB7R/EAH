@@ -34,6 +34,26 @@ WITH CHECK (
   )
 );
 
+DROP POLICY IF EXISTS registered_account_only_business_activities_delete
+  ON public.business_activities;
+CREATE POLICY registered_account_only_business_activities_delete
+ON public.business_activities
+AS RESTRICTIVE
+FOR DELETE
+TO public
+USING (
+  (SELECT auth.uid()) IS NOT NULL
+  AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+  AND EXISTS (
+    SELECT 1
+    FROM public.businesses AS b
+    WHERE b.id = business_activities.business_id
+      AND b.is_published = true
+      AND b.slug NOT ILIKE 'qa-test-%'
+      AND b.slug NOT ILIKE 'eah-qa-test-%'
+  )
+);
+
 -- Likes are also user-specific; public totals are maintained separately.
 DROP POLICY IF EXISTS likes_public_read ON public.comment_likes;
 DROP POLICY IF EXISTS likes_select_self ON public.comment_likes;
@@ -42,6 +62,28 @@ ON public.comment_likes
 FOR SELECT
 TO authenticated
 USING (user_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS registered_account_only_comment_likes_delete
+  ON public.comment_likes;
+CREATE POLICY registered_account_only_comment_likes_delete
+ON public.comment_likes
+AS RESTRICTIVE
+FOR DELETE
+TO public
+USING (
+  (SELECT auth.uid()) IS NOT NULL
+  AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+  AND EXISTS (
+    SELECT 1
+    FROM public.business_comments AS c
+    JOIN public.businesses AS b ON b.id = c.business_id
+    WHERE c.id = comment_likes.comment_id
+      AND c.status = 'approved'
+      AND b.is_published = true
+      AND b.slug NOT ILIKE 'qa-test-%'
+      AND b.slug NOT ILIKE 'eah-qa-test-%'
+  )
+);
 
 -- Thread followers' user IDs are used only by a server-side notification helper.
 -- It now reads followers through the authenticated service boundary.
@@ -52,6 +94,29 @@ ON public.comment_thread_follows
 FOR SELECT
 TO authenticated
 USING (user_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS registered_account_only_comment_thread_follows_delete
+  ON public.comment_thread_follows;
+CREATE POLICY registered_account_only_comment_thread_follows_delete
+ON public.comment_thread_follows
+AS RESTRICTIVE
+FOR DELETE
+TO public
+USING (
+  (SELECT auth.uid()) IS NOT NULL
+  AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+  AND EXISTS (
+    SELECT 1
+    FROM public.business_comments AS c
+    JOIN public.businesses AS b ON b.id = c.business_id
+    WHERE c.id = comment_thread_follows.root_comment_id
+      AND c.business_id = comment_thread_follows.business_id
+      AND c.status = 'approved'
+      AND b.is_published = true
+      AND b.slug NOT ILIKE 'qa-test-%'
+      AND b.slug NOT ILIKE 'eah-qa-test-%'
+  )
+);
 
 DROP POLICY IF EXISTS bfc_read ON public.business_food_categories;
 CREATE POLICY bfc_read
@@ -251,6 +316,26 @@ WITH CHECK (
     WHERE c.id = comment_thread_follows.root_comment_id
       AND c.business_id = comment_thread_follows.business_id
       AND c.status = 'approved'
+      AND b.is_published = true
+      AND b.slug NOT ILIKE 'qa-test-%'
+      AND b.slug NOT ILIKE 'eah-qa-test-%'
+  )
+);
+
+DROP POLICY IF EXISTS registered_account_only_business_comments_delete
+  ON public.business_comments;
+CREATE POLICY registered_account_only_business_comments_delete
+ON public.business_comments
+AS RESTRICTIVE
+FOR DELETE
+TO public
+USING (
+  (SELECT auth.uid()) IS NOT NULL
+  AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+  AND EXISTS (
+    SELECT 1
+    FROM public.businesses AS b
+    WHERE b.id = business_comments.business_id
       AND b.is_published = true
       AND b.slug NOT ILIKE 'qa-test-%'
       AND b.slug NOT ILIKE 'eah-qa-test-%'
