@@ -263,7 +263,7 @@
 | `data/announcements.ts` | getActiveAnnouncements | EAH — Announcements Data |
 | `data/app-texts.ts` | getAppTexts | EAH — App Texts Reader (cached 60s) |
 | `data/area-list.ts` | AREAS | Static area names shared by server and client UI. Keep this module browser-safe. |
-| `data/areas.ts` | AREAS, getActiveAreas | EAH — Areas (قرى وعزب في نطاق 15 كم من شبين القناطر) |
+| `data/areas.ts` | getActiveAreas | المنطقة الافتراضية |
 | `data/audit.ts` | getUserAuditEvents | — |
 | `data/badges.ts` | getBadgeCatalogWithStatus, runBadgeChecks | EAH — Badges Data |
 | `data/business-completeness.ts` | computeBusinessCompleteness, getGradeLabel | EAH — Business Completeness (2026-11-09) |
