@@ -7,6 +7,17 @@ export type StandingCheck = {
   expiresAt: string | null
 }
 
+export function getStandingErrorMessage(standing: StandingCheck): string {
+  const expiryDate = standing.expiresAt ? new Date(standing.expiresAt) : null
+  const expiry =
+    expiryDate && Number.isFinite(expiryDate.getTime())
+      ? ` لحد ${expiryDate.toLocaleDateString('ar-EG')}`
+      : ''
+  const statusLabel = standing.standing === 'suspended' ? 'موقوف' : 'مقيد'
+
+  return `حسابك ${statusLabel} من التفاعل${expiry}. السبب: ${standing.reason ?? 'مخالفة الشروط'}`
+}
+
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
   return value as Record<string, unknown>
