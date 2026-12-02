@@ -258,7 +258,7 @@
 | `data/admin-business.ts` | getBusinessById, getBusinessOwnerCandidates | EAH — Admin Business Detail (Service Role — bypass RLS) |
 | `data/admin-orders.ts` | getAdminOrders, computeAdminOrdersStats, getAdminOrderFlowStats | Admin Orders — centralized view across businesses |
 | `data/admin-user-detail.ts` | getAdminUserDetail, getStandingEvents, getViolationStats | — |
-| `data/admin.ts` | getAdminStats, getBusinessesByStatus, getAdminRecent, getFeaturedBusinesses, getAudienceCounts, … | EAH — Admin Data |
+| `data/admin.ts` | getAdminStats, getBusinessesByStatus, getAdminRecent, getFeaturedBusinesses, getAdminFeaturedBusinesses, … | EAH — Admin Data |
 | `data/ads.ts` | getActiveAdsForSlot, getMyAds, getAllAds, getAdSlots | EAH — Ads Data |
 | `data/announcements.ts` | getActiveAnnouncements | EAH — Announcements Data |
 | `data/app-texts.ts` | getAppTexts | EAH — App Texts Reader (cached 60s) |
