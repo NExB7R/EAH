@@ -32,7 +32,6 @@ describe('published business discovery pool', () => {
     expect(onlyPublishedBusinessRows(rows)).toEqual([{ id: 'published', is_published: true }])
   })
 
-
   it('recognizes current and legacy QA fixture slug prefixes', () => {
     expect(isQaFixtureBusinessSlug('qa-test-restaurant-01')).toBe(true)
     expect(isQaFixtureBusinessSlug('eah-qa-test-restaurant-01')).toBe(true)
