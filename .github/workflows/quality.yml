@@ -231,7 +231,9 @@ jobs:
             docs/migrations/2026-11-03-function-search-path-hardening.sql \
             docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql \
             docs/migrations/2026-11-06-public-search-resource-guard.sql \
-            docs/migrations/2026-12-02-public-qa-fixture-boundary.sql \
+            docs/migrations/2026-12-02-public-business-qa-boundary.sql \
+            docs/migrations/2026-12-02-public-child-qa-boundary.sql \
+            docs/migrations/2026-12-02-public-search-definer-hardening.sql \
           do
             echo "::group::Applying $migration to the isolated test database"
             psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
