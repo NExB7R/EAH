@@ -173,12 +173,13 @@ SELECT is(
         'handle_trust_event_autopilot',
         'expire_standings',
         'force_phone_whatsapp_private',
-        'touch_2fa_updated_at'
+        'touch_2fa_updated_at',
+        'search_businesses'
       ])
       AND p.proconfig @> ARRAY['search_path=pg_catalog, public']
   ),
-  5,
-  'all five reviewed functions use a fixed search_path'
+  6,
+  'all six reviewed functions use a fixed search_path'
 );
 
 SELECT is(has_function_privilege('anon', 'public.search_businesses(text, text, text, text, integer, integer)', 'EXECUTE'), true, 'public discovery RPC remains executable by anon');
