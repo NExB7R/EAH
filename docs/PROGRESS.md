@@ -1523,3 +1523,15 @@
 - فحوص GitHub على SHA البرمجي `935209ec9dfe9c8267a870ebc295d8100f9f6ae2`: Quality Gate `46873114629` ✅، CodeQL `46873114727` ✅، Invariants `46873114564` ✅. تغييرات المستندات بعد ذلك لا تؤثر على هذه النتيجة.
 - حدود التحقق: اختبارات RLS وpgTAP وE2E البصرية لم تُنفذ. نجاح وظيفة RLS في CI يعني أن التخطي المنضبط عمل، وليس أن سياسات قاعدة البيانات اختُبرت.
 - تم تحديث `AGENTS.md` و`CONSTITUTION.md` و`NEW_SESSION_BRIEF.md` و`HANDOFF.md` و`QUALITY_GATES.md` و`PRODUCT_SPEC.md` و`ROLES_MATRIX.md` و`ERROR_REGISTER.md` لتوثيق pre-launch/main-only والمصطلحات الصحيحة والحدود غير المختبرة.
+
+## متابعة 2026-12-02 — RLS للتفاعلات وحالة الالتزام
+
+- أضيفت شروط RLS مقيدة (RESTRICTIVE) للإدخال والتعديل والحذف في سجلات الأنشطة والتعليقات والتقييمات والإعجابات ومتابعات النقاش، وتشترط نشاطًا أب منشورًا وغير QA (`qa-test-*` و`eah-qa-test-*`).
+- القراءة العامة لصفوف `business_activities` و`comment_likes` و`comment_thread_follows` استُبدلت بقراءة ذاتية للمستخدم المسجل فقط. أُبقيت أعداد الإعجابات/المتابعات الملخصة في حقول العرض بدل كشف UUIDs.
+- أُضيفت migrations `2026-11-06-standing-system.sql` و`2026-11-06-autopilot-v2-severity.sql` إلى سلسلة CI قبل `2026-11-20-can-interact-scope-authenticated-user.sql` وملفات 2026-12؛ هذا يمنع فشل QA بسبب غياب الدوال التي ستُشدد لاحقًا.
+- pgTAP boundary test أصبح `plan(63)` مع 20 `results_eq` و19 `is` و24 `ok`. لا يُنفذ بسبب عدم وجود قاعدة QA منفصلة؛ لا تستخدم نجاح تخطي الوظيفة كدليل RLS.
+- تم توحيد فحص حالة الالتزام في الرسائل، وإضافة فحص قبل إنشاء المفضلة/المتابعة/الإعجاب، بما في ذلك عمليات offline flush. إزالة تفاعل سابق تظل مسموحة للحساب المقيد.
+- `manageStandingAction` أصبح يستخدم `requireAdmin()` وZod، يتحقق من المستخدم المستهدف، يمنع استهداف الذات/الأدمن، ويتحقق من `rpcResult.ok` قبل إرجاع نجاح. كما تعيد Migration 2026-12 تعريف `admin_manage_standing()` لتطبيق هذه القيود داخل DB نفسها.
+- **مخاطرة إنتاج مفتوحة:** الفحص المباشر للقراءة فقط أكد أن `can_interact(uuid)` ما زالت SECURITY DEFINER مع EXECUTE عام وتسمح بفحص UUID حساب آخر وكشف standing/reason/expiry. Migration الإصلاح `2026-11-20-can-interact-scope-authenticated-user.sql` واختبارها موجودان في Git/CI chain فقط، ولم يطبقا على EAH. لا تعتبر هذا التسريب مغلقًا.
+- آخر SHA كود وقت هذا التحديث `5959ddd74565187be0b4ce469babd91b3aca6291`. آخر SHA اكتملت عليه Quality Gate وCodeQL وInvariants وContext Map بالكامل `5d694ea94f3bfa37b4ec2dd56ed28f22f6b6e968`; فحوص الكود الأحدث كانت قيد التشغيل. تحقّق من النتائج المرتبطة بالـSHA الحالي قبل أي اعتماد.
+- لا توجد تغييرات على قاعدة Supabase أو بياناتها أو Storage، ولا نشر Vercel. EAH قبل الإطلاق والعمل على main فقط.
