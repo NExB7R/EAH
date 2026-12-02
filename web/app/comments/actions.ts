@@ -7,8 +7,41 @@ import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { createNotification } from '@/lib/notifications/server'
 import { getRootCommentId, getThreadFollowers } from '@/lib/data/comments'
 import { checkCanInteract } from '@/lib/auth/standing'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 type ActionResult = { ok: true } | { ok: false; error: string }
+
+async function isPublicNonFixtureBusiness(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  businessId: string,
+  slug: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('businesses')
+    .select('id, slug')
+    .eq('id', businessId)
+    .eq('slug', slug)
+    .eq('is_published', true)
+    .maybeSingle()
+
+  return !error && !!data && !isQaFixtureBusinessSlug(data.slug)
+}
+
+async function isPublicNonFixtureComment(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  commentId: string,
+  slug: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('business_comments')
+    .select('business_id')
+    .eq('id', commentId)
+    .eq('status', 'approved')
+    .maybeSingle()
+
+  if (error || !data) return false
+  return isPublicNonFixtureBusiness(supabase, data.business_id, slug)
+}
 
 // ─── إنشاء تعليق ───
 export async function createComment(
@@ -33,19 +66,9 @@ export async function createComment(
     return { ok: false, error: "حسابك " + statusLabel + " من التفاعل" + expiry + ". السبب: " + (standing.reason ?? "مخالفة الشروط") }
   }
 
-  const { data: business, error: businessError } = await supabase
-    .from('businesses')
-    .select('id')
-    .eq('id', businessId)
-    .eq('slug', slug)
-    .eq('is_published', true)
-    .maybeSingle()
-
-  if (businessError) {
-    console.error('[comment] business availability lookup failed:', businessError.message)
-    return { ok: false, error: 'تعذر التحقق من إتاحة التعليق دلوقتي. حاول مرة أخرى.' }
+  if (!(await isPublicNonFixtureBusiness(supabase, businessId, slug))) {
+    return { ok: false, error: 'التعليق متاح على الأنشطة المنشورة فقط' }
   }
-  if (!business) return { ok: false, error: 'التعليق متاح على الأنشطة المنشورة فقط' }
 
   const parentId = formData.get('parent_id')?.toString() || null
   if (parentId) {
@@ -197,6 +220,10 @@ export async function likeComment(commentId: string, slug: string): Promise<Acti
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل أو تدخل بحساب مسجل الأول' }
 
+  if (!(await isPublicNonFixtureComment(supabase, commentId, slug))) {
+    return { ok: false, error: 'التعليق غير متاح' }
+  }
+
   const { error } = await supabase
     .from('comment_likes')
     .insert({ comment_id: commentId, user_id: user.id })
@@ -217,6 +244,10 @@ export async function unlikeComment(commentId: string, slug: string): Promise<Ac
     data: { user },
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل أو تدخل بحساب مسجل الأول' }
+
+  if (!(await isPublicNonFixtureComment(supabase, commentId, slug))) {
+    return { ok: false, error: 'التعليق غير متاح' }
+  }
 
   const { error } = await supabase
     .from('comment_likes')
@@ -243,7 +274,7 @@ export async function deleteComment(commentId: string, slug: string): Promise<Ac
 
   const { data: existing, error: lookupError } = await supabase
     .from('business_comments')
-    .select('id')
+    .select('id, business_id')
     .eq('id', commentId)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -253,6 +284,9 @@ export async function deleteComment(commentId: string, slug: string): Promise<Ac
     return { ok: false, error: 'تعذر التحقق من التعليق. حاول مرة أخرى.' }
   }
   if (!existing) return { ok: false, error: 'التعليق مش موجود أو مش بتاعك' }
+  if (!(await isPublicNonFixtureBusiness(supabase, existing.business_id, slug))) {
+    return { ok: false, error: 'التعليق غير متاح' }
+  }
 
   const { count, error } = await supabase
     .from('business_comments')
@@ -285,7 +319,7 @@ export async function editComment(
 
   const { data: existing, error: existingError } = await supabase
     .from('business_comments')
-    .select('user_id, created_at')
+    .select('user_id, business_id, created_at')
     .eq('id', commentId)
     .maybeSingle()
 
@@ -295,6 +329,9 @@ export async function editComment(
   }
   if (!existing) return { ok: false, error: 'التعليق مش موجود' }
   if (existing.user_id !== user.id) return { ok: false, error: 'مش تعليقك' }
+  if (!(await isPublicNonFixtureBusiness(supabase, existing.business_id, slug))) {
+    return { ok: false, error: 'التعليق غير متاح' }
+  }
 
   const ageMs = Date.now() - new Date(existing.created_at).getTime()
   if (!Number.isFinite(ageMs) || ageMs < 0 || ageMs > 15 * 60 * 1000) {
@@ -342,6 +379,9 @@ export async function toggleFollowThread(
 
   const rootId = await getRootCommentId(commentId)
   if (!rootId) return { ok: false, error: 'التعليق مش موجود' }
+  if (!(await isPublicNonFixtureComment(supabase, rootId, slug))) {
+    return { ok: false, error: 'النقاش غير متاح' }
+  }
 
   // فحص إنه متابع حالياً
   const { data: existing, error: followLookupError } = await supabase
