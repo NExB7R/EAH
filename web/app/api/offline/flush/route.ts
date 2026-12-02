@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
     }
     if (!business || isQaFixtureBusinessSlug(business.slug)) {
       return NextResponse.json(
-        { ok: false, error: 'activity_unavailable', discard: true },
+        { ok: false, error: 'activity_unavailable', discard: true, code: 'ACTIVITY_NOT_PUBLIC' },
         { status: 409 },
       )
     }
@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
     }
     if (!comment) {
       return NextResponse.json(
-        { ok: false, error: 'comment_unavailable', discard: true },
+        { ok: false, error: 'comment_unavailable', discard: true, code: 'COMMENT_NOT_PUBLIC' },
         { status: 409 },
       )
     }
