@@ -430,6 +430,19 @@ REVOKE ALL PRIVILEGES ON FUNCTION public.reply_to_review(uuid, text)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.reply_to_review(uuid, text) TO authenticated;
 
+-- Legacy viewer lookup had a delivery_driver role branch, but the product
+-- contract contains only admin/merchant/customer and the app has no callsite.
+-- Keep this RPC server-only if it exists in the target schema.
+DO $block$
+BEGIN
+  IF to_regprocedure('public.search_customer_for_viewer(text)') IS NOT NULL THEN
+    EXECUTE 'ALTER FUNCTION public.search_customer_for_viewer(text) SET search_path = pg_catalog, public';
+    EXECUTE 'REVOKE ALL PRIVILEGES ON FUNCTION public.search_customer_for_viewer(text) FROM PUBLIC, anon, authenticated';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.search_customer_for_viewer(text) TO service_role';
+  END IF;
+END;
+$block$;
+
 -- Trigger functions are invoked by PostgreSQL triggers, not through PostgREST RPC.
 -- Revoke direct execution without affecting trigger invocation.
 ALTER FUNCTION public.notify_merchant_on_review() SET search_path = pg_catalog, public;
