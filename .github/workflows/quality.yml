@@ -240,6 +240,8 @@ jobs:
             docs/migrations/2026-11-02-admin-owner-rpc-server-only.sql \
             docs/migrations/2026-10-29-business-media-image-sync.sql \
             docs/migrations/2026-11-03-function-search-path-hardening.sql \
+            docs/migrations/2026-11-06-standing-system.sql \
+            docs/migrations/2026-11-06-autopilot-v2-severity.sql \
             docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql \
             docs/migrations/2026-11-06-public-search-resource-guard.sql \
             docs/migrations/2026-12-02-public-business-qa-boundary.sql \
