@@ -15,15 +15,17 @@
 - لا تحذف بيانات QA الحالية تلقائيًا؛ بقاء المنتج قبل الإطلاق لا يعني أن أي سجل أو ملف تخزين يمكن حذفه بلا مراجعة.
 
 ### Git والحالة البرمجية
-- آخر دمج إلى `main`: PR #59، commit `68676ed7714dcf19943022d022b5aff14b6c819c`.
+- آخر دمج لميزة استبعاد بيانات QA: PR #59، commit `68676ed7714dcf19943022d022b5aff14b6c819c`. استمر العمل بعد ذلك مباشرة على `main` بتعديلات أحادية الملف.
+- آخر SHA برمجي اجتاز فحوص الكود: `935209ec9dfe9c8267a870ebc295d8100f9f6ae2`. آخر HEAD حالي للمستودع وثّق بعده تحديثات مستندات فقط في `d03b7d825d26978e9318c3f74a680c9376d86eb4`.
 - شمل الدمج استبعاد البادئتين `qa-test-*` و`eah-qa-test-*` من مسارات الاكتشاف العام والاقتراحات والتفاصيل والعروض وSitemap وإحصائيات العرض وأدوات AI، مع اختبارات وحدة.
 - قُسّمت migrations الخاصة بحدود البيانات العامة وتشديد SECURITY DEFINER إلى ثلاثة ملفات مراجعة:
   - `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
   - `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
   - `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
 - حُذف `trust-bar` وملف CSS المرتبط به بعد التأكد من عدم وجود callsites.
-- Quality Gate وCodeQL وInvariants نجحت على SHA الفرع `b6efb5e8e292f54ef3682ec1eac73cd1b420a538` قبل الدمج. وظيفة RLS كانت **skipped**؛ لا تسجل اختبارات RLS/pgTAP على أنها نجحت أو نُفذت.
-- شُغّلت Invariants وCodeQL على merge commit `68676ed...` بنجاح، وكان Quality Gate قيد التشغيل عند آخر فحص؛ أعد التحقق من نتيجة الـrun قبل اعتماد الحالة النهائية.
+- على SHA `935209ec9dfe9c8267a870ebc295d8100f9f6ae2`: Quality Gate run `46873114629` نجح، CodeQL run `46873114727` نجح، وInvariants run `46873114564` نجح. Quality Gate شمل TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack build وVitest وnpm audit للإنتاج وKnip وjscpd.
+- وظيفة `rls-tests` في run `46873114629` انتهت بنجاح **لأنها تخطّت** خطوات Supabase/pgTAP بعد عدم وجود `SUPABASE_DB_URL`؛ لم تُطبّق migrations ولم تُشغّل اختبارات RLS. هذا ليس نجاح RLS.
+- وظيفة Context Map نجحت على SHA `68676ed...`. آخر التعديلات اللاحقة كانت على مستندات فقط ولا تشغّل Quality workflow بحسب `paths-ignore`.
 
 ### Supabase وبيانات ما قبل الإطلاق
 - مشروع Supabase المتصل الوحيد: `EAH`، Project Ref `npmpiivmdksdirrumbmt`. هو قاعدة العمل الأساسية رغم أن اسمه/إعداده التقني Production؛ **حالة المنتج التسويقية ما زالت قبل الإطلاق**.
