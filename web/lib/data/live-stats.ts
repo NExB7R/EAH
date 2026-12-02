@@ -43,7 +43,9 @@ export const getLiveStats = unstable_cache(
       supabase
         .from('businesses')
         .select('id', { count: 'exact', head: true })
-        .eq('is_published', true),
+        .eq('is_published', true)
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%'),
       supabase.from('profiles').select('*', { count: 'exact', head: true }),
       supabase
         .from('business_reviews')
@@ -55,7 +57,12 @@ export const getLiveStats = unstable_cache(
         .select('*', { count: 'exact', head: true })
         .gte('occurred_at', todayIso),
       supabase.from('business_reviews').select('dimensions').eq('status', 'approved').limit(5000),
-      supabase.from('businesses').select('area').eq('is_published', true).not('area', 'is', null),
+      supabase.from('businesses')
+        .select('area')
+        .eq('is_published', true)
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
+        .not('area', 'is', null),
       supabase
         .from('page_view_events')
         .select('visitor_id')
@@ -99,7 +106,7 @@ export const getLiveStats = unstable_cache(
       areasServed: uniqueAreas.size,
     }
   },
-  ['live-stats'],
+  ['live-stats-v2'],
   { revalidate: 300, tags: ['live-stats'] },
 )
 
