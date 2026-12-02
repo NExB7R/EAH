@@ -23,7 +23,7 @@ function isExpiringSoon(until: string | null): boolean {
   return exp > now && exp <= week
 }
 
-function computeStats(businesses: Awaited<ReturnType<typeof getFeaturedBusinesses>>): Stats {
+function computeStats(businesses: Awaited<ReturnType<typeof getAdminFeaturedBusinesses>>): Stats {
   const featured = businesses.filter((b) => b.is_featured)
   return {
     total: featured.length,
