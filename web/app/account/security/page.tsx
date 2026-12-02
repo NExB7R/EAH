@@ -13,9 +13,7 @@ export default async function SecurityPage() {
       ? 'super_admin'
       : session.role === 'merchant'
         ? 'merchant'
-        : session.hasActiveAds
-          ? 'advertiser'
-          : 'customer'
+        : 'customer'
 
   return (
     <div>
