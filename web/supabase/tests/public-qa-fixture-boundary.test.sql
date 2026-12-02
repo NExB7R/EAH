@@ -1,0 +1,188 @@
+-- Public data visibility and sensitive SECURITY DEFINER RPC regression tests.
+-- Run only after 2026-12-02-public-qa-fixture-boundary.sql on the isolated QA database.
+BEGIN;
+
+SELECT plan(37);
+
+-- The QA and public sentinels are created transactionally and rolled back at the end.
+DO $$
+DECLARE
+  v_suffix text := replace(gen_random_uuid()::text, '-', '');
+  v_qa_id uuid := gen_random_uuid();
+  v_public_id uuid := gen_random_uuid();
+BEGIN
+  INSERT INTO public.businesses (id, name, slug, business_type, source, is_published)
+  VALUES
+    (v_qa_id, 'EAH RLS boundary sentinel QA ' || v_suffix, 'qa-test-rls-boundary-' || v_suffix, 'misc', 'admin', true),
+    (v_public_id, 'EAH RLS boundary sentinel public ' || v_suffix, 'public-rls-boundary-' || v_suffix, 'misc', 'admin', true);
+
+  INSERT INTO public.offers (business_id, title, is_published)
+  VALUES
+    (v_qa_id, 'QA RLS boundary sentinel ' || v_suffix, true),
+    (v_public_id, 'Public RLS boundary sentinel ' || v_suffix, true);
+
+  INSERT INTO public.business_media (business_id, media_type, storage_path, sort_order, is_published)
+  VALUES
+    (v_qa_id, 'gallery', 'qa-rls-boundary-sentinel/' || v_suffix || '.webp', 1, true),
+    (v_public_id, 'gallery', 'public-rls-boundary-sentinel/' || v_suffix || '.webp', 1, true);
+
+  INSERT INTO public.business_contact_methods (business_id, method_type, value, is_public)
+  VALUES
+    (v_qa_id, 'website', 'https://qa-rls-boundary.invalid/' || v_suffix, true),
+    (v_public_id, 'website', 'https://public-rls-boundary.invalid/' || v_suffix, true);
+END;
+$$;
+
+-- Anonymous public requests.
+SET LOCAL ROLE anon;
+
+SELECT results_eq(
+  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'qa-test-rls-boundary-%'$$,
+  ARRAY[0]::int[],
+  'anon: QA fixture businesses stay hidden'
+);
+SELECT results_eq(
+  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'public-rls-boundary-%'$$,
+  ARRAY[1]::int[],
+  'anon: genuine public businesses remain visible'
+);
+SELECT results_eq(
+  $$SELECT count(title)::int FROM public.offers WHERE title LIKE 'QA RLS boundary sentinel %'$$,
+  ARRAY[0]::int[],
+  'anon: offers linked to QA fixtures stay hidden'
+);
+SELECT results_eq(
+  $$SELECT count(title)::int FROM public.offers WHERE title LIKE 'Public RLS boundary sentinel %'$$,
+  ARRAY[1]::int[],
+  'anon: offers linked to public businesses remain visible'
+);
+SELECT results_eq(
+  $$SELECT count(storage_path)::int FROM public.business_media WHERE storage_path LIKE 'qa-rls-boundary-sentinel/%'$$,
+  ARRAY[0]::int[],
+  'anon: media linked to QA fixtures stay hidden'
+);
+SELECT results_eq(
+  $$SELECT count(storage_path)::int FROM public.business_media WHERE storage_path LIKE 'public-rls-boundary-sentinel/%'$$,
+  ARRAY[1]::int[],
+  'anon: media linked to public businesses remain visible'
+);
+SELECT results_eq(
+  $$SELECT count(value)::int FROM public.business_contact_methods WHERE value LIKE 'https://qa-rls-boundary.invalid/%'$$,
+  ARRAY[0]::int[],
+  'anon: public contact methods linked to QA fixtures stay hidden'
+);
+SELECT results_eq(
+  $$SELECT count(value)::int FROM public.business_contact_methods WHERE value LIKE 'https://public-rls-boundary.invalid/%'$$,
+  ARRAY[1]::int[],
+  'anon: public contact methods linked to public businesses remain visible'
+);
+SELECT results_eq(
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE slug LIKE 'qa-test-rls-boundary-%'$$,
+  ARRAY[0]::int[],
+  'anon: SECURITY DEFINER discovery RPC excludes QA fixtures'
+);
+SELECT results_eq(
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE slug LIKE 'public-rls-boundary-%'$$,
+  ARRAY[1]::int[],
+  'anon: SECURITY DEFINER discovery RPC keeps real public records'
+);
+
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub', '', true);
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
+SET LOCAL ROLE authenticated;
+
+SELECT results_eq(
+  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'qa-test-rls-boundary-%'$$,
+  ARRAY[0]::int[],
+  'authenticated without ownership: QA fixture businesses stay hidden'
+);
+SELECT results_eq(
+  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'public-rls-boundary-%'$$,
+  ARRAY[1]::int[],
+  'authenticated: public businesses remain visible'
+);
+SELECT results_eq(
+  $$SELECT count(title)::int FROM public.offers WHERE title LIKE 'QA RLS boundary sentinel %'$$,
+  ARRAY[0]::int[],
+  'authenticated without ownership: QA offers stay hidden'
+);
+SELECT results_eq(
+  $$SELECT count(title)::int FROM public.offers WHERE title LIKE 'Public RLS boundary sentinel %'$$,
+  ARRAY[1]::int[],
+  'authenticated: public offers remain visible'
+);
+SELECT results_eq(
+  $$SELECT count(storage_path)::int FROM public.business_media WHERE storage_path LIKE 'qa-rls-boundary-sentinel/%'$$,
+  ARRAY[0]::int[],
+  'authenticated without ownership: QA media stay hidden'
+);
+SELECT results_eq(
+  $$SELECT count(storage_path)::int FROM public.business_media WHERE storage_path LIKE 'public-rls-boundary-sentinel/%'$$,
+  ARRAY[1]::int[],
+  'authenticated: public media remain visible'
+);
+SELECT results_eq(
+  $$SELECT count(value)::int FROM public.business_contact_methods WHERE value LIKE 'https://qa-rls-boundary.invalid/%'$$,
+  ARRAY[0]::int[],
+  'authenticated without ownership: QA contact methods stay hidden'
+);
+SELECT results_eq(
+  $$SELECT count(value)::int FROM public.business_contact_methods WHERE value LIKE 'https://public-rls-boundary.invalid/%'$$,
+  ARRAY[1]::int[],
+  'authenticated: public contact methods remain visible'
+);
+SELECT results_eq(
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE slug LIKE 'qa-test-rls-boundary-%'$$,
+  ARRAY[0]::int[],
+  'authenticated: SECURITY DEFINER discovery RPC excludes QA fixtures'
+);
+SELECT results_eq(
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE slug LIKE 'public-rls-boundary-%'$$,
+  ARRAY[1]::int[],
+  'authenticated: SECURITY DEFINER discovery RPC keeps real public records'
+);
+
+RESET ROLE;
+
+SELECT is(has_function_privilege('anon', 'public.expire_standings()', 'EXECUTE'), false, 'anon cannot execute the standings mutation RPC');
+SELECT is(has_function_privilege('authenticated', 'public.expire_standings()', 'EXECUTE'), false, 'authenticated cannot execute the standings mutation RPC');
+SELECT is(has_function_privilege('service_role', 'public.expire_standings()', 'EXECUTE'), true, 'service_role retains standings maintenance execution');
+
+SELECT is(has_function_privilege('anon', 'public.check_trigger_status(text, text)', 'EXECUTE'), false, 'anon cannot inspect arbitrary trigger metadata');
+SELECT is(has_function_privilege('authenticated', 'public.check_trigger_status(text, text)', 'EXECUTE'), false, 'browser sessions cannot inspect arbitrary trigger metadata');
+SELECT is(has_function_privilege('service_role', 'public.check_trigger_status(text, text)', 'EXECUTE'), true, 'server health checks retain trigger metadata access');
+
+SELECT is(has_function_privilege('anon', 'public.handle_trust_event_autopilot()', 'EXECUTE'), false, 'anon cannot directly execute the trust autopilot trigger');
+SELECT is(has_function_privilege('authenticated', 'public.handle_trust_event_autopilot()', 'EXECUTE'), false, 'browser sessions cannot directly execute the trust autopilot trigger');
+SELECT is(has_function_privilege('anon', 'public.notify_merchant_on_review()', 'EXECUTE'), false, 'anon cannot directly execute the review notification trigger');
+SELECT is(has_function_privilege('authenticated', 'public.notify_merchant_on_review()', 'EXECUTE'), false, 'browser sessions cannot directly execute the review notification trigger');
+SELECT is(has_function_privilege('anon', 'public.force_phone_whatsapp_private()', 'EXECUTE'), false, 'anon cannot directly execute the contact privacy trigger');
+SELECT is(has_function_privilege('authenticated', 'public.force_phone_whatsapp_private()', 'EXECUTE'), false, 'browser sessions cannot directly execute the contact privacy trigger');
+SELECT is(has_function_privilege('anon', 'public.touch_2fa_updated_at()', 'EXECUTE'), false, 'anon cannot directly execute the 2FA timestamp trigger');
+SELECT is(has_function_privilege('authenticated', 'public.touch_2fa_updated_at()', 'EXECUTE'), false, 'browser sessions cannot directly execute the 2FA timestamp trigger');
+
+SELECT is(
+  (
+    SELECT count(*)::int
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname = ANY (ARRAY[
+        'notify_merchant_on_review',
+        'handle_trust_event_autopilot',
+        'expire_standings',
+        'force_phone_whatsapp_private',
+        'touch_2fa_updated_at'
+      ])
+      AND p.proconfig @> ARRAY['search_path=pg_catalog, public']
+  ),
+  5,
+  'all five reviewed functions use a fixed search_path'
+);
+
+SELECT is(has_function_privilege('anon', 'public.search_businesses(text, text, text, text, integer, integer)', 'EXECUTE'), true, 'public discovery RPC remains executable by anon');
+SELECT is(has_function_privilege('authenticated', 'public.search_businesses(text, text, text, text, integer, integer)', 'EXECUTE'), true, 'public discovery RPC remains executable by authenticated users');
+
+SELECT * FROM finish();
+ROLLBACK;
