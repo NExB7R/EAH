@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { commentImageUrlsSchema, commentSchema } from '@/lib/validations/comment'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { createNotification } from '@/lib/notifications/server'
@@ -12,11 +13,16 @@ import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 type ActionResult = { ok: true } | { ok: false; error: string }
 
 async function isPublicNonFixtureBusiness(
-  supabase: Awaited<ReturnType<typeof createClient>>,
   businessId: string,
   slug: string,
 ): Promise<boolean> {
-  const { data, error } = await supabase
+  let privileged: ReturnType<typeof createServiceClient>
+  try {
+    privileged = createServiceClient()
+  } catch {
+    return false
+  }
+  const { data, error } = await privileged
     .from('businesses')
     .select('id, slug')
     .eq('id', businessId)
@@ -28,11 +34,16 @@ async function isPublicNonFixtureBusiness(
 }
 
 async function isPublicNonFixtureComment(
-  supabase: Awaited<ReturnType<typeof createClient>>,
   commentId: string,
   slug: string,
 ): Promise<boolean> {
-  const { data, error } = await supabase
+  let privileged: ReturnType<typeof createServiceClient>
+  try {
+    privileged = createServiceClient()
+  } catch {
+    return false
+  }
+  const { data, error } = await privileged
     .from('business_comments')
     .select('business_id')
     .eq('id', commentId)
@@ -40,7 +51,7 @@ async function isPublicNonFixtureComment(
     .maybeSingle()
 
   if (error || !data) return false
-  return isPublicNonFixtureBusiness(supabase, data.business_id, slug)
+  return isPublicNonFixtureBusiness(data.business_id, slug)
 }
 
 // ─── إنشاء تعليق ───
@@ -64,7 +75,7 @@ export async function createComment(
     return { ok: false, error: getStandingErrorMessage(standing) }
   }
 
-  if (!(await isPublicNonFixtureBusiness(supabase, businessId, slug))) {
+  if (!(await isPublicNonFixtureBusiness(businessId, slug))) {
     return { ok: false, error: 'التعليق متاح على الأنشطة المنشورة فقط' }
   }
 
@@ -141,7 +152,7 @@ export async function createComment(
     const toNotify = followers.filter((fid) => fid !== user.id)
 
     // معلومات النشاط للـ deep link
-    const { data: bizInfo } = await supabase
+    const { data: bizInfo } = await createServiceClient()
       .from('businesses')
       .select('name')
       .eq('id', businessId)
@@ -181,11 +192,17 @@ export async function createComment(
   }
 
   // إشعار للتاجر المرتبط بالنشاط (إذا لم يكن هو كاتب التعليق)
-  const { data: biz } = await supabase
-    .from('businesses')
-    .select('owner_profile_id, name')
-    .eq('id', businessId)
-    .maybeSingle()
+  let biz: { owner_profile_id: string | null; name: string } | null = null
+  try {
+    const { data } = await createServiceClient()
+      .from('businesses')
+      .select('owner_profile_id, name')
+      .eq('id', businessId)
+      .maybeSingle()
+    biz = data
+  } catch {
+    // Notification enrichment must not undo a successfully saved comment.
+  }
 
   if (biz?.owner_profile_id && biz.owner_profile_id !== user.id && !parsed.data.parent_id) {
     void createNotification({
@@ -221,7 +238,7 @@ export async function likeComment(commentId: string, slug: string): Promise<Acti
   const standing = await checkCanInteract(user.id)
   if (!standing.can) return { ok: false, error: getStandingErrorMessage(standing) }
 
-  if (!(await isPublicNonFixtureComment(supabase, commentId, slug))) {
+  if (!(await isPublicNonFixtureComment(commentId, slug))) {
     return { ok: false, error: 'التعليق غير متاح' }
   }
 
@@ -380,7 +397,7 @@ export async function toggleFollowThread(
 
   const rootId = await getRootCommentId(commentId)
   if (!rootId) return { ok: false, error: 'التعليق مش موجود' }
-  if (!(await isPublicNonFixtureComment(supabase, rootId, slug))) {
+  if (!(await isPublicNonFixtureComment(rootId, slug))) {
     return { ok: false, error: 'النقاش غير متاح' }
   }
 
