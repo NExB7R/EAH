@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { strictLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Reports Actions (Anti-Fraud)
@@ -56,12 +57,23 @@ export async function submitReport(formData: FormData): Promise<Result> {
   let targetExists = false
 
   if (d.entityType === 'business') {
-    const { data } = await service.from('businesses').select('id').eq('id', d.entityId).eq('is_published', true).maybeSingle()
-    targetExists = !!data
+    const { data } = await service
+      .from('businesses')
+      .select('id, slug')
+      .eq('id', d.entityId)
+      .eq('is_published', true)
+      .maybeSingle()
+    targetExists = !!data && !isQaFixtureBusinessSlug(data.slug)
   } else if (d.entityType === 'review') {
-    const { data } = await service.from('business_reviews').select('id, user_id').eq('id', d.entityId).eq('status', 'approved').maybeSingle()
+    const { data } = await service
+      .from('business_reviews')
+      .select('id, user_id, businesses!inner(slug)')
+      .eq('id', d.entityId)
+      .eq('status', 'approved')
+      .maybeSingle()
     if (data?.user_id === user.id) return { ok: false, error: 'مش ممكن تبلّغ عن تقييمك أنت' }
-    targetExists = !!data
+    const linkedBusiness = data?.businesses as unknown as { slug: string } | null
+    targetExists = !!data && !!linkedBusiness && !isQaFixtureBusinessSlug(linkedBusiness.slug)
   } else {
     const { data } = await service.from('profiles').select('id').eq('id', d.entityId).maybeSingle()
     targetExists = !!data
