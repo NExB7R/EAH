@@ -16,14 +16,14 @@
 
 ### Git والحالة البرمجية
 - آخر دمج لميزة استبعاد بيانات QA: PR #59، commit `68676ed7714dcf19943022d022b5aff14b6c819c`. استمر العمل بعد ذلك مباشرة على `main` فقط.
-- أحدث SHA في `main` عند تحديث هذا القسم: `a85ba92464745cfe85f5741bd279875491f70180`. آخر SHA اكتملت عليه كل فحوص الكود الأربع هو `2834beff6657b8fdeaf79d7559ffbf1ad5416e27`؛ تغييرات SQL/tests والـworkflow الأحدث لها تشغيلات مستقلة قيد التحقق.
+- أحدث SHA في `main` عند تحديث هذا القسم: `8fdb22b19f9fe47927f06a99bb8940a9ad003b23`. آخر SHA اكتملت عليه Quality Gate وCodeQL وInvariants هو `a85ba92464745cfe85f5741bd279875491f70180`؛ فحوص SHA الحالي قيد التشغيل.
 - شمل الدمج استبعاد البادئتين `qa-test-*` و`eah-qa-test-*` من مسارات الاكتشاف العام والاقتراحات والتفاصيل والعروض وSitemap وإحصائيات العرض وأدوات AI، مع اختبارات وحدة.
 - قُسّمت migrations الخاصة بحدود البيانات العامة وتشديد SECURITY DEFINER إلى ثلاثة ملفات مراجعة:
   - `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
   - `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
   - `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
 - حُذف `trust-bar` وملف CSS المرتبط به بعد التأكد من عدم وجود callsites.
-- على SHA `2834beff6657b8fdeaf79d7559ffbf1ad5416e27`: Quality Gate run `46879363479` ✅، CodeQL run `46879363409` ✅، Invariants run `46879363359` ✅، وContext Map run `46879363356` ✅. شملت Quality Gate فحوص TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack build وVitest وnpm audit للإنتاج وKnip وjscpd.
+- على SHA `a85ba92464745cfe85f5741bd279875491f70180`: Quality Gate run `46880219693` ✅، CodeQL run `46880219520` ✅، وInvariants run `46880219512` ✅. شملت Quality Gate فحوص TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack build وVitest وnpm audit للإنتاج وKnip وjscpd.
 - على SHA `4dcde077d899907fa98de3245e850a06ffa88f11` بدأت Quality Gate وCodeQL بعد تحديث اختبار pgTAP؛ وعلى SHA `a85ba92464745cfe85f5741bd279875491f70180` بدأت CodeQL وInvariants بعد تحديث سلسلة RLS. أعد التحقق من كل run على الـSHA نفسه قبل اعتمادها.
 - وظيفة `rls-tests` انتهت بنجاح تشغيليًا **لأنها تخطّت** خطوات Supabase/pgTAP عند غياب `SUPABASE_DB_URL`؛ لم تُطبق migrations ولم تُشغّل اختبارات قاعدة البيانات. هذا ليس نجاح RLS.
 - سلسلة RLS في Quality workflow تشمل `2026-11-06-standing-system.sql` و`2026-11-06-autopilot-v2-severity.sql` و`2026-11-06-registered-interaction-rpc-hardening.sql` قبل migrations 2026-12، لتجهيز دوال standing والتفاعل القديمة التي يجري اختبار حمايتها.
@@ -32,9 +32,10 @@
 - مشروع Supabase المتصل الوحيد: `EAH`، Project Ref `npmpiivmdksdirrumbmt`. هو قاعدة العمل الأساسية رغم أن اسمه/إعداده التقني Production؛ **حالة المنتج التسويقية ما زالت قبل الإطلاق**.
 - قراءة 2026-12-02 أظهرت 50 نشاطًا كلها `qa-test-*` و10 عروض مرتبطة بها، وصف مستخدم واحد بدور `super_admin`. لا توجد قاعدة QA منفصلة.
 - لا تنشئ بيئة QA مدفوعة ولا تتحمل رسوم فرع Supabase. إذا تعذر تشغيل اختبار DB معزول، اذكره بوضوح على أنه غير منفذ، واعمل فحوصًا ساكنة/قراءة فقط دون اختلاق نجاح.
-- migrations الثلاثة بتاريخ 2026-12-02 موجودة في Git فقط ولم تُطبق على قاعدة Supabase. اختبار pgTAP أصبح يخطط لـ69 assertion؛ لم يُنفذ. أضيفت في hardening حواجز لـ`start_chat`, `request_promo_post`, `reply_to_review` ودوال العد/الميزات العامة. لم تُحذف أو تُعدّل أنشطة أو مستخدمين أو عروض، ولم تُجرَ عمليات تنظيف أو تعديل Storage.
+- migrations الثلاثة بتاريخ 2026-12-02 موجودة في Git فقط ولم تُطبق على قاعدة Supabase. اختبار pgTAP أصبح يخطط لـ78 assertion؛ لم يُنفذ. أضيفت في hardening حواجز لـ`start_chat`, `request_promo_post`, `reply_to_review` ودوال العد/الميزات العامة. لم تُحذف أو تُعدّل أنشطة أو مستخدمين أو عروض، ولم تُجرَ عمليات تنظيف أو تعديل Storage.
 - فحص الإنتاج أكد أن `can_interact(uuid)` ما زالت تسمح حاليًا لـPUBLIC/anon/authenticated بفحص UUID مستخدم آخر وإرجاع standing/reason/expiry؛ Migration `2026-11-20-can-interact-scope-authenticated-user.sql` موجودة في سلسلة QA فقط ولم تُطبق على EAH. اعتبر هذا التسريب قائمًا حتى تطبيق واختبار الإصلاح على قاعدة معتمدة.
 - إجراء `manageStandingAction` في التطبيق أصبح محميًا بـ`requireAdmin()`، والتحقق من المدخلات والهدف؛ وMigration 2026-12-02 تعيد تعريف `admin_manage_standing()` لتمنع تعديل المستدعي أو أي حساب أدمن من داخل قاعدة البيانات أيضًا. ما زالت غير مطبقة.
+- Migration `2026-12-02-public-search-definer-hardening.sql` تضيف حدود QA إلى `start_chat`, `request_promo_post`, `reply_to_review`، وتحمي دوال عدد المتابعين وفحص الميزات، وتثبت search_path وتقيد EXECUTE للدوال الذاتية الحساسة. اختبار pgTAP يتحقق أيضًا أن anon لا يستطيع تنفيذ chat/promo/review-reply RPC.
 - مخزن `business-media` عام وفيه كائنات قديمة غير مرتبطة حاليًا بسجلات `business_media`; راجع مسار الرفع/العرض قبل تغيير سياسة Storage أو حذف كائنات.
 
 ### النشر والجودة
