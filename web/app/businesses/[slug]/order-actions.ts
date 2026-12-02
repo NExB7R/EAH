@@ -8,6 +8,7 @@ import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { canAcceptInAppOrders } from '@/lib/data/order-availability'
 import { normalizeWhatsAppDestination } from '@/lib/data/contact-availability-utils'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 type Result =
   | { ok: true; orderCode: string; orderId: string; whatsappUrl: string }
@@ -24,6 +25,10 @@ export async function submitOrder(
   slug: string,
   formData: FormData,
 ): Promise<Result> {
+  if (isQaFixtureBusinessSlug(slug)) {
+    return { ok: false, error: 'النشاط مش متاح للطلب حالياً' }
+  }
+
   const supabase = await createClient()
   const {
     data: { user },
