@@ -15,23 +15,26 @@
 - لا تحذف بيانات QA الحالية تلقائيًا؛ بقاء المنتج قبل الإطلاق لا يعني أن أي سجل أو ملف تخزين يمكن حذفه بلا مراجعة.
 
 ### Git والحالة البرمجية
-- آخر دمج لميزة استبعاد بيانات QA: PR #59، commit `68676ed7714dcf19943022d022b5aff14b6c819c`. استمر العمل بعد ذلك مباشرة على `main` بتعديلات أحادية الملف.
-- آخر SHA برمجي اجتاز فحوص الكود: `935209ec9dfe9c8267a870ebc295d8100f9f6ae2`. آخر HEAD حالي للمستودع وثّق بعده تحديثات مستندات فقط في `d03b7d825d26978e9318c3f74a680c9376d86eb4`.
+- آخر دمج لميزة استبعاد بيانات QA: PR #59، commit `68676ed7714dcf19943022d022b5aff14b6c819c`. استمر العمل بعد ذلك مباشرة على `main` فقط.
+- أحدث SHA كود في هذه الدفعة: `5959ddd74565187be0b4ce469babd91b3aca6291`. آخر SHA اكتملت عليه كل فحوص الكود قبل التعديلات الأخيرة: `5d694ea94f3bfa37b4ec2dd56ed28f22f6b6e968`؛ فحوص الـSHA الأحدث قيد التشغيل وقت تحديث هذا الملف.
 - شمل الدمج استبعاد البادئتين `qa-test-*` و`eah-qa-test-*` من مسارات الاكتشاف العام والاقتراحات والتفاصيل والعروض وSitemap وإحصائيات العرض وأدوات AI، مع اختبارات وحدة.
 - قُسّمت migrations الخاصة بحدود البيانات العامة وتشديد SECURITY DEFINER إلى ثلاثة ملفات مراجعة:
   - `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
   - `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
   - `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
 - حُذف `trust-bar` وملف CSS المرتبط به بعد التأكد من عدم وجود callsites.
-- على SHA `935209ec9dfe9c8267a870ebc295d8100f9f6ae2`: Quality Gate run `46873114629` نجح، CodeQL run `46873114727` نجح، وInvariants run `46873114564` نجح. Quality Gate شمل TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack build وVitest وnpm audit للإنتاج وKnip وjscpd.
-- وظيفة `rls-tests` في run `46873114629` انتهت بنجاح **لأنها تخطّت** خطوات Supabase/pgTAP بعد عدم وجود `SUPABASE_DB_URL`؛ لم تُطبّق migrations ولم تُشغّل اختبارات RLS. هذا ليس نجاح RLS.
-- وظيفة Context Map نجحت على SHA `68676ed...`. آخر التعديلات اللاحقة كانت على مستندات فقط ولا تشغّل Quality workflow بحسب `paths-ignore`.
+- على SHA `5d694ea94f3bfa37b4ec2dd56ed28f22f6b6e968`: Quality Gate run `46878346687` ✅، CodeQL run `46878346871` ✅، Invariants run `46878346722` ✅، وContext Map run `46878346833` ✅. شملت Quality Gate فحوص TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack build وVitest وnpm audit للإنتاج وKnip وjscpd.
+- على SHA الأحدث `5959ddd74565187be0b4ce469babd91b3aca6291` كانت CodeQL وInvariants قيد التشغيل عند آخر تحقق؛ لا تنسب لها نتيجة SHA السابق. أعد التحقق من run مرتبط بالـSHA نفسه قبل اعتماد الحالة.
+- وظيفة `rls-tests` انتهت بنجاح تشغيليًا **لأنها تخطّت** خطوات Supabase/pgTAP عند غياب `SUPABASE_DB_URL`؛ لم تُطبق migrations ولم تُشغّل اختبارات قاعدة البيانات. هذا ليس نجاح RLS.
+- سلسلة RLS في ملف Quality workflow تشمل الآن `2026-11-06-standing-system.sql` و`2026-11-06-autopilot-v2-severity.sql` قبل migrations 2026-12، حتى تكون دوال `admin_manage_standing()` و`expire_standings()` موجودة في قاعدة الاختبار المعزولة.
 
 ### Supabase وبيانات ما قبل الإطلاق
 - مشروع Supabase المتصل الوحيد: `EAH`، Project Ref `npmpiivmdksdirrumbmt`. هو قاعدة العمل الأساسية رغم أن اسمه/إعداده التقني Production؛ **حالة المنتج التسويقية ما زالت قبل الإطلاق**.
 - قراءة 2026-12-02 أظهرت 50 نشاطًا كلها `qa-test-*` و10 عروض مرتبطة بها، وصف مستخدم واحد بدور `super_admin`. لا توجد قاعدة QA منفصلة.
 - لا تنشئ بيئة QA مدفوعة ولا تتحمل رسوم فرع Supabase. إذا تعذر تشغيل اختبار DB معزول، اذكره بوضوح على أنه غير منفذ، واعمل فحوصًا ساكنة/قراءة فقط دون اختلاق نجاح.
-- migrations الثلاثة موجودة في Git فقط ولم تُطبق على قاعدة Supabase. لم تُحذف أو تُعدّل أنشطة أو مستخدمين أو عروض، ولم تُجرَ عمليات تنظيف أو تعديل Storage.
+- migrations الثلاثة موجودة في Git فقط ولم تُطبق على قاعدة Supabase. اختبار pgTAP أصبح يخطط لـ63 assertion؛ لم يُنفذ. لم تُحذف أو تُعدّل أنشطة أو مستخدمين أو عروض، ولم تُجرَ عمليات تنظيف أو تعديل Storage.
+- فحص الإنتاج أكد أن `can_interact(uuid)` ما زالت تسمح حاليًا لـPUBLIC/anon/authenticated بفحص UUID مستخدم آخر وإرجاع standing/reason/expiry؛ Migration `2026-11-20-can-interact-scope-authenticated-user.sql` موجودة في سلسلة QA فقط ولم تُطبق على EAH. اعتبر هذا التسريب قائمًا حتى تطبيق واختبار الإصلاح على قاعدة معتمدة.
+- إجراء `manageStandingAction` في التطبيق أصبح محميًا بـ`requireAdmin()`، والتحقق من المدخلات والهدف؛ وMigration 2026-12-02 تعيد تعريف `admin_manage_standing()` لتمنع تعديل المستدعي أو أي حساب أدمن من داخل قاعدة البيانات أيضًا. ما زالت غير مطبقة.
 - مخزن `business-media` عام وفيه كائنات قديمة غير مرتبطة حاليًا بسجلات `business_media`; راجع مسار الرفع/العرض قبل تغيير سياسة Storage أو حذف كائنات.
 
 ### النشر والجودة
