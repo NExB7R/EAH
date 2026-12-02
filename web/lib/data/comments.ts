@@ -2,10 +2,10 @@
 // EAH — Comments Data Layer
 // ═══════════════════════════════════════════════════════════
 
+import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { isQaFixtureBusinessSlug } from './published-business-pool'
-import 'server-only'
 
 export type CommentNode = {
   id: string
