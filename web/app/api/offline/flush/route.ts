@@ -18,6 +18,29 @@ const PayloadSchema = z.object({
   payload: z.record(z.string(), z.unknown()),
 })
 
+async function canCreateInteraction(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc('can_interact', { p_user_id: userId })
+  if (error || !data || typeof data !== 'object' || Array.isArray(data)) return null
+
+  const result = data as { can?: unknown }
+  return typeof result.can === 'boolean' ? result.can : null
+}
+
+function restrictedResponse() {
+  return NextResponse.json(
+    {
+      ok: false,
+      error: 'account_restricted',
+      discard: true,
+      code: 'ACCOUNT_RESTRICTED',
+    },
+    { status: 409 },
+  )
+}
+
 export async function POST(req: NextRequest) {
   // 1. Auth
   const supabase = await createClient()
@@ -80,6 +103,12 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === 'add') {
+      const canInteract = await canCreateInteraction(supabase, user.id)
+      if (canInteract === null) {
+        return NextResponse.json({ ok: false, error: 'standing_unavailable' }, { status: 503 })
+      }
+      if (!canInteract) return restrictedResponse()
+
       const { data: existing } = await supabase
         .from('business_activities')
         .select('id')
@@ -159,6 +188,12 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === 'add') {
+      const canInteract = await canCreateInteraction(supabase, user.id)
+      if (canInteract === null) {
+        return NextResponse.json({ ok: false, error: 'standing_unavailable' }, { status: 503 })
+      }
+      if (!canInteract) return restrictedResponse()
+
       const { data: existing } = await supabase
         .from('comment_likes')
         .select('id')
