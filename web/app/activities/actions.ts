@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createNotification } from '@/lib/notifications/server'
 import { runBadgeChecks } from '@/lib/data/badges'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Activity Actions (follow / favorite / like)
@@ -32,6 +33,22 @@ async function toggleActivity(
   // Rate limit — 60 تفاعل / دقيقة (خفيف)
   const rl = await checkRateLimit(apiLimiter, `activity:${user.id}`, { failClosed: true })
   if (!rl.ok) return { ok: false, error: rl.error }
+
+  const { data: business, error: businessError } = await supabase
+    .from('businesses')
+    .select('id, slug, name, owner_profile_id')
+    .eq('id', businessId)
+    .eq('is_published', true)
+    .maybeSingle()
+
+  if (businessError) return { ok: false, error: 'تعذر التحقق من إتاحة النشاط. حاول مرة أخرى.' }
+  if (
+    !business ||
+    business.slug !== slug ||
+    isQaFixtureBusinessSlug(business.slug)
+  ) {
+    return { ok: false, error: 'التفاعل متاح على الأنشطة المنشورة فقط.' }
+  }
 
   // فحص هل موجود
   const { data: existing } = await supabase
@@ -62,23 +79,15 @@ async function toggleActivity(
   if (error) return { ok: false, error: 'تعذر تحديث التفاعل. حاول مرة أخرى.' }
 
   // إشعار للتاجر المرتبط بالنشاط (عند إضافة متابعة جديدة)
-  if (type === 'follow') {
-    const { data: biz } = await supabase
-      .from('businesses')
-      .select('owner_profile_id, name')
-      .eq('id', businessId)
-      .maybeSingle()
-
-    if (biz?.owner_profile_id) {
-      void createNotification({
-        userId: biz.owner_profile_id,
-        type: 'follow_new',
-        title: 'عميل جديد تابع نشاطك',
-        body: `حد تابع ${biz.name} — أول ما تنزل عرض جديد هيوصله إشعار فوري`,
-        deepLink: `/businesses/${slug}`,
-        pushTag: 'follow',
-      }).catch(() => {})
-    }
+  if (type === 'follow' && business.owner_profile_id) {
+    void createNotification({
+      userId: business.owner_profile_id,
+      type: 'follow_new',
+      title: 'مشتري جديد تابع نشاطك',
+      body: `حد تابع ${business.name} — أول ما تنزل عرض جديد هيوصله إشعار فوري`,
+      deepLink: `/businesses/${slug}`,
+      pushTag: 'follow',
+    }).catch(() => {})
   }
 
   revalidatePath(`/businesses/${slug}`)
