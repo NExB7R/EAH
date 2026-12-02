@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getWhatsAppDestinationBusinessIds } from '@/lib/data/contact-availability'
 import { isWhatsAppChannelAvailable } from '@/lib/data/contact-availability-utils'
 import type { ToolDefinition } from './providers'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — AI Tools
@@ -162,6 +163,7 @@ async function toolSearchBusinesses(args: {
     .from('businesses')
     .select('name, slug, business_type, area, hook, is_open, is_verified, rating_avg, rating_count, successful_orders')
     .eq('is_published', true)
+    .not('slug', 'like', 'qa-test-%')
     .not('slug', 'like', 'eah-qa-test-%')
 
   if (type && VALID_TYPES.includes(type)) {
@@ -205,7 +207,9 @@ async function toolSearchBusinesses(args: {
 
 async function toolGetBusinessDetails(args: { slug: string }) {
   const slug = sanitizeSlug(args.slug)
-  if (!slug) return { ok: false, error: 'معرف النشاط غير صحيح' }
+  if (!slug || isQaFixtureBusinessSlug(slug)) {
+    return { ok: false, error: 'النشاط مش موجود' }
+  }
 
   const supabase = createPublicClient()
   const { data, error } = await supabase
@@ -215,6 +219,7 @@ async function toolGetBusinessDetails(args: { slug: string }) {
     )
     .eq('slug', slug)
     .eq('is_published', true)
+    .not('slug', 'like', 'qa-test-%')
     .not('slug', 'like', 'eah-qa-test-%')
     .maybeSingle()
 
@@ -322,6 +327,8 @@ async function toolGetOffers(args: { limit?: number }) {
     `,
     )
     .eq('is_published', true)
+    .eq('business.is_published', true)
+    .not('business.slug', 'like', 'qa-test-%')
     .not('business.slug', 'like', 'eah-qa-test-%')
     .or(`ends_at.is.null,ends_at.gt.${now}`)
     .order('created_at', { ascending: false })
@@ -360,6 +367,7 @@ async function toolGetTrending(args: { limit?: number }) {
     .from('businesses')
     .select('name, slug, business_type, area, rating_avg, rating_count, is_verified, successful_orders, velocity_score, engagement_score')
     .eq('is_published', true)
+    .not('slug', 'like', 'qa-test-%')
     .not('slug', 'like', 'eah-qa-test-%')
     .order('velocity_score', { ascending: false })
     .order('engagement_score', { ascending: false })
@@ -397,6 +405,7 @@ async function toolGetCategories() {
     .from('businesses')
     .select('business_type')
     .eq('is_published', true)
+    .not('slug', 'like', 'qa-test-%')
     .not('slug', 'like', 'eah-qa-test-%')
 
   if (error) {
@@ -440,6 +449,7 @@ async function toolGetBusinessesByArea(args: { area: string; limit?: number }) {
     .from('businesses')
     .select('name, slug, business_type, area, rating_avg, rating_count, is_open, is_verified, successful_orders')
     .eq('is_published', true)
+    .not('slug', 'like', 'qa-test-%')
     .not('slug', 'like', 'eah-qa-test-%')
     .ilike('area', `%${area}%`)
     .order('is_verified', { ascending: false })
