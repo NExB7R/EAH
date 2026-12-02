@@ -10,7 +10,7 @@ import { getInAppOrderAvailableBusinessIds } from './in-app-order-availability'
 import { toInAppOrderCandidate } from './in-app-order-availability-core'
 import { isWhatsAppChannelAvailable } from './contact-availability-utils'
 import { isPromotionActive } from './promotion-status'
-import { getPublishedBusinessLimit, onlyPublishedBusinessRows } from './published-business-pool'
+import { getPublishedBusinessLimit, onlyPublicBusinessRows } from './published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Data Fetching Layer
@@ -199,6 +199,8 @@ export const getPublishedBusinesses = unstable_cache(
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
+      .not('slug', 'like', 'eah-qa-test-%')
       .order('rating_count', { ascending: false })
       .order('rating_avg', { ascending: false })
       .order('successful_orders', { ascending: false })
@@ -210,11 +212,11 @@ export const getPublishedBusinesses = unstable_cache(
       console.error('[data] getPublishedBusinesses error:', error.message)
       return []
     }
-    const publishedRows = onlyPublishedBusinessRows(data)
+    const publishedRows = onlyPublicBusinessRows(data)
     const normalized = await normalizeBusinesses(publishedRows, supabase)
     return normalized.sort((a, b) => getBusinessReputationScore(b) - getBusinessReputationScore(a))
   },
-  ['businesses-published-v4'],
+  ['businesses-published-v5'],
   { revalidate: 60, tags: ['businesses'] },
 )
 
@@ -226,6 +228,7 @@ export const getPublishedBusinessCount = unstable_cache(
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
       .not('slug', 'like', 'eah-qa-test-%')
 
     if (error) {
@@ -234,7 +237,7 @@ export const getPublishedBusinessCount = unstable_cache(
     }
     return count ?? 0
   },
-  ['businesses-published-count-v1'],
+  ['businesses-published-count-v2'],
   { revalidate: 300, tags: ['businesses'] },
 )
 
@@ -253,6 +256,8 @@ export const getFeaturedBusinesses = unstable_cache(
         .from('businesses')
         .select(BUSINESS_COLUMNS)
         .eq('is_published', true)
+        .not('slug', 'like', 'qa-test-%')
+        .not('slug', 'like', 'eah-qa-test-%')
         .eq('is_featured', true)
         .or(`featured_until.is.null,featured_until.gte.${new Date().toISOString()}`)
         .order('featured_pin', { ascending: false })
@@ -286,7 +291,7 @@ export const getFeaturedBusinesses = unstable_cache(
         : rows
     return await normalizeBusinesses(selected, supabase)
   },
-  ['businesses-featured-v4'],
+  ['businesses-featured-v5'],
   { revalidate: 60, tags: ['businesses', 'featured'] },
 )
 // ═══════════════════════════════════════════════════════════
@@ -300,6 +305,8 @@ export const getNewBusinesses = unstable_cache(
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
+      .not('slug', 'like', 'eah-qa-test-%')
       .eq('is_new_project', true)
       .or(`new_until.is.null,new_until.gte.${new Date().toISOString()}`)
       .order('new_until', { ascending: false, nullsFirst: false })
@@ -312,7 +319,7 @@ export const getNewBusinesses = unstable_cache(
     }
     return await normalizeBusinesses(data, supabase)
   },
-  ['businesses-new-v3'],
+  ['businesses-new-v4'],
   { revalidate: 60, tags: ['businesses', 'new'] },
 )
 
@@ -327,6 +334,8 @@ export const getBusinessesByType = unstable_cache(
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
+      .not('slug', 'like', 'eah-qa-test-%')
       .eq('business_type', type)
       .order('rating_count', { ascending: false })
       .order('rating_avg', { ascending: false })
@@ -340,7 +349,7 @@ export const getBusinessesByType = unstable_cache(
     }
     return await normalizeBusinesses(data, supabase)
   },
-  ['businesses-by-type-v3'],
+  ['businesses-by-type-v4'],
   { revalidate: 60, tags: ['businesses'] },
 )
 
@@ -369,6 +378,8 @@ export const getTrendingBusinesses = unstable_cache(
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
+      .not('slug', 'like', 'eah-qa-test-%')
 
     if (countError || count === null) {
       console.error('[data] getTrendingBusinesses count error:', countError?.message)
@@ -389,6 +400,8 @@ export const getTrendingBusinesses = unstable_cache(
             .from('businesses')
             .select(BUSINESS_COLUMNS)
             .eq('is_published', true)
+            .not('slug', 'like', 'qa-test-%')
+            .not('slug', 'like', 'eah-qa-test-%')
             .order('id', { ascending: true })
             .range(offset, offset + pageSize - 1),
         ),
@@ -407,7 +420,7 @@ export const getTrendingBusinesses = unstable_cache(
     const ranked = sortByTrend(rows as Business[])
     return normalizeBusinesses(ranked.slice(0, safeLimit), supabase)
   },
-  ['businesses-trending-v4'],
+  ['businesses-trending-v5'],
   { revalidate: 60, tags: ['businesses', 'trending'] },
 )
 
@@ -443,10 +456,13 @@ export const getActiveOffers = unstable_cache(
       .select(
         `
         id, title, description, price, image_url, starts_at, ends_at, created_at,
-        business:businesses(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders)
+        business:businesses!inner(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders)
       `,
       )
       .eq('is_published', true)
+      .eq('business.is_published', true)
+      .not('business.slug', 'like', 'qa-test-%')
+      .not('business.slug', 'like', 'eah-qa-test-%')
       .or(`ends_at.is.null,ends_at.gt.${now}`)
       .order('created_at', { ascending: false })
       .limit(limit)
@@ -457,7 +473,7 @@ export const getActiveOffers = unstable_cache(
     }
     return (data ?? []) as unknown as Offer[]
   },
-  ['offers-active'],
+  ['offers-active-v2'],
   { revalidate: 300, tags: ['offers'] },
 )
 
@@ -468,7 +484,12 @@ export const getActiveOffers = unstable_cache(
 export const getNearbyBusinesses = unstable_cache(
   async (area?: string, limit = 4): Promise<Business[]> => {
     const supabase = createServiceClient()
-    let q = supabase.from('businesses').select(BUSINESS_COLUMNS).eq('is_published', true)
+    let q = supabase
+      .from('businesses')
+      .select(BUSINESS_COLUMNS)
+      .eq('is_published', true)
+      .not('slug', 'like', 'qa-test-%')
+      .not('slug', 'like', 'eah-qa-test-%')
 
     if (area) q = q.eq('area', area)
 
@@ -485,6 +506,6 @@ export const getNearbyBusinesses = unstable_cache(
     }
     return await normalizeBusinesses(data, supabase)
   },
-  ['businesses-nearby-v3'],
+  ['businesses-nearby-v4'],
   { revalidate: 300, tags: ['businesses'] },
 )
