@@ -3,6 +3,9 @@
 // ═══════════════════════════════════════════════════════════
 
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
+import { isQaFixtureBusinessSlug } from './published-business-pool'
+import 'server-only'
 
 export type CommentNode = {
   id: string
@@ -134,12 +137,39 @@ export async function isFollowingThread(userId: string, rootCommentId: string): 
 
 // ─── كل متابعين الـ thread ───
 export async function getThreadFollowers(rootCommentId: string): Promise<string[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
+  const authClient = await createClient()
+  const {
+    data: { user },
+  } = await authClient.auth.getUser()
+
+  if (!user || user.is_anonymous) return []
+
+  const service = createServiceClient()
+  const { data: comment, error: commentError } = await service
+    .from('business_comments')
+    .select('business_id, businesses!inner(slug, is_published)')
+    .eq('id', rootCommentId)
+    .eq('status', 'approved')
+    .maybeSingle()
+
+  if (commentError || !comment) return []
+
+  const business = comment.businesses as unknown as
+    | { slug: string; is_published: boolean }
+    | null
+  if (!business?.is_published || isQaFixtureBusinessSlug(business.slug)) return []
+
+  const { data, error } = await service
     .from('comment_thread_follows')
     .select('user_id')
     .eq('root_comment_id', rootCommentId)
-  return (data ?? []).map((r) => (r as { user_id: string }).user_id)
+
+  if (error) {
+    console.error('[comments] thread follower lookup failed:', error.message)
+    return []
+  }
+
+  return (data ?? []).map((row) => (row as { user_id: string }).user_id)
 }
 
 // ─── كل الـ root comments اللي المستخدم متابعها (لنشاط معين) ───
