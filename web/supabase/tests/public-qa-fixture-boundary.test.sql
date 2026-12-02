@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(63);
+SELECT plan(66);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -454,6 +454,36 @@ SELECT ok(
       AND policyname='registered_account_only_comment_thread_follows_delete'
   ),
   'thread follow deletes are blocked for hidden comments and QA parents'
+);
+
+SELECT ok(
+  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
+    pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0
+  AND position('is_published' IN
+    pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0,
+  'single-business follower count is scoped to published non-QA parents'
+);
+
+SELECT ok(
+  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.get_follower_counts(uuid[])'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
+    pg_get_functiondef('public.get_follower_counts(uuid[])'::regprocedure)) > 0
+  AND position('is_published' IN
+    pg_get_functiondef('public.get_follower_counts(uuid[])'::regprocedure)) > 0,
+  'batch follower counts are scoped to published non-QA parents'
+);
+
+SELECT ok(
+  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
+    pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0
+  AND position('is_published' IN
+    pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0,
+  'public feature checks hide unpublished and QA activities'
 );
 
 SELECT * FROM finish();
