@@ -2,21 +2,34 @@
 -- Apply after 2026-12-02-public-business-qa-boundary.sql on isolated QA only.
 BEGIN;
 -- Apply the same parent-business visibility boundary to public child resources.
+-- Activity rows contain user IDs and personal follow/favorite behavior.
+-- The application reads only the signed-in user's own activity rows.
 DROP POLICY IF EXISTS activities_select_public ON public.business_activities;
-CREATE POLICY activities_select_public
+DROP POLICY IF EXISTS activities_select_self ON public.business_activities;
+CREATE POLICY activities_select_self
 ON public.business_activities
 FOR SELECT
-TO public
-USING (
-  EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_activities.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
-);
+TO authenticated
+USING (user_id = (SELECT auth.uid()));
+
+-- Likes are also user-specific; public totals are maintained separately.
+DROP POLICY IF EXISTS likes_public_read ON public.comment_likes;
+DROP POLICY IF EXISTS likes_select_self ON public.comment_likes;
+CREATE POLICY likes_select_self
+ON public.comment_likes
+FOR SELECT
+TO authenticated
+USING (user_id = (SELECT auth.uid()));
+
+-- Thread followers' user IDs are used only by a server-side notification helper.
+-- It now reads followers through the authenticated service boundary.
+DROP POLICY IF EXISTS ctf_read_all ON public.comment_thread_follows;
+DROP POLICY IF EXISTS ctf_read_self ON public.comment_thread_follows;
+CREATE POLICY ctf_read_self
+ON public.comment_thread_follows
+FOR SELECT
+TO authenticated
+USING (user_id = (SELECT auth.uid()));
 
 DROP POLICY IF EXISTS bfc_read ON public.business_food_categories;
 CREATE POLICY bfc_read
