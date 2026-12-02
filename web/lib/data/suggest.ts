@@ -1,5 +1,4 @@
 import { unstable_cache } from 'next/cache'
-import { createPublicClient } from '@/lib/supabase/public'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getWhatsAppDestinationBusinessIds } from './contact-availability'
@@ -116,7 +115,7 @@ async function normalizeBusinesses(data: unknown[] | null): Promise<Business[]> 
 
 const getTopRated = unstable_cache(
   async (limit = MAX_RESULTS): Promise<Business[]> => {
-    const supabase = createPublicClient()
+    const supabase = createServiceClient()
     const { data, error } = await supabase
       .from('businesses')
       .select(BUSINESS_COLUMNS)
@@ -146,45 +145,41 @@ async function getUserBusinessTypes(userId: string): Promise<{
 }> {
   const supabase = await createClient()
 
-  const [favRes, followRes] = await Promise.all([
-    supabase
-      .from('favorites')
-      .select('business:businesses(business_type)')
-      .eq('user_id', userId)
-      .limit(50),
-    supabase
-      .from('business_follows')
-      .select('business:businesses(business_type)')
-      .eq('user_id', userId)
-      .limit(50),
-  ])
-
-  const types: BusinessType[] = []
-  const seenIds = new Set<string>()
-
-  const collect = (rows: unknown[] | null) => {
-    if (!rows) return
-    for (const r of rows) {
-      const biz = (r as { business?: { business_type?: BusinessType } | null }).business
-      if (biz?.business_type) types.push(biz.business_type)
-    }
-  }
-
-  collect(favRes.data)
-  collect(followRes.data)
-
-  // جيب IDs المفضلات والمتابعات نفسها
   const [favIds, followIds] = await Promise.all([
     supabase.from('favorites').select('business_id').eq('user_id', userId).limit(50),
     supabase.from('business_follows').select('business_id').eq('user_id', userId).limit(50),
   ])
 
-  for (const r of favIds.data ?? []) {
-    seenIds.add((r as { business_id: string }).business_id)
+  const seenIds = new Set<string>()
+  for (const row of favIds.data ?? []) {
+    seenIds.add((row as { business_id: string }).business_id)
   }
-  for (const r of followIds.data ?? []) {
-    seenIds.add((r as { business_id: string }).business_id)
+  for (const row of followIds.data ?? []) {
+    seenIds.add((row as { business_id: string }).business_id)
   }
+
+  const businessIds = [...seenIds]
+  if (businessIds.length === 0) return { types: [], seenIds, hasHistory: false }
+
+  // Resolve related activity types only on the server; the browser role must
+  // not need direct SELECT access to businesses or owner_profile_id.
+  const privileged = createServiceClient()
+  const { data, error } = await privileged
+    .from('businesses')
+    .select('id, business_type, slug')
+    .in('id', businessIds)
+    .eq('is_published', true)
+    .not('slug', 'ilike', 'qa-test-%')
+    .not('slug', 'ilike', 'eah-qa-test-%')
+
+  if (error) {
+    console.error('[suggest] business type lookup failed:', error.message)
+    return { types: [], seenIds, hasHistory: false }
+  }
+
+  const types = (data ?? [])
+    .map((row) => row.business_type as BusinessType)
+    .filter(Boolean)
 
   return { types, seenIds, hasHistory: types.length > 0 }
 }
@@ -210,7 +205,7 @@ export async function getSuggestedBusinesses(userId: string | null): Promise<Sug
 
   // مسجل بس مفيش تاريخ — الأعلى في المنطقة
   if (!hasHistory) {
-    const supabase = createPublicClient()
+    const supabase = createServiceClient()
     const { data } = await supabase
       .from('businesses')
       .select(BUSINESS_COLUMNS)
@@ -237,7 +232,7 @@ export async function getSuggestedBusinesses(userId: string | null): Promise<Sug
   // مسجل وعنده تاريخ — بناءً على الأنواع
   const rankedTypes = rankTypes(types).slice(0, 3) // أفضل 3 أنواع
 
-  const supabase = createPublicClient()
+  const supabase = createServiceClient()
   const { data, error } = await supabase
     .from('businesses')
     .select(BUSINESS_COLUMNS)
