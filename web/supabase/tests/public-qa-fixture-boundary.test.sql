@@ -1,5 +1,5 @@
 -- Public data visibility and sensitive SECURITY DEFINER RPC regression tests.
--- Run only after 2026-12-02-public-qa-fixture-boundary.sql on the isolated QA database.
+-- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
 SELECT plan(46);
