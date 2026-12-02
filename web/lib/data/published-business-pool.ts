@@ -18,7 +18,6 @@ export function onlyPublishedBusinessRows<T extends object>(rows: T[] | null): T
   )
 }
 
-
 /** QA-only activities are never part of public discovery, regardless of publication state. */
 export function isQaFixtureBusinessSlug(slug: unknown): boolean {
   return typeof slug === 'string' && /^(?:eah-)?qa-test-/i.test(slug)
