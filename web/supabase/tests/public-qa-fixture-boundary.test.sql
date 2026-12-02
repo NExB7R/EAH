@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(66);
+SELECT plan(69);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -484,6 +484,38 @@ SELECT ok(
   AND position('is_published' IN
     pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0,
   'public feature checks hide unpublished and QA activities'
+);
+
+SELECT ok(
+  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
+    pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0
+  AND position('is_published' IN
+    pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0,
+  'start_chat accepts only published non-QA activities'
+);
+
+SELECT ok(
+  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.request_promo_post(uuid, text, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
+    pg_get_functiondef('public.request_promo_post(uuid, text, text)'::regprocedure)) > 0
+  AND position('v_owner IS DISTINCT FROM v_user' IN
+    pg_get_functiondef('public.request_promo_post(uuid, text, text)'::regprocedure)) > 0,
+  'promo post RPC requires ownership of a published non-QA activity'
+);
+
+SELECT ok(
+  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
+    pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
+  AND position($guard$merchant_reply IS NULL$guard$ IN
+    pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
+  AND position($guard$r.status = 'approved'$guard$ IN
+    pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0,
+  'review reply RPC requires an approved review on a published non-QA activity'
 );
 
 SELECT * FROM finish();
