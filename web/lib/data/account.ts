@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import type { Business } from './businesses'
 
 // ═══════════════════════════════════════════════════════════
@@ -52,6 +53,39 @@ export type PointLogItem = {
   reason: string
   balance_after: number
   created_at: string
+}
+
+type PublicBusinessCardRow = Pick<
+  Business,
+  'id' | 'slug' | 'name' | 'area' | 'cover_image_url' | 'business_type' | 'is_open'
+>
+
+async function getPublishedBusinessCards(
+  businessIds: string[],
+): Promise<Map<string, PublicBusinessCardRow>> {
+  const ids = [...new Set(businessIds)].filter(Boolean)
+  if (ids.length === 0) return new Map()
+
+  const privileged = createServiceClient()
+  const { data, error } = await privileged
+    .from('businesses')
+    .select('id, slug, name, area, cover_image_url, business_type, is_open')
+    .in('id', ids)
+    .eq('is_published', true)
+    .not('slug', 'ilike', 'qa-test-%')
+    .not('slug', 'ilike', 'eah-qa-test-%')
+
+  if (error) {
+    console.error('[account] public business cards lookup failed:', error.message)
+    return new Map()
+  }
+
+  return new Map(
+    ((data ?? []) as unknown as PublicBusinessCardRow[]).map((business) => [
+      business.id,
+      business,
+    ]),
+  )
 }
 
 export type NotificationItem = {
@@ -111,69 +145,87 @@ export async function getAccountStats(userId: string): Promise<AccountStats> {
 // ─── Favorites ───
 export async function getFavorites(userId: string): Promise<FavoriteItem[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('favorites')
-    .select(
-      `
-      created_at,
-      business:businesses(id, slug, name, area, cover_image_url, business_type, is_open)
-    `,
-    )
+    .select('business_id, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
 
-  if (!data) return []
-  return data
-    .filter((r) => r.business)
-    .map((r) => ({
-      id: (r.business as unknown as FavoriteItem['business']).id,
-      created_at: r.created_at,
-      business: r.business as unknown as FavoriteItem['business'],
-    }))
+  if (error || !data?.length) return []
+  const businessMap = await getPublishedBusinessCards(
+    data.map((row) => (row as { business_id: string }).business_id),
+  )
+
+  return data.flatMap((row) => {
+    const businessId = (row as { business_id: string }).business_id
+    const business = businessMap.get(businessId)
+    return business
+      ? [{ id: business.id, created_at: row.created_at, business }]
+      : []
+  })
 }
 
 // ─── Following ───
 export async function getFollowing(userId: string): Promise<FollowItem[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('business_follows')
-    .select(
-      `
-      created_at,
-      business:businesses(id, slug, name, area, cover_image_url, business_type, is_open)
-    `,
-    )
+    .select('business_id, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
 
-  if (!data) return []
-  return data
-    .filter((r) => r.business)
-    .map((r) => ({
-      id: (r.business as unknown as FollowItem['business']).id,
-      created_at: r.created_at,
-      business: r.business as unknown as FollowItem['business'],
-    }))
+  if (error || !data?.length) return []
+  const businessMap = await getPublishedBusinessCards(
+    data.map((row) => (row as { business_id: string }).business_id),
+  )
+
+  return data.flatMap((row) => {
+    const businessId = (row as { business_id: string }).business_id
+    const business = businessMap.get(businessId)
+    return business
+      ? [{ id: business.id, created_at: row.created_at, business }]
+      : []
+  })
 }
 
 // ─── Orders ───
 export async function getOrders(userId: string): Promise<OrderItem[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('order_requests')
     .select(
-      `
-      id, order_code, status, items, notes, customer_name, customer_phone, created_at,
-      delivered_at, feedback_rating, feedback_text, feedback_issue_type, feedback_sent_at,
-      payment_method, delivery_address, secondary_phone, attachments,
-      business:businesses(slug, name, area)
-    `,
+      'id, order_code, status, items, notes, customer_name, customer_phone, created_at, delivered_at, feedback_rating, feedback_text, feedback_issue_type, feedback_sent_at, payment_method, delivery_address, secondary_phone, attachments, business_id',
     )
     .eq('customer_profile_id', userId)
     .order('created_at', { ascending: false })
 
-  if (!data) return []
-  return data as unknown as OrderItem[]
+  if (error || !data?.length) return []
+
+  const privileged = createServiceClient()
+  const businessIds = [...new Set(data.map((row) => row.business_id).filter(Boolean))]
+  const { data: businesses, error: businessError } = businessIds.length
+    ? await privileged
+        .from('businesses')
+        .select('id, slug, name, area')
+        .in('id', businessIds)
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
+    : { data: [], error: null }
+
+  if (businessError) {
+    console.error('[account] order business labels lookup failed:', businessError.message)
+  }
+  const businessMap = new Map(
+    (businesses ?? []).map((business) => [
+      business.id,
+      { slug: business.slug, name: business.name, area: business.area },
+    ]),
+  )
+
+  return data.map((row) => ({
+    ...row,
+    business: businessMap.get(row.business_id) ?? null,
+  })) as unknown as OrderItem[]
 }
 
 // ─── Points ───
