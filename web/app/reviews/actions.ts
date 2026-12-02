@@ -8,6 +8,7 @@ import { createNotification } from '@/lib/notifications/server'
 import { runBadgeChecks } from '@/lib/data/badges'
 import { reviewQualityScore } from '@/lib/review-dimensions'
 import { checkCanInteract } from '@/lib/auth/standing'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Review Actions
@@ -42,12 +43,18 @@ export async function submitReview(
 
   const { data: publishedBusiness, error: businessError } = await supabase
     .from('businesses')
-    .select('id')
+    .select('id, slug')
     .eq('id', businessId)
     .eq('is_published', true)
     .maybeSingle()
   if (businessError) return { ok: false, error: 'تعذر التحقق من النشاط. حاول مرة أخرى.' }
-  if (!publishedBusiness) return { ok: false, error: 'التقييم متاح على الأنشطة المنشورة فقط.' }
+  if (
+    !publishedBusiness ||
+    publishedBusiness.slug !== slug ||
+    isQaFixtureBusinessSlug(publishedBusiness.slug)
+  ) {
+    return { ok: false, error: 'التقييم متاح على الأنشطة المنشورة فقط.' }
+  }
 
   const { data: ownedBusiness, error: ownerError } = await supabase
     .from('businesses')
@@ -196,7 +203,7 @@ export async function replyToReview(
 
   const { data: review } = await supabase
     .from('business_reviews')
-    .select('business_id, status, merchant_reply, businesses!inner(owner_profile_id)')
+    .select('business_id, status, merchant_reply, businesses!inner(owner_profile_id, slug)')
     .eq('id', reviewId)
     .maybeSingle()
 
@@ -204,9 +211,14 @@ export async function replyToReview(
   if (review.status !== 'approved') return { ok: false, error: 'الرد متاح بعد اعتماد التقييم من الإدارة' }
   if (review.merchant_reply) return { ok: false, error: 'رديت على التقييم ده قبل كده' }
 
-  const ownerId = (review.businesses as unknown as { owner_profile_id: string } | null)
-    ?.owner_profile_id
-  if (ownerId !== user.id) return { ok: false, error: 'مش التاجر المرتبط بالنشاط' }
+  const linkedBusiness = review.businesses as unknown as
+    | { owner_profile_id: string; slug: string }
+    | null
+  if (!linkedBusiness || isQaFixtureBusinessSlug(linkedBusiness.slug)) {
+    return { ok: false, error: 'التقييم غير متاح' }
+  }
+  const ownerId = linkedBusiness.owner_profile_id
+  if (ownerId !== user.id) return { ok: false, error: 'مش البايع المرتبط بالنشاط' }
 
   const { data: updatedReview, error } = await supabase
     .from('business_reviews')
