@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(69);
+SELECT plan(75);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -484,6 +484,37 @@ SELECT ok(
   AND position('is_published' IN
     pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0,
   'public feature checks hide unpublished and QA activities'
+);
+
+SELECT is(
+  has_function_privilege('anon', 'public.start_chat(uuid, text)', 'EXECUTE'),
+  false,
+  'anonymous callers cannot execute the chat creation RPC'
+);
+SELECT is(
+  has_function_privilege('authenticated', 'public.start_chat(uuid, text)', 'EXECUTE'),
+  true,
+  'registered sessions can execute the chat creation RPC'
+);
+SELECT is(
+  has_function_privilege('anon', 'public.request_promo_post(uuid, text, text)', 'EXECUTE'),
+  false,
+  'anonymous callers cannot execute the promo request RPC'
+);
+SELECT is(
+  has_function_privilege('authenticated', 'public.request_promo_post(uuid, text, text)', 'EXECUTE'),
+  true,
+  'registered sessions can execute the promo request RPC'
+);
+SELECT is(
+  has_function_privilege('anon', 'public.reply_to_review(uuid, text)', 'EXECUTE'),
+  false,
+  'anonymous callers cannot execute the review reply RPC'
+);
+SELECT is(
+  has_function_privilege('authenticated', 'public.reply_to_review(uuid, text)', 'EXECUTE'),
+  true,
+  'registered sessions can execute the review reply RPC'
 );
 
 SELECT ok(
