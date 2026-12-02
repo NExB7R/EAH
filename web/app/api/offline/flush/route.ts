@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
@@ -51,6 +52,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'unauthenticated' }, { status: 401 })
   }
 
+  let privileged: ReturnType<typeof createServiceClient>
+  try {
+    privileged = createServiceClient()
+  } catch {
+    return NextResponse.json({ ok: false, error: 'service_unavailable' }, { status: 503 })
+  }
+
   // 2. Rate limit (30 flushes/min — كافٍ)
   const rl = await checkRateLimit(apiLimiter, `offline-flush:${user.id}`, { failClosed: true })
   if (!rl.ok) {
@@ -85,7 +93,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'invalid_payload' }, { status: 400 })
     }
 
-    const { data: business, error: businessError } = await supabase
+    const { data: business, error: businessError } = await privileged
       .from('businesses')
       .select('id, slug')
       .eq('id', businessId)
@@ -170,7 +178,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const { data: business, error: businessError } = await supabase
+    const { data: business, error: businessError } = await privileged
       .from('businesses')
       .select('slug')
       .eq('id', comment.business_id)
