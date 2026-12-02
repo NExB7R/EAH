@@ -144,7 +144,14 @@ export async function getThreadFollowers(rootCommentId: string): Promise<string[
 
   if (!user || user.is_anonymous) return []
 
-  const service = createServiceClient()
+  let service: ReturnType<typeof createServiceClient>
+  try {
+    service = createServiceClient()
+  } catch (error) {
+    console.error('[comments] service client unavailable for thread notifications:', error)
+    return []
+  }
+
   const { data: comment, error: commentError } = await service
     .from('business_comments')
     .select('business_id, businesses!inner(slug, is_published)')
