@@ -2,7 +2,7 @@
 -- Run only after 2026-12-02-public-qa-fixture-boundary.sql on the isolated QA database.
 BEGIN;
 
-SELECT plan(37);
+SELECT plan(43);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -184,6 +184,49 @@ SELECT is(
 
 SELECT is(has_function_privilege('anon', 'public.search_businesses(text, text, text, text, integer, integer)', 'EXECUTE'), true, 'public discovery RPC remains executable by anon');
 SELECT is(has_function_privilege('authenticated', 'public.search_businesses(text, text, text, text, integer, integer)', 'EXECUTE'), true, 'public discovery RPC remains executable by authenticated users');
+
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='business_activities'
+     AND policyname='activities_select_public'),
+  'public activity rows are scoped to non-QA published businesses'
+);
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='business_food_categories'
+     AND policyname='bfc_read'),
+  'public food categories are scoped to non-QA published businesses'
+);
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='business_comments'
+     AND policyname='comments_public_read'),
+  'approved comments are scoped to non-QA published businesses'
+);
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='business_reviews'
+     AND policyname='reviews_select_approved_or_self'),
+  'approved reviews are scoped to non-QA published businesses while own review access is preserved'
+);
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='coupons'
+     AND policyname='coupons_public_read'),
+  'public coupons are scoped to non-QA published businesses'
+);
+SELECT ok(
+  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='reward_catalog'
+     AND policyname='reward_catalog_public_read'),
+  'business-specific rewards are scoped to non-QA published businesses'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
