@@ -81,6 +81,9 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       .from('businesses')
       .select('*', { count: 'exact', head: true })
       .eq('is_published', true)
+      .not('slug', 'ilike', 'demo-%')
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
     const n = publishedCount ?? 0
     let status: 'ready' | 'warning' | 'blocker' = 'ready'
     let detail = `${n} نشاط منشور`
