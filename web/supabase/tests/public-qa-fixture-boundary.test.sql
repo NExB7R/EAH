@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(78);
+SELECT plan(79);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -563,6 +563,21 @@ SELECT ok(
   (SELECT proconfig @> ARRAY['search_path=pg_catalog, public']
    FROM pg_proc WHERE oid='public.has_feature(uuid, text)'::regprocedure),
   'public feature RPC has a fixed search_path'
+);
+
+SELECT ok(
+  COALESCE(
+    (
+      SELECT
+        NOT has_function_privilege('anon', p.oid, 'EXECUTE')
+        AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE')
+        AND has_function_privilege('service_role', p.oid, 'EXECUTE')
+      FROM pg_proc AS p
+      WHERE p.oid = to_regprocedure('public.search_customer_for_viewer(text)')
+    ),
+    true
+  ),
+  'legacy viewer lookup is absent or restricted to service_role'
 );
 
 SELECT * FROM finish();
