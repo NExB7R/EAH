@@ -152,11 +152,17 @@ export async function createComment(
     const toNotify = followers.filter((fid) => fid !== user.id)
 
     // معلومات النشاط للـ deep link
-    const { data: bizInfo } = await createServiceClient()
-      .from('businesses')
-      .select('name')
-      .eq('id', businessId)
-      .maybeSingle()
+    let bizInfo: { name: string } | null = null
+    try {
+      const { data } = await createServiceClient()
+        .from('businesses')
+        .select('name')
+        .eq('id', businessId)
+        .maybeSingle()
+      bizInfo = data
+    } catch {
+      // Notification enrichment must not undo a successfully saved comment.
+    }
 
     for (const fid of toNotify) {
       void createNotification({
@@ -263,7 +269,7 @@ export async function unlikeComment(commentId: string, slug: string): Promise<Ac
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل أو تدخل بحساب مسجل الأول' }
 
-  if (!(await isPublicNonFixtureComment(supabase, commentId, slug))) {
+  if (!(await isPublicNonFixtureComment(commentId, slug))) {
     return { ok: false, error: 'التعليق غير متاح' }
   }
 
@@ -302,7 +308,7 @@ export async function deleteComment(commentId: string, slug: string): Promise<Ac
     return { ok: false, error: 'تعذر التحقق من التعليق. حاول مرة أخرى.' }
   }
   if (!existing) return { ok: false, error: 'التعليق مش موجود أو مش بتاعك' }
-  if (!(await isPublicNonFixtureBusiness(supabase, existing.business_id, slug))) {
+  if (!(await isPublicNonFixtureBusiness(existing.business_id, slug))) {
     return { ok: false, error: 'التعليق غير متاح' }
   }
 
@@ -347,7 +353,7 @@ export async function editComment(
   }
   if (!existing) return { ok: false, error: 'التعليق مش موجود' }
   if (existing.user_id !== user.id) return { ok: false, error: 'مش تعليقك' }
-  if (!(await isPublicNonFixtureBusiness(supabase, existing.business_id, slug))) {
+  if (!(await isPublicNonFixtureBusiness(existing.business_id, slug))) {
     return { ok: false, error: 'التعليق غير متاح' }
   }
 
