@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { reviewSchema, merchantReplySchema } from '@/lib/validations/review'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { createNotification } from '@/lib/notifications/server'
@@ -29,6 +30,8 @@ export async function submitReview(
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل أو تدخل بحساب مسجل الأول' }
 
+  const privileged = createServiceClient()
+
   // Rate limit — 5 تقييمات / 15 دقيقة
   const rl = await checkRateLimit(strictLimiter, `review:${user.id}`, { failClosed: true })
   if (!rl.ok) return { ok: false, error: rl.error }
@@ -39,7 +42,7 @@ export async function submitReview(
     return { ok: false, error: getStandingErrorMessage(standing) }
   }
 
-  const { data: publishedBusiness, error: businessError } = await supabase
+  const { data: publishedBusiness, error: businessError } = await privileged
     .from('businesses')
     .select('id, slug')
     .eq('id', businessId)
@@ -54,7 +57,7 @@ export async function submitReview(
     return { ok: false, error: 'التقييم متاح على الأنشطة المنشورة فقط.' }
   }
 
-  const { data: ownedBusiness, error: ownerError } = await supabase
+  const { data: ownedBusiness, error: ownerError } = await privileged
     .from('businesses')
     .select('id')
     .eq('id', businessId)
@@ -141,7 +144,7 @@ export async function submitReview(
   })
 
   // إشعار للبايع المرتبط بالنشاط
-  const { data: biz } = await supabase
+  const { data: biz } = await privileged
     .from('businesses')
     .select('owner_profile_id, name')
     .eq('id', businessId)
@@ -197,24 +200,35 @@ export async function replyToReview(
     return { ok: false, error: first?.message ?? 'بيانات غلط' }
   }
 
-  const { data: review } = await supabase
+  const privileged = createServiceClient()
+  const { data: review, error: reviewLookupError } = await privileged
     .from('business_reviews')
-    .select('business_id, status, merchant_reply, businesses!inner(owner_profile_id, slug)')
+    .select('id, business_id, user_id, status, merchant_reply')
     .eq('id', reviewId)
     .maybeSingle()
 
+  if (reviewLookupError) return { ok: false, error: 'تعذر التحقق من التقييم. حاول مرة أخرى.' }
   if (!review) return { ok: false, error: 'التقييم مش موجود' }
   if (review.status !== 'approved') return { ok: false, error: 'الرد متاح بعد اعتماد التقييم من الإدارة' }
   if (review.merchant_reply) return { ok: false, error: 'رديت على التقييم ده قبل كده' }
 
-  const linkedBusiness = review.businesses as unknown as
-    | { owner_profile_id: string; slug: string }
-    | null
-  if (!linkedBusiness || isQaFixtureBusinessSlug(linkedBusiness.slug)) {
+  const { data: linkedBusiness, error: businessLookupError } = await privileged
+    .from('businesses')
+    .select('owner_profile_id, slug, is_published')
+    .eq('id', review.business_id)
+    .maybeSingle()
+
+  if (businessLookupError) return { ok: false, error: 'تعذر التحقق من النشاط. حاول مرة أخرى.' }
+  if (
+    !linkedBusiness ||
+    linkedBusiness.is_published !== true ||
+    isQaFixtureBusinessSlug(linkedBusiness.slug)
+  ) {
     return { ok: false, error: 'التقييم غير متاح' }
   }
-  const ownerId = linkedBusiness.owner_profile_id
-  if (ownerId !== user.id) return { ok: false, error: 'مش البايع المرتبط بالنشاط' }
+  if (linkedBusiness.owner_profile_id !== user.id) {
+    return { ok: false, error: 'مش البايع المرتبط بالنشاط' }
+  }
 
   const { data: updatedReview, error } = await supabase
     .from('business_reviews')
@@ -234,16 +248,10 @@ export async function replyToReview(
   }
   if (!updatedReview) return { ok: false, error: 'لم يتم حفظ الرد؛ ربما سبق الرد على هذا التقييم' }
 
-  // إشعار لصاحب التقييم
-  const { data: reviewMeta } = await supabase
-    .from('business_reviews')
-    .select('user_id')
-    .eq('id', reviewId)
-    .maybeSingle()
-
-  if (reviewMeta?.user_id) {
+  // إشعار لصاحب التقييم — user_id was fetched through the server-only lookup above.
+  if (review.user_id) {
     void createNotification({
-      userId: reviewMeta.user_id,
+      userId: review.user_id,
       type: 'review_reply',
       title: 'رد البايع المرتبط بالنشاط على تقييمك',
       body: 'شوف رده على تقييمك — يمكن يجاوب على استفسارك',
