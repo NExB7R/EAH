@@ -37,7 +37,10 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
   return (data as MarqueeBusiness[]) ?? []
 }
 
-export const getMarqueeBusinesses = unstable_cache(fetchMarqueeBusinesses, ['marquee-businesses-v2'], {
+export const getMarqueeBusinesses = unstable_cache(
+  fetchMarqueeBusinesses,
+  ['marquee-businesses-v2'],
+  {
   revalidate: 300,
   tags: ['businesses'],
 })
