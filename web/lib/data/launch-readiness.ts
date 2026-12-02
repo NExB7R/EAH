@@ -145,9 +145,9 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
     items.push({
       id: 'merchants',
       category: 'مستخدمين',
-      label: 'حسابات تجار',
+      label: 'حسابات بايعين',
       status: n >= 1 ? 'ready' : 'warning',
-      detail: n >= 1 ? `${n} تاجر` : 'مفيش تجار مسجلين',
+      detail: n >= 1 ? `${n} بايع` : 'مفيش بايعين مسجلين',
       weight: 2,
     })
   } catch {
