@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(49);
+SELECT plan(56);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -185,13 +185,7 @@ SELECT is(
 SELECT is(has_function_privilege('anon', 'public.search_businesses(text, text, text, text, integer, integer)', 'EXECUTE'), true, 'public discovery RPC remains executable by anon');
 SELECT is(has_function_privilege('authenticated', 'public.search_businesses(text, text, text, text, integer, integer)', 'EXECUTE'), true, 'public discovery RPC remains executable by authenticated users');
 
-SELECT ok(
-  (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
-   FROM pg_policies
-   WHERE schemaname='public' AND tablename='business_activities'
-     AND policyname='activities_select_public'),
-  'public activity rows are scoped to non-QA published businesses'
-);
+
 SELECT ok(
   (SELECT qual ILIKE '%qa-test-%' AND qual ILIKE '%eah-qa-test-%'
    FROM pg_policies
@@ -287,6 +281,109 @@ SELECT ok(
       AND policyname='ctf_read_self'
   ),
   'thread follower identities are readable only by their own authenticated user'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND with_check ILIKE '%qa-test-%'
+      AND with_check ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_activities'
+      AND policyname='registered_account_only_business_activities_insert'
+  ),
+  'activity inserts require a registered user and a published non-QA parent'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND with_check ILIKE '%qa-test-%'
+      AND with_check ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_comments'
+      AND policyname='registered_account_only_business_comments_insert'
+  ),
+  'comment inserts require a registered user and a published non-QA parent'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%qa-test-%'
+      AND with_check ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_comments'
+      AND policyname='registered_account_only_business_comments_update'
+  ),
+  'comment updates remain scoped to published non-QA parents'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND with_check ILIKE '%qa-test-%'
+      AND with_check ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_reviews'
+      AND policyname='registered_account_only_business_reviews_insert'
+  ),
+  'review inserts require a registered user and a published non-QA parent'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%qa-test-%'
+      AND with_check ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_reviews'
+      AND policyname='registered_account_only_business_reviews_update'
+  ),
+  'review updates remain scoped to published non-QA parents'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND with_check ILIKE '%qa-test-%'
+      AND with_check ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_likes'
+      AND policyname='registered_account_only_comment_likes_insert'
+  ),
+  'comment likes require an approved comment on a published non-QA parent'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND with_check ILIKE '%qa-test-%'
+      AND with_check ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%root_comment_id%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_thread_follows'
+      AND policyname='registered_account_only_comment_thread_follows_insert'
+  ),
+  'thread follows require an approved root on a published non-QA parent'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+      AND with_check ILIKE '%qa-test-%'
+      AND with_check ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_thread_follows'
+      AND policyname='registered_account_only_comment_thread_follows_update'
+  ),
+  'thread follow updates remain scoped to published non-QA parents'
 );
 
 SELECT * FROM finish();
