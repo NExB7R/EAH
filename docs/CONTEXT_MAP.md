@@ -125,7 +125,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (96)
+## Components (95)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -218,7 +218,6 @@
 | `sw-register.tsx` | SwRegister | EAH — Service Worker Registration + Queue Flusher |
 | `three-worlds.tsx` | ThreeWorlds | ============================================================ |
 | `trending-row.tsx` | TrendingRow | EAH — Trending Row (Home) |
-| `trust-bar.tsx` | TrustBar | EAH — Trust Bar (2026-11-09) |
 | `ui/confirm-modal.tsx` | ConfirmModal | EAH — Confirm Modal (reusable) |
 | `ui/export-button.tsx` | ExportButton | EAH — Export CSV Button |
 | `voice-search-button.tsx` | VoiceSearchButton | لو موجود → يستخدم callback بدل النقل لـ /explore |
@@ -249,7 +248,7 @@
 | `auth/cron.ts` | verifyCron | EAH — Cron auth (fail-closed) |
 | `auth/ip.ts` | getHashedIp | EAH — IP Hashing (privacy-preserving) |
 | `auth/roles.ts` | getRoleContext, getRedirectForRole | EAH — Roles (Central Authority) |
-| `auth/standing.ts` | checkCanInteract, runStandingsExpiry | — |
+| `auth/standing.ts` | checkCanInteract | — |
 | `avatar-url.ts` | getAvatarImageUrl | Build an appropriately sized Cloudinary avatar URL without dropping the |
 | `business-type-label.ts` | getBusinessTypeLabel | A proposed custom label is public-facing only after admin approval. |
 | `chips-config.ts` | CHIPS, EXPLORE_CHIP | EAH — Chips Config (Single Source of Truth) |
@@ -294,7 +293,7 @@
 | `data/privacy.ts` | getMyPrivacySettings | — |
 | `data/promotion-status.ts` | isPromotionActive | True when an enabled, optional time-bounded placement is still active. |
 | `data/public-contacts.ts` | normalizePublicContactUrl, filterPublicContactMethods | Accept only absolute HTTP(S) URLs for links rendered in public pages. |
-| `data/published-business-pool.ts` | getPublishedBusinessLimit, onlyPublishedBusinessRows | Keep broad public discovery bounded; callers such as the home page use the lighter default. |
+| `data/published-business-pool.ts` | getPublishedBusinessLimit, onlyPublishedBusinessRows, isQaFixtureBusinessSlug, withoutQaFixtureBusinessRows, onlyPublicBusinessRows | Keep broad public discovery bounded; callers such as the home page use the lighter default. |
 | `data/referrals.ts` | getReferralStats, getReferralList | EAH — Referral Data |
 | `data/reports-orders.ts` | getOrderMetricsForBusiness | Reports: orders + ETA + feedback aggregation |
 | `data/site-settings.ts` | SITE_SETTINGS_DEFAULTS, getSiteSettingsForAdmin, getPublicContactSettings | — |
