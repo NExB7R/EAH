@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import { createPublicClient } from '@/lib/supabase/public'
+import { createServiceClient } from '@/lib/supabase/service'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Live Stats (Footer counters)
@@ -20,6 +21,7 @@ export type LiveStats = {
 export const getLiveStats = unstable_cache(
   async (): Promise<LiveStats> => {
     const supabase = createPublicClient()
+    const privileged = createServiceClient()
 
     const todayStart = new Date()
     todayStart.setHours(0, 0, 0, 0)
@@ -40,7 +42,7 @@ export const getLiveStats = unstable_cache(
       { data: areasData },
       { data: monthVisitors },
     ] = await Promise.all([
-      supabase
+      privileged
         .from('businesses')
         .select('id', { count: 'exact', head: true })
         .eq('is_published', true)
@@ -57,7 +59,7 @@ export const getLiveStats = unstable_cache(
         .select('*', { count: 'exact', head: true })
         .gte('occurred_at', todayIso),
       supabase.from('business_reviews').select('dimensions').eq('status', 'approved').limit(5000),
-      supabase.from('businesses')
+      privileged.from('businesses')
         .select('area')
         .eq('is_published', true)
         .not('slug', 'ilike', 'qa-test-%')
