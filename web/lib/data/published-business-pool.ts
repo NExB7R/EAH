@@ -17,3 +17,21 @@ export function onlyPublishedBusinessRows<T extends object>(rows: T[] | null): T
     (row) => (row as { is_published?: unknown }).is_published === true,
   )
 }
+
+
+/** QA-only activities are never part of public discovery, regardless of publication state. */
+export function isQaFixtureBusinessSlug(slug: unknown): boolean {
+  return typeof slug === 'string' && /^(?:eah-)?qa-test-/i.test(slug)
+}
+
+/** Defense in depth for public pools after the database-level slug filters. */
+export function withoutQaFixtureBusinessRows<T extends object>(rows: T[] | null): T[] {
+  return (rows ?? []).filter(
+    (row) => !isQaFixtureBusinessSlug((row as { slug?: unknown }).slug),
+  )
+}
+
+/** Public discovery rows must be both published and non-fixture records. */
+export function onlyPublicBusinessRows<T extends object>(rows: T[] | null): T[] {
+  return withoutQaFixtureBusinessRows(onlyPublishedBusinessRows(rows))
+}
