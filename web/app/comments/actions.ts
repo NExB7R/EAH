@@ -6,7 +6,7 @@ import { commentImageUrlsSchema, commentSchema } from '@/lib/validations/comment
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { createNotification } from '@/lib/notifications/server'
 import { getRootCommentId, getThreadFollowers } from '@/lib/data/comments'
-import { checkCanInteract } from '@/lib/auth/standing'
+import { checkCanInteract, getStandingErrorMessage } from '@/lib/auth/standing'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 type ActionResult = { ok: true } | { ok: false; error: string }
@@ -61,9 +61,7 @@ export async function createComment(
   // Standing check: restricted/suspended users cannot interact
   const standing = await checkCanInteract(user.id)
   if (!standing.can) {
-    const expiry = standing.expiresAt ? (" لحد " + new Date(standing.expiresAt).toLocaleDateString("ar-EG")) : ""
-    const statusLabel = standing.standing === "suspended" ? "موقوف" : "مقيد"
-    return { ok: false, error: "حسابك " + statusLabel + " من التفاعل" + expiry + ". السبب: " + (standing.reason ?? "مخالفة الشروط") }
+    return { ok: false, error: getStandingErrorMessage(standing) }
   }
 
   if (!(await isPublicNonFixtureBusiness(supabase, businessId, slug))) {
@@ -219,6 +217,9 @@ export async function likeComment(commentId: string, slug: string): Promise<Acti
     data: { user },
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل أو تدخل بحساب مسجل الأول' }
+
+  const standing = await checkCanInteract(user.id)
+  if (!standing.can) return { ok: false, error: getStandingErrorMessage(standing) }
 
   if (!(await isPublicNonFixtureComment(supabase, commentId, slug))) {
     return { ok: false, error: 'التعليق غير متاح' }
@@ -424,6 +425,9 @@ export async function toggleFollowThread(
     return { ok: false, error: 'تعذر التحقق من النقاش. حاول مرة أخرى.' }
   }
   if (!comment) return { ok: false, error: 'التعليق مش موجود' }
+
+  const standing = await checkCanInteract(user.id)
+  if (!standing.can) return { ok: false, error: getStandingErrorMessage(standing) }
 
   const { error } = await supabase.from('comment_thread_follows').insert({
     user_id: user.id,
