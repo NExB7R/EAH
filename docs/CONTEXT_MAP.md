@@ -248,7 +248,7 @@
 | `auth/cron.ts` | verifyCron | EAH — Cron auth (fail-closed) |
 | `auth/ip.ts` | getHashedIp | EAH — IP Hashing (privacy-preserving) |
 | `auth/roles.ts` | getRoleContext, getRedirectForRole | EAH — Roles (Central Authority) |
-| `auth/standing.ts` | checkCanInteract | — |
+| `auth/standing.ts` | getStandingErrorMessage, checkCanInteract | — |
 | `avatar-url.ts` | getAvatarImageUrl | Build an appropriately sized Cloudinary avatar URL without dropping the |
 | `business-type-label.ts` | getBusinessTypeLabel | A proposed custom label is public-facing only after admin approval. |
 | `chips-config.ts` | CHIPS, EXPLORE_CHIP | EAH — Chips Config (Single Source of Truth) |
