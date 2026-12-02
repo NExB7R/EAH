@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache'
-import { createPublicClient } from '@/lib/supabase/public'
+import { createServiceClient } from '@/lib/supabase/service'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Marquee Businesses (Home Hero)
@@ -19,7 +19,7 @@ export type MarqueeBusiness = {
 }
 
 async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
-  const supabase = createPublicClient()
+  const supabase = createServiceClient()
   const { data, error } = await supabase
     .from('businesses')
     .select('id, name, slug, logo_url, cover_image_url, is_featured')
