@@ -125,7 +125,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (95)
+## Components (96)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -177,6 +177,7 @@
 | `load-more.tsx` | LoadMoreGrid | EAH — Load More Grid (client only) |
 | `loading-skeleton.tsx` | LoadingSkeleton | EAH — Loading Skeleton (sections) |
 | `logo.tsx` | Logo | — |
+| `marquee-slot.tsx` | MarqueeSlot | ============================================================ |
 | `marquee.tsx` | Marquee | ============================================================ |
 | `menu-drawer.tsx` | MenuDrawer | — |
 | `menu-slider.tsx` | MenuSlider | EAH — Menu Slider (داخل OrderModal) |
