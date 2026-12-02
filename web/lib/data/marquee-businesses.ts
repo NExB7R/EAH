@@ -24,6 +24,8 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
     .from('businesses')
     .select('id, name, slug, logo_url, cover_image_url, is_featured')
     .eq('is_published', true)
+    .not('slug', 'like', 'qa-test-%')
+    .not('slug', 'like', 'eah-qa-test-%')
     .order('is_featured', { ascending: false })
     .limit(24)
 
@@ -35,7 +37,7 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
   return (data as MarqueeBusiness[]) ?? []
 }
 
-export const getMarqueeBusinesses = unstable_cache(fetchMarqueeBusinesses, ['marquee-businesses'], {
+export const getMarqueeBusinesses = unstable_cache(fetchMarqueeBusinesses, ['marquee-businesses-v2'], {
   revalidate: 300,
   tags: ['businesses'],
 })
