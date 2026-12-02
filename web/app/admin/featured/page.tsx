@@ -2,7 +2,7 @@ import Link from 'next/link'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import { CrownGoldIcon, PlusIcon, ClockIcon, SparklesIcon } from '@/components/icons'
-import { getFeaturedBusinesses } from '@/lib/data/admin'
+import { getAdminFeaturedBusinesses } from '@/lib/data/admin'
 import FeaturedList from './featured-list'
 import FeaturedFilters from './featured-filters'
 import styles from './featured.module.css'
@@ -43,7 +43,7 @@ export default async function AdminFeaturedPage({
   const q = (params.q ?? '').trim().toLowerCase()
   const filter = params.filter ?? 'all'
 
-  const businesses = await getFeaturedBusinesses()
+  const businesses = await getAdminFeaturedBusinesses()
   const featured = businesses.filter((b) => b.is_featured)
   const stats = computeStats(businesses)
 
