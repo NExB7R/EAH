@@ -359,7 +359,13 @@ export async function manageStandingAction(formData: FormData): Promise<Result> 
     return { ok: false, error: 'لا يمكن تعديل حالة الالتزام لحسابك من هذه الشاشة' }
   }
 
-  const admin = createServiceClient()
+  let admin: ReturnType<typeof createServiceClient>
+  try {
+    admin = createServiceClient()
+  } catch {
+    return { ok: false, error: 'إدارة حالة الالتزام غير متاحة مؤقتًا — حاول تاني' }
+  }
+
   const { data: profile, error: profileError } = await admin
     .from('profiles')
     .select('id')
@@ -392,7 +398,7 @@ export async function manageStandingAction(formData: FormData): Promise<Result> 
     expiresAt = expiry.toISOString()
   }
 
-  const { error } = await ctx.supabase.rpc('admin_manage_standing', {
+  const { data: rpcResult, error } = await ctx.supabase.rpc('admin_manage_standing', {
     p_user_id: userId,
     p_action: action,
     p_new_standing: newStanding[action],
@@ -403,6 +409,12 @@ export async function manageStandingAction(formData: FormData): Promise<Result> 
   if (error) {
     console.error('[admin-standing] update failed:', error.message)
     return { ok: false, error: 'تعذر حفظ إجراء الالتزام. لم يتم تأكيد التغيير.' }
+  }
+
+  const outcome = rpcResult as unknown as { ok?: unknown; error?: unknown } | null
+  if (outcome?.ok !== true) {
+    const message = typeof outcome?.error === 'string' ? outcome.error : 'تعذر تأكيد تحديث حالة الالتزام'
+    return { ok: false, error: message }
   }
 
   try {
