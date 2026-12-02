@@ -24,14 +24,7 @@ TO public
 WITH CHECK (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_activities.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_activities.business_id)
 );
 
 DROP POLICY IF EXISTS registered_account_only_business_activities_delete
@@ -44,14 +37,7 @@ TO public
 USING (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_activities.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_activities.business_id)
 );
 
 -- Likes are also user-specific; public totals are maintained separately.
@@ -76,12 +62,9 @@ USING (
   AND EXISTS (
     SELECT 1
     FROM public.business_comments AS c
-    JOIN public.businesses AS b ON b.id = c.business_id
     WHERE c.id = comment_likes.comment_id
       AND c.status = 'approved'
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
+      AND public.is_public_non_qa_business(c.business_id)
   )
 );
 
@@ -108,13 +91,10 @@ USING (
   AND EXISTS (
     SELECT 1
     FROM public.business_comments AS c
-    JOIN public.businesses AS b ON b.id = c.business_id
     WHERE c.id = comment_thread_follows.root_comment_id
       AND c.business_id = comment_thread_follows.business_id
       AND c.status = 'approved'
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
+      AND public.is_public_non_qa_business(c.business_id)
   )
 );
 
@@ -124,14 +104,7 @@ ON public.business_food_categories
 FOR SELECT
 TO anon, authenticated
 USING (
-  EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_food_categories.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  public.is_public_non_qa_business(business_food_categories.business_id)
 );
 
 DROP POLICY IF EXISTS comments_public_read ON public.business_comments;
@@ -141,14 +114,7 @@ FOR SELECT
 TO public
 USING (
   status = 'approved'
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_comments.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_comments.business_id)
 );
 
 DROP POLICY IF EXISTS registered_account_only_business_comments_insert
@@ -161,14 +127,7 @@ TO public
 WITH CHECK (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_comments.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_comments.business_id)
 );
 
 DROP POLICY IF EXISTS registered_account_only_business_comments_update
@@ -181,26 +140,12 @@ TO public
 USING (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_comments.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_comments.business_id)
 )
 WITH CHECK (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_comments.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_comments.business_id)
 );
 
 DROP POLICY IF EXISTS reviews_select_approved_or_self ON public.business_reviews;
@@ -211,14 +156,7 @@ TO authenticated
 USING (
   (
     status = 'approved'
-    AND EXISTS (
-      SELECT 1
-      FROM public.businesses AS b
-      WHERE b.id = business_reviews.business_id
-        AND b.is_published = true
-        AND b.slug NOT ILIKE 'qa-test-%'
-        AND b.slug NOT ILIKE 'eah-qa-test-%'
-    )
+    AND public.is_public_non_qa_business(business_reviews.business_id)
   )
   OR user_id = (SELECT auth.uid())
 );
@@ -235,14 +173,7 @@ TO public
 WITH CHECK (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_reviews.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_reviews.business_id)
 );
 
 DROP POLICY IF EXISTS registered_account_only_business_reviews_update
@@ -255,26 +186,12 @@ TO public
 USING (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_reviews.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_reviews.business_id)
 )
 WITH CHECK (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_reviews.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_reviews.business_id)
 );
 
 DROP POLICY IF EXISTS registered_account_only_comment_likes_insert
@@ -290,12 +207,9 @@ WITH CHECK (
   AND EXISTS (
     SELECT 1
     FROM public.business_comments AS c
-    JOIN public.businesses AS b ON b.id = c.business_id
     WHERE c.id = comment_likes.comment_id
       AND c.status = 'approved'
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
+      AND public.is_public_non_qa_business(c.business_id)
   )
 );
 
@@ -312,13 +226,10 @@ WITH CHECK (
   AND EXISTS (
     SELECT 1
     FROM public.business_comments AS c
-    JOIN public.businesses AS b ON b.id = c.business_id
     WHERE c.id = comment_thread_follows.root_comment_id
       AND c.business_id = comment_thread_follows.business_id
       AND c.status = 'approved'
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
+      AND public.is_public_non_qa_business(c.business_id)
   )
 );
 
@@ -332,14 +243,7 @@ TO public
 USING (
   (SELECT auth.uid()) IS NOT NULL
   AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_comments.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_comments.business_id)
 );
 
 DROP POLICY IF EXISTS registered_account_only_comment_thread_follows_update
@@ -355,13 +259,10 @@ USING (
   AND EXISTS (
     SELECT 1
     FROM public.business_comments AS c
-    JOIN public.businesses AS b ON b.id = c.business_id
     WHERE c.id = comment_thread_follows.root_comment_id
       AND c.business_id = comment_thread_follows.business_id
       AND c.status = 'approved'
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
+      AND public.is_public_non_qa_business(c.business_id)
   )
 )
 WITH CHECK (
@@ -370,13 +271,10 @@ WITH CHECK (
   AND EXISTS (
     SELECT 1
     FROM public.business_comments AS c
-    JOIN public.businesses AS b ON b.id = c.business_id
     WHERE c.id = comment_thread_follows.root_comment_id
       AND c.business_id = comment_thread_follows.business_id
       AND c.status = 'approved'
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
+      AND public.is_public_non_qa_business(c.business_id)
   )
 );
 
@@ -390,14 +288,7 @@ USING (
   AND is_active = true
   AND starts_at <= now()
   AND (ends_at IS NULL OR ends_at > now())
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = coupons.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(coupons.business_id)
 );
 
 DROP POLICY IF EXISTS reward_catalog_public_read ON public.reward_catalog;
@@ -409,14 +300,7 @@ USING (
   is_active = true
   AND (
     business_id IS NULL
-    OR EXISTS (
-      SELECT 1
-      FROM public.businesses AS b
-      WHERE b.id = reward_catalog.business_id
-        AND b.is_published = true
-        AND b.slug NOT ILIKE 'qa-test-%'
-        AND b.slug NOT ILIKE 'eah-qa-test-%'
-    )
+    OR public.is_public_non_qa_business(reward_catalog.business_id)
   )
 );
 
@@ -427,14 +311,7 @@ FOR SELECT
 TO public
 USING (
   is_active = true
-  AND EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_branches.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  AND public.is_public_non_qa_business(business_branches.business_id)
 );
 
 DROP POLICY IF EXISTS bl_read_public ON public.business_locations;
@@ -443,14 +320,7 @@ ON public.business_locations
 FOR SELECT
 TO anon
 USING (
-  EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_locations.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  public.is_public_non_qa_business(business_locations.business_id)
 );
 
 DROP POLICY IF EXISTS bl_read_owner_admin ON public.business_locations;
@@ -459,17 +329,13 @@ ON public.business_locations
 FOR SELECT
 TO authenticated
 USING (
-  EXISTS (
+  public.is_public_non_qa_business(business_locations.business_id)
+  OR EXISTS (
     SELECT 1
     FROM public.businesses AS b
     WHERE b.id = business_locations.business_id
       AND (
-        (
-          b.is_published = true
-          AND b.slug NOT ILIKE 'qa-test-%'
-          AND b.slug NOT ILIKE 'eah-qa-test-%'
-        )
-        OR b.owner_profile_id = (SELECT auth.uid())
+        b.owner_profile_id = (SELECT auth.uid())
         OR (SELECT private.is_admin())
       )
   )
@@ -481,14 +347,7 @@ ON public.business_menu_items
 FOR SELECT
 TO anon, authenticated
 USING (
-  EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = business_menu_items.business_id
-      AND b.is_published = true
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  )
+  public.is_public_non_qa_business(business_menu_items.business_id)
 );
 
 COMMIT;
