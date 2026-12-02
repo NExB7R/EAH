@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getClientIp, strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { normalizePhoneDestination, normalizeWhatsAppDestination } from '@/lib/data/contact-availability-utils'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 const schema = z.object({
   businessId: z.string().uuid(),
@@ -106,14 +107,14 @@ export async function POST(request: Request) {
 
   const { data: business, error: businessError } = await privileged
     .from('businesses')
-    .select('id, is_published')
+    .select('id, is_published, slug')
     .eq('id', parsed.data.businessId)
     .maybeSingle()
   if (businessError) {
     console.error('[track-contact] business lookup failed:', businessError.message)
     return NextResponse.json({ ok: false, error: 'تعذر التحقق من النشاط' }, { status: 500 })
   }
-  if (!business?.is_published) {
+  if (!business?.is_published || isQaFixtureBusinessSlug(business.slug)) {
     return NextResponse.json({ ok: false, error: 'النشاط مش متاح' }, { status: 404 })
   }
   const normalizeCandidate = (candidate: unknown): string | null =>
