@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(58);
+SELECT plan(62);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -395,6 +395,55 @@ SELECT ok(
       AND policyname='registered_account_only_comment_thread_follows_update'
   ),
   'thread follow updates remain scoped to published non-QA parents'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_activities'
+      AND policyname='registered_account_only_business_activities_delete'
+  ),
+  'activity deletes are blocked for unpublished and QA parent businesses'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_comments'
+      AND policyname='registered_account_only_business_comments_delete'
+  ),
+  'comment deletes are blocked for unpublished and QA parent businesses'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_likes'
+      AND policyname='registered_account_only_comment_likes_delete'
+  ),
+  'comment like deletes are blocked for hidden comments and QA parents'
+);
+
+SELECT ok(
+  (
+    SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+      AND qual ILIKE '%root_comment_id%'
+    FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_thread_follows'
+      AND policyname='registered_account_only_comment_thread_follows_delete'
+  ),
+  'thread follow deletes are blocked for hidden comments and QA parents'
 );
 
 SELECT * FROM finish();
