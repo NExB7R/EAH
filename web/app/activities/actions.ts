@@ -6,6 +6,7 @@ import { createNotification } from '@/lib/notifications/server'
 import { runBadgeChecks } from '@/lib/data/badges'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
+import { checkCanInteract, getStandingErrorMessage } from '@/lib/auth/standing'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Activity Actions (follow / favorite / like)
@@ -60,7 +61,7 @@ async function toggleActivity(
     .maybeSingle()
 
   if (existing) {
-    // احذف
+    // إزالة تفاعل سابق تظل متاحة حتى للحساب المقيد.
     const { error } = await supabase.from('business_activities').delete().eq('id', existing.id)
 
     if (error) return { ok: false, error: 'تعذر تحديث التفاعل. حاول مرة أخرى.' }
@@ -68,6 +69,9 @@ async function toggleActivity(
     revalidatePath(`/businesses/${slug}`)
     return { ok: true, active: false }
   }
+
+  const standing = await checkCanInteract(user.id)
+  if (!standing.can) return { ok: false, error: getStandingErrorMessage(standing) }
 
   // أضف
   const { error } = await supabase.from('business_activities').insert({
