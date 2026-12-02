@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(75);
+SELECT plan(78);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -547,6 +547,22 @@ SELECT ok(
   AND position($guard$r.status = 'approved'$guard$ IN
     pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0,
   'review reply RPC requires an approved review on a published non-QA activity'
+);
+
+SELECT ok(
+  (SELECT proconfig @> ARRAY['search_path=pg_catalog, public']
+   FROM pg_proc WHERE oid='public.get_business_follower_count(uuid)'::regprocedure),
+  'single follower count RPC has a fixed search_path'
+);
+SELECT ok(
+  (SELECT proconfig @> ARRAY['search_path=pg_catalog, public']
+   FROM pg_proc WHERE oid='public.get_follower_counts(uuid[])'::regprocedure),
+  'batch follower count RPC has a fixed search_path'
+);
+SELECT ok(
+  (SELECT proconfig @> ARRAY['search_path=pg_catalog, public']
+   FROM pg_proc WHERE oid='public.has_feature(uuid, text)'::regprocedure),
+  'public feature RPC has a fixed search_path'
 );
 
 SELECT * FROM finish();
