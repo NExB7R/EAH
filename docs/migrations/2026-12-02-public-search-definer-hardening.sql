@@ -79,8 +79,22 @@ REVOKE EXECUTE ON FUNCTION public.expire_standings() FROM PUBLIC, anon, authenti
 GRANT EXECUTE ON FUNCTION public.expire_standings() TO service_role;
 
 -- Health checks already use createServiceClient() after requireAdmin().
+ALTER FUNCTION public.check_trigger_status(text, text)
+  SET search_path = pg_catalog, public;
 REVOKE EXECUTE ON FUNCTION public.check_trigger_status(text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.check_trigger_status(text, text) TO service_role;
+
+-- The admin standing Server Action now requires requireAdmin() before RPC.
+-- Retain the function's own is_admin() check as defense in depth.
+ALTER FUNCTION public.admin_manage_standing(
+  uuid, text, text, timestamptz, text
+) SET search_path = pg_catalog, public;
+REVOKE EXECUTE ON FUNCTION public.admin_manage_standing(
+  uuid, text, text, timestamptz, text
+) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_manage_standing(
+  uuid, text, text, timestamptz, text
+) TO authenticated;
 
 -- Trigger functions are invoked by PostgreSQL triggers, not through PostgREST RPC.
 -- Revoke direct execution without affecting trigger invocation.
