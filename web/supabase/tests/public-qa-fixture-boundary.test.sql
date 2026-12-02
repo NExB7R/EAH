@@ -2,7 +2,7 @@
 -- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
 BEGIN;
 
-SELECT plan(56);
+SELECT plan(58);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -180,6 +180,17 @@ SELECT is(
   ),
   6,
   'all six reviewed functions use a fixed search_path'
+);
+
+SELECT is(
+  has_function_privilege('anon', 'public.admin_manage_standing(uuid, text, text, timestamp with time zone, text)', 'EXECUTE'),
+  false,
+  'anonymous callers cannot invoke the admin standing mutation RPC'
+);
+SELECT is(
+  has_function_privilege('authenticated', 'public.admin_manage_standing(uuid, text, text, timestamp with time zone, text)', 'EXECUTE'),
+  true,
+  'authenticated sessions retain the admin-checked standing RPC'
 );
 
 SELECT is(has_function_privilege('anon', 'public.search_businesses(text, text, text, text, integer, integer)', 'EXECUTE'), true, 'public discovery RPC remains executable by anon');
