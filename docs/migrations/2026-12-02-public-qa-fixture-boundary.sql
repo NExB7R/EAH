@@ -200,6 +200,8 @@ BEGIN
   OFFSET v_offset;
 END;
 $function$;
+ALTER FUNCTION public.search_businesses(text, text, text, text, integer, integer)
+  SET search_path = pg_catalog, public;
 
 -- Maintenance RPC: this mutates standing state and has no active authenticated caller.
 -- Keep it service-role only. The unused session-bound wrapper is removed in the app patch.
