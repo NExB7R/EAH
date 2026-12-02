@@ -34,7 +34,9 @@ describe('published business discovery pool', () => {
 
   it('recognizes current and legacy QA fixture slug prefixes', () => {
     expect(isQaFixtureBusinessSlug('qa-test-restaurant-01')).toBe(true)
+    expect(isQaFixtureBusinessSlug('QA-TEST-restaurant-01')).toBe(true)
     expect(isQaFixtureBusinessSlug('eah-qa-test-restaurant-01')).toBe(true)
+    expect(isQaFixtureBusinessSlug('EAH-QA-TEST-restaurant-01')).toBe(true)
     expect(isQaFixtureBusinessSlug('real-restaurant-in-shibin')).toBe(false)
     expect(isQaFixtureBusinessSlug(null)).toBe(false)
   })
@@ -43,6 +45,7 @@ describe('published business discovery pool', () => {
     const rows = [
       { slug: 'real-restaurant', is_published: true },
       { slug: 'qa-test-restaurant-01', is_published: true },
+      { slug: 'QA-TEST-pharmacy-01', is_published: true },
       { slug: 'eah-qa-test-pharmacy-01', is_published: true },
       { slug: 'draft-business', is_published: false },
     ]
