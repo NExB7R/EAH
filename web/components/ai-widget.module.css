@@ -17,6 +17,7 @@
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.4),
     0 0 32px rgba(232, 199, 154, 0.4);
+  min-height: 44px;
   transition:
     transform 180ms,
     box-shadow 180ms;
@@ -108,8 +109,8 @@
 }
 
 .close {
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -174,6 +175,13 @@
   max-width: 280px;
 }
 
+.suggestionLabel {
+  margin: 2px 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
 .suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -183,7 +191,10 @@
 }
 
 .suggestion {
-  padding: 6px 12px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 13px;
   border: 1px solid var(--purple-line);
   border-radius: 999px;
   background: rgba(168, 85, 247, 0.05);
@@ -332,8 +343,8 @@
 }
 
 .sendBtn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -357,6 +368,14 @@
 }
 
 @media (max-width: 640px) {
+  .panel {
+    top: env(safe-area-inset-top);
+    bottom: 0;
+    height: calc(100svh - env(safe-area-inset-top));
+    max-height: calc(100svh - env(safe-area-inset-top));
+    border-radius: var(--radius-20) var(--radius-20) 0 0;
+  }
+
   .fab {
     bottom: 18px;
     inset-inline-start: 18px;
