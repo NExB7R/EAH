@@ -202,6 +202,66 @@
   background: var(--gold-15);
 }
 
+.contactNotice {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--purple-2-15);
+  border-radius: var(--radius-14);
+  background: linear-gradient(140deg, rgba(168, 85, 247, 0.055), rgba(20, 13, 32, 0.7));
+}
+
+.contactNoticeIcon {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gold-15);
+  border-radius: var(--radius-10);
+  color: var(--gold-light);
+  background: var(--gold-06);
+}
+
+.contactNoticeText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.45;
+}
+
+.contactNoticeText strong {
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+.contactNoticeText small {
+  color: var(--text-tertiary);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+@media (max-width: 360px) {
+  .contactNotice {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .contactNoticeText strong {
+    font-size: 0.68rem;
+  }
+
+  .contactNoticeText small {
+    font-size: 0.6rem;
+  }
+}
+
 /* ─── Contact choices popover ─── */
 .contactChoices {
   display: grid;
