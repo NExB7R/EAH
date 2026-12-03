@@ -34,8 +34,8 @@ export default function Logo({
           alt="EAH"
           width={546}
           height={231}
-          priority
-          fetchPriority="high"
+          priority={size === 'lg'}
+          fetchPriority={size === 'lg' ? 'high' : 'auto'}
           decoding="async"
           sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 380px"
           {...(size === 'lg' ? { elementtiming: 'hero-logo' } : {})}
@@ -50,8 +50,8 @@ export default function Logo({
         width={489}
         height={264}
         sizes="(max-width: 640px) 140px, (max-width: 1024px) 160px, 180px"
-        priority
-        fetchPriority="high"
+        priority={size === 'lg'}
+        fetchPriority={size === 'lg' ? 'high' : 'auto'}
         decoding="async"
       />
 
