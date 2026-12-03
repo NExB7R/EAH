@@ -13,42 +13,36 @@ const STEPS = [
     key: 'discover',
     Icon: TargetIcon,
     title: 'اكتشف',
-    description: 'ابحث عن اللي محتاجه — مطعم، صيدلية، خدمة',
+    description: 'أنشطة وخدمات قريبة منك',
   },
   {
     key: 'know',
     Icon: FileTextIcon,
     title: 'اعرف',
-    description: 'شوف التفاصيل والتقييمات والصور الحقيقية',
+    description: 'صور وتفاصيل وتقييمات تساعدك تختار',
   },
   {
     key: 'contact',
     Icon: PhoneIcon,
     title: 'تواصل',
-    description: 'كلمهم مباشرة أو ابعت طلب بسيط',
+    description: 'تواصل أو اطلب من مكانك',
   },
 ] as const
 
 export default function HowToUseEah() {
   return (
-    <section className={styles.section} aria-labelledby="how-to-use-title">
-      <header className={styles.header}>
-        <h2 id="how-to-use-title" className={styles.title}>
-          كيف تستفيد من EAH؟
-        </h2>
-        <p className={styles.subtitle}>3 خطوات بسيطة توصلك للي محتاجه</p>
-      </header>
-
+    <section className={styles.section} aria-label="كيف تستخدم EAH">
       <ol className={styles.steps}>
-        {STEPS.map(({ key, Icon, title, description }) => (
+        {STEPS.map(({ key, Icon, title, description }, index) => (
           <li key={key} className={styles.step}>
+            <span className={styles.stepNumber}>{index + 1}</span>
             <span className={styles.iconWrap} aria-hidden>
-              <Icon size={24} />
+              <Icon size={18} />
             </span>
-            <div className={styles.textWrap}>
-              <h3 className={styles.stepTitle}>{title}</h3>
-              <p className={styles.stepDesc}>{description}</p>
-            </div>
+            <span className={styles.textWrap}>
+              <strong className={styles.stepTitle}>{title}</strong>
+              <span className={styles.stepDesc}>{description}</span>
+            </span>
           </li>
         ))}
       </ol>
