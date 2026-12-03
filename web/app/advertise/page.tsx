@@ -50,7 +50,7 @@ export default async function AdvertisePage() {
         title="أعلن معانا"
         Icon={TrendingUpIcon}
         tone="orange"
-        count={slots.length}
+        count={slots.length + (slots.some((slot) => slot.code === 'home_footer') ? 0 : 1)}
         countLabel="مكان"
         showNav={false}
       />
@@ -132,6 +132,28 @@ export default async function AdvertisePage() {
               </div>
             )
           })}
+          {!slots.some((slot) => slot.code === 'home_footer') && (
+            <div className={`${styles.card} ${styles.cardPending}`} data-ad-slot="home_footer">
+              <div className={styles.cardHead}>
+                <span className={styles.cardIcon}>
+                  <HomeIcon size={26} />
+                </span>
+                <div className={styles.cardHeadText}>
+                  <h3 className={styles.cardTitle}>مساحة قبل الفوتر</h3>
+                  <p className={styles.cardCode}>
+                    <span>رمز المساحة</span>
+                    <code>home_footer</code>
+                    <code>EAH-HOME-03</code>
+                  </p>
+                  <p className={styles.cardPlacement}>قبل فوتر الصفحة الرئيسية</p>
+                </div>
+              </div>
+              <p className={styles.pricePending}>
+                المساحة محجوزة في التصميم وتنتظر التفعيل في مخزون الإعلانات
+              </p>
+              <span className={styles.pendingStatus}>غير متاحة للحجز حاليًا</span>
+            </div>
+          )}
         </div>
       </section>
 
