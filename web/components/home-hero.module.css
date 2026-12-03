@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: clamp(560px, 82svh, 760px);
+  min-height: clamp(430px, 66svh, 620px);
   padding: 104px 16px 48px;
   padding-top: calc(104px + env(safe-area-inset-top));
   overflow: hidden;
@@ -24,7 +24,7 @@
 
 @media (min-width: 1024px) {
   .hero {
-    min-height: clamp(600px, 84svh, 780px);
+    min-height: clamp(500px, 70svh, 660px);
     padding: 112px 24px 56px;
     padding-top: calc(112px + env(safe-area-inset-top));
   }
@@ -71,20 +71,20 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(22px, 3.2vw, 32px);
+  gap: clamp(14px, 2.2vw, 22px);
 }
 
 @media (min-width: 640px) {
   .content {
     max-width: 640px;
-    gap: 32px;
+    gap: 22px;
   }
 }
 
 @media (min-width: 1024px) {
   .content {
     max-width: 760px;
-    gap: 30px;
+    gap: 22px;
   }
 }
 
@@ -229,11 +229,11 @@
   }
   .hero {
     min-height: auto;
-    padding-top: calc(88px + env(safe-area-inset-top));
-    padding-bottom: 28px;
+    padding-top: calc(82px + env(safe-area-inset-top));
+    padding-bottom: 12px;
   }
   .content {
-    gap: 18px;
+    gap: 13px;
   }
   .hook {
     font-size: clamp(1.3rem, 5vw, 1.9rem);
@@ -258,36 +258,15 @@
 
 /* Category chips داخل الـ Hero */
 .categoryWrap {
-  margin-top: 20px;
+  margin-top: 4px;
   width: 100%;
   max-width: 900px;
 }
 
 @media (min-width: 768px) {
   .categoryWrap {
-    margin-top: 28px;
+    margin-top: 6px;
   }
 }
 
 
-/* تحسينات المسافات على الموبايل */
-@media (max-width: 767px) {
-  .content {
-    padding-top: 72px !important;
-    padding-bottom: 32px !important;
-  }
-  .logoWrap {
-    margin-bottom: 16px !important;
-  }
-  .hook {
-    font-size: clamp(1.5rem, 6vw, 2rem) !important;
-    line-height: 1.2 !important;
-    margin-bottom: 16px !important;
-  }
-  .searchWrap {
-    margin-top: 16px !important;
-  }
-  .categoryWrap {
-    margin-top: 16px !important;
-  }
-}
