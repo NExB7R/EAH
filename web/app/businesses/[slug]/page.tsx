@@ -204,14 +204,11 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         }}
       />
       <div className={styles.container}>
-        <nav className={styles.breadcrumb} aria-label="مسار التنقل">
+        <nav className={styles.breadcrumb} aria-label="العودة إلى الأنشطة">
           <Link href="/explore" className={styles.breadcrumbLink}>
-            اكتشف الأنشطة
+            <ArrowLeftIcon size={15} aria-hidden="true" />
+            <span>رجوع للأنشطة</span>
           </Link>
-          <span aria-hidden="true">/</span>
-          <span className={styles.breadcrumbCurrent} aria-current="page">
-            {business.name}
-          </span>
         </nav>
 
         {/* ─── Owner Banner ─── */}
