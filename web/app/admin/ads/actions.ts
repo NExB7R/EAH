@@ -162,12 +162,7 @@ export async function updateAdSlotDurationPrice(input: {
   const parsed = z
     .object({
       slotId: idSchema,
-      durationDays: z.union([
-        z.literal(7),
-        z.literal(14),
-        z.literal(30),
-        z.literal(90),
-      ]),
+      durationDays: z.union([z.literal(14), z.literal(30), z.literal(90)]),
       priceEgp: z.number().finite().min(1).max(10_000_000).multipleOf(0.01),
       reviewNote: z.string().trim().min(8).max(300),
     })
