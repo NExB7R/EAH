@@ -6,6 +6,7 @@ import { requireAdmin } from '@/lib/auth/admin'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { parseCairoLocalDateTime } from '@/lib/utils/timezone'
 import { logAudit } from '@/lib/logging/audit'
+import { createServiceClient } from '@/lib/supabase/service'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Ads Actions
@@ -87,7 +88,16 @@ export async function updateAdSlotBasePrice(
     return { ok: false, error: 'اكتب سعرًا صحيحًا بالجنيه المصري' }
   }
 
-  const { data: slot, error: readError } = await auth.ctx.supabase
+  // ad_slots is intentionally readable by browser roles, but UPDATE is not
+  // granted to authenticated. Use service role only after requireAdmin succeeds.
+  let serviceSupabase: ReturnType<typeof createServiceClient>
+  try {
+    serviceSupabase = createServiceClient()
+  } catch {
+    return { ok: false, error: 'خدمة إدارة الإعلانات غير متاحة مؤقتًا' }
+  }
+
+  const { data: slot, error: readError } = await serviceSupabase
     .from('ad_slots')
     .select('id, code, base_price_egp')
     .eq('id', parsed.data.slotId)
@@ -102,18 +112,22 @@ export async function updateAdSlotBasePrice(
 
   if (previousPrice === nextPrice) return { ok: true, id: slot.id }
 
-  const { data: updated, error } = await auth.ctx.supabase
+  const { data: updated, error } = await serviceSupabase
     .from('ad_slots')
     .update({ base_price_egp: nextPrice })
     .eq('id', slot.id)
+    .eq('base_price_egp', previousPrice)
     .select('id')
     .maybeSingle()
 
-  if (error || !updated) {
-    return { ok: false, error: 'تعذر تحديث السعر. راجع صلاحيات المساحة وحاول تاني.' }
+  if (error) {
+    return { ok: false, error: 'تعذر تحديث السعر. حاول مرة أخرى.' }
+  }
+  if (!updated) {
+    return { ok: false, error: 'تغير السعر في جلسة أخرى. حدّث الصفحة وحاول مرة ثانية.' }
   }
 
-  await logAudit(auth.ctx.supabase, {
+  await logAudit(serviceSupabase, {
     actorUserId: auth.ctx.userId,
     action: 'ad_slot.price.update',
     entityType: 'ad_slot',
