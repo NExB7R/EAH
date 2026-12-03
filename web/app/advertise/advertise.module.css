@@ -99,6 +99,27 @@
   margin: 0 0 4px;
 }
 
+.cardCode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.cardCode code {
+  padding: 3px 7px;
+  border: 1px solid var(--purple-2-22);
+  border-radius: var(--radius-8);
+  color: var(--gold-light);
+  background: var(--purple-2-06);
+  direction: ltr;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.65rem;
+}
+
 .cardPlacement {
   margin: 0;
   font-size: 0.74rem;
