@@ -68,7 +68,12 @@ export default function AiWidget() {
         return
       }
 
-      if (event.shiftKey && (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))) {
+      const focusIsInside = dialogRef.current?.contains(document.activeElement) ?? false
+      if (!focusIsInside) {
+        event.preventDefault()
+        if (event.shiftKey) last.focus()
+        else first.focus()
+      } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault()
         last.focus()
       } else if (!event.shiftKey && document.activeElement === last) {
