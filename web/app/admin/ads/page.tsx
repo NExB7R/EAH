@@ -4,6 +4,7 @@ import EmptyState from '@/components/empty-state'
 import { getAdSlots, getAllAds } from '@/lib/data/ads'
 import AdsManager from './ads-manager'
 import AdsFilters from './ads-filters'
+import SlotPriceEditor from './slot-price-editor'
 import styles from './ads.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -80,18 +81,8 @@ export default async function AdminAdsPage({
         <section className={styles.slotsSection}>
           <h2 className={styles.sectionTitle}>الأماكن الإعلانية ({slots.length})</h2>
           <div className={styles.slotsGrid}>
-            {slots.map((s) => (
-              <div key={s.id} className={styles.slotCard}>
-                <h3 className={styles.slotName}>{s.name_ar}</h3>
-                <p className={styles.slotCode}>
-                  رمز المساحة <code>{s.code}</code>
-                </p>
-                {s.description && <p className={styles.slotDesc}>{s.description}</p>}
-                <div className={styles.slotPrice}>
-                  <span className={styles.priceNum}>{s.base_price_egp}</span>
-                  <span className={styles.priceUnit}>ج.م / أسبوع</span>
-                </div>
-              </div>
+            {slots.map((slot) => (
+              <SlotPriceEditor key={slot.id} slot={slot} />
             ))}
           </div>
         </section>
