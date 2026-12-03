@@ -14,7 +14,9 @@ function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const result = [...items]
   for (let index = result.length - 1; index > 0; index -= 1) {
     const target = Math.min(index, Math.max(0, Math.floor(random() * (index + 1))))
-    ;[result[index], result[target]] = [result[target]!, result[index]!]
+    const value = result[index]!
+    result[index] = result[target]!
+    result[target] = value
   }
   return result
 }
