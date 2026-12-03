@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { CheckIcon, AlertIcon } from '@/components/icons'
 import type { SlotOption } from '@/lib/data/ads'
 import { updateAdSlotBasePrice } from './actions'
+import { getAdSlotPlacement } from '@/lib/ads/placements'
 import styles from './ads.module.css'
 
 type Props = {
@@ -16,6 +17,7 @@ export default function SlotPriceEditor({ slot }: Props) {
   const [feedback, setFeedback] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [pending, startTransition] = useTransition()
+  const placement = getAdSlotPlacement(slot.code)
 
   const save = () => {
     const nextPrice = Number(price)
@@ -46,12 +48,20 @@ export default function SlotPriceEditor({ slot }: Props) {
       <h3 className={styles.slotName}>{slot.name_ar}</h3>
       <p className={styles.slotCode}>
         رمز المساحة <code>{slot.code}</code>
+        {placement && <code>{placement.displayCode}</code>}
       </p>
+      {placement && <p className={styles.slotPlacement}>{placement.placement}</p>}
       {slot.description && <p className={styles.slotDesc}>{slot.description}</p>}
 
       <div className={styles.slotPrice}>
-        <span className={styles.priceNum}>{savedPrice.toLocaleString('ar-EG')}</span>
-        <span className={styles.priceUnit}>ج.م / 7 أيام</span>
+        {savedPrice > 0 ? (
+          <>
+            <span className={styles.priceNum}>{savedPrice.toLocaleString('ar-EG')}</span>
+            <span className={styles.priceUnit}>ج.م / 7 أيام</span>
+          </>
+        ) : (
+          <span className={styles.priceUnit}>السعر لم يُحدد بعد</span>
+        )}
       </div>
 
       <form
