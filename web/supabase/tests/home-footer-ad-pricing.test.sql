@@ -2,7 +2,7 @@
 -- Run only after 2026-12-03-home-footer-and-ad-slot-pricing.sql on isolated QA.
 BEGIN;
 
-SELECT plan(12);
+SELECT plan(14);
 
 SELECT ok(
   to_regclass('public.ad_slots') IS NOT NULL,
@@ -35,6 +35,24 @@ SELECT ok(
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.ad_slot_pricing'::regclass),
   'duration pricing has row-level security enabled'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conrelid = 'public.ad_slot_pricing'::regclass
+      AND conname = 'ad_slot_pricing_slot_duration_key'
+      AND contype = 'u'
+  ),
+  'one rate exists per slot and duration for safe upsert'
+);
+
+SELECT ok(
+  NOT has_table_privilege('public', 'public.ad_slot_pricing', 'INSERT')
+  AND NOT has_table_privilege('public', 'public.ad_slot_pricing', 'UPDATE')
+  AND NOT has_table_privilege('public', 'public.ad_slot_pricing', 'DELETE'),
+  'PUBLIC has no duration pricing write privileges'
 );
 
 SELECT ok(
