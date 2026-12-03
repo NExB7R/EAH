@@ -259,6 +259,15 @@
   line-height: 1.5;
 }
 
+.durationUnavailable {
+  margin: 0;
+  padding: 0 12px 12px;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
 .durationGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
