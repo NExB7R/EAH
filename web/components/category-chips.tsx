@@ -18,7 +18,6 @@ export default function CategoryChips() {
             <h2 id="home-categories-title" className={styles.title}>
               اكتشف حسب التصنيف
             </h2>
-            <p className={styles.subtitle}>اختار نوع النشاط اللي بتدور عليه</p>
           </div>
           <Link href={EXPLORE_CHIP.href} className={styles.viewAll}>
             استكشف الكل
@@ -36,6 +35,9 @@ export default function CategoryChips() {
                 <chip.Icon size={22} />
               </span>
               <span className={styles.label}>{chip.label}</span>
+              {chip.key === 'misc' && (
+                <span className={styles.hint}>محلات وخدمات متنوعة</span>
+              )}
             </Link>
           ))}
         </nav>
