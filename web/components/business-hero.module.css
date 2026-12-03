@@ -28,6 +28,19 @@
     linear-gradient(135deg, #211032, #09050f);
 }
 
+.coverImg {
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.coverFallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 18% 24%, var(--purple-2-22), transparent 56%),
+    linear-gradient(135deg, var(--purple-2-12), rgba(10, 7, 20, 0.94));
+}
+
 .coverOverlay {
   position: absolute;
   inset: 0;
@@ -310,6 +323,44 @@
   overflow-wrap: anywhere;
 }
 
+.hook {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  text-overflow: ellipsis;
+}
+
+.address {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--purple-2-15);
+  border-radius: var(--radius-10);
+  color: var(--text-secondary);
+  background: var(--purple-2-06);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.address svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--gold-light);
+}
+
+.address span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
 /* ─── Mobile ─── */
 @media (max-width: 640px) {
   .hero {
@@ -318,9 +369,9 @@
   }
 
   .cover {
-    min-height: 100px;
-    max-height: 150px;
-    aspect-ratio: 16 / 8;
+    min-height: 120px;
+    max-height: 190px;
+    aspect-ratio: 16 / 9;
   }
 
   .body {
@@ -395,6 +446,12 @@
     margin-top: 6px;
     padding: 6px 9px;
     font-size: 0.72rem;
+  }
+
+  .address {
+    margin-top: 6px;
+    padding: 7px 8px;
+    font-size: 0.66rem;
   }
 }
 
