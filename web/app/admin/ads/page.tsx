@@ -37,7 +37,7 @@ export default async function AdminAdsPage({
   const statusFilter = params.status ?? 'all'
   const q = (params.q ?? '').trim().toLowerCase()
 
-  const [slots, allAds, durationPrices] = await Promise.all([
+  const [slots, allAds, durationPricing] = await Promise.all([
     getAdSlots(),
     getAllAds(),
     getAdminAdSlotPricing(),
@@ -90,7 +90,8 @@ export default async function AdminAdsPage({
               <SlotPriceEditor
                 key={slot.id}
                 slot={slot}
-                durationPrices={durationPrices.filter((price) => price.slot_id === slot.id)}
+                durationPrices={durationPricing.prices.filter((price) => price.slot_id === slot.id)}
+                durationPricingAvailable={durationPricing.available}
               />
             ))}
           </div>
