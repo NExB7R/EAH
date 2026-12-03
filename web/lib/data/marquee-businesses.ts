@@ -40,7 +40,12 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
     return []
   }
 
-  return (data as MarqueeBusiness[]) ?? []
+  const seen = new Set<string>()
+  return ((data as MarqueeBusiness[]) ?? []).filter((business) => {
+    if (seen.has(business.id)) return false
+    seen.add(business.id)
+    return true
+  })
 }
 
 export const getMarqueeBusinesses = unstable_cache(
