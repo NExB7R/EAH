@@ -28,7 +28,10 @@ export default function BusinessHero({ detail, isOpen }: Props) {
   const hasRating = business.rating_count > 0
   const ratingValue = hasRating ? business.rating_avg.toFixed(1) : null
   // نستخدم hook كـ tagline فقط (مش address)، أو description
-  const tagline = business.hook?.trim() || business.description?.trim() || ''
+  const description = business.description?.trim() ?? ''
+  const fallbackTagline =
+    description.length > 150 ? `${description.slice(0, 147).trimEnd()}…` : description
+  const tagline = business.hook?.trim() || fallbackTagline
   const locationLabel =
     business.area && business.city && business.area !== business.city
       ? business.area + '، ' + business.city
@@ -158,8 +161,9 @@ export default function BusinessHero({ detail, isOpen }: Props) {
 
           {/* Address: بس لو مختلف عن location */}
           {addressText && addressText !== locationLabel && (
-            <p className={styles.hook} style={{ marginTop: '6px' }}>
-              <MapPinIcon size={13} /> {addressText}
+            <p className={styles.address}>
+              <MapPinIcon size={14} />
+              <span>{addressText}</span>
             </p>
           )}
         </div>
