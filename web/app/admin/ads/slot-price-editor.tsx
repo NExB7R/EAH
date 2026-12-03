@@ -22,7 +22,7 @@ type DurationDraft = {
   isActive: boolean
 }
 
-const DURATION_DAYS = [7, 14, 30, 90] as const
+const DURATION_DAYS = [14, 30, 90] as const
 
 export default function SlotPriceEditor({
   slot,
@@ -80,7 +80,7 @@ export default function SlotPriceEditor({
     })
   }
 
-  const saveDurationPrice = (durationDays: number) => {
+  const saveDurationPrice = (durationDays: 14 | 30 | 90) => {
     const draft = durationDrafts.find((item) => item.durationDays === durationDays)
     if (!draft) return
 
