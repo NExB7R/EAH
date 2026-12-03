@@ -9,10 +9,11 @@ import styles from './ad-placement.module.css'
 type Props = {
   slot: Pick<Slot, 'id' | 'code' | 'name_ar' | 'description'>
   ads: ActiveAd[]
+  isConfigured?: boolean
 }
 
-export default function AdPlacement({ slot, ads }: Props) {
-  if (ads.length > 0) return <AdSlot ads={ads} variant="banner" />
+export default function AdPlacement({ slot, ads, isConfigured = true }: Props) {
+  if (isConfigured && ads.length > 0) return <AdSlot ads={ads} variant="banner" />
 
   const placement = getAdSlotPlacement(slot.code)
   if (!placement) return null
@@ -41,10 +42,16 @@ export default function AdPlacement({ slot, ads }: Props) {
           <code>{placement.displayCode}</code>
         </span>
       </div>
-      <Link href="/advertise" className={styles.cta}>
-        أعلن هنا
-        <ArrowLeftIcon size={14} />
-      </Link>
+      {isConfigured ? (
+        <Link href="/advertise" className={styles.cta}>
+          أعلن هنا
+          <ArrowLeftIcon size={14} />
+        </Link>
+      ) : (
+        <span className={styles.pending} role="status">
+          بانتظار التفعيل
+        </span>
+      )}
     </aside>
   )
 }
