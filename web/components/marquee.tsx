@@ -90,13 +90,15 @@ export default function Marquee({ businesses }: Props) {
         const src = b.cover_image_url ?? b.logo_url
         if (!src) return null
         const ratingLabel =
-          b.rating_count > 0 ? `\u062a\u0642\u064a\u064a\u0645 ${b.rating_avg.toFixed(1)} \u00b7 ${b.rating_count}` : '\u062c\u062f\u064a\u062f \u0639\u0644\u0649 EAH'
+          b.rating_count > 0
+            ? `تقييم ${b.rating_avg.toFixed(1)} · ${b.rating_count}`
+            : 'جديد على EAH'
         return (
           <Link
             key={b.id}
             href={`/businesses/${b.slug}`}
             className={styles.item}
-            aria-label={`${b.name}. ${b.hook?.trim() || '\u0627\u0639\u0631\u0641 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0646\u0634\u0627\u0637'} . ${ratingLabel}`}
+            aria-label={`${b.name} — ${b.hook?.trim() || 'اعرف تفاصيل النشاط'} — ${ratingLabel}`}
           >
             <span className={styles.media}>
               <WmImage
