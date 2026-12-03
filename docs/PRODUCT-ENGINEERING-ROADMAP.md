@@ -17,8 +17,9 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 - Categories are icon-led and compact; the “other activities” category has a short explanatory hint.
 - “اكتشف / اعرف / تواصل” moved into the hero as a compact three-step explanation.
 - “EAH المميز” is one responsive row (2 cards on small phones, 3 on tablets, 4 on desktop).
+- “إنت مين في EAH؟” now presents three genuine journeys: buyer → explore, seller → add an activity, advertiser → /advertise. It uses swipeable cards on small screens and three columns on wider screens.
 - The business-detail breadcrumb and its reserved space were removed.
-- **Acceptance still needed:** compare screenshots at 320/390/tablet/desktop, inspect a real activity with valid images, one without cover image, and one with/without contact channels. Verify no layout shift or horizontal overflow.
+- **Acceptance still needed:** compare screenshots at 320/390/tablet/desktop, inspect a real activity with valid images, one without cover image, and one with/without contact channels. Verify no layout shift or horizontal overflow. The user’s newest activity-detail screenshot still shows an old “رجوع الأنشطة” control; that control is absent from the current main source and must be rechecked after local sync.
 
 ### Phase 2 — Advertising inventory, prices and campaigns
 **Inventory and price UI foundations are in main; full campaign lifecycle is not yet integrated.**
@@ -33,7 +34,7 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 
 ### Phase 3 — EAH AI
 **Identity and interaction improvements are in main; capabilities remain intentionally bounded.**
-- The floating helper is named EAH AI and has role-neutral discovery suggestions, an improved welcome message, Escape handling, focus restoration and a keyboard focus trap.
+- The floating helper is named EAH AI and has guided task cards for discovery/offers/trends/account, a new-chat action, an improved welcome message, Escape handling, focus restoration, a keyboard focus trap, and a mobile full-height sheet that respects safe areas.
 - The current agent can discover activities, return activity detail/category/trending/offer information and read the signed-in user's permitted statistics.
 - **Not complete:** creating or editing activities, creating campaigns, changing account data, or performing admin actions. Each new capability needs an explicit server tool, authorization test, confirmation pattern for irreversible actions and audit record. The assistant must never claim an action it did not execute.
 
@@ -41,8 +42,9 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 **Grouped navigation is in main; role-by-role browser QA remains pending.**
 - Public discovery, account, seller workspace and admin links are grouped into expandable sections.
 - Buyer, seller and admin labels follow the product contract; guest sees public discovery and seller onboarding only.
-- The admin navigation is grouped by platform health, activities, users/subscriptions, ads, trust and communications.
-- **Acceptance still needed:** test every link while signed in as each role and as a visitor, including query-tab selection, direct URL denial, mobile menu scrolling and keyboard focus.
+- The admin navigation is grouped by platform health, activities, users/subscriptions, ads/announcements, trust/reports/fraud/audit, communications, and settings/profile. Direct routes replace nested query-tab shortcuts where dedicated pages exist.
+- Native list margins/padding are reset and menu touch rows maintain at least 44px height.
+- **Acceptance still needed:** test every link while signed in as each role and as a visitor, including direct URL denial, mobile menu scrolling, single-current-section behavior, keyboard focus and a native 390px screenshot.
 
 ### Phase 5 — Platform-wide design, performance and resilience
 **Not started as a full-platform pass.**
