@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import { createServiceClient } from '@/lib/supabase/service'
+import { uniqueById } from './marquee-rotation'
 import {
   shouldIncludeQaFixturesInLocalDemo,
   QA_DISCOVERY_CACHE_VARIANT,
@@ -20,13 +21,16 @@ export type MarqueeBusiness = {
   logo_url: string | null
   cover_image_url: string | null
   is_featured: boolean
+  hook: string | null
+  rating_avg: number
+  rating_count: number
 }
 
 async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
   const supabase = createServiceClient()
   let query = supabase
     .from('businesses')
-    .select('id, name, slug, logo_url, cover_image_url, is_featured')
+    .select('id, name, slug, logo_url, cover_image_url, is_featured, hook, rating_avg, rating_count')
     .eq('is_published', true)
   if (!shouldIncludeQaFixturesInLocalDemo()) {
     query = query.not('slug', 'ilike', 'qa-test-%').not('slug', 'ilike', 'eah-qa-test-%')
@@ -40,7 +44,7 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
     return []
   }
 
-  return (data as MarqueeBusiness[]) ?? []
+  return uniqueById((data as MarqueeBusiness[]) ?? [])
 }
 
 export const getMarqueeBusinesses = unstable_cache(
