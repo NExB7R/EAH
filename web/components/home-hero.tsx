@@ -47,13 +47,14 @@ export default async function HomeHero({ isLoggedIn, hasBusiness }: Props) {
           <HomeSearchForm />
         </div>
 
-        <Suspense fallback={null}>
-          <MarqueeSlot />
-        </Suspense>
-
         <div className={styles.categoryWrap}>
           <CategoryChips />
         </div>
+
+        {/* Circular activity shortcuts sit directly below the categories. */}
+        <Suspense fallback={null}>
+          <MarqueeSlot />
+        </Suspense>
       </div>
     </section>
   )
