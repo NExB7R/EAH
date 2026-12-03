@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (133)
+## Lib (134)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -285,6 +285,7 @@
 | `data/launch-readiness.ts` | computeLaunchReadiness | EAH — Launch Readiness (2026-11-09) |
 | `data/live-stats.ts` | getLiveStats, getAllLiveStats | EAH — Live Stats (Footer counters) |
 | `data/marquee-businesses.ts` | getMarqueeBusinesses | EAH — Marquee Businesses (Home Hero) |
+| `data/marquee-rotation.ts` | uniqueById, rotateMarqueeItems | Keep the first item for each id and preserve the source order. |
 | `data/merchant.ts` | getMyBusiness, getMyContacts, getMySubscription, getMerchantStats, getMerchantOrders, … | EAH — Merchant Data |
 | `data/order-availability.ts` | canAcceptInAppOrders | In-platform ordering requires both an enabled setting and a linked platform owner. |
 | `data/orders-auto.ts` | autoDeliverDueOrders, sendFeedbackReminders | Lazy housekeeping — no cron needed. |
