@@ -1,6 +1,6 @@
 # EAH — Development guide and hand-off
 
-> Last reviewed: 20 November 2026. Verify current branch, workflows and provider state before acting.
+> Last reviewed: 3 December 2026. Verify the current branch, CI runs and provider state before acting.
 
 ## 1. Product contract
 
@@ -98,7 +98,24 @@ For each change, inspect the exact commit's GitHub Actions. A check that failed 
 
 Vercel deployments, project settings and production aliases are separate from GitHub CI. Do not deploy while the project's documented pause is active. A green CI run is not equivalent to launch approval.
 
-## 8. Required hand-off in every task
+## 8. Safe update and release workflow
+
+Use a reviewable path for normal product work. Direct commits to `main` are reserved for an explicitly approved emergency or a narrowly scoped repair; the current 3 December 2026 UX pass was performed directly on `main` at the owner's request and should not become the default.
+
+1. Start from a clean, up-to-date `main`; create a short-lived branch named by area, such as `ux/home-hero` or `feat/ad-campaigns`.
+2. Change one bounded feature at a time. Keep data migrations additive and independently reviewable. Never combine an unrelated CSS redesign with an RLS or schema change.
+3. Run the local checks listed above, then open a pull request. GitHub Actions must pass on the exact merge candidate. Review the changed files and verify all four access states: visitor, buyer (`customer`), seller (`merchant`) and admin (`super_admin`).
+4. Review a local or hosted preview before merging. For UI changes, capture 320px, 390px, tablet and desktop screenshots and check keyboard navigation, reduced motion, images, loading, empty and error states. A green build is not visual approval.
+5. Merge only after the PR review and required checks. Deploy from the approved merge commit, then run smoke checks on the production alias. Do not deploy while the provider reports the project is blocked or while the release pause is active.
+6. Record the deployed SHA, preview evidence and provider URL in the hand-off. Keep the previous known-good deployment available for rollback.
+
+### Rollback and database safety
+- For a bad code release, revert the exact merge commit with a new reviewed commit (for example, `git revert <merge-sha>`). Do not rewrite shared history, force-push, or use `git reset --hard` as a rollback.
+- A code rollback does not undo a database migration. Prefer additive, backward-compatible migrations; test both old and new code against the changed schema in isolated QA. For a data correction, prepare a separately reviewed forward-fix or an approved restore plan.
+- Do not run SQL migrations, seeds, cleanup, RLS changes, or test-data writes against the connected EAH production project during development. The CI RLS job must keep rejecting the production project ref.
+- If an isolated QA database or preview provider is unavailable, mark the affected verification as blocked. Do not replace a skipped test with an assumed pass.
+
+## 9. Required hand-off in every task
 
 At the end of a task, update the relevant docs and report:
 
