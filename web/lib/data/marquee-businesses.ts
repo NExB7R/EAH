@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import { createServiceClient } from '@/lib/supabase/service'
+import { uniqueById } from './marquee-rotation'
 import {
   shouldIncludeQaFixturesInLocalDemo,
   QA_DISCOVERY_CACHE_VARIANT,
@@ -40,12 +41,7 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
     return []
   }
 
-  const seen = new Set<string>()
-  return ((data as MarqueeBusiness[]) ?? []).filter((business) => {
-    if (seen.has(business.id)) return false
-    seen.add(business.id)
-    return true
-  })
+  return uniqueById((data as MarqueeBusiness[]) ?? [])
 }
 
 export const getMarqueeBusinesses = unstable_cache(
