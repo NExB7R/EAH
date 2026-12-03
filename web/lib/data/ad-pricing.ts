@@ -39,7 +39,7 @@ export async function getActiveAdSlotPricing(): Promise<ActiveAdSlotPrice[]> {
       duration_days: row.duration_days,
       price_egp: Number(row.price_egp),
     }))
-    .filter((row) => row.price_egp > 0)
+    .filter((row) => row.price_egp > 0 && [14, 30, 90].includes(row.duration_days))
 }
 
 export type AdminAdSlotPricingResult = {
