@@ -12,11 +12,18 @@
 - ملف Seed إعلانات QA أصبح idempotent مع تحقق من إجمالي 6 إعلانات و5 نشطة. تم تصحيح README، وإضافة طريقة المعاينة المحلية الآمنة.
  
 ### GitHub Actions
-- على آخر SHA برمجي `8e63e85b`، نجح TypeScript وESLint وPrettier للملفات المتغيرة وPrettier baseline وStylelint. بناء Webpack كان ما زال جاريًا في آخر فحص.
-- Invariants run `47001254174` نجح على `8e63e85b`.
-- CodeQL run `47001254052` نجح على `8e63e85b`.
-- Quality Gate run `47001254219` ما زال قيد التنفيذ؛ لا تُسجل Build/Vitest/npm audit/Knip/jscpd كنجاح قبل اكتمال الـjob.
-- وظيفة RLS في run `47001254219` تخطّت CLI/pgTAP/migrations/RLS audit لأن `SUPABASE_DB_URL` لقاعدة غير إنتاجية غير متاحة. نجاح وظيفة الحارس لا يعني نجاح اختبارات RLS.
+- آخر Quality Gate مكتمل على SHA `8e63e85b` نجح بالكامل: TypeScript وESLint وBuild وVitest (**37 ملفًا / 238 اختبارًا**) وnpm audit للإنتاج وKnip وjscpd. على SHA الأحدث `90a9f49c` نجحت TypeScript وESLint وPrettier للملفات المتغيرة وStylelint؛ كان Build ما زال جاريًا في آخر فحص.
+- Invariants وCodeQL نجحا على SHA `8e63e85b`، كما نجحا مجددًا على SHA `90a9f49c` (Invariants run `47001843885` وCodeQL run `47001843964`).
+- Quality Gate run `47001843828` على `90a9f49c` ما زال قيد التنفيذ؛ لا تُسجل Build/Vitest/npm audit/Knip/jscpd كنجاح على أحدث SHA قبل اكتمال الـjob.
+- وظيفة RLS في run `47001843828` تخطّت CLI/pgTAP/migrations/RLS audit لأن `SUPABASE_DB_URL` لقاعدة غير إنتاجية غير متاحة. نجاح وظيفة الحارس لا يعني نجاح اختبارات RLS.
+- فحص Prettier الشامل في Quality run المكتمل على SHA `8e63e85b` ما زال يرصد **178 ملفًا** legacy غير منسق؛ هذا فحص معلوماتي لا يحجب الـgate، بينما فحص الملفات المتغيرة حاجب. ESLint أبلغ 17 warning و0 errors؛ jscpd أبلغ 103 clones ضمن حدود البوابة.
+
+### قراءة أمنية مباشرة — Supabase Advisor (2026-12-03)
+- `get_issues(security, warning)` أعاد 14 تحذيرًا لدوال SECURITY DEFINER قابلة لـanon، و69 تحذيرًا لدوال قابلة لـauthenticated، و5 دوال ذات `search_path` mutable، كما أكد أن حماية كلمات المرور المسرّبة غير مفعلة.
+- لا تعني أعداد Advisor أن كل الدوال قابلة للاستغلال؛ بعض الدوال عامة مقصودة أو تحتوي حارسًا داخليًا. لكن الفحص المباشر أكد ثلاث نقاط تحتاج تصحيح DB: `can_interact(uuid)` تكشف standing/reason/expiry لأي UUID؛ `expire_standings()` تغيّر بيانات standing؛ و`check_trigger_status(text,text)` تكشف حالة triggers حسب اسم الجدول/المشغل.
+- ملفات Git الحالية تعالج هذه النقاط: migration `2026-11-20-can-interact-scope-authenticated-user.sql` وmigration `2026-12-02-public-search-definer-hardening.sql` تسحب صلاحيات anon/browser من RPCs الحساسة، وتثبت search_path، وتبقي بعض صلاحيات service_role. **لم تُطبق على قاعدة EAH** ولا يمكن اعتبار الإصلاح Runtime مكتملًا.
+- Performance Advisor أعاد 149 finding لتعدد permissive RLS policies و4 findings لإعادة تقييم auth functions داخل RLS؛ يلزم فرزها ومراجعتها بعد تهيئة QA. لا تغيّر سياسات قاعدة الإنتاج بناءً على تحذير Advisor وحده.
+- حماية كلمات المرور المسرّبة (Have I Been Pwned) معطلة في إعدادات Supabase Auth؛ تحتاج تفعيلًا ومراجعة تجربة تسجيل/تغيير كلمة المرور قبل الإطلاق.
 
 ### قاعدة البيانات والنشر
 - Supabase الوحيد المتصل هو مشروع EAH الأساسي `npmpiivmdksdirrumbmt`. جرى فحص بنية `ads` والصفوف الستة قراءةً فقط؛ جميع الإعلانات الستة مرتبطة بأنشطة QA من خلال `target_business_id`، وخمسة منها نشطة.
@@ -1582,7 +1589,7 @@
 ## متابعة 2026-12-02 — تثبيت صلاحيات RPC وعدد اختبارات SQL
 
 - Migration 2026-12 تضيف `REVOKE/GRANT` صريحًا لـ`start_chat`, `request_promo_post`, `reply_to_review`: لا `PUBLIC` ولا `anon`، مع استمرار `authenticated` فقط. كما تضيف parent public/non-QA filters للدوال الثلاث.
-- اختبار `public-qa-fixture-boundary.test.sql` أصبح `plan(78)` (20 `results_eq`, 25 `is`, 33 `ok`)، ويتحقق من body filters وsearch_path وACLs للدوال الثلاث، إضافة إلى بقية حدود QA/التفاعلات/standing.
+- اختبار `public-qa-fixture-boundary.test.sql` أصبح `plan(83)` (20 `results_eq`, 25 `is`, 38 `ok`)، ويتحقق من body filters وsearch_path وACLs للدوال الثلاث، إضافة إلى بقية حدود QA/التفاعلات/standing.
 - تمت إضافة `2026-11-06-registered-interaction-rpc-hardening.sql` إلى سلسلة RLS قبل hardening 2026-12 حتى تنشأ `start_chat` و`request_promo_post` في قاعدة الاختبار قبل تعديلهما.
 - على SHA `a85ba92464745cfe85f5741bd279875491f70180`: Quality Gate `46880219693` ✅، CodeQL `46880219520` ✅، Invariants `46880219512` ✅. SHA الحالي `8fdb22b19f9fe47927f06a99bb8940a9ad003b23` أحدث من ذلك وفحوصه قيد التشغيل.
 - RLS/pgTAP غير منفذ لأن لا توجد قاعدة QA منفصلة؛ تخطي CI لا يثبت صحة PostgreSQL أو سياسات الإنتاج. لا تطبيق migrations ولا تعديل بيانات ولا نشر.
