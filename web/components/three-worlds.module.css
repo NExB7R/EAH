@@ -175,10 +175,16 @@
   font-weight: 900;
 }
 
+.buyer .iconWrap {
+  color: var(--purple-light);
+  border-color: var(--purple-2-22);
+  background: var(--purple-2-08);
+}
+
 .seller .iconWrap {
-  color: var(--teal-light, var(--gold-light));
+  color: var(--teal-40);
   border-color: var(--teal-32);
-  background: var(--teal-08);
+  background: var(--teal-15);
 }
 
 .advertiser .iconWrap {
