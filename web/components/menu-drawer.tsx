@@ -126,13 +126,15 @@ const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin/insights', label: 'تقارير الأنشطة', Icon: FileTextIcon },
   { href: '/admin/users', label: 'المستخدمون', Icon: UserIcon },
   { href: '/admin/subscriptions', label: 'الاشتراكات', Icon: CrownGoldIcon },
-  { href: '/admin/ads', label: 'الإعلانات', Icon: TagIcon },
-  { href: '/admin/moderation', label: 'التقييمات', Icon: ShieldCheckIcon },
-  { href: '/admin/moderation?tab=reports', label: 'البلاغات', Icon: FileTextIcon },
-  { href: '/admin/moderation?tab=fraud', label: 'كشف الاحتيال', Icon: ShieldIcon },
-  { href: '/admin/notifications', label: 'الإشعارات والرسائل', Icon: BellIcon },
-  { href: '/admin/notifications?tab=announcements', label: 'الإعلانات العامة', Icon: BroadcastIcon },
-  { href: '/admin/profile', label: 'بروفايلي', Icon: UserIcon },
+  { href: '/admin/ads', label: 'الإعلانات والحملات', Icon: TagIcon },
+  { href: '/admin/announcements', label: 'إعلانات المنصة', Icon: BroadcastIcon },
+  { href: '/admin/moderation', label: 'مراجعة التقييمات', Icon: ShieldCheckIcon },
+  { href: '/admin/reports', label: 'البلاغات والتقارير', Icon: FileTextIcon },
+  { href: '/admin/fraud', label: 'كشف الاحتيال', Icon: ShieldIcon },
+  { href: '/admin/audit', label: 'سجل التدقيق', Icon: FileTextIcon },
+  { href: '/admin/notifications', label: 'الإشعارات', Icon: BellIcon },
+  { href: '/admin/settings', label: 'إعدادات المنصة', Icon: SettingsIcon },
+  { href: '/admin/profile', label: 'الملف الشخصي للأدمن', Icon: UserIcon },
 ]
 
 const BOTTOM_ITEMS: MenuItem[] = [
@@ -284,23 +286,27 @@ const ADMIN_GROUPS: MenuGroupDefinition[] = [
     key: 'marketing',
     label: 'الإعلانات والحملات',
     Icon: TagIcon,
-    items: ADMIN_ITEMS.filter(({ href }) => href === '/admin/ads'),
+    items: ADMIN_ITEMS.filter(({ href }) => ['/admin/ads', '/admin/announcements'].includes(href)),
   },
   {
     key: 'trust',
     label: 'الثقة والأمان والبلاغات',
     Icon: ShieldCheckIcon,
     items: ADMIN_ITEMS.filter(({ href }) =>
-      ['/admin/moderation', '/admin/moderation?tab=reports', '/admin/moderation?tab=fraud'].includes(href),
+      ['/admin/moderation', '/admin/reports', '/admin/fraud', '/admin/audit'].includes(href),
     ),
   },
   {
     key: 'communications',
     label: 'التواصل وإعدادات الأدمن',
     Icon: BellIcon,
-    items: ADMIN_ITEMS.filter(({ href }) =>
-      ['/admin/notifications', '/admin/notifications?tab=announcements', '/admin/profile'].includes(href),
-    ),
+    items: ADMIN_ITEMS.filter(({ href }) => href === '/admin/notifications'),
+  },
+  {
+    key: 'settings',
+    label: 'إعدادات الأدمن',
+    Icon: SettingsIcon,
+    items: ADMIN_ITEMS.filter(({ href }) => ['/admin/settings', '/admin/profile'].includes(href)),
   },
 ]
 
