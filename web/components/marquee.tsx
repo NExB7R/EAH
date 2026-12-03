@@ -115,7 +115,7 @@ export default function Marquee({ businesses }: Props) {
             <span className={styles.content}>
               <strong className={styles.name}>{b.name}</strong>
               <span className={styles.hook}>
-                {b.hook?.trim() || '\u0627\u0639\u0631\u0641 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0646\u0634\u0627\u0637'}
+                {b.hook?.trim() || 'اعرف تفاصيل النشاط'}
               </span>
               <span className={styles.rating}>
                 {b.rating_count > 0 ? (
