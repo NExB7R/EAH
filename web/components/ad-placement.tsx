@@ -24,8 +24,13 @@ export default function AdPlacement({ slot, ads }: Props) {
       data-ad-slot={slot.code}
       data-ad-placement={placement.displayCode}
     >
-      <span className={styles.iconWrap} aria-hidden="true">
-        <TagIcon size={18} />
+      <span className={styles.visual} aria-hidden="true">
+        <span className={styles.visualBrand}>EAH</span>
+        <span className={styles.visualTag}>
+          <TagIcon size={13} />
+          مساحة إعلانية
+        </span>
+        <code>{placement.displayCode}</code>
       </span>
       <div className={styles.copy}>
         <span className={styles.eyebrow}>مساحة إعلانية</span>
