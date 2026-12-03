@@ -2,6 +2,10 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { createServiceClient } from '@/lib/supabase/service'
 import { createClient } from '@/lib/supabase/server'
+import {
+  isEligiblePublicBusinessReference,
+  QA_DISCOVERY_CACHE_VARIANT,
+} from './published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Ads Data
@@ -77,8 +81,9 @@ export const getActiveAdsForSlot = unstable_cache(
       .from('ads')
       .select(
         `
-        id, title, image_url, link_url, business_id,
-        business:businesses!ads_business_id_fkey(slug, name, is_published)
+        id, title, image_url, link_url, business_id, target_business_id,
+        business:businesses!ads_business_id_fkey(slug, name, is_published),
+        target_business:businesses!ads_target_business_id_fkey(slug, name, is_published)
       `,
       )
       .eq('slot_id', slot.id)
@@ -95,28 +100,41 @@ export const getActiveAdsForSlot = unstable_cache(
 
     return (data ?? [])
       .flatMap((r) => {
-        const biz = r.business as unknown as
-          | { slug: string; name: string; is_published: boolean }[]
-          | { slug: string; name: string; is_published: boolean }
-          | null
-        const single = Array.isArray(biz) ? (biz[0] ?? null) : biz
+        type RelatedBusiness = { slug: string; name: string; is_published: boolean }
+        const normalizeRelation = (
+          value: RelatedBusiness | RelatedBusiness[] | null,
+        ): RelatedBusiness | null => (Array.isArray(value) ? (value[0] ?? null) : value)
 
-        // Linked ads must point to a published activity; standalone external ads remain supported.
-        if (r.business_id && (!single || !single.is_published)) return []
+        const business = normalizeRelation(r.business as RelatedBusiness | RelatedBusiness[] | null)
+        const targetBusiness = normalizeRelation(
+          r.target_business as RelatedBusiness | RelatedBusiness[] | null,
+        )
 
+        // The live schema has two separate business foreign keys. Validate every populated
+        // reference; otherwise a target_business_id QA ad can be mistaken for a standalone ad.
+        if (
+          (r.business_id && !isEligiblePublicBusinessReference(business)) ||
+          (r.target_business_id && !isEligiblePublicBusinessReference(targetBusiness))
+        ) {
+          return []
+        }
+
+        const linkedBusiness = targetBusiness ?? business
         return [
           {
             id: r.id,
             title: r.title,
             image_url: r.image_url,
             link_url: r.link_url,
-            business: single ? { slug: single.slug, name: single.name } : null,
+            business: linkedBusiness
+              ? { slug: linkedBusiness.slug, name: linkedBusiness.name }
+              : null,
           },
         ]
       })
       .slice(0, safeLimit)
   },
-  ['ads-active-slot-v2'],
+  ['ads-active-slot-v3', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['ads'] },
 )
 
