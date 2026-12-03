@@ -11,10 +11,10 @@ import styles from './ai-widget.module.css'
 type Msg = { role: 'user' | 'assistant'; content: string }
 
 const SUGGESTIONS = [
-  'عايز مطعم بيتزا',
-  'صيدلية قريبة مني',
-  'إيه أخبار نقاطي؟',
-  'ماركت مفتوح دلوقتي',
+  'رشّحلي مطاعم قريبة مني',
+  'إيه العروض المتاحة دلوقتي؟',
+  'إيه الأنشطة اللي عليها ترند؟',
+  'وريني نقاطي ومفضلاتي',
 ]
 
 export default function AiWidget() {
@@ -33,13 +33,16 @@ export default function AiWidget() {
   }, [messages, pending])
 
   useEffect(() => {
-    if (open) {
-      setTimeout(() => inputRef.current?.focus(), 100)
-    }
+    if (!open) return
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 80)
+    return () => window.clearTimeout(focusTimer)
   }, [open])
 
   useEffect(() => {
     if (!open) return
+    const previousBodyOverflow = document.body.style.overflow
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
@@ -47,7 +50,8 @@ export default function AiWidget() {
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousBodyOverflow
+      previouslyFocused?.focus()
     }
   }, [open])
 
@@ -97,24 +101,24 @@ export default function AiWidget() {
         type="button"
         className={`${styles.fab} ${open ? styles.fabHidden : ''}`}
         onClick={() => setOpen(true)}
-        aria-label="مساعد EAH الذكي"
+        aria-label="فتح EAH AI"
       >
         <CrownGoldIcon size={22} />
-        <span className={styles.fabLabel}>مساعد</span>
+        <span className={styles.fabLabel}>EAH AI</span>
       </button>
 
       {open && (
         <>
           <div className={styles.backdrop} onClick={() => setOpen(false)} aria-hidden />
 
-          <div className={styles.panel} role="dialog" aria-modal="true">
+          <div className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="eah-ai-title">
             <header className={styles.header}>
               <span className={styles.headerIcon}>
                 <CrownGoldIcon size={18} />
               </span>
               <div className={styles.headerText}>
-                <h3 className={styles.headerTitle}>مساعد EAH</h3>
-                <p className={styles.headerSub}>اسأل عن أي نشاط أو خدمة</p>
+                <h3 id="eah-ai-title" className={styles.headerTitle}>EAH AI</h3>
+                <p className={styles.headerSub}>مساعدك الذكي لاكتشاف الأنشطة والخدمات</p>
               </div>
               <button
                 type="button"
@@ -133,8 +137,9 @@ export default function AiWidget() {
                     <CrownGoldIcon size={28} />
                   </span>
                   <p className={styles.emptyText}>
-                    اسألني أي حاجة عن EAH — مطاعم، صيدليات، نقاط، أو أي خدمة
+                    أنا EAH AI. أساعدك تلاقي المكان المناسب، تعرف العروض والترند، وتتابع نشاطك داخل المنصة.
                   </p>
+                  <p className={styles.suggestionLabel}>ابدأ بسؤال جاهز</p>
                   <div className={styles.suggestions}>
                     {SUGGESTIONS.map((s) => (
                       <button
