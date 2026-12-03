@@ -175,7 +175,7 @@
 }
 
 .breadcrumbLink:hover {
-  color: #fff;
+  color: var(--text-primary);
   border-color: rgba(232, 199, 154, 0.42);
   background: rgba(30, 19, 45, 0.88);
 }
