@@ -83,6 +83,9 @@ export default async function AdminAdsPage({
             {slots.map((s) => (
               <div key={s.id} className={styles.slotCard}>
                 <h3 className={styles.slotName}>{s.name_ar}</h3>
+                <p className={styles.slotCode}>
+                  رمز المساحة <code>{s.code}</code>
+                </p>
                 {s.description && <p className={styles.slotDesc}>{s.description}</p>}
                 <div className={styles.slotPrice}>
                   <span className={styles.priceNum}>{s.base_price_egp}</span>
