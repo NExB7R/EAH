@@ -3,34 +3,66 @@
 import { useState, useTransition } from 'react'
 import { CheckIcon, AlertIcon } from '@/components/icons'
 import type { SlotOption } from '@/lib/data/ads'
-import { updateAdSlotBasePrice } from './actions'
+import type { AdminAdSlotPrice } from '@/lib/data/ad-pricing'
 import { getAdSlotPlacement } from '@/lib/ads/placements'
+import { updateAdSlotBasePrice, updateAdSlotDurationPrice } from './actions'
 import styles from './ads.module.css'
 
 type Props = {
   slot: SlotOption
+  durationPrices: AdminAdSlotPrice[]
 }
 
-export default function SlotPriceEditor({ slot }: Props) {
+type DurationDraft = {
+  durationDays: number
+  value: string
+  savedPrice: number | null
+  reviewedAt: string | null
+  isActive: boolean
+}
+
+const DURATION_DAYS = [7, 14, 30, 90] as const
+
+export default function SlotPriceEditor({ slot, durationPrices }: Props) {
   const [price, setPrice] = useState(String(slot.base_price_egp))
   const [savedPrice, setSavedPrice] = useState(slot.base_price_egp)
+  const [reviewNote, setReviewNote] = useState('')
   const [feedback, setFeedback] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
+  const [durationFeedback, setDurationFeedback] = useState<string | null>(null)
+  const [durationFailed, setDurationFailed] = useState(false)
+  const [durationDrafts, setDurationDrafts] = useState<DurationDraft[]>(() =>
+    DURATION_DAYS.map((durationDays) => {
+      const existing = durationPrices.find((row) => row.duration_days === durationDays)
+      return {
+        durationDays,
+        value: existing ? String(existing.price_egp) : '',
+        savedPrice: existing ? existing.price_egp : null,
+        reviewedAt: existing?.reviewed_at ?? null,
+        isActive: existing?.is_active ?? false,
+      }
+    }),
+  )
   const [pending, startTransition] = useTransition()
   const placement = getAdSlotPlacement(slot.code)
 
-  const save = () => {
+  const saveBasePrice = () => {
     const nextPrice = Number(price)
     if (!Number.isFinite(nextPrice) || !Number.isInteger(nextPrice) || nextPrice < 0) {
       setFailed(true)
       setFeedback('اكتب سعرًا صحيحًا بالجنيه المصري')
       return
     }
+    if (reviewNote.trim().length < 8) {
+      setFailed(true)
+      setFeedback('اكتب ملاحظة قصيرة توضح مراجعة السعر')
+      return
+    }
 
     setFeedback(null)
     setFailed(false)
     startTransition(async () => {
-      const result = await updateAdSlotBasePrice(slot.id, nextPrice)
+      const result = await updateAdSlotBasePrice(slot.id, nextPrice, reviewNote.trim())
       if (!result.ok) {
         setFailed(true)
         setFeedback(result.error)
@@ -39,7 +71,54 @@ export default function SlotPriceEditor({ slot }: Props) {
 
       setSavedPrice(nextPrice)
       setPrice(String(nextPrice))
-      setFeedback('تم تحديث السعر الأسبوعي وسيظهر في صفحة الإعلان')
+      setFeedback('تم حفظ السعر الأسبوعي وتسجيل مراجعته')
+    })
+  }
+
+  const saveDurationPrice = (durationDays: number) => {
+    const draft = durationDrafts.find((item) => item.durationDays === durationDays)
+    if (!draft) return
+
+    const nextPrice = Number(draft.value)
+    if (!Number.isFinite(nextPrice) || !Number.isInteger(nextPrice) || nextPrice < 1) {
+      setDurationFailed(true)
+      setDurationFeedback('اكتب سعرًا أكبر من صفر لهذه المدة')
+      return
+    }
+    if (reviewNote.trim().length < 8) {
+      setDurationFailed(true)
+      setDurationFeedback('اكتب ملاحظة مراجعة السوق أولًا')
+      return
+    }
+
+    setDurationFailed(false)
+    setDurationFeedback(null)
+    startTransition(async () => {
+      const result = await updateAdSlotDurationPrice({
+        slotId: slot.id,
+        durationDays,
+        priceEgp: nextPrice,
+        reviewNote: reviewNote.trim(),
+      })
+      if (!result.ok) {
+        setDurationFailed(true)
+        setDurationFeedback(result.error)
+        return
+      }
+
+      setDurationDrafts((previous) =>
+        previous.map((item) =>
+          item.durationDays === durationDays
+            ? {
+                ...item,
+                savedPrice: nextPrice,
+                isActive: true,
+                reviewedAt: new Date().toISOString(),
+              }
+            : item,
+        ),
+      )
+      setDurationFeedback(`تم حفظ سعر ${durationDays} يومًا وتسجيل المراجعة`)
     })
   }
 
@@ -60,17 +139,11 @@ export default function SlotPriceEditor({ slot }: Props) {
             <span className={styles.priceUnit}>ج.م / 7 أيام</span>
           </>
         ) : (
-          <span className={styles.priceUnit}>السعر لم يُحدد بعد</span>
+          <span className={styles.priceUnit}>السعر الأسبوعي لم يُحدد بعد</span>
         )}
       </div>
 
-      <form
-        className={styles.priceEditor}
-        onSubmit={(event) => {
-          event.preventDefault()
-          save()
-        }}
-      >
+      <div className={styles.priceEditor}>
         <label className={styles.priceField}>
           <span>السعر الأسبوعي بعد مراجعة السوق</span>
           <span className={styles.priceInputWrap}>
@@ -92,10 +165,27 @@ export default function SlotPriceEditor({ slot }: Props) {
             <span>ج.م</span>
           </span>
         </label>
-        <button type="submit" disabled={pending || Number(price) === savedPrice} className={styles.priceSave}>
-          {pending ? 'جارٍ الحفظ…' : 'حفظ السعر'}
+        <button
+          type="button"
+          disabled={pending || Number(price) === savedPrice || reviewNote.trim().length < 8}
+          onClick={saveBasePrice}
+          className={styles.priceSave}
+        >
+          {pending ? 'جارٍ الحفظ…' : 'حفظ الأسبوع'}
         </button>
-      </form>
+      </div>
+
+      <label className={styles.priceReviewNote}>
+        <span>ملاحظة مراجعة السوق (تُحفظ في سجل التدقيق)</span>
+        <textarea
+          value={reviewNote}
+          onChange={(event) => setReviewNote(event.target.value)}
+          maxLength={300}
+          rows={2}
+          placeholder="مثال: تمت مراجعة مواضع مشابهة وتكلفة الظهور محليًا..."
+          disabled={pending}
+        />
+      </label>
 
       {feedback && (
         <p className={failed ? styles.priceError : styles.priceSuccess} role="status">
@@ -103,6 +193,71 @@ export default function SlotPriceEditor({ slot }: Props) {
           <span>{feedback}</span>
         </p>
       )}
+
+      <details className={styles.durationPricing}>
+        <summary>إدارة أسعار المدد الأخرى</summary>
+        <p className={styles.durationHint}>
+          لا يُنشر السعر إلا بعد حفظه مع ملاحظة المراجعة. أسعار المدد غير متاحة للعامة قبل تفعيل ترحيل التسعير على بيئة اختبار.
+        </p>
+        <div className={styles.durationGrid}>
+          {durationDrafts.map((draft) => (
+            <div key={draft.durationDays} className={styles.durationRow}>
+              <label className={styles.durationLabel}>
+                <span>{draft.durationDays} يومًا</span>
+                <span className={styles.durationInputWrap}>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10000000"
+                    step="1"
+                    inputMode="numeric"
+                    value={draft.value}
+                    onChange={(event) => {
+                      const value = event.target.value
+                      setDurationDrafts((previous) =>
+                        previous.map((item) =>
+                          item.durationDays === draft.durationDays ? { ...item, value } : item,
+                        ),
+                      )
+                      setDurationFeedback(null)
+                    }}
+                    disabled={pending}
+                    aria-label={`سعر الإعلان لمدة ${draft.durationDays} يومًا`}
+                  />
+                  <span>ج.م</span>
+                </span>
+              </label>
+              <button
+                type="button"
+                disabled={
+                  pending ||
+                  !draft.value ||
+                  Number(draft.value) === draft.savedPrice ||
+                  reviewNote.trim().length < 8
+                }
+                onClick={() => saveDurationPrice(draft.durationDays)}
+                className={styles.durationSave}
+              >
+                حفظ
+              </button>
+              <small className={styles.durationMeta}>
+                {draft.isActive && draft.reviewedAt
+                  ? `آخر مراجعة: ${new Date(draft.reviewedAt).toLocaleDateString('ar-EG')}`
+                  : 'لم يُعتمد سعر لهذه المدة'}
+              </small>
+            </div>
+          ))}
+        </div>
+        {durationFeedback && (
+          <p
+            className={durationFailed ? styles.priceError : styles.priceSuccess}
+            role="status"
+          >
+            {durationFailed ? <AlertIcon size={14} /> : <CheckIcon size={14} />}
+            <span>{durationFeedback}</span>
+          </p>
+        )}
+      </details>
     </article>
   )
 }
