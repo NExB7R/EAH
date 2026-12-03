@@ -32,7 +32,12 @@ export default function WmImage({
   const [failed, setFailed] = useState(false)
 
   if (failed) {
-    return <div className={`${className ?? ''} ${styles.failed}`} aria-hidden />
+    return (
+      <div
+        className={`${className ?? ''} ${styles.failed} ${props.fill ? styles.failedFill : ''}`}
+        aria-hidden
+      />
+    )
   }
 
   const trusted = isTrusted(props.src)
@@ -49,5 +54,5 @@ export default function WmImage({
 
   if (noWatermark) return img
 
-  return <Watermark>{img}</Watermark>
+  return <Watermark fill={Boolean(props.fill)}>{img}</Watermark>
 }
