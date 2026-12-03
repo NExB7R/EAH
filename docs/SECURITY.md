@@ -7,7 +7,7 @@
 
 > هذا القسم هو المرجع الحالي. EAH ما زالت قبل الإطلاق، والعمل البرمجي على `main` فقط. قاعدة Supabase المتصلة هي القاعدة الأساسية، لكن لم يُسمح بتطبيق migrations أو تعديل بياناتها في هذه المرحلة.
 
-- **Git:** آخر SHA حالي أثناء تحديث السجل: `8fdb22b19f9fe47927f06a99bb8940a9ad003b23`. آخر SHA اكتملت عليه Quality Gate وCodeQL وInvariants بنجاح بعد سلسلة تعديلات RPC هو `a85ba92464745cfe85f5741bd279875491f70180`؛ فحوص الـSHA الحالي ما زالت جارية.
+- **Git/CI:** آخر SHA برمجي اجتاز Quality Gate وCodeQL وInvariants هو `90a9f49cb6cfc05bf564dfd833ae0f9482a740c`. Quality run `47001843828` شمل 37 ملف اختبار و238 اختبارًا ناجحًا، وبناء 23 صفحة ثابتة، وnpm audit بإجمالي 0 vulnerabilities. التحديثات اللاحقة على `main` كانت توثيقية.
 - **RLS:** وظيفة `rls-tests` في CI تتخطّى خطوات Supabase/pgTAP عند عدم وجود `SUPABASE_DB_URL` لقاعدة غير إنتاجية، مع Notice صريح. هذا التخطي ليس نجاحًا لاختبارات RLS. يمنع الحارس استخدام مشروع EAH الأساسي في CI.
 - **حد بيانات QA:** قراءة 2026-12-02 وجدت 50 نشاطًا منشورًا ببادئة `qa-test-*` و10 عروض مرتبطة بها. إصلاحات التطبيق تستبعد البادئتين `qa-test-*` و`eah-qa-test-*` من الاكتشاف والتفاصيل والعروض والاقتراحات وAI وSitemap والتواصل والطلبات وبعض التفاعلات. لم تُحذف أو تُعدّل السجلات.
 - **سياسات قاعدة البيانات:** ثلاث migrations بتاريخ 2026-12-02 في `docs/migrations/` تفصل حد النشاط الأب عن الموارد التابعة، وتشدّد القراءة والكتابة والحذف للتفاعلات، وتصلح search RPC وSECURITY DEFINER. اختبار `public-qa-fixture-boundary.test.sql` يحتوي 83 assertion (20 results_eq، 25 is، 38 ok). الملفات الثلاثة تشمل أيضًا حواجز دوال `start_chat` و`request_promo_post` و`reply_to_review`، و`get_business_follower_count` و`get_follower_counts` و`has_feature`. كلها ملفات Git فقط ولم تُطبق أو تُشغّل على قاعدة اختبار.
