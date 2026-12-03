@@ -11,6 +11,7 @@ import {
 } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
 import { getAdSlots } from '@/lib/data/subscriptions'
+import { getAdSlotPlacement } from '@/lib/ads/placements'
 import styles from './advertise.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -25,6 +26,7 @@ const SLOT_ICON: Record<string, typeof HomeIcon> = {
   home_feed: GiftIcon,
   category_banner: TargetIcon,
   trend_pin: TrendingUpIcon,
+  home_footer: HomeIcon,
 }
 
 const SLOT_PLACEMENT: Record<string, string> = {
@@ -66,7 +68,8 @@ export default async function AdvertisePage() {
         <div className={styles.grid}>
           {slots.map((slot) => {
             const Icon = SLOT_ICON[slot.code] ?? HomeIcon
-            const placement = SLOT_PLACEMENT[slot.code] ?? slot.description ?? ''
+            const placement = getAdSlotPlacement(slot.code)
+            const placementLabel = placement?.placement ?? SLOT_PLACEMENT[slot.code] ?? slot.description ?? ''
 
             return (
               <div key={slot.id} className={styles.card}>
@@ -77,16 +80,26 @@ export default async function AdvertisePage() {
                   <div className={styles.cardHeadText}>
                     <h3 className={styles.cardTitle}>{slot.name_ar}</h3>
                     <p className={styles.cardCode}>
-                      رمز المساحة <code>{slot.code}</code>
+                      <span>رمز المساحة</span>
+                      <code>{slot.code}</code>
+                      {placement && <code>{placement.displayCode}</code>}
                     </p>
-                    {placement && <p className={styles.cardPlacement}>{placement}</p>}
+                    <p className={styles.cardPlacement}>
+                      {placementLabel}
+                    </p>
                   </div>
                 </div>
 
                 <div className={styles.priceRow}>
-                  <span className={styles.price}>{slot.base_price_egp}</span>
-                  <span className={styles.currency}>ج.م</span>
-                  <span className={styles.period}>/ أسبوع</span>
+                  {slot.base_price_egp > 0 ? (
+                    <>
+                      <span className={styles.price}>{slot.base_price_egp.toLocaleString('ar-EG')}</span>
+                      <span className={styles.currency}>ج.م</span>
+                      <span className={styles.period}>/ 7 أيام</span>
+                    </>
+                  ) : (
+                    <span className={styles.pricePending}>السعر يحدد بعد مراجعة السوق</span>
+                  )}
                 </div>
 
                 <div className={styles.metaRow}>
