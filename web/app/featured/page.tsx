@@ -9,7 +9,7 @@ import styles from './featured.module.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'المميزون',
+  title: 'EAH المميز',
   description: 'الأنشطة المميزة في شبين القناطر والقرى حواليها',
 }
 
@@ -20,7 +20,7 @@ export default async function FeaturedPage() {
     <main className={styles.page}>
       <SecondaryHero
         activeKey="featured"
-        title="المميزون"
+        title="EAH المميز"
         Icon={CrownGoldIcon}
         tone="gold"
         count={all.length}
