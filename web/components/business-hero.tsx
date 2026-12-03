@@ -158,8 +158,9 @@ export default function BusinessHero({ detail, isOpen }: Props) {
 
           {/* Address: بس لو مختلف عن location */}
           {addressText && addressText !== locationLabel && (
-            <p className={styles.hook} style={{ marginTop: '6px' }}>
-              <MapPinIcon size={13} /> {addressText}
+            <p className={styles.address}>
+              <MapPinIcon size={14} />
+              <span>{addressText}</span>
             </p>
           )}
         </div>
