@@ -188,7 +188,8 @@ export async function getAllAds(): Promise<AdminAd[]> {
       id, slot_id, title, image_url, link_url, status,
       starts_at, ends_at, impressions, clicks, rejected_reason, created_at,
       slot:ad_slots(code, name_ar),
-      business:businesses!ads_business_id_fkey(id, slug, name)
+      business:businesses!ads_business_id_fkey(id, slug, name),
+      target_business:businesses!ads_target_business_id_fkey(id, slug, name)
     `,
     )
     .order('created_at', { ascending: false })
@@ -197,7 +198,9 @@ export async function getAllAds(): Promise<AdminAd[]> {
 
   return data.map((r) => {
     const slot = r.slot as unknown as { code: string; name_ar: string } | null
-    const biz = r.business as unknown as { id: string; slug: string; name: string } | null
+    const directBiz = r.business as unknown as { id: string; slug: string; name: string } | null
+    const targetBiz = r.target_business as unknown as { id: string; slug: string; name: string } | null
+    const biz = targetBiz ?? directBiz
     return {
       id: r.id,
       slot_id: r.slot_id,
