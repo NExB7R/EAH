@@ -66,7 +66,7 @@ const PUBLIC_ITEMS: MenuItem[] = [
   { href: '/explore', label: 'اكتشف الأماكن والأنشطة', Icon: CompassIcon },
   { href: '/nearby', label: 'قريب منك', Icon: LocationIcon },
   { href: '/offers', label: 'العروض', Icon: TagIcon },
-  { href: '/featured', label: 'المميزون', Icon: StarIcon },
+  { href: '/featured', label: 'EAH المميز', Icon: StarIcon },
   { href: '/trends', label: 'الترند', Icon: TrendingUpIcon },
   { href: '/new', label: 'بدايات جديدة', Icon: SparklesIcon },
   { href: '/suggest', label: 'ارشحلك', Icon: TargetIcon },
@@ -187,6 +187,171 @@ function getActiveMenuHref(
   })
 
   return matching[0]?.href ?? null
+}
+
+const PUBLIC_CORE_ITEMS = PUBLIC_ITEMS.filter(({ href }) =>
+  ['/', '/explore', '/nearby', '/offers', '/featured', '/trends'].includes(href),
+)
+const PUBLIC_MORE_ITEMS = PUBLIC_ITEMS.filter((item) => !PUBLIC_CORE_ITEMS.includes(item))
+
+type MenuGroupDefinition = {
+  key: string
+  label: string
+  Icon: MenuItem['Icon']
+  items: MenuItem[]
+}
+
+const ACCOUNT_GROUPS: MenuGroupDefinition[] = [
+  {
+    key: 'account',
+    label: 'بياناتي وأماني',
+    Icon: UserIcon,
+    items: ACCOUNT_ITEMS.filter(({ href }) =>
+      ['/account', '/account/edit', '/account/security', '/account/verify'].includes(href),
+    ),
+  },
+  {
+    key: 'activity',
+    label: 'طلباتي وتفاعلي',
+    Icon: CompassIcon,
+    items: ACCOUNT_ITEMS.filter(({ href }) =>
+      ['/account/orders', '/account/favorites', '/account/following', '/account/notifications'].includes(href),
+    ),
+  },
+  {
+    key: 'rewards',
+    label: 'نقاطي ومكافآتي',
+    Icon: GiftIcon,
+    items: ACCOUNT_ITEMS.filter(({ href }) =>
+      ['/account/points', '/account/loyalty', '/account/badges', '/account/referral'].includes(href),
+    ),
+  },
+]
+
+const SELLER_GROUPS: MenuGroupDefinition[] = [
+  {
+    key: 'business',
+    label: 'إدارة النشاط',
+    Icon: StoreIcon,
+    items: SELLER_SECTION.filter(({ href }) =>
+      ['/merchant', '/merchant/business', '/merchant/branches', '/merchant/settings', '/merchant/orders/settings'].includes(href),
+    ),
+  },
+  {
+    key: 'operations',
+    label: 'الطلبات والتسويق',
+    Icon: TagIcon,
+    items: SELLER_SECTION.filter(({ href }) =>
+      ['/merchant/orders', '/merchant/offers', '/merchant/ads', '/merchant/qr'].includes(href),
+    ),
+  },
+  {
+    key: 'growth',
+    label: 'النمو والاشتراك',
+    Icon: TrendingUpIcon,
+    items: SELLER_SECTION.filter(({ href }) =>
+      ['/merchant/insights', '/merchant/trust', '/merchant/subscription', '/account/notifications'].includes(href),
+    ),
+  },
+]
+
+const ADMIN_GROUPS: MenuGroupDefinition[] = [
+  {
+    key: 'overview',
+    label: 'نظرة عامة وصحة المنصة',
+    Icon: LayoutDashboardIcon,
+    items: ADMIN_ITEMS.filter(({ href }) =>
+      ['/admin', '/admin/analytics', '/admin/health', '/admin/studio'].includes(href),
+    ),
+  },
+  {
+    key: 'activities',
+    label: 'الأنشطة والتصنيفات',
+    Icon: StoreIcon,
+    items: ADMIN_ITEMS.filter(({ href }) =>
+      ['/admin/businesses', '/admin/businesses/new', '/admin/featured', '/admin/business-types', '/admin/insights'].includes(href),
+    ),
+  },
+  {
+    key: 'accounts',
+    label: 'المستخدمون والاشتراكات',
+    Icon: UserIcon,
+    items: ADMIN_ITEMS.filter(({ href }) =>
+      ['/admin/users', '/admin/subscriptions'].includes(href),
+    ),
+  },
+  {
+    key: 'marketing',
+    label: 'الإعلانات والحملات',
+    Icon: TagIcon,
+    items: ADMIN_ITEMS.filter(({ href }) => href === '/admin/ads'),
+  },
+  {
+    key: 'trust',
+    label: 'الثقة والأمان والبلاغات',
+    Icon: ShieldCheckIcon,
+    items: ADMIN_ITEMS.filter(({ href }) =>
+      ['/admin/moderation', '/admin/moderation?tab=reports', '/admin/moderation?tab=fraud'].includes(href),
+    ),
+  },
+  {
+    key: 'communications',
+    label: 'التواصل وإعدادات الأدمن',
+    Icon: BellIcon,
+    items: ADMIN_ITEMS.filter(({ href }) =>
+      ['/admin/notifications', '/admin/notifications?tab=announcements', '/admin/profile'].includes(href),
+    ),
+  },
+]
+
+function MenuGroup({
+  label,
+  Icon,
+  items,
+  activeHref,
+  onClose,
+}: {
+  label: string
+  Icon: MenuItem['Icon']
+  items: MenuItem[]
+  activeHref: string | null
+  onClose: () => void
+}) {
+  if (items.length === 0) return null
+
+  const hasActiveItem = items.some(({ href }) => href === activeHref)
+
+  return (
+    <details className={styles.menuGroup} open={hasActiveItem}>
+      <summary className={styles.menuGroupSummary}>
+        <span className={styles.menuGroupIcon}>
+          <Icon size={16} />
+        </span>
+        <span className={styles.menuGroupLabel}>{label}</span>
+        <span className={styles.menuGroupCount}>{items.length}</span>
+        <span className={styles.menuGroupChevron} aria-hidden="true">
+          <ArrowLeftIcon size={14} />
+        </span>
+      </summary>
+      <ul className={styles.groupList}>
+        {items.map(({ href, label: itemLabel, Icon: ItemIcon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className={styles.groupItem}
+              aria-current={activeHref === href ? 'page' : undefined}
+              onClick={onClose}
+            >
+              <span className={styles.itemIcon}>
+                <ItemIcon size={18} />
+              </span>
+              <span>{itemLabel}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
 }
 
 export default function MenuDrawer({ open, onClose, session, contactLinks }: Props) {
@@ -321,6 +486,9 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
                   </span>
                 )}
               </div>
+              <span className={styles.profileRole}>
+                {isAdmin ? 'الأدمن' : isSeller ? 'البايع' : 'المشتري'}
+              </span>
               {!isAdmin && (
                 <div className={styles.profileStats}>
                   <span>نقاط المشاركة {session.trustScore}</span>
@@ -336,9 +504,13 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
         )}
 
         <nav className={styles.nav}>
-          {/* Public */}
+          {/* الوجهة العامة — واحدة للزائر والمشتري والبايع والأدمن */}
+          <div className={styles.sectionLabel}>
+            <CompassIcon size={14} />
+            <span>اكتشف EAH</span>
+          </div>
           <ul className={styles.list}>
-            {PUBLIC_ITEMS.map(({ href, label, Icon }) => (
+            {PUBLIC_CORE_ITEMS.map(({ href, label, Icon }) => (
               <li key={href}>
                 <Link
                   href={href}
@@ -354,144 +526,114 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
               </li>
             ))}
           </ul>
+          <MenuGroup
+            label="اكتشف المزيد"
+            Icon={SparklesIcon}
+            items={PUBLIC_MORE_ITEMS}
+            activeHref={activeHref}
+            onClose={onClose}
+          />
 
-          {/* روابط الحساب للمشتري والبايع المسجلين */}
+          {/* المشتري والبايع المسجلان */}
           {isLoggedIn && !isAdmin && (
             <>
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <LayoutDashboardIcon size={14} />
-                <span>حسابي</span>
+                <span>مساحتي</span>
               </div>
-              <ul className={styles.list}>
-                {ACCOUNT_ITEMS.filter(({ href }) => !(isSeller && href === '/account/notifications')).map(({ href, label, Icon }) => (
-                  <li key={href}>
-                    <Link
-                  href={href}
-                  className={styles.item}
-                  aria-current={activeHref === href ? 'page' : undefined}
-                  onClick={onClose}
-                >
-                      <span className={styles.itemIcon}>
-                        <Icon size={20} />
-                      </span>
-                      <span>{label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {ACCOUNT_GROUPS.map((group) => (
+                <MenuGroup
+                  key={group.key}
+                  label={group.label}
+                  Icon={group.Icon}
+                  items={
+                    isSeller
+                      ? group.items.filter(({ href }) => href !== '/account/notifications')
+                      : group.items
+                  }
+                  activeHref={activeHref}
+                  onClose={onClose}
+                />
+              ))}
             </>
           )}
 
-          {/* مساحة عمل البايع المرتبط بنشاط */}
+          {/* البايع الذي يدير نشاطًا منشورًا أو مرتبطًا بحسابه */}
           {hasSellerWorkspace && (
             <>
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <StoreIcon size={14} />
-                <span>نشاطي</span>
+                <span>مساحة البايع</span>
               </div>
-              <ul className={styles.list}>
-                {SELLER_SECTION.map(({ href, label, Icon }) => (
-                  <li key={href}>
-                    <Link
-                  href={href}
-                  className={styles.item}
-                  aria-current={activeHref === href ? 'page' : undefined}
-                  onClick={onClose}
-                >
-                      <span className={styles.itemIcon}>
-                        <Icon size={20} />
-                      </span>
-                      <span>{label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {SELLER_GROUPS.map((group) => (
+                <MenuGroup
+                  key={group.key}
+                  label={group.label}
+                  Icon={group.Icon}
+                  items={group.items}
+                  activeHref={activeHref}
+                  onClose={onClose}
+                />
+              ))}
             </>
           )}
 
-          {/* تسجيل نشاط للمشتري المسجل الذي لا يملك نشاطًا */}
+          {/* المشتري المسجل الذي يريد بدء نشاط */}
           {canStartSellerOnboarding && (
             <>
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <StoreIcon size={14} />
-                <span>سجّل نشاطك</span>
+                <span>لأصحاب الأنشطة</span>
               </div>
-              <ul className={styles.list}>
-                {SELLER_ONBOARDING_ITEMS.map(({ href, label, Icon }) => (
-                  <li key={href}>
-                    <Link
-                  href={href}
-                  className={styles.item}
-                  aria-current={activeHref === href ? 'page' : undefined}
-                  onClick={onClose}
-                >
-                      <span className={styles.itemIcon}>
-                        <Icon size={20} />
-                      </span>
-                      <span>{label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <MenuGroup
+                label="ابدأ نشاطك على EAH"
+                Icon={StoreIcon}
+                items={SELLER_ONBOARDING_ITEMS}
+                activeHref={activeHref}
+                onClose={onClose}
+              />
             </>
           )}
 
-          {/* الزائر غير المسجل — يمكنه بدء تسجيل نشاط */}
+          {/* الزائر — يكتشف أولًا ثم يجد مدخلًا واضحًا لتسجيل نشاطه */}
           {!isLoggedIn && (
             <>
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <StoreIcon size={14} />
-                <span>للبايع</span>
+                <span>لأصحاب الأنشطة</span>
               </div>
-              <ul className={styles.list}>
-                {SELLER_ONBOARDING_ITEMS.map(({ href, label, Icon }) => (
-                  <li key={href}>
-                    <Link
-                  href={href}
-                  className={styles.item}
-                  aria-current={activeHref === href ? 'page' : undefined}
-                  onClick={onClose}
-                >
-                      <span className={styles.itemIcon}>
-                        <Icon size={20} />
-                      </span>
-                      <span>{label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <MenuGroup
+                label="أضف نشاطك أو أعلن"
+                Icon={TrendingUpIcon}
+                items={SELLER_ONBOARDING_ITEMS}
+                activeHref={activeHref}
+                onClose={onClose}
+              />
             </>
           )}
 
-          {/* Admin */}
+          {/* مساحة الأدمن منفصلة عن رحلة المشتري والبايع */}
           {isAdmin && (
             <>
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <ShieldCheckIcon size={14} />
-                <span>الإدارة</span>
+                <span>إدارة المنصة — الأدمن</span>
               </div>
-              <ul className={styles.list}>
-                {ADMIN_ITEMS.map(({ href, label, Icon }) => (
-                  <li key={href}>
-                    <Link
-                  href={href}
-                  className={styles.item}
-                  aria-current={activeHref === href ? 'page' : undefined}
-                  onClick={onClose}
-                >
-                      <span className={styles.itemIcon}>
-                        <Icon size={20} />
-                      </span>
-                      <span>{label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {ADMIN_GROUPS.map((group) => (
+                <MenuGroup
+                  key={group.key}
+                  label={group.label}
+                  Icon={group.Icon}
+                  items={group.items}
+                  activeHref={activeHref}
+                  onClose={onClose}
+                />
+              ))}
             </>
           )}
 
