@@ -1,0 +1,80 @@
+import 'server-only'
+
+import { createPublicClient } from '@/lib/supabase/public'
+import { createServiceClient } from '@/lib/supabase/service'
+import { requireAdmin } from '@/lib/auth/admin'
+
+export type ActiveAdSlotPrice = {
+  slot_id: string
+  duration_days: number
+  price_egp: number
+}
+
+export type AdminAdSlotPrice = ActiveAdSlotPrice & {
+  id: string
+  is_active: boolean
+  reviewed_at: string
+  reviewed_by: string | null
+  review_note: string | null
+}
+
+/** Public rates are restricted by RLS to active rows only. */
+export async function getActiveAdSlotPricing(): Promise<ActiveAdSlotPrice[]> {
+  const supabase = createPublicClient()
+  const { data, error } = await supabase
+    .from('ad_slot_pricing')
+    .select('slot_id, duration_days, price_egp')
+    .eq('is_active', true)
+    .order('duration_days', { ascending: true })
+
+  if (error) {
+    // The duration-pricing migration is staged separately and may not be applied yet.
+    console.error('[ad-pricing] public rates unavailable:', error.message)
+    return []
+  }
+
+  return (data ?? [])
+    .map((row) => ({
+      slot_id: row.slot_id,
+      duration_days: row.duration_days,
+      price_egp: Number(row.price_egp),
+    }))
+    .filter((row) => row.price_egp > 0)
+}
+
+/** Admin pricing metadata is read with service role only after admin verification. */
+export async function getAdminAdSlotPricing(): Promise<AdminAdSlotPrice[]> {
+  const auth = await requireAdmin()
+  if (!auth.ok) return []
+
+  let supabase: ReturnType<typeof createServiceClient>
+  try {
+    supabase = createServiceClient()
+  } catch {
+    console.error('[ad-pricing] server pricing client unavailable')
+    return []
+  }
+
+  const { data, error } = await supabase
+    .from('ad_slot_pricing')
+    .select('id, slot_id, duration_days, price_egp, is_active, reviewed_at, reviewed_by, review_note')
+    .order('slot_id', { ascending: true })
+    .order('duration_days', { ascending: true })
+
+  if (error) {
+    // Missing service-role grants indicate that the reviewed pricing migration is not applied.
+    console.error('[ad-pricing] admin rates unavailable:', error.message)
+    return []
+  }
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    slot_id: row.slot_id,
+    duration_days: row.duration_days,
+    price_egp: Number(row.price_egp),
+    is_active: row.is_active,
+    reviewed_at: row.reviewed_at,
+    reviewed_by: row.reviewed_by,
+    review_note: row.review_note,
+  }))
+}
