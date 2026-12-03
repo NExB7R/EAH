@@ -1,59 +1,78 @@
+/* Circular activity shortcuts — swipeable and never silently hidden. */
 .wrap {
   display: flex;
-  justify-content: center;
+  width: min(100%, 900px);
   align-items: center;
-  gap: 12px;
-  padding: 24px 0;
-  overflow: hidden;
+  justify-content: flex-start;
+  gap: clamp(8px, 2vw, 14px);
+  margin: 4px auto 0;
+  padding: 8px 16px 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wrap::-webkit-scrollbar {
+  display: none;
 }
 
 .item {
   position: relative;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
+  display: block;
+  width: clamp(56px, 16vw, 76px);
+  height: clamp(56px, 16vw, 76px);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
   overflow: hidden;
-  flex-shrink: 0;
-  border: 2px solid rgba(157, 78, 221, 0.3);
+  border: 2px solid rgba(157, 78, 221, 0.38);
+  border-radius: 50%;
+  background: #1a1026;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.26);
+  scroll-snap-align: center;
   transition:
-    transform 300ms ease,
-    border-color 300ms ease,
-    opacity 250ms ease;
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 
-.item:hover {
-  transform: scale(1.08);
-  border-color: rgba(199, 125, 255, 0.8);
+.item:hover,
+.item:focus-visible {
+  transform: translateY(-2px) scale(1.04);
+  border-color: rgba(245, 217, 167, 0.8);
+  box-shadow: 0 7px 20px rgba(168, 85, 247, 0.2);
 }
 
-.item:nth-child(n + 6) {
-  display: none;
+.item:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
 }
 
 .image {
   object-fit: cover;
 }
 
-@media (max-width: 640px) {
+@media (min-width: 641px) {
   .wrap {
-    gap: 8px;
-    padding: 16px 12px;
+    justify-content: center;
+    padding-inline: 24px;
   }
 
   .item {
-    width: 64px;
-    height: 64px;
-  }
-}
-
-@media (min-width: 641px) {
-  .item:nth-child(n + 6) {
-    display: block;
+    width: 72px;
+    height: 72px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .item {
     transition: none;
+  }
+
+  .item:hover,
+  .item:focus-visible {
+    transform: none;
   }
 }
