@@ -86,7 +86,6 @@ export default function AdsManager({ ads }: Props) {
             <div className={styles.adHead}>
               <span className={styles.slotBadge}>{ad.slot_name}</span>
               <span className={`${styles.status} ${styles[tone]}`}>{STATUS_LABEL[ad.status]}</span>
-              <span className={styles.price}>{0} ج.م</span>
             </div>
 
             <h3 className={styles.adTitle}>{ad.title}</h3>
