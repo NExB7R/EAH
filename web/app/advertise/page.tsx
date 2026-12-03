@@ -28,8 +28,8 @@ const SLOT_ICON: Record<string, typeof HomeIcon> = {
 }
 
 const SLOT_PLACEMENT: Record<string, string> = {
-  home_banner: 'بين المميزون والترند — الرئيسية',
-  home_feed: 'بين أقسام الرئيسية',
+  home_banner: 'أسفل قسم الترند مباشرة — الرئيسية',
+  home_feed: 'مساحة إعلانية وسط أقسام الرئيسية',
   category_banner: 'أول نتائج الاستكشاف (حسب التصنيف)',
   trend_pin: 'مكان ثابت في صفحة الترند',
 }
@@ -76,6 +76,9 @@ export default async function AdvertisePage() {
                   </span>
                   <div className={styles.cardHeadText}>
                     <h3 className={styles.cardTitle}>{slot.name_ar}</h3>
+                    <p className={styles.cardCode}>
+                      رمز المساحة <code>{slot.code}</code>
+                    </p>
                     {placement && <p className={styles.cardPlacement}>{placement}</p>}
                   </div>
                 </div>
