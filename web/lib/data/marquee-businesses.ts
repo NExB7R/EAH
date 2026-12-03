@@ -1,5 +1,9 @@
 import { unstable_cache } from 'next/cache'
 import { createServiceClient } from '@/lib/supabase/service'
+import {
+  shouldIncludeQaFixturesInLocalDemo,
+  QA_DISCOVERY_CACHE_VARIANT,
+} from './published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Marquee Businesses (Home Hero)
@@ -20,12 +24,14 @@ export type MarqueeBusiness = {
 
 async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
   const supabase = createServiceClient()
-  const { data, error } = await supabase
+  let query = supabase
     .from('businesses')
     .select('id, name, slug, logo_url, cover_image_url, is_featured')
     .eq('is_published', true)
-    .not('slug', 'ilike', 'qa-test-%')
-    .not('slug', 'ilike', 'eah-qa-test-%')
+  if (!shouldIncludeQaFixturesInLocalDemo()) {
+    query = query.not('slug', 'ilike', 'qa-test-%').not('slug', 'ilike', 'eah-qa-test-%')
+  }
+  const { data, error } = await query
     .order('is_featured', { ascending: false })
     .limit(24)
 
@@ -39,7 +45,7 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
 
 export const getMarqueeBusinesses = unstable_cache(
   fetchMarqueeBusinesses,
-  ['marquee-businesses-v2'],
+  ['marquee-businesses-v3', QA_DISCOVERY_CACHE_VARIANT],
   {
   revalidate: 300,
   tags: ['businesses'],
