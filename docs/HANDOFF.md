@@ -4,13 +4,13 @@
 
 ## تحديث تشغيلي — 2026-12-03
 
-- أحدث `main`: `9c8792c6e1e0a5afe634758ccd810543f758a28d`. لا تغيّر الفرع أو التاريخ بالقوة.
+- آخر SHA برمجي تم التحقق منه على `main`: `90a9f49cb6cfc05bf564dfd833ae0f9482a740c1`؛ تليه تحديثات توثيقية فقط. لا تغيّر الفرع أو التاريخ بالقوة.
 - إصلاح QA المحلي ليس تجاوزًا عامًا: `DEMO_BYPASS_QA_FILTER=true` لا يعمل إلا في development، مع cache variant منفصل. إجراءات الطلب والتواصل والتقييم لا تزال ممنوعة لأنشطة QA.
 - إعلانات QA مرتبطة في المخطط الحي بـ`target_business_id`، وليس `business_id`؛ جلب الإعلانات يتحقق الآن من المفتاحين وعلاقاتهما.
 - إصلاح الصور يضبط غلاف Watermark وfailed fallback عند `fill`.
 - إصلاح اختبار تسجيل الدخول/التسجيل: استيراد `AREAS` من الملف الثابت `area-list.ts` بدل وحدة الخادم.
-- فحوص SHA البرمجي `8e63e85b`: TypeScript/ESLint/Prettier/Stylelint ناجحة؛ Invariants وCodeQL ناجحان؛ Quality Gate كان ما زال قيد التنفيذ في آخر تحقق.
-- RLS/pgTAP لم تعمل؛ وظيفة CI تخطّتها لعدم وجود قاعدة QA مستقلة. لا تكتب في Supabase الأساسي.
+- فحوص SHA البرمجي `90a9f49c`: Quality Gate PASS (`47001843828`)، CodeQL PASS (`47001843964`)، Invariants PASS (`47001843885`). Vitest: 37 ملفًا / 238 اختبارًا ناجحًا؛ Build: 23 صفحة؛ npm audit: 0 vulnerabilities.
+- RLS/pgTAP لم تعمل؛ وظيفة CI تخطّتها لعدم وجود قاعدة QA مستقلة. لا تكتب في Supabase الأساسي. فحص Advisor وجد 14 anon و69 authenticated SECURITY DEFINER warnings، 5 mutable search_path، Leaked Password Protection disabled، و149/4 performance findings. بعض RPCs الحساسة تم التحقق من اتساع صلاحياتها على قاعدة EAH.
 - لم يحدث نشر Vercel بسبب `Account is blocked`. لا نشر قبل إعادة التحقق بعد 2026-12-15.
 - فرع المستخدم المحلي `feature/launch-prep` بقي كما هو؛ التغيير القديم `7c88a8e` لم يُنقل حرفيًا لأنه لم يكن آمنًا للإنتاج. الهدف نفسه موجود الآن على main بصيغة development-only.
 
