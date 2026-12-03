@@ -26,7 +26,7 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 - The homepage has placement components for the banner after trends and the mid-page slot. A pre-footer placement is wired in code but will render only after the dedicated `home_footer` slot exists in the database.
 - Stable display identifiers are centralized: `EAH-HOME-01`, `EAH-HOME-02`, `EAH-HOME-03`.
 - Admin can edit the weekly base rate after entering a market-review note. The server action verifies admin access, uses the service client server-side, performs a compare-and-set update and writes an audit record.
-- Duration rates (7/14/30/90 days) have a staged UI and server actions. They remain disabled until the reviewed migration is applied and tested in isolated QA.
+- The 7-day weekly rate remains the canonical `ad_slots.base_price_egp` value. Additional 14/30/90-day rates have staged UI and server actions. They remain disabled until the reviewed migration is applied and tested in isolated QA.
 - **Not complete:** `ad_campaigns`, `ad_creatives` and `ad_events` exist in the database but are not yet the application's live campaign management, serving and analytics path. The old ads flow and new campaign schema must not be mixed or presented as one integrated system.
 - **Acceptance still needed:** isolated QA migration + pgTAP; create/edit/draft/approve/pause/schedule/end lifecycle; creative preview and validation; impressions/clicks with deduplication and bot protection; merchant and admin reporting; payment/invoice/renewal rules; public placement rendering; explicit rollback and audit tests.
 - Market rates are manually reviewed by the admin. Do not describe them as automatic or live market feeds unless a trusted data source is integrated.
