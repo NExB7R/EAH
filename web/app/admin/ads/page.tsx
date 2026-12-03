@@ -2,6 +2,7 @@ import { TagIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import { getAdSlots, getAllAds } from '@/lib/data/ads'
+import { getAdminAdSlotPricing } from '@/lib/data/ad-pricing'
 import AdsManager from './ads-manager'
 import AdsFilters from './ads-filters'
 import SlotPriceEditor from './slot-price-editor'
@@ -36,7 +37,11 @@ export default async function AdminAdsPage({
   const statusFilter = params.status ?? 'all'
   const q = (params.q ?? '').trim().toLowerCase()
 
-  const [slots, allAds] = await Promise.all([getAdSlots(), getAllAds()])
+  const [slots, allAds, durationPrices] = await Promise.all([
+    getAdSlots(),
+    getAllAds(),
+    getAdminAdSlotPricing(),
+  ])
   const stats = computeStats(allAds)
 
   let filtered = allAds
@@ -82,7 +87,11 @@ export default async function AdminAdsPage({
           <h2 className={styles.sectionTitle}>الأماكن الإعلانية ({slots.length})</h2>
           <div className={styles.slotsGrid}>
             {slots.map((slot) => (
-              <SlotPriceEditor key={slot.id} slot={slot} />
+              <SlotPriceEditor
+                key={slot.id}
+                slot={slot}
+                durationPrices={durationPrices.filter((price) => price.slot_id === slot.id)}
+              />
             ))}
           </div>
         </section>
