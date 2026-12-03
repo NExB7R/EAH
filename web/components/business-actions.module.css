@@ -202,6 +202,68 @@
   background: var(--gold-15);
 }
 
+/* Explicit empty state when no safe phone or WhatsApp destination exists. */
+.contactNotice {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+  margin: 2px 0 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: var(--radius-14);
+  color: var(--text-secondary);
+  background: linear-gradient(145deg, rgba(24, 13, 37, 0.72), rgba(12, 7, 20, 0.82));
+}
+
+.contactNoticeIcon {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(232, 199, 154, 0.2);
+  border-radius: 11px;
+  color: var(--gold-light);
+  background: rgba(232, 199, 154, 0.07);
+}
+
+.contactNoticeText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.45;
+}
+
+.contactNoticeText strong {
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 850;
+}
+
+.contactNoticeText small {
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+@media (max-width: 360px) {
+  .contactNotice {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .contactNoticeText strong {
+    font-size: 0.7rem;
+  }
+
+  .contactNoticeText small {
+    font-size: 0.62rem;
+  }
+}
+
 /* ─── Contact choices popover ─── */
 .contactChoices {
   display: grid;
