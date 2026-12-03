@@ -31,7 +31,14 @@ FROM (VALUES
   ('مشويات البركة — العرض الأول', 'ميكس مشاوي لشخصين بسعر خاص، الأسبوع ده بس', 'https://images.unsplash.com/photo-1544025162-d76694265947?w=1200&h=600&fit=crop&q=80', 'qa-test-mashawi-baraka', 'active', 2180, 95),
   ('صيدلية العزبي — 24 ساعة', 'توصيل مجاني لأي مكان في شبين القناطر', 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=1200&h=600&fit=crop&q=80', 'qa-test-pharmacy-ezaby', 'paused', 890, 34)
 ) AS v(title, description, image_url, business_slug, status, impressions, clicks)
-JOIN businesses b ON b.slug = v.business_slug;
+JOIN businesses b ON b.slug = v.business_slug
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM ads existing
+  WHERE existing.slot_id = (SELECT id FROM ad_slots WHERE code = 'home_banner')
+    AND existing.target_business_id = b.id
+    AND existing.title = v.title
+);
 
 -- home_feed: 2 active ads
 INSERT INTO ads (
@@ -47,7 +54,14 @@ FROM (VALUES
   ('برجر هاوس — دبل برجر', 'برجر لحم مزدوج + بطاطس + مشروب بسعر خاص', 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&h=400&fit=crop&q=80', 'qa-test-burger-house', 1540, 67),
   ('توصيل السريع — 30 دقيقة', 'توصيل في 30 دقيقة أو مجاناً', 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&h=400&fit=crop&q=80', 'qa-test-delivery-sareea', 2310, 112)
 ) AS v(title, description, image_url, business_slug, impressions, clicks)
-JOIN businesses b ON b.slug = v.business_slug;
+JOIN businesses b ON b.slug = v.business_slug
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM ads existing
+  WHERE existing.slot_id = (SELECT id FROM ad_slots WHERE code = 'home_feed')
+    AND existing.target_business_id = b.id
+    AND existing.title = v.title
+);
 
 -- category_banner: 1 active ad
 INSERT INTO ads (
@@ -63,7 +77,14 @@ SELECT
   b.id, NOW() - INTERVAL '1 day', NOW() + INTERVAL '29 days',
   'active', 0, 0
 FROM businesses b
-WHERE b.slug = 'qa-test-sharq-rest';
+WHERE b.slug = 'qa-test-sharq-rest'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM ads existing
+    WHERE existing.slot_id = (SELECT id FROM ad_slots WHERE code = 'category_banner')
+      AND existing.target_business_id = b.id
+      AND existing.title = 'مطعم الشرق — عرض الجمعة'
+  );
 
 DO $$
 DECLARE n_active INT; n_total INT;
@@ -75,7 +96,8 @@ BEGIN
     JOIN businesses b ON b.id = a.target_business_id
     WHERE b.slug LIKE 'qa-test-%' AND a.status = 'active';
   RAISE NOTICE 'Ads: total %, active %', n_total, n_active;
-  IF n_active < 4 THEN RAISE EXCEPTION 'Expected 4+ active ads, got %', n_active; END IF;
+  IF n_total < 6 THEN RAISE EXCEPTION 'Expected at least 6 QA ads, got %', n_total; END IF;
+  IF n_active < 5 THEN RAISE EXCEPTION 'Expected at least 5 active QA ads, got %', n_active; END IF;
 END $$;
 
 COMMIT;
