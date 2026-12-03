@@ -8,11 +8,12 @@ import styles from './watermark.module.css'
 type WatermarkProps = {
   children: React.ReactNode
   className?: string
+  fill?: boolean
 }
 
-export default function Watermark({ children, className }: WatermarkProps) {
+export default function Watermark({ children, className, fill = false }: WatermarkProps) {
   return (
-    <div className={`${styles.wrap} ${className ?? ''}`}>
+    <div className={`${styles.wrap} ${fill ? styles.fill : ''} ${className ?? ''}`}>
       {children}
       <div className={styles.overlay} aria-hidden>
         <svg className={styles.crown} viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
