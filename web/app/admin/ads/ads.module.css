@@ -205,7 +205,7 @@
 }
 
 .priceSuccess {
-  color: var(--teal-light);
+  color: var(--teal-40);
 }
 
 @media (max-width: 420px) {
