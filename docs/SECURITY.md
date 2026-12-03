@@ -1,7 +1,7 @@
 # EAH — SECURITY.md
 
 > الحمايات الأمنية + الملاحظات + خطة التحسين. تُقدّم الحالة التشغيلية الحالية على التفاصيل التاريخية عند التعارض.
-> آخر مراجعة للحالة التشغيلية: 2026-12-02.
+> آخر مراجعة للحالة التشغيلية: 2026-12-03.
 
 ## الحالة الأمنية المؤكدة — 2026-12-02
 
@@ -10,7 +10,7 @@
 - **Git:** آخر SHA حالي أثناء تحديث السجل: `8fdb22b19f9fe47927f06a99bb8940a9ad003b23`. آخر SHA اكتملت عليه Quality Gate وCodeQL وInvariants بنجاح بعد سلسلة تعديلات RPC هو `a85ba92464745cfe85f5741bd279875491f70180`؛ فحوص الـSHA الحالي ما زالت جارية.
 - **RLS:** وظيفة `rls-tests` في CI تتخطّى خطوات Supabase/pgTAP عند عدم وجود `SUPABASE_DB_URL` لقاعدة غير إنتاجية، مع Notice صريح. هذا التخطي ليس نجاحًا لاختبارات RLS. يمنع الحارس استخدام مشروع EAH الأساسي في CI.
 - **حد بيانات QA:** قراءة 2026-12-02 وجدت 50 نشاطًا منشورًا ببادئة `qa-test-*` و10 عروض مرتبطة بها. إصلاحات التطبيق تستبعد البادئتين `qa-test-*` و`eah-qa-test-*` من الاكتشاف والتفاصيل والعروض والاقتراحات وAI وSitemap والتواصل والطلبات وبعض التفاعلات. لم تُحذف أو تُعدّل السجلات.
-- **سياسات قاعدة البيانات:** ثلاث migrations بتاريخ 2026-12-02 في `docs/migrations/` تفصل حد النشاط الأب عن الموارد التابعة، وتشدّد القراءة والكتابة والحذف للتفاعلات، وتصلح search RPC وSECURITY DEFINER. اختبار `public-qa-fixture-boundary.test.sql` يحتوي 78 assertion. الملفات الثلاثة تشمل أيضًا حواجز دوال `start_chat` و`request_promo_post` و`reply_to_review`، و`get_business_follower_count` و`get_follower_counts` و`has_feature`. كلها ملفات Git فقط ولم تُطبق أو تُشغّل على قاعدة اختبار.
+- **سياسات قاعدة البيانات:** ثلاث migrations بتاريخ 2026-12-02 في `docs/migrations/` تفصل حد النشاط الأب عن الموارد التابعة، وتشدّد القراءة والكتابة والحذف للتفاعلات، وتصلح search RPC وSECURITY DEFINER. اختبار `public-qa-fixture-boundary.test.sql` يحتوي 83 assertion (20 results_eq، 25 is، 38 ok). الملفات الثلاثة تشمل أيضًا حواجز دوال `start_chat` و`request_promo_post` و`reply_to_review`، و`get_business_follower_count` و`get_follower_counts` و`has_feature`. كلها ملفات Git فقط ولم تُطبق أو تُشغّل على قاعدة اختبار.
 - **خصوصية التفاعلات:** Migration الموارد التابعة تسحب القراءة العامة من `business_activities` و`comment_likes` و`comment_thread_follows` وتحوّلها إلى قراءة ذاتية للمستخدم، وتضيف قيودًا مقيدة على الإدخال والتعديل والحذف للتعليقات والتقييمات والإعجابات والمتابعات والأنشطة المرتبطة.
 - **Standing / العقوبات:** فحص الإنتاج للقراءة فقط أكد أن `can_interact(uuid)` ما زالت دالة SECURITY DEFINER تسمح حاليًا لـPUBLIC/anon/authenticated بفحص UUID مستخدم آخر، وتُرجع حالة الالتزام والسبب وتاريخ الانتهاء. توجد Migration تصحيح سابقة `2026-11-20-can-interact-scope-authenticated-user.sql` ضمن سلسلة CI، لكنها **لم تُطبق على قاعدة EAH**؛ لذلك يجب اعتبار التسريب قائمًا إلى أن تُطبق وتُتحقق الصلاحية في قاعدة معتمدة.
 - **إجراء العقوبات الإداري:** `manageStandingAction` أصبح يستخدم `requireAdmin()` والتحقق من المدخلات والهدف. Migration 2026-12-02 تعيد تعريف RPC بحيث تمنع تعديل حساب المستدعي أو حساب أدمن آخر حتى عند استدعائها مباشرة، وتتحقق من توافق الإجراء والحالة. تغييرات DB ما زالت غير مطبقة.
@@ -20,6 +20,16 @@
 - **أمن إضافي:** لا تُعتبر دوال `auth_is_admin()` و`is_admin()` تسريبًا لمجرد أنها قابلة للتنفيذ من anon؛ هما مساعدتا Boolean لسياسات RLS وترجعان false للزائر. ما زالت مراجعة كل SECURITY DEFINER عامة أخرى مطلوبة حسب الغرض والمخرجات.
 - **النشر:** لم يحدث نشر Vercel. يظل حظر الحساب الموثق حتى 2026-12-15 بحاجة إلى إعادة تحقق قبل أي نشر أو تغيير إعدادات.
 - **بيانات الدخول:** أُزيلت كلمة مرور الاختبار المضمنة من دليل الاختبار الحالي؛ Git history لم يُنظف ولم يتم تدوير أي كلمة مرور أو سر.
+
+
+### فحص Supabase Advisor — 2026-12-03 (قراءة فقط)
+
+- Security Advisor أظهر 14 دالة SECURITY DEFINER متاحة لـanon و69 متاحة لـauthenticated؛ هذه تحذيرات ACL وليست كلها ثغرات مؤكدة، لأن بعض الدوال عامة مقصودة أو تتحقق من صلاحية المستدعي داخل body.
+- فحص أجسام الدوال أثبت مخاطر محددة في `can_interact(uuid)` (كشف standing/reason/expiry لمعرف اعتباطي)، و`expire_standings()` (تعديل حالة standing)، و`check_trigger_status(text,text)` (كشف حالة triggers). توجد migrations في Git لتقييدها، لكنها غير مطبقة على Supabase EAH.
+- خمسة findings لـmutable search_path، تشمل دوال maintenance/trigger؛ Migration `2026-12-02-public-search-definer-hardening.sql` تضبط المسار وتزيل EXECUTE غير اللازم. يلزم تشغيلها على QA فقط أولًا.
+- Auth Advisor: Leaked Password Protection معطلة. يجب تفعيلها بعد مراجعة أثرها على التسجيل وتغيير كلمات المرور.
+- Performance Advisor: 149 findings لتعدد permissive RLS policies و4 لـauth initplan. يلزم فرزها؛ لا تُجرَ تغييرات bulk على سياسات الإنتاج دون اختبار QA.
+- كل ما سبق قراءة Advisor/تعريفات فقط؛ لم تتغير قاعدة البيانات أو إعدادات Auth.
 
 ### إجراءات لم تُنفذ حتى الآن
 - لم تُطبق أي migration أو تغييرات RLS أو صلاحيات أو Storage في Supabase.
