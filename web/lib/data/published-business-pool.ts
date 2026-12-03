@@ -1,6 +1,23 @@
 const MAX_PUBLISHED_BUSINESSES = 500
 const DEFAULT_PUBLISHED_BUSINESSES = 100
 
+/**
+ * QA fixtures may be shown only in a local development server after an explicit opt-in.
+ * NODE_ENV is deliberately part of the guard: setting the flag on Vercel or in a production
+ * build can never expose QA data through public discovery.
+ */
+export function shouldIncludeQaFixturesInLocalDemo(
+  nodeEnv: string | undefined = process.env.NODE_ENV,
+  bypassFlag: string | undefined = process.env.DEMO_BYPASS_QA_FILTER,
+): boolean {
+  return nodeEnv === 'development' && bypassFlag === 'true'
+}
+
+/** Partitions Next.js data caches between normal discovery and local QA previews. */
+export const QA_DISCOVERY_CACHE_VARIANT = shouldIncludeQaFixturesInLocalDemo()
+  ? 'local-qa-demo'
+  : 'public-only'
+
 /** Keep broad public discovery bounded; callers such as the home page use the lighter default. */
 export function getPublishedBusinessLimit(requested = DEFAULT_PUBLISHED_BUSINESSES): number {
   if (!Number.isFinite(requested)) return DEFAULT_PUBLISHED_BUSINESSES
@@ -18,7 +35,7 @@ export function onlyPublishedBusinessRows<T extends object>(rows: T[] | null): T
   )
 }
 
-/** QA-only activities are never part of public discovery, regardless of publication state. */
+/** QA-only activities are never part of public discovery outside the local opt-in. */
 export function isQaFixtureBusinessSlug(slug: unknown): boolean {
   return typeof slug === 'string' && /^(?:eah-)?qa-test-/i.test(slug)
 }
@@ -30,7 +47,20 @@ export function withoutQaFixtureBusinessRows<T extends object>(rows: T[] | null)
   )
 }
 
-/** Public discovery rows must be both published and non-fixture records. */
-export function onlyPublicBusinessRows<T extends object>(rows: T[] | null): T[] {
-  return withoutQaFixtureBusinessRows(onlyPublishedBusinessRows(rows))
+/** Public business references must be published and non-QA except in local demo mode. */
+export function isEligiblePublicBusinessReference(
+  business: { slug?: unknown; is_published?: unknown } | null,
+  includeQaFixtures = shouldIncludeQaFixturesInLocalDemo(),
+): boolean {
+  if (!business || business.is_published !== true) return false
+  return includeQaFixtures || !isQaFixtureBusinessSlug(business.slug)
+}
+
+/** Public discovery rows must be published; QA fixtures are local-preview-only. */
+export function onlyPublicBusinessRows<T extends object>(
+  rows: T[] | null,
+  includeQaFixtures = shouldIncludeQaFixturesInLocalDemo(),
+): T[] {
+  const published = onlyPublishedBusinessRows(rows)
+  return includeQaFixtures ? published : withoutQaFixtureBusinessRows(published)
 }
