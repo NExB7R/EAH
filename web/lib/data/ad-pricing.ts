@@ -42,17 +42,22 @@ export async function getActiveAdSlotPricing(): Promise<ActiveAdSlotPrice[]> {
     .filter((row) => row.price_egp > 0)
 }
 
+export type AdminAdSlotPricingResult = {
+  available: boolean
+  prices: AdminAdSlotPrice[]
+}
+
 /** Admin pricing metadata is read with service role only after admin verification. */
-export async function getAdminAdSlotPricing(): Promise<AdminAdSlotPrice[]> {
+export async function getAdminAdSlotPricing(): Promise<AdminAdSlotPricingResult> {
   const auth = await requireAdmin()
-  if (!auth.ok) return []
+  if (!auth.ok) return { available: false, prices: [] }
 
   let supabase: ReturnType<typeof createServiceClient>
   try {
     supabase = createServiceClient()
   } catch {
     console.error('[ad-pricing] server pricing client unavailable')
-    return []
+    return { available: false, prices: [] }
   }
 
   const { data, error } = await supabase
@@ -64,10 +69,12 @@ export async function getAdminAdSlotPricing(): Promise<AdminAdSlotPrice[]> {
   if (error) {
     // Missing service-role grants indicate that the reviewed pricing migration is not applied.
     console.error('[ad-pricing] admin rates unavailable:', error.message)
-    return []
+    return { available: false, prices: [] }
   }
 
-  return (data ?? []).map((row) => ({
+  return {
+    available: true,
+    prices: (data ?? []).map((row) => ({
     id: row.id,
     slot_id: row.slot_id,
     duration_days: row.duration_days,
@@ -76,5 +83,6 @@ export async function getAdminAdSlotPricing(): Promise<AdminAdSlotPrice[]> {
     reviewed_at: row.reviewed_at,
     reviewed_by: row.reviewed_by,
     review_note: row.review_note,
-  }))
+    })),
+  }
 }
