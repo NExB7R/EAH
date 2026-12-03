@@ -287,6 +287,20 @@ export default function BusinessActions({
           <span className={styles.actionLabel}>شارك</span>
         </button>
       </div>
+      {phoneOptions.length === 0 &&
+        whatsappOptions.length === 0 &&
+        !(ordersEnabled && isOpen) && (
+          <div className={styles.contactNotice} role="status">
+            <span className={styles.contactNoticeIcon} aria-hidden="true">
+              <PhoneIcon size={16} />
+            </span>
+            <span className={styles.contactNoticeText}>
+              <strong>التواصل المباشر غير متاح حاليًا</strong>
+              <small>يمكنك مراجعة العنوان وروابط النشاط ومواعيده من قسم المعلومات.</small>
+            </span>
+          </div>
+        )}
+
       {contactMenuType && (
         <div className={styles.contactChoices} role="group" aria-label={contactMenuType === 'phone' ? 'اختيار رقم الاتصال' : 'اختيار رقم واتساب'}>
           {(contactMenuType === 'phone' ? phoneOptions : whatsappOptions).map((option) => (
