@@ -64,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={`${tajawal.variable} ${cairo.variable} ${greatVibes.variable}`}
     >
       <body>
