@@ -1,5 +1,22 @@
 # EAH — ERROR_REGISTER.md
 
+## مراجعة الحالة — 2026-12-03
+
+> الحالات أدناه مبنية على الكود الحالي وGitHub Actions. لا تُغلق البنود التي تحتاج قاعدة QA أو فحص متصفح قبل تنفيذها.
+
+| ID | الحالة | الدليل الحالي | المطلوب لإغلاقه |
+|---|---|---|---|
+| PUBLIC-QA-ADS-TARGET-LINK-2026-12-03 | IMPLEMENTED — CI BUILD/TEST PENDING | القراءة الحية للجدول `ads` أظهرت 6 إعلانات؛ جميعها `business_id=NULL` و`target_business_id` يشير إلى `qa-test-*`. الاستعلام القديم كان يتحقق من `business_id` فقط. | الكود العام يقرأ العلاقتين ويمنع عرض أي رابط QA أو نشاط غير منشور؛ أكمل Quality Gate ثم تحقق بصريًا من غياب الإعلانات الستة في الوضع العام وظهورها محليًا فقط. |
+| LOCAL-QA-DEMO-BYPASS-2026-12-03 | IMPLEMENTED — DEVELOPMENT-ONLY GUARD | `DEMO_BYPASS_QA_FILTER` لا يعمل إلا عند `NODE_ENV=development`; Vercel Preview/Production لا يتأثر حتى لو وُضع المتغير بالخطأ. مفاتيح الكاش مفصولة. | أضف المتغير إلى `web/.env.local` محليًا فقط، أعد تشغيل dev server، ثم اختبر القائمة والتفاصيل. لا تضفه إلى Vercel. |
+| AUTH-AREAS-SERVER-ONLY-TEST-2026-12-03 | FIXED — TYPECHECK PASS | `auth.ts` يستورد قائمة المناطق من `area-list.ts` بدل `areas.ts` الذي يستورد `server-only`. | تأكيد نجاح Vitest وخصوصًا `review-auth.test.ts` ضمن Quality Gate النهائي. |
+| IMAGE-FILL-WRAPPER-2026-12-03 | IMPLEMENTED — STYLELINT PASS; VISUAL CHECK PENDING | غلاف Watermark أصبح يملأ حاوية `Image fill`، وplaceholder الفاشل يأخذ نفس أبعاد الحاوية. | أعد تصوير الصفحة وتأكد من اختفاء تحذير الارتفاع الصفري وظهور صور الإعلان/العروض. |
+| QA-ADS-SEED-IDEMPOTENCE-2026-12-03 | FIXED IN GIT — NOT EXECUTED | Seed يراجع وجود الإعلان لنفس slot والنشاط والعنوان قبل الإدراج، ويتحقق من 6 إجمالي/5 نشطة. | لا تشغله على مشروع EAH الأساسي. اختبره فقط على QA مستقلة إن توفرت. |
+| CI-QUALITY-2026-12-03 | IN PROGRESS | run `47001254219` على SHA `8e63e85b`: TypeScript وESLint وPrettier وStylelint ناجحة؛ Build كان جاريًا في آخر قراءة. | انتظر نتيجة Quality النهائية، ولا تعلن نجاح الاختبارات قبل ظهور conclusion=success. |
+| QA-DATABASE-NOT-AVAILABLE | BLOCKED — NO ISOLATED PROJECT | CI تخطّى pgTAP/RLS لغياب `SUPABASE_DB_URL` مخصص لقاعدة غير إنتاجية. | اعتماد قاعدة QA منفصلة وSecret خاص بها، ثم تنفيذ الاختبارات هناك فقط. |
+| VERCEL-ACCOUNT-BLOCKED | BLOCKED — EXTERNAL ACCOUNT | Check Vercel يعرض `Account is blocked`. | لا نشر ولا تغيير إعدادات قبل 2026-12-15 وإعادة التحقق من حالة الحساب. |
+
+---
+
 ## الحالة الحالية — مراجعة 2026-11-21
 
 > هذا القسم هو سجل المخاطر المفتوحة الحالي. السجل التاريخي بعده لا يثبت الحالة الحالية دون إعادة تحقق على SHA جديد.
