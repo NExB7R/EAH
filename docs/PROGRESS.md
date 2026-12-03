@@ -3,7 +3,7 @@
 ## الحالة الحالية — 2026-12-03 (مصدر الحالة: GitHub SHA/Actions + فحص Supabase قراءة فقط)
 
 ### فرع وكود
-- العمل الحالي على `main` مباشرة. أحدث SHA وقت هذا التحديث: `9c8792c6e1e0a5afe634758ccd810543f758a28d`.
+- العمل الحالي على `main` مباشرة. آخر SHA برمجي تم التحقق منه بالكامل: `90a9f49cb6cfc05bf564dfd833ae0f9482a740c1`؛ تليه تحديثات توثيقية فقط. فرع المستخدم المحلي `feature/launch-prep` لم يُحذف أو يُعدّل.
 - التغييرات البرمجية الأخيرة موجودة على `main`؛ فرع المستخدم المحلي `feature/launch-prep` لم يُحذف أو يُعاد ضبطه. تم استبدال فكرة تجاوز QA المفتوح بحماية لا تسمح بالعرض إلا في `NODE_ENV=development` مع `DEMO_BYPASS_QA_FILTER=true`.
 - تم إصلاح استيراد قائمة المناطق في `web/lib/validations/auth.ts` إلى `area-list.ts` المتصفح-الآمن؛ هذا يعالج سبب فشل تحميل `review-auth.test.ts` مع `server-only`.
 - تم عزل عرض أنشطة/عروض QA محليًا فقط في قوائم المنشور/المميز/الجديد/حسب النوع/الترند/القريب/العروض وMarquee وتفاصيل النشاط، مع فصل مفاتيح الكاش بين المعاينة المحلية والعرض العام.
@@ -12,11 +12,10 @@
 - ملف Seed إعلانات QA أصبح idempotent مع تحقق من إجمالي 6 إعلانات و5 نشطة. تم تصحيح README، وإضافة طريقة المعاينة المحلية الآمنة.
  
 ### GitHub Actions
-- آخر Quality Gate مكتمل على SHA `8e63e85b` نجح بالكامل: TypeScript وESLint وBuild وVitest (**37 ملفًا / 238 اختبارًا**) وnpm audit للإنتاج وKnip وjscpd. على SHA الأحدث `90a9f49c` نجحت TypeScript وESLint وPrettier للملفات المتغيرة وStylelint؛ كان Build ما زال جاريًا في آخر فحص.
-- Invariants وCodeQL نجحا على SHA `8e63e85b`، كما نجحا مجددًا على SHA `90a9f49c` (Invariants run `47001843885` وCodeQL run `47001843964`).
-- Quality Gate run `47001843828` على `90a9f49c` ما زال قيد التنفيذ؛ لا تُسجل Build/Vitest/npm audit/Knip/jscpd كنجاح على أحدث SHA قبل اكتمال الـjob.
+- Quality Gate run `47001843828` على SHA `90a9f49c` **نجح بالكامل**. اجتازت TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وVitest (**37 ملفًا / 238 اختبارًا**) وnpm audit للإنتاج (**0 vulnerabilities**) وKnip وjscpd.
+- Invariants run `47001843885` وCodeQL run `47001843964` نجحا أيضًا على SHA `90a9f49c`.
 - وظيفة RLS في run `47001843828` تخطّت CLI/pgTAP/migrations/RLS audit لأن `SUPABASE_DB_URL` لقاعدة غير إنتاجية غير متاحة. نجاح وظيفة الحارس لا يعني نجاح اختبارات RLS.
-- فحص Prettier الشامل في Quality run المكتمل على SHA `8e63e85b` ما زال يرصد **178 ملفًا** legacy غير منسق؛ هذا فحص معلوماتي لا يحجب الـgate، بينما فحص الملفات المتغيرة حاجب. ESLint أبلغ 17 warning و0 errors؛ jscpd أبلغ 103 clones ضمن حدود البوابة.
+- فحص Prettier الشامل ما زال يرصد **178 ملفًا** legacy غير منسق؛ الفحص معلوماتي ولا يحجب الـgate، بينما فحص الملفات المتغيرة حاجب ونجح. ESLint أبلغ 17 warning و0 errors؛ jscpd رصد 103 clones ضمن حدود البوابة. البناء ولّد 23 صفحة ثابتة.
 
 ### قراءة أمنية مباشرة — Supabase Advisor (2026-12-03)
 - `get_issues(security, warning)` أعاد 14 تحذيرًا لدوال SECURITY DEFINER قابلة لـanon، و69 تحذيرًا لدوال قابلة لـauthenticated، و5 دوال ذات `search_path` mutable، كما أكد أن حماية كلمات المرور المسرّبة غير مفعلة.
@@ -31,12 +30,12 @@
 - لم يتم نشر Vercel. حالة Vercel ما زالت `Account is blocked`؛ راجعها بعد 2026-12-15 فقط. لا تعتمد على نجاح CI بوصفه نشرًا.
  
 ### ما لم يُغلق بعد
-1. انتظار النتيجة النهائية لـQuality Gate على SHA `8e63e85b` ومعالجة أي فشل يظهر.
-2. فحص بصري جديد على 390px و320px وDesktop بعد سحب `main` وتشغيل المعاينة المحلية.
-3. اختبار المتصفح للصفحة الرئيسية وصور الإعلانات/العروض وحالات فشل الصورة.
-4. اختبار دورة إنشاء النشاط (بدون مالك/مالك اختياري/صور/مسودة/نشر/بحث/صفحة عامة) على QA معزولة فقط؛ لم تُنفذ لعدم وجود قاعدة QA مستقلة.
-5. اختبار RLS وpgTAP على قاعدة QA معتمدة؛ المخاطر المسجلة في SECURITY، بما فيها `can_interact(uuid)`، لم تُعالج في قاعدة EAH.
-6. مراجعة بقايا مسميات الأدوار، Security/E2E، Service Worker، وLighthouse قبل الإطلاق.
+1. فحص بصري جديد على 390px و320px وDesktop بعد مزامنة `main` وتشغيل المعاينة المحلية؛ لم أتمكن من فتح متصفح المستخدم المحلي.
+2. اختبار المتصفح للصفحة الرئيسية وصور الإعلانات/العروض وحالات فشل الصورة، والتأكد من اختفاء تحذير الارتفاع الصفري.
+3. اختبار دورة إنشاء النشاط (بدون مالك/مالك اختياري/صور/مسودة/نشر/بحث/صفحة عامة) على QA معزولة فقط؛ لم تُنفذ لعدم وجود قاعدة QA مستقلة.
+4. تشغيل 83 assertion لـpgTAP واختبارات `can_interact` على QA مستقلة، ثم تطبيق hardening بعد نجاحها فقط؛ المخاطر DB ما زالت قائمة في EAH.
+5. مراجعة 14/69 SECURITY DEFINER و5 mutable search_path و149 multiple permissive policies و4 auth initplan findings؛ لا تغييرات bulk قبل التحقق.
+6. مراجعة Leaked Password Protection وإعداد Auth، وبقايا مسميات الأدوار وService Worker وLighthouse قبل الإطلاق.
 
 ---
 
