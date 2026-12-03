@@ -60,6 +60,19 @@ ALTER TABLE public.ad_slot_pricing
   ALTER COLUMN is_active SET NOT NULL;
 
 ALTER TABLE public.ad_slot_pricing
+  ADD COLUMN IF NOT EXISTS reviewed_at timestamptz,
+  ADD COLUMN IF NOT EXISTS reviewed_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS review_note text;
+
+UPDATE public.ad_slot_pricing
+SET reviewed_at = now()
+WHERE reviewed_at IS NULL;
+
+ALTER TABLE public.ad_slot_pricing
+  ALTER COLUMN reviewed_at SET DEFAULT now(),
+  ALTER COLUMN reviewed_at SET NOT NULL;
+
+ALTER TABLE public.ad_slot_pricing
   DROP CONSTRAINT IF EXISTS ad_slot_pricing_duration_days_check,
   DROP CONSTRAINT IF EXISTS ad_slot_pricing_price_egp_check;
 
@@ -67,7 +80,7 @@ ALTER TABLE public.ad_slot_pricing
   ADD CONSTRAINT ad_slot_pricing_duration_days_check
     CHECK (duration_days BETWEEN 1 AND 365),
   ADD CONSTRAINT ad_slot_pricing_price_egp_check
-    CHECK (price_egp >= 0);
+    CHECK (price_egp > 0);
 
 ALTER TABLE public.ad_slot_pricing ENABLE ROW LEVEL SECURITY;
 
@@ -82,6 +95,6 @@ CREATE POLICY ad_slot_pricing_public_read
   USING (is_active = true);
 
 COMMENT ON TABLE public.ad_slot_pricing IS
-  'Publicly readable active ad slot rates by duration; all writes are restricted to authorized server-side service actions.';
+  'Publicly readable active ad slot rates by duration; all writes are restricted to authorized server-side service actions. Rates are manually reviewed and carry reviewer/time/note metadata.';
 
 COMMIT;
