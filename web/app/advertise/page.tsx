@@ -75,9 +75,6 @@ export default async function AdvertisePage() {
             const placement = getAdSlotPlacement(slot.code)
             const placementLabel = placement?.placement ?? SLOT_PLACEMENT[slot.code] ?? slot.description ?? ''
             const configuredRates = durationPrices.filter((rate) => rate.slot_id === slot.id)
-            const rateByDuration = new Map(
-              configuredRates.map((rate) => [rate.duration_days, rate.price_egp]),
-            )
             // The ad_slots base price is the canonical 7-day rate.
             const weeklyPrice = slot.base_price_egp
             const visibleRates = [
