@@ -80,7 +80,7 @@ export default function SlotPriceEditor({
     })
   }
 
-  const saveDurationPrice = (durationDays: 14 | 30 | 90) => {
+  const saveDurationPrice = (durationDays: number) => {
     const draft = durationDrafts.find((item) => item.durationDays === durationDays)
     if (!draft) return
 
