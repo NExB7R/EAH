@@ -8,7 +8,7 @@ import NewRow from '@/components/new-row'
 import NearbyGrid from '@/components/nearby-grid'
 import SuggestedSection from '@/components/suggested-section'
 import ThreeWorlds from '@/components/three-worlds'
-import AdSlot from '@/components/ad-slot'
+import AdPlacement from '@/components/ad-placement'
 import ChipScrollHandler from '@/components/chip-scroll-handler'
 import {
   getPublishedBusinesses,
@@ -22,6 +22,7 @@ import { getUserSession } from '@/lib/data/user'
 import { getMyBusiness } from '@/lib/data/merchant'
 import { getFavoriteIds } from '@/lib/data/account'
 import { getActiveAdsForSlot } from '@/lib/data/ads'
+import { getAdSlots } from '@/lib/data/subscriptions'
 import { fairOrder, fairOrderOffers } from '@/lib/fair-ranking'
 import { isOpenNow } from '@/lib/data/businesses'
 import { filterInAppOrderBusinesses } from '@/lib/search/online-orders'
@@ -72,6 +73,8 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
     flags,
     homeBanner,
     homeFeed,
+    homeFooter,
+    adSlots,
     favoriteIds,
   ] = await Promise.all([
     getPublishedBusinesses(),
@@ -82,6 +85,8 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
     getFeatureFlags(),
     getActiveAdsForSlot('home_banner', 1),
     getActiveAdsForSlot('home_feed', 1),
+    getActiveAdsForSlot('home_footer', 1),
+    getAdSlots(),
     session ? getFavoriteIds(session.userId) : Promise.resolve(new Set<string>()),
   ])
 
@@ -127,6 +132,9 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
   const nearby = fairOrder(all, 'nearby', {}, { topWindow: 8, maxPerType: 2 })
 
   const featuredMerged: Business[] = featured
+  const homeBannerSlot = adSlots.find((slot) => slot.code === 'home_banner')
+  const homeFeedSlot = adSlots.find((slot) => slot.code === 'home_feed')
+  const homeFooterSlot = adSlots.find((slot) => slot.code === 'home_footer')
 
   return (
     <>
@@ -138,9 +146,9 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
           <TrendingRow businesses={trending} favoriteIds={favoriteIds} />
         </div>
       )}
-      {homeBanner.length > 0 && (
+      {homeBannerSlot && (
         <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px' }}>
-          <AdSlot ads={homeBanner} variant="banner" />
+          <AdPlacement slot={homeBannerSlot} ads={homeBanner} />
         </div>
       )}
       {flags.offers_enabled && offers.length > 0 && (
@@ -148,9 +156,9 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
           <OffersStrip offers={offers} />
         </div>
       )}
-      {homeFeed.length > 0 && (
+      {homeFeedSlot && (
         <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px' }}>
-          <AdSlot ads={homeFeed} variant="banner" />
+          <AdPlacement slot={homeFeedSlot} ads={homeFeed} />
         </div>
       )}
       {flags.new_enabled && newOnes.length > 0 && (
@@ -167,6 +175,11 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
         <SuggestedSection />
       </div>
       <ThreeWorlds />
+      {homeFooterSlot && (
+        <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px 18px' }}>
+          <AdPlacement slot={homeFooterSlot} ads={homeFooter} />
+        </div>
+      )}
     </>
   )
 }
