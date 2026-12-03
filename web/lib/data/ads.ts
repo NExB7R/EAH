@@ -246,5 +246,8 @@ export async function getAdSlots(): Promise<SlotOption[]> {
     .eq('is_active', true)
     .order('display_order', { ascending: true })
 
-  return (data ?? []) as SlotOption[]
+  return (data ?? []).map((slot) => ({
+    ...slot,
+    base_price_egp: Number(slot.base_price_egp ?? 0),
+  })) as SlotOption[]
 }
