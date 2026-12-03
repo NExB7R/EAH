@@ -120,6 +120,12 @@
   font-size: 0.65rem;
 }
 
+.pricePending {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
 .cardPlacement {
   margin: 0;
   font-size: 0.74rem;
