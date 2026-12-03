@@ -18,7 +18,7 @@ type Props = {
   businesses: Business[]
 }
 
-const PAGE_SIZES = { mobile: 4, tablet: 6, desktop: 8 }
+const PAGE_SIZES = { mobile: 2, tablet: 3, desktop: 4 }
 const INTERVAL_MS = 8000
 
 export default function FeaturedBento({ businesses }: Props) {
@@ -41,7 +41,7 @@ export default function FeaturedBento({ businesses }: Props) {
             <span className={styles.titleIcon}>
               <CrownGoldIcon size={22} />
             </span>
-            <h2 className={styles.title}>المميزون</h2>
+            <h2 className={styles.title}>EAH المميز</h2>
           </div>
 
           <Link href="/featured" className={styles.viewAll}>
