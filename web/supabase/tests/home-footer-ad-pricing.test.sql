@@ -22,9 +22,13 @@ SELECT ok(
 );
 
 SELECT ok(
-  position('home_footer' IN pg_get_constraintdef(
-    'public.ad_slots_slot_type_check'::regclass
-  )) > 0,
+  EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conrelid = 'public.ad_slots'::regclass
+      AND conname = 'ad_slots_slot_type_check'
+      AND position('home_footer' IN pg_get_constraintdef(oid)) > 0
+  ),
   'ad_slots type constraint accepts home_footer'
 );
 
@@ -80,7 +84,7 @@ SELECT ok(
 SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM public.ad_slot_pricing
-    WHERE duration_days < 1 OR duration_days > 365 OR price_egp < 0
+    WHERE duration_days < 1 OR duration_days > 365 OR price_egp <= 0
   ),
   'existing duration price rows satisfy non-negative bounded constraints'
 );
