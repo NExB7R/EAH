@@ -80,10 +80,13 @@ ALTER TABLE public.ad_slot_pricing
   ADD CONSTRAINT ad_slot_pricing_duration_days_check
     CHECK (duration_days BETWEEN 1 AND 365),
   ADD CONSTRAINT ad_slot_pricing_price_egp_check
-    CHECK (price_egp > 0);
+    CHECK (price_egp > 0),
+  ADD CONSTRAINT ad_slot_pricing_slot_duration_key
+    UNIQUE (slot_id, duration_days);
 
 ALTER TABLE public.ad_slot_pricing ENABLE ROW LEVEL SECURITY;
 
+REVOKE ALL ON TABLE public.ad_slot_pricing FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.ad_slot_pricing TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.ad_slot_pricing TO service_role;
 
