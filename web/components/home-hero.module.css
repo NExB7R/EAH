@@ -28,8 +28,8 @@
   pointer-events: none;
   background-image: radial-gradient(circle, rgba(168, 85, 247, 0.075) 1px, transparent 1px);
   background-size: 30px 30px;
-  mask-image: radial-gradient(ellipse 72% 62% at 50% 34%, #000, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 34%, #000, transparent 82%);
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 34%, var(--bg-base), transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 34%, var(--bg-base), transparent 82%);
 }
 
 .content {
