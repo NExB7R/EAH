@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import WmImage from './wm-image'
 import type { MarqueeBusiness } from '@/lib/data/marquee-businesses'
+import { rotateMarqueeItems, uniqueById } from '@/lib/data/marquee-rotation'
 import styles from './marquee.module.css'
 
 // ============================================================
@@ -61,16 +62,8 @@ function usePrefersReducedMotion(): boolean {
 }
 
 export default function Marquee({ businesses }: Props) {
-  // Defensive de-duplication: the database pool should be unique, but the
-  // component must never render duplicate React keys if a joined source repeats.
-  const uniqueBusinesses = useMemo(() => {
-    const seen = new Set<string>()
-    return businesses.filter((business) => {
-      if (seen.has(business.id)) return false
-      seen.add(business.id)
-      return true
-    })
-  }, [businesses])
+  // Defensive de-duplication keeps React keys stable even if a source repeats.
+  const uniqueBusinesses = useMemo(() => uniqueById(businesses), [businesses])
 
   const withImage = useMemo(
     () => uniqueBusinesses.filter((b) => b.cover_image_url || b.logo_url),
@@ -91,21 +84,7 @@ export default function Marquee({ businesses }: Props) {
   useEffect(() => {
     if (paused || reducedMotion || visible.length === 0) return
     const interval = setInterval(() => {
-      setVisible((prev) => {
-        const next = [...prev]
-        const visibleIds = new Set(prev.map((b) => b.id))
-        // Sample without replacement. Reusing the same candidate twice in
-        // one tick previously produced duplicate IDs (and duplicate React keys).
-        const candidates = shuffle(withImage.filter((b) => !visibleIds.has(b.id)))
-        if (candidates.length === 0) return prev
-        const swapCount = Math.min(SWAP_COUNT, candidates.length, next.length)
-        const swapIndices = pickRandomIndices(next.length, swapCount)
-        swapIndices.forEach((idx) => {
-          const pick = candidates.pop()
-          if (pick) next[idx] = pick
-        })
-        return next
-      })
+      setVisible((prev) => rotateMarqueeItems(prev, withImage, SWAP_COUNT))
     }, SWAP_INTERVAL_MS)
     return () => clearInterval(interval)
   }, [paused, reducedMotion, withImage, visible.length])
