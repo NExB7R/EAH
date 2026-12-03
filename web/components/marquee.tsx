@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import WmImage from './wm-image'
+import { StarIcon } from './icons'
 import type { MarqueeBusiness } from '@/lib/data/marquee-businesses'
 import { rotateMarqueeItems, uniqueById } from '@/lib/data/marquee-rotation'
 import styles from './marquee.module.css'
@@ -129,7 +130,7 @@ export default function Marquee({ businesses }: Props) {
               <span className={styles.rating}>
                 {b.rating_count > 0 ? (
                   <>
-                    <span aria-hidden="true">★</span>
+                    <StarIcon size={11} aria-hidden="true" />
                     <span>{b.rating_avg.toFixed(1)}</span>
                     <span className={styles.ratingCount}>({b.rating_count})</span>
                   </>
