@@ -6,11 +6,11 @@
 
 ## آخر تحديث تشغيلي — 2026-12-03
 
-- `main` الحالي: `9c8792c6e1e0a5afe634758ccd810543f758a28d`.
+- آخر SHA برمجي validated على `main`: `90a9f49cb6cfc05bf564dfd833ae0f9482a740c`؛ تبعته تحديثات توثيقية فقط.
 - إعلانات QA الستة (5 نشطة) كانت تتسرب بسبب `target_business_id`؛ جلب الإعلانات يتحقق الآن من كلا FK ويخفي QA في العام.
 - المعاينة المحلية متاحة عبر `DEMO_BYPASS_QA_FILTER=true` داخل `web/.env.local` فقط، ولا تعمل إلا مع `NODE_ENV=development`. لا تضف المتغير إلى Vercel.
 - تم إصلاح ارتفاع صور `fill` داخل Watermark، واستيراد قائمة المناطق من وحدة المتصفح الآمنة في مخطط auth.
-- فحوص TypeScript وESLint وPrettier وStylelint وInvariants وCodeQL على SHA البرمجي `8e63e85b` نجحت حتى آخر تحقق؛ Quality Gate ما زالت قيد التنفيذ.
+- Quality Gate وCodeQL وInvariants نجحت على SHA `90a9f49c`: 37 ملف اختبار / 238 اختبارًا، Build ولّد 23 صفحة، npm audit للإنتاج أظهر 0 vulnerabilities. Prettier للملفات المتغيرة ناجح؛ baseline الشامل ما زال به 178 ملفًا قديمًا.
 - pgTAP/RLS متخطّيان بسبب عدم وجود قاعدة QA مستقلة. ملف الاختبار يخطط الآن لـ83 assertion (20 results_eq، 25 is، 38 ok). لا توجد كتابة أو migration أو cleanup في Supabase.
 - Supabase Advisor 2026-12-03 أظهر 14 anon و69 authenticated SECURITY DEFINER warnings، 5 mutable search_path، وLeaked Password Protection معطلة. تم تأكيد أن can_interact(uuid) تكشف standing لحساب آخر، وأن expire_standings() وcheck_trigger_status() صلاحياتهما أوسع من المطلوب. Migrations الإصلاح موجودة في Git فقط وغير مطبقة على قاعدة EAH.
 - Vercel ما زال يعيد `Account is blocked`; لا نشر قبل إعادة التحقق بعد 2026-12-15.
@@ -43,8 +43,8 @@
 | **PR #59** | تم دمج إصلاح استبعاد بيانات QA في `main`؛ لا تواصل العمل على فرع PR |
 | **Supabase الأساسي** | مشروع EAH واحد؛ 50 نشاطًا تجريبيًا منشورًا ببادئة `qa-test-*` و10 عروض مرتبطة بها؛ لا تحذفها تلقائيًا |
 | **QA database** | لا توجد بيئة مستقلة، ولا يُنشأ فرع/مشروع مدفوع للتطوير الروتيني |
-| **RLS** | 3 migrations 2026-12 في Git فقط، pgTAP plan=78 ولم يُنفّذ؛ الإنتاج ما زال لديه can_interact UUID-scope finding |
-| **CI** | Quality Gate وCodeQL وInvariants وContext Map نجحت على SHA `2834beff`; تغييرات SQL/workflow الأحدث لها فحوص قيد التحقق؛ RLS/pgTAP متخطّيان لغياب QA |
+| **RLS** | migrations hardening موجودة في Git فقط، pgTAP plan=83 لم يُنفذ لعدم وجود QA مستقلة؛ `can_interact(uuid)` ما زالت تكشف بيانات standing للحسابات الأخرى في قاعدة EAH |
+| **CI** | Quality Gate وCodeQL وInvariants ناجحة على SHA `90a9f49c`; RLS/pgTAP متخطّيان لغياب QA مستقلة |
 | **Vercel** | ⏸️ توقف موثق حتى 2026-12-15؛ أعد التحقق قبل أي نشر |
 | **الأمان** | لا تغيّر بيانات أو Secrets ولا تطبّق migrations دون مراجعة وتفويض واضح |
 
