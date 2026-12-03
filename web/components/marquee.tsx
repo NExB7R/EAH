@@ -100,6 +100,7 @@ export default function Marquee({ businesses }: Props) {
       onBlur={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
       onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
       role="region"
       aria-label="أنشطة مقترحة"
     >
