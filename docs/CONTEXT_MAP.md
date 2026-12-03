@@ -217,7 +217,7 @@
 | `suggested-section.tsx` | SuggestedSection | EAH — Suggested Section (المرشح لك) |
 | `support-widget.tsx` | SupportWidget | EAH — Support Widget (Inline — للـ /help) |
 | `sw-register.tsx` | SwRegister | EAH — Service Worker Registration + Queue Flusher |
-| `three-worlds.tsx` | ThreeWorlds | ============================================================ |
+| `three-worlds.tsx` | ThreeWorlds | — |
 | `trending-row.tsx` | TrendingRow | EAH — Trending Row (Home) |
 | `ui/confirm-modal.tsx` | ConfirmModal | EAH — Confirm Modal (reusable) |
 | `ui/export-button.tsx` | ExportButton | EAH — Export CSV Button |
