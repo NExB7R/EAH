@@ -1,0 +1,45 @@
+import Link from 'next/link'
+import { TagIcon, ArrowLeftIcon } from './icons'
+import AdSlot from './ad-slot'
+import type { ActiveAd } from '@/lib/data/ads'
+import type { AdSlot as Slot } from '@/lib/data/subscriptions'
+import { getAdSlotPlacement } from '@/lib/ads/placements'
+import styles from './ad-placement.module.css'
+
+type Props = {
+  slot: Pick<Slot, 'id' | 'code' | 'name_ar' | 'description'>
+  ads: ActiveAd[]
+}
+
+export default function AdPlacement({ slot, ads }: Props) {
+  if (ads.length > 0) return <AdSlot ads={ads} variant="banner" />
+
+  const placement = getAdSlotPlacement(slot.code)
+  if (!placement) return null
+
+  return (
+    <aside
+      className={styles.placeholder}
+      aria-label={`مساحة إعلانية: ${slot.name_ar}`}
+      data-ad-slot={slot.code}
+      data-ad-placement={placement.displayCode}
+    >
+      <span className={styles.iconWrap} aria-hidden="true">
+        <TagIcon size={18} />
+      </span>
+      <div className={styles.copy}>
+        <span className={styles.eyebrow}>مساحة إعلانية</span>
+        <strong className={styles.title}>{slot.name_ar}</strong>
+        <span className={styles.description}>{placement.summary}</span>
+        <span className={styles.meta}>
+          {placement.placement}
+          <code>{placement.displayCode}</code>
+        </span>
+      </div>
+      <Link href="/advertise" className={styles.cta}>
+        أعلن هنا
+        <ArrowLeftIcon size={14} />
+      </Link>
+    </aside>
+  )
+}
