@@ -125,7 +125,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (95)
+## Components (96)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -133,6 +133,7 @@
 | `account-page-header.tsx` | AccountPageHeader | — |
 | `account/privacy-section.tsx` | PrivacySection | "admin" | "user" — يغير نبرة النصوص |
 | `account/two-factor-section.tsx` | TwoFactorSection | — |
+| `ad-placement.tsx` | AdPlacement | — |
 | `ad-slot.tsx` | AdSlot | EAH — Ad Slot (display) |
 | `admin/activity-feed.tsx` | ActivityFeed | — |
 | `ai-widget.tsx` | AiWidget | EAH — AI Widget (Floating Assistant) |
