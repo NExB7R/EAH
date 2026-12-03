@@ -49,9 +49,16 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT has_table_privilege('public', 'public.ad_slot_pricing', 'INSERT')
-  AND NOT has_table_privilege('public', 'public.ad_slot_pricing', 'UPDATE')
-  AND NOT has_table_privilege('public', 'public.ad_slot_pricing', 'DELETE'),
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_class AS relation
+    CROSS JOIN LATERAL aclexplode(
+      COALESCE(relation.relacl, acldefault('r', relation.relowner))
+    ) AS privilege
+    WHERE relation.oid = 'public.ad_slot_pricing'::regclass
+      AND privilege.grantee = 0
+      AND privilege.privilege_type IN ('INSERT', 'UPDATE', 'DELETE')
+  ),
   'PUBLIC has no duration pricing write privileges'
 );
 
