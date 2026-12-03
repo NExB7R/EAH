@@ -1,7 +1,16 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { CrownGoldIcon, CloseIcon, SendIcon, AlertIcon } from './icons'
+import {
+  CrownGoldIcon,
+  CloseIcon,
+  SendIcon,
+  AlertIcon,
+  CompassIcon,
+  TagIcon,
+  TrendingUpIcon,
+  UserIcon,
+} from './icons'
 import styles from './ai-widget.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -11,10 +20,30 @@ import styles from './ai-widget.module.css'
 type Msg = { role: 'user' | 'assistant'; content: string }
 
 const SUGGESTIONS = [
-  'رشّحلي مطاعم قريبة مني',
-  'إيه العروض المتاحة دلوقتي؟',
-  'إيه الأنشطة اللي عليها ترند؟',
-  'وريني نقاطي ومفضلاتي',
+  {
+    title: 'اكتشف مكان',
+    description: 'مطعم أو خدمة قريبة منك',
+    prompt: 'رشّحلي أماكن قريبة مني',
+    Icon: CompassIcon,
+  },
+  {
+    title: 'العروض المتاحة',
+    description: 'اعرف الجديد والخصومات',
+    prompt: 'إيه العروض المتاحة دلوقتي؟',
+    Icon: TagIcon,
+  },
+  {
+    title: 'الأكثر تفاعلًا',
+    description: 'أنشطة عليها ترند',
+    prompt: 'إيه الأنشطة اللي عليها ترند؟',
+    Icon: TrendingUpIcon,
+  },
+  {
+    title: 'حسابي على EAH',
+    description: 'نقاطي ومفضلاتي ومتابعاتي',
+    prompt: 'وريني نقاطي ومفضلاتي',
+    Icon: UserIcon,
+  },
 ]
 
 export default function AiWidget() {
@@ -168,14 +197,29 @@ export default function AiWidget() {
                   مساعدك الذكي لاكتشاف الأنشطة والخدمات
                 </p>
               </div>
-              <button
-                type="button"
-                className={styles.close}
-                onClick={() => setOpen(false)}
-                aria-label="إغلاق"
-              >
-                <CloseIcon size={16} />
-              </button>
+              <div className={styles.headerActions}>
+                {messages.length > 0 && (
+                  <button
+                    type="button"
+                    className={styles.newChat}
+                    onClick={() => {
+                      setMessages([])
+                      setInput('')
+                      setError(null)
+                    }}
+                  >
+                    محادثة جديدة
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.close}
+                  onClick={() => setOpen(false)}
+                  aria-label="إغلاق"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </div>
             </header>
 
             <div ref={scrollRef} className={styles.messages}>
@@ -189,14 +233,21 @@ export default function AiWidget() {
                   </p>
                   <p className={styles.suggestionLabel}>ابدأ بسؤال جاهز</p>
                   <div className={styles.suggestions}>
-                    {SUGGESTIONS.map((s) => (
+                    {SUGGESTIONS.map(({ title, description, prompt, Icon }) => (
                       <button
-                        key={s}
+                        key={title}
                         type="button"
-                        onClick={() => send(s)}
+                        onClick={() => send(prompt)}
                         className={styles.suggestion}
+                        aria-label={prompt}
                       >
-                        {s}
+                        <span className={styles.suggestionIcon}>
+                          <Icon size={18} />
+                        </span>
+                        <span className={styles.suggestionContent}>
+                          <strong className={styles.suggestionTitle}>{title}</strong>
+                          <small className={styles.suggestionDescription}>{description}</small>
+                        </span>
                       </button>
                     ))}
                   </div>
