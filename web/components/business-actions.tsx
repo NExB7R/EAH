@@ -296,7 +296,7 @@ export default function BusinessActions({
             </span>
             <span className={styles.contactNoticeText}>
               <strong>بيانات التواصل غير متاحة حاليًا</strong>
-              <small>النشاط لم يضف رقم اتصال أو واتساب بعد.</small>
+              <small>لا توجد وسيلة اتصال أو واتساب مفعّلة لهذا النشاط حاليًا.</small>
             </span>
           </div>
         )}
