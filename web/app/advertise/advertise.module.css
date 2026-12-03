@@ -120,6 +120,36 @@
   font-size: 0.65rem;
 }
 
+.priceOptions {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.priceOption {
+  display: inline-flex;
+  min-width: 82px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border: 1px solid rgba(232, 199, 154, 0.2);
+  border-radius: var(--radius-10);
+  background: rgba(232, 199, 154, 0.045);
+}
+
+.priceOption strong {
+  color: var(--gold-light);
+  font-size: 0.88rem;
+  font-weight: 900;
+}
+
+.priceOption small {
+  color: var(--text-tertiary);
+  font-size: 0.62rem;
+  font-weight: 750;
+}
+
 .pricePending {
   color: var(--text-secondary);
   font-size: 0.78rem;
