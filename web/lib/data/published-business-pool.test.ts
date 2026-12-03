@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   getPublishedBusinessLimit,
+  isEligiblePublicBusinessReference,
   isQaFixtureBusinessSlug,
   onlyPublicBusinessRows,
   onlyPublishedBusinessRows,
+  shouldIncludeQaFixturesInLocalDemo,
   withoutQaFixtureBusinessRows,
 } from './published-business-pool'
 
@@ -41,7 +43,7 @@ describe('published business discovery pool', () => {
     expect(isQaFixtureBusinessSlug(null)).toBe(false)
   })
 
-  it('keeps QA fixture rows out of public business pools', () => {
+  it('keeps QA fixture rows out of public business pools by default', () => {
     const rows = [
       { slug: 'real-restaurant', is_published: true },
       { slug: 'qa-test-restaurant-01', is_published: true },
@@ -51,7 +53,29 @@ describe('published business discovery pool', () => {
     ]
 
     expect(withoutQaFixtureBusinessRows(rows)).toEqual([rows[0], rows[4]])
-    expect(onlyPublicBusinessRows(rows)).toEqual([rows[0]])
+    expect(onlyPublicBusinessRows(rows, false)).toEqual([rows[0]])
+  })
+
+  it('shows published QA fixtures only when an explicit local-development flag is enabled', () => {
+    const rows = [
+      { slug: 'real-restaurant', is_published: true },
+      { slug: 'qa-test-restaurant-01', is_published: true },
+      { slug: 'draft-business', is_published: false },
+    ]
+
+    expect(shouldIncludeQaFixturesInLocalDemo('development', 'true')).toBe(true)
+    expect(onlyPublicBusinessRows(rows, true)).toEqual(rows.slice(0, 2))
+    expect(shouldIncludeQaFixturesInLocalDemo('production', 'true')).toBe(false)
+    expect(shouldIncludeQaFixturesInLocalDemo('test', 'true')).toBe(false)
+    expect(shouldIncludeQaFixturesInLocalDemo('development', 'false')).toBe(false)
+  })
+
+  it('validates linked public ad activities, including unpublished and QA references', () => {
+    expect(isEligiblePublicBusinessReference({ slug: 'real-activity', is_published: true }, false)).toBe(true)
+    expect(isEligiblePublicBusinessReference({ slug: 'qa-test-activity', is_published: true }, false)).toBe(false)
+    expect(isEligiblePublicBusinessReference({ slug: 'qa-test-activity', is_published: true }, true)).toBe(true)
+    expect(isEligiblePublicBusinessReference({ slug: 'real-activity', is_published: false }, true)).toBe(false)
+    expect(isEligiblePublicBusinessReference(null, true)).toBe(false)
   })
 
   it('returns an empty pool for null database results', () => {
