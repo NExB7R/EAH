@@ -57,8 +57,8 @@
   pointer-events: none;
   background-image: radial-gradient(circle, rgba(168, 85, 247, 0.1) 1px, transparent 1px);
   background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 80%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, var(--bg-base), transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, var(--bg-base), transparent 80%);
 }
 
 /* ─── Content column ─── */
@@ -164,32 +164,32 @@
 /* ─── Shibin Sign ─── */
 .shibinSign {
   display: inline-flex;
+  min-height: 34px;
   align-items: center;
-  gap: 8px;
-  padding: 9px 20px;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 2px;
+  padding: 5px 12px;
+  border: 1px solid rgba(168, 85, 247, 0.22);
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, rgba(232, 199, 154, 0.12), var(--purple-2-08));
-  border: 1px solid rgba(232, 199, 154, 0.35);
-  box-shadow:
-    0 0 0 1px var(--gold-08),
-    0 0 20px var(--gold-15),
-    inset 0 0 20px rgba(232, 199, 154, 0.05);
+  background: rgba(168, 85, 247, 0.055);
+  box-shadow: none;
   animation: eahHeroIn 240ms var(--ease-out) 40ms both;
 }
 
 .signIcon {
   display: inline-flex;
-  color: var(--purple-neon);
-  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.8));
+  color: var(--gold-light);
+  filter: none;
 }
 
 .signText {
+  color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  color: var(--gold-light);
-  text-shadow: 0 0 8px rgba(232, 199, 154, 0.3);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  text-shadow: none;
 }
 
 /* ─── Search wrapper ─── */
