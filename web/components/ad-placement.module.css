@@ -134,6 +134,22 @@
   font-size: 0.58rem;
 }
 
+.pending {
+  display: inline-flex;
+  min-height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid var(--purple-2-22);
+  border-radius: 999px;
+  color: var(--text-tertiary);
+  background: var(--purple-2-06);
+  font-size: 0.64rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
 .cta {
   display: inline-flex;
   min-height: 44px;
