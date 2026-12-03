@@ -61,9 +61,20 @@ function usePrefersReducedMotion(): boolean {
 }
 
 export default function Marquee({ businesses }: Props) {
+  // Defensive de-duplication: the database pool should be unique, but the
+  // component must never render duplicate React keys if a joined source repeats.
+  const uniqueBusinesses = useMemo(() => {
+    const seen = new Set<string>()
+    return businesses.filter((business) => {
+      if (seen.has(business.id)) return false
+      seen.add(business.id)
+      return true
+    })
+  }, [businesses])
+
   const withImage = useMemo(
-    () => businesses.filter((b) => b.cover_image_url || b.logo_url),
-    [businesses],
+    () => uniqueBusinesses.filter((b) => b.cover_image_url || b.logo_url),
+    [uniqueBusinesses],
   )
 
   const initialVisible = useMemo(() => {
@@ -83,11 +94,14 @@ export default function Marquee({ businesses }: Props) {
       setVisible((prev) => {
         const next = [...prev]
         const visibleIds = new Set(prev.map((b) => b.id))
-        const candidates = withImage.filter((b) => !visibleIds.has(b.id))
+        // Sample without replacement. Reusing the same candidate twice in
+        // one tick previously produced duplicate IDs (and duplicate React keys).
+        const candidates = shuffle(withImage.filter((b) => !visibleIds.has(b.id)))
         if (candidates.length === 0) return prev
-        const swapIndices = pickRandomIndices(next.length, SWAP_COUNT)
+        const swapCount = Math.min(SWAP_COUNT, candidates.length, next.length)
+        const swapIndices = pickRandomIndices(next.length, swapCount)
         swapIndices.forEach((idx) => {
-          const pick = candidates[Math.floor(Math.random() * candidates.length)]
+          const pick = candidates.pop()
           if (pick) next[idx] = pick
         })
         return next
@@ -110,7 +124,7 @@ export default function Marquee({ businesses }: Props) {
       role="region"
       aria-label="أنشطة مقترحة"
     >
-      {visible.map((b) => {
+      {visible.map((b, index) => {
         const src = b.cover_image_url ?? b.logo_url
         if (!src) return null
         return (
@@ -125,7 +139,9 @@ export default function Marquee({ businesses }: Props) {
               src={src}
               alt={b.name}
               fill
-              sizes="80px"
+              sizes="(max-width: 640px) 60px, 76px"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : 'auto'}
               noWatermark
               className={styles.image}
             />
