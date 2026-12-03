@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (134)
+## Lib (135)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -233,6 +233,7 @@
 | `actions/phone-search.ts` | searchCustomerByPhoneAction | — |
 | `actions/privacy.ts` | updateMyPrivacySettings | — |
 | `actions/two-factor.ts` | setupTwoFactor, verifyTwoFactor, disableTwoFactor | 1. Setup — توليد secret + QR (لم يُفعّل بعد) |
+| `ads/placements.ts` | getAdSlotPlacement | — |
 | `ai/agent.ts` | runAgent | EAH — AI Agent (loop: chat → tools → chat → final) |
 | `ai/business-advisor.ts` | analyzeBusiness | EAH — AI Business Advisor (Analysis Engine) |
 | `ai/insight-period.ts` | getInsightDateRange | Normalize untrusted insight period input and derive one consistent time window. |
