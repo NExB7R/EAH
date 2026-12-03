@@ -75,6 +75,7 @@ async function finishModeration(id: string, action: string, metadata?: Record<st
 export async function updateAdSlotBasePrice(
   slotId: string,
   basePrice: number,
+  reviewNote: string,
 ): Promise<Result> {
   const auth = await getModerationContext()
   if (!auth.ok) return { ok: false, error: auth.error }
@@ -82,7 +83,8 @@ export async function updateAdSlotBasePrice(
   const parsed = z.object({
     slotId: idSchema,
     basePrice: z.number().int().min(0).max(10_000_000),
-  }).safeParse({ slotId, basePrice })
+    reviewNote: z.string().trim().min(8).max(300),
+  }).safeParse({ slotId, basePrice, reviewNote })
 
   if (!parsed.success) {
     return { ok: false, error: 'اكتب سعرًا صحيحًا بالجنيه المصري' }
@@ -138,6 +140,7 @@ export async function updateAdSlotBasePrice(
       next_price_egp: nextPrice,
       duration_days: 7,
       pricing_mode: 'manual_admin_review',
+      review_note: parsed.data.reviewNote,
     },
   })
 
@@ -145,6 +148,122 @@ export async function updateAdSlotBasePrice(
   revalidatePath('/advertise')
   revalidateTag('ads', 'default')
   return { ok: true, id: updated.id }
+}
+
+export async function updateAdSlotDurationPrice(input: {
+  slotId: string
+  durationDays: number
+  priceEgp: number
+  reviewNote: string
+}): Promise<Result> {
+  const auth = await getModerationContext()
+  if (!auth.ok) return { ok: false, error: auth.error }
+
+  const parsed = z
+    .object({
+      slotId: idSchema,
+      durationDays: z.union([
+        z.literal(7),
+        z.literal(14),
+        z.literal(30),
+        z.literal(90),
+      ]),
+      priceEgp: z.number().finite().min(1).max(10_000_000).multipleOf(0.01),
+      reviewNote: z.string().trim().min(8).max(300),
+    })
+    .safeParse(input)
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'راجع مدة الحملة والسعر وملاحظة المراجعة',
+    }
+  }
+
+  let serviceSupabase: ReturnType<typeof createServiceClient>
+  try {
+    serviceSupabase = createServiceClient()
+  } catch {
+    return { ok: false, error: 'خدمة إدارة الإعلانات غير متاحة مؤقتًا' }
+  }
+
+  const { data: slot, error: slotError } = await serviceSupabase
+    .from('ad_slots')
+    .select('id, code')
+    .eq('id', parsed.data.slotId)
+    .eq('is_active', true)
+    .maybeSingle()
+
+  if (slotError || !slot) {
+    return { ok: false, error: 'المساحة الإعلانية غير متاحة' }
+  }
+
+  const { data: previous, error: previousError } = await serviceSupabase
+    .from('ad_slot_pricing')
+    .select('id, price_egp, is_active, review_note')
+    .eq('slot_id', slot.id)
+    .eq('duration_days', parsed.data.durationDays)
+    .maybeSingle()
+
+  if (previousError) {
+    return {
+      ok: false,
+      error: 'إدارة أسعار المدد غير مفعّلة بعد. يلزم تطبيق ترحيل التسعير على بيئة اختبار أولًا.',
+    }
+  }
+
+  const reviewedAt = new Date().toISOString()
+  const { data: saved, error: saveError } = await serviceSupabase
+    .from('ad_slot_pricing')
+    .upsert(
+      {
+        slot_id: slot.id,
+        duration_days: parsed.data.durationDays,
+        price_egp: parsed.data.priceEgp,
+        is_active: true,
+        reviewed_at: reviewedAt,
+        reviewed_by: auth.ctx.userId,
+        review_note: parsed.data.reviewNote,
+      },
+      { onConflict: 'slot_id,duration_days' },
+    )
+    .select('id')
+    .single()
+
+  if (saveError || !saved) {
+    return {
+      ok: false,
+      error: 'تعذر حفظ سعر المدة. تأكد من جاهزية جدول التسعير وصلاحياته.',
+    }
+  }
+
+  await logAudit(serviceSupabase, {
+    actorUserId: auth.ctx.userId,
+    action: 'ad_slot.duration_price.update',
+    entityType: 'ad_slot_pricing',
+    entityId: saved.id,
+    beforeData: previous
+      ? {
+          slot_id: slot.code,
+          duration_days: parsed.data.durationDays,
+          price_egp: Number(previous.price_egp),
+          is_active: previous.is_active,
+        }
+      : null,
+    afterData: {
+      slot_id: slot.code,
+      duration_days: parsed.data.durationDays,
+      price_egp: parsed.data.priceEgp,
+      is_active: true,
+      reviewed_at: reviewedAt,
+      review_note: parsed.data.reviewNote,
+    },
+  })
+
+  revalidatePath('/admin/ads')
+  revalidatePath('/advertise')
+  revalidateTag('ads', 'default')
+  return { ok: true, id: saved.id }
 }
 
 export async function approveAd(id: string, formData: FormData): Promise<Result> {
