@@ -11,7 +11,11 @@ export type { ContactOption } from './contact-options'
 import { isWhatsAppChannelAvailable } from './contact-availability-utils'
 import { isPromotionActive } from './promotion-status'
 import { filterPublicContactMethods, type PublicContactMethod } from './public-contacts'
-import { isQaFixtureBusinessSlug } from './published-business-pool'
+import {
+  isQaFixtureBusinessSlug,
+  shouldIncludeQaFixturesInLocalDemo,
+  QA_DISCOVERY_CACHE_VARIANT,
+} from './published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Business Detail (Full Page Data)
@@ -166,12 +170,13 @@ export async function isBusinessOwner(businessId: string, userId: string): Promi
 
 export const getBusinessDetail = unstable_cache(
   async (slug: string): Promise<BusinessDetail | null> => {
-    if (isQaFixtureBusinessSlug(slug)) return null
+    const includeQaFixtures = shouldIncludeQaFixturesInLocalDemo()
+    if (isQaFixtureBusinessSlug(slug) && !includeQaFixtures) return null
 
     const supabase = createServiceClient()
 
     // 1. Business
-    const { data: biz } = await supabase
+    let businessQuery = supabase
       .from('businesses')
       .select(
         `
@@ -190,9 +195,12 @@ export const getBusinessDetail = unstable_cache(
       )
       .eq('slug', slug)
       .eq('is_published', true)
-      .not('slug', 'ilike', 'qa-test-%')
-      .not('slug', 'ilike', 'eah-qa-test-%')
-      .maybeSingle()
+    if (!includeQaFixtures) {
+      businessQuery = businessQuery
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
+    }
+    const { data: biz } = await businessQuery.maybeSingle()
 
     if (!biz) return null
 
@@ -341,7 +349,7 @@ export const getBusinessDetail = unstable_cache(
       openNowOverride,
     }
   },
-  ['business-detail-v7'],
+  ['business-detail-v8', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses'] },
 )
 
