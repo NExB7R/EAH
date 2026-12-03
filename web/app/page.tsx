@@ -133,14 +133,14 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
       {flags.featured_enabled && featuredMerged.length > 0 && (
         <FeaturedBento businesses={featuredMerged} />
       )}
-      {homeBanner.length > 0 && (
-        <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px' }}>
-          <AdSlot ads={homeBanner} variant="banner" />
-        </div>
-      )}
       {flags.trends_enabled && trending.length >= 2 && (
         <div id="trending">
           <TrendingRow businesses={trending} favoriteIds={favoriteIds} />
+        </div>
+      )}
+      {homeBanner.length > 0 && (
+        <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px' }}>
+          <AdSlot ads={homeBanner} variant="banner" />
         </div>
       )}
       {flags.offers_enabled && offers.length > 0 && (
