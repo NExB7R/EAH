@@ -9,7 +9,12 @@ import { getInAppOrderAvailableBusinessIds } from './in-app-order-availability'
 import { toInAppOrderCandidate } from './in-app-order-availability-core'
 import { isWhatsAppChannelAvailable } from './contact-availability-utils'
 import { isPromotionActive } from './promotion-status'
-import { getPublishedBusinessLimit, onlyPublicBusinessRows } from './published-business-pool'
+import {
+  getPublishedBusinessLimit,
+  onlyPublicBusinessRows,
+  shouldIncludeQaFixturesInLocalDemo,
+  QA_DISCOVERY_CACHE_VARIANT,
+} from './published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Data Fetching Layer
@@ -194,12 +199,16 @@ export const getPublishedBusinesses = unstable_cache(
   async (requestedLimit = DEFAULT_PUBLISHED_BUSINESSES): Promise<Business[]> => {
     const limit = getPublishedBusinessLimit(requestedLimit)
     const supabase = createServiceClient()
-    const { data, error } = await supabase
+    let query = supabase
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
-      .not('slug', 'ilike', 'qa-test-%')
-      .not('slug', 'ilike', 'eah-qa-test-%')
+    if (!shouldIncludeQaFixturesInLocalDemo()) {
+      query = query
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
+    }
+    const { data, error } = await query
       .order('rating_count', { ascending: false })
       .order('rating_avg', { ascending: false })
       .order('successful_orders', { ascending: false })
@@ -215,7 +224,7 @@ export const getPublishedBusinesses = unstable_cache(
     const normalized = await normalizeBusinesses(publishedRows, supabase)
     return normalized.sort((a, b) => getBusinessReputationScore(b) - getBusinessReputationScore(a))
   },
-  ['businesses-published-v5'],
+  ['businesses-published-v6', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses'] },
 )
 
@@ -255,8 +264,12 @@ export const getFeaturedBusinesses = unstable_cache(
         .from('businesses')
         .select(BUSINESS_COLUMNS)
         .eq('is_published', true)
-        .not('slug', 'ilike', 'qa-test-%')
-        .not('slug', 'ilike', 'eah-qa-test-%')
+      if (!shouldIncludeQaFixturesInLocalDemo()) {
+        query = query
+          .not('slug', 'ilike', 'qa-test-%')
+          .not('slug', 'ilike', 'eah-qa-test-%')
+      }
+      query = query
         .eq('is_featured', true)
         .or(`featured_until.is.null,featured_until.gte.${new Date().toISOString()}`)
         .order('featured_pin', { ascending: false })
@@ -290,7 +303,7 @@ export const getFeaturedBusinesses = unstable_cache(
         : rows
     return await normalizeBusinesses(selected, supabase)
   },
-  ['businesses-featured-v5'],
+  ['businesses-featured-v6', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses', 'featured'] },
 )
 // ═══════════════════════════════════════════════════════════
@@ -300,12 +313,16 @@ export const getFeaturedBusinesses = unstable_cache(
 export const getNewBusinesses = unstable_cache(
   async (limit = 10): Promise<Business[]> => {
     const supabase = createServiceClient()
-    const { data, error } = await supabase
+    let query = supabase
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
-      .not('slug', 'ilike', 'qa-test-%')
-      .not('slug', 'ilike', 'eah-qa-test-%')
+    if (!shouldIncludeQaFixturesInLocalDemo()) {
+      query = query
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
+    }
+    const { data, error } = await query
       .eq('is_new_project', true)
       .or(`new_until.is.null,new_until.gte.${new Date().toISOString()}`)
       .order('new_until', { ascending: false, nullsFirst: false })
@@ -318,7 +335,7 @@ export const getNewBusinesses = unstable_cache(
     }
     return await normalizeBusinesses(data, supabase)
   },
-  ['businesses-new-v4'],
+  ['businesses-new-v5', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses', 'new'] },
 )
 
@@ -329,12 +346,16 @@ export const getNewBusinesses = unstable_cache(
 export const getBusinessesByType = unstable_cache(
   async (type: BusinessType, limit = 20): Promise<Business[]> => {
     const supabase = createServiceClient()
-    const { data, error } = await supabase
+    let query = supabase
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
-      .not('slug', 'ilike', 'qa-test-%')
-      .not('slug', 'ilike', 'eah-qa-test-%')
+    if (!shouldIncludeQaFixturesInLocalDemo()) {
+      query = query
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
+    }
+    const { data, error } = await query
       .eq('business_type', type)
       .order('rating_count', { ascending: false })
       .order('rating_avg', { ascending: false })
@@ -348,7 +369,7 @@ export const getBusinessesByType = unstable_cache(
     }
     return await normalizeBusinesses(data, supabase)
   },
-  ['businesses-by-type-v4'],
+  ['businesses-by-type-v5', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses'] },
 )
 
@@ -373,12 +394,16 @@ export const getTrendingBusinesses = unstable_cache(
     const supabase = createServiceClient()
     const pageSize = 200
     const concurrency = 4
-    const { count, error: countError } = await supabase
+    let countQuery = supabase
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .eq('is_published', true)
-      .not('slug', 'ilike', 'qa-test-%')
-      .not('slug', 'ilike', 'eah-qa-test-%')
+    if (!shouldIncludeQaFixturesInLocalDemo()) {
+      countQuery = countQuery
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
+    }
+    const { count, error: countError } = await countQuery
 
     if (countError || count === null) {
       console.error('[data] getTrendingBusinesses count error:', countError?.message)
@@ -394,16 +419,18 @@ export const getTrendingBusinesses = unstable_cache(
 
     for (let index = 0; index < offsets.length; index += concurrency) {
       const pageResults = await Promise.all(
-        offsets.slice(index, index + concurrency).map((offset) =>
-          supabase
+        offsets.slice(index, index + concurrency).map((offset) => {
+          let query = supabase
             .from('businesses')
             .select(BUSINESS_COLUMNS)
             .eq('is_published', true)
-            .not('slug', 'ilike', 'qa-test-%')
-            .not('slug', 'ilike', 'eah-qa-test-%')
-            .order('id', { ascending: true })
-            .range(offset, offset + pageSize - 1),
-        ),
+          if (!shouldIncludeQaFixturesInLocalDemo()) {
+            query = query
+              .not('slug', 'ilike', 'qa-test-%')
+              .not('slug', 'ilike', 'eah-qa-test-%')
+          }
+          return query.order('id', { ascending: true }).range(offset, offset + pageSize - 1)
+        }),
       )
       const failedPage = pageResults.find((result) => result.error)
       if (failedPage?.error) {
@@ -419,7 +446,7 @@ export const getTrendingBusinesses = unstable_cache(
     const ranked = sortByTrend(rows as Business[])
     return normalizeBusinesses(ranked.slice(0, safeLimit), supabase)
   },
-  ['businesses-trending-v5'],
+  ['businesses-trending-v6', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses', 'trending'] },
 )
 
@@ -450,18 +477,22 @@ export const getActiveOffers = unstable_cache(
   async (limit = 8): Promise<Offer[]> => {
     const supabase = createServiceClient()
     const now = new Date().toISOString()
-    const { data, error } = await supabase
+    let query = supabase
       .from('offers')
       .select(
         `
         id, title, description, price, image_url, starts_at, ends_at, created_at,
-        business:businesses!inner(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders)
+        business:businesses!inner(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders, is_published)
       `,
       )
       .eq('is_published', true)
       .eq('business.is_published', true)
-      .not('business.slug', 'ilike', 'qa-test-%')
-      .not('business.slug', 'ilike', 'eah-qa-test-%')
+    if (!shouldIncludeQaFixturesInLocalDemo()) {
+      query = query
+        .not('business.slug', 'ilike', 'qa-test-%')
+        .not('business.slug', 'ilike', 'eah-qa-test-%')
+    }
+    const { data, error } = await query
       .or(`ends_at.is.null,ends_at.gt.${now}`)
       .order('created_at', { ascending: false })
       .limit(limit)
@@ -472,7 +503,7 @@ export const getActiveOffers = unstable_cache(
     }
     return (data ?? []) as unknown as Offer[]
   },
-  ['offers-active-v2'],
+  ['offers-active-v3', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 300, tags: ['offers'] },
 )
 
@@ -487,8 +518,9 @@ export const getNearbyBusinesses = unstable_cache(
       .from('businesses')
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
-      .not('slug', 'ilike', 'qa-test-%')
-      .not('slug', 'ilike', 'eah-qa-test-%')
+    if (!shouldIncludeQaFixturesInLocalDemo()) {
+      q = q.not('slug', 'ilike', 'qa-test-%').not('slug', 'ilike', 'eah-qa-test-%')
+    }
 
     if (area) q = q.eq('area', area)
 
@@ -505,6 +537,6 @@ export const getNearbyBusinesses = unstable_cache(
     }
     return await normalizeBusinesses(data, supabase)
   },
-  ['businesses-nearby-v4'],
+  ['businesses-nearby-v5', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 300, tags: ['businesses'] },
 )
