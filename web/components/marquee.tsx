@@ -77,9 +77,18 @@ export default function Marquee({ businesses }: Props) {
     <div
       className={styles.wrap}
       onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseLeave={(event) => {
+        if (!event.currentTarget.contains(document.activeElement)) setPaused(false)
+      }}
       onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onBlur={(event) => {
+        const nextTarget = event.relatedTarget
+        const focusRemainsInside =
+          nextTarget instanceof Node && event.currentTarget.contains(nextTarget)
+        if (!focusRemainsInside && !event.currentTarget.matches(':hover')) {
+          setPaused(false)
+        }
+      }}
       onTouchStart={() => setPaused(true)}
       onTouchEnd={() => setPaused(false)}
       onTouchCancel={() => setPaused(false)}
