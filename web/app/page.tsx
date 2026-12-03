@@ -134,7 +134,12 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
   const featuredMerged: Business[] = featured
   const homeBannerSlot = adSlots.find((slot) => slot.code === 'home_banner')
   const homeFeedSlot = adSlots.find((slot) => slot.code === 'home_feed')
-  const homeFooterSlot = adSlots.find((slot) => slot.code === 'home_footer')
+  const homeFooterSlot = adSlots.find((slot) => slot.code === 'home_footer') ?? {
+    id: 'planned-home-footer',
+    code: 'home_footer',
+    name_ar: 'إعلان قبل الفوتر',
+    description: 'مساحة رئيسية محجوزة قبل نهاية الصفحة، في انتظار تفعيلها من إدارة المنصة.',
+  }
 
   return (
     <>
@@ -177,7 +182,11 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
       <ThreeWorlds />
       {homeFooterSlot && (
         <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px 18px' }}>
-          <AdPlacement slot={homeFooterSlot} ads={homeFooter} />
+          <AdPlacement
+            slot={homeFooterSlot}
+            ads={homeFooter}
+            isConfigured={adSlots.some((slot) => slot.code === 'home_footer')}
+          />
         </div>
       )}
     </>
