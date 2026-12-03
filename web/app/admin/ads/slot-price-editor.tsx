@@ -11,6 +11,7 @@ import styles from './ads.module.css'
 type Props = {
   slot: SlotOption
   durationPrices: AdminAdSlotPrice[]
+  durationPricingAvailable: boolean
 }
 
 type DurationDraft = {
@@ -23,7 +24,11 @@ type DurationDraft = {
 
 const DURATION_DAYS = [7, 14, 30, 90] as const
 
-export default function SlotPriceEditor({ slot, durationPrices }: Props) {
+export default function SlotPriceEditor({
+  slot,
+  durationPrices,
+  durationPricingAvailable,
+}: Props) {
   const [price, setPrice] = useState(String(slot.base_price_egp))
   const [savedPrice, setSavedPrice] = useState(slot.base_price_egp)
   const [reviewNote, setReviewNote] = useState('')
@@ -196,65 +201,75 @@ export default function SlotPriceEditor({ slot, durationPrices }: Props) {
 
       <details className={styles.durationPricing}>
         <summary>إدارة أسعار المدد الأخرى</summary>
-        <p className={styles.durationHint}>
-          لا يُنشر السعر إلا بعد حفظه مع ملاحظة المراجعة. أسعار المدد غير متاحة للعامة قبل تفعيل ترحيل التسعير على بيئة اختبار.
-        </p>
-        <div className={styles.durationGrid}>
-          {durationDrafts.map((draft) => (
-            <div key={draft.durationDays} className={styles.durationRow}>
-              <label className={styles.durationLabel}>
-                <span>{draft.durationDays} يومًا</span>
-                <span className={styles.durationInputWrap}>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10000000"
-                    step="1"
-                    inputMode="numeric"
-                    value={draft.value}
-                    onChange={(event) => {
-                      const value = event.target.value
-                      setDurationDrafts((previous) =>
-                        previous.map((item) =>
-                          item.durationDays === draft.durationDays ? { ...item, value } : item,
-                        ),
-                      )
-                      setDurationFeedback(null)
-                    }}
-                    disabled={pending}
-                    aria-label={`سعر الإعلان لمدة ${draft.durationDays} يومًا`}
-                  />
-                  <span>ج.م</span>
-                </span>
-              </label>
-              <button
-                type="button"
-                disabled={
-                  pending ||
-                  !draft.value ||
-                  Number(draft.value) === draft.savedPrice ||
-                  reviewNote.trim().length < 8
-                }
-                onClick={() => saveDurationPrice(draft.durationDays)}
-                className={styles.durationSave}
-              >
-                حفظ
-              </button>
-              <small className={styles.durationMeta}>
-                {draft.isActive && draft.reviewedAt
-                  ? `آخر مراجعة: ${new Date(draft.reviewedAt).toLocaleDateString('ar-EG')}`
-                  : 'لم يُعتمد سعر لهذه المدة'}
-              </small>
+        {durationPricingAvailable ? (
+          <>
+            <p className={styles.durationHint}>
+              الأسعار تُحفظ بعد مراجعة السوق، وتظهر للمعلنين بمجرد تفعيلها.
+            </p>
+            <div className={styles.durationGrid}>
+              {durationDrafts.map((draft) => (
+                <div key={draft.durationDays} className={styles.durationRow}>
+                  <label className={styles.durationLabel}>
+                    <span>{draft.durationDays} يومًا</span>
+                    <span className={styles.durationInputWrap}>
+                      <input
+                        type="number"
+                        min="1"
+                        max="10000000"
+                        step="1"
+                        inputMode="numeric"
+                        value={draft.value}
+                        onChange={(event) => {
+                          const value = event.target.value
+                          setDurationDrafts((previous) =>
+                            previous.map((item) =>
+                              item.durationDays === draft.durationDays
+                                ? { ...item, value }
+                                : item,
+                            ),
+                          )
+                          setDurationFeedback(null)
+                        }}
+                        disabled={pending}
+                        aria-label={`سعر الإعلان لمدة ${draft.durationDays} يومًا`}
+                      />
+                      <span>ج.م</span>
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={
+                      pending ||
+                      !draft.value ||
+                      Number(draft.value) === draft.savedPrice ||
+                      reviewNote.trim().length < 8
+                    }
+                    onClick={() => saveDurationPrice(draft.durationDays)}
+                    className={styles.durationSave}
+                  >
+                    حفظ
+                  </button>
+                  <small className={styles.durationMeta}>
+                    {draft.isActive && draft.reviewedAt
+                      ? `آخر مراجعة: ${new Date(draft.reviewedAt).toLocaleDateString('ar-EG')}`
+                      : 'لم يُعتمد سعر لهذه المدة'}
+                  </small>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        {durationFeedback && (
-          <p
-            className={durationFailed ? styles.priceError : styles.priceSuccess}
-            role="status"
-          >
-            {durationFailed ? <AlertIcon size={14} /> : <CheckIcon size={14} />}
-            <span>{durationFeedback}</span>
+            {durationFeedback && (
+              <p
+                className={durationFailed ? styles.priceError : styles.priceSuccess}
+                role="status"
+              >
+                {durationFailed ? <AlertIcon size={14} /> : <CheckIcon size={14} />}
+                <span>{durationFeedback}</span>
+              </p>
+            )}
+          </>
+        ) : (
+          <p className={styles.durationUnavailable} role="status">
+            تسعير المدد الإضافية غير مفعّل بعد. يلزم تطبيق ترحيل التسعير واختباره على قاعدة غير إنتاجية قبل إتاحة التعديل.
           </p>
         )}
       </details>
