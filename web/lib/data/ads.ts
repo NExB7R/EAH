@@ -11,7 +11,12 @@ import {
 // EAH — Ads Data
 // ═══════════════════════════════════════════════════════════
 
-export type AdSlotCode = 'home_banner' | 'home_feed' | 'category_banner' | 'trend_pin'
+export type AdSlotCode =
+  | 'home_banner'
+  | 'home_feed'
+  | 'home_footer'
+  | 'category_banner'
+  | 'trend_pin'
 
 export type ActiveAd = {
   id: string
