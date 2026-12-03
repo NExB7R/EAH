@@ -12,7 +12,7 @@
 | 02 | `02-qa-offers` | 01 موجود | 10 offers |
 | 03 | `03-qa-trending-boost` | 01 موجود | 20 trending |
 | 04 | `04-qa-reviews` | 01 + profiles | 25 reviews |
-| 05 | `05-qa-ads` | 01 + ad_slots | 6 ads (4 active) |
+| 05 | `05-qa-ads` | 01 + ad_slots | 6 ads (5 active) |
 | 06 | `06-qa-dashboard` | 01 موجود | 3 subs + 10 audit |
 
 **كل ملف idempotent.**
@@ -54,7 +54,7 @@ ads: status=active + slot_id IN (home_banner, home_feed) + starts_at<=now()<=end
 | EAH العروض | offers.is_published | 10 |
 | EAH الجديد | is_new_project | 22 |
 | EAH القريب منك | businesses+geo | 50 |
-| AdSlot (banner/feed) | ads.status=active | 4 |
+| AdSlot (banner/feed/category) | ads.status=active | 5 |
 
 ## للشات الجديد
 
@@ -75,3 +75,14 @@ ads: status=active + slot_id IN (home_banner, home_feed) + starts_at<=now()<=end
 - docs/NEW_SESSION_BRIEF.md
 - docs/QUALITY_GATES.md
 - docs/SCREENSHOT_PROTOCOL.md
+
+
+## معاينة بيانات QA محليًا فقط
+
+لإظهار سجلات `qa-test-*` في الصفحة الرئيسية المحلية بعد تجهيز البيانات، أضف إلى `web/.env.local`:
+
+```env
+DEMO_BYPASS_QA_FILTER=true
+```
+
+ثم أعد تشغيل خادم التطوير. الحماية لا تعمل إلا عندما تكون `NODE_ENV=development`؛ لذلك تظل فعّالة في Vercel Preview/Production حتى لو نُسخ المتغير هناك بالخطأ. لا تضع هذا المتغير في إعدادات Vercel. تظل إجراءات الطلبات والتواصل والتقييم على سجلات QA محظورة.
