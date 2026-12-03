@@ -70,6 +70,27 @@
   color: #f4f2fa;
 }
 
+.slotCode {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.slotCode code {
+  padding: 3px 7px;
+  border: 1px solid var(--purple-2-22);
+  border-radius: var(--radius-8);
+  color: var(--gold-light);
+  background: var(--purple-2-06);
+  direction: ltr;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+}
+
 .slotDesc {
   margin: 0 0 12px;
   font-size: 0.75rem;
