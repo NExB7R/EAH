@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AREAS } from '@/lib/data/areas'
+import { AREAS } from '@/lib/data/area-list'
 import { isEgyptianMobileNumber } from '@/lib/phone-validation'
 
 // ═══════════════════════════════════════════════════════════
