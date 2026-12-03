@@ -11,7 +11,8 @@
 - المعاينة المحلية متاحة عبر `DEMO_BYPASS_QA_FILTER=true` داخل `web/.env.local` فقط، ولا تعمل إلا مع `NODE_ENV=development`. لا تضف المتغير إلى Vercel.
 - تم إصلاح ارتفاع صور `fill` داخل Watermark، واستيراد قائمة المناطق من وحدة المتصفح الآمنة في مخطط auth.
 - فحوص TypeScript وESLint وPrettier وStylelint وInvariants وCodeQL على SHA البرمجي `8e63e85b` نجحت حتى آخر تحقق؛ Quality Gate ما زالت قيد التنفيذ.
-- pgTAP/RLS متخطّيان بسبب عدم وجود قاعدة QA مستقلة. لا توجد كتابة أو migration أو cleanup في Supabase.
+- pgTAP/RLS متخطّيان بسبب عدم وجود قاعدة QA مستقلة. ملف الاختبار يخطط الآن لـ83 assertion (20 results_eq، 25 is، 38 ok). لا توجد كتابة أو migration أو cleanup في Supabase.
+- Supabase Advisor 2026-12-03 أظهر 14 anon و69 authenticated SECURITY DEFINER warnings، 5 mutable search_path، وLeaked Password Protection معطلة. تم تأكيد أن can_interact(uuid) تكشف standing لحساب آخر، وأن expire_standings() وcheck_trigger_status() صلاحياتهما أوسع من المطلوب. Migrations الإصلاح موجودة في Git فقط وغير مطبقة على قاعدة EAH.
 - Vercel ما زال يعيد `Account is blocked`; لا نشر قبل إعادة التحقق بعد 2026-12-15.
 - لا تعتبر EAH مطلقة؛ ما زالت قبل دخول السوق.
 
