@@ -11,6 +11,7 @@ import {
 } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
 import { getAdSlots } from '@/lib/data/subscriptions'
+import { getActiveAdSlotPricing } from '@/lib/data/ad-pricing'
 import { getAdSlotPlacement } from '@/lib/ads/placements'
 import styles from './advertise.module.css'
 
@@ -37,7 +38,10 @@ const SLOT_PLACEMENT: Record<string, string> = {
 }
 
 export default async function AdvertisePage() {
-  const slots = await getAdSlots()
+  const [slots, durationPrices] = await Promise.all([
+    getAdSlots(),
+    getActiveAdSlotPricing(),
+  ])
 
   return (
     <main className={styles.page}>
@@ -70,6 +74,17 @@ export default async function AdvertisePage() {
             const Icon = SLOT_ICON[slot.code] ?? HomeIcon
             const placement = getAdSlotPlacement(slot.code)
             const placementLabel = placement?.placement ?? SLOT_PLACEMENT[slot.code] ?? slot.description ?? ''
+            const configuredRates = durationPrices.filter((rate) => rate.slot_id === slot.id)
+            const rateByDuration = new Map(
+              configuredRates.map((rate) => [rate.duration_days, rate.price_egp]),
+            )
+            const weeklyPrice = rateByDuration.get(7) ?? slot.base_price_egp
+            const visibleRates = [
+              ...(weeklyPrice > 0 ? [{ days: 7, price: weeklyPrice }] : []),
+              ...configuredRates
+                .filter((rate) => rate.duration_days !== 7 && rate.price_egp > 0)
+                .map((rate) => ({ days: rate.duration_days, price: rate.price_egp })),
+            ].sort((a, b) => a.days - b.days)
 
             return (
               <div key={slot.id} className={styles.card}>
@@ -91,12 +106,15 @@ export default async function AdvertisePage() {
                 </div>
 
                 <div className={styles.priceRow}>
-                  {slot.base_price_egp > 0 ? (
-                    <>
-                      <span className={styles.price}>{slot.base_price_egp.toLocaleString('ar-EG')}</span>
-                      <span className={styles.currency}>ج.م</span>
-                      <span className={styles.period}>/ 7 أيام</span>
-                    </>
+                  {visibleRates.length > 0 ? (
+                    <div className={styles.priceOptions}>
+                      {visibleRates.map((rate) => (
+                        <span key={rate.days} className={styles.priceOption}>
+                          <strong>{rate.price.toLocaleString('ar-EG')} ج.م</strong>
+                          <small>{rate.days} يوم</small>
+                        </span>
+                      ))}
+                    </div>
                   ) : (
                     <span className={styles.pricePending}>السعر يحدد بعد مراجعة السوق</span>
                   )}
