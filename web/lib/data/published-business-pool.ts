@@ -6,11 +6,11 @@ const DEFAULT_PUBLISHED_BUSINESSES = 100
  * NODE_ENV is deliberately part of the guard: setting the flag on Vercel or in a production
  * build can never expose QA data through public discovery.
  */
-export function shouldIncludeQaFixturesInLocalDemo(
-  nodeEnv: string | undefined = process.env.NODE_ENV,
-  bypassFlag: string | undefined = process.env.DEMO_BYPASS_QA_FILTER,
-): boolean {
-  return nodeEnv === 'development' && bypassFlag === 'true'
+export function shouldIncludeQaFixturesInLocalDemo(): boolean {
+  return (
+    process.env.NODE_ENV === 'development' &&
+    process.env.DEMO_BYPASS_QA_FILTER === 'true'
+  )
 }
 
 /** Partitions Next.js data caches between normal discovery and local QA previews. */
@@ -50,17 +50,15 @@ export function withoutQaFixtureBusinessRows<T extends object>(rows: T[] | null)
 /** Public business references must be published and non-QA except in local demo mode. */
 export function isEligiblePublicBusinessReference(
   business: { slug?: unknown; is_published?: unknown } | null,
-  includeQaFixtures = shouldIncludeQaFixturesInLocalDemo(),
 ): boolean {
   if (!business || business.is_published !== true) return false
-  return includeQaFixtures || !isQaFixtureBusinessSlug(business.slug)
+  return shouldIncludeQaFixturesInLocalDemo() || !isQaFixtureBusinessSlug(business.slug)
 }
 
 /** Public discovery rows must be published; QA fixtures are local-preview-only. */
-export function onlyPublicBusinessRows<T extends object>(
-  rows: T[] | null,
-  includeQaFixtures = shouldIncludeQaFixturesInLocalDemo(),
-): T[] {
+export function onlyPublicBusinessRows<T extends object>(rows: T[] | null): T[] {
   const published = onlyPublishedBusinessRows(rows)
-  return includeQaFixtures ? published : withoutQaFixtureBusinessRows(published)
+  return shouldIncludeQaFixturesInLocalDemo()
+    ? published
+    : withoutQaFixtureBusinessRows(published)
 }
