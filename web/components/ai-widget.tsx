@@ -24,6 +24,7 @@ export default function AiWidget() {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -40,16 +41,46 @@ export default function AiWidget() {
 
   useEffect(() => {
     if (!open) return
-    const previousBodyOverflow = document.body.style.overflow
+
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+    const previousBodyOverflow = document.body.style.overflow
+    const getFocusableElements = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getAttribute('aria-hidden') !== 'true')
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const focusable = getFocusableElements()
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (!first || !last) {
+        event.preventDefault()
+        dialogRef.current?.focus()
+        return
+      }
+
+      if (event.shiftKey && (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
-    window.addEventListener('keydown', onKey)
+
     document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKeyDown)
     return () => {
-      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = previousBodyOverflow
       previouslyFocused?.focus()
     }
@@ -102,6 +133,8 @@ export default function AiWidget() {
         className={`${styles.fab} ${open ? styles.fabHidden : ''}`}
         onClick={() => setOpen(true)}
         aria-label="فتح EAH AI"
+        aria-hidden={open}
+        tabIndex={open ? -1 : 0}
       >
         <CrownGoldIcon size={22} />
         <span className={styles.fabLabel}>EAH AI</span>
@@ -111,14 +144,24 @@ export default function AiWidget() {
         <>
           <div className={styles.backdrop} onClick={() => setOpen(false)} aria-hidden />
 
-          <div className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="eah-ai-title">
+          <div
+            ref={dialogRef}
+            className={styles.panel}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="eah-ai-title"
+            aria-describedby="eah-ai-description"
+            tabIndex={-1}
+          >
             <header className={styles.header}>
               <span className={styles.headerIcon}>
                 <CrownGoldIcon size={18} />
               </span>
               <div className={styles.headerText}>
                 <h3 id="eah-ai-title" className={styles.headerTitle}>EAH AI</h3>
-                <p className={styles.headerSub}>مساعدك الذكي لاكتشاف الأنشطة والخدمات</p>
+                <p id="eah-ai-description" className={styles.headerSub}>
+                  مساعدك الذكي لاكتشاف الأنشطة والخدمات
+                </p>
               </div>
               <button
                 type="button"
