@@ -146,46 +146,7 @@
   color: var(--text-primary);
 }
 
-/* Breadcrumb */
-.breadcrumb {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 0 10px;
-  color: var(--text-tertiary, #a29db5);
-  font-size: 0.76rem;
-  font-weight: 750;
-}
-
-.breadcrumbLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #d8b7ff;
-  text-decoration: none;
-  transition: color 180ms ease;
-}
-
-.breadcrumbLink:hover {
-  color: #f4e6ff;
-}
-
-.breadcrumbCurrent {
-  overflow: hidden;
-  color: var(--text-secondary, #c9c2db);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  .breadcrumb {
-    padding: 10px 0 6px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .breadcrumbLink,
   .ownerLink {
     transition: none;
   }
