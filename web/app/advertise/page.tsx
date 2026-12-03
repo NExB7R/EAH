@@ -78,11 +78,12 @@ export default async function AdvertisePage() {
             const rateByDuration = new Map(
               configuredRates.map((rate) => [rate.duration_days, rate.price_egp]),
             )
-            const weeklyPrice = rateByDuration.get(7) ?? slot.base_price_egp
+            // The ad_slots base price is the canonical 7-day rate.
+            const weeklyPrice = slot.base_price_egp
             const visibleRates = [
               ...(weeklyPrice > 0 ? [{ days: 7, price: weeklyPrice }] : []),
               ...configuredRates
-                .filter((rate) => rate.duration_days !== 7 && rate.price_egp > 0)
+                .filter((rate) => [14, 30, 90].includes(rate.duration_days) && rate.price_egp > 0)
                 .map((rate) => ({ days: rate.duration_days, price: rate.price_egp })),
             ].sort((a, b) => a.days - b.days)
 
