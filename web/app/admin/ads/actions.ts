@@ -71,6 +71,68 @@ async function finishModeration(id: string, action: string, metadata?: Record<st
   })
 }
 
+export async function updateAdSlotBasePrice(
+  slotId: string,
+  basePrice: number,
+): Promise<Result> {
+  const auth = await getModerationContext()
+  if (!auth.ok) return { ok: false, error: auth.error }
+
+  const parsed = z.object({
+    slotId: idSchema,
+    basePrice: z.number().int().min(0).max(10_000_000),
+  }).safeParse({ slotId, basePrice })
+
+  if (!parsed.success) {
+    return { ok: false, error: 'اكتب سعرًا صحيحًا بالجنيه المصري' }
+  }
+
+  const { data: slot, error: readError } = await auth.ctx.supabase
+    .from('ad_slots')
+    .select('id, code, base_price_egp')
+    .eq('id', parsed.data.slotId)
+    .maybeSingle()
+
+  if (readError || !slot) {
+    return { ok: false, error: 'المساحة الإعلانية غير موجودة أو لا يمكن قراءتها' }
+  }
+
+  const previousPrice = Number(slot.base_price_egp)
+  const nextPrice = parsed.data.basePrice
+
+  if (previousPrice === nextPrice) return { ok: true, id: slot.id }
+
+  const { data: updated, error } = await auth.ctx.supabase
+    .from('ad_slots')
+    .update({ base_price_egp: nextPrice })
+    .eq('id', slot.id)
+    .select('id')
+    .maybeSingle()
+
+  if (error || !updated) {
+    return { ok: false, error: 'تعذر تحديث السعر. راجع صلاحيات المساحة وحاول تاني.' }
+  }
+
+  await logAudit(auth.ctx.supabase, {
+    actorUserId: auth.ctx.userId,
+    action: 'ad_slot.price.update',
+    entityType: 'ad_slot',
+    entityId: slot.id,
+    metadata: {
+      slot_code: slot.code,
+      previous_price_egp: previousPrice,
+      next_price_egp: nextPrice,
+      duration_days: 7,
+      pricing_mode: 'manual_admin_review',
+    },
+  })
+
+  revalidatePath('/admin/ads')
+  revalidatePath('/advertise')
+  revalidateTag('ads', 'default')
+  return { ok: true, id: updated.id }
+}
+
 export async function approveAd(id: string, formData: FormData): Promise<Result> {
   const auth = await getModerationContext()
   if (!auth.ok) return { ok: false, error: auth.error }
