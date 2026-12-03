@@ -31,14 +31,7 @@ const STEPS = [
 
 export default function HowToUseEah() {
   return (
-    <section className={styles.section} aria-labelledby="how-to-use-title">
-      <header className={styles.header}>
-        <h2 id="how-to-use-title" className={styles.title}>
-          كيف تستفيد من EAH؟
-        </h2>
-        <p className={styles.subtitle}>3 خطوات بسيطة توصلك للي محتاجه</p>
-      </header>
-
+    <section className={styles.section} aria-label="خطوات استخدام EAH">
       <ol className={styles.steps}>
         {STEPS.map(({ key, Icon, title, description }) => (
           <li key={key} className={styles.step}>
