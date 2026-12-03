@@ -150,6 +150,28 @@
   font-weight: 750;
 }
 
+.cardPending {
+  border-style: dashed;
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(168, 85, 247, 0.08), transparent 55%),
+    var(--surface-card, rgba(16, 10, 26, 0.68));
+}
+
+.pendingStatus {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  padding: 6px 11px;
+  border: 1px solid var(--purple-2-22);
+  border-radius: 999px;
+  color: var(--text-tertiary);
+  background: var(--purple-2-06);
+  font-size: 0.66rem;
+  font-weight: 850;
+}
+
 .pricePending {
   color: var(--text-secondary);
   font-size: 0.78rem;
