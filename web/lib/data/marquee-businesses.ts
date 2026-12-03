@@ -49,7 +49,7 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
 
 export const getMarqueeBusinesses = unstable_cache(
   fetchMarqueeBusinesses,
-  ['marquee-businesses-v3', QA_DISCOVERY_CACHE_VARIANT],
+  ['marquee-businesses-v4', QA_DISCOVERY_CACHE_VARIANT],
   {
   revalidate: 300,
   tags: ['businesses'],
