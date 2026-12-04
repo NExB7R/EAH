@@ -1,5 +1,20 @@
 # EAH — PROGRESS.md
 
+## موثوقية بيانات المخالفات في لوحة الأدمن — 2026-12-04
+
+- تم إصلاح `getViolationStats`: أصبح يقرأ خطأ Supabase صراحةً بدل إسقاطه وتحويل `data=null` إلى قائمة فارغة.
+- عند فشل القراءة تعرض لوحة الالتزام حالة «تعذر تحميل بيانات المخالفات» ولا تعرض صفر نقاط/مخالفات على أنها حقيقة.
+- عند نجاح القراءة مع نتيجة فارغة، يظل الصفر نتيجة صحيحة ومميزة عن الفشل.
+- فُصل حساب النقاط والعتبات في `web/lib/data/violation-stats.ts`، وأضيفت 4 اختبارات تغطي الفشل، والنتيجة الفارغة، ووزن أنواع المخالفات، والعتبات.
+- SHA الكود: `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449`.
+- Quality Gate [47354953175](https://github.com/NExB7R/EAH/actions/runs/47354953175)، CodeQL [47354953148](https://github.com/NExB7R/EAH/actions/runs/47354953148)، Invariants [47354953246](https://github.com/NExB7R/EAH/actions/runs/47354953246)، وContext Map [47354953327](https://github.com/NExB7R/EAH/actions/runs/47354953327) نجحت على SHA نفسه. شملت Quality Gate: TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وVitest وnpm audit للإنتاج وKnip وjscpd.
+- وظيفة `rls-tests` تحققت من عدم استخدام قاعدة EAH الأساسية ثم تخطت Supabase CLI وmigrations وpgTAP وRLS audit لعدم وجود قاعدة QA منفصلة؛ هذه الاختبارات غير منفذة وليست PASS.
+- لم يتم Deploy أو تعديل Vercel أو Supabase أو migrations أو بيانات أو Storage أو secrets.
+- ما زال الفحص البصري، ورحلات E2E، واختبارات DB المعزولة مطلوبة قبل الإطلاق.
+
+---
+
+
 ## تقوية بيئة وكيل التطوير المحلي وتحسين أدوات EAH AI — 2026-12-04
 
 ### إعداد Codex المحلي

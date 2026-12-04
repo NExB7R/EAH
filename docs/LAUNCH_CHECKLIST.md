@@ -9,9 +9,9 @@
 ## P0 — موانع الإطلاق
 
 ### 1. الكود وCI
-- [ ] Quality Gate ناجح على آخر SHA في `main` (TypeScript, ESLint, Prettier changed files, Stylelint, Build, Vitest, audit, Knip, jscpd).
-- [ ] CodeQL وInvariants وContext Map ناجحة على نفس SHA أو أحدث منه.
-- [ ] لا توجد اختبارات متخطاة موصوفة على أنها ناجحة.
+- [x] Quality Gate ناجح على آخر SHA كودي `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449` (TypeScript, ESLint, Prettier changed files, Stylelint, Build, Vitest, audit, Knip, jscpd) — [run 47354953175](https://github.com/NExB7R/EAH/actions/runs/47354953175).
+- [x] CodeQL وInvariants وContext Map ناجحة على SHA نفسه — [CodeQL](https://github.com/NExB7R/EAH/actions/runs/47354953148)، [Invariants](https://github.com/NExB7R/EAH/actions/runs/47354953246)، [Context Map](https://github.com/NExB7R/EAH/actions/runs/47354953327).
+- [x] لا توجد اختبارات متخطاة موصوفة على أنها ناجحة؛ RLS/pgTAP متخطية وموسومة `BLOCKED — INFRA` وليست `PASS`.
 - [ ] إصلاح ترتيب اختبار التصنيفات العربية في commit `092d8b6` أعقبه Quality Gate ناجح. حتى ظهور التشغيل، يظل `FIXED — VERIFY`.
 
 ### 2. قاعدة البيانات والأمان

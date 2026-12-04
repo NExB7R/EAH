@@ -1,5 +1,15 @@
 # EAH — ERROR_REGISTER.md
 
+## تحديث مراجعة 2026-12-04 — موثوقية إحصائيات المخالفات
+
+- **ADMIN-VIOLATION-STATS-QUERY-FAILURE | FIXED — VERIFIED ON CODE SHA `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449`**: كان `getViolationStats` يتجاهل `error` ويحوّل فشل القراءة/غياب البيانات إلى أصفار؛ أصبحت حالة القراءة متاحة/غير متاحة صريحة، ولا تعرض لوحة الأدمن أرقامًا مضللة عند الفشل. أضيفت 4 اختبارات للنتيجة الفارغة والفشل والأوزان والعتبات.
+- Quality Gate [47354953175](https://github.com/NExB7R/EAH/actions/runs/47354953175)، CodeQL [47354953148](https://github.com/NExB7R/EAH/actions/runs/47354953148)، Invariants [47354953246](https://github.com/NExB7R/EAH/actions/runs/47354953246)، وContext Map [47354953327](https://github.com/NExB7R/EAH/actions/runs/47354953327) نجحت على SHA نفسه.
+- **QA-DATABASE-NOT-AVAILABLE | STILL BLOCKED — INFRA**: وظيفة RLS تخطت pgTAP وRLS وmigrations لغياب قاعدة QA منفصلة؛ لا تعد ذلك نجاحًا لاختبارات قاعدة البيانات.
+- **LOCAL-VISUAL-QA / ADMIN-BUSINESS-E2E / BUYER-MERCHANT-E2E | STILL OPEN**: لا توجد لقطات متصفح أو رحلات أدوار موثقة على قاعدة وحسابات QA.
+- لا يوجد Deploy أو تعديل على Supabase أو بياناته أو migrations أو Storage أو secrets.
+
+---
+
 ## تحديث مراجعة 2026-12-04 — وكيل التطوير المحلي وجودة EAH AI
 
 - **CODEX-LOCAL-SETUP | PREPARED — LOCAL ACTIVATION PENDING**: أضيف إعداد Codex محلي بملف صلاحيات `eah-safe-workspace`، يمنع قراءة ملفات البيئة والمفاتيح وملفات الاعتماد الشائعة، ويوقف الشبكة ويصفّي متغيرات الخدمات الموروثة. أضيفت ثلاث مهارات للميزات والأمان والإصدار ودليل التشغيل. لم يُثبت CLI أو يُختبر على جهاز المالك بعد؛ لا تدّعِ أن الاتصال المحلي أصبح جاهزًا قبل التحقق من `/status` و`/permissions`.
