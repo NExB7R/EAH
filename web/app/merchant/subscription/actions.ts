@@ -141,6 +141,11 @@ export async function startFreeTrial(): Promise<Result> {
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل دخول' }
 
+  const rateLimit = await checkRateLimit(strictLimiter, `trial-start:${user.id}`, {
+    failClosed: true,
+  })
+  if (!rateLimit.ok) return { ok: false, error: rateLimit.error }
+
   // نشاطي
   const { data: biz } = await supabase
     .from('businesses')
