@@ -23,8 +23,9 @@
   border: none;
   cursor: pointer;
   transition:
-    transform 180ms var(--ease),
-    box-shadow 180ms var(--ease);
+    transform var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    background-color var(--motion-fast) var(--ease);
 }
 
 .btn:hover {
@@ -32,19 +33,19 @@
 }
 
 .whatsapp {
-  background: linear-gradient(135deg, #25d366, #128c7e);
-  box-shadow: 0 0 24px rgba(37, 211, 102, 0.5);
+  background: linear-gradient(135deg, var(--purple-primary), var(--purple-neon));
+  box-shadow: var(--glow-purple-sm);
 }
 
 .whatsapp:hover {
-  box-shadow: 0 0 36px rgba(37, 211, 102, 0.7);
+  box-shadow: var(--glow-purple-md);
 }
 
 .order {
-  color: #8ff0e1;
-  background: linear-gradient(135deg, rgba(85, 231, 209, 0.2), var(--teal-06));
-  border: 1px solid rgba(85, 231, 209, 0.45);
-  box-shadow: 0 0 20px rgba(85, 231, 209, 0.22);
+  color: var(--purple-light);
+  background: var(--purple-soft);
+  border: 1px solid var(--purple-line);
+  box-shadow: none;
 }
 
 .contactChoices {
@@ -52,7 +53,7 @@
   gap: 8px;
   margin-top: 8px;
   padding: 10px;
-  border: 1px solid rgba(37, 211, 102, 0.35);
+  border: 1px solid var(--purple-line);
   border-radius: var(--radius-14);
   background: rgba(7, 2, 13, 0.97);
 }
@@ -62,10 +63,10 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid rgba(37, 211, 102, 0.25);
+  border: 1px solid var(--purple-line);
   border-radius: var(--radius-10);
   color: var(--text-primary);
-  background: rgba(18, 55, 42, 0.95);
+  background: var(--bg-surface);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 800;
@@ -73,8 +74,13 @@
   cursor: pointer;
 }
 
+.contactChoice:hover {
+  border-color: var(--purple-light);
+  background: var(--purple-soft);
+}
+
 .contactChoice:focus-visible {
-  outline: 3px solid #25d366;
+  outline: 2px solid var(--gold-light);
   outline-offset: 2px;
 }
 
