@@ -8,7 +8,7 @@
 - Quality Gate run [47254266760](https://github.com/NExB7R/EAH/actions/runs/47254266760) اكتمل بنجاح على SHA الكودي `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`: TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وVitest وnpm audit للإنتاج وKnip وjscpd.
 - CodeQL [47254266758](https://github.com/NExB7R/EAH/actions/runs/47254266758)، Invariants [47254266655](https://github.com/NExB7R/EAH/actions/runs/47254266655)، وContext Map [47254266728](https://github.com/NExB7R/EAH/actions/runs/47254266728) نجحت على SHA نفسه.
 - وظيفة `rls-tests` تحققت من رفض قاعدة الإنتاج وسجلت تخطي Supabase CLI وpgTAP وRLS لعدم وجود قاعدة QA معزولة؛ لم تُختبر migrations أو سياسات RLS.
-- أحدث رأس `main` على GitHub بعد تحديث Context Map هو `fb3887000b3cb7cd819f00d12490a4c71929d831`؛ آخر طرفية من المالك أظهرت أن جهازه وصل إلى `2bfcc2a` قبل هذه الدفعة، لذا يحتاج fast-forward جديدًا. لا reset أو force-push.
+- SHA الكود الذي اجتاز كل الفحوص هو `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`. أُعيد توليد Context Map بعده في `fb3887000b3cb7cd819f00d12490a4c71929d831`، ثم سُجلت هذه النتائج في تحديثات توثيقية فقط. آخر طرفية من المالك أظهرت الجهاز عند `2bfcc2a`، لذا يحتاج fast-forward جديدًا. لا reset أو force-push.
 
 ---
 
@@ -16,7 +16,7 @@
 
 ### الحالة العامة
 - المشروع ما زال **قبل الإطلاق**. هذا التحديث لا يعني اختبار المستخدم النهائي ولا جاهزية النشر.
-- آخر SHA كودي اجتاز Quality Gate هو `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`؛ أحدث رأس GitHub بعد توليد Context Map هو `fb3887000b3cb7cd819f00d12490a4c71929d831`.
+- آخر SHA كودي اجتاز Quality Gate وCodeQL وInvariants هو `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`. أُعيد توليد Context Map بعده؛ والتحديثات اللاحقة في سجلات التقدم والأخطاء توثيقية فقط.
 - لا يوجد أي تغيير في قاعدة Supabase أو Vercel أو بيانات الأنشطة/العروض. لم نُشغّل seed أو migration ولم نحذف سجلات QA.
 
 ### فحوص الجودة على SHA الحالي
@@ -57,7 +57,7 @@
 8. خفض 190 ملف Prettier تدريجيًا، ومراجعة التكرار عند ظهور سبب فعلي دون refactor جماعي.
 
 ### مزامنة المطور
-- آخر طرفية من المالك أظهرت الجهاز على `main` بعد fast-forward إلى `2bfcc2a`. رأس GitHub الآن `fb388700` بعد أربعة commits إضافية في هذه الدفعة، ويحتاج الجهاز إلى fast-forward لاحقًا.
+- آخر طرفية من المالك أظهرت الجهاز على `main` بعد fast-forward إلى `2bfcc2a`. تلت ذلك أربعة commits كودية/مولّدة موثقة في أعلى الملف، ثم تحديثات docs فقط؛ يحتاج الجهاز إلى fast-forward لاحقًا.
 - لا تستخدم `reset` أو `force-push`؛ لا يوجد ما يستلزم حذف أو إعادة ضبط أي عمل محلي.
 
 ---
