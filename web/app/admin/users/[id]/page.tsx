@@ -68,7 +68,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             role={role}
             isVerified={Boolean(profile.verified_at || profile.phone_verified_at)}
             isPaidMember={profile.is_premium}
-            size="xl"
+            size="lg"
           />
           <div className={styles.headerInfo}>
             <h1 id="user-detail-title" className={styles.name}>
