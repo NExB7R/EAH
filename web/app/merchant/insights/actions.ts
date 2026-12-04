@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { createClient } from '@/lib/supabase/server'
 import { getBusinessMetrics, getCategoryComparison } from '@/lib/data/insights'
+import { getMySubscription } from '@/lib/data/merchant'
+import { hasBusinessInsightAccess } from '@/lib/plan-entitlements'
 import { getOrderMetricsForBusiness } from '@/lib/data/reports-orders'
 import { analyzeBusiness } from '@/lib/ai/business-advisor'
 import { saveInsight } from '@/lib/ai/storage'
@@ -44,6 +46,28 @@ export async function generateInsight(businessId: string, days = 30): Promise<Ac
 
   if (!isOwner && !isAdmin) {
     return { ok: false, error: 'مش مسموحلك' }
+  }
+
+  // The page lock is only a presentation rule. Enforce the same subscription
+  // entitlement here so direct Server Action calls cannot bypass it.
+  const subscription = isAdmin ? null : await getMySubscription(businessId)
+  const hasAccess = hasBusinessInsightAccess(
+    subscription
+      ? {
+          status: subscription.status,
+          is_trial: subscription.is_trial,
+          starts_at: subscription.starts_at || null,
+          expires_at: subscription.expires_at || null,
+          plan: subscription.plan ? { code: subscription.plan.code } : null,
+        }
+      : null,
+    isAdmin,
+  )
+  if (!hasAccess) {
+    return {
+      ok: false,
+      error: 'التقارير الذكية متاحة لباقتي النمو والشراكة بعد اعتماد الاشتراك وسريانه.',
+    }
   }
 
   // Generating a narrative can trigger paid AI work. Do not allow unlimited
