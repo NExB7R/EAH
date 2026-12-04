@@ -19,8 +19,8 @@ const BASIC_RETENTION: PlanRetention = {
 }
 
 /**
- * Derive report retention from the active catalogue's persisted price,
- * duration and feature flags. Avoid legacy plan-code aliases.
+ * Derive report retention from the active catalogue's persisted price and term.
+ * Preserve the historic monthly / quarterly / annual archive limits.
  */
 export function getPlanRetention(plan: RetentionPlanSnapshot): PlanRetention {
   if (!plan || plan.is_trial) return BASIC_RETENTION
@@ -29,16 +29,13 @@ export function getPlanRetention(plan: RetentionPlanSnapshot): PlanRetention {
   if (!Number.isFinite(price) || price <= 0) return BASIC_RETENTION
 
   const code = plan.code || 'paid'
-  const features = Array.isArray(plan.features) ? plan.features : []
   const durationDays =
     typeof plan.duration_days === 'number' && Number.isFinite(plan.duration_days)
       ? plan.duration_days
       : 30
 
-  if (!features.includes('full_stats')) {
-    return { planCode: code, totalLimit: 6, completeLimit: 6 }
-  }
-
+  // Preserve the original term-based archive contract:
+  // monthly = 6, quarter/half-year = 12, annual = 24 (12 full + 12 summaries).
   if (durationDays >= 365) {
     return { planCode: code, totalLimit: 24, completeLimit: 12 }
   }
