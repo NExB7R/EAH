@@ -49,11 +49,16 @@ async function isTypeEnabled(userId: string, type: NotificationType): Promise<bo
   if (LOCKED_TYPES.has(type)) return true
 
   const supabase = createServiceClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('profiles')
     .select('notif_prefs')
     .eq('id', userId)
     .maybeSingle()
+
+  if (error) {
+    console.error('[notifications] preference lookup failed:', error.message)
+    return false
+  }
 
   const prefs = (data?.notif_prefs as Record<string, boolean> | null) ?? null
 
@@ -99,17 +104,25 @@ export async function createNotification(input: CreateNotificationInput): Promis
 export async function createBulkNotifications(
   input: CreateBulkInput,
 ): Promise<{ inserted: number; pushed: number }> {
-  if (input.userIds.length === 0) return { inserted: 0, pushed: 0 }
+  const userIds = [...new Set(input.userIds.filter((id) => typeof id === 'string' && id.length > 0))]
+  if (userIds.length === 0) return { inserted: 0, pushed: 0 }
 
   const supabase = createServiceClient()
 
   // فلترة حسب تفضيلات كل مستخدم (Locked types مش محتاجة فحص)
-  let targetIds = input.userIds
+  let targetIds = userIds
   if (!LOCKED_TYPES.has(input.type)) {
-    const { data: prefsData } = await supabase
+    const { data: prefsData, error: prefsError } = await supabase
       .from('profiles')
       .select('id, notif_prefs')
-      .in('id', input.userIds)
+      .in('id', userIds)
+
+    // Preference failures are fail-closed: never assume consent when the
+    // user's notification settings cannot be read.
+    if (prefsError) {
+      console.error('[notifications] bulk preference lookup failed:', prefsError.message)
+      return { inserted: 0, pushed: 0 }
+    }
 
     const disabled = new Set<string>()
     for (const row of prefsData ?? []) {
@@ -118,7 +131,7 @@ export async function createBulkNotifications(
         disabled.add(row.id as string)
       }
     }
-    targetIds = input.userIds.filter((id) => !disabled.has(id))
+    targetIds = userIds.filter((id) => !disabled.has(id))
   }
 
   if (targetIds.length === 0) return { inserted: 0, pushed: 0 }
@@ -131,26 +144,35 @@ export async function createBulkNotifications(
     deep_link: input.deepLink ?? null,
   }))
 
-  // chunks 500 (Supabase limit)
-  let inserted = 0
+  // chunks 500 (Supabase limit); push only to recipients whose DB notification
+  // was successfully stored.
+  const insertedUserIds: string[] = []
   const CHUNK = 500
   for (let i = 0; i < rows.length; i += CHUNK) {
     const slice = rows.slice(i, i + CHUNK)
-    const { error } = await supabase.from('notifications').insert(slice)
-    if (!error) inserted += slice.length
+    const { data, error } = await supabase
+      .from('notifications')
+      .insert(slice)
+      .select('user_id')
+
+    if (error) {
+      console.error('[notifications] bulk insert failed:', error.message)
+      continue
+    }
+    insertedUserIds.push(...(data ?? []).map((row) => row.user_id as string))
   }
 
   let pushed = 0
-  if (input.push !== false) {
+  if (input.push !== false && insertedUserIds.length > 0) {
     const payload: PushPayload = {
       title: input.title,
       body: input.body,
       url: input.deepLink ?? '/',
       tag: input.pushTag ?? input.type,
     }
-    const res = await sendPushToUsers(targetIds, payload)
+    const res = await sendPushToUsers(insertedUserIds, payload)
     pushed = res.sent
   }
 
-  return { inserted, pushed }
+  return { inserted: insertedUserIds.length, pushed }
 }
