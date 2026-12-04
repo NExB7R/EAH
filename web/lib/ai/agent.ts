@@ -153,6 +153,20 @@ export async function runAgent(
         return { ok: true, reply: text }
       }
 
+      // Bound model-directed work even when a provider returns many tool calls.
+      if (msg.tool_calls.length > 5) {
+        return { ok: false, error: 'عدد عمليات البحث كبير — جرّب تقسّم سؤالك' }
+      }
+      const malformedCall = msg.tool_calls.some(
+        (call) =>
+          !TOOL_DEFS.some((tool) => tool.function.name === call.function.name) ||
+          typeof call.function.arguments !== 'string' ||
+          call.function.arguments.length > 4_096,
+      )
+      if (malformedCall) {
+        return { ok: false, error: 'طلب المساعد غير صالح — جرّب صياغة السؤال بطريقة مختلفة' }
+      }
+
       // نفّذ الأدوات — نرجّع tool_calls للموديل عشان ميتلخبطش
       messages.push({
         role: 'assistant',
