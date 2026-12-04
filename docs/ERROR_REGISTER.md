@@ -6,7 +6,7 @@
 
 | ID | الأولوية / الحالة | الدليل الحالي | المطلوب للإغلاق |
 |---|---|---|---|
-| CI-QUALITY-2026-12-04 | P0 — VERIFIED PASS ON CODE SHA | Quality Gate [47254266760](https://github.com/NExB7R/EAH/actions/runs/47254266760) نجح على SHA `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`: TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وVitest وnpm audit للإنتاج وKnip وjscpd. CodeQL [47254266758](https://github.com/NExB7R/EAH/actions/runs/47254266758)، Invariants [47254266655](https://github.com/NExB7R/EAH/actions/runs/47254266655)، وContext Map [47254266728](https://github.com/NExB7R/EAH/actions/runs/47254266728) ناجحة على SHA نفسه. | النتيجة تخص SHA الكودي المذكور؛ أحدث رأس `main` بعد Context Map هو `fb3887000b3cb7cd819f00d12490a4c71929d831`. وظيفة RLS تخطت اختبارات DB لعدم وجود QA معزولة. |
+| CI-QUALITY-2026-12-04 | P0 — VERIFIED PASS ON CODE SHA | Quality Gate [47254266760](https://github.com/NExB7R/EAH/actions/runs/47254266760) نجح على SHA `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`: TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وVitest وnpm audit للإنتاج وKnip وjscpd. CodeQL [47254266758](https://github.com/NExB7R/EAH/actions/runs/47254266758)، Invariants [47254266655](https://github.com/NExB7R/EAH/actions/runs/47254266655)، وContext Map [47254266728](https://github.com/NExB7R/EAH/actions/runs/47254266728) ناجحة على SHA نفسه. | النتيجة تخص SHA الكودي المذكور. أُعيد توليد Context Map بعده، والتحديثات اللاحقة على سجلات progress/errors توثيقية فقط. وظيفة RLS تخطت اختبارات DB لعدم وجود QA معزولة. |
 | QA-DATABASE-NOT-AVAILABLE | P0 — BLOCKED — INFRA | وظيفة `rls-tests` في Quality Gate تحققت من عدم استخدام قاعدة الإنتاج ثم سجّلت تخطي Supabase CLI وmigrations وpgTAP وRLS لغياب قاعدة QA مستقلة. | جهّز قاعدة غير إنتاجية معتمدة، ثم شغّل migrations وpgTAP وRLS تحت anon وauthenticated وservice_role. لا تستخدم قاعدة EAH المتصلة. |
 | SUPABASE-ADVISOR-2026-12-03 | P0 — OPEN — DB HARDENING NOT VERIFIED | فحص Advisor المسجل رصد مخاطر SECURITY DEFINER وmutable `search_path` وسياسات RLS وحماية كلمات المرور المسربة. ملفات hardening موجودة في Git فقط ولا يوجد إثبات تطبيق/اختبار معزول. | راجع كل دالة وgrant ونطاق caller/target، ثم اختبر migrations وpgTAP assertions على QA منفصلة. |
 | ADMIN-BUSINESS-E2E | P0 — OPEN — UNIT POLICY TESTED, INTERACTIVE E2E PENDING | أضيف helper `buildAdminBusinessInsert` و7 اختبارات تثبت المالك الاختياري، المسودة الإلزامية، والتصنيفات وحالة الطلبات. هذه اختبارات unit لعقد الحفظ ولا تتصل بقاعدة أو رفع صور. | اختبر ownerless وowner-linked: create → optional owner → image upload → draft → publish → search → public detail على QA معزولة. |
@@ -26,7 +26,7 @@
 - `docs/PRODUCT_SPEC.md` صحح وصف الإنشاء: المالك اختياري والهاتف الشخصي ليس شرطًا، والإنشاء draft ثم النشر بخطوة أدمن مستقلة.
 
 ### رأس Git الحالي ومزامنة المطور
-- آخر SHA كودي تم التحقق من فحوصه: `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`؛ آخر رأس GitHub بعد توليد Context Map: `fb3887000b3cb7cd819f00d12490a4c71929d831`.
+- آخر SHA كودي تم التحقق من فحوصه: `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`. أعقبه تحديث Context Map ثم تحديثات توثيقية لسجلات الحالة.
 - آخر طرفية من المالك أظهرت `main` بعد fast-forward إلى `2bfcc2a`؛ الجهاز متأخر عن رأس GitHub الحالي ويحتاج fast-forward جديدًا.
 - لا تستخدم `reset` أو `force-push`، ولا تعِد ضبط أي فرع محلي.
 
