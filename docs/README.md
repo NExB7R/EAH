@@ -1,0 +1,37 @@
+# EAH — فهرس الوثائق
+
+ده فهرس للتنقل فقط. لا يغيّر صلاحيات الملفات الأصلية ولا ينشئ مصدر حقيقة جديدًا.
+
+## ابدأ من هنا — بالترتيب
+
+1. [`../AGENTS.md`](../AGENTS.md) — تعليمات المشروع الحالية، طريقة العمل، ما يحتاج موافقة، وسياسة البيانات.
+2. [`DEVELOPMENT_GUIDE.md`](./DEVELOPMENT_GUIDE.md) — فهم بنية الكود، أوامر التطوير، الأمان، الاختبارات وتسليم العمل.
+3. [`PRODUCT_SPEC.md`](./PRODUCT_SPEC.md) — قواعد المنتج والقرارات المؤكدة.
+4. [`ROLES_MATRIX.md`](./ROLES_MATRIX.md) — الأدوار والصلاحيات وسلوك النشاط.
+5. [`SECURITY.md`](./SECURITY.md) و[`DATABASE_RULES.md`](./DATABASE_RULES.md) — حدود الأمان وقاعدة البيانات.
+6. [`CONTEXT_MAP.md`](./CONTEXT_MAP.md) — خريطة مولّدة للمسارات والمكونات؛ لا تعدّلها يدويًا.
+7. [`PROGRESS.md`](./PROGRESS.md) و[`ERROR_REGISTER.md`](./ERROR_REGISTER.md) — الحالة الحالية والديون المفتوحة؛ اقرأ أحدث قسم في بداية الملف، لا السجل التاريخي وحده.
+8. [`LAUNCH_PLAN.md`](./LAUNCH_PLAN.md) و[`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) — ترتيب التنفيذ وبوابات اعتماد الإطلاق.
+
+## الوثائق حسب المجال
+
+| المجال | المرجع الأساسي | ملاحظات |
+|---|---|---|
+| تشغيل وتطوير | [DEVELOPMENT_GUIDE](./DEVELOPMENT_GUIDE.md) | المرجع اليومي للمطور ومساعد البرمجة |
+| المنتج | [PRODUCT_SPEC](./PRODUCT_SPEC.md)، [MASTER_BRIEF](./MASTER_BRIEF.md) | مواصفات المنتج والرؤية |
+| الأدوار | [ROLES_MATRIX](./ROLES_MATRIX.md) | لا تغيّر مفاتيح الأدوار أو مسمياتها من ملف آخر |
+| المعمارية | [ARCHITECTURE](./ARCHITECTURE.md)، [CONTEXT_MAP](./CONTEXT_MAP.md) | الخريطة تُولّد من الكود |
+| الأمان والبيانات | [SECURITY](./SECURITY.md)، [DATABASE_RULES](./DATABASE_RULES.md)، [migrations](./migrations/) | لا تطبق migration على قاعدة EAH المتصلة أثناء التطوير |
+| التصميم | [DESIGN_SYSTEM](./DESIGN_SYSTEM.md)، [DESIGN_TOKENS](./DESIGN_TOKENS.md) | استخدم الرموز والمكونات القائمة |
+| الاختبار | [TESTING_GUIDE](./TESTING_GUIDE.md)، [QUALITY_GATES](./QUALITY_GATES.md)، [SCREENSHOT_PROTOCOL](./SCREENSHOT_PROTOCOL.md) | الاختبارات المتخطاة ليست ناجحة |
+| الإطلاق والتشغيل | [LAUNCH_PLAN](./LAUNCH_PLAN.md)، [LAUNCH_CHECKLIST](./LAUNCH_CHECKLIST.md)، [RESOURCE_BUDGET](./RESOURCE_BUDGET.md) | لا نشر قبل اجتياز P0 وموافقة المالك |
+| سجل العمل | [PROGRESS](./PROGRESS.md)، [ERROR_REGISTER](./ERROR_REGISTER.md)، [LESSONS](./LESSONS.md) | حدّث الحالة الحالية والدليل بعد كل دفعة |
+
+## قواعد الحفاظ على وضوح المستندات
+
+- لكل قرار مجال واحد مرجعي؛ الملفات الأخرى تربط به بدل إعادة نسخ القاعدة.
+- قبل إنشاء مستند جديد، ابحث عن مستند موجود لنفس الموضوع وحدّثه إن كان هو المرجع المناسب.
+- لا تحذف المستندات التاريخية أو تنقلها لمجرد تقليل عدد الملفات؛ راجع الروابط أولًا، وميّز القديم بوضوح.
+- التاريخ داخل الملف يوضح آخر مراجعة فقط، ولا يثبت أن كل ما فيه صحيح حاليًا.
+- عند التعارض، اتبع `AGENTS.md` والتعليمات المالكة الأحدث، ثم افحص الكود وسجلات CI/قاعدة البيانات، وبعدها صحّح المستند المتأثر.
+- لا تعدّل `CONTEXT_MAP.md` يدويًا؛ شغّل `npm run context-map` من `web/` بعد التغيير البنيوي.
