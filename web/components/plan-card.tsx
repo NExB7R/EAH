@@ -75,7 +75,9 @@ export default function PlanCard({ plan, ctaHref, ctaLabel }: Props) {
             <span className={styles.currency}>ج.م</span>
           </>
         )}
-        <span className={styles.period}>لكامل {durationLabel}</span>
+        <span className={styles.period}>
+          {isFree ? 'دون رسوم اشتراك' : `السعر كامل مدة ${durationLabel}`}
+        </span>
       </div>
 
       {plan.trial_days > 0 && !isFree && (
