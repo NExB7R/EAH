@@ -65,7 +65,18 @@ const PRINCIPLES = [
   },
 ]
 
-const SUPPLY_CHAIN = [
+type SupplierSource = { label: string; url: string }
+type SupplierEntry = {
+  name: string
+  status: string
+  role: string
+  reason: string
+  interim: string
+  target: string
+  sources?: SupplierSource[]
+}
+
+const SUPPLY_CHAIN: SupplierEntry[] = [
   {
     name: 'Cloudinary',
     status: 'استبدال مطلوب · P0',
