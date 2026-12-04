@@ -93,7 +93,7 @@ function getProviders(): Provider[] {
     providers.push({
       name: 'openrouter',
       url: 'https://openrouter.ai/api/v1/chat/completions',
-      model: process.env.OPENROUTER_MODEL ?? 'google/gemini-2.5-flash',
+      model: process.env.OPENROUTER_MODEL ?? 'google/gemini-3.8-flash',
       apiKey: process.env.OPENROUTER_API_KEY,
       priority: 3,
       supportsTools: true,
@@ -109,7 +109,7 @@ function getProviders(): Provider[] {
     providers.push({
       name: 'cerebras',
       url: 'https://api.cerebras.ai/v1/chat/completions',
-      model: 'llama-3.3-70b',
+      model: 'gpt-oss-120b',
       apiKey: process.env.CEREBRAS_API_KEY,
       priority: 4,
       supportsTools: true,
