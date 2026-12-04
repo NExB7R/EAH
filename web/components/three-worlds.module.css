@@ -43,39 +43,29 @@
 
 .grid {
   display: flex;
+  width: 100%;
+  flex-direction: column;
   gap: 10px;
-  padding: 3px 2px 12px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.grid::-webkit-scrollbar {
-  display: none;
 }
 
 .card {
   position: relative;
   display: flex;
-  width: min(82vw, 286px);
-  min-width: min(82vw, 286px);
-  min-height: 184px;
-  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 0 1 auto;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 7px;
   overflow: hidden;
   box-sizing: border-box;
-  padding: 14px;
+  padding: 13px 14px;
   border: 1px solid var(--purple-2-22);
   border-radius: var(--radius-18);
   color: var(--text-primary);
   background: linear-gradient(150deg, rgba(24, 15, 37, 0.94), rgba(10, 7, 19, 0.98));
   text-decoration: none;
-  scroll-snap-align: start;
   transition:
     transform 180ms ease,
     border-color 180ms ease,
@@ -149,19 +139,23 @@
 .cardDesc {
   position: relative;
   z-index: 1;
-  max-width: 34ch;
+  max-width: 42ch;
+  overflow: hidden;
   color: var(--text-tertiary);
   font-family: var(--font-body);
   font-size: 0.68rem;
   font-weight: 600;
-  line-height: 1.55;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .cta {
   position: relative;
   z-index: 1;
   display: inline-flex;
-  min-height: 40px;
+  min-height: 36px;
   align-items: center;
   justify-content: center;
   gap: 7px;

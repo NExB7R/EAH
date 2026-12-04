@@ -20,7 +20,7 @@ import styles from './marquee.module.css'
 type Props = { businesses: MarqueeBusiness[] }
 
 const VISIBLE_COUNT = 8
-const SWAP_INTERVAL_MS = 5500
+const SWAP_INTERVAL_MS = 4500
 const SWAP_COUNT = 2
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
@@ -54,7 +54,7 @@ export default function Marquee({ businesses }: Props) {
   )
 
   const initialVisible = useMemo(() => {
-    if (withImage.length < VISIBLE_COUNT) return []
+    if (withImage.length === 0) return []
     const featured = withImage.filter((b) => b.is_featured)
     const others = withImage.filter((b) => !b.is_featured)
     return [...featured, ...others].slice(0, VISIBLE_COUNT)
@@ -65,7 +65,7 @@ export default function Marquee({ businesses }: Props) {
   const reducedMotion = usePrefersReducedMotion()
 
   useEffect(() => {
-    if (paused || reducedMotion || visible.length === 0) return
+    if (paused || reducedMotion || visible.length === 0 || withImage.length <= visible.length) return
     const interval = setInterval(() => {
       setVisible((prev) => rotateMarqueeItems(prev, withImage, SWAP_COUNT))
     }, SWAP_INTERVAL_MS)
@@ -115,7 +115,7 @@ export default function Marquee({ businesses }: Props) {
                 src={src}
                 alt={b.name}
                 fill
-                sizes="(max-width: 420px) 42vw, (max-width: 760px) 34vw, 170px"
+                sizes="(max-width: 420px) 34vw, (max-width: 760px) 30vw, 170px"
                 loading={index === 0 ? 'eager' : 'lazy'}
                 fetchPriority={index === 0 ? 'high' : 'auto'}
                 noWatermark
