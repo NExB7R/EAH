@@ -1,6 +1,6 @@
 # EAH — Development guide and hand-off
 
-> Last reviewed: 3 December 2026. Verify the current branch, CI runs and provider state before acting.
+> Last reviewed: 4 December 2026. Verify the current branch, CI runs and provider state before acting.
 
 ## 1. Product contract
 
@@ -59,7 +59,7 @@ npm ci
 npm run dev
 npm run typecheck
 npm run lint
-npm run format:check
+npx prettier --check <changed-files>
 npx stylelint "app/**/*.module.css" "components/**/*.module.css"
 npm test
 npm run build
@@ -69,6 +69,8 @@ npm audit --omit=dev --audit-level=high
 ```
 
 Use `web/package.json` as the canonical command list. Keep `package.json` and `package-lock.json` in sync. Do not solve a dependency alert by weakening the audit threshold or ignoring an advisory.
+
+The repository-wide `npm run format:check` still includes the historical formatting backlog recorded in `PROGRESS.md`; use Prettier on the changed files as a blocking check, and track the full-repository count separately until it reaches zero.
 
 ## 4. Security and data boundaries
 
