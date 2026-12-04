@@ -169,3 +169,109 @@
     margin-top: 48px;
   }
 }
+
+/* Compact callout: this is an invitation, not an empty recommendation feed. */
+.section {
+  padding: 16px 20px;
+  margin-top: 12px;
+}
+
+.frame {
+  padding: 15px 18px;
+  box-shadow:
+    0 0 0 1px rgba(224, 184, 255, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.header {
+  margin-bottom: 8px;
+}
+
+.neonLine {
+  margin-bottom: 12px;
+}
+
+.body {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  text-align: start;
+}
+
+.bigIcon {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+}
+
+.bigIcon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.text {
+  flex: 1;
+  max-width: none;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.cta {
+  min-height: 40px;
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding: 8px 14px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 12px;
+  }
+
+  .frame {
+    padding: 14px 12px;
+  }
+
+  .body {
+    gap: 8px;
+  }
+
+  .bigIcon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .bigIcon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .text {
+    font-size: 0.68rem;
+  }
+
+  .cta {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 0.64rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .bigIcon {
+    display: none;
+  }
+
+  .text {
+    font-size: 0.64rem;
+  }
+
+  .cta {
+    padding-inline: 8px;
+    font-size: 0.6rem;
+  }
+}
