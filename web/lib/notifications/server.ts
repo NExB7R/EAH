@@ -148,7 +148,7 @@ export async function createBulkNotifications(
       url: input.deepLink ?? '/',
       tag: input.pushTag ?? input.type,
     }
-    const res = await sendPushToUsers(input.userIds, payload)
+    const res = await sendPushToUsers(targetIds, payload)
     pushed = res.sent
   }
 
