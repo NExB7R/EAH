@@ -329,7 +329,7 @@
 | `offline/queue.ts` | enqueue, getPending, clearPending, flushQueue, registerBackgroundSync | EAH — Pending Actions Queue (Offline → Sync) |
 | `offline/service-worker-policy.ts` | shouldUseNetworkOnly, isCacheablePublicImageUrl, resolveSafeNotificationUrl | — |
 | `phone-validation.ts` | isEgyptianMobileNumber | Validate an Egyptian mobile number stored in local 01xxxxxxxxx form. |
-| `plan-entitlements.ts` | hasActivePaidPlanFeature | Pure eligibility rule shared by public placement and admin controls. |
+| `plan-entitlements.ts` | hasActivePaidPlanFeature, hasBusinessInsightAccess | Pure eligibility rule shared by public placement and admin controls. |
 | `profile/crop-image.ts` | cropImageToBlob, readFileAsDataURL | EAH — Client-side crop helper (Canvas, no dependencies) |
 | `profile/role-theme.ts` | ROLE_THEME, BADGE_META | EAH — Role theme + badges (shared across all profile pages) |
 | `push/client.ts` | isPushSupported, getPushStatus, subscribeToPush, unsubscribeFromPush | EAH — Push Notifications (Client) |
