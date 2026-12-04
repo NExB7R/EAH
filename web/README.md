@@ -1,57 +1,54 @@
-# EAH — Web App
+# EAH — Web application
 
-> Next.js 16 + React 19 + TypeScript.
-> جزء من مشروع EAH.
+The Next.js application lives in this directory. The repository-level project instructions are in [`../AGENTS.md`](../AGENTS.md); the canonical documentation index is [`../docs/README.md`](../docs/README.md).
 
-## المتطلبات
+## Requirements
 
-- Node.js v22+
-- npm v10+
-- Supabase account
+- Node.js 22 or newer.
+- npm 10 or newer.
+- Environment values from `.env.example` in a local `.env.local` file.
 
-## التشغيل
+Never commit `.env.local`, credentials or production secrets.
 
-1. npm install
-2. cp .env.example .env.local
-3. املأ القيم في .env.local
-4. npm run dev
+## Local setup
 
-افتح http://localhost:3000
+```bash
+npm ci
+cp .env.example .env.local
+# Fill the required values in .env.local
+npm run dev
+```
 
-## الأوامر
+Open `http://localhost:3000`.
 
-- npm run dev — dev server
-- npm run build — production (SIGILL محلي)
-- npm run start — production
-- npm run lint — ESLint
-- npx tsc --noEmit — typecheck
+## Main commands
 
-## البنية
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm test
+npm run build
+npm run audit:security
+npm run knip
+npm run dup
+npm run test:e2e
+```
 
-- app/ — App Router
-- components/ — مكونات
-- lib/ — supabase + data + ranking
-- public/ — assets
-- proxy.ts — session refresh
+Run only the checks relevant to the change while iterating, then follow the full quality loop in `../AGENTS.md` before considering work complete. Verify the GitHub Actions result for the exact commit.
 
-## الهوية
+## Application layout
 
-- خلفية: #07020D
-- بنفسجي: #9D4EDD / #A855F7 / #C77DFF
-- ذهبي: #E8C79A / #F5D9A7
-- خطوط: Cairo Variable + Tajawal Variable
-- ستايل: نيون ناعم، dark-only
+- `app/` — public routes, buyer/seller/admin areas, API handlers and server actions.
+- `components/` — shared and feature-oriented UI.
+- `lib/` — domain rules, authorization, data access, validation and infrastructure.
+- `supabase/` — local Supabase configuration and SQL tests.
+- `e2e/` — Playwright end-to-end tests.
+- `public/` — static assets.
+- `proxy.ts` — request/session boundary.
 
-## القواعد
+Use [the architecture map](../docs/ARCHITECTURE.md) for module boundaries and safe file placement. Keep route-specific code close to its route; do not move modules solely to make the tree look different.
 
-1. typecheck قبل كل commit
-2. commits صغيرة
-3. build محلي ممنوع (SIGILL)
-4. استخدم WmImage لكل صورة
+## Data safety
 
-## للمزيد
-
-- ../docs/MASTER_BRIEF.md
-- ../docs/AI_CONTRACT.md
-- ../docs/AI_HANDOFF.md
-- ../docs/PROGRESS.md
+Do not run seed scripts, destructive test utilities or SQL migrations against the connected EAH Supabase project. Database mutation testing requires a dedicated non-production database. A skipped database test must be reported as unverified.
