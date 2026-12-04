@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(9);
+SELECT plan(10);
 
 SELECT has_function(
   'public',
@@ -40,6 +40,13 @@ SELECT is(
   has_function_privilege('service_role', 'public.admin_approve_subscription_atomically(uuid, boolean, integer, uuid)', 'EXECUTE'),
   true,
   'service_role can execute after the server action authenticates the admin'
+);
+
+SELECT has_index(
+  'public',
+  'business_subscriptions',
+  'business_subscriptions_one_pending_idx',
+  'a business cannot accumulate multiple pending subscription requests'
 );
 
 SELECT ok(
