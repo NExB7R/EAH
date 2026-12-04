@@ -6,6 +6,7 @@ import { isWhatsAppChannelAvailable } from '@/lib/data/contact-availability-util
 import type { ToolDefinition } from './providers'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 import { sanitizeSearchInput } from './search-input'
+import { parseToolArguments } from './tool-arguments'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — AI Tools
@@ -263,40 +264,48 @@ async function toolGetMyStats(): Promise<{
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل بحساب مسجل الأول' }
 
-  const [
-    { data: pointsRow },
-    { count: favorites },
-    { count: follows },
-    { count: orders },
-    { data: profile },
-  ] = await Promise.all([
-    supabase
-      .from('points_log')
-      .select('balance_after')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase.from('favorites').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
-    supabase
-      .from('business_follows')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', user.id),
-    supabase
-      .from('order_requests')
-      .select('*', { count: 'exact', head: true })
-      .eq('customer_profile_id', user.id),
-    supabase.from('profiles').select('trust_score').eq('id', user.id).maybeSingle(),
-  ])
+  const [pointsResult, favoritesResult, followsResult, ordersResult, profileResult] =
+    await Promise.all([
+      supabase
+        .from('points_log')
+        .select('balance_after')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase.from('favorites').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
+      supabase
+        .from('business_follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id),
+      supabase
+        .from('order_requests')
+        .select('*', { count: 'exact', head: true })
+        .eq('customer_profile_id', user.id),
+      supabase.from('profiles').select('trust_score').eq('id', user.id).maybeSingle(),
+    ])
+
+  const queryError = [
+    pointsResult.error,
+    favoritesResult.error,
+    followsResult.error,
+    ordersResult.error,
+    profileResult.error,
+  ].find((error) => error !== null)
+
+  if (queryError) {
+    console.error('[AI Tool] my stats query failed:', queryError.message)
+    return { ok: false, error: 'تعذر تحميل إحصائيات حسابك. حاول مرة تانية.' }
+  }
 
   return {
     ok: true,
     stats: {
-      points: pointsRow?.balance_after ?? 0,
-      favorites: favorites ?? 0,
-      follows: follows ?? 0,
-      orders: orders ?? 0,
-      participationPoints: profile?.trust_score ?? 50,
+      points: pointsResult.data?.balance_after ?? 0,
+      favorites: favoritesResult.count ?? 0,
+      follows: followsResult.count ?? 0,
+      orders: ordersResult.count ?? 0,
+      participationPoints: profileResult.data?.trust_score ?? 50,
     },
   }
 }
@@ -472,29 +481,25 @@ async function toolGetBusinessesByArea(args: { area: string; limit?: number }) {
 }
 
 export async function executeTool(name: string, argsJson: string): Promise<unknown> {
-  let args: Record<string, unknown> = {}
-  try {
-    args = argsJson ? JSON.parse(argsJson) : {}
-  } catch {
-    return { ok: false, error: 'arguments مش JSON صحيح' }
+  const parsed = parseToolArguments(name, argsJson)
+  if (!parsed.ok) {
+    return { ok: false, error: 'مدخلات أداة البحث غير صحيحة' }
   }
 
-  switch (name) {
+  switch (parsed.value.name) {
     case 'search_businesses':
-      return toolSearchBusinesses(args as Parameters<typeof toolSearchBusinesses>[0])
+      return toolSearchBusinesses(parsed.value.args)
     case 'get_business_details':
-      return toolGetBusinessDetails(args as { slug: string })
+      return toolGetBusinessDetails(parsed.value.args)
     case 'get_my_stats':
       return toolGetMyStats()
     case 'get_offers':
-      return toolGetOffers(args as { limit?: number })
+      return toolGetOffers(parsed.value.args)
     case 'get_trending':
-      return toolGetTrending(args as { limit?: number })
+      return toolGetTrending(parsed.value.args)
     case 'get_categories':
       return toolGetCategories()
     case 'get_businesses_by_area':
-      return toolGetBusinessesByArea(args as { area: string; limit?: number })
-    default:
-      return { ok: false, error: `أداة غير معروفة: ${name}` }
+      return toolGetBusinessesByArea(parsed.value.args)
   }
 }
