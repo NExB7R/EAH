@@ -129,6 +129,59 @@ jobs:
             echo "::notice::Full dependency-tree findings are informational; the production-only audit remains a separate gate."
           fi
 
+      - name: npm audit fix plan (dry-run — informational)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          npm audit fix --dry-run --ignore-scripts --json > "$RUNNER_TEMP/npm-audit-fix-plan.json" 2> "$RUNNER_TEMP/npm-audit-fix-plan.stderr"
+          plan_status=$?
+          set -e
+
+          node - "$RUNNER_TEMP/npm-audit-fix-plan.json" "$RUNNER_TEMP/npm-audit-fix-plan.stderr" <<'NODE'
+          const fs = require('node:fs')
+          const [reportPath, stderrPath] = process.argv.slice(2)
+          let raw = ''
+          let plan
+
+          try {
+            raw = fs.readFileSync(reportPath, 'utf8')
+            plan = JSON.parse(raw)
+          } catch (error) {
+            console.error('Could not parse npm audit fix dry-run output:', error.message)
+            const stderr = fs.readFileSync(stderrPath, 'utf8').slice(-4000)
+            if (stderr) console.error(stderr)
+            process.exit(0)
+          }
+
+          const added = plan.added ?? 0
+          const removed = plan.removed ?? 0
+          const changed = plan.changed ?? 0
+          const audit = plan.audit ?? {}
+          const counts = audit.metadata?.vulnerabilities ?? {}
+          const summary = [
+            '### npm audit fix preview (dry-run only)',
+            '',
+            `- Planned package changes: ${added} added, ${removed} removed, ${changed} changed.`,
+            `- Remaining findings in preview: ${counts.total ?? 'not reported'} total `,
+            `(critical ${counts.critical ?? '?'}, high ${counts.high ?? '?'}, `,
+            `moderate ${counts.moderate ?? '?'}, low ${counts.low ?? '?'}).`,
+            '- This step does not write package.json or package-lock.json; review the proposed changes before applying them.',
+            '',
+          ].join('')
+
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary)
+          console.log(summary)
+          console.log(
+            'Dry-run install summary:',
+            JSON.stringify({ added, removed, changed, auditLevel: audit.metadata?.vulnerabilities }),
+          )
+          NODE
+
+          if [[ "$plan_status" -ne 0 ]]; then
+            echo "::notice::The npm audit fix dry-run returned a non-zero status; inspect its captured JSON/stderr before applying any update."
+          fi
+
       - name: TypeScript
         run: npx tsc --noEmit
 
