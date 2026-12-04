@@ -60,8 +60,8 @@ describe('normalizeApprovedCustomBusinessTypes', () => {
       ]),
     ).toEqual([
       { key: 'مركز صيانة', label: 'مركز صيانة', value: 'مركز صيانة' },
-      { key: 'مغسلة ملابس', label: 'مغسلة ملابس', value: ' مغسلة ملابس ' },
       { key: 'مطاعم', label: 'مطاعم', value: 'مطاعم' },
+      { key: 'مغسلة ملابس', label: 'مغسلة ملابس', value: ' مغسلة ملابس ' },
     ])
   })
 })
