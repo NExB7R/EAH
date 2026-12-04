@@ -112,8 +112,6 @@ SELECT ok(
   'trial activation verifies owner, one-time use, and rejects replacing a paid plan'
 );
 
-SELECT * FROM finish();
-ROLLBACK;
 
 
 SELECT has_function(
@@ -162,3 +160,6 @@ SELECT ok(
     AND position('new_basic_subscription_id' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0,
   'expiry is serialized, date-bounded and restores the basic plan with an audit record'
 );
+
+SELECT * FROM finish();
+ROLLBACK;
