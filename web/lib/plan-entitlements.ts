@@ -24,10 +24,12 @@ export type SubscriptionEntitlementSnapshot = {
 
 /** Pure eligibility rule shared by public placement and admin controls. */
 export function hasActivePaidPlanFeature(
-  subscription: SubscriptionEntitlementSnapshot,
+  subscription: SubscriptionEntitlementSnapshot | null,
   feature: PaidPlanFeature,
   nowMs = Date.now(),
 ): boolean {
+  if (!subscription) return false
+
   const plan = subscription.plan
   const features = Array.isArray(plan?.features) ? plan.features : []
   const price = Number(plan?.price_egp ?? 0)
