@@ -1,11 +1,12 @@
 .hero {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 18px;
   padding: 20px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(15, 7, 23, 0.6));
-  border: 1px solid rgba(199, 125, 255, 0.15);
+  border-radius: var(--radius-xl);
+  background: var(--surface-gradient-soft);
+  border: 1px solid var(--purple-line);
   position: relative;
   overflow: hidden;
 }
@@ -43,6 +44,7 @@
   color: var(--role-on);
   font-size: 0.72rem;
   font-weight: 800;
+  border: 1px solid currentColor;
   letter-spacing: 0.02em;
   line-height: 1.2;
 }
@@ -72,6 +74,7 @@
     flex-direction: column;
     text-align: center;
     padding: 16px;
+    border-radius: var(--radius-lg);
     gap: 12px;
   }
   .info {
