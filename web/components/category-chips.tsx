@@ -11,8 +11,8 @@ type CategoryItem = {
   href: string
 }
 
-export default async function CategoryChips() {
-  const builtInCategories: CategoryItem[] = CHIPS.filter(
+function getBuiltInCategories(): CategoryItem[] {
+  return CHIPS.filter(
     (chip) => chip.group === 'types' && chip.action.type === 'filter' && chip.key !== 'misc',
   ).map((chip) => ({
     key: chip.key,
@@ -20,23 +20,9 @@ export default async function CategoryChips() {
     Icon: chip.Icon,
     href: `/explore?type=${encodeURIComponent(chip.action.value)}`,
   }))
+}
 
-  const builtInKeys = new Set(
-    builtInCategories.map((category) =>
-      category.label.trim().replace(/\s+/g, ' ').normalize('NFKC').toLocaleLowerCase('ar'),
-    ),
-  )
-  const approvedTypes = await getApprovedHomeCustomBusinessTypes()
-  const customCategories: CategoryItem[] = approvedTypes
-    .filter((type) => !builtInKeys.has(type.key))
-    .map((type) => ({
-      key: `custom:${type.key}`,
-      label: type.label,
-      Icon: SparklesIcon,
-      href: `/explore?customType=${encodeURIComponent(type.value)}`,
-    }))
-  const categories = [...builtInCategories, ...customCategories]
-
+function CategoryNav({ categories }: { categories: CategoryItem[] }) {
   return (
     <section className={styles.section} aria-label="تصنيفات الأنشطة">
       <div className={styles.inner}>
@@ -59,4 +45,29 @@ export default async function CategoryChips() {
       </div>
     </section>
   )
+}
+
+/** Render existing categories immediately while approved custom types load. */
+export function CategoryChipsFallback() {
+  return <CategoryNav categories={getBuiltInCategories()} />
+}
+
+export default async function CategoryChips() {
+  const builtInCategories = getBuiltInCategories()
+  const builtInKeys = new Set(
+    builtInCategories.map((category) =>
+      category.label.trim().replace(/\s+/g, ' ').normalize('NFKC').toLocaleLowerCase('ar'),
+    ),
+  )
+  const approvedTypes = await getApprovedHomeCustomBusinessTypes()
+  const customCategories: CategoryItem[] = approvedTypes
+    .filter((type) => !builtInKeys.has(type.key))
+    .map((type) => ({
+      key: `custom:${type.key}`,
+      label: type.label,
+      Icon: SparklesIcon,
+      href: `/explore?customType=${encodeURIComponent(type.value)}`,
+    }))
+
+  return <CategoryNav categories={[...builtInCategories, ...customCategories]} />
 }

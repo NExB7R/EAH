@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import Logo from './logo'
 import HomeSearchForm from './home-search-form'
-import CategoryChips from './category-chips'
+import CategoryChips, { CategoryChipsFallback } from './category-chips'
 import MarqueeSlot from './marquee-slot'
 import { CrownIcon, LocationIcon } from './icons'
 import { getAppTexts } from '@/lib/data/app-texts'
@@ -52,7 +52,7 @@ export default async function HomeHero({ isLoggedIn, hasBusiness }: Props) {
         </Suspense>
 
         <div className={styles.categoryWrap}>
-          <Suspense fallback={<div className={styles.categoryFallback} aria-hidden="true" />}>
+          <Suspense fallback={<CategoryChipsFallback />}>
             <CategoryChips />
           </Suspense>
         </div>
