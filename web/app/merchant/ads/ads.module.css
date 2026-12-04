@@ -349,6 +349,18 @@
   color: #c9c2db;
 }
 
+.statsNotice {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(232, 199, 154, 0.18);
+  border-radius: var(--radius-10);
+  background: rgba(232, 199, 154, 0.05);
+  color: var(--text-tertiary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 .dates {
   margin: 10px 0 0;
   font-size: 0.7rem;
