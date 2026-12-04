@@ -1,62 +1,12 @@
-# EAH — FILE_ORDER.md
+# FILE_ORDER.md — retired reference
 
-> ترتيب الملفات لرفعها للشات الجديد.
-> **المصدر الوحيد لـ reading order.**
-> آخر تحديث: 2026-10-07
+The previous upload/reading sequence is obsolete and duplicated instructions maintained in several places.
 
----
+Use one consistent entry path:
 
-## ابدأ من هنا
+1. Read [`AGENTS.md`](../AGENTS.md) — mandatory project instructions.
+2. Read the task-specific canonical references in [the documentation index](./README.md).
+3. Read [`PROGRESS.md`](./PROGRESS.md) and the current section of [`ERROR_REGISTER.md`](./ERROR_REGISTER.md) before choosing work.
+4. Follow [`DEVELOPMENT_GUIDE.md`](./DEVELOPMENT_GUIDE.md) and [`QUALITY_GATES.md`](./QUALITY_GATES.md) while implementing.
 
-**AI_ONBOARDING.md** — ⚡ 5 دقايق — كل حاجة أساسية لأي شات جديد.
-**HANDOFF.md** — للتفاصيل الكاملة. لو الوقت ضيق — اقرأ ده بس.
-
----
-
-## الترتيب الإجباري (12 ملف)
-
-### 0. ابدأ من هنا (إجباري)
-0. `AI_ONBOARDING.md`   — ⚡ الملف الأول (5 دقايق)
-   `CONTEXT_MAP.md`     — خريطة كل الملفات (auto)
-
-### 1. الأساس
-1. `HANDOFF.md`         — الملف الشامل
-2. `QUICK_START.md`     — سريع
-3. `NEW_CHAT_MESSAGE.md` — رسالة الشات
-
-### 2. القواعد
-4. `AI_CONTRACT.md`     — القواعد الإجبارية
-5. `SACRED.md`          — الملفات المقدسة
-6. `USER_PREFERENCES.md` — تفضيلات المالك
-7. `LESSONS.md`         — الدروس + أخطاء AI
-
-### 3. الحالة
-8. `PROGRESS.md`        — حالة كل ملف
-9. `NEXT_SESSION.md`    — المهام المتبقية
-10. `SESSION_LOG.md`    — آخر جلسة
-
-### 4. الرؤية
-11. `VISION.md`         — الرؤية 2026-2027
-12. `CRITERIA.md`       — معايير المنصة
-
----
-
-## ملفات إضافية
-
-- **`CONTEXT_MAP.md`** — خريطة كل الملفات (auto-generated) — ⚠️ **اقرأه قبل أي كود جديد**
-
-
-- `WRITING_GUIDE.md` — دليل الكتابة + الأوامر
-- `CODE_REVIEW_LOG.md` — المشاكل المرصودة
-- `FUTURE.md` — التطويرات المستقبلية
-- `ARCHITECTURE.md` — البنية التقنية
-- `SECURITY.md` — الحمايات
-- `QUALITY.md` — نظام الجودة
-
----
-
-## طريقة الرفع
-
-1. ارفع HANDOFF.md أولاً.
-2. بعدها الـ 11 ملف في 3-4 أجزاء.
-3. كل جزء 3-4 ملفات.
+The generated [`CONTEXT_MAP.md`](./CONTEXT_MAP.md) is a navigation aid, not a replacement for reading the relevant source files. Do not follow old instructions to upload a fixed bundle of documents into a new chat.
