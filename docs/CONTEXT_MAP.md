@@ -335,7 +335,7 @@
 | `offline/mutations.ts` | offlineOrQueue | EAH — Offline-aware Mutations |
 | `offline/queue.ts` | enqueue, getPending, clearPending, flushQueue, registerBackgroundSync | EAH — Pending Actions Queue (Offline → Sync) |
 | `offline/service-worker-policy.ts` | shouldUseNetworkOnly, isCacheablePublicImageUrl, resolveSafeNotificationUrl | — |
-| `openstreetmap.ts` | buildOpenStreetMapUrl | Build a public OpenStreetMap URL from coordinates. |
+| `openstreetmap.ts` | isValidMapCoordinates, buildOpenStreetMapUrl, buildOpenStreetMapEmbedUrl | Build a public OpenStreetMap URL from coordinates. |
 | `phone-validation.ts` | isEgyptianMobileNumber | Validate an Egyptian mobile number stored in local 01xxxxxxxxx form. |
 | `plan-entitlements.ts` | hasActivePaidPlanFeature, hasBusinessInsightAccess | Pure eligibility rule shared by public placement and admin controls. |
 | `profile/crop-image.ts` | cropImageToBlob, readFileAsDataURL | EAH — Client-side crop helper (Canvas, no dependencies) |
