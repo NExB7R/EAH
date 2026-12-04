@@ -6,7 +6,7 @@
 
 > هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
 
-**آخر SHA كودي اجتاز بوابات GitHub:** `801b7accb6e4f573684f4c0dde2628ad03deccc3` — Quality Gate [47367314338](https://github.com/NExB7R/EAH/actions/runs/47367314338)، CodeQL [47367314294](https://github.com/NExB7R/EAH/actions/runs/47367314294)، Invariants [47367314295](https://github.com/NExB7R/EAH/actions/runs/47367314295)، Context Map [47367314352](https://github.com/NExB7R/EAH/actions/runs/47367314352). pgTAP/RLS ما زالت غير منفذة بسبب غياب QA DB.
+**آخر SHA كودي اجتاز بوابات GitHub:** `8be131542ff9fc116acd3288485334b45305628d` — Quality Gate [47367314338](https://github.com/NExB7R/EAH/actions/runs/47368496350)، CodeQL [47367314294](https://github.com/NExB7R/EAH/actions/runs/47368496454)، Invariants [47367314295](https://github.com/NExB7R/EAH/actions/runs/47368496280)، Context Map [47367314352](https://github.com/NExB7R/EAH/actions/runs/47368496296). pgTAP/RLS ما زالت غير منفذة بسبب غياب QA DB.
 
 ## موردون والمقاطعة — بوابة قبل الإطلاق
 

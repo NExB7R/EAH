@@ -1,21 +1,19 @@
 # EAH — Handoff
 
-## أحدث تسليم مؤكد — المقاطعة وإزالة الاعتمادات غير اللازمة — 2026-12-04
+## أحدث تسليم مؤكد — موردو المقاطعة وإزالة تكاملات Google — 2026-12-04
 
-- آخر commit كودي متحقق على main: `801b7accb6e4f573684f4c0dde2628ad03deccc3`.
-- حُصر موجه AI في Groq وCerebras باتصالات مباشرة فقط. حُذف Gemini المباشر وOpenRouter بالكامل، وتمنع اختبارات allow-list عودة المسارات، كما أزيل openrouter.ai من CSP.
-- الخرائط العامة تستخدم OpenStreetMap المشتق من إحداثيات النشاط. أزيل حقل Google Maps من نموذج الأدمن وطبقات الحفظ والقراءة. عمود DB القديم map_url باقٍ للتوافق فقط؛ لم نقرأ/نحذف أي قيمة إنتاجية.
-- إرشادات 2FA لا تتطلب Google Authenticator أو تطبيقًا بعينه؛ أي تطبيق متوافق مع TOTP يعمل.
-- صفحة /support-palestine تعرض درجات الموردين وخطط الانتقال ومصادرها، بما فيها اعتماد Chrome Push/FCM غير المباشر. السياسة الحاكمة: docs/PALESTINE_POLICY.md.
-- بوابات نفس SHA نجحت: Quality Gate [47367314338](https://github.com/NExB7R/EAH/actions/runs/47367314338)، CodeQL [47367314294](https://github.com/NExB7R/EAH/actions/runs/47367314294)، Invariants [47367314295](https://github.com/NExB7R/EAH/actions/runs/47367314295)، Context Map [47367314352](https://github.com/NExB7R/EAH/actions/runs/47367314352). Quality Gate: 49 ملف اختبار/313 اختبارًا؛ npm audit للإنتاج 0 vulnerabilities. Prettier changed files ناجح، بينما full baseline ما زال به 213 ملفًا من الديون القديمة.
-- وظيفة RLS/pgTAP تخطت خطوات قاعدة البيانات لعدم توفر QA DB مستقلة؛ هذا ليس اختبارًا ناجحًا لقاعدة البيانات.
-- إجراء مالك: حذف OPENROUTER_API_KEY من Vercel Production وPreview وDevelopment، ثم إلغاء المفتاح من OpenRouter. لم نقرأ القيم. GEMINI_API_KEY غير موجود باسم متغير في inventory Vercel الحالي.
+- آخر commit كودي متحقق على main: `8be131542ff9fc116acd3288485334b45305628d`.
+- المساعد محصور في Groq وCerebras باتصالات مباشرة؛ Gemini وOpenRouter محذوفان، ومضيف OpenRouter أزيل من CSP.
+- خرائط الأنشطة العامة تُبنى من الإحداثيات عبر OpenStreetMap؛ حقل Google Maps URL وقراءات/حفظ map_url أزيلت من التطبيق. عمود DB القديم باقٍ للتوافق ولم يُمس.
+- صفحة `/support-palestine` تعرض خطط الموردين وروابط الأدلة، مع توضيح FCM كاعتماد غير مباشر لرسائل Chrome Push.
+- Quality Gate [47368496350](https://github.com/NExB7R/EAH/actions/runs/47368496350) وCodeQL [47368496454](https://github.com/NExB7R/EAH/actions/runs/47368496454) وInvariants [47368496280](https://github.com/NExB7R/EAH/actions/runs/47368496280) وContext Map [47368496296](https://github.com/NExB7R/EAH/actions/runs/47368496296) كلها ناجحة على SHA نفسه. 49 ملف اختبار / 313 اختبارًا؛ npm audit للإنتاج 0 vulnerabilities.
+- فحص Prettier للملفات المتغيرة ناجح؛ full-repository baseline ما زال به 213 ملفًا قديمًا. RLS/pgTAP وmigrations لم تُشغّل لعدم وجود QA DB منفصلة.
+- إجراء مالك: احذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment، ثم ألغِ المفتاح من OpenRouter. لم نقرأ القيم. `GEMINI_API_KEY` لم يظهر في inventory الحالي لأسماء متغيرات Vercel.
 - Chrome Web Push يستخدم FCM في Chrome حتى دون Firebase SDK؛ قرار الاحتفاظ به أو تعطيل Push على Chrome ما زال مطلوبًا. لم نغيّر تجربة الإشعارات.
 - Cloudinary ما زال فعليًا للصور ويحتاج جردًا ونقلًا واختبارًا قبل الإيقاف. GitHub تابع لـMicrosoft؛ Codeberg مشروط برخصة حرة مناسبة، وEAH لا تملك LICENSE معلنة حاليًا، كما أن CI عند Codeberg يتطلب تفعيلًا يدويًا. لا تنشر رخصة دون قرار المالك. Vercel ما زال قرار انتقال/استضافة مفتوحًا.
 - لا Deploy ولا تغيير DB أو Storage أو migrations أو بيانات أو secrets. QA DB وRLS/pgTAP وE2E ورحلات الأدوار والفحص البصري موانع إطلاق.
 
----
-## تسليم سابق قبل تحديث الموردين — 2026-12-04
+---## تسليم سابق قبل تحديث الموردين — 2026-12-04
 
 - العمل مستمر مباشرة على `main`. آخر SHA كودي متحقق: `5fc24276cd678e291792a50bc347589758f63236`.
 - أصلح هذا الـSHA تحميل تفاصيل المستخدم في لوحة الأدمن: أخطاء قراءة الملف الشخصي أو الدور أو سجل التدقيق أو الأنشطة أو التقييمات لم تعد تتحول إلى not-found أو أدوار/قوائم افتراضية مضللة؛ تظهر شاشة خطأ الإدارة برسالة آمنة قابلة لإعادة المحاولة. أضيف helper مستقل وثلاثة اختبارات.
