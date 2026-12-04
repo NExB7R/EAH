@@ -1,7 +1,12 @@
 -- Atomic approval / upgrade for a business subscription.
 -- Apply only after reviewing on an isolated non-production Supabase database.
 -- The current production schema has a partial unique index allowing one active
--- or trial subscription per business. This function switches plans safely.
+-- or trial subscription per business. Add the matching pending-request guard;
+-- a read-only production check on 2026-12-04 found no duplicate pending rows.
+CREATE UNIQUE INDEX IF NOT EXISTS business_subscriptions_one_pending_idx
+  ON public.business_subscriptions (business_id)
+  WHERE status = 'pending';
+
 
 CREATE OR REPLACE FUNCTION public.admin_approve_subscription_atomically(
   p_subscription_id uuid,
