@@ -164,13 +164,13 @@
 /* ─── Shibin Sign ─── */
 .shibinSign {
   display: inline-flex;
-  min-height: 34px;
+  min-height: 32px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  margin-top: 2px;
-  padding: 5px 12px;
-  border: 1px solid rgba(168, 85, 247, 0.22);
+  gap: 6px;
+  margin: 0;
+  padding: 4px 11px;
+  border: 1px solid rgba(232, 199, 154, 0.24);
   border-radius: var(--radius-full);
   background: rgba(168, 85, 247, 0.055);
   box-shadow: none;
@@ -186,7 +186,7 @@
 .signText {
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   text-shadow: none;
@@ -248,10 +248,11 @@
     height: 24px;
   }
   .shibinSign {
-    padding: 7px 14px;
+    min-height: 32px;
+    padding: 4px 11px;
   }
   .signText {
-    font-size: 0.8rem;
+    font-size: 0.74rem;
   }
 }
 

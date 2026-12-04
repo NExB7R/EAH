@@ -1,30 +1,22 @@
 'use client'
 
 import Link from 'next/link'
-import { CHIPS, EXPLORE_CHIP } from '@/lib/chips-config'
+import { CHIPS } from '@/lib/chips-config'
 import styles from './category-chips.module.css'
 
 // Home categories are business types only. Discovery and feature filters stay separate.
 export default function CategoryChips() {
+  // Keep every configured public type except the generic "misc" label on the home strip.
+  // The misc type remains available to the Explore filters and existing records.
   const categories = CHIPS.filter(
-    (chip) => chip.group === 'types' && chip.action.type === 'filter',
+    (chip) =>
+      chip.group === 'types' && chip.action.type === 'filter' && chip.key !== 'misc',
   )
 
   return (
-    <section className={styles.section} aria-labelledby="home-categories-title">
+    <section className={styles.section} aria-label="تصنيفات الأنشطة">
       <div className={styles.inner}>
-        <header className={styles.header}>
-          <div>
-            <h2 id="home-categories-title" className={styles.title}>
-              اكتشف حسب التصنيف
-            </h2>
-          </div>
-          <Link href={EXPLORE_CHIP.href} className={styles.viewAll}>
-            استكشف الكل
-          </Link>
-        </header>
-
-        <nav className={styles.grid} aria-label="تصنيفات الأنشطة">
+          <nav className={styles.slider} aria-label="تصنيفات الأنشطة">
           {categories.map((chip) => (
             <Link
               key={chip.key}
@@ -35,9 +27,6 @@ export default function CategoryChips() {
                 <chip.Icon size={22} />
               </span>
               <span className={styles.label}>{chip.label}</span>
-              {chip.key === 'misc' && (
-                <span className={styles.hint}>محلات وخدمات متنوعة</span>
-              )}
             </Link>
           ))}
         </nav>

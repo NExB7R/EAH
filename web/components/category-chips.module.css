@@ -1,4 +1,4 @@
-/* Compact, icon-led business taxonomy inside the homepage hero. */
+/* Compact, icon-led category slider inside the homepage hero. */
 .section {
   width: 100%;
   padding: 0 4px 4px;
@@ -10,58 +10,40 @@
   padding: 0;
 }
 
-.header {
+.slider {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
+  width: 100%;
+  gap: 8px;
+  padding: 4px 2px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
-.title {
-  margin: 0;
-  color: var(--text-primary);
-  font: 900 clamp(0.86rem, 2.4vw, 1.02rem)/1.35 var(--font-display);
-}
-
-.viewAll {
-  display: inline-flex;
-  min-height: 44px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  padding: 7px 12px;
-  border: 1px solid rgba(232, 199, 154, 0.26);
-  border-radius: 999px;
-  color: var(--gold-light);
-  background: rgba(232, 199, 154, 0.055);
-  font-size: 0.68rem;
-  font-weight: 850;
-  text-decoration: none;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+.slider::-webkit-scrollbar {
+  display: none;
 }
 
 .category {
   display: flex;
   min-width: 0;
-  min-height: 68px;
+  min-height: 72px;
+  flex: 0 0 clamp(84px, 28vw, 112px);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 5px 2px;
-  border: 1px solid transparent;
+  gap: 6px;
+  padding: 8px 5px;
+  border: 1px solid var(--purple-2-15);
   border-radius: var(--radius-12);
   color: var(--text-primary);
-  background: transparent;
+  background: var(--purple-2-06);
   text-align: center;
   text-decoration: none;
+  scroll-snap-align: start;
   transition:
     background 160ms ease,
     border-color 160ms ease,
@@ -69,24 +51,25 @@
 }
 
 .category:hover {
-  border-color: rgba(232, 199, 154, 0.24);
-  background: rgba(168, 85, 247, 0.055);
+  border-color: rgba(232, 199, 154, 0.3);
+  background: rgba(168, 85, 247, 0.08);
   transform: translateY(-1px);
 }
 
-.category:focus-visible,
-.viewAll:focus-visible {
+.category:focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 2px;
 }
 
 .iconWrap {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
   place-items: center;
+  border-radius: var(--radius-8);
   color: var(--gold-light);
-  background: transparent;
+  background: rgba(232, 199, 154, 0.06);
 }
 
 .iconWrap svg {
@@ -96,58 +79,42 @@
 
 .label {
   overflow-wrap: anywhere;
+  color: var(--text-primary);
   font-size: clamp(0.62rem, 2.1vw, 0.72rem);
   font-weight: 850;
   line-height: 1.2;
 }
 
-.hint {
-  display: block;
-  max-width: 100%;
-  color: var(--text-tertiary);
-  font-size: 0.53rem;
-  font-weight: 600;
-  line-height: 1.15;
-}
-
 @media (min-width: 640px) {
-  .header {
-    margin-bottom: 10px;
-  }
-
-  .grid {
+  .slider {
+    justify-content: center;
     gap: 10px;
+    overflow: visible;
   }
 
   .category {
-    min-height: 74px;
+    min-height: 76px;
+    flex-basis: 112px;
   }
 
   .label {
     font-size: 0.78rem;
   }
-
-  .hint {
-    font-size: 0.6rem;
-  }
 }
 
 @media (max-width: 340px) {
-  .grid {
-    gap: 1px;
+  .slider {
+    gap: 6px;
   }
 
   .category {
-    min-height: 64px;
-    padding-inline: 1px;
+    min-height: 68px;
+    flex-basis: 84px;
+    padding-inline: 3px;
   }
 
   .label {
-    font-size: 0.58rem;
-  }
-
-  .hint {
-    font-size: 0.49rem;
+    font-size: 0.59rem;
   }
 }
 
