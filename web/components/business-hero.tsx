@@ -107,7 +107,7 @@ export default function BusinessHero({ detail, isOpen }: Props) {
                 </span>
               )}
               {business.is_new_project && (
-                <span className={[styles.tier, styles.tier_teal].join(' ')}>
+                <span className={[styles.tier, styles.tier_new].join(' ')}>
                   <SunriseIcon size={11} />
                   جديد
                 </span>
