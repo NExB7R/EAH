@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (144)
+## Lib (145)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -239,7 +239,7 @@
 | `ai/insight-period.ts` | getInsightDateRange | Normalize untrusted insight period input and derive one consistent time window. |
 | `ai/narrative.ts` | generateNarrative | EAH — AI Narrative Generator |
 | `ai/prompt-guard.ts` | hasPromptInjection | Detect common instruction-override attempts in user text or client history. |
-| `ai/providers.ts` | chatCompletion | EAH — AI Provider Router (Multi-Provider Fallback) |
+| `ai/providers.ts` | chatCompletion | EAH — AI Provider Router (Approved Provider Allow-list) |
 | `ai/retention.ts` | getPlanRetention | Derive report retention from the active catalogue's persisted price and term. |
 | `ai/search-input.ts` | sanitizeSearchInput | Sanitize free-text values before interpolating them into PostgREST filter |
 | `ai/storage.ts` | getBusinessRetention, saveInsight, applyRetention | EAH — Insights Storage + Retention |
@@ -335,6 +335,7 @@
 | `offline/mutations.ts` | offlineOrQueue | EAH — Offline-aware Mutations |
 | `offline/queue.ts` | enqueue, getPending, clearPending, flushQueue, registerBackgroundSync | EAH — Pending Actions Queue (Offline → Sync) |
 | `offline/service-worker-policy.ts` | shouldUseNetworkOnly, isCacheablePublicImageUrl, resolveSafeNotificationUrl | — |
+| `openstreetmap.ts` | buildOpenStreetMapUrl | Build a public OpenStreetMap URL from coordinates. |
 | `phone-validation.ts` | isEgyptianMobileNumber | Validate an Egyptian mobile number stored in local 01xxxxxxxxx form. |
 | `plan-entitlements.ts` | hasActivePaidPlanFeature, hasBusinessInsightAccess | Pure eligibility rule shared by public placement and admin controls. |
 | `profile/crop-image.ts` | cropImageToBlob, readFileAsDataURL | EAH — Client-side crop helper (Canvas, no dependencies) |
