@@ -240,7 +240,7 @@
 | `ai/narrative.ts` | generateNarrative | EAH — AI Narrative Generator |
 | `ai/prompt-guard.ts` | hasPromptInjection | Detect common instruction-override attempts in user text or client history. |
 | `ai/providers.ts` | chatCompletion | EAH — AI Provider Router (Multi-Provider Fallback) |
-| `ai/retention.ts` | getPlanRetention | Derive report retention from the active catalogue's persisted price, |
+| `ai/retention.ts` | getPlanRetention | Derive report retention from the active catalogue's persisted price and term. |
 | `ai/search-input.ts` | sanitizeSearchInput | Sanitize free-text values before interpolating them into PostgREST filter |
 | `ai/storage.ts` | getBusinessRetention, saveInsight, applyRetention | EAH — Insights Storage + Retention |
 | `ai/support.ts` | runSupport | EAH — Support Bot (منفصل عن AI Agent) |
