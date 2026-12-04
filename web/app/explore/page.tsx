@@ -56,7 +56,8 @@ export default async function ExplorePage({
 }) {
   const params = await searchParams
   const q = params.q?.trim() ?? ''
-  const customType = params.customType?.trim() ?? ''
+  const customType = params.customType ?? ''
+  const customTypeLabel = customType.trim().replace(/\s+/g, ' ')
   const suggest = params.suggest === '1'
   const filters = parseFilters(params as Record<string, string | undefined>)
   const resultSort = resolveResultSort(Boolean(q), params.sort, filters)
@@ -94,7 +95,7 @@ export default async function ExplorePage({
   } else if (q) {
     title = 'نتائج البحث'
   } else if (customType) {
-    title = customType
+    title = customTypeLabel
   } else if (filters.types.length === 1) {
     title = TYPE_TITLES[filters.types[0]!] ?? 'اكتشف'
   } else if (filters.userLocation) {

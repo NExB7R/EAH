@@ -80,7 +80,8 @@ export default function ExploreFilters({ area, counts, activeAreas, sort, hasQue
   const [open, setOpen] = useState(searchParams.get('filters') === '1')
 
   const currentType = searchParams.get('type')
-  const currentCustomType = searchParams.get('customType')
+  const currentCustomType =
+    searchParams.get('customType')?.trim().replace(/\s+/g, ' ') ?? null
   const currentRating = searchParams.get('rating')
   const currentDistance = searchParams.get('distance')
   const currentSort = sort === 'trust' ? 'quality' : sort

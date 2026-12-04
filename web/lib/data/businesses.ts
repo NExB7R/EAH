@@ -218,7 +218,7 @@ export const getPublishedBusinesses = unstable_cache(
       query = query
         .eq('business_type', 'misc')
         .eq('business_type_status', 'approved')
-        .eq('custom_business_type', cleanType)
+        .eq('custom_business_type', approvedCustomType)
     }
     const { data, error } = await query
       .order('rating_count', { ascending: false })

@@ -24,7 +24,6 @@ export function getBusinessTypeLabel(business: BusinessTypeLabelInput): string {
   return BUILT_IN_LABELS[business.business_type] ?? BUILT_IN_LABELS.misc!
 }
 
-
 export type ApprovedCustomBusinessTypeOption = {
   key: string
   label: string
@@ -44,7 +43,7 @@ export function normalizeApprovedCustomBusinessTypes(
     if (!label) continue
 
     const key = label.normalize('NFKC').toLocaleLowerCase('ar')
-    if (!unique.has(key)) unique.set(key, { key, label, value: label })
+    if (!unique.has(key)) unique.set(key, { key, label, value })
   }
 
   return Array.from(unique.values()).sort((a, b) => a.label.localeCompare(b.label, 'ar'))

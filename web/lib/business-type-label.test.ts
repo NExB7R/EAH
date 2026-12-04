@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { getBusinessTypeLabel, normalizeApprovedCustomBusinessTypes } from './business-type-label'
+import {
+  getBusinessTypeLabel,
+  normalizeApprovedCustomBusinessTypes,
+} from './business-type-label'
 
 describe('getBusinessTypeLabel', () => {
   it('uses the built-in "other" label before custom-type approval', () => {
@@ -43,7 +46,6 @@ describe('getBusinessTypeLabel', () => {
   })
 })
 
-
 describe('normalizeApprovedCustomBusinessTypes', () => {
   it('trims labels, ignores blanks, deduplicates, and sorts Arabic categories', () => {
     expect(
@@ -58,7 +60,7 @@ describe('normalizeApprovedCustomBusinessTypes', () => {
       ]),
     ).toEqual([
       { key: 'مركز صيانة', label: 'مركز صيانة', value: 'مركز صيانة' },
-      { key: 'مغسلة ملابس', label: 'مغسلة ملابس', value: 'مغسلة ملابس' },
+      { key: 'مغسلة ملابس', label: 'مغسلة ملابس', value: ' مغسلة ملابس ' },
       { key: 'مطاعم', label: 'مطاعم', value: 'مطاعم' },
     ])
   })
