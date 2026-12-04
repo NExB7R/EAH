@@ -1,7 +1,12 @@
 .wrap {
   display: flex;
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  margin: 0 auto;
+  padding: 4px 0 32px;
 }
 
 .backLink {
@@ -25,8 +30,8 @@
 .headerCard {
   padding: 20px;
   border-radius: var(--radius-16);
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.75));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  background: var(--surface-gradient-soft);
+  border: 1px solid var(--purple-line);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -77,15 +82,15 @@
 }
 
 .badgeTeal {
-  background: rgba(20, 184, 166, 0.12);
-  border-color: rgba(20, 184, 166, 0.35);
-  color: var(--teal-bright);
+  background: var(--teal-06);
+  border-color: var(--teal-40);
+  color: var(--teal);
 }
 
 .badgeDanger {
-  background: rgba(252, 165, 165, 0.12);
-  border-color: rgba(252, 165, 165, 0.4);
-  color: #fca5a5;
+  background: var(--bg-surface);
+  border-color: var(--red);
+  color: var(--red);
 }
 
 .metaGrid {
@@ -185,13 +190,13 @@
 }
 
 .btnTeal {
-  background: rgba(20, 184, 166, 0.08);
-  border-color: rgba(20, 184, 166, 0.3);
-  color: var(--teal-bright);
+  background: var(--teal-06);
+  border-color: var(--teal-40);
+  color: var(--teal);
 }
 
 .btnTeal:hover:not(:disabled) {
-  background: rgba(20, 184, 166, 0.15);
+  background: var(--teal-15);
 }
 
 .btnGold {
@@ -235,9 +240,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(7, 2, 13, 0.85);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: var(--bg-overlay);
 }
 
 .modal {
@@ -391,9 +394,9 @@
 .listOk {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(20, 184, 166, 0.12);
-  border: 1px solid rgba(20, 184, 166, 0.3);
-  color: var(--teal-bright);
+  background: var(--teal-06);
+  border: 1px solid var(--teal-40);
+  color: var(--teal);
   font-size: 0.62rem;
   font-weight: 900;
 }
@@ -455,7 +458,7 @@
 }
 
 .auditAction {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-body);
   font-size: 0.7rem;
   color: var(--purple-light);
   padding: 2px 6px;
@@ -554,5 +557,221 @@
   .textarea select,
   .textarea textarea {
     width: 100%;
+  }
+}
+
+
+/* ─── User detail page composition ─── */
+.backLink {
+  min-height: 40px;
+}
+
+.backLink:focus-visible,
+.btn:focus-visible,
+.btnDanger:focus-visible,
+.btnTeal:focus-visible,
+.btnGold:focus-visible,
+.roleBtn:focus-visible,
+.listLink:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.headerMain {
+  align-items: center;
+}
+
+.headerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sectionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.section {
+  min-width: 0;
+  background: var(--surface-gradient-soft);
+  border-color: var(--purple-line);
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  line-height: 1.35;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.statusBadge {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-full);
+  background: var(--purple-soft);
+  color: var(--purple-light);
+  font-size: 0.64rem;
+  font-weight: 850;
+  line-height: 1.4;
+}
+
+.listMeta {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.reviewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.reviewStars {
+  color: var(--gold-light);
+  font-size: 0.78rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.reviewComment {
+  margin: 7px 0;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.auditList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.auditItem {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--purple-2-08);
+}
+
+.auditItem:last-child {
+  border-bottom: 0;
+}
+
+.auditBody {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.auditAction {
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.auditType {
+  padding: 2px 7px;
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  font-size: 0.62rem;
+  font-weight: 750;
+}
+
+.auditTime {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .sectionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fullWidth {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .wrap {
+    gap: 14px;
+    padding: 0 12px 24px;
+  }
+
+  .headerCard {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .headerMain {
+    align-items: flex-start;
+  }
+
+  .name {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .metaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px;
+  }
+
+  .auditItem {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .actionRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .btn,
+  .btnDanger,
+  .btnTeal,
+  .btnGold {
+    justify-content: center;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backLink,
+  .btn,
+  .btnDanger,
+  .btnTeal,
+  .btnGold,
+  .roleBtn {
+    transition: none;
   }
 }
