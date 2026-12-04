@@ -1,20 +1,18 @@
 # EAH — New Session Brief (نقطة البداية)
 
-**آخر تحديث:** 2026-12-04
+**آخر تحديث:** 2026-12-05
 **هذا الملف = ما يقرأه أي AI في جلسة جديدة أولاً.**
 **لا شيء قبل هذا الملف.**
 
-## أحدث تحديث تشغيلي — 2026-12-04
+## أحدث تحديث تشغيلي — 2026-12-05
 
-- آخر main commit: `c94031a876eda78fcad411855bedcfeba189a2a3`؛ آخر commit لتطبيق EAH: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
-- أزيل Gemini وOpenRouter ومضيفه من CSP؛ الكود يسمح فقط باتصال مباشر بـGroq أو Cerebras. لكن جرد متغيرات مشروع Vercel بتاريخ 2026-12-05 لا يحتوي مفتاح أي منهما؛ المتغيرات المشتركة للفريق وبيئات المالك المحلية لم تُفحص، فلا نثبت جاهزية تشغيل AI قبل تأكيدها. أزيل Google Maps URL وأصبحت روابط الأنشطة من الإحداثيات عبر OpenStreetMap.
-- صفحة `/support-palestine` تعرض الموردين المؤقتين ومصادرهم وخطة الانتقال، وتفصح عن FCM في Chrome وعن مراجعة OSMF/tiles/CDN.
-- Quality Gate [47371884097](https://github.com/NExB7R/EAH/actions/runs/47371884097) وCodeQL [47371884145](https://github.com/NExB7R/EAH/actions/runs/47371884145) وInvariants [47371884102](https://github.com/NExB7R/EAH/actions/runs/47371884102) نجحت على `c94031a876eda78fcad411855bedcfeba189a2a3`. على SHA التطبيق `cb126f3dc74538baad6cd767e3fbab3e156f6a92`: 49 ملف اختبار / 313 اختبارًا؛ Build/TypeScript/ESLint/Stylelint ناجحة، وnpm audit للإنتاج صفر.
-- أضيف تقرير تدقيق كامل وأظهر 11 تبعية انتقالية: `cross-spawn` critical، `ws` high، ومجموعات `@typescript-eslint` و`fast-uri` و`minimatch` و`vite` moderate. كلها لديها fix متاح حسب npm، لكن لم يجرِ تغيير lockfile قبل مراجعة الآباء والاختبار.
-- RLS/pgTAP لم تُشغّل لعدم وجود QA DB مستقلة. Context Map آخر نجاح على SHA التطبيق `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
-- إجراء المالك: حذف `OPENROUTER_API_KEY` من Vercel Production/Preview/Development وإلغاء المفتاح. لم تظهر `GEMINI_API_KEY` أو `GROQ_API_KEY` أو `CEREBRAS_API_KEY` في جرد متغيرات مشروع Vercel. يجب مراجعة المتغيرات المشتركة وGitHub/local env دون مشاركة القيم قبل الحكم النهائي على تشغيل AI.
-- Cloudinary يحتاج نقل الصور؛ GitHub/Microsoft وVercel بانتظار قرار انتقال؛ Chrome Push يمر عبر FCM؛ OSM tile/CDN يحتاج تدقيقًا.
-- لا Deploy ولا تغييرات Supabase أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. E2E والفحص البصري وQA DB ومراجعة dependencies مفتوحة.
+- آخر SHA كودي اجتاز كل البوابات هو `824cd644493d17ede754cc70cc893324ec55c871`: Quality Gate [47449470768](https://github.com/NExB7R/EAH/actions/runs/47449470768)، CodeQL [47449470650](https://github.com/NExB7R/EAH/actions/runs/47449470650)، Verify [47449471085](https://github.com/NExB7R/EAH/actions/runs/47449471085)، وContext Map [47449470689](https://github.com/NExB7R/EAH/actions/runs/47449470689). جودة البناء والاختبارات ناجحة؛ pgTAP/RLS متخطية لغياب QA DB مستقلة.
+- مساعد AI يسمح فقط باتصال مباشر بـGroq أو Cerebras؛ Gemini وOpenRouter وحقل Google Maps محذوفون من الكود النشط وCSP. روابط المواقع عبر OpenStreetMap. معاينة الإحداثيات تتحقق من النطاق وإسقاط الخريطة، مع attribution.
+- تحديث صفحة الموردين والخصوصية والسياسة سجّل Google كـBDS Pressure Target/Divestment وفق بيان 2026-03-02، وفصل هذا عن تصنيف أهداف المقاطعة الاستهلاكية ذات الأولوية. GitHub يُعامل كخدمة انتقالية تحت Microsoft؛ لا تنقل دون حسم رخصة المشروع وتجربة CI/backup.
+- جرد Vercel project-level في 2026-12-05: `OPENROUTER_API_KEY` موجود في البيئات الثلاث. `GEMINI_API_KEY` و`GROQ_API_KEY` و`CEREBRAS_API_KEY` لم تظهر. المتغيرات المشتركة للفريق والملفات المحلية وGitHub Actions secrets لم تُفحص؛ لا تشارك أي قيم أسرار.
+- مالك المشروع مطلوب منه حذف `OPENROUTER_API_KEY` من Production/Preview/Development وإلغاء المفتاح لدى المزود. قبل اعتبار AI متاحًا، تحقق من وجود مفتاح Groq/Cerebras مباشر؛ إن لم يوجد، اختر موردًا بعد مراجعة العقد والاحتفاظ والموقع والمعالجين الفرعيين وأضف المفتاح بنفسك.
+- Chrome Web Push ما زال يستخدم FCM من خدمة المتصفح؛ الإزالة الكاملة تعني إيقاف Push على Chrome أو قبول الاعتماد بصورة معلنة. Cloudinary يحتاج ترحيل صور، Vercel يحتاج قرار استضافة، وOpenStreetMap tile/CDN يحتاج تدقيقًا.
+- لا Deploy أو تغييرات Supabase أو Storage أو migrations أو بيانات إنتاج أو secrets. E2E والفحص البصري وQA DB/RLS ما زالت مفتوحة.
 
 ---
 ## اقرأ بهذا الترتيب (15 دقيقة)

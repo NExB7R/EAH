@@ -1,12 +1,12 @@
 # EAH — قائمة اعتماد الإطلاق
 
-**آخر مراجعة:** 2026-12-04  
+**آخر مراجعة:** 2026-12-05  
 **الحالة:** `NOT READY — P0 BLOCKERS OPEN`  
 **خطة التنفيذ التفصيلية:** [LAUNCH_PLAN.md](./LAUNCH_PLAN.md)
 
 > هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
 
-**آخر SHA كودي اجتاز بوابات GitHub:** `c94031a876eda78fcad411855bedcfeba189a2a3` — Quality Gate [47371884097](https://github.com/NExB7R/EAH/actions/runs/47371884097)، CodeQL [47371884145](https://github.com/NExB7R/EAH/actions/runs/47371884145)، Invariants [47371884102](https://github.com/NExB7R/EAH/actions/runs/47371884102)، Context Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) (آخر نجاح على SHA التطبيق cb126f3). pgTAP/RLS ما زالت غير منفذة بسبب غياب QA DB.
+**آخر SHA كودي اجتاز بوابات GitHub:** `824cd644493d17ede754cc70cc893324ec55c871` — Quality Gate [47449470768](https://github.com/NExB7R/EAH/actions/runs/47449470768)، CodeQL [47449470650](https://github.com/NExB7R/EAH/actions/runs/47449470650)، Verify [47449471085](https://github.com/NExB7R/EAH/actions/runs/47449471085)، Context Map [47449470689](https://github.com/NExB7R/EAH/actions/runs/47449470689). وظيفة pgTAP/RLS تخطت الاختبارات لغياب QA DB مستقلة؛ لا تمثل PASS لقاعدة البيانات.
 
 ## موردون والمقاطعة — بوابة قبل الإطلاق
 

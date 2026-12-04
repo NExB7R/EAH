@@ -1,30 +1,16 @@
 # EAH — Handoff
 
-## أحدث تسليم — الموردون، الخرائط وتقرير الاعتمادات — 2026-12-04
+## أحدث تسليم — الموردون، الخرائط، AI والجودة — 2026-12-05
 
-- آخر main commit: `c94031a876eda78fcad411855bedcfeba189a2a3`، ويضيف تقريرًا تفصيليًا لشجرة npm audit في CI. آخر SHA لتطبيق EAH وصفحة الموردين: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
-- الكود يسمح بمزودي AI مباشرين فقط (Groq أو Cerebras)؛ Gemini وOpenRouter ومضيفه في CSP محذوفون. جرد متغيرات مشروع Vercel في 2026-12-05 لم يجد GROQ_API_KEY أو CEREBRAS_API_KEY؛ متغيرات الفريق المشتركة وملفات المالك المحلية لم تُحصر، لذلك يلزم التحقق منها قبل تأكيد حالة تشغيل المساعد. خرائط الأنشطة مبنية من الإحداثيات إلى OpenStreetMap؛ لا Google Maps URL نشط في التطبيق.
-- صفحة `/support-palestine` تعرض Cloudinary وGitHub/Microsoft وVercel وGoogle وChrome/FCM وOpenStreetMap وغيرهم، مع مصادر وروابط وأسباب التصنيف وخطط الانتقال. OSMF والـtiles/CDN مراجعتها مفتوحة؛ بيانات OSM المفتوحة لا تعني اعتماد الخدمة المضيفة.
-- على `c94031a876eda78fcad411855bedcfeba189a2a3`: Quality Gate [47371884097](https://github.com/NExB7R/EAH/actions/runs/47371884097) وCodeQL [47371884145](https://github.com/NExB7R/EAH/actions/runs/47371884145) وInvariants [47371884102](https://github.com/NExB7R/EAH/actions/runs/47371884102) نجحت. جودة التطبيق على `cb126f3dc74538baad6cd767e3fbab3e156f6a92`: 49 ملف اختبار / 313 اختبارًا وBuild/TypeScript/ESLint/Stylelint وnpm audit للإنتاج 0 ثغرات. Context Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) نجح على SHA التطبيق `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
-- تقرير npm audit الكامل: 11 advisory packages in full dependency tree: critical `cross-spawn`; high `ws`; moderate `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree`, `@typescript-eslint/utils`, `fast-uri`, `minimatch`, `typescript-eslint`, and `vite`. All were reported as transitive with a fix available; no dependency upgrade has been applied yet.؛ لا تغييرات في lockfile بعد. الهدف التالي تحليل الآباء المباشرين ثم تحديثات صغيرة متدرجة واختبارها.
-- RLS/pgTAP وmigrations لم تُشغّل لعدم وجود قاعدة QA مستقلة.
-- إجراء المالك: احذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment ثم ألغِ المفتاح عند OpenRouter. `GEMINI_API_KEY` و`GROQ_API_KEY` و`CEREBRAS_API_KEY` غير موجودة في جرد متغيرات مشروع Vercel. لم نقرأ أي قيم سرية. لتشغيل AI لاحقًا، يلزم اعتماد مزود مباشر وإضافة مفتاحه.
-- Cloudinary يحتاج ترحيل الصور؛ GitHub/Microsoft يحتاج قرار الرخصة والـCI البديل؛ Vercel ينتظر قرارًا واختبار استضافة؛ Chrome Push يستخدم FCM؛ OSM tile/CDN مراجعتهم لم تُغلق.
-- لا Deploy أو تغييرات قاعدة البيانات أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. موانع الإطلاق: QA DB/RLS، E2E، الفحص البصري ومراجعة الاعتمادات.
-
----> **🆕 اقرأ `docs/NEW_SESSION_BRIEF.md` أولاً — هذا الملف تفاصيل.**
-
-## تحديث تشغيلي — 2026-12-03
-
-- آخر SHA برمجي تم التحقق منه على `main`: `90a9f49cb6cfc05bf564dfd833ae0f9482a740c1`؛ تليه تحديثات توثيقية فقط. لا تغيّر الفرع أو التاريخ بالقوة.
-- إصلاح QA المحلي ليس تجاوزًا عامًا: `DEMO_BYPASS_QA_FILTER=true` لا يعمل إلا في development، مع cache variant منفصل. إجراءات الطلب والتواصل والتقييم لا تزال ممنوعة لأنشطة QA.
-- إعلانات QA مرتبطة في المخطط الحي بـ`target_business_id`، وليس `business_id`؛ جلب الإعلانات يتحقق الآن من المفتاحين وعلاقاتهما.
-- إصلاح الصور يضبط غلاف Watermark وfailed fallback عند `fill`.
-- إصلاح اختبار تسجيل الدخول/التسجيل: استيراد `AREAS` من الملف الثابت `area-list.ts` بدل وحدة الخادم.
-- فحوص SHA البرمجي `90a9f49c`: Quality Gate PASS (`47001843828`)، CodeQL PASS (`47001843964`)، Invariants PASS (`47001843885`). Vitest: 37 ملفًا / 238 اختبارًا ناجحًا؛ Build: 23 صفحة؛ npm audit: 0 vulnerabilities.
-- RLS/pgTAP لم تعمل؛ وظيفة CI تخطّتها لعدم وجود قاعدة QA مستقلة. لا تكتب في Supabase الأساسي. فحص Advisor وجد 14 anon و69 authenticated SECURITY DEFINER warnings، 5 mutable search_path، Leaked Password Protection disabled، و149/4 performance findings. بعض RPCs الحساسة تم التحقق من اتساع صلاحياتها على قاعدة EAH.
-- لم يحدث نشر Vercel بسبب `Account is blocked`. لا نشر قبل إعادة التحقق بعد 2026-12-15.
-- فرع المستخدم المحلي `feature/launch-prep` بقي كما هو؛ التغيير القديم `7c88a8e` لم يُنقل حرفيًا لأنه لم يكن آمنًا للإنتاج. الهدف نفسه موجود الآن على main بصيغة development-only.
+- آخر SHA كودي اجتاز بوابات GitHub: `824cd644493d17ede754cc70cc893324ec55c871`. غيّر هذا الـSHA حساب حدود معاينة OpenStreetMap إلى دقة ثابتة من 8 منازل عشرية، ويرفض خطوط العرض خارج إسقاط الخريطة. Quality Gate [47449470768](https://github.com/NExB7R/EAH/actions/runs/47449470768) وCodeQL [47449470650](https://github.com/NExB7R/EAH/actions/runs/47449470650) وVerify [47449471085](https://github.com/NExB7R/EAH/actions/runs/47449471085) وContext Map [47449470689](https://github.com/NExB7R/EAH/actions/runs/47449470689) نجحت على SHA نفسه.
+- وظيفة `rls-tests` في التشغيل [47449470768](https://github.com/NExB7R/EAH/actions/runs/47449470768) تخطت CLI وpgTAP وmigrations وRLS audit لغياب قاعدة QA مستقلة؛ لا تعتبرها نجاحًا لاختبارات قاعدة البيانات.
+- تحديثات سياسة الموردين والصفحة العامة والخصوصية بعد ذلك موجودة على main؛ تحقق دائمًا من طرف الفرع وأحدث CI قبل اعتماد أي تغيير.
+- الكود يسمح فقط بمزودي AI مباشرين (Groq أو Cerebras)؛ Gemini وOpenRouter ومضيف OpenRouter في CSP محذوفون. خرائط الأنشطة تُبنى من الإحداثيات عبر OpenStreetMap؛ لا Google Maps URL نشط في التطبيق.
+- جرد Vercel project-level في 2026-12-05 وجد `OPENROUTER_API_KEY` في Production/Preview/Development، ولم يجد `GROQ_API_KEY` أو `CEREBRAS_API_KEY` أو `GEMINI_API_KEY`. هذا لا يشمل متغيرات الفريق المشتركة أو ملفات المالك المحلية أو GitHub Actions secrets؛ لا نجزم بحالة runtime قبل مراجعتها. لم نقرأ أي قيم سرية.
+- إجراء المالك: حذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment وإلغاء المفتاح لدى OpenRouter. لتشغيل AI لاحقًا، افحص مفاتيح Groq/Cerebras المشتركة؛ إن لم يوجد مفتاح مباشر، اعتمد موردًا بعد مراجعة شروطه وأضف مفتاحه بنفسك دون مشاركته في الشات.
+- صفحة `/support-palestine` تعرض Cloudinary وGitHub/Microsoft وVercel وGoogle وChrome/FCM وOpenStreetMap وغيرهم، مع سبب الاستخدام والتصنيف والخطة البديلة. Google AI والخرائط التجارية أزيلتا من المسارات النشطة؛ Chrome Web Push ما زال يمر عبر FCM. OSMF والـtiles/CDN مراجعتها مفتوحة.
+- Cloudinary يحتاج نقل الصور؛ GitHub/Microsoft يحتاج قرار رخصة وCI بديل؛ Vercel يحتاج قرار استضافة واختبارًا خارجها؛ Chrome Push/FCM قرار منتج لم يُحسم؛ OSM tile/CDN ما زال يحتاج مراجعة.
+- لم يحدث Deploy أو تعديل على Supabase أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. موانع الإطلاق ما زالت تشمل QA DB/RLS وE2E والفحص البصري ومراجعة الاعتمادات.
 
 ---
 
