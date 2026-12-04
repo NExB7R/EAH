@@ -67,9 +67,11 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
     })
   }
 
-  const meta = sub.is_expired
-    ? STATUS_LABEL.expired
-    : (STATUS_LABEL[sub.status] ?? { label: sub.status, tone: 'pending' })
+  const meta =
+    (sub.is_expired ? STATUS_LABEL.expired : STATUS_LABEL[sub.status]) ?? {
+      label: sub.status,
+      tone: 'pending',
+    }
   const expires = sub.expires_at
     ? new Date(sub.expires_at).toLocaleDateString('en-US', {
         year: 'numeric',
