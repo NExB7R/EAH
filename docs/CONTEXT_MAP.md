@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (137)
+## Lib (138)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -239,6 +239,7 @@
 | `ai/insight-period.ts` | getInsightDateRange | Normalize untrusted insight period input and derive one consistent time window. |
 | `ai/narrative.ts` | generateNarrative | EAH — AI Narrative Generator |
 | `ai/providers.ts` | chatCompletion | EAH — AI Provider Router (Multi-Provider Fallback) |
+| `ai/retention.ts` | getPlanRetention | Derive report retention from the active catalogue's persisted price, |
 | `ai/storage.ts` | getBusinessRetention, saveInsight, applyRetention | EAH — Insights Storage + Retention |
 | `ai/support.ts` | runSupport | EAH — Support Bot (منفصل عن AI Agent) |
 | `ai/tools.ts` | TOOL_DEFS, executeTool | EAH — AI Tools |
