@@ -98,34 +98,44 @@ function insightSubscription(
     is_trial: false,
     starts_at: '2026-11-01T00:00:00.000Z',
     expires_at: '2026-12-01T00:00:00.000Z',
-    plan: { code: 'featured_quarterly' },
+    plan: { price_egp: 300, features: ['basic_stats', 'full_stats'] },
     ...overrides,
   }
 }
 
 describe('business insight access', () => {
-  it('allows active quarterly and yearly subscriptions within their dates', () => {
+  it('allows any active paid term when the persisted plan grants full_stats', () => {
     expect(hasBusinessInsightAccess(insightSubscription(), false, INSIGHT_NOW)).toBe(true)
     expect(
       hasBusinessInsightAccess(
-        insightSubscription({ plan: { code: 'featured_yearly' } }),
+        insightSubscription({ plan: { price_egp: 4800, features: ['full_stats', 'dedicated_support'] } }),
         false,
         INSIGHT_NOW,
       ),
     ).toBe(true)
   })
 
-  it('rejects basic and monthly plans even when active', () => {
+  it('rejects plans that do not explicitly grant full_stats', () => {
     expect(
       hasBusinessInsightAccess(
-        insightSubscription({ plan: { code: 'basic' } }),
+        insightSubscription({ plan: { price_egp: 150, features: ['basic_stats'] } }),
         false,
         INSIGHT_NOW,
       ),
     ).toBe(false)
     expect(
       hasBusinessInsightAccess(
-        insightSubscription({ plan: { code: 'featured_monthly' } }),
+        insightSubscription({ plan: { price_egp: 425, features: ['featured_badge'] } }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+  })
+
+  it('rejects free plans even when full_stats is present', () => {
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ plan: { price_egp: 0, features: ['full_stats'] } }),
         false,
         INSIGHT_NOW,
       ),
