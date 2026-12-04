@@ -63,11 +63,14 @@ export async function requestSubscription(formData: FormData): Promise<Result> {
     return { ok: false, error: 'الباقة الأساسية مفعّلة ضمن تسجيل النشاط ولا تحتاج طلب اشتراك.' }
   }
 
+  const now = new Date().toISOString()
   const { data: current, error: currentError } = await supabase
     .from('business_subscriptions')
     .select('plan_id')
     .eq('business_id', biz.id)
     .in('status', ['active', 'trial'])
+    .or(`starts_at.is.null,starts_at.lte.${now}`)
+    .or(`expires_at.is.null,expires_at.gt.${now}`)
     .limit(1)
     .maybeSingle()
 
