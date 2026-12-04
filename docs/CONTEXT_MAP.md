@@ -125,7 +125,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (96)
+## Components (95)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -171,7 +171,6 @@
 | `header-weather.tsx` | HeaderWeather | موقع شبين القناطر — fallback لو المستخدم رافض geolocation |
 | `home-hero.tsx` | HomeHero | — |
 | `home-search-form.tsx` | HomeSearchForm | link للفلتر: /explore + نفس البحث + يفتح الفلاتر تلقائياً |
-| `how-to-use-eah.tsx` | HowToUseEah | ============================================================ |
 | `install-prompt.tsx` | InstallPrompt | EAH — Install Prompt (2026) |
 | `legal-page.tsx` | LegalPage | EAH — Legal Page (موحّد للشروط + الخصوصية + الكوكيز) |
 | `live-stats-bar.tsx` | LiveStatsBar | EAH — Live Stats Bar (Footer Counters) |
