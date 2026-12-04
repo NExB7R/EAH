@@ -9,10 +9,10 @@
   overflow: hidden;
   color: var(--text-primary, #f4f2fa);
   text-decoration: none;
-  background: linear-gradient(160deg, #160d22 0%, #10091b 72%);
-  border: 1px solid #352346;
-  border-radius: var(--radius-18);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  background: var(--surface-gradient-soft);
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-base);
   transition:
     transform 180ms ease,
     border-color 180ms ease,
@@ -21,12 +21,12 @@
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: #8f4bd7;
-  box-shadow: 0 14px 34px rgb(0 0 0 / 30%);
+  border-color: var(--purple-light);
+  box-shadow: var(--shadow-md);
 }
 
 .card:focus-visible {
-  outline: 3px solid #c77dff;
+  outline: 2px solid var(--purple-light);
   outline-offset: 3px;
 }
 
@@ -34,11 +34,11 @@
 .gold { border-color: var(--gold-50); }
 .orange { border-color: rgba(253, 186, 116, 0.5); }
 .teal { border-color: var(--teal-40); }
-.pink { border-color: rgba(255, 107, 157, 0.4); }
-.blue { border-color: rgba(110, 168, 255, 0.4); }
+.pink { border-color: var(--purple-line); }
+.blue { border-color: var(--purple-line); }
 
-.featured { border-color: var(--gold-50); }
-.featured:hover { border-color: #f0c76a; }
+.featured { border-color: var(--gold-line); }
+.featured:hover { border-color: var(--gold-light); }
 
 .imageWrap {
   position: relative;
@@ -47,7 +47,7 @@
   overflow: hidden;
   aspect-ratio: 16 / 10;
   isolation: isolate;
-  background: #21122f;
+  background: var(--bg-surface);
 }
 
 .imageOverlay {
@@ -98,61 +98,61 @@
 }
 
 .featuredBadge {
-  color: #170e06;
-  background: #f0c76a;
-  border-color: #ffe19a;
+  color: var(--bg-base);
+  background: var(--gold-primary);
+  border-color: var(--gold-light);
 }
 
 .newBadge {
-  color: #fff;
-  background: #913165;
-  border-color: #f184ba;
+  color: var(--text-primary);
+  background: var(--purple-soft);
+  border-color: var(--purple-light);
 }
 
 .rankBadge {
-  color: #fff;
-  background: #251632;
-  border-color: #8f64b7;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border-color: var(--purple-line);
   font-variant-numeric: tabular-nums;
 }
 
 .rankGold {
-  color: #1a1000;
-  background: #f4ce64;
-  border-color: #ffe8a4;
+  color: var(--bg-base);
+  background: var(--gold-light);
+  border-color: var(--gold-primary);
 }
 
 .rankSilver {
-  color: #17141d;
-  background: #e2dfeb;
-  border-color: #fff;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--purple-line);
 }
 
 .rankBronze {
-  color: #24150b;
-  background: #e4a474;
-  border-color: #ffc99f;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--orange);
 }
 
 .verifiedBadge {
-  color: #fff;
-  background: #174e8e;
-  border-color: #6cb3ff;
+  color: var(--teal);
+  background: var(--teal-06);
+  border-color: var(--teal-40);
 }
 
 .favoriteBadge {
   width: 28px;
   padding: 0;
-  color: #fff;
-  background: #4b1732;
-  border-color: #f184ba;
+  color: var(--purple-light);
+  background: var(--purple-soft);
+  border-color: var(--purple-line);
 }
 
 .ratingBadge {
   flex-shrink: 0;
-  color: #211400;
-  background: #ffe08a;
-  border-color: #fff0bd;
+  color: var(--bg-base);
+  background: var(--gold-light);
+  border-color: var(--gold-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -161,7 +161,7 @@
 }
 
 .ratingCount {
-  color: #3f3217;
+  color: var(--bg-base);
   font-size: 0.64rem;
   font-weight: 750;
 }
@@ -202,7 +202,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 7px 12px;
-  color: #c9c2db;
+  color: var(--text-secondary);
   font-size: 0.74rem;
   font-weight: 750;
   line-height: 1.45;
@@ -217,7 +217,7 @@
 }
 
 .typeLabel {
-  color: #e2caff;
+  color: var(--purple-light);
   white-space: nowrap;
 }
 
@@ -248,37 +248,37 @@
   align-items: center;
   gap: 5px;
   padding: 5px 8px;
-  border: 1px solid #493455;
+  border: 1px solid var(--purple-line);
   border-radius: 9px;
-  color: #eee6f8;
-  background: #1a1026;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
   font-size: 0.69rem;
   font-weight: 800;
   line-height: 1.3;
 }
 
 .open {
-  color: #a3f5dc;
-  background: #10382f;
-  border-color: #277b69;
+  color: var(--teal);
+  background: var(--teal-06);
+  border-color: var(--teal-40);
 }
 
 .closed {
-  color: #ffc0c5;
-  background: #3c1a27;
-  border-color: #833749;
+  color: var(--red);
+  background: var(--bg-surface);
+  border-color: var(--red);
 }
 
 .channelOrder {
-  color: #e2caff;
+  color: var(--purple-light);
   background: #2a1741;
   border-color: #694092;
 }
 
 .channelUnavailable {
-  color: #ffc0c5;
-  background: #351923;
-  border-color: #7b3546;
+  color: var(--red);
+  background: var(--bg-surface);
+  border-color: var(--red);
 }
 
 .noRating {
@@ -287,7 +287,7 @@
   align-items: center;
   gap: 5px;
   padding: 4px 2px;
-  color: #b9abc9;
+  color: var(--text-muted);
   font-size: 0.68rem;
   font-weight: 750;
 }
@@ -298,7 +298,7 @@
   overflow: hidden;
   min-height: 3em;
   margin: 0;
-  color: #f0eaf7;
+  color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 550;
   line-height: 1.6;
@@ -308,7 +308,7 @@
 }
 
 .hookMuted {
-  color: #aaa0b8;
+  color: var(--text-muted);
 }
 
 .footer {
@@ -319,7 +319,7 @@
   gap: 10px;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid #30203d;
+  border-top: 1px solid var(--purple-line);
 }
 
 .metrics {
@@ -334,7 +334,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #c9c2db;
+  color: var(--text-secondary);
   font-size: 0.72rem;
   font-weight: 750;
   white-space: nowrap;
@@ -347,10 +347,10 @@
   justify-content: center;
   gap: 6px;
   padding: 9px 11px;
-  border: 1px solid #a855f7;
+  border: 1px solid var(--purple-neon);
   border-radius: 11px;
-  color: #fff;
-  background: #6f2dbd;
+  color: var(--text-primary);
+  background: var(--purple-primary);
   font-size: 0.74rem;
   font-weight: 900;
   line-height: 1.2;
@@ -360,8 +360,8 @@
 }
 
 .card:hover .cta {
-  background: #8539d5;
-  border-color: #c77dff;
+  background: var(--purple-neon);
+  border-color: var(--purple-light);
 }
 
 /* CardImage media fallbacks and the small brand marker. */
@@ -380,9 +380,7 @@
 .logo {
   padding: 18%;
   object-fit: contain;
-  background:
-    radial-gradient(circle at 25% 25%, rgb(168 85 247 / 30%), transparent 52%),
-    linear-gradient(145deg, #27133a, #11091c);
+  background: var(--surface-gradient);
 }
 
 .placeholder {
@@ -391,13 +389,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at 25% 25%, rgb(168 85 247 / 38%), transparent 50%),
-    linear-gradient(145deg, #27133a, #11091c);
+  background: var(--surface-gradient);
 }
 
 .placeholderInitial {
-  color: #f5d9a7;
+  color: var(--gold-light);
   font-family: var(--font-display, inherit);
   font-size: clamp(3rem, 9vw, 5rem);
   font-weight: 900;
@@ -413,10 +409,10 @@
   width: 44px;
   height: 44px;
   overflow: hidden;
-  border: 2px solid #f5d9a7;
+  border: 2px solid var(--gold-light);
   border-radius: var(--radius-12);
-  background: #130a1d;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 45%);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
   pointer-events: none;
 }
 
