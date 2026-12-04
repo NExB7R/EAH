@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (142)
+## Lib (143)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -306,6 +306,7 @@
 | `data/referrals.ts` | getReferralStats, getReferralList | EAH — Referral Data |
 | `data/reports-orders.ts` | getOrderMetricsForBusiness | Reports: orders + ETA + feedback aggregation |
 | `data/site-settings.ts` | SITE_SETTINGS_DEFAULTS, getSiteSettingsForAdmin, getPublicContactSettings | — |
+| `data/standing-events.ts` | buildStandingEventsResult | — |
 | `data/subscriptions.ts` | getSubscriptionPlans, getAdSlots, FEATURE_LABEL | EAH — Subscriptions Data |
 | `data/suggest.ts` | getSuggestedBusinesses | EAH — Suggested Businesses (Recommendation) |
 | `data/two-factor.ts` | getTwoFactorState | — |
