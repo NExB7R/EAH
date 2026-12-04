@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { buildOpenStreetMapEmbedUrl, isValidMapCoordinates } from '@/lib/openstreetmap'
 import { AlertIcon, MapPinIcon } from '@/components/icons'
 import { useBusinessForm } from '../business-form-context'
 import { SaveBar } from '../business-form-shared'
@@ -21,10 +22,9 @@ export default function LocationSection() {
   const applyCoords = (latStr: string, lngStr: string) => {
     setLat(latStr)
     setLng(lngStr)
-    const la = parseFloat(latStr)
-    const ln = parseFloat(lngStr)
-    if (Number.isFinite(la) && Number.isFinite(ln)) {
-      setPreview({ lat: la, lng: ln })
+    const coordinates = { lat: Number(latStr), lng: Number(lngStr) }
+    if (latStr.trim() && lngStr.trim() && isValidMapCoordinates(coordinates)) {
+      setPreview(coordinates)
     } else {
       setPreview(null)
     }
@@ -53,9 +53,7 @@ export default function LocationSection() {
     )
   }
 
-  const mapSrc = preview
-    ? `https://www.openstreetmap.org/export/embed.html?bbox=${preview.lng - 0.005}%2C${preview.lat - 0.005}%2C${preview.lng + 0.005}%2C${preview.lat + 0.005}&layer=mapnik&marker=${preview.lat}%2C${preview.lng}`
-    : null
+  const mapSrc = buildOpenStreetMapEmbedUrl(preview)
 
   return (
     <form id="location-form" className={styles.sections}>
@@ -109,8 +107,17 @@ export default function LocationSection() {
             height="300"
             style={{ border: '1px solid rgba(157,78,221,0.2)', borderRadius: 8 }}
             loading="lazy"
-            title="معاينة الموقع"
+            referrerPolicy="strict-origin-when-cross-origin"
+            title="معاينة الموقع على OpenStreetMap"
           />
+          <a
+            className={styles.hint}
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            © OpenStreetMap contributors
+          </a>
         </div>
       )}
       <div className={styles.field}>

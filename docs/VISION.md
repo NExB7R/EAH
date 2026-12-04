@@ -160,7 +160,7 @@
 | 3 | Reputation + Growth + Smart Notifications |
 | 4 | Business Insights + Offline First |
 | 5-6 | اختبار ميداني + إصلاحات |
-| 7-8 | Vercel Pro + Domain + Search Console + إطلاق |
+| 7-8 | Domain + مراجعة الاستضافة وSEO بمعايير ويب عامة + إطلاق |
 
 ---
 
