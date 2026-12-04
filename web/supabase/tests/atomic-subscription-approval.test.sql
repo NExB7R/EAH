@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(17);
+SELECT plan(24);
 
 SELECT has_function(
   'public',
@@ -114,3 +114,51 @@ SELECT ok(
 
 SELECT * FROM finish();
 ROLLBACK;
+
+
+SELECT has_function(
+  'public',
+  'expire_business_subscriptions',
+  ARRAY['timestamp with time zone', 'integer'],
+  'scheduled subscription expiry function exists with the expected signature'
+);
+
+SELECT ok(
+  (SELECT prosecdef
+   FROM pg_proc
+   WHERE oid = 'public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure),
+  'scheduled subscription expiry is SECURITY DEFINER'
+);
+
+SELECT ok(
+  (SELECT proconfig @> ARRAY['search_path=pg_catalog, public']
+   FROM pg_proc
+   WHERE oid = 'public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure),
+  'scheduled subscription expiry uses a locked search_path'
+);
+
+SELECT is(
+  has_function_privilege('anon', 'public.expire_business_subscriptions(timestamp with time zone, integer)', 'EXECUTE'),
+  false,
+  'anon cannot execute scheduled subscription expiry'
+);
+
+SELECT is(
+  has_function_privilege('authenticated', 'public.expire_business_subscriptions(timestamp with time zone, integer)', 'EXECUTE'),
+  false,
+  'authenticated cannot execute scheduled subscription expiry'
+);
+
+SELECT is(
+  has_function_privilege('service_role', 'public.expire_business_subscriptions(timestamp with time zone, integer)', 'EXECUTE'),
+  true,
+  'service_role can execute scheduled subscription expiry'
+);
+
+SELECT ok(
+  position('pg_advisory_xact_lock' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0
+    AND position('subscription.expires_at <= p_now' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0
+    AND position('status = ''expired''' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0
+    AND position('new_basic_subscription_id' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0,
+  'expiry is serialized, date-bounded and restores the basic plan with an audit record'
+);
