@@ -52,14 +52,18 @@ export default async function MerchantSubscriptionPage() {
   ])
 
   const currentCode = subscription?.plan?.code ?? 'basic'
-  const expiresAt = subscription ? new Date(subscription.expires_at) : null
+  const isPending = subscription?.status === 'pending'
+  const expiresAt =
+    subscription && !isPending && subscription.expires_at
+      ? new Date(subscription.expires_at)
+      : null
   // eslint-disable-next-line react-hooks/purity -- server component, runs per request
   const nowMs = Date.now()
   const daysLeft = expiresAt
     ? Math.max(0, Math.ceil((expiresAt.getTime() - nowMs) / (24 * 60 * 60 * 1000)))
     : 0
 
-  const isTrial = subscription?.is_trial
+  const isTrial = subscription?.is_trial || subscription?.status === 'trial'
   const isBasic = currentCode === 'basic'
 
   return (
@@ -74,22 +78,33 @@ export default async function MerchantSubscriptionPage() {
             <CrownGoldIcon size={24} />
           </span>
           <div className={styles.currentInfo}>
-            <span className={styles.currentLabel}>باقتك الحالية</span>
+            <span className={styles.currentLabel}>
+              {isPending ? 'طلب اشتراك بانتظار المراجعة' : isTrial ? 'تجربتك الحالية' : 'باقتك الحالية'}
+            </span>
             <span className={styles.currentName}>
               {subscription?.plan?.name_ar ?? 'بدون اشتراك'}
             </span>
             {subscription && (
               <div className={styles.currentMeta}>
-                {isTrial && (
-                  <span className={`${styles.chip} ${styles.chipTrial}`}>
-                    <GiftIcon size={11} />
-                    تجربة مجانية
+                {isPending ? (
+                  <span className={`${styles.chip} ${styles.chipWarn}`}>
+                    <AlertIcon size={11} />
+                    في انتظار اعتماد الأدمن
                   </span>
+                ) : (
+                  <>
+                    {isTrial && (
+                      <span className={`${styles.chip} ${styles.chipTrial}`}>
+                        <GiftIcon size={11} />
+                        تجربة مجانية
+                      </span>
+                    )}
+                    <span className={`${styles.chip} ${daysLeft < 7 ? styles.chipWarn : ''}`}>
+                      <AlertIcon size={11} />
+                      باقي {daysLeft} يوم
+                    </span>
+                  </>
                 )}
-                <span className={`${styles.chip} ${daysLeft < 7 ? styles.chipWarn : ''}`}>
-                  <AlertIcon size={11} />
-                  باقي {daysLeft} يوم
-                </span>
               </div>
             )}
           </div>
@@ -103,8 +118,25 @@ export default async function MerchantSubscriptionPage() {
       </div>
 
       {/* زر بدء التجربة — لو النشاط مقدرش يبدأها قبل كده ولسه مش في تجربة */}
-      {subscription?.trial_available && !isTrial && business.name && (
-        <StartTrialButton businessName={business.name} />
+      {subscription?.trial_available &&
+        !isTrial &&
+        !subscription.pending_request &&
+        business.name && <StartTrialButton businessName={business.name} />}
+
+      {subscription?.pending_request && !isPending && (
+        <div className={styles.trialMsg} role="status">
+          <span className={styles.trialMsgIcon}>
+            <AlertIcon size={20} />
+          </span>
+          <div className={styles.trialMsgBody}>
+            <strong>طلب ترقية قيد المراجعة</strong>
+            <p>
+              طلب باقة {subscription.pending_request.plan_name_ar} بقيمة{' '}
+              {subscription.pending_request.price_egp.toLocaleString('ar-EG')} ج.م وصل للإدارة،
+              وباقتك الحالية تفضل فعالة لحد ما الطلب يتراجع.
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Trial message */}
