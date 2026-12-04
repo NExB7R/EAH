@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { SparklesIcon, FileTextIcon, ArrowLeftIcon, LockIcon } from '@/components/icons'
 import { getUserSession } from '@/lib/data/user'
-import { getMyBusiness } from '@/lib/data/merchant'
-import { getMySubscription } from '@/lib/data/merchant'
+import { getMyBusiness, getMySubscription } from '@/lib/data/merchant'
+import { hasBusinessInsightAccess } from '@/lib/plan-entitlements'
 import { getAllInsights, getBusinessMetrics, getCategoryComparison } from '@/lib/data/insights'
 import { analyzeBusiness } from '@/lib/ai/business-advisor'
 import AccountPageHeader from '@/components/account-page-header'
@@ -13,13 +13,6 @@ import styles from './insights.module.css'
 
 export const dynamic = 'force-dynamic'
 
-const PLAN_ORDER: Record<string, number> = {
-  basic: 0,
-  featured_monthly: 1,
-  featured_quarterly: 2,
-  featured_yearly: 3,
-}
-
 export default async function MerchantInsightsPage() {
   const session = await getUserSession()
   if (!session) redirect('/auth?next=/merchant/insights')
@@ -28,14 +21,21 @@ export default async function MerchantInsightsPage() {
   if (!business) redirect('/merchant')
 
   const subscription = await getMySubscription(business.id)
-  const planCode = subscription?.plan?.code ?? 'basic'
-  const planLevel = PLAN_ORDER[planCode] ?? 0
 
-  // الأدمن عنده صلاحية كاملة — حتى للباقة الأساسية
+  // Use the same active, date-bounded entitlement rule as the server action.
   const isAdmin = session.role === 'super_admin'
-
-  // هل عنده صلاحية؟
-  const hasAccess = isAdmin || planLevel >= 2 // featured_quarterly وأعلى
+  const hasAccess = hasBusinessInsightAccess(
+    subscription
+      ? {
+          status: subscription.status,
+          is_trial: subscription.is_trial,
+          starts_at: subscription.starts_at || null,
+          expires_at: subscription.expires_at || null,
+          plan: subscription.plan ? { code: subscription.plan.code } : null,
+        }
+      : null,
+    isAdmin,
+  )
 
   // آخر التقارير
   const [insights, metrics, comparison] = await Promise.all([
