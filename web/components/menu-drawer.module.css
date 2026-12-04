@@ -6,7 +6,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(7, 2, 13, 0.7);
+  background: var(--bg-overlay);
   animation: eah-fade-in 200ms var(--ease-out);
 }
 
@@ -19,7 +19,7 @@
   width: min(360px, 88vw);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
+  background: var(--surface-gradient-strong);
   border-inline-end: 1px solid var(--purple-2-25);
   box-shadow:
     8px 0 40px rgba(0, 0, 0, 0.5),
@@ -39,8 +39,8 @@
   padding: 20px 20px 12px;
   position: sticky;
   top: 0;
-  background: linear-gradient(180deg, rgba(20, 14, 34, 0.98), rgba(20, 14, 34, 0.85));
-  backdrop-filter: blur(8px);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--purple-2-12);
   z-index: 1;
 }
 
