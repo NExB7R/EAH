@@ -26,6 +26,10 @@ function subscription(
 }
 
 describe('paid subscription feature eligibility', () => {
+  it('rejects a missing subscription snapshot', () => {
+    expect(hasActivePaidPlanFeature(null, 'offers_gallery', NOW)).toBe(false)
+  })
+
   it('allows a live paid non-trial plan that explicitly grants homepage placement', () => {
     expect(hasActivePaidPlanFeature(subscription(), 'featured_home', NOW)).toBe(true)
   })
