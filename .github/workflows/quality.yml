@@ -148,23 +148,28 @@ jobs:
             raw = fs.readFileSync(reportPath, 'utf8')
             plan = JSON.parse(raw)
           } catch (error) {
-            console.error('npm audit fix dry-run returned text output instead of JSON:', error.message)
-            const textOutput = raw.slice(-8000)
-            const stderr = fs.readFileSync(stderrPath, 'utf8').slice(-4000)
+            console.error('npm audit fix dry-run returned text output instead of plain JSON:', error.message)
+            const stderr = fs.readFileSync(stderrPath, 'utf8')
+            const fullOutput = raw.length > 40000
+              ? raw.slice(0, 20000) + '\\n... output truncated ...\\n' + raw.slice(-20000)
+              : raw
+            const fullStderr = stderr.length > 8000
+              ? stderr.slice(-8000)
+              : stderr
             const fallback = [
               '### npm audit fix preview (raw dry-run output)',
               '',
-              'The installed npm CLI returned human-readable output. This is a preview only; no files were changed.',
+              'The installed npm CLI returned a text-prefixed plan. This is a preview only; no files were changed.',
               '',
               '~~~text',
-              textOutput || '(no stdout output)',
-              stderr ? '\\n[stderr]\\n' + stderr : '',
+              fullOutput || '(no stdout output)',
+              fullStderr ? '\\n[stderr]\\n' + fullStderr : '',
               '~~~',
               '',
             ].join('\\n')
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, fallback)
-            if (textOutput) console.log(textOutput)
-            if (stderr) console.error(stderr)
+            if (fullOutput) console.log(fullOutput)
+            if (fullStderr) console.error(fullStderr)
             process.exit(0)
           }
 
