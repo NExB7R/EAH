@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { hasActivePaidPlanFeature, type SubscriptionEntitlementSnapshot } from './plan-entitlements'
+import {
+  hasActivePaidPlanFeature,
+  hasBusinessInsightAccess,
+  type BusinessInsightSubscription,
+  type SubscriptionEntitlementSnapshot,
+} from './plan-entitlements'
 
 const NOW = Date.parse('2026-11-03T12:00:00.000Z')
 
@@ -79,5 +84,114 @@ describe('paid subscription feature eligibility', () => {
         NOW,
       ),
     ).toBe(true)
+  })
+})
+
+
+const INSIGHT_NOW = Date.parse('2026-11-15T12:00:00.000Z')
+
+function insightSubscription(
+  overrides: Partial<BusinessInsightSubscription> = {},
+): BusinessInsightSubscription {
+  return {
+    status: 'active',
+    is_trial: false,
+    starts_at: '2026-11-01T00:00:00.000Z',
+    expires_at: '2026-12-01T00:00:00.000Z',
+    plan: { code: 'featured_quarterly' },
+    ...overrides,
+  }
+}
+
+describe('business insight access', () => {
+  it('allows active quarterly and yearly subscriptions within their dates', () => {
+    expect(hasBusinessInsightAccess(insightSubscription(), false, INSIGHT_NOW)).toBe(true)
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ plan: { code: 'featured_yearly' } }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(true)
+  })
+
+  it('rejects basic and monthly plans even when active', () => {
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ plan: { code: 'basic' } }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ plan: { code: 'featured_monthly' } }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+  })
+
+  it('rejects pending, cancelled and trial subscriptions', () => {
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ status: 'pending' }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ status: 'cancelled' }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ is_trial: true }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+  })
+
+  it('rejects subscriptions that have not started or have expired', () => {
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ starts_at: '2026-11-16T00:00:00.000Z' }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ expires_at: '2026-11-15T12:00:00.000Z' }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+  })
+
+  it('rejects malformed dates and missing subscriptions', () => {
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ starts_at: 'not-a-date' }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
+    expect(hasBusinessInsightAccess(null, false, INSIGHT_NOW)).toBe(false)
+  })
+
+  it('supports open-ended dates and preserves the explicit admin override', () => {
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ starts_at: null, expires_at: null }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(true)
+    expect(hasBusinessInsightAccess(null, true, INSIGHT_NOW)).toBe(true)
   })
 })
