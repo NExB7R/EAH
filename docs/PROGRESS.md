@@ -1,8 +1,9 @@
-## تحقق جودة الكود بعد تحديثات الخرائط — 2026-12-05
+## تحقق جودة الكود وصفحة الموردين — 2026-12-05
 
-- SHA الكود: `824cd644493d17ede754cc70cc893324ec55c871`.
-- Quality Gate [47449470768](https://github.com/NExB7R/EAH/actions/runs/47449470768)، CodeQL [47449470650](https://github.com/NExB7R/EAH/actions/runs/47449470650)، Verify [47449471085](https://github.com/NExB7R/EAH/actions/runs/47449471085)، وContext Map [47449470689](https://github.com/NExB7R/EAH/actions/runs/47449470689) انتهت بالنجاح.
-- الوظيفة `rls-tests` انتهت بنجاح كحارس بنية تحتية لكنها تخطت Supabase CLI وpgTAP وmigrations وRLS audit لعدم وجود QA DB منفصلة؛ لا يوجد اختبار قاعدة بيانات ناجح مسجل.
+- SHA الكود: `73e9c0e6b037433c8b6902797be561109bcfea27`؛ يتضمن حواجز إحداثيات OpenStreetMap وتوضيحًا دقيقًا لحالة إعداد مزودي AI في صفحة الموردين.
+- Quality Gate [47450021939](https://github.com/NExB7R/EAH/actions/runs/47450021939) وCodeQL [47450022025](https://github.com/NExB7R/EAH/actions/runs/47450022025) وVerify [47450021975](https://github.com/NExB7R/EAH/actions/runs/47450021975) وContext Map [47450021953](https://github.com/NExB7R/EAH/actions/runs/47450021953) انتهت بالنجاح.
+- شملت Quality Gate TypeScript وESLint وPrettier وStylelint وWebpack Build وUnit Tests وnpm audit للإنتاج وKnip وjscpd.
+- وظيفة `rls-tests` انتهت بنجاح كحارس بنية تحتية لكنها تخطت Supabase CLI وpgTAP وmigrations وRLS audit لعدم وجود QA DB منفصلة؛ لا يوجد اختبار قاعدة بيانات ناجح مسجل.
 - لا Deploy ولا كتابة أو تغيير على Supabase/Storage/migrations/secrets.
 
 ---

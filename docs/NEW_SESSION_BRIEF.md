@@ -6,7 +6,7 @@
 
 ## أحدث تحديث تشغيلي — 2026-12-05
 
-- آخر SHA كودي اجتاز كل البوابات هو `824cd644493d17ede754cc70cc893324ec55c871`: Quality Gate [47449470768](https://github.com/NExB7R/EAH/actions/runs/47449470768)، CodeQL [47449470650](https://github.com/NExB7R/EAH/actions/runs/47449470650)، Verify [47449471085](https://github.com/NExB7R/EAH/actions/runs/47449471085)، وContext Map [47449470689](https://github.com/NExB7R/EAH/actions/runs/47449470689). جودة البناء والاختبارات ناجحة؛ pgTAP/RLS متخطية لغياب QA DB مستقلة.
+- آخر SHA كودي اجتاز كل البوابات هو `73e9c0e6b037433c8b6902797be561109bcfea27`: Quality Gate [47450021939](https://github.com/NExB7R/EAH/actions/runs/47450021939)، CodeQL [47450022025](https://github.com/NExB7R/EAH/actions/runs/47450022025)، Verify [47450021975](https://github.com/NExB7R/EAH/actions/runs/47450021975)، وContext Map [47450021953](https://github.com/NExB7R/EAH/actions/runs/47450021953). جودة البناء والاختبارات ناجحة؛ pgTAP/RLS متخطية لغياب QA DB مستقلة.
 - مساعد AI يسمح فقط باتصال مباشر بـGroq أو Cerebras؛ Gemini وOpenRouter وحقل Google Maps محذوفون من الكود النشط وCSP. روابط المواقع عبر OpenStreetMap. معاينة الإحداثيات تتحقق من النطاق وإسقاط الخريطة، مع attribution.
 - تحديث صفحة الموردين والخصوصية والسياسة سجّل Google كـBDS Pressure Target/Divestment وفق بيان 2026-03-02، وفصل هذا عن تصنيف أهداف المقاطعة الاستهلاكية ذات الأولوية. GitHub يُعامل كخدمة انتقالية تحت Microsoft؛ لا تنقل دون حسم رخصة المشروع وتجربة CI/backup.
 - جرد Vercel project-level في 2026-12-05: `OPENROUTER_API_KEY` موجود في البيئات الثلاث. `GEMINI_API_KEY` و`GROQ_API_KEY` و`CEREBRAS_API_KEY` لم تظهر. المتغيرات المشتركة للفريق والملفات المحلية وGitHub Actions secrets لم تُفحص؛ لا تشارك أي قيم أسرار.
