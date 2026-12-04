@@ -40,22 +40,31 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
+  const { data: sub } = await ctx.supabase
+    .from('business_subscriptions')
+    .select(
+      'id, plan:subscription_plans(duration_days, trial_days), business:businesses(name, owner_profile_id)',
+    )
+    .eq('id', id)
+    .maybeSingle()
+
+  if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
+
+  const plan = sub.plan as unknown as {
+    duration_days?: number | null
+    trial_days?: number | null
+  } | null
+  const isTrial = formData.get('is_trial') === 'on'
+  const configuredDays = isTrial ? plan?.trial_days : plan?.duration_days
+  const rawDays = String(formData.get('days') ?? '').trim()
   const parsed = approveSchema.safeParse({
-    is_trial: formData.get('is_trial') === 'on',
-    days: formData.get('days') ?? 30,
+    is_trial: isTrial,
+    days: rawDays || configuredDays || 30,
   })
 
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
   }
-
-  const { data: sub } = await ctx.supabase
-    .from('business_subscriptions')
-    .select('id, business:businesses(name, owner_profile_id)')
-    .eq('id', id)
-    .maybeSingle()
-
-  if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
 
   const now = new Date()
   const expires = new Date(now.getTime() + parsed.data.days * 24 * 60 * 60 * 1000)
