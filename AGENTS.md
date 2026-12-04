@@ -6,9 +6,10 @@ Canonical product, permission and security decisions live in the linked document
 ## Read before work
 
 1. `docs/DEVELOPMENT_GUIDE.md` — architecture, commands, security boundaries, testing and hand-off.
-2. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
-3. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
-4. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
+2. `docs/LOCAL_AGENT_SETUP.md` — safe local Codex CLI setup; reusable EAH workflows live in `.agents/skills/`.
+3. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
+4. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
+5. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
 
 ## Current lifecycle and working mode (owner-confirmed 2026-12-02)
 
