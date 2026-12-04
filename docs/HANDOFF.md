@@ -2,9 +2,10 @@
 
 ## آخر تسليم مؤكد — 2026-12-04
 
-- العمل مستمر مباشرة على `main`. آخر SHA كودي متحقق: `40e91ae40142c61f290a11eb549869c861470195`.
-- أصلح هذا الـSHA لوحة سجل التزام الأدمن حتى تميّز فشل قراءة `standing_events` عن سجل فارغ؛ أضيفت وحدة بيانات مستقلة وأربعة اختبارات regression. ويتضمن الأب `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449` إصلاح أرقام المخالفات عند فشل قراءة `trust_events`.
-- Quality Gate [47355922925](https://github.com/NExB7R/EAH/actions/runs/47355922925)، CodeQL [47355922945](https://github.com/NExB7R/EAH/actions/runs/47355922945)، Invariants [47355923381](https://github.com/NExB7R/EAH/actions/runs/47355923381)، وContext Map [47355923115](https://github.com/NExB7R/EAH/actions/runs/47355923115) نجحت كلها على SHA الكودي نفسه.
+- العمل مستمر مباشرة على `main`. آخر SHA كودي متحقق: `5fc24276cd678e291792a50bc347589758f63236`.
+- أصلح هذا الـSHA تحميل تفاصيل المستخدم في لوحة الأدمن: أخطاء قراءة الملف الشخصي أو الدور أو سجل التدقيق أو الأنشطة أو التقييمات لم تعد تتحول إلى not-found أو أدوار/قوائم افتراضية مضللة؛ تظهر شاشة خطأ الإدارة برسالة آمنة قابلة لإعادة المحاولة. أضيف helper مستقل وثلاثة اختبارات.
+- يتضمن التاريخ القريب إصلاح سجل إجراءات الالتزام (`40e91ae`) وإحصائيات المخالفات (`bda19c2`): كل منهما يميز فشل القراءة عن النتيجة الفارغة الناجحة.
+- Quality Gate [47356693486](https://github.com/NExB7R/EAH/actions/runs/47356693486)، CodeQL [47356693895](https://github.com/NExB7R/EAH/actions/runs/47356693895)، Invariants [47356693815](https://github.com/NExB7R/EAH/actions/runs/47356693815)، وContext Map [47356694328](https://github.com/NExB7R/EAH/actions/runs/47356694328) نجحت كلها على SHA الكودي نفسه.
 - وظيفة RLS تخطت Supabase CLI والمigrations وpgTAP وRLS audit بسبب غياب قاعدة QA منفصلة؛ لا توجد نتيجة اختبار DB.
 - إعداد وكيل Codex المحلي موجود: `.codex/config.toml` و`.agents/skills/eah-feature-delivery` و`.agents/skills/eah-security-review` و`.agents/skills/eah-quality-release`. راجع `docs/LOCAL_AGENT_SETUP.md`. لم يُثبت Codex CLI أو يُشغّل على جهاز المالك بعد.
 - ملف Codex يستخدم ملف صلاحيات مخصصًا يمنع قراءة ملفات البيئة والمفاتيح، ويصفّي متغيرات خدمات المشروع من أوامر الوكيل، ويوقف الشبكة. لا تمنح Full Access ولا تستخدم `--yolo`.

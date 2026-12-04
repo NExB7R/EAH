@@ -9,8 +9,8 @@
 ## P0 — موانع الإطلاق
 
 ### 1. الكود وCI
-- [x] Quality Gate ناجح على آخر SHA كودي `40e91ae40142c61f290a11eb549869c861470195` (TypeScript, ESLint, Prettier changed files, Stylelint, Build, Vitest, audit, Knip, jscpd) — [run 47355922925](https://github.com/NExB7R/EAH/actions/runs/47355922925).
-- [x] CodeQL وInvariants وContext Map ناجحة على SHA نفسه — [CodeQL](https://github.com/NExB7R/EAH/actions/runs/47355922945)، [Invariants](https://github.com/NExB7R/EAH/actions/runs/47355923381)، [Context Map](https://github.com/NExB7R/EAH/actions/runs/47355923115).
+- [x] Quality Gate ناجح على آخر SHA كودي `5fc24276cd678e291792a50bc347589758f63236` (TypeScript, ESLint, Prettier changed files, Stylelint, Build, Vitest, audit, Knip, jscpd) — [run 47356693486](https://github.com/NExB7R/EAH/actions/runs/47356693486).
+- [x] CodeQL وInvariants وContext Map ناجحة على SHA نفسه — [CodeQL](https://github.com/NExB7R/EAH/actions/runs/47356693895)، [Invariants](https://github.com/NExB7R/EAH/actions/runs/47356693815)، [Context Map](https://github.com/NExB7R/EAH/actions/runs/47356694328).
 - [x] لا توجد اختبارات متخطاة موصوفة على أنها ناجحة؛ RLS/pgTAP متخطية وموسومة `BLOCKED — INFRA` وليست `PASS`.
 - [ ] إصلاح ترتيب اختبار التصنيفات العربية في commit `092d8b6` أعقبه Quality Gate ناجح. حتى ظهور التشغيل، يظل `FIXED — VERIFY`.
 

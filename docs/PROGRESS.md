@@ -1,5 +1,19 @@
 # EAH — PROGRESS.md
 
+## منع إخفاء أخطاء قراءة تفاصيل المستخدم في لوحة الأدمن — 2026-12-04
+
+- أصبح تحميل الملف الشخصي يميز خطأ الاستعلام عن عدم وجود المستخدم؛ لا تتحول أعطال قاعدة البيانات إلى not-found.
+- أصبحت استعلامات الدور وسجل التدقيق والأنشطة المرتبطة والتقييمات تمر عبر `requireSuccessfulQuery`. أخطاء القراءة توقف عرض التفاصيل برسالة آمنة داخل `/admin/error.tsx` بدل تقديم دور افتراضي أو قوائم فارغة مضللة.
+- النجاح مع مصفوفة فارغة يظل نتيجة فارغة صحيحة، ولا تُعرض تفاصيل مزود قاعدة البيانات في رسالة الخطأ.
+- أضيفت وحدة `web/lib/data/query-result.ts` وثلاثة اختبارات تغطي البيانات الناجحة والنتيجة الفارغة ورسالة الفشل الآمنة.
+- SHA الكود: `5fc24276cd678e291792a50bc347589758f63236`.
+- Quality Gate [47356693486](https://github.com/NExB7R/EAH/actions/runs/47356693486)، CodeQL [47356693895](https://github.com/NExB7R/EAH/actions/runs/47356693895)، Invariants [47356693815](https://github.com/NExB7R/EAH/actions/runs/47356693815)، وContext Map [47356694328](https://github.com/NExB7R/EAH/actions/runs/47356694328) نجحت على SHA نفسه.
+- شملت Quality Gate: TypeScript وESLint وPrettier للملفات المتغيرة وPrettier baseline وStylelint وWebpack Build وVitest وnpm audit للإنتاج وKnip وjscpd.
+- وظيفة `rls-tests` لم تشغّل pgTAP أو RLS أو migrations لعدم توفر قاعدة QA منفصلة؛ لا تمثل PASS لاختبارات قاعدة البيانات.
+- لم يتم Deploy أو تعديل Vercel أو Supabase أو migrations أو بيانات أو Storage أو secrets.
+
+---
+
 ## سياسة دعم فلسطين ومراجعة المقاطعة وسلسلة التوريد — 2026-12-04
 
 - أضيف المرجع الحاكم `docs/PALESTINE_POLICY.md` وربط في `AGENTS.md` و`docs/AI_CONTRACT.md` والدستور وفهرس الوثائق وREADME؛ على كل مطور أو وكيل قراءته قبل إضافة أو تجديد مزود خارجي.

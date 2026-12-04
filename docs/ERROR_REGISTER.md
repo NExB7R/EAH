@@ -1,5 +1,15 @@
 # EAH — ERROR_REGISTER.md
 
+## تحديث مراجعة 2026-12-04 — أخطاء استعلامات تفاصيل المستخدم في لوحة الأدمن
+
+- **ADMIN-USER-DETAIL-QUERY-FAILURE | FIXED — VERIFIED ON CODE SHA `5fc24276cd678e291792a50bc347589758f63236`**: أخطاء قراءة الملف الشخصي لم تعد تُعامل كأن المستخدم غير موجود، وأخطاء الدور والتدقيق والأنشطة والتقييمات لم تعد تتحول إلى قيم افتراضية أو قوائم فارغة. أصبحت الاستعلامات تفشل برسائل عامة آمنة عبر شاشة خطأ الإدارة. أضيفت 3 اختبارات لوظيفة `requireSuccessfulQuery`.
+- Quality Gate [47356693486](https://github.com/NExB7R/EAH/actions/runs/47356693486)، CodeQL [47356693895](https://github.com/NExB7R/EAH/actions/runs/47356693895)، Invariants [47356693815](https://github.com/NExB7R/EAH/actions/runs/47356693815)، وContext Map [47356694328](https://github.com/NExB7R/EAH/actions/runs/47356694328) نجحت على SHA نفسه.
+- **QA-DATABASE-NOT-AVAILABLE | STILL BLOCKED — INFRA**: pgTAP وRLS وmigrations متخطية لغياب قاعدة QA منفصلة؛ لا تعد ذلك نجاحًا لاختبارات قاعدة البيانات.
+- **LOCAL-VISUAL-QA / ADMIN-BUSINESS-E2E / BUYER-MERCHANT-E2E | STILL OPEN**: لا توجد لقطات متصفح أو رحلات أدوار موثقة على قاعدة وحسابات QA.
+- لا يوجد Deploy أو تعديل على Supabase أو بياناته أو migrations أو Storage أو secrets.
+
+---
+
 ## تحديث مراجعة 2026-12-04 — موثوقية سجل الإجراءات في لوحة الالتزام
 
 - **ADMIN-STANDING-HISTORY-QUERY-FAILURE | FIXED — VERIFIED ON CODE SHA `40e91ae40142c61f290a11eb549869c861470195`**: كان فشل قراءة `standing_events` يتحول إلى قائمة فارغة وتظهر رسالة «لا توجد إجراءات سابقة». أصبح هناك حقل توفر صريح، وتعرض الواجهة حالة تعذر التحميل عند الفشل. أضيفت 4 اختبارات للحالة الفاشلة، والنتيجة الفارغة، وربط اسم المسؤول، والبديل المحايد.
