@@ -218,8 +218,15 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
     owner_profile_id: string | null
   } | null
 
+  const hasEligibleFreeBasePlan =
+    !sub ||
+    (sub.status === 'active' && Number(sub.plan?.price_egp ?? 0) === 0)
   const trial_available =
-    !!bizRow && !bizRow.trial_used && bizRow.source === 'merchant' && !!bizRow.owner_profile_id
+    !!bizRow &&
+    !bizRow.trial_used &&
+    bizRow.source === 'merchant' &&
+    !!bizRow.owner_profile_id &&
+    hasEligibleFreeBasePlan
 
   if (sub) {
     return { ...sub, trial_available, pending_request: pendingRequest }
