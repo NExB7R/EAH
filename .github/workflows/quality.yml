@@ -148,8 +148,22 @@ jobs:
             raw = fs.readFileSync(reportPath, 'utf8')
             plan = JSON.parse(raw)
           } catch (error) {
-            console.error('Could not parse npm audit fix dry-run output:', error.message)
+            console.error('npm audit fix dry-run returned text output instead of JSON:', error.message)
+            const textOutput = raw.slice(-8000)
             const stderr = fs.readFileSync(stderrPath, 'utf8').slice(-4000)
+            const fallback = [
+              '### npm audit fix preview (raw dry-run output)',
+              '',
+              'The installed npm CLI returned human-readable output. This is a preview only; no files were changed.',
+              '',
+              '~~~text',
+              textOutput || '(no stdout output)',
+              stderr ? '\\n[stderr]\\n' + stderr : '',
+              '~~~',
+              '',
+            ].join('\\n')
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, fallback)
+            if (textOutput) console.log(textOutput)
             if (stderr) console.error(stderr)
             process.exit(0)
           }
