@@ -521,6 +521,18 @@
   color: var(--text-tertiary);
 }
 
+.adStatsNotice {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(232, 199, 154, 0.18);
+  border-radius: var(--radius-10);
+  background: rgba(232, 199, 154, 0.05);
+  color: var(--text-tertiary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 .adActions {
   display: flex;
   gap: 8px;
