@@ -82,8 +82,8 @@ jobs:
           )
 
           const rows = [
-            '| Package | Severity | Dependency | Advisory | Fix available |',
-            '|---|---|---|---|---|',
+            '| Package | Severity | Dependency | Advisory | Fix available | Installed paths |',
+            '|---|---|---|---|---|---|',
           ]
 
           for (const [name, item] of entries.sort(([a], [b]) => a.localeCompare(b))) {
@@ -92,19 +92,24 @@ jobs:
               .filter(Boolean)
               .join(', ')
             const fix = item.fixAvailable === true
-              ? 'Yes'
+              ? 'Yes (non-breaking)'
               : item.fixAvailable === false
                 ? 'No'
                 : item.fixAvailable
-                  ? `Yes (update ${item.fixAvailable.name ?? name})`
+                  ? `Yes (${item.fixAvailable.name ?? name}@${item.fixAvailable.version ?? 'version unspecified'}; ${item.fixAvailable.isSemVerMajor ? 'major' : 'non-major'})`
                   : 'Unknown'
+            const nodes = item.nodes ?? []
+            const effects = item.effects ?? []
+            const locations = nodes.length > 0 ? nodes.join(', ') : 'not reported'
+            const affected = effects.length > 0 ? effects.join(', ') : 'none reported'
 
             console.log(
               `- ${name}: ${item.severity}; ${item.isDirect ? 'direct' : 'transitive'}; ` +
-              `range ${item.range}; advisory ${advisories || 'unspecified'}; fix ${fix}`,
+              `range ${item.range}; advisory ${advisories || 'unspecified'}; fix ${fix}; ` +
+              `nodes ${locations}; affected ${affected}`,
             )
             rows.push(
-              `| ${name} | ${item.severity} | ${item.isDirect ? 'Direct' : 'Transitive'} | ${advisories || '—'} | ${fix} |`,
+              `| ${name} | ${item.severity} | ${item.isDirect ? 'Direct' : 'Transitive'} | ${advisories || '—'} | ${fix} | ${locations} |`,
             )
           }
 
