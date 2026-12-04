@@ -119,7 +119,7 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
     role: 'Gemini وOpenRouter وGoogle Maps',
     reason: 'في بيان BDS المنشور في 2 مارس 2026، صُنفت Google صراحةً كـ Pressure Target / Divestment على خلفية Project Nimbus؛ وهذا يختلف عن تصنيف أهداف المقاطعة الاستهلاكية ذات الأولوية. لذلك أزلنا المسارات غير الضرورية.',
     interim: 'حُذف Gemini وOpenRouter من مسار المساعد، وأزيل حقل Google Maps، وأصبحت إرشادات 2FA عامة لتطبيقات TOTP.',
-    target: 'الكود يسمح فقط بمزودي AI مباشرين (Groq أو Cerebras) دون وسيط، لكن جرد متغيرات مشروع Vercel في 2026-12-05 لم يجد مفتاحًا لأي منهما؛ لذلك المساعد غير مهيأ حاليًا على الاستضافة. لا نعيد Gemini أو OpenRouter. الخرائط عبر OpenStreetMap، ولا نعتمد Google Business Profile أو Search Console.',
+    target: 'الكود يسمح فقط بمزودي AI مباشرين (Groq أو Cerebras) دون وسيط، لكن جرد متغيرات مشروع Vercel في 2026-12-05 لم يجد مفتاحًا لأي منهما؛ لذلك لا نثبت تهيئة المساعد على الاستضافة قبل مراجعة متغيرات الفريق المشتركة والبيئات الأخرى. لا نعيد Gemini أو OpenRouter. الخرائط عبر OpenStreetMap، ولا نعتمد Google Business Profile أو Search Console.',
     sources: [
       { label: 'BDS: Google ضمن أهداف الضغط التقنية', url: 'https://bdsmovement.net/news/palestinians-call-increased-pressure-tech-companies-powering-israel%E2%80%99s-occupation-and-gaza' },
     ],
@@ -152,8 +152,8 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
     name: 'Groq وCerebras',
     status: 'مسموحان في الكود · غير مهيأين على Vercel',
     role: 'مزودا النماذج المباشران للمساعد وتحويل الصوت',
-    reason: 'حُصر الكود في اتصال مباشر بأحدهما، لكن جرد أسماء متغيرات مشروع Vercel بتاريخ 2026-12-05 لم يجد GROQ_API_KEY أو CEREBRAS_API_KEY. لم تُقرأ قيم أسرار.',
-    interim: 'لا يعمل المساعد على Vercel حتى يُضاف مفتاح مباشر. لا نعيد Gemini أو OpenRouter كحل مؤقت، ولا نرسل الرسائل إلى وسيط غير معتمد.',
+    reason: 'حُصر الكود في اتصال مباشر بأحدهما، لكن جرد متغيرات المشروع في Vercel بتاريخ 2026-12-05 لم يجد GROQ_API_KEY أو CEREBRAS_API_KEY. لم نتمكن من حصر متغيرات الفريق المشتركة أو ملفات المالك المحلية؛ ولم تُقرأ أي قيم أسرار.',
+    interim: 'لا نعلن عمل المساعد على Vercel حتى نتحقق من وجود مفتاح مباشر في إعدادات المشروع أو الفريق. لا نعيد Gemini أو OpenRouter كحل مؤقت، ولا نرسل الرسائل إلى وسيط غير معتمد.',
     target: 'بعد مراجعة عقد المزود والاحتفاظ والتدريب ومكان المعالجة والمعالجين الفرعيين، يضيف المالك مفتاحًا مباشرًا واحدًا في البيئات المطلوبة، أو يقرر إبقاء المساعد متوقفًا.',
   },
   {
