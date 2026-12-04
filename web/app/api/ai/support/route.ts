@@ -21,6 +21,7 @@ const schema = z.object({
 })
 
 let limiter: Ratelimit | null = null
+let ipLimiter: Ratelimit | null = null
 
 function getLimiter(): Ratelimit | null {
   if (limiter) return limiter
@@ -37,6 +38,21 @@ function getLimiter(): Ratelimit | null {
   return limiter
 }
 
+function getIpLimiter(): Ratelimit | null {
+  if (ipLimiter) return ipLimiter
+  const url = process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  if (!url || !token) return null
+
+  ipLimiter = new Ratelimit({
+    redis: new Redis({ url, token }),
+    limiter: Ratelimit.slidingWindow(20, '10 m'),
+    analytics: false,
+    prefix: 'support-bot-ip',
+  })
+  return ipLimiter
+}
+
 export async function POST(request: Request) {
   const supabase = await createClient()
   const {
@@ -44,19 +60,25 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser()
 
   let rl: Ratelimit | null
+  let ipRl: Ratelimit | null
   try {
     rl = getLimiter()
+    ipRl = getIpLimiter()
   } catch {
     return NextResponse.json({ ok: false, error: 'خدمة الدعم غير متاحة مؤقتًا' }, { status: 503 })
   }
-  if (!rl) {
+  if (!rl || !ipRl) {
     return NextResponse.json({ ok: false, error: 'خدمة الدعم غير متاحة مؤقتًا' }, { status: 503 })
   }
 
-  const key = user?.id ?? (await getClientIp())
+  const ip = await getClientIp()
+  const userKey = user?.id ?? `anonymous:${ip}`
   try {
-    const { success } = await rl.limit(key)
-    if (!success) {
+    const [userResult, ipResult] = await Promise.all([
+      rl.limit(userKey),
+      ipRl.limit(ip),
+    ])
+    if (!userResult.success || !ipResult.success) {
       return NextResponse.json(
         { ok: false, error: 'عدد كبير من الأسئلة — استنى 10 دقايق' },
         { status: 429 },
