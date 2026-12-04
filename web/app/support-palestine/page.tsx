@@ -117,7 +117,7 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
     name: 'Google / Alphabet',
     status: 'أزيلت تكاملات AI والخرائط',
     role: 'Gemini وOpenRouter وGoogle Maps',
-    reason: 'BDS تصنف Google ضمن أهداف الضغط المرتبطة بمشروع Nimbus؛ لذلك أزلنا المسارات التي لم تكن ضرورية.',
+    reason: 'في بيان BDS المنشور في 2 مارس 2026، صُنفت Google صراحةً كـ Pressure Target / Divestment على خلفية Project Nimbus؛ وهذا يختلف عن تصنيف أهداف المقاطعة الاستهلاكية ذات الأولوية. لذلك أزلنا المسارات غير الضرورية.',
     interim: 'حُذف Gemini وOpenRouter من مسار المساعد، وأزيل حقل Google Maps، وأصبحت إرشادات 2FA عامة لتطبيقات TOTP.',
     target: 'Groq وCerebras مباشرة للمساعد مع استمرار تدقيقهما، وOpenStreetMap للخرائط من الإحداثيات. لا نعتمد Google Business Profile أو Search Console.',
     sources: [
