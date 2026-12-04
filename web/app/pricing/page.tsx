@@ -6,7 +6,7 @@ import {
   CheckCircleIcon,
   ShieldCheckIcon,
   TrendingUpIcon,
-  SparklesIcon,
+  HeartIcon,
 } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
 import PlanCard from '@/components/plan-card'
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'الباقات',
-  description: 'باقات للبايع — ابدأ مجاناً 30 يوم',
+  description: 'قارن أسعار ومدد ومزايا باقات EAH للأنشطة المحلية.',
 }
 
 export default async function PricingPage() {
@@ -30,6 +30,11 @@ export default async function PricingPage() {
   ])
 
   const isMerchant = !!business
+  const planCtaHref = isMerchant
+    ? '/merchant/subscription'
+    : session
+      ? '/merchant/apply'
+      : '/auth?next=/merchant/apply'
 
   return (
     <main className={styles.page}>
@@ -48,10 +53,11 @@ export default async function PricingPage() {
         <div className={styles.heroGlow} aria-hidden />
         <div className={styles.heroContent}>
           <h1 className={styles.heroTitle}>
-            سجّل نشاطك — <span className={styles.accent}>مجاناً 30 يوم</span>
+            ابدأ بنشاطك — <span className={styles.accent}>التسجيل مجاني</span>
           </h1>
           <p className={styles.heroDesc}>
-            جرّب كل حاجة بدون دفع. لو عاجبك — اشترك. لو لأ — من غير أي التزام.
+            سجّل نشاطك بدون رسوم تسجيل. بعد المراجعة، قارن المزايا والأسعار حسب مدة كل باقة، واطلب
+            التفعيل من لوحة البايع.
           </p>
 
           <div className={styles.heroPills}>
@@ -63,10 +69,10 @@ export default async function PricingPage() {
               <CheckCircleIcon size={14} />
               صفر رسوم تسجيل
             </span>
-            <span className={styles.pill}>
-              <SparklesIcon size={14} />
-              5% من كل جنيه لفلسطين
-            </span>
+            <Link href="/support-palestine" className={styles.pill}>
+              <HeartIcon size={14} />
+              فلسطين في القلب
+            </Link>
           </div>
         </div>
       </section>
@@ -74,31 +80,40 @@ export default async function PricingPage() {
       {/* ─── Plans Grid ─── */}
       <section className={styles.plansSection}>
         <div className={styles.plansGrid}>
-          {plans.map((plan, i) => (
-            <PlanCard key={plan.id} plan={plan} featured={i === 1} />
+          {plans.map((plan) => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              ctaHref={planCtaHref}
+              ctaLabel={
+                isMerchant
+                  ? plan.price_egp === 0
+                    ? 'إدارة الاشتراك'
+                    : 'اطلب الباقة دي'
+                  : plan.price_egp === 0
+                    ? 'سجّل نشاطك مجانًا'
+                    : 'سجّل نشاطك أولًا'
+              }
+            />
           ))}
         </div>
       </section>
 
-      {/* ─── Why cheap message ─── */}
+      {/* ─── Plan transparency ─── */}
       <section className={styles.noteSection}>
         <div className={styles.note}>
           <span className={styles.noteIcon}>
             <TrendingUpIcon size={22} />
           </span>
           <div className={styles.noteBody}>
-            <h3 className={styles.noteTitle}>ليه الأسعار دي؟</h3>
+            <h3 className={styles.noteTitle}>اختار حسب احتياج نشاطك</h3>
             <p className={styles.noteText}>
-              عارفين إننا <strong>أرخص من السوق — بكتير</strong>. اخترنا كده عشان
-              <strong> نكبر معاكم مش عليكم</strong>.
+              الباقة الأساسية مناسبة للبداية، والباقات المدفوعة تضيف مزايا موضحة داخل كل بطاقة.
+              السعر المعروض هو إجمالي مدة الباقة المكتوبة بجواره، وليس سعرًا شهريًا موحدًا.
             </p>
             <p className={styles.noteText}>
-              كل جنيه بيدخلنا — <strong>5% منه بيروح لفلسطين 🇵🇸</strong>، والباقي بيرجع ليك في صورة{' '}
-              <strong>خدمة 24 ساعة</strong>،<strong> سيرفرات أقوى</strong>، و
-              <strong>ميزات جديدة كل شهر</strong>.
-            </p>
-            <p className={styles.noteText}>
-              <strong>الأسعار دي لفترة محدودة — استفيد دلوقتي.</strong>
+              لا توجد عمولة على الطلبات. و«فلسطين في القلب» جزء من هوية EAH؛ أي مبادرة دعم مالي
+              سنعلن تفاصيلها ونسبها بعد اعتماد آلية موثقة ونشر ما يثبت التحويل والجهة المستفيدة.
             </p>
           </div>
         </div>
@@ -120,7 +135,7 @@ export default async function PricingPage() {
           <>
             <Link href="/merchant/apply" className={styles.ctaBtn}>
               <CrownGoldIcon size={20} />
-              <span>سجّل نشاطك — ابدأ التجربة المجانية</span>
+              <span>سجّل نشاطك — ثم اختار الباقة المناسبة</span>
             </Link>
             <Link href="/advertise" className={styles.ctaSecondary}>
               <span>أو أعلن معانا ←</span>
@@ -130,7 +145,7 @@ export default async function PricingPage() {
           <>
             <Link href="/auth?next=/merchant/apply" className={styles.ctaBtn}>
               <CrownGoldIcon size={20} />
-              <span>سجّل حسابك — ابدأ مجاناً</span>
+              <span>سجّل حسابك — وابدأ تسجيل نشاطك</span>
             </Link>
             <Link href="/advertise" className={styles.ctaSecondary}>
               <span>أو أعلن معانا ←</span>
