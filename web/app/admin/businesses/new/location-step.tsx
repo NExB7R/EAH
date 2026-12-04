@@ -100,9 +100,10 @@ export default function LocationStep({ data, errors, update, onNext }: Props) {
           </div>
 
           <div className={styles.contactsList}>
-            {data.contacts.map((contact) => (
+            {data.contacts.map((contact, index) => (
               <div key={contact.tempId} className={styles.contactRow}>
                 <select
+                  aria-label={`نوع وسيلة التواصل ${index + 1}`}
                   value={contact.kind}
                   onChange={(e) => {
                     const kind = e.target.value as ContactKind
@@ -134,6 +135,7 @@ export default function LocationStep({ data, errors, update, onNext }: Props) {
                 </select>
 
                 <input
+                  aria-label={`رقم التواصل ${index + 1}`}
                   type="tel"
                   inputMode="numeric"
                   value={contact.value}
@@ -178,7 +180,7 @@ export default function LocationStep({ data, errors, update, onNext }: Props) {
                     })
                   }}
                   className={styles.contactRemove}
-                  aria-label="حذف"
+                  aria-label={`حذف رقم التواصل ${index + 1}`}
                 >
                   <CloseIcon size={14} />
                 </button>
