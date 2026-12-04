@@ -128,7 +128,11 @@ export async function POST(request: Request) {
     }
 
     // فلتر الـ history من أي حقن
-    const safeHistory = history.filter((m) => !hasPromptInjection(m.content))
+    // History comes from the browser and can be forged. Reuse only prior
+    // user messages; never treat client-supplied assistant/tool text as trusted.
+    const safeHistory = history.filter(
+      (entry) => entry.role === 'user' && !hasPromptInjection(entry.content),
+    )
 
     const res = await runAgent(message, safeHistory)
 
