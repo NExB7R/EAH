@@ -195,7 +195,9 @@ export default async function HelpPage() {
           <details className={styles.faqItem}>
             <summary>إزاي أحذف حسابي؟</summary>
             <p>
-              كلمنا من <Link href="/contact">صفحة التواصل</Link> وهيتم الحذف خلال 7 أيام.
+              لا يوجد حاليًا حذف ذاتي للحساب أو مهلة حذف معلنة. مسار استقبال طلبات الخصوصية وتنفيذها
+              ما زال مطلوبًا قبل الإطلاق العام. راجع <Link href="/privacy">سياسة الخصوصية</Link> لمعرفة
+              الحقوق والإجراءات المتاحة حاليًا.
             </p>
           </details>
           <details className={styles.faqItem}>
