@@ -78,7 +78,11 @@
 }
 
 .label {
+  display: -webkit-box;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--text-primary);
   font-size: clamp(0.62rem, 2.1vw, 0.72rem);
   font-weight: 850;

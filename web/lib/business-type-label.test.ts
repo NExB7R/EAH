@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getBusinessTypeLabel } from './business-type-label'
+import { getBusinessTypeLabel, normalizeApprovedCustomBusinessTypes } from './business-type-label'
 
 describe('getBusinessTypeLabel', () => {
   it('uses the built-in "other" label before custom-type approval', () => {
@@ -40,5 +40,26 @@ describe('getBusinessTypeLabel', () => {
         business_type_status: 'approved',
       }),
     ).toBe('أخرى')
+  })
+})
+
+
+describe('normalizeApprovedCustomBusinessTypes', () => {
+  it('trims labels, ignores blanks, deduplicates, and sorts Arabic categories', () => {
+    expect(
+      normalizeApprovedCustomBusinessTypes([
+        ' مغسلة ملابس ',
+        'مطاعم',
+        'مغسلة   ملابس',
+        '',
+        null,
+        '  ',
+        'مركز صيانة',
+      ]),
+    ).toEqual([
+      { key: 'مركز صيانة', label: 'مركز صيانة', value: 'مركز صيانة' },
+      { key: 'مغسلة ملابس', label: 'مغسلة ملابس', value: 'مغسلة ملابس' },
+      { key: 'مطاعم', label: 'مطاعم', value: 'مطاعم' },
+    ])
   })
 })

@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache'
+import { normalizeApprovedCustomBusinessTypes } from '../business-type-label'
 import { createServiceClient } from '@/lib/supabase/service'
 import { sortByTrend } from '@/lib/ranking'
 import { getBusinessReputationScore } from '@/lib/reputation'
@@ -12,6 +13,7 @@ import { isPromotionActive } from './promotion-status'
 import {
   getPublishedBusinessLimit,
   onlyPublicBusinessRows,
+  withoutQaFixtureBusinessRows,
   shouldIncludeQaFixturesInLocalDemo,
   QA_DISCOVERY_CACHE_VARIANT,
 } from './published-business-pool'
@@ -236,6 +238,58 @@ export const getPublishedBusinesses = unstable_cache(
     return normalized.sort((a, b) => getBusinessReputationScore(b) - getBusinessReputationScore(a))
   },
   ['businesses-published-v7', QA_DISCOVERY_CACHE_VARIANT],
+  { revalidate: 60, tags: ['businesses'] },
+)
+
+const HOME_CATEGORY_PAGE_SIZE = 500
+
+/**
+ * Custom homepage categories appear only when an activity is both published
+ * and explicitly approved by an admin. Draft, pending, rejected and QA rows
+ * never enter the public category strip.
+ */
+export const getApprovedHomeCustomBusinessTypes = unstable_cache(
+  async () => {
+    const supabase = createServiceClient()
+    const rows: Array<{ is_published: boolean; slug: string; custom_business_type: string | null }> =
+      []
+
+    for (let offset = 0; ; offset += HOME_CATEGORY_PAGE_SIZE) {
+      let query = supabase
+        .from('businesses')
+        .select('is_published, slug, custom_business_type')
+        .eq('is_published', true)
+        .eq('business_type', 'misc')
+        .eq('business_type_status', 'approved')
+        .not('custom_business_type', 'is', null)
+
+      if (!shouldIncludeQaFixturesInLocalDemo()) {
+        query = query
+          .not('slug', 'ilike', 'qa-test-%')
+          .not('slug', 'ilike', 'eah-qa-test-%')
+      }
+
+      const { data, error } = await query
+        .order('slug', { ascending: true })
+        .range(offset, offset + HOME_CATEGORY_PAGE_SIZE - 1)
+
+      if (error) {
+        console.error('[data] getApprovedHomeCustomBusinessTypes error:', error.message)
+        return []
+      }
+
+      const publicRows = onlyPublicBusinessRows(data)
+      const eligibleRows = shouldIncludeQaFixturesInLocalDemo()
+        ? publicRows
+        : withoutQaFixtureBusinessRows(publicRows)
+      rows.push(...(eligibleRows as typeof rows))
+
+      if (!data || data.length < HOME_CATEGORY_PAGE_SIZE) break
+    }
+
+    return normalizeApprovedCustomBusinessTypes(rows.map((row) => row.custom_business_type))
+  },
+  ['home-approved-custom-business-types-v1', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses'] },
 )
 

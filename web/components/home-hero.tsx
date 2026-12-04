@@ -52,7 +52,9 @@ export default async function HomeHero({ isLoggedIn, hasBusiness }: Props) {
         </Suspense>
 
         <div className={styles.categoryWrap}>
-          <CategoryChips />
+          <Suspense fallback={<div className={styles.categoryFallback} aria-hidden="true" />}>
+            <CategoryChips />
+          </Suspense>
         </div>
       </div>
     </section>

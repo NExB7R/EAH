@@ -271,3 +271,14 @@
 }
 
 
+
+
+.categoryFallback {
+  min-height: 72px;
+}
+
+@media (min-width: 640px) {
+  .categoryFallback {
+    min-height: 76px;
+  }
+}
