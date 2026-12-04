@@ -21,6 +21,23 @@ import styles from './subscription.module.css'
 
 export const dynamic = 'force-dynamic'
 
+function getDurationLabel(days: number): string {
+  switch (days) {
+    case 30:
+      return 'شهر واحد'
+    case 90:
+      return '3 شهور'
+    case 180:
+      return '6 شهور'
+    case 365:
+      return 'سنة واحدة'
+    case 3650:
+      return '10 سنوات'
+    default:
+      return `${days} يوم`
+  }
+}
+
 export default async function MerchantSubscriptionPage() {
   const session = await getUserSession()
   if (!session) redirect('/auth?next=/merchant/subscription')
@@ -147,7 +164,9 @@ export default async function MerchantSubscriptionPage() {
                   ) : (
                     <>
                       <span className={styles.price}>{plan.price_egp}</span>
-                      <span className={styles.currency}>ج.م / شهر</span>
+                      <span className={styles.currency}>
+                        ج.م — كامل مدة {getDurationLabel(plan.duration_days)}
+                      </span>
                     </>
                   )}
                 </div>
