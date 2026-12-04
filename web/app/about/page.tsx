@@ -315,7 +315,7 @@ export default async function AboutPage() {
               <span className={styles.palestineFlag}>🇵🇸</span>
               <h2 className={styles.palestineTitle}>فلسطين في القلب</h2>
               <p className={styles.palestineText}>
-                EAH منصة فلسطينية الهوى، مصرية الجذور. بنخصص 2% من دخل الباقات لصندوق دعم فلسطين.
+                EAH منصة فلسطينية الهوى، مصرية الجذور. بنؤمن بدعم أهلنا في فلسطين، وهنعلن تفاصيل أي مساهمة مالية بعد اعتماد نسبتها وآلية تحويلها ونشر ما يثبتها.
               </p>
               <Link href="/support-palestine" className={styles.btnGhost}>
                 اعرف أكتر
