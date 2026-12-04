@@ -1,4 +1,14 @@
-export type PaidPlanFeature = 'featured_badge' | 'featured_home'
+export type PaidPlanFeature =
+  | 'featured_badge'
+  | 'featured_home'
+  | 'offers_gallery'
+  | 'full_stats'
+  | 'pdf_reports'
+  | 'trend_eligibility'
+  | 'reply_to_reviews'
+  | 'crm_basic'
+  | 'crm_full'
+  | 'dedicated_support'
 
 export type SubscriptionEntitlementSnapshot = {
   status: string
