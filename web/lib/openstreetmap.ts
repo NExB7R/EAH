@@ -47,7 +47,7 @@ export function buildOpenStreetMapEmbedUrl(
   }
 
   const span = 0.005
-  const roundCoordinate = (value: number) => Number(value.toFixed(7))
+  const roundCoordinate = (value: number) => Number(value.toFixed(8))
   const minLat = roundCoordinate(Math.max(-85.05112878, coordinates.lat - span))
   const maxLat = roundCoordinate(Math.min(85.05112878, coordinates.lat + span))
   const minLng = roundCoordinate(Math.max(-180, coordinates.lng - span))
