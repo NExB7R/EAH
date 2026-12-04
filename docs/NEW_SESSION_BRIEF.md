@@ -7,12 +7,12 @@
 ## أحدث تحديث تشغيلي — 2026-12-04
 
 - آخر main commit: `c94031a876eda78fcad411855bedcfeba189a2a3`؛ آخر commit لتطبيق EAH: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
-- أزيل Gemini وOpenRouter ومضيفه من CSP؛ المساعد يتصل مباشرة بـGroq وCerebras. أزيل Google Maps URL وأصبحت روابط الأنشطة من الإحداثيات عبر OpenStreetMap.
+- أزيل Gemini وOpenRouter ومضيفه من CSP؛ الكود يسمح فقط باتصال مباشر بـGroq أو Cerebras. لكن جرد Vercel بتاريخ 2026-12-05 لا يحتوي مفتاح أي منهما، لذلك المساعد غير مهيأ على الاستضافة حتى يضيف المالك مفتاحًا مباشرًا بعد اعتماد المورد. أزيل Google Maps URL وأصبحت روابط الأنشطة من الإحداثيات عبر OpenStreetMap.
 - صفحة `/support-palestine` تعرض الموردين المؤقتين ومصادرهم وخطة الانتقال، وتفصح عن FCM في Chrome وعن مراجعة OSMF/tiles/CDN.
 - Quality Gate [47371884097](https://github.com/NExB7R/EAH/actions/runs/47371884097) وCodeQL [47371884145](https://github.com/NExB7R/EAH/actions/runs/47371884145) وInvariants [47371884102](https://github.com/NExB7R/EAH/actions/runs/47371884102) نجحت على `c94031a876eda78fcad411855bedcfeba189a2a3`. على SHA التطبيق `cb126f3dc74538baad6cd767e3fbab3e156f6a92`: 49 ملف اختبار / 313 اختبارًا؛ Build/TypeScript/ESLint/Stylelint ناجحة، وnpm audit للإنتاج صفر.
 - أضيف تقرير تدقيق كامل وأظهر 11 تبعية انتقالية: `cross-spawn` critical، `ws` high، ومجموعات `@typescript-eslint` و`fast-uri` و`minimatch` و`vite` moderate. كلها لديها fix متاح حسب npm، لكن لم يجرِ تغيير lockfile قبل مراجعة الآباء والاختبار.
 - RLS/pgTAP لم تُشغّل لعدم وجود QA DB مستقلة. Context Map آخر نجاح على SHA التطبيق `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
-- إجراء المالك: حذف `OPENROUTER_API_KEY` من Vercel Production/Preview/Development وإلغاء المفتاح. `GEMINI_API_KEY` غير موجود في inventory الحالي.
+- إجراء المالك: حذف `OPENROUTER_API_KEY` من Vercel Production/Preview/Development وإلغاء المفتاح. لا توجد `GEMINI_API_KEY` أو `GROQ_API_KEY` أو `CEREBRAS_API_KEY` في inventory مشروع Vercel؛ AI متوقف هناك حتى ضبط مفتاح مباشر بعد قرار المالك.
 - Cloudinary يحتاج نقل الصور؛ GitHub/Microsoft وVercel بانتظار قرار انتقال؛ Chrome Push يمر عبر FCM؛ OSM tile/CDN يحتاج تدقيقًا.
 - لا Deploy ولا تغييرات Supabase أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. E2E والفحص البصري وQA DB ومراجعة dependencies مفتوحة.
 

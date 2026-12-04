@@ -1,3 +1,14 @@
+## استكمال جرد AI على Vercel — 2026-12-05
+
+- جرى فحص أسماء project-level environment variables في Vercel مع `decrypt=false` فقط، دون الوصول إلى قيم أي secret.
+- الموجود: `OPENROUTER_API_KEY` في Production وPreview وDevelopment. غير الموجود: `GEMINI_API_KEY` و`GROQ_API_KEY` و`CEREBRAS_API_KEY` و`OPENROUTER_MODEL`.
+- الكود لا يستخدم OpenRouter أو Gemini؛ ويسمح فقط بمزودين مباشرين Groq/Cerebras. لذلك لا يوجد مفتاح مزود مباشر مهيأ في مشروع Vercel، والمساعد غير متاح على الاستضافة حتى يضيف المالك مفتاحًا بعد اعتماد المورد.
+- يلزم حذف مفتاح OpenRouter من البيئات الثلاث وإلغاؤه عند المزود. حذف الكود وحده لا يلغي المفتاح. لم نتمكن من حذف متغير Vercel آليًا، ولم نحاول استبداله بقيمة فارغة أو إخفاءه.
+- الجرد يخص project-level Vercel variables فقط؛ لم نتحقق من الملفات المحلية أو GitHub Actions secrets أو shared team variables. لا ترسل أي قيم سرية.
+- لم نضف مفتاحًا، ولم نُعد Gemini/OpenRouter، ولم تتغير إعدادات الاستضافة أو البيانات.
+
+---
+
 ## شفافية خدمات الخرائط والإشعارات — 2026-12-05
 
 - أضيف تحقق موحد لإحداثيات OpenStreetMap قبل توليد رابط الخريطة أو معاينة iframe؛ لم تعد النصوص التي تحتوي أرقامًا جزئية أو إحداثيات خارج النطاق تُرسل إلى الخدمة.
