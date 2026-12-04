@@ -14,6 +14,7 @@ type Row = {
   is_trial: boolean
   starts_at: string | null
   expires_at: string | null
+  is_expired: boolean
   plan: { name_ar: string; price_egp: number; duration_days: number; trial_days: number } | null
   business: { name: string; slug: string } | null
 }
@@ -32,7 +33,15 @@ async function getSubscriptions(): Promise<Row[]> {
     .order('created_at', { ascending: false })
     .limit(200)
 
-  return (data ?? []) as unknown as Row[]
+  const nowMs = Date.now()
+  return ((data ?? []) as unknown as Omit<Row, 'is_expired'>[]).map((row) => {
+    const expiresAt = row.expires_at ? new Date(row.expires_at).getTime() : null
+    const is_expired =
+      (row.status === 'active' || row.status === 'trial') &&
+      expiresAt !== null &&
+      (!Number.isFinite(expiresAt) || expiresAt <= nowMs)
+    return { ...row, is_expired }
+  })
 }
 
 type SearchParams = { status?: string; q?: string }
@@ -48,9 +57,9 @@ function computeStats(subs: Row[]): Stats {
   const now = Date.now()
   const weekFromNow = now + 7 * 24 * 60 * 60 * 1000
   return {
-    active: subs.filter((s) => s.status === 'active').length,
+    active: subs.filter((s) => s.status === 'active' && !s.is_expired).length,
     pending: subs.filter((s) => s.status === 'pending').length,
-    trial: subs.filter((s) => s.status === 'trial' || s.is_trial).length,
+    trial: subs.filter((s) => !s.is_expired && (s.status === 'trial' || s.is_trial)).length,
     expiringSoon: subs.filter((s) => {
       if (s.status !== 'active' && s.status !== 'trial') return false
       if (!s.expires_at) return false
@@ -76,7 +85,11 @@ export default async function AdminSubscriptionsPage({
 
   // ─── Filter ───
   let filtered = all
-  if (statusFilter !== 'all') {
+  if (statusFilter === 'expired') {
+    filtered = filtered.filter((s) => s.status === 'expired' || s.is_expired)
+  } else if (statusFilter === 'active' || statusFilter === 'trial') {
+    filtered = filtered.filter((s) => s.status === statusFilter && !s.is_expired)
+  } else if (statusFilter !== 'all') {
     filtered = filtered.filter((s) => s.status === statusFilter)
   }
   if (q) {
