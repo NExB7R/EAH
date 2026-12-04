@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (139)
+## Lib (140)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -238,6 +238,7 @@
 | `ai/business-advisor.ts` | analyzeBusiness | EAH — AI Business Advisor (Analysis Engine) |
 | `ai/insight-period.ts` | getInsightDateRange | Normalize untrusted insight period input and derive one consistent time window. |
 | `ai/narrative.ts` | generateNarrative | EAH — AI Narrative Generator |
+| `ai/prompt-guard.ts` | hasPromptInjection | Detect common instruction-override attempts in user text or client history. |
 | `ai/providers.ts` | chatCompletion | EAH — AI Provider Router (Multi-Provider Fallback) |
 | `ai/retention.ts` | getPlanRetention | Derive report retention from the active catalogue's persisted price, |
 | `ai/search-input.ts` | sanitizeSearchInput | Sanitize free-text values before interpolating them into PostgREST filter |
