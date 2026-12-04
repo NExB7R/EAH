@@ -8,6 +8,7 @@ import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import OfferForm from './offer-form'
 import OfferList from './offer-list'
+import styles from './offers.module.css'
 
 export const dynamic = 'force-dynamic'
 
