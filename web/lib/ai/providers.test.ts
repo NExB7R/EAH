@@ -11,6 +11,8 @@ const DEPRECATED_MODELS = [
   'llama-3.3-70b-versatile', // Groq — اتشال 2026-10-07
   'gemini-2.0-flash', // Gemini — اتشال 2026-10-07
   'meta-llama/llama-3.3-70b-instruct:free', // OpenRouter — free tier اتشال
+  'google/gemini-2.5-flash', // OpenRouter — lifecycle ended 2026-10-20
+  'llama-3.3-70b', // Cerebras public endpoint no longer lists this model
 ]
 
 describe('AI provider models', () => {
