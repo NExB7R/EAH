@@ -3,16 +3,16 @@
   position: relative;
   margin: 0 0 18px;
   overflow: hidden;
-  color: var(--text-primary, #f4f2fa);
-  background: linear-gradient(160deg, #160d22 0%, #10091b 76%);
-  border: 1px solid #362344;
+  color: var(--text-primary);
+  background: var(--surface-gradient-soft);
+  border: 1px solid var(--purple-line);
   border-radius: var(--radius-22);
-  box-shadow: 0 12px 34px rgb(0 0 0 / 20%);
+  box-shadow: var(--shadow-base);
 }
 
 .featured {
-  border-color: #98702f;
-  box-shadow: 0 12px 34px rgb(112 74 10 / 10%);
+  border-color: var(--gold-line);
+  box-shadow: var(--shadow-base);
 }
 
 /* ─── Cover: مضغوط بس أنيق ─── */
@@ -25,7 +25,7 @@
   aspect-ratio: 21 / 8;
   background:
     radial-gradient(circle at 20% 24%, rgb(168 85 247 / 34%), transparent 48%),
-    linear-gradient(135deg, #211032, #09050f);
+    linear-gradient(135deg, var(--bg-surface), var(--bg-base));
 }
 
 .coverImg {
@@ -38,7 +38,7 @@
   inset: 0;
   background:
     radial-gradient(ellipse at 18% 24%, var(--purple-2-22), transparent 56%),
-    linear-gradient(135deg, var(--purple-2-12), rgba(10, 7, 20, 0.94));
+    var(--surface-gradient);
 }
 
 .coverOverlay {
@@ -46,7 +46,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(7 2 13 / 4%) 12%, rgb(7 2 13 / 10%) 48%, #10091b 100%),
+    linear-gradient(180deg, rgb(7 2 13 / 4%) 12%, rgb(7 2 13 / 10%) 48%, var(--bg-base) 100%),
     linear-gradient(90deg, rgb(7 2 13 / 18%), transparent 50%, rgb(7 2 13 / 10%));
 }
 
@@ -68,10 +68,10 @@
   width: 84px;
   height: 84px;
   overflow: hidden;
-  border: 3px solid #f0d6a2;
+  border: 3px solid var(--gold-light);
   border-radius: var(--radius-20);
-  background: #1b1028;
-  box-shadow: 0 0 0 4px #10091b;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 4px var(--bg-base);
 }
 
 .logoImg {
@@ -84,8 +84,8 @@
   height: 100%;
   align-items: center;
   justify-content: center;
-  color: #f5d9a7;
-  background: linear-gradient(135deg, #4b2870, #20122f);
+  color: var(--gold-light);
+  background: var(--surface-gradient);
   font-family: var(--font-display, inherit);
   font-size: 2.2rem;
   font-weight: 900;
@@ -105,7 +105,7 @@
 
 .name {
   margin: 0;
-  color: #fff;
+  color: var(--text-primary);
   font-family: var(--font-display, inherit);
   font-size: clamp(1.3rem, 2.8vw, 1.9rem);
   font-weight: 900;
@@ -119,10 +119,10 @@
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border: 1px solid #6cb3ff;
+  border: 1px solid var(--purple-light);
   border-radius: 999px;
-  color: #fff;
-  background: #174e8e;
+  color: var(--text-primary);
+  background: var(--purple-soft);
   font-size: 0.65rem;
   font-weight: 900;
 }
@@ -134,18 +134,18 @@
   align-items: center;
   gap: 6px 9px;
   margin-top: 7px;
-  color: #c9c2db;
+  color: var(--text-secondary);
   font-size: 0.76rem;
   font-weight: 750;
   line-height: 1.5;
 }
 
 .type {
-  color: #e2caff;
+  color: var(--purple-light);
 }
 
 .dot {
-  color: #776789;
+  color: var(--text-muted);
 }
 
 .area {
@@ -160,26 +160,26 @@
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border: 1px solid #493455;
+  border: 1px solid var(--purple-line);
   border-radius: 999px;
   font-size: 0.66rem;
   font-weight: 900;
 }
 
 .open {
-  color: #a3f5dc;
-  background: #10382f;
-  border-color: #277b69;
+  color: var(--teal);
+  background: var(--teal-06);
+  border-color: var(--teal-40);
 }
 
 .closed {
-  color: #ffc0c5;
-  background: #3c1a27;
-  border-color: #833749;
+  color: var(--red);
+  background: var(--bg-surface);
+  border-color: var(--red);
 }
 
 .distanceHero {
-  color: #f2e8ff;
+  color: var(--text-primary);
 }
 
 /* ─── Badges: compact pills ─── */
@@ -198,36 +198,36 @@
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border: 1px solid #513b64;
+  border: 1px solid var(--purple-line);
   border-radius: 999px;
-  color: #d6c6e7;
-  background: #21132f;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
   font-size: 0.65rem;
   font-weight: 850;
 }
 
-.tier_teal {
-  color: #a3f5dc;
-  background: #10382f;
-  border-color: #277b69;
+.tier_new {
+  color: var(--teal);
+  background: var(--teal-06);
+  border-color: var(--teal-40);
 }
 
 .tier_gold {
-  color: #ffdf9b;
-  background: #36250e;
-  border-color: #8b6a2a;
+  color: var(--gold-light);
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
 }
 
 .tier_purple {
-  color: #e2caff;
+  color: var(--purple-light);
   background: #2a1741;
   border-color: #694092;
 }
 
 .trust {
-  color: #ffdf9b;
-  background: #271d0c;
-  border-color: #6d552c;
+  color: var(--purple-light);
+  background: var(--purple-soft);
+  border-color: var(--purple-line);
 }
 
 /* ─── Stats: صف أفقي مضغوط ─── */
@@ -247,9 +247,9 @@
   justify-content: center;
   gap: 6px;
   padding: 8px 11px;
-  border: 1px solid #352344;
+  border: 1px solid var(--purple-line);
   border-radius: 11px;
-  background: #170d23;
+  background: var(--bg-surface);
 }
 
 .ratingBig {
@@ -269,7 +269,7 @@
 }
 
 .ratingValue {
-  color: #ffdf86;
+  color: var(--gold-light);
   font-family: var(--font-display, inherit);
   font-size: 1.3rem;
   font-weight: 900;
@@ -279,23 +279,23 @@
 
 .ratingStars {
   display: inline-flex;
-  color: #ffdf86;
+  color: var(--gold-light);
 }
 
 .ratingCount {
-  color: #b9abc9;
+  color: var(--text-muted);
   font-size: 0.65rem;
   font-weight: 750;
 }
 
 .ratingEmpty {
-  color: #d1c1e0;
+  color: var(--text-secondary);
   font-size: 0.7rem;
   font-weight: 800;
 }
 
 .statValue {
-  color: #fff;
+  color: var(--text-primary);
   font-family: var(--font-display, inherit);
   font-size: 1rem;
   font-weight: 900;
@@ -304,7 +304,7 @@
 }
 
 .statLabel {
-  color: #b9abc9;
+  color: var(--text-muted);
   font-size: 0.62rem;
   font-weight: 750;
 }
@@ -313,9 +313,9 @@
 .hook {
   margin: 8px 0 0;
   padding: 7px 11px;
-  border: 1px solid rgba(179, 107, 242, 0.25);
+  border: 1px solid var(--purple-line);
   border-radius: var(--radius-10);
-  color: #e8e2f0;
+  color: var(--text-secondary);
   background: var(--purple-2-08);
   font-size: 0.78rem;
   font-weight: 600;
@@ -385,7 +385,7 @@
     width: 68px;
     height: 68px;
     border-radius: var(--radius-14);
-    box-shadow: 0 0 0 3px #10091b;
+    box-shadow: 0 0 0 3px var(--bg-base);
   }
 
   .info {
