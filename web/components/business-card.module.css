@@ -185,7 +185,7 @@
   display: -webkit-box;
   overflow: hidden;
   margin: 0;
-  color: #fff;
+  color: var(--text-primary);
   font-family: var(--font-display, inherit);
   font-size: clamp(1rem, 1.55vw, 1.22rem);
   font-weight: 900;
@@ -271,8 +271,8 @@
 
 .channelOrder {
   color: var(--purple-light);
-  background: #2a1741;
-  border-color: #694092;
+  background: var(--purple-soft);
+  border-color: var(--purple-line);
 }
 
 .channelUnavailable {
