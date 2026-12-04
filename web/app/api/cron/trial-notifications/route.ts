@@ -78,64 +78,157 @@ function daysElapsed(startsAt: string | null, now: Date, fallback: number): numb
   return Math.floor((now.getTime() - start) / (24 * 60 * 60 * 1000))
 }
 
-// ─── Downgrade تجارب منتهية → basic ───
-async function downgradeExpiredTrials(
+// ─── Legacy trial-only fallback — used only until the atomic DB migration is applied.
+async function downgradeExpiredTrialsLegacy(
   supabase: ReturnType<typeof createServiceClient>,
   now: Date,
 ): Promise<{ count: number; ids: string[] }> {
-  // 1) جيب التجارب المنتهية
-  const { data: expired } = await supabase
+  const { data: expired, error: readError } = await supabase
     .from('business_subscriptions')
     .select('id, business_id, business:businesses(name, owner_profile_id)')
     .eq('status', 'trial')
     .eq('is_trial', true)
     .lt('expires_at', now.toISOString())
 
+  if (readError) throw readError
   if (!expired || expired.length === 0) return { count: 0, ids: [] }
 
-  // 2) جيب باقة basic
-  const { data: basicPlan } = await supabase
+  const { data: basicPlan, error: planError } = await supabase
     .from('subscription_plans')
-    .select('id')
+    .select('id, duration_days')
     .eq('code', 'basic')
     .eq('is_active', true)
     .maybeSingle()
 
-  if (!basicPlan) return { count: 0, ids: [] }
+  if (planError) throw planError
+  if (!basicPlan) throw new Error('Active basic subscription plan is unavailable')
 
-  const ids = expired.map((e) => e.id as string)
-
-  // 3) حدّث الاشتراكات → expired
-  await supabase
+  const ids = expired.map((row) => row.id as string)
+  const { error: updateError } = await supabase
     .from('business_subscriptions')
     .update({ status: 'expired', updated_at: now.toISOString() })
     .in('id', ids)
+    .eq('status', 'trial')
 
-  // 4) إشعار للتاجر + إنشاء اشتراك basic جديد
+  if (updateError) throw updateError
+
   for (const sub of expired) {
-    const biz = sub.business as unknown as { name: string; owner_profile_id: string | null } | null
-    if (!biz?.owner_profile_id) continue
+    const business = sub.business as unknown as
+      | { name: string; owner_profile_id: string | null }
+      | null
 
-    // اشتراك basic جديد (3650 يوم = 10 سنين — عملياً "دائم")
-    await supabase.from('business_subscriptions').insert({
+    const { error: insertError } = await supabase.from('business_subscriptions').insert({
       business_id: sub.business_id,
       plan_id: basicPlan.id,
       status: 'active',
       is_trial: false,
       starts_at: now.toISOString(),
-      expires_at: new Date(now.getTime() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
+      expires_at: new Date(
+        now.getTime() + (basicPlan.duration_days ?? 3650) * 24 * 60 * 60 * 1000,
+      ).toISOString(),
     })
 
-    await createNotification({
-      userId: biz.owner_profile_id,
-      type: 'admin',
-      title: 'انتهت تجربتك المجانية',
-      body: `تجربة "${biz.name}" انتهت — رجعت للباقة الأساسية. اشترك دلوقتي واسترجع كل المزايا.`,
-      deepLink: '/merchant/subscription',
-    })
+    if (insertError) {
+      console.error('[trial-notifications] legacy basic fallback insert failed:', {
+        subscriptionId: sub.id,
+        error: insertError.message,
+      })
+      continue
+    }
+
+    if (!business?.owner_profile_id) continue
+    try {
+      await createNotification({
+        userId: business.owner_profile_id,
+        type: 'admin',
+        title: 'انتهت تجربتك المجانية',
+        body: `تجربة "${business.name}" انتهت — رجعت للباقة الأساسية. اشترك دلوقتي واسترجع كل المزايا.`,
+        deepLink: '/merchant/subscription',
+      })
+    } catch (notificationError) {
+      console.error(
+        '[trial-notifications] legacy notification failed:',
+        notificationError instanceof Error ? notificationError.message : 'unknown error',
+      )
+    }
   }
 
   return { count: ids.length, ids }
+}
+
+type ExpiredSubscription = {
+  subscription_id: string
+  business_id: string
+  business_name: string
+  owner_profile_id: string | null
+  old_plan_code: string | null
+  was_trial: boolean
+  expires_at: string
+  basic_subscription_id: string
+}
+
+type ExpiryRun = {
+  count: number
+  ids: string[]
+  mode: 'atomic' | 'legacy_trials_only'
+}
+
+async function expireDueSubscriptions(
+  supabase: ReturnType<typeof createServiceClient>,
+  now: Date,
+): Promise<ExpiryRun> {
+  const { data, error } = await supabase.rpc('expire_business_subscriptions', {
+    p_now: now.toISOString(),
+    p_limit: 500,
+  })
+
+  if (error) {
+    const migrationMissing =
+      error.code === 'PGRST202' ||
+      error.code === '42883' ||
+      /expire_business_subscriptions.*(not found|does not exist)|schema cache/i.test(error.message)
+
+    if (!migrationMissing) throw error
+
+    console.error(
+      '[subscription-expiry] atomic RPC is not installed; using the trial-only compatibility path',
+    )
+    const legacy = await downgradeExpiredTrialsLegacy(supabase, now)
+    return { ...legacy, mode: 'legacy_trials_only' }
+  }
+
+  const result = data as
+    | { ok: boolean; count?: number; subscriptions?: ExpiredSubscription[] }
+    | null
+  if (!result?.ok) throw new Error('Subscription expiry RPC returned an invalid response')
+
+  const expired = result.subscriptions ?? []
+  for (const item of expired) {
+    if (!item.owner_profile_id) continue
+
+    try {
+      await createNotification({
+        userId: item.owner_profile_id,
+        type: 'admin',
+        title: item.was_trial ? 'انتهت تجربتك المجانية' : 'انتهى اشتراك نشاطك',
+        body: item.was_trial
+          ? `تجربة "${item.business_name}" انتهت — رجع النشاط للباقة الأساسية. تقدر تطلب باقة جديدة في أي وقت.`
+          : `انتهى اشتراك "${item.business_name}" — رجع النشاط للباقة الأساسية، وتقدر تطلب تجديد الباقة من لوحة الاشتراك.`,
+        deepLink: '/merchant/subscription',
+      })
+    } catch (notificationError) {
+      console.error(
+        '[subscription-expiry] notification failed:',
+        notificationError instanceof Error ? notificationError.message : 'unknown error',
+      )
+    }
+  }
+
+  return {
+    count: result.count ?? expired.length,
+    ids: expired.map((item) => item.subscription_id),
+    mode: 'atomic',
+  }
 }
 
 export async function GET(req: Request) {
@@ -147,7 +240,7 @@ export async function GET(req: Request) {
     const now = new Date()
 
     // 1) Downgrade التجارب المنتهية أولاً
-    const downgraded = await downgradeExpiredTrials(supabase, now)
+    const expiry = await expireDueSubscriptions(supabase, now)
 
     // 2) إشعارات الـ milestones للتجارب النشطة
     const { data: subs, error } = await supabase
@@ -223,7 +316,8 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       ok: true,
-      downgraded: downgraded.count,
+      expiredAndDowngraded: expiry.count,
+      expiryMode: expiry.mode,
       checked: rows.length,
       sent,
       summary,
