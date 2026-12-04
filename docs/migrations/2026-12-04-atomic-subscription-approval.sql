@@ -268,3 +268,173 @@ GRANT EXECUTE ON FUNCTION public.start_business_trial(uuid, integer, uuid)
 
 COMMENT ON FUNCTION public.start_business_trial(uuid, integer, uuid)
   IS 'Starts a one-time 30-day trial only for the verified owner or admin; atomically expires the free base plan and never replaces a paid active plan.';
+
+
+-- Expire paid plans and trials on a schedule, then restore the free base plan.
+-- The switch is atomic and serializes with approval/trial activation.
+CREATE OR REPLACE FUNCTION public.expire_business_subscriptions(
+  p_now timestamptz DEFAULT pg_catalog.clock_timestamp(),
+  p_limit integer DEFAULT 500
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+  v_basic_plan_id uuid;
+  v_basic_duration integer;
+  v_business_id uuid;
+  v_old record;
+  v_new_subscription_id uuid;
+  v_expired jsonb := '[]'::jsonb;
+  v_count integer := 0;
+BEGIN
+  IF pg_catalog.current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN
+    RAISE EXCEPTION 'service_role_required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_now IS NULL OR p_limit IS NULL OR p_limit < 1 OR p_limit > 1000 THEN
+    RAISE EXCEPTION 'subscription_expiry_input_invalid'
+      USING ERRCODE = '22023';
+  END IF;
+
+  SELECT plan.id, plan.duration_days
+    INTO v_basic_plan_id, v_basic_duration
+  FROM public.subscription_plans AS plan
+  WHERE plan.code = 'basic'
+    AND plan.is_active IS TRUE
+    AND plan.price_egp = 0
+  LIMIT 1;
+
+  IF v_basic_plan_id IS NULL OR v_basic_duration IS NULL OR v_basic_duration < 1 THEN
+    RAISE EXCEPTION 'active_basic_plan_missing'
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  -- Candidate discovery is non-locking. The per-business advisory lock below
+  -- serializes this worker with approval and trial activation transactions.
+  FOR v_business_id IN
+    SELECT DISTINCT subscription.business_id
+    FROM public.business_subscriptions AS subscription
+    WHERE subscription.status IN ('active', 'trial')
+      AND subscription.expires_at IS NOT NULL
+      AND subscription.expires_at <= p_now
+      AND (subscription.starts_at IS NULL OR subscription.starts_at <= p_now)
+    ORDER BY subscription.business_id
+    LIMIT p_limit
+  LOOP
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(v_business_id::text, 0)
+    );
+
+    SELECT
+      subscription.id,
+      subscription.business_id,
+      subscription.status,
+      subscription.is_trial,
+      subscription.expires_at,
+      plan.code AS plan_code,
+      business.name AS business_name,
+      business.owner_profile_id
+    INTO v_old
+    FROM public.business_subscriptions AS subscription
+    JOIN public.businesses AS business
+      ON business.id = subscription.business_id
+    LEFT JOIN public.subscription_plans AS plan
+      ON plan.id = subscription.plan_id
+    WHERE subscription.business_id = v_business_id
+      AND subscription.status IN ('active', 'trial')
+      AND subscription.expires_at IS NOT NULL
+      AND subscription.expires_at <= p_now
+      AND (subscription.starts_at IS NULL OR subscription.starts_at <= p_now)
+    ORDER BY subscription.created_at DESC
+    LIMIT 1
+    FOR UPDATE OF subscription;
+
+    IF NOT FOUND THEN
+      CONTINUE;
+    END IF;
+
+    UPDATE public.business_subscriptions AS subscription
+       SET status = 'expired',
+           updated_at = p_now
+     WHERE subscription.id = v_old.id
+       AND subscription.status IN ('active', 'trial')
+       AND subscription.expires_at <= p_now;
+
+    IF NOT FOUND THEN
+      CONTINUE;
+    END IF;
+
+    INSERT INTO public.business_subscriptions (
+      business_id,
+      plan_id,
+      status,
+      is_trial,
+      starts_at,
+      expires_at
+    )
+    VALUES (
+      v_business_id,
+      v_basic_plan_id,
+      'active',
+      false,
+      p_now,
+      p_now + (v_basic_duration * INTERVAL '1 day')
+    )
+    RETURNING id INTO v_new_subscription_id;
+
+    INSERT INTO public.audit_logs (
+      actor_user_id,
+      action,
+      entity_type,
+      entity_id,
+      metadata
+    )
+    VALUES (
+      NULL,
+      'subscription.expire.downgrade',
+      'business_subscription',
+      v_old.id,
+      pg_catalog.jsonb_build_object(
+        'business_id', v_business_id,
+        'business_name', v_old.business_name,
+        'old_plan_code', v_old.plan_code,
+        'was_trial', v_old.is_trial,
+        'expired_at', v_old.expires_at,
+        'new_basic_subscription_id', v_new_subscription_id
+      )
+    );
+
+    v_expired := v_expired || pg_catalog.jsonb_build_array(
+      pg_catalog.jsonb_build_object(
+        'subscription_id', v_old.id,
+        'business_id', v_business_id,
+        'business_name', v_old.business_name,
+        'owner_profile_id', v_old.owner_profile_id,
+        'old_plan_code', v_old.plan_code,
+        'was_trial', v_old.is_trial,
+        'expires_at', v_old.expires_at,
+        'basic_subscription_id', v_new_subscription_id
+      )
+    );
+    v_count := v_count + 1;
+  END LOOP;
+
+  RETURN pg_catalog.jsonb_build_object(
+    'ok', true,
+    'count', v_count,
+    'subscriptions', v_expired
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.expire_business_subscriptions(timestamptz, integer)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.expire_business_subscriptions(timestamptz, integer)
+  TO service_role;
+
+COMMENT ON FUNCTION public.expire_business_subscriptions(timestamptz, integer)
+  IS 'Expires due active/trial subscriptions and restores an active free basic plan atomically per business. Server-only scheduled maintenance.';
