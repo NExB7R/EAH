@@ -169,7 +169,9 @@ export default async function AdvertisePage() {
               جمهورنا <strong>محلي، مهتم، وبيدور</strong> — مش مجرد زوار.
             </p>
             <p className={styles.noteText}>
-              و<strong>5% من كل إعلان بيروح لفلسطين 🇵🇸</strong> — إنت بتدعم قضية وإنت بتعلن.
+              EAH بتتبنّى موقفًا داعمًا لفلسطين 🇵🇸. أي مساهمة مالية مرتبطة بالإعلانات هتُعلن
+              بعد اعتماد نسبتها وآلية تحويلها ونشر تقرير يمكن التحقق منه.
+              <Link href="/support-palestine"> تفاصيل موقفنا والتزام الشفافية</Link>.
             </p>
           </div>
         </div>
