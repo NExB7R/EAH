@@ -125,6 +125,19 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
     ],
   },
   {
+    name: 'OpenStreetMap / OSMF',
+    status: 'بديل مفتوح · تدقيق الخدمة مفتوح',
+    role: 'معاينة مواقع الأنشطة وفتح الخرائط بالإحداثيات',
+    reason: 'مؤسسة OpenStreetMap Foundation غير ربحية ومقرها القانوني إنجلترا وويلز، وبيانات الخرائط مفتوحة. لكن خوادم الخرائط العامة ممولة بالتبرعات ولا تقدم SLA؛ وسلسلة التوزيع/CDN تحتاج مراجعة منفصلة، لذلك لا نعتبر الخدمة معتمدة تلقائيًا.',
+    interim: 'نستخدم معاينة محدودة ورابطًا مبنيًا من الإحداثيات فقط؛ لا تنزيل خرائط أو تخزين مسبق واسع. يجب الالتزام بنسبة المصدر وسياسة التخزين المؤقت واستخدام الخدمة.',
+    target: 'إما مزود خرائط مشتق من OSM بعد تدقيق الكيان والملكية والاستضافة والـCDN، أو استضافة طبقات خرائط ذاتيًا بعد حساب الموارد والتكلفة. بيانات OSM المفتوحة لا تعني أن كل مزود بلا ارتباطات.',
+    sources: [
+      { label: 'OpenStreetMap Foundation: مؤسسة غير ربحية', url: 'https://osmfoundation.org/wiki/FAQ' },
+      { label: 'سياسة استخدام خوادم خرائط OSM', url: 'https://operations.osmfoundation.org/policies/tiles/' },
+      { label: 'خوادم الخرائط وسلسلة CDN', url: 'https://wiki.openstreetmap.org/wiki/Servers/Tile_Rendering' },
+    ],
+  },
+  {
     name: 'Web Push على Chrome / FCM',
     status: 'ارتباط غير مباشر · قرار مفتوح',
     role: 'تسليم إشعارات المتصفح لمستخدمي Chrome',
