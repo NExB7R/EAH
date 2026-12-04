@@ -7,7 +7,6 @@ import { createNotification } from '@/lib/notifications/server'
 import { requireAdmin } from '@/lib/auth/admin'
 import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
-import { hasUsableWhatsAppDestination } from '@/lib/data/contact-availability-utils'
 import { isBusinessOwnerUniqueConflict } from '@/lib/data/business-owner-constraint'
 import { isEgyptianMobileNumber } from '@/lib/phone-validation'
 
