@@ -96,7 +96,7 @@ function Header({
           {result.role === 'super_admin' && (
             <span className={styles.roleBadgeAdmin}>
               <CrownGoldIcon size={11} />
-              سوبر أدمن
+              الأدمن
             </span>
           )}
           {result.is_verified && <CheckCircleIcon size={14} />}
