@@ -11,7 +11,7 @@ import { getPlanRetention, type PlanRetention, type RetentionPlanSnapshot } from
 // 1. Get Retention for Business
 // ═══════════════════════════════════════════════════════════
 
-export async function getBusinessRetention(businessId: string): Promise<PlanRetention> {
+export async function getBusinessRetention(businessId: string): Promise<PlanRetention | null> {
   const supabase = await createClient()
   const now = new Date().toISOString()
 
@@ -31,7 +31,9 @@ export async function getBusinessRetention(businessId: string): Promise<PlanRete
 
   if (error) {
     console.error('[ai-retention] failed to load active plan:', error.message)
-    return getPlanRetention(null)
+    // Never fall back to the free tier on a read failure: that could delete a
+    // paid merchant's older reports. Skip cleanup until entitlement is known.
+    return null
   }
 
   const plan = data?.plan as unknown as RetentionPlanSnapshot
@@ -99,7 +101,7 @@ export async function saveInsight(
   // Apply the retention policy before returning; background promises can be
   // terminated when a serverless request finishes.
   try {
-    await applyRetention(input.businessId, retention)
+    if (retention) await applyRetention(input.businessId, retention)
   } catch (retentionError) {
     console.error(
       '[ai-retention] cleanup failed:',
