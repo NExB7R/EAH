@@ -305,7 +305,7 @@ export async function GET(req: NextRequest) {
     const { data } = await supabase
       .from('ads')
       .select(
-        'title, status, impressions, clicks, starts_at, ends_at, created_at, slot:ad_slots(name_ar), business:businesses!ads_business_id_fkey(name)',
+        'title, status, starts_at, ends_at, created_at, slot:ad_slots(name_ar), business:businesses!ads_business_id_fkey(name)',
       )
       .order('created_at', { ascending: false })
       .limit(5000)
@@ -318,8 +318,6 @@ export async function GET(req: NextRequest) {
         slot: slot?.name_ar ?? '',
         business: biz?.name ?? '',
         status: r.status,
-        impressions: r.impressions,
-        clicks: r.clicks,
         starts_at: r.starts_at,
         ends_at: r.ends_at,
         created_at: r.created_at,
@@ -342,8 +340,6 @@ export async function GET(req: NextRequest) {
       { key: 'slot', label: 'المكان' },
       { key: 'business', label: 'النشاط' },
       { key: 'status', label: 'الحالة' },
-      { key: 'impressions', label: 'ظهور' },
-      { key: 'clicks', label: 'نقرات' },
       { key: 'starts_at', label: 'يبدأ' },
       { key: 'ends_at', label: 'ينتهي' },
       { key: 'created_at', label: 'تاريخ الإنشاء' },
