@@ -1,9 +1,4 @@
-/* ═══════════════════════════════════════════════════════════
-   EAH — Business Actions (responsive grid + primary CTA)
-   Mobile: 4-column grid + primary spans full row
-   Desktop: flex-wrap with primary flex-2
-   ═══════════════════════════════════════════════════════════ */
-
+/* EAH — Business actions. One visual language across contact, order and engagement. */
 .actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -13,33 +8,34 @@
 
 .action {
   display: flex;
+  min-width: 0;
   min-height: 68px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
   padding: 9px 6px;
-  border: 1px solid var(--purple-2-22);
-  border-radius: var(--radius-14);
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-lg);
   color: var(--text-secondary);
-  background: linear-gradient(155deg, rgba(28, 18, 43, 0.92), rgba(16, 9, 27, 0.9));
+  background: var(--surface-gradient-soft);
   font-family: inherit;
   cursor: pointer;
   transition:
-    transform 180ms var(--ease),
-    border-color 180ms var(--ease),
-    background 180ms var(--ease),
-    box-shadow 180ms var(--ease);
+    transform var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    background-color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease);
 }
 
 .action:hover:not(:disabled) {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   border-color: var(--purple-light);
-  background: rgba(20, 14, 34, 0.96);
+  background: var(--purple-soft);
 }
 
 .action:focus-visible {
-  outline: 3px solid var(--purple-light);
+  outline: 2px solid var(--gold-light);
   outline-offset: 3px;
 }
 
@@ -48,7 +44,6 @@
   cursor: not-allowed;
 }
 
-/* Primary: full-width on mobile, flex-2 on desktop */
 .action.primary {
   grid-column: 1 / -1;
   flex-direction: row;
@@ -56,27 +51,39 @@
   min-height: 58px;
   gap: 10px;
   padding: 12px 18px;
+  border-color: var(--purple-light);
+  color: var(--text-primary);
+  background: var(--purple-primary);
+  box-shadow: var(--glow-purple-sm);
+}
+
+.action.primary:hover:not(:disabled) {
+  border-color: var(--gold-light);
+  background: var(--purple-neon);
+  box-shadow: var(--glow-purple-md);
 }
 
 .actionIcon {
   display: inline-flex;
   width: 36px;
   height: 36px;
-  flex-shrink: 0;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-12);
-  color: inherit;
-  background: rgba(168, 85, 247, 0.1);
+  border-radius: var(--radius-md);
+  color: var(--purple-light);
+  background: var(--purple-soft);
   transition:
-    color 180ms var(--ease),
-    background 180ms var(--ease);
+    color var(--motion-fast) var(--ease),
+    background-color var(--motion-fast) var(--ease);
 }
 
 .action.primary .actionIcon {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-md);
+  color: var(--gold-light);
+  background: var(--purple-soft);
 }
 
 .actionLabel {
@@ -91,115 +98,78 @@
 }
 
 .action.primary .actionLabel {
+  color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 900;
 }
 
-/* ─── WhatsApp ─── */
-.whatsapp .actionIcon {
-  color: #25d366;
-  background: rgba(37, 211, 102, 0.12);
+/* Contact channels keep their behavior; their visual treatment stays EAH. */
+.whatsapp .actionIcon,
+.phone .actionIcon,
+.fav .actionIcon,
+.follow .actionIcon,
+.comment .actionIcon,
+.share .actionIcon {
+  color: var(--purple-light);
+  background: var(--purple-soft);
 }
 
-.whatsapp:hover:not(:disabled) {
-  border-color: rgba(37, 211, 102, 0.5);
-  box-shadow: 0 0 16px rgba(37, 211, 102, 0.12);
+.whatsapp:hover:not(:disabled),
+.phone:hover:not(:disabled),
+.fav:hover:not(:disabled),
+.follow:hover:not(:disabled),
+.comment:hover:not(:disabled),
+.share:hover:not(:disabled) {
+  border-color: var(--purple-light);
 }
 
-.whatsapp:hover:not(:disabled) .actionIcon {
-  background: rgba(37, 211, 102, 0.2);
+.whatsapp.primary .actionIcon,
+.order.primary .actionIcon {
+  color: var(--gold-light);
+  background: var(--purple-soft);
 }
 
-/* WhatsApp as PRIMARY (when order unavailable) */
-.whatsapp.primary {
-  border-color: rgba(37, 211, 102, 0.42);
-  color: #8ff5b5;
-  background: linear-gradient(135deg, rgba(37, 211, 102, 0.16), rgba(37, 211, 102, 0.05));
-}
-
-.whatsapp.primary .actionLabel {
-  color: #b8f5cd;
-}
-
-.whatsapp.primary .actionIcon {
-  background: rgba(37, 211, 102, 0.22);
-}
-
-/* ─── Order (in-app) ─── */
+/* In-app order is the same primary action as contact when available. */
 .order {
-  border-color: var(--teal-40);
-  color: #8ff0e1;
-  background: linear-gradient(135deg, var(--teal-15), rgba(85, 231, 209, 0.05));
+  border-color: var(--purple-line);
+  color: var(--text-primary);
+  background: var(--purple-soft);
 }
 
 .order .actionLabel {
-  color: #a8f5e8;
+  color: var(--text-primary);
 }
 
 .order .actionIcon {
-  color: #55e7d1;
-  background: var(--teal-20);
+  color: var(--purple-light);
+  background: var(--purple-soft);
 }
 
 .order:hover:not(:disabled) {
-  border-color: var(--teal-40);
-  box-shadow: 0 0 18px var(--teal-15);
+  border-color: var(--purple-light);
+  background: var(--purple-soft);
+  box-shadow: none;
 }
 
-/* ─── Phone ─── */
-.phone .actionIcon {
-  color: var(--gold-light);
-  background: rgba(232, 199, 154, 0.1);
+.order.primary {
+  border-color: var(--purple-light);
+  background: var(--purple-primary);
+  box-shadow: var(--glow-purple-sm);
 }
 
-.phone:hover:not(:disabled) {
-  border-color: var(--gold-50);
-}
-
-/* ─── Favorite ─── */
-.fav .actionIcon {
-  color: #ff6b9d;
-}
-
-.fav:hover:not(:disabled) {
-  border-color: rgba(255, 107, 157, 0.5);
-}
-
-/* ─── Follow ─── */
-.follow .actionIcon {
-  color: #c77dff;
-}
-
-.follow:hover:not(:disabled) {
-  border-color: rgba(199, 125, 255, 0.5);
-}
-
-/* ─── Comment ─── */
-.comment .actionIcon {
-  color: #55e7d1;
-}
-
-.comment:hover:not(:disabled) {
-  border-color: rgba(85, 231, 209, 0.5);
-}
-
-/* ─── Share ─── */
-.share .actionIcon {
-  color: #a5b4fc;
-}
-
-.share:hover:not(:disabled) {
-  border-color: rgba(129, 140, 248, 0.5);
+.order.primary:hover:not(:disabled) {
+  background: var(--purple-neon);
+  box-shadow: var(--glow-purple-md);
 }
 
 .active {
-  border-color: var(--gold-light);
-  background: rgba(232, 199, 154, 0.08);
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
 }
 
 .active .actionIcon {
   color: var(--gold-light);
-  background: var(--gold-15);
+  background: var(--gold-soft);
 }
 
 .contactNotice {
@@ -209,9 +179,9 @@
   gap: 10px;
   margin: 2px 0 8px;
   padding: 11px 12px;
-  border: 1px solid var(--purple-2-15);
-  border-radius: var(--radius-14);
-  background: linear-gradient(140deg, rgba(168, 85, 247, 0.055), rgba(20, 13, 32, 0.7));
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-gradient-soft);
 }
 
 .contactNoticeIcon {
@@ -221,10 +191,10 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--gold-15);
-  border-radius: var(--radius-10);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-base);
   color: var(--gold-light);
-  background: var(--gold-06);
+  background: var(--gold-soft);
 }
 
 .contactNoticeText {
@@ -247,44 +217,29 @@
   font-weight: 600;
 }
 
-@media (max-width: 360px) {
-  .contactNotice {
-    gap: 8px;
-    padding: 9px;
-  }
-
-  .contactNoticeText strong {
-    font-size: 0.68rem;
-  }
-
-  .contactNoticeText small {
-    font-size: 0.6rem;
-  }
-}
-
-/* ─── Contact choices popover ─── */
 .contactChoices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 8px;
   width: 100%;
   padding: 10px;
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: var(--radius-14);
-  background: rgba(16, 9, 27, 0.96);
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
 }
 
 .contactChoice,
 .contactChoiceClose {
   display: flex;
+  min-width: 0;
   min-height: 44px;
   align-items: center;
   justify-content: flex-start;
   padding: 10px 12px;
-  border: 1px solid var(--purple-2-22);
-  border-radius: var(--radius-10);
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-base);
   color: var(--text-primary);
-  background: rgba(28, 18, 43, 0.92);
+  background: var(--bg-surface);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 750;
@@ -293,8 +248,17 @@
 }
 
 .contactChoice:hover,
-.contactChoice:focus-visible {
+.contactChoice:focus-visible,
+.contactChoiceClose:hover,
+.contactChoiceClose:focus-visible {
   border-color: var(--purple-light);
+  background: var(--purple-soft);
+}
+
+.contactChoice:focus-visible,
+.contactChoiceClose:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
 }
 
 .contactChoiceClose {
@@ -309,7 +273,6 @@
   line-height: 1.5;
 }
 
-/* ─── Desktop (640px+): switch to flex ─── */
 @media (min-width: 640px) {
   .actions {
     display: flex;
@@ -335,7 +298,7 @@
   .actionIcon {
     width: 42px;
     height: 42px;
-    border-radius: var(--radius-14);
+    border-radius: var(--radius-lg);
   }
 
   .actionLabel {
@@ -347,7 +310,6 @@
   }
 }
 
-/* ─── Small mobile (360px-) ─── */
 @media (max-width: 360px) {
   .action {
     min-height: 62px;
@@ -358,7 +320,7 @@
   .actionIcon {
     width: 32px;
     height: 32px;
-    border-radius: var(--radius-10);
+    border-radius: var(--radius-base);
   }
 
   .actionLabel {
@@ -376,5 +338,29 @@
 
   .action.primary .actionLabel {
     font-size: 0.78rem;
+  }
+
+  .contactNotice {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .contactNoticeText strong {
+    font-size: 0.68rem;
+  }
+
+  .contactNoticeText small {
+    font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action,
+  .actionIcon {
+    transition: none;
+  }
+
+  .action:hover:not(:disabled) {
+    transform: none;
   }
 }
