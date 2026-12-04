@@ -18,7 +18,13 @@ import styles from './wizard.module.css'
 // ═══════════════════════════════════════════════════════════
 
 export type ContactKind =
-  'phone' | 'whatsapp' | 'complaints' | 'manager' | 'shift_morning' | 'shift_evening' | 'additional'
+  | 'phone'
+  | 'whatsapp'
+  | 'complaints'
+  | 'manager'
+  | 'shift_morning'
+  | 'shift_evening'
+  | 'additional'
 
 export type Contact = {
   tempId: string
@@ -158,8 +164,7 @@ export default function NewBusinessWizard({ owners }: { owners: OwnerOption[] })
   }
 
   const resetDraft = () => {
-    clear()
-    setData(INITIAL)
+    clear(INITIAL)
     setStep(0)
     setErrors({})
     setSubmitError(null)
