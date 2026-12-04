@@ -180,20 +180,10 @@ export default function AdsList({ ads }: Props) {
                   </p>
                 )}
 
-                <div className={styles.stats}>
-                  <span className={styles.stat}>
-                    <span className={styles.statLabel}>ظهور</span>
-                    <span className={styles.statValue}>{ad.impressions}</span>
-                  </span>
-                  <span className={styles.stat}>
-                    <span className={styles.statLabel}>نقرات</span>
-                    <span className={styles.statValue}>{ad.clicks}</span>
-                  </span>
-                  <span className={styles.stat}>
-                    <span className={styles.statLabel}>تاريخ</span>
-                    <span className={styles.statValue}>{formatDate(ad.created_at)}</span>
-                  </span>
+                <div className={styles.statsNotice} role="note">
+                  قياس الظهور والنقرات غير مفعّل في نظام الإعلانات الحالي؛ الأرقام غير متاحة حاليًا.
                 </div>
+                <p className={styles.dates}>تاريخ الطلب: {formatDate(ad.created_at)}</p>
 
                 {(ad.starts_at || ad.ends_at) && (
                   <p className={styles.dates}>
