@@ -217,13 +217,20 @@ export async function toggleOfferPublish(offerId: string, publish: boolean): Pro
   const parsedId = z.string().uuid().safeParse(offerId)
   if (!parsedId.success) return { ok: false, error: 'معرّف العرض غير صحيح' }
 
-  const now = new Date().toISOString()
-  const { data: updated, error } = await ctx.supabase
+  let updateQuery = ctx.supabase
     .from('offers')
     .update({ is_published: publish })
     .eq('id', parsedId.data)
     .eq('business_id', ctx.biz.id)
-    .or(`ends_at.is.null,ends_at.gt.${now}`)
+
+  // Expired offers may still be unpublished or deleted, but cannot be
+  // republished after their end date.
+  if (publish) {
+    const now = new Date().toISOString()
+    updateQuery = updateQuery.or(`ends_at.is.null,ends_at.gt.${now}`)
+  }
+
+  const { data: updated, error } = await updateQuery
     .select('id')
     .maybeSingle()
 
