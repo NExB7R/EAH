@@ -1,19 +1,20 @@
 # EAH — Handoff
 
-## أحدث تسليم — سياسة المقاطعة وإزالة الاعتمادات غير الضرورية — 2026-12-04
+## أحدث تسليم مؤكد — المقاطعة وإزالة الاعتمادات غير اللازمة — 2026-12-04
 
-- آخر commit كودي على main: dbcd041a870dbdb2da30ee72c676fef4ad290bc0. حالة CI لهذا الـSHA لم تُتحقق بعد؛ لا تصف التغيير بأنه اجتاز الجودة قبل ظهور النتائج.
-- تمت إزالة Gemini وOpenRouter من موجه الذكاء الاصطناعي، وحُصر الاتصال المباشر في Groq وCerebras. تمت إضافة اختبارات allow-list.
-- تمت إزالة اعتماد Google Maps اليدوي من نموذج الأدمن ومسارات البيانات. أصبحت روابط الخرائط العامة مشتقة من إحداثيات النشاط عبر OpenStreetMap. helper واختبارات جديدة.
-- 2FA لا يعتمد على منتج Authenticator محدد؛ التطبيق يقبل تطبيقات TOTP المتوافقة.
-- المرجع الحاكم: docs/PALESTINE_POLICY.md، والصفحة العامة: /support-palestine. اقرأ الموردين والقرارات المؤقتة والانتقالات قبل إضافة أي مزود.
-- إجراء مالك مطلوب: حذف OPENROUTER_API_KEY من Vercel Production وPreview وDevelopment وإلغاء المفتاح من OpenRouter. لم تُقرأ القيم. لا يوجد GEMINI_API_KEY ضمن أسماء متغيرات Vercel.
-- Chrome Push: خدمة Chrome تستخدم FCM حتى مع Web Push القياسي، دون Firebase SDK من EAH؛ لا تدّعِ إزالة Google بالكامل قبل قرار تعطيل Push لمستخدمي Chrome أو قبول هذا المسار.
-- Cloudinary ما زال مستخدمًا للصور ويحتاج ترحيلًا فعليًا؛ GitHub تابع لـMicrosoft ويحتاج قرار نقل منظم. Codeberg خيار مشروط بالرخصة والـCI، وForgejo الذاتي بديل بنيوي يحتاج استضافة مستقلة مدققة. Vercel حالته وقرار نقله لم يُحسما.
-- لم يتم Deploy أو لمس Supabase/Storage/migrations/بيانات الإنتاج/أسرارها. لا تزال RLS/pgTAP وE2E ورحلة إنشاء النشاط والفحص البصري متطلبات مفتوحة.
+- آخر commit كودي متحقق على main: `801b7accb6e4f573684f4c0dde2628ad03deccc3`.
+- حُصر موجه AI في Groq وCerebras باتصالات مباشرة فقط. حُذف Gemini المباشر وOpenRouter بالكامل، وتمنع اختبارات allow-list عودة المسارات، كما أزيل openrouter.ai من CSP.
+- الخرائط العامة تستخدم OpenStreetMap المشتق من إحداثيات النشاط. أزيل حقل Google Maps من نموذج الأدمن وطبقات الحفظ والقراءة. عمود DB القديم map_url باقٍ للتوافق فقط؛ لم نقرأ/نحذف أي قيمة إنتاجية.
+- إرشادات 2FA لا تتطلب Google Authenticator أو تطبيقًا بعينه؛ أي تطبيق متوافق مع TOTP يعمل.
+- صفحة /support-palestine تعرض درجات الموردين وخطط الانتقال ومصادرها، بما فيها اعتماد Chrome Push/FCM غير المباشر. السياسة الحاكمة: docs/PALESTINE_POLICY.md.
+- بوابات نفس SHA نجحت: Quality Gate [47367314338](https://github.com/NExB7R/EAH/actions/runs/47367314338)، CodeQL [47367314294](https://github.com/NExB7R/EAH/actions/runs/47367314294)، Invariants [47367314295](https://github.com/NExB7R/EAH/actions/runs/47367314295)، Context Map [47367314352](https://github.com/NExB7R/EAH/actions/runs/47367314352). Quality Gate: 49 ملف اختبار/313 اختبارًا؛ npm audit للإنتاج 0 vulnerabilities. Prettier changed files ناجح، بينما full baseline ما زال به 213 ملفًا من الديون القديمة.
+- وظيفة RLS/pgTAP تخطت خطوات قاعدة البيانات لعدم توفر QA DB مستقلة؛ هذا ليس اختبارًا ناجحًا لقاعدة البيانات.
+- إجراء مالك: حذف OPENROUTER_API_KEY من Vercel Production وPreview وDevelopment، ثم إلغاء المفتاح من OpenRouter. لم نقرأ القيم. GEMINI_API_KEY غير موجود باسم متغير في inventory Vercel الحالي.
+- Chrome Web Push يستخدم FCM في Chrome حتى دون Firebase SDK؛ قرار الاحتفاظ به أو تعطيل Push على Chrome ما زال مطلوبًا. لم نغيّر تجربة الإشعارات.
+- Cloudinary ما زال فعليًا للصور ويحتاج جردًا ونقلًا واختبارًا قبل الإيقاف. GitHub تابع لـMicrosoft؛ Codeberg مشروط برخصة حرة مناسبة، وEAH لا تملك LICENSE معلنة حاليًا، كما أن CI عند Codeberg يتطلب تفعيلًا يدويًا. لا تنشر رخصة دون قرار المالك. Vercel ما زال قرار انتقال/استضافة مفتوحًا.
+- لا Deploy ولا تغيير DB أو Storage أو migrations أو بيانات أو secrets. QA DB وRLS/pgTAP وE2E ورحلات الأدوار والفحص البصري موانع إطلاق.
 
 ---
-
 ## تسليم سابق قبل تحديث الموردين — 2026-12-04
 
 - العمل مستمر مباشرة على `main`. آخر SHA كودي متحقق: `5fc24276cd678e291792a50bc347589758f63236`.

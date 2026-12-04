@@ -35,7 +35,7 @@
 
 ## 3. ما تم تغييره في الكود — 2026-12-04
 
-على فرع main في commit dbcd041:
+سلسلة التنفيذ على main: `dbcd041` أزال مزودي Gemini/OpenRouter وحقل الخرائط، و`57e0071` أصلح fixtures الاختبارات، و`3dede77` حدّث صفحة الموردين بمصادر وFCM، و`801b7ac` أزال openrouter.ai من CSP ونظف خطط Google القديمة. آخر SHA كودي اجتاز كل البوابات هو `801b7accb6e4f573684f4c0dde2628ad03deccc3`.
 
 1. إزالة تكامل Gemini المباشر ومتغير GEMINI_API_KEY من موجه المزودين.
 2. إزالة OpenRouter بالكامل من موجه المزودين، لأن النموذج الافتراضي السابق كان Gemini ولأن اختيار المزود النهائي قد يتم عبر وسيط خارجي.
@@ -43,8 +43,16 @@
 4. إزالة حقل Google Maps URL من نموذج الأدمن ومسارات الحفظ والقراءة الفعلية؛ روابط الصفحات العامة تُبنى من إحداثيات النشاط عبر OpenStreetMap.
 5. إزالة أسماء التطبيقات التجارية من إرشادات 2FA؛ معيار TOTP يعمل مع أي تطبيق مصادقة متوافق.
 6. تحديث سياسة الخصوصية لتسمية مزودي الذكاء الاصطناعي الحاليين فقط.
+7. إزالة openrouter.ai من `connect-src` في CSP.
+8. إزالة Google Business Profile وSearch Console وGoogle Vision من خطط الإطلاق النشطة؛ SEO أصبح قائمًا على Schema.org وSitemap وRobots.
 
 **التغيير لا يمس قاعدة Supabase أو بيانات الأنشطة أو الصور أو إعدادات Vercel أو أي أسرار.** لم نحذف عمود map_url من قاعدة البيانات؛ تُرك موجودًا للتوافق الخلفي، لكن الكود النشط لا يستخدمه كوجهة خرائط. الروابط القديمة المخزنة فيه لا يتم إرسال الزائر إليها.
+
+### التحقق البرمجي — `801b7accb6e4f573684f4c0dde2628ad03deccc3`
+
+- Quality Gate [47367314338](https://github.com/NExB7R/EAH/actions/runs/47367314338) وCodeQL [47367314294](https://github.com/NExB7R/EAH/actions/runs/47367314294) وInvariants [47367314295](https://github.com/NExB7R/EAH/actions/runs/47367314295) وContext Map [47367314352](https://github.com/NExB7R/EAH/actions/runs/47367314352) كلها نجحت.
+- Quality Gate شملت 49 ملف اختبار / 313 اختبارًا و0 vulnerabilities في npm audit للإنتاج. Prettier للملفات المتغيرة ناجح؛ full baseline ما زال به 213 ملفًا قديمًا.
+- RLS/pgTAP لم تُشغّل لغياب QA DB مستقلة؛ لا يثبت هذا الاختبار امتثال قاعدة البيانات.
 
 ## 4. حالة مفاتيح الذكاء الاصطناعي على Vercel
 

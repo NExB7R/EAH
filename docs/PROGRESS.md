@@ -1,3 +1,18 @@
+## إزالة تكاملات AI وخرائط Google غير اللازمة — تحقق نهائي 2026-12-04
+
+- آخر commit كودي متحقق على main: `801b7accb6e4f573684f4c0dde2628ad03deccc3`. حُصر المساعد في Groq وCerebras باتصالات مباشرة، وأزيل Gemini وOpenRouter. أزيل مضيف openrouter.ai من CSP أيضًا.
+- أزيل حقل Google Maps URL من نموذج الأدمن وطبقات الحفظ والقراءة؛ روابط الأنشطة العامة تُبنى من الإحداثيات عبر OpenStreetMap. عمود map_url القديم بقي في قاعدة البيانات للتوافق فقط ولم تُقرأ/تُحذف قيمه من الإنتاج.
+- إرشادات 2FA أصبحت عامة لأي تطبيق يدعم TOTP. صفحة /support-palestine تعرض الموردين المؤقتين وخطط الانتقال ومصادر قابلة للمراجعة، وتفصح عن اعتماد Chrome Web Push غير المباشر على FCM.
+- Quality Gate [47367314338](https://github.com/NExB7R/EAH/actions/runs/47367314338)، CodeQL [47367314294](https://github.com/NExB7R/EAH/actions/runs/47367314294)، Invariants [47367314295](https://github.com/NExB7R/EAH/actions/runs/47367314295)، وContext Map [47367314352](https://github.com/NExB7R/EAH/actions/runs/47367314352) نجحت كلها على SHA `801b7accb6e4f573684f4c0dde2628ad03deccc3`.
+- اجتاز Quality Gate: TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وVitest (49 ملف اختبار / 313 اختبارًا) وnpm audit للإنتاج (0 ثغرات) وKnip وjscpd. فحص Prettier الشامل رصد 213 ملفًا بديون تنسيق قديمة؛ هو فحص معلوماتي غير حاجب.
+- وظيفة RLS لم تشغّل pgTAP أو migrations أو RLS audit لعدم وجود قاعدة QA منفصلة؛ لا تعتبرها PASS لاختبارات قاعدة البيانات.
+- فحص Vercel للأسماء فقط: OPENROUTER_API_KEY موجود في Production وPreview وDevelopment؛ GEMINI_API_KEY غير موجود في قائمة المتغيرات الحالية. لم تُقرأ قيم الأسرار. مطلوب من المالك حذف OPENROUTER_API_KEY من البيئات الثلاث وإلغاء المفتاح لدى OpenRouter.
+- قررنا عدم نقل GitHub تلقائيًا: Microsoft مالكة GitHub وBDS تصنف Microsoft ضمن أهداف الضغط، لكن Codeberg يحتاج رخصة حرة مناسبة للمستودع وطلب CI يدوي؛ مستودع EAH حاليًا بلا رخصة معلنة. لا نختار رخصة دون قرار المالك.
+- ما زالت Cloudinary مستخدمة وتحتاج ترحيل الصور قبل إيقافها، وVercel يحتاج قرار انتقال واختبار تشغيل Next.js خارجه. Chrome Web Push يمر عبر FCM؛ لم نوقف إشعارات Chrome قبل قرار منتج.
+- لا Deploy ولا migration ولا كتابة/حذف في Supabase أو Storage أو بيانات الإنتاج أو إعدادات Vercel أو مفاتيح الخدمات. QA DB وE2E والفحص البصري ما زالت موانع إطلاق.
+
+---
+
 ## إزالة تكاملات Google غير الضرورية وتثبيت خطة الموردين — 2026-12-04
 
 - commit الكود: dbcd041a870dbdb2da30ee72c676fef4ad290bc0 على main؛ لم تصدر نتائج CI لهذا الـSHA بعد وقت هذا التحديث، لذلك لا تُسجل بوابة الجودة أو اختبارات المساعد/الخرائط على أنها نجحت.

@@ -6,15 +6,17 @@
 
 ## أحدث تحديث تشغيلي — 2026-12-04
 
-- آخر commit كودي على main: dbcd041a870dbdb2da30ee72c676fef4ad290bc0؛ CI على هذا الـSHA لم يُتحقق منه بعد. آخر code SHA موثق اجتاز البوابات سابقًا هو 5fc2427.
-- تمت إزالة Gemini وOpenRouter من موجه AI، والاتصالات المتبقية مباشرة فقط إلى Groq وCerebras. أزيل حقل Google Maps من نموذج الأدمن والبيانات، وتُبنى روابط OpenStreetMap من الإحداثيات. 2FA يذكر TOTP بشكل عام.
-- اقرأ docs/PALESTINE_POLICY.md قبل إضافة أي مورد. الصفحة العامة /support-palestine تعرض الموردين المؤقتين وخطط التغيير.
-- مطلوب من المالك: حذف OPENROUTER_API_KEY من Vercel Production/Preview/Development وإلغاء المفتاح. GEMINI_API_KEY لم يظهر في inventory أسماء Vercel. لم تُقرأ أي قيمة سرية.
-- Chrome Web Push يمر عبر FCM تلقائيًا؛ احسم هل نقبل ذلك أم نعطل Push في Chrome. Cloudinary يتطلب ترحيل الصور؛ GitHub/Microsoft يحتاج قرار انتقال؛ Codeberg مشروط بالرخصة وموارد CI؛ Vercel بانتظار قرار ومراجعة.
-- لا Deploy أو تغيير Supabase أو migrations أو Storage أو بيانات الإنتاج. QA DB وRLS/pgTAP وE2E والفحص البصري ما زالت مفتوحة.
+- آخر commit كودي متحقق على main: `801b7accb6e4f573684f4c0dde2628ad03deccc3`.
+- أزيل Gemini وOpenRouter من موجه AI، ولم يعد CSP يسمح بالاتصال بـopenrouter.ai. المساعد يستخدم Groq وCerebras مباشرة.
+- أزيل Google Maps URL من نموذج الأدمن وطبقات البيانات؛ روابط النشاط تُولد من الإحداثيات عبر OpenStreetMap. 2FA يعمل مع أي تطبيق TOTP.
+- صفحة /support-palestine تعرض الموردين المؤقتين، درجات الأدلة، بدائل الانتقال ومصادرها. Google Business Profile وSearch Console وGoogle Vision لم تعد ضمن الخطط النشطة.
+- Quality Gate [47367314338](https://github.com/NExB7R/EAH/actions/runs/47367314338)، CodeQL [47367314294](https://github.com/NExB7R/EAH/actions/runs/47367314294)، Invariants [47367314295](https://github.com/NExB7R/EAH/actions/runs/47367314295)، وContext Map [47367314352](https://github.com/NExB7R/EAH/actions/runs/47367314352) نجحت على SHA نفسه. 49 ملف اختبار / 313 اختبارًا؛ npm audit للإنتاج 0 vulnerabilities. فحص Prettier للملفات المتغيرة ناجح، مع بقاء 213 ملفًا قديمًا في full baseline.
+- RLS/pgTAP/migrations لم تُشغّل لعدم وجود قاعدة QA منفصلة. لا تعتبر نجاح الحارس نجاح اختبار قاعدة البيانات.
+- إجراء مالك: حذف OPENROUTER_API_KEY من Vercel Production/Preview/Development وإلغاء المفتاح. GEMINI_API_KEY غير موجود في inventory الحالي؛ لم تُقرأ أي قيم سرية.
+- Chrome Web Push يمر عبر FCM تلقائيًا؛ قرار قبول هذا الارتباط أو تعطيل Push على Chrome مفتوح. Cloudinary يحتاج ترحيل الصور. GitHub/Microsoft يحتاج انتقالًا بعد حسم الرخصة (المستودع بلا LICENSE معلنة) وتجربة CI. Vercel بانتظار قرار واستضافة بديلة مدققة.
+- لم يحدث Deploy أو تغيير Supabase أو migrations أو Storage أو بيانات الإنتاج أو الأسرار. ما زالت E2E والفحوص البصرية موانع إطلاق.
 
----
-## آخر تحديث تشغيلي — 2026-12-04
+---## آخر تحديث تشغيلي — 2026-12-04
 
 - آخر SHA كودي متحقق على `main`: `5fc24276cd678e291792a50bc347589758f63236`. إصلاح جديد يمنع إخفاء أخطاء قراءة تفاصيل المستخدم: فشل الملف الشخصي لا يظهر كـ404، وفشل استعلام الدور أو الأنشطة أو التقييمات أو سجل التدقيق لا يتحول إلى دور/قائمة افتراضية مضللة.
 - إصلاحا لوحة الالتزام السابقان ما زالا ضمن سلسلة الكود: `40e91ae` يمنع وصف سجل الإجراءات الفاشل بأنه فارغ، و`bda19c2` يمنع وصف فشل إحصائيات المخالفات بأنه صفر.
