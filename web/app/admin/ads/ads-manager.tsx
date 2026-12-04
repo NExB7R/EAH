@@ -52,7 +52,13 @@ export default function AdsManager({ ads }: Props) {
   }
 
   const handleApprove = (id: string) => {
+    const paymentConfirmed = confirm(
+      'هل راجعت إثبات الدفع وتأكدت من استلام قيمة الإعلان يدويًا؟\n\nلن يتم تفعيل الإعلان من غير تأكيد الاستلام.',
+    )
+    if (!paymentConfirmed) return
+
     const formData = new FormData()
+    formData.set('paymentConfirmed', 'true')
     run(() => approveAd(id, formData))
   }
 
