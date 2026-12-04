@@ -1,9 +1,15 @@
-'use client'
-
-import { useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Draft persistence (localStorage, TTL 7d, versioned)
+// Restore after hydration and persist only deliberate edits.
 // ═══════════════════════════════════════════════════════════
 
 const TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -16,11 +22,15 @@ function readDraft<T>(key: string, version: number): Stored<T> | null {
     const raw = localStorage.getItem(key)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Stored<T>
-    if (parsed.v !== version) {
-      localStorage.removeItem(key)
-      return null
-    }
-    if (Date.now() - parsed.savedAt > TTL_MS) {
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      parsed.v !== version ||
+      !Number.isFinite(parsed.savedAt) ||
+      parsed.savedAt <= 0 ||
+      Date.now() - parsed.savedAt > TTL_MS ||
+      !('data' in parsed)
+    ) {
       localStorage.removeItem(key)
       return null
     }
@@ -29,47 +39,79 @@ function readDraft<T>(key: string, version: number): Stored<T> | null {
     try {
       localStorage.removeItem(key)
     } catch {
-      // ignore
+      // ignore unavailable storage
     }
     return null
   }
 }
 
 export function useDraft<T>(key: string, version: number, initial: T) {
-  const [data, setData] = useState<T>(() => {
-    const stored = readDraft<T>(key, version)
-    return stored ? stored.data : initial
-  })
-  const [hasDraft, setHasDraft] = useState<boolean>(() => readDraft<T>(key, version) !== null)
-  const [savedAt, setSavedAt] = useState<number | null>(
-    () => readDraft<T>(key, version)?.savedAt ?? null,
-  )
-  const restored = useRef(true)
+  // Keep server and first client render identical. Restore browser storage only
+  // after hydration to avoid rendering stored form values on the server.
+  const [data, setDataState] = useState<T>(initial)
+  const [hasDraft, setHasDraft] = useState(false)
+  const [savedAt, setSavedAt] = useState<number | null>(null)
+  const ready = useRef(false)
+  const dirty = useRef(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // حفظ debounced (effect يكتب فقط — لا setState متزامن)
   useEffect(() => {
-    if (!restored.current) return
-    const t = setTimeout(() => {
+    ready.current = false
+    dirty.current = false
+    const stored = readDraft<T>(key, version)
+    if (stored) {
+      setDataState(stored.data)
+      setHasDraft(true)
+      setSavedAt(stored.savedAt)
+    } else {
+      setHasDraft(false)
+      setSavedAt(null)
+    }
+    ready.current = true
+  }, [key, version])
+
+  const setData = useCallback<Dispatch<SetStateAction<T>>>((next) => {
+    dirty.current = true
+    setDataState(next)
+  }, [])
+
+  useEffect(() => {
+    if (!ready.current || !dirty.current) return
+
+    const timeout = setTimeout(() => {
       try {
-        const payload: Stored<T> = { v: version, savedAt: Date.now(), data }
+        const timestamp = Date.now()
+        const payload: Stored<T> = { v: version, savedAt: timestamp, data }
         localStorage.setItem(key, JSON.stringify(payload))
-        setSavedAt(Date.now())
+        setSavedAt(timestamp)
+        setHasDraft(true)
       } catch {
-        // localStorage ممتلئ أو غير متاح
+        // localStorage is full or unavailable; the in-memory form remains usable.
       }
     }, 500)
-    return () => clearTimeout(t)
+    timer.current = timeout
+
+    return () => {
+      clearTimeout(timeout)
+      if (timer.current === timeout) timer.current = null
+    }
   }, [key, version, data])
 
-  const clear = () => {
+  const clear = useCallback((resetData?: T) => {
+    if (timer.current !== null) {
+      clearTimeout(timer.current)
+      timer.current = null
+    }
+    dirty.current = false
     try {
       localStorage.removeItem(key)
     } catch {
-      // ignore
+      // ignore unavailable storage
     }
+    if (resetData !== undefined) setDataState(resetData)
     setHasDraft(false)
     setSavedAt(null)
-  }
+  }, [key])
 
   return { data, setData, hasDraft, savedAt, clear }
 }
