@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createNotification } from '@/lib/notifications/server'
+import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Subscription Actions
@@ -24,13 +25,19 @@ export async function requestSubscription(formData: FormData): Promise<Result> {
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل دخول' }
 
   // نشاطي
-  const { data: biz } = await supabase
+  const rateLimit = await checkRateLimit(strictLimiter, `subscription-request:${user.id}`, {
+    failClosed: true,
+  })
+  if (!rateLimit.ok) return { ok: false, error: rateLimit.error }
+
+  const { data: biz, error: businessError } = await supabase
     .from('businesses')
     .select('id, name')
     .eq('owner_profile_id', user.id)
     .limit(1)
     .maybeSingle()
 
+  if (businessError) return { ok: false, error: 'تعذر التحقق من نشاطك. حاول تاني.' }
   if (!biz) return { ok: false, error: 'مفيش نشاط مرتبط بحسابك' }
 
   const parsed = schema.safeParse({
@@ -43,23 +50,44 @@ export async function requestSubscription(formData: FormData): Promise<Result> {
   }
 
   // الباقة
-  const { data: plan } = await supabase
+  const { data: plan, error: planError } = await supabase
     .from('subscription_plans')
     .select('id, name_ar, price_egp, code')
     .eq('code', parsed.data.planCode)
     .eq('is_active', true)
     .maybeSingle()
 
+  if (planError) return { ok: false, error: 'تعذر التحقق من الباقة. حاول تاني.' }
   if (!plan) return { ok: false, error: 'الباقة مش موجودة' }
+  if (Number(plan.price_egp) <= 0) {
+    return { ok: false, error: 'الباقة الأساسية مفعّلة ضمن تسجيل النشاط ولا تحتاج طلب اشتراك.' }
+  }
 
-  // مفيش طلب معلق بالفعل؟
-  const { data: existing } = await supabase
+  const { data: current, error: currentError } = await supabase
+    .from('business_subscriptions')
+    .select('plan_id')
+    .eq('business_id', biz.id)
+    .in('status', ['active', 'trial'])
+    .limit(1)
+    .maybeSingle()
+
+  if (currentError) return { ok: false, error: 'تعذر التحقق من باقتك الحالية. حاول تاني.' }
+  if (current?.plan_id === plan.id) {
+    return { ok: false, error: 'الباقة دي مفعّلة عندك بالفعل.' }
+  }
+
+  // مفيش طلب معلق بالفعل؟ لا تكرر الطلب عند فشل أو تعدد النتائج.
+  const { data: existing, error: existingError } = await supabase
     .from('business_subscriptions')
     .select('id')
     .eq('business_id', biz.id)
     .eq('status', 'pending')
+    .limit(1)
     .maybeSingle()
 
+  if (existingError) {
+    return { ok: false, error: 'تعذر التأكد من الطلبات المعلقة. حاول تاني.' }
+  }
   if (existing) {
     return { ok: false, error: 'عندك طلب معلق بالفعل — استنى الرد' }
   }
