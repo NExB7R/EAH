@@ -1,19 +1,18 @@
 # EAH — Handoff
 
-## أحدث تسليم مؤكد — تدقيق الموردين والخرائط المفتوحة — 2026-12-04
+## أحدث تسليم — الموردون، الخرائط وتقرير الاعتمادات — 2026-12-04
 
-- آخر commit كودي اجتاز البوابات على main: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
-- المساعد محصور في Groq وCerebras باتصالات مباشرة؛ Gemini وOpenRouter محذوفان، ومضيف OpenRouter أزيل من CSP. خرائط الأنشطة مبنية على إحداثيات OpenStreetMap؛ Google Maps URL وطبقات حفظه/قراءته أزيلت، وعمود DB القديم باقٍ للتوافق فقط.
-- صفحة `/support-palestine` تعرض مصادر وأسباب التصنيف وخطط الانتقال، وتفصح عن FCM على Chrome وعن اعتماد OSMF/خوادم البلاطات والـCDN كخدمة بديلة تحتاج مراجعة مستقلة.
-- Quality Gate [47370609271](https://github.com/NExB7R/EAH/actions/runs/47370609271) وCodeQL [47370609254](https://github.com/NExB7R/EAH/actions/runs/47370609254) وInvariants [47370609243](https://github.com/NExB7R/EAH/actions/runs/47370609243) وContext Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) كلها نجحت على SHA نفسه. Quality Gate: 49 ملف اختبار / 313 اختبارًا، Build/TypeScript/ESLint/Stylelint نجاح، وnpm audit للإنتاج 0 ثغرات.
-- تحذير غير مغلق: تثبيت كامل الاعتمادات أبلغ عن 11 ثغرة (9 متوسطة، 1 عالية، 1 حرجة)؛ فحص الإنتاج فقط 0. لم تظهر أسماء الحزم في ملخص CI. Prettier changed-files لم يجد ملفات قابلة للفحص؛ full baseline به 213 ملفًا تاريخيًا.
-- RLS/pgTAP وmigrations لم تُشغّل لعدم وجود QA DB مستقلة.
-- إجراء المالك: احذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment وألغِ المفتاح لدى OpenRouter. لم نقرأ القيم. `GEMINI_API_KEY` لم يظهر في inventory الحالي.
-- Cloudinary يحتاج ترحيل الصور قبل الإيقاف. GitHub تابع لـMicrosoft؛ Codeberg مشروط بقرار المالك حول الرخصة وباختبار CI. Vercel يحتاج قرار انتقال. Chrome Web Push يستخدم FCM، وOSM tile/CDN يحتاج تدقيقًا قبل اعتباره نهائيًا.
-- لا Deploy ولا تغيير DB أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. موانع إطلاق: قاعدة QA وRLS/E2E والفحص البصري ومراجعة ثغرات dev وانتقالات الموردين.
+- آخر main commit: `c94031a876eda78fcad411855bedcfeba189a2a3`، ويضيف تقريرًا تفصيليًا لشجرة npm audit في CI. آخر SHA لتطبيق EAH وصفحة الموردين: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
+- مساعد EAH يستخدم Groq وCerebras مباشرة؛ Gemini وOpenRouter ومضيفه في CSP محذوفون. خرائط الأنشطة مبنية من الإحداثيات إلى OpenStreetMap؛ لا Google Maps URL نشط في التطبيق.
+- صفحة `/support-palestine` تعرض Cloudinary وGitHub/Microsoft وVercel وGoogle وChrome/FCM وOpenStreetMap وغيرهم، مع مصادر وروابط وأسباب التصنيف وخطط الانتقال. OSMF والـtiles/CDN مراجعتها مفتوحة؛ بيانات OSM المفتوحة لا تعني اعتماد الخدمة المضيفة.
+- على `c94031a876eda78fcad411855bedcfeba189a2a3`: Quality Gate [47371884097](https://github.com/NExB7R/EAH/actions/runs/47371884097) وCodeQL [47371884145](https://github.com/NExB7R/EAH/actions/runs/47371884145) وInvariants [47371884102](https://github.com/NExB7R/EAH/actions/runs/47371884102) نجحت. جودة التطبيق على `cb126f3dc74538baad6cd767e3fbab3e156f6a92`: 49 ملف اختبار / 313 اختبارًا وBuild/TypeScript/ESLint/Stylelint وnpm audit للإنتاج 0 ثغرات. Context Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) نجح على SHA التطبيق `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
+- تقرير npm audit الكامل: 11 advisory packages in full dependency tree: critical `cross-spawn`; high `ws`; moderate `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree`, `@typescript-eslint/utils`, `fast-uri`, `minimatch`, `typescript-eslint`, and `vite`. All were reported as transitive with a fix available; no dependency upgrade has been applied yet.؛ لا تغييرات في lockfile بعد. الهدف التالي تحليل الآباء المباشرين ثم تحديثات صغيرة متدرجة واختبارها.
+- RLS/pgTAP وmigrations لم تُشغّل لعدم وجود قاعدة QA مستقلة.
+- إجراء المالك: احذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment ثم ألغِ المفتاح عند OpenRouter. `GEMINI_API_KEY` غير موجود في inventory الحالي. لم نقرأ أي قيم سرية.
+- Cloudinary يحتاج ترحيل الصور؛ GitHub/Microsoft يحتاج قرار الرخصة والـCI البديل؛ Vercel ينتظر قرارًا واختبار استضافة؛ Chrome Push يستخدم FCM؛ OSM tile/CDN مراجعتهم لم تُغلق.
+- لا Deploy أو تغييرات قاعدة البيانات أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. موانع الإطلاق: QA DB/RLS، E2E، الفحص البصري ومراجعة الاعتمادات.
 
----
-> **🆕 اقرأ `docs/NEW_SESSION_BRIEF.md` أولاً — هذا الملف تفاصيل.**
+---> **🆕 اقرأ `docs/NEW_SESSION_BRIEF.md` أولاً — هذا الملف تفاصيل.**
 
 ## تحديث تشغيلي — 2026-12-03
 

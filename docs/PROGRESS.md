@@ -1,30 +1,16 @@
-## تدقيق مورد الخرائط المفتوحة والامتداد النهائي — 2026-12-04
+## تدقيق المقاطعة وسلسلة الموردين وتحسين وضوح تقرير الاعتمادات — 2026-12-04
 
-- آخر commit كودي اجتاز البوابات على main: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`. حُصر مساعد AI على Groq وCerebras باتصالات مباشرة، وأزيل Gemini وOpenRouter ومضيف OpenRouter من CSP.
-- أزيل Google Maps URL من نموذج الأدمن وطبقات الحفظ والقراءة؛ الروابط العامة مبنية من إحداثيات النشاط عبر OpenStreetMap. عمود DB القديم بقي للتوافق فقط ولم نقرأ أو نعدّل بياناته.
-- صفحة `/support-palestine` تعرض Cloudinary وGitHub/Microsoft وVercel وGoogle وChrome/FCM وOpenStreetMap وباقي الموردين، مع مصادر وتصنيف مؤقت وخطة انتقال.
-- مراجعة OSM: المؤسسة غير ربحية والبيانات مفتوحة، لكن خوادم البلاطات العامة ممولة بالتبرعات وبلا SLA وتخضع لسياسة attribution/cache وعدم bulk/offline؛ سلسلة الاستضافة/CDN، بما فيها رعاية Fastly المذكورة في توثيق الخوادم، ما زالت تحتاج مراجعة مستقلة. لا نعدّ OSM موردًا معتمدًا تلقائيًا.
-- Quality Gate [47370609271](https://github.com/NExB7R/EAH/actions/runs/47370609271) وCodeQL [47370609254](https://github.com/NExB7R/EAH/actions/runs/47370609254) وInvariants [47370609243](https://github.com/NExB7R/EAH/actions/runs/47370609243) وContext Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) نجحت على SHA نفسه. شملت الجودة TypeScript وESLint وStylelint وWebpack Build وVitest (49 ملف اختبار / 313 اختبارًا) وnpm audit للإنتاج (0 ثغرات) وKnip وjscpd.
-- تنبيه أمني منفصل: تثبيت شجرة الاعتمادات كاملة أبلغ عن 11 ثغرة (9 متوسطة، 1 عالية، 1 حرجة)، بينما فحص الإنتاج فقط انتهى بصفر. تفاصيل الحزم لم تظهر في ملخص CI؛ يلزم استخراجها ومراجعة تحديثات آمنة قبل الإطلاق.
-- RLS/pgTAP وmigrations وRLS Audit لم تُشغّل لغياب قاعدة QA منفصلة؛ نجاح حارس CI لا يعني نجاح اختبارات قاعدة البيانات. فحص Prettier الشامل يظل معلوماتيًا مع 213 ملفًا من الديون القديمة؛ فلتر Prettier للملفات المتغيرة لم يجد ملفات قابلة للفحص في هذا commit.
-- إجراء مالك مطلوب: حذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment وإلغاء المفتاح من OpenRouter. فُحصت أسماء المتغيرات فقط؛ `GEMINI_API_KEY` غير موجود في inventory الحالي ولم تُقرأ أي قيم سرية.
-- Cloudinary ما زال مستخدمًا للصور ويحتاج نقلًا آمنًا؛ GitHub تابع لـMicrosoft والانتقال إلى Codeberg مشروط برخصة يختارها المالك وCI بديل؛ Vercel يحتاج قرارًا واختبار استضافة بديلة؛ Chrome Push يمر عبر FCM؛ وخدمة بلاطات OSM تحتاج تدقيقًا.
-- لم يحدث Deploy أو تعديل في Supabase أو Storage أو migrations أو بيانات الإنتاج أو إعدادات Vercel أو الأسرار. موانع الإطلاق: QA DB وE2E والفحص البصري ومراجعة ثغرات dev والانتقالات الخارجية.
-
----## إزالة تكاملات Google غير الضرورية وتثبيت خطة الموردين — 2026-12-04
-
-- commit الكود: dbcd041a870dbdb2da30ee72c676fef4ad290bc0 على main؛ لم تصدر نتائج CI لهذا الـSHA بعد وقت هذا التحديث، لذلك لا تُسجل بوابة الجودة أو اختبارات المساعد/الخرائط على أنها نجحت.
-- حُذف Gemini المباشر وOpenRouter من موجه AI، وأصبح الموجه يسمح فقط باتصالات مباشرة إلى Groq وCerebras. أضيفت اختبارات allow-list تمنع عودة Gemini وOpenRouter.
-- أزيل حقل Google Maps URL من نموذج الأدمن ومن مسار الحفظ وقراءات بيانات الأعمال؛ صفحة النشاط تبني رابط OpenStreetMap من الإحداثيات مع helper واختبارات.
-- إرشادات 2FA أصبحت عامة لأي تطبيق يدعم TOTP. سياسة الخصوصية لا تذكر Gemini أو OpenRouter كمزودين نشطين.
-- أضيفت سياسة موردين مفصلة وصفحة عامة تفصل بين الاستبدال المطلوب، والاستخدام الانتقالي، والمراجعة المفتوحة، وخطط الانتقال. لم يتم تغيير قاعدة Supabase أو Storage أو بيانات الأنشطة أو الصور أو مفاتيح الخدمات.
-- رُصد OPENROUTER_API_KEY في Vercel ضمن Production وPreview وDevelopment؛ الكود لم يعد يستخدمه ويجب حذف المتغيرات الثلاثة وإلغاء المفتاح يدويًا. GEMINI_API_KEY لم يظهر ضمن أسماء متغيرات Vercel. لم تُقرأ أي قيمة سرية.
-- اكتشاف مهم: إشعارات Chrome Web Push تمر عبر FCM حتى دون Firebase SDK؛ لا تزال هذه نقطة ارتباط غير مباشرة بـGoogle. لم نوقف Push تلقائيًا قبل قرار منتج.
-- Cloudinary يتطلب ترحيل صور قبل الإلغاء؛ GitHub تابع لـMicrosoft المستحوذة عليه، والانتقال إلى Codeberg مشروط بملاءمة الترخيص وموارد CI؛ Vercel يحتاج قرار انتقال وفحص حساب مستقل.
-- لا Deploy ولا migration ولا كتابة/حذف في Supabase ولا تغيير إعدادات Vercel. بقيت QA DB وpgTAP/RLS وE2E والفحص البصري موانع إطلاق.
+- آخر commit على main: `c94031a876eda78fcad411855bedcfeba189a2a3` (تحسين CI لإظهار تفاصيل npm audit). آخر commit لتطبيق EAH وصفحة الموردين: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
+- حُصر مساعد AI على Groq وCerebras باتصالات مباشرة، وأزيل Gemini وOpenRouter ومضيف OpenRouter من CSP. أزيل Google Maps URL من نموذج الأدمن وطبقات الحفظ/القراءة؛ الروابط العامة مبنية من الإحداثيات عبر OpenStreetMap.
+- صفحة `/support-palestine` تعرض الموردين المؤقتين وأسباب التصنيف ومصادر الأدلة وخطة الانتقال. تشمل Cloudinary وGitHub/Microsoft وVercel وGoogle وChrome/FCM وOpenStreetMap، مع توضيح أن OSMF وخوادم البلاطات والـCDN ما زالت تحتاج مراجعة.
+- Quality Gate [47371884097](https://github.com/NExB7R/EAH/actions/runs/47371884097) وCodeQL [47371884145](https://github.com/NExB7R/EAH/actions/runs/47371884145) وInvariants [47371884102](https://github.com/NExB7R/EAH/actions/runs/47371884102) نجحت على SHA `c94031a876eda78fcad411855bedcfeba189a2a3`. شملت Quality Gate TypeScript وESLint وWebpack Build و49 ملف اختبار / 313 اختبارًا وStylelint وnpm audit للإنتاج (0 ثغرات) وKnip وjscpd. Context Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) نجح على SHA التطبيق `cb126f3dc74538baad6cd767e3fbab3e156f6a92` قبل تعديل workflow فقط.
+- أضيفت خطوة تشخيصية في CI تعرض تفاصيل شجرة الاعتمادات. ظهرت 11 حزمة انتقالية: حرجة `cross-spawn`، عالية `ws`، ومتوسطة `@typescript-eslint/eslint-plugin` و`@typescript-eslint/parser` و`@typescript-eslint/type-utils` و`@typescript-eslint/typescript-estree` و`@typescript-eslint/utils` و`fast-uri` و`minimatch` و`typescript-eslint` و`vite`. NPM أفاد بوجود إصلاح متاح لكلها؛ لم نطبق ترقية تلقائية أو نغير lockfile بعد. فحص الإنتاج فقط ما زال صفرًا.
+- RLS/pgTAP وmigrations وRLS Audit لم تُشغّل لغياب QA DB منفصلة؛ نجاح حارس CI لا يعني نجاح اختبارات قاعدة البيانات. فحص Prettier الشامل يظل معلوماتيًا مع 213 ملفًا من الديون القديمة.
+- إجراء مالك مطلوب: حذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment وإلغاء المفتاح لدى OpenRouter. فُحصت أسماء المتغيرات فقط؛ `GEMINI_API_KEY` غير موجود في inventory الحالي ولم تُقرأ قيم سرية.
+- Cloudinary ما زال مستخدمًا للصور ويحتاج نقلًا آمنًا؛ GitHub تابع لـMicrosoft والانتقال إلى Codeberg مشروط برخصة يختارها المالك وCI بديل؛ Vercel يحتاج قرارًا؛ Chrome Push يمر عبر FCM؛ وOSM tile/CDN يحتاج تدقيقًا.
+- لم يحدث Deploy أو تعديل في Supabase أو Storage أو migrations أو بيانات الإنتاج أو إعدادات Vercel أو الأسرار. موانع الإطلاق تشمل QA DB وE2E والفحص البصري ومراجعة الاعتمادات الانتقالية والانتقالات الخارجية.
 
 ---
-
 # EAH — PROGRESS.md
 
 ## منع إخفاء أخطاء قراءة تفاصيل المستخدم في لوحة الأدمن — 2026-12-04
