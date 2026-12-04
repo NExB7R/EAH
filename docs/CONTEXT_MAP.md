@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (143)
+## Lib (144)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -303,6 +303,7 @@
 | `data/promotion-status.ts` | isPromotionActive | True when an enabled, optional time-bounded placement is still active. |
 | `data/public-contacts.ts` | normalizePublicContactUrl, filterPublicContactMethods | Accept only absolute HTTP(S) URLs for links rendered in public pages. |
 | `data/published-business-pool.ts` | shouldIncludeQaFixturesInLocalDemo, QA_DISCOVERY_CACHE_VARIANT, getPublishedBusinessLimit, onlyPublishedBusinessRows, isQaFixtureBusinessSlug, … | QA fixtures may be shown only in a local development server after an explicit opt-in. |
+| `data/query-result.ts` | requireSuccessfulQuery | — |
 | `data/referrals.ts` | getReferralStats, getReferralList | EAH — Referral Data |
 | `data/reports-orders.ts` | getOrderMetricsForBusiness | Reports: orders + ETA + feedback aggregation |
 | `data/site-settings.ts` | SITE_SETTINGS_DEFAULTS, getSiteSettingsForAdmin, getPublicContactSettings | — |
