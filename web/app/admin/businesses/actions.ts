@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/auth/admin'
 import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
 import { isBusinessOwnerUniqueConflict } from '@/lib/data/business-owner-constraint'
+import { buildAdminBusinessInsert } from '@/lib/data/admin-business-create'
 import { isEgyptianMobileNumber } from '@/lib/phone-validation'
 
 // ═══════════════════════════════════════════════════════════
@@ -464,27 +465,13 @@ export async function createBusiness(formData: FormData): Promise<Result> {
 
   const { data: created, error } = await privileged
     .from('businesses')
-    .insert({
-      name: d.name,
-      slug: finalSlug,
-      business_type: d.business_type,
-      custom_business_type: d.custom_business_type || null,
-      business_type_status:
-        d.business_type === 'misc' && d.custom_business_type ? 'pending' : 'approved',
-      owner_profile_id: d.owner_profile_id || null,
-      source: 'admin', // Admin-created regardless of assigned owner (owner can be linked later)
-      area: d.area || null,
-      city: d.city || null,
-      address_text: d.address_text || null,
-      description: d.description || null,
-      hook: d.hook || null,
-      is_open: d.is_open ?? true,
-      accepts_online_orders: effectiveAcceptsOnline,
-      // Creation is always a draft. Public visibility is enabled only through
-      // the explicit admin review/publish actions after media and details are ready.
-      // Do not trust an omitted or client-provided publication flag on create.
-      is_published: false,
-    })
+    .insert(
+      buildAdminBusinessInsert({
+        ...d,
+        slug: finalSlug,
+        accepts_online_orders: effectiveAcceptsOnline,
+      }),
+    )
     .select('id')
     .single()
 
