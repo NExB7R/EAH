@@ -108,8 +108,13 @@ export async function POST(request: Request) {
     })
   }
 
+  // Browser-supplied assistant messages are not an authoritative transcript.
+  // Reuse only prior user messages after injection filtering.
   const safeHistory = history.filter(
-    (entry) => entry.content.trim().length > 0 && !hasPromptInjection(entry.content),
+    (entry) =>
+      entry.role === 'user' &&
+      entry.content.trim().length > 0 &&
+      !hasPromptInjection(entry.content),
   )
   const res = await runSupport(message.trim(), safeHistory)
 
