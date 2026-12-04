@@ -87,9 +87,10 @@
 
 @media (min-width: 640px) {
   .slider {
-    justify-content: center;
+    justify-content: flex-start;
     gap: 10px;
-    overflow: visible;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .category {

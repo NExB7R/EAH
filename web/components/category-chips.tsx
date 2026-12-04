@@ -16,7 +16,7 @@ export default function CategoryChips() {
   return (
     <section className={styles.section} aria-label="تصنيفات الأنشطة">
       <div className={styles.inner}>
-          <nav className={styles.slider} aria-label="تصنيفات الأنشطة">
+        <nav className={styles.slider} aria-label="تصنيفات الأنشطة">
           {categories.map((chip) => (
             <Link
               key={chip.key}
