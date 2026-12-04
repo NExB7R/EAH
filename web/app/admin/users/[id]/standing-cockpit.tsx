@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { manageStandingAction } from '../actions'
-import type { StandingEvent, ViolationStats } from '@/lib/data/admin-user-detail'
+import type { StandingEvent } from '@/lib/data/admin-user-detail'
+import type { ViolationStats } from '@/lib/data/violation-stats'
 import { AlertIcon, CheckCircleIcon, ClockIcon, ShieldCheckIcon } from '@/components/icons'
 import styles from './standing-cockpit.module.css'
 
@@ -125,29 +126,37 @@ export default function StandingCockpit({
       {currentReason && <p className={styles.reason}>السبب الأخير: {currentReason}</p>}
 
       <div className={styles.violations}>
-        <div className={styles.violationsHeader}>
-          <div>
-            <span className={styles.violationsTitle}>المخالفات خلال 30 يومًا</span>
-            <strong className={styles.violationsValue}>{weighted} نقطة</strong>
-            <span className={styles.violationsCount}>({total} مخالفة)</span>
-          </div>
-          {violationStats?.nextThreshold && (
-            <span className={styles.threshold}>
-              متبقٍ {Math.max(0, violationStats.nextThreshold.at - weighted)} إلى {violationStats.nextThreshold.level}
-            </span>
-          )}
-        </div>
-        <div
-          className={styles.progressTrack}
-          role="progressbar"
-          aria-label="مؤشر نقاط المخالفات"
-          aria-valuemin={0}
-          aria-valuemax={10}
-          aria-valuenow={Math.min(weighted, 10)}
-        >
-          <span className={`${styles.progressFill} ${progressTone}`} style={{ width: `${progress}%` }} />
-        </div>
-        <p className={styles.progressHint}>المؤشر يوضح الاقتراب من عتبات المراجعة، وليس تقييمًا عامًا للمستخدم.</p>
+        {violationStats.available ? (
+          <>
+            <div className={styles.violationsHeader}>
+              <div>
+                <span className={styles.violationsTitle}>المخالفات خلال 30 يومًا</span>
+                <strong className={styles.violationsValue}>{weighted} نقطة</strong>
+                <span className={styles.violationsCount}>({total} مخالفة)</span>
+              </div>
+              {violationStats.nextThreshold && (
+                <span className={styles.threshold}>
+                  متبقٍ {Math.max(0, violationStats.nextThreshold.at - weighted)} إلى {violationStats.nextThreshold.level}
+                </span>
+              )}
+            </div>
+            <div
+              className={styles.progressTrack}
+              role="progressbar"
+              aria-label="مؤشر نقاط المخالفات"
+              aria-valuemin={0}
+              aria-valuemax={10}
+              aria-valuenow={Math.min(weighted, 10)}
+            >
+              <span className={`${styles.progressFill} ${progressTone}`} style={{ width: `${progress}%` }} />
+            </div>
+            <p className={styles.progressHint}>المؤشر يوضح الاقتراب من عتبات المراجعة، وليس تقييمًا عامًا للمستخدم.</p>
+          </>
+        ) : (
+          <p className={styles.empty} role="status">
+            تعذر تحميل بيانات المخالفات حاليًا. أعد تحميل الصفحة للمحاولة مرة أخرى.
+          </p>
+        )}
       </div>
 
       <div className={styles.actionArea}>
