@@ -1,5 +1,14 @@
 # EAH — ERROR_REGISTER.md
 
+## تحديث مراجعة 2026-12-04 — موثوقية نموذج إضافة النشاط وإمكانية الوصول
+
+- **ADMIN-WIZARD-DRAFT-LIFECYCLE | FIXED — VERIFIED ON CODE SHA `032f2ca`**: كان hook المسودات يقرأ `localStorage` خلال أول client render ويكتب القيم الابتدائية تلقائيًا، كما كان reset يعيد حفظ نموذج فارغ. أصبحت الاستعادة بعد hydration، والحفظ بعد تعديل صريح فقط، والمسح يلغي مؤقت الحفظ الجاري. أضيفت 4 اختبارات Vitest. Quality Gate [47276266029](https://github.com/NExB7R/EAH/actions/runs/47276266029) نجح بالكامل، وCodeQL [47276265931](https://github.com/NExB7R/EAH/actions/runs/47276265931) وInvariants [47276265891](https://github.com/NExB7R/EAH/actions/runs/47276265891) وContext Map [47276265871](https://github.com/NExB7R/EAH/actions/runs/47276265871) نجحت.
+- **ADMIN-WIZARD-A11Y | IMPROVED — VERIFIED ON SAME SHA**: أُضيفت أسماء وصول لأدوات أرقام التواصل، وأصبحت مفاتيح الحالة وطلبات أونلاين قابلة للتركيز بلوحة المفاتيح مع مؤشر focus ظاهر. فحوص TypeScript وESLint وStylelint وWebpack Build نجحت.
+- **QA-DATABASE-NOT-AVAILABLE | STILL BLOCKED**: وظيفة RLS تحققت من عدم استعمال الإنتاج ثم تخطت migrations وpgTAP واختبارات RLS لغياب قاعدة QA معزولة. هذا ليس نجاحًا لاختبارات قاعدة البيانات.
+- **ADMIN-BUSINESS-E2E | STILL OPEN**: لا تزال دورة إنشاء النشاط التفاعلية (بلا مالك/مع مالك/رفع صور/نشر/بحث/صفحة عامة) بحاجة إلى اختبار على قاعدة QA وحسابات اختبار منفصلة. لا تُجرّب على بيانات الإنتاج.
+- لم يتم Deploy أو تغيير إعدادات Vercel، ولم يتم تعديل قاعدة Supabase الإنتاجية أو بياناتها أو migrations أو secrets.
+
+ 
 
 ## تحديث مراجعة 2026-12-04 — دفعة توحيد تجربة الاستخدام
 
