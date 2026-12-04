@@ -84,14 +84,23 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
     reason: 'الكيان القانوني Cloudinary Ltd مسجل في إسرائيل وفق سجل LEI؛ لذلك لا نعتبره موردًا متوافقًا.',
     interim: 'يستمر مؤقتًا فقط حتى نقل الصور والروابط القديمة دون كسر صفحات الأنشطة أو الحسابات.',
     target: 'تخزين كائنات ذاتي الاستضافة ومعالجة صور ذاتية على خادم ومضيف يتم تدقيقهما قبل التعاقد.',
+    sources: [
+      { label: 'سجل Cloudinary القانوني (LEI)', url: 'https://lei.bloomberg.com/leis/view/254900QBWWT6EU7FCN71' },
+    ],
   },
   {
     name: 'GitHub / Microsoft',
     status: 'انتقال مخطط · P1',
     role: 'المستودع وسجل Git وعمليات CI',
-    reason: 'Microsoft استحوذت على GitHub؛ وBDS تصنف Microsoft ضمن أهداف الضغط وتدعو للتخارج منها ومن الشركات التابعة.',
-    interim: 'نستخدم المستودع الحالي لاستمرار التطوير وفحوص الأمان دون شراء إضافات أو اشتراكات جديدة أثناء التخطيط.',
-    target: 'Codeberg إذا كانت رخصة المشروع وسياسات النشر والـCI مناسبة؛ وإلا Forgejo مستضاف ذاتيًا مع Runner ونسخ احتياطي.',
+    reason: 'Microsoft استحوذت على GitHub؛ وBDS تصنف Microsoft ضمن أهداف الضغط. مستودع EAH عام لكن لا توجد له رخصة معلنة حاليًا.',
+    interim: 'نستخدم المستودع الحالي لاستمرار التطوير وفحوص الأمان دون شراء إضافات جديدة. لا نغيّر الترخيص ولا ننقل الكود قبل قرار المالك.',
+    target: 'Codeberg بعد اعتماد رخصة حرة مناسبة وتجربة Woodpecker CI (طلب تفعيل يدوي وموارد محدودة)؛ وإلا Forgejo ذاتي الاستضافة مع Runner ونسخ احتياطي.',
+    sources: [
+      { label: 'موقف BDS من Microsoft', url: 'https://www.bdsmovement.net/microsoft' },
+      { label: 'Microsoft أكملت الاستحواذ على GitHub', url: 'https://blogs.microsoft.com/blog/2018/10/26/microsoft-completes-github-acquisition/' },
+      { label: 'Codeberg: شروط الرخصة', url: 'https://docs.codeberg.org/getting-started/licensing/' },
+      { label: 'Codeberg: CI وWoodpecker', url: 'https://docs.codeberg.org/ci/' },
+    ],
   },
   {
     name: 'Vercel',
@@ -100,6 +109,9 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
     reason: 'لم نعثر في المصادر الرسمية التي راجعناها على تصنيف BDS رسمي لـVercel؛ توجد حملة مدنية تطالب بالانتقال، وهي ليست تصنيف BDS.',
     interim: 'لا ننشئ إنفاقًا جديدًا قبل القرار، ولا نعدّ عدم ظهور الاسم في قائمة دليلًا على الاعتماد.',
     target: 'تشغيل Next.js خارج المنصة في حاوية Node على استضافة مستقلة يتم تدقيقها، مع CI ونسخ احتياطي وRollback.',
+    sources: [
+      { label: 'حملة مدنية تدعو للانتقال من Vercel (ليست تصنيف BDS)', url: 'https://techforpalestine.org/vercel' },
+    ],
   },
   {
     name: 'Google / Alphabet',
@@ -108,6 +120,20 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
     reason: 'BDS تصنف Google ضمن أهداف الضغط المرتبطة بمشروع Nimbus؛ لذلك أزلنا المسارات التي لم تكن ضرورية.',
     interim: 'حُذف Gemini وOpenRouter من مسار المساعد، وأزيل حقل Google Maps، وأصبحت إرشادات 2FA عامة لتطبيقات TOTP.',
     target: 'Groq وCerebras مباشرة للمساعد مع استمرار تدقيقهما، وOpenStreetMap للخرائط من الإحداثيات. لا نعتمد Google Business Profile أو Search Console.',
+    sources: [
+      { label: 'BDS: Google ضمن أهداف الضغط التقنية', url: 'https://bdsmovement.net/news/palestinians-call-increased-pressure-tech-companies-powering-israel%E2%80%99s-occupation-and-gaza' },
+    ],
+  },
+  {
+    name: 'Web Push على Chrome / FCM',
+    status: 'ارتباط غير مباشر · قرار مفتوح',
+    role: 'تسليم إشعارات المتصفح لمستخدمي Chrome',
+    reason: 'Chrome يستخدم Firebase Cloud Messaging كخدمة Push حتى مع Web Push القياسي ومن غير Firebase SDK في تطبيق EAH.',
+    interim: 'الإشعارات تعمل كما هي؛ لا يوجد مفتاح Firebase أو SDK خاص بـEAH. لذلك لا نعلن إزالة Google بالكامل عن مسار Push.',
+    target: 'لو كان الشرط عدم مرور أي إشعار Chrome عبر Google، نوقف Web Push على Chrome ونحتفظ بالإشعارات داخل المنصة أو بقنوات أخرى بعد تدقيقها.',
+    sources: [
+      { label: 'Chrome: Web Push وFCM', url: 'https://developer.chrome.com/docs/extensions/how-to/integrate/web-push' },
+    ],
   },
   {
     name: 'خدمات أساسية أخرى',
@@ -229,6 +255,20 @@ export default function SupportPalestinePage() {
                     <p>{supplier.target}</p>
                   </div>
                 </div>
+                {supplier.sources && supplier.sources.length > 0 && (
+                  <div className={styles.supplierSources}>
+                    <strong>مصادر للمراجعة</strong>
+                    <ul>
+                      {supplier.sources.map((source) => (
+                        <li key={source.url}>
+                          <a href={source.url} target="_blank" rel="noopener noreferrer">
+                            {source.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </article>
             ))}
           </div>
