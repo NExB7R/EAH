@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createBulkNotifications } from '@/lib/notifications/server'
+import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
+import { hasActivePaidPlanFeature } from '@/lib/plan-entitlements'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Offers Actions
@@ -50,10 +52,65 @@ async function myBusiness() {
   return { ok: true as const, supabase, userId: user.id, biz }
 }
 
+type OfferContext = Extract<Awaited<ReturnType<typeof myBusiness>>, { ok: true }>
+
+async function hasPaidOffersAccess(ctx: OfferContext): Promise<boolean> {
+  const now = new Date().toISOString()
+  const { data, error } = await ctx.supabase
+    .from('business_subscriptions')
+    .select(
+      'status, is_trial, starts_at, expires_at, plan:subscription_plans(price_egp, features, is_active)',
+    )
+    .eq('business_id', ctx.biz.id)
+    .eq('status', 'active')
+    .eq('is_trial', false)
+    .or(`starts_at.is.null,starts_at.lte.${now}`)
+    .or(`expires_at.is.null,expires_at.gt.${now}`)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error || !data) return false
+
+  const relation = data.plan as unknown as
+    | { price_egp: number | string | null; features: unknown; is_active: boolean }
+    | { price_egp: number | string | null; features: unknown; is_active: boolean }[]
+    | null
+  const plan = Array.isArray(relation) ? (relation[0] ?? null) : relation
+
+  return hasActivePaidPlanFeature(
+    {
+      status: data.status,
+      is_trial: data.is_trial,
+      starts_at: data.starts_at,
+      expires_at: data.expires_at,
+      plan,
+    },
+    'offers_gallery',
+  )
+}
+
+async function checkOfferRateLimit(userId: string): Promise<ActionResult | null> {
+  const result = await checkRateLimit(strictLimiter, `merchant-offers:${userId}`, {
+    failClosed: true,
+  })
+  return result.ok ? null : { ok: false, error: result.error }
+}
+
 // ─── إنشاء ───
 export async function createOffer(formData: FormData): Promise<ActionResult> {
   const ctx = await myBusiness()
   if (!ctx.ok) return { ok: false, error: ctx.error }
+
+  const rateLimitError = await checkOfferRateLimit(ctx.userId)
+  if (rateLimitError) return rateLimitError
+
+  if (!(await hasPaidOffersAccess(ctx))) {
+    return {
+      ok: false,
+      error: 'إدارة العروض متاحة للباقة التي تتضمن ميزة العروض بعد اعتماد الاشتراك وسريانه.',
+    }
+  }
 
   const parsed = offerSchema.safeParse({
     title: String(formData.get('title') ?? '').trim(),
@@ -95,14 +152,23 @@ export async function createOffer(formData: FormData): Promise<ActionResult> {
 
     const userIds = (followers ?? []).map((f) => f.user_id)
     if (userIds.length > 0) {
-      void createBulkNotifications({
-        userIds,
-        type: 'offer_new',
-        title: `عرض جديد من ${ctx.biz.name}`,
-        body: d.title,
-        deepLink: `/businesses/${ctx.biz.slug}#offers`,
-        pushTag: `offer-${data.id}`,
-      }).catch(() => {})
+      try {
+        await createBulkNotifications({
+          userIds,
+          type: 'offer_new',
+          title: `عرض جديد من ${ctx.biz.name}`,
+          body: d.title,
+          deepLink: `/businesses/${ctx.biz.slug}#offers`,
+          pushTag: `offer-${data.id}`,
+        })
+      } catch (notificationError) {
+        // Offer creation is committed; do not report it as failed because
+        // delivery failed. Log the issue for internal follow-up.
+        console.error(
+          '[merchant-offers] follower notification failed:',
+          notificationError instanceof Error ? notificationError.message : 'unknown error',
+        )
+      }
     }
   }
 
@@ -138,13 +204,31 @@ export async function toggleOfferPublish(offerId: string, publish: boolean): Pro
   const ctx = await myBusiness()
   if (!ctx.ok) return { ok: false, error: ctx.error }
 
-  const { error } = await ctx.supabase
+  const rateLimitError = await checkOfferRateLimit(ctx.userId)
+  if (rateLimitError) return rateLimitError
+
+  if (publish && !(await hasPaidOffersAccess(ctx))) {
+    return {
+      ok: false,
+      error: 'نشر العروض يحتاج اشتراكًا ساريًا يتضمن ميزة العروض.',
+    }
+  }
+
+  const parsedId = z.string().uuid().safeParse(offerId)
+  if (!parsedId.success) return { ok: false, error: 'معرّف العرض غير صحيح' }
+
+  const now = new Date().toISOString()
+  const { data: updated, error } = await ctx.supabase
     .from('offers')
     .update({ is_published: publish })
-    .eq('id', offerId)
+    .eq('id', parsedId.data)
     .eq('business_id', ctx.biz.id)
+    .or(`ends_at.is.null,ends_at.gt.${now}`)
+    .select('id')
+    .maybeSingle()
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (!updated) return { ok: false, error: 'العرض منتهي أو غير موجود؛ لا يمكن نشره.' }
 
   revalidatePath('/merchant/offers')
   revalidatePath('/offers')
