@@ -51,6 +51,7 @@ export function useDraft<T>(key: string, version: number, initial: T) {
   const [data, setDataState] = useState<T>(initial)
   const [hasDraft, setHasDraft] = useState(false)
   const [savedAt, setSavedAt] = useState<number | null>(null)
+  const [restoreRevision, setRestoreRevision] = useState(0)
   const ready = useRef(false)
   const dirty = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -59,15 +60,23 @@ export function useDraft<T>(key: string, version: number, initial: T) {
     ready.current = false
     dirty.current = false
     const stored = readDraft<T>(key, version)
-    if (stored) {
-      setDataState(stored.data)
-      setHasDraft(true)
-      setSavedAt(stored.savedAt)
-    } else {
-      setHasDraft(false)
-      setSavedAt(null)
+    const restoreTimer = setTimeout(() => {
+      if (stored) {
+        setDataState(stored.data)
+        setHasDraft(true)
+        setSavedAt(stored.savedAt)
+      } else {
+        setHasDraft(false)
+        setSavedAt(null)
+      }
+      ready.current = true
+      setRestoreRevision((revision) => revision + 1)
+    }, 0)
+
+    return () => {
+      clearTimeout(restoreTimer)
+      ready.current = false
     }
-    ready.current = true
   }, [key, version])
 
   const setData = useCallback<Dispatch<SetStateAction<T>>>((next) => {
@@ -95,7 +104,7 @@ export function useDraft<T>(key: string, version: number, initial: T) {
       clearTimeout(timeout)
       if (timer.current === timeout) timer.current = null
     }
-  }, [key, version, data])
+  }, [key, version, data, restoreRevision])
 
   const clear = useCallback((resetData?: T) => {
     if (timer.current !== null) {
