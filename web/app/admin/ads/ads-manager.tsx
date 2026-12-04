@@ -116,10 +116,9 @@ export default function AdsManager({ ads }: Props) {
               </p>
             )}
 
-            <div className={styles.adStats}>
-              <span>ظهور: {ad.impressions}</span>
-              <span>نقرات: {ad.clicks}</span>
-            </div>
+            <p className={styles.adStatsNotice} role="note">
+              قياس الظهور والنقرات غير مفعّل في نظام الإعلانات الحالي؛ الأرقام غير متاحة حاليًا.
+            </p>
 
             <div className={styles.adActions}>
               {ad.status === 'pending' && (
