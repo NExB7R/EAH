@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(10);
+SELECT plan(17);
 
 SELECT has_function(
   'public',
@@ -68,3 +68,50 @@ SELECT ok(
 
 SELECT * FROM finish();
 ROLLBACK;
+
+
+SELECT has_function(
+  'public',
+  'start_business_trial',
+  ARRAY['uuid', 'integer', 'uuid'],
+  'trial activation function exists with the expected signature'
+);
+
+SELECT ok(
+  (SELECT prosecdef
+   FROM pg_proc
+   WHERE oid = 'public.start_business_trial(uuid, integer, uuid)'::regprocedure),
+  'trial activation function is SECURITY DEFINER'
+);
+
+SELECT ok(
+  (SELECT proconfig @> ARRAY['search_path=pg_catalog']
+   FROM pg_proc
+   WHERE oid = 'public.start_business_trial(uuid, integer, uuid)'::regprocedure),
+  'trial activation uses a locked search_path'
+);
+
+SELECT is(
+  has_function_privilege('anon', 'public.start_business_trial(uuid, integer, uuid)', 'EXECUTE'),
+  false,
+  'anon cannot execute trial activation'
+);
+
+SELECT is(
+  has_function_privilege('authenticated', 'public.start_business_trial(uuid, integer, uuid)', 'EXECUTE'),
+  false,
+  'authenticated cannot execute the service-only trial activation function directly'
+);
+
+SELECT is(
+  has_function_privilege('service_role', 'public.start_business_trial(uuid, integer, uuid)', 'EXECUTE'),
+  true,
+  'service_role can call trial activation through the authenticated server action'
+);
+
+SELECT ok(
+  position('business_owner_required' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
+    AND position('trial_used' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
+    AND position('price_egp > 0' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
+  'trial activation verifies owner, one-time use, and rejects replacing a paid plan'
+);
