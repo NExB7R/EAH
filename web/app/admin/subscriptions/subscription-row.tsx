@@ -17,6 +17,7 @@ type Row = {
   is_trial: boolean
   starts_at: string | null
   expires_at: string | null
+  is_expired: boolean
   plan: { name_ar: string; price_egp: number; duration_days: number; trial_days: number } | null
   business: { name: string; slug: string } | null
 }
@@ -66,7 +67,9 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
     })
   }
 
-  const meta = STATUS_LABEL[sub.status] ?? { label: sub.status, tone: 'pending' }
+  const meta = sub.is_expired
+    ? STATUS_LABEL.expired
+    : (STATUS_LABEL[sub.status] ?? { label: sub.status, tone: 'pending' })
   const expires = sub.expires_at
     ? new Date(sub.expires_at).toLocaleDateString('en-US', {
         year: 'numeric',
