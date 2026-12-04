@@ -51,7 +51,6 @@ export default async function MerchantSubscriptionPage() {
     getPublicContactSettings(),
   ])
 
-  const currentCode = subscription?.plan?.code ?? 'basic'
   const isPending = subscription?.status === 'pending'
   const expiresAt =
     subscription && !isPending && subscription.expires_at
@@ -59,12 +58,20 @@ export default async function MerchantSubscriptionPage() {
       : null
   // eslint-disable-next-line react-hooks/purity -- server component, runs per request
   const nowMs = Date.now()
-  const daysLeft = expiresAt
-    ? Math.max(0, Math.ceil((expiresAt.getTime() - nowMs) / (24 * 60 * 60 * 1000)))
-    : 0
+  const expiryMs = expiresAt?.getTime() ?? null
+  const hasInvalidExpiry = !!subscription?.expires_at && !isPending && expiryMs !== null && !Number.isFinite(expiryMs)
+  const isExpired =
+    !isPending &&
+    (subscription?.status === 'active' || subscription?.status === 'trial') &&
+    (hasInvalidExpiry || (expiryMs !== null && expiryMs <= nowMs))
+  const currentCode = isExpired ? 'basic' : (subscription?.plan?.code ?? 'basic')
+  const daysLeft =
+    expiryMs !== null && Number.isFinite(expiryMs)
+      ? Math.max(0, Math.ceil((expiryMs - nowMs) / (24 * 60 * 60 * 1000)))
+      : 0
 
-  const isTrial = subscription?.is_trial || subscription?.status === 'trial'
-  const isBasic = currentCode === 'basic'
+  const isTrial = !isExpired && (subscription?.is_trial || subscription?.status === 'trial')
+  const isBasic = isExpired || currentCode === 'basic'
 
   return (
     <div className={styles.page}>
@@ -79,10 +86,18 @@ export default async function MerchantSubscriptionPage() {
           </span>
           <div className={styles.currentInfo}>
             <span className={styles.currentLabel}>
-              {isPending ? 'طلب اشتراك بانتظار المراجعة' : isTrial ? 'تجربتك الحالية' : 'باقتك الحالية'}
+              {isPending
+                ? 'طلب اشتراك بانتظار المراجعة'
+                : isExpired
+                  ? 'انتهت مدة الباقة السابقة'
+                  : isTrial
+                    ? 'تجربتك الحالية'
+                    : 'باقتك الحالية'}
             </span>
             <span className={styles.currentName}>
-              {subscription?.plan?.name_ar ?? 'بدون اشتراك'}
+              {isExpired
+                ? 'الباقة الأساسية متاحة — يمكنك طلب باقة جديدة'
+                : (subscription?.plan?.name_ar ?? 'بدون اشتراك')}
             </span>
             {subscription && (
               <div className={styles.currentMeta}>
@@ -90,6 +105,11 @@ export default async function MerchantSubscriptionPage() {
                   <span className={`${styles.chip} ${styles.chipWarn}`}>
                     <AlertIcon size={11} />
                     في انتظار اعتماد الأدمن
+                  </span>
+                ) : isExpired ? (
+                  <span className={`${styles.chip} ${styles.chipWarn}`}>
+                    <AlertIcon size={11} />
+                    انتهت المدة — يمكنك طلب التجديد
                   </span>
                 ) : (
                   <>
@@ -212,8 +232,11 @@ export default async function MerchantSubscriptionPage() {
                   ))}
                 </ul>
 
-                {!isCurrent && (
-                  <SubscribeButton planCode={plan.code} planName={plan.name_ar} isFree={isFree} />
+                {!isCurrent && !isFree && (
+                  <SubscribeButton planCode={plan.code} planName={plan.name_ar} isFree={false} />
+                )}
+                {isFree && !isCurrent && (
+                  <span className={styles.planBadge}>الباقة الأساسية متاحة بدون طلب اشتراك</span>
                 )}
               </div>
             )
