@@ -149,7 +149,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         currentStanding={profile.standing || 'good'}
         currentReason={profile.standing_reason}
         expiresAt={profile.standing_expires_at}
-        history={standingHistory}
+        history={standingHistory.events}
+        historyAvailable={standingHistory.available}
         violationStats={violationStats}
       />
 

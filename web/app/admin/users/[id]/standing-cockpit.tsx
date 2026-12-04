@@ -14,6 +14,7 @@ type Props = {
   currentReason: string | null
   expiresAt: string | null
   history: StandingEvent[]
+  historyAvailable: boolean
   violationStats: ViolationStats
 }
 
@@ -47,6 +48,7 @@ export default function StandingCockpit({
   currentReason,
   expiresAt,
   history,
+  historyAvailable,
   violationStats,
 }: Props) {
   const router = useRouter()
@@ -230,7 +232,11 @@ export default function StandingCockpit({
 
       <div className={styles.history}>
         <h3 className={styles.subheading}><ClockIcon size={15} />سجل الإجراءات</h3>
-        {history.length === 0 ? (
+        {!historyAvailable ? (
+          <p className={styles.empty} role="status">
+            تعذر تحميل سجل الإجراءات حاليًا. أعد تحميل الصفحة للمحاولة مرة أخرى.
+          </p>
+        ) : history.length === 0 ? (
           <p className={styles.empty}>لا توجد إجراءات سابقة مسجلة.</p>
         ) : (
           <ul className={styles.historyList}>

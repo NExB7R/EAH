@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { buildViolationStats, type ViolationStats } from './violation-stats'
+import { buildStandingEventsResult, type StandingEventsResult } from './standing-events'
 
 export type { ViolationStats } from './violation-stats'
+export type { StandingEvent, StandingEventsResult } from './standing-events'
 
 export type UserDetail = {
   profile: {
@@ -129,18 +131,7 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
   }
 }
 
-export type StandingEvent = {
-  id: string
-  action: string
-  previous_standing: string | null
-  new_standing: string | null
-  reason: string | null
-  expires_at: string | null
-  created_at: string
-  admin_name: string | null
-}
-
-export async function getStandingEvents(userId: string): Promise<StandingEvent[]> {
+export async function getStandingEvents(userId: string): Promise<StandingEventsResult> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('standing_events')
@@ -151,27 +142,8 @@ export async function getStandingEvents(userId: string): Promise<StandingEvent[]
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
 
-  if (error) {
-    console.error('Failed to fetch standing events:', error)
-    return []
-  }
-
-  type AdminRelation =
-    | { display_name: string | null }
-    | { display_name: string | null }[]
-    | null
-
-  type StandingEventRow = Omit<StandingEvent, 'admin_name'> & {
-    admin: AdminRelation
-  }
-
-  const eventRows = (data ?? []) as unknown as StandingEventRow[]
-  return eventRows.map(({ admin, ...event }) => ({
-    ...event,
-    admin_name: (Array.isArray(admin) ? admin[0]?.display_name : admin?.display_name) ?? 'الإدارة',
-  }))
+  return buildStandingEventsResult(data, error !== null)
 }
-
 
 export async function getViolationStats(userId: string): Promise<ViolationStats> {
   const supabase = await createClient()
