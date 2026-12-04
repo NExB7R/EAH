@@ -66,10 +66,6 @@ SELECT ok(
   'only pending requests are approved and the admin actor is recorded'
 );
 
-SELECT * FROM finish();
-ROLLBACK;
-
-
 SELECT has_function(
   'public',
   'start_business_trial',
@@ -115,3 +111,6 @@ SELECT ok(
     AND position('price_egp > 0' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
   'trial activation verifies owner, one-time use, and rejects replacing a paid plan'
 );
+
+SELECT * FROM finish();
+ROLLBACK;
