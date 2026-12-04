@@ -50,6 +50,11 @@ export type MerchantSubscription = {
     price_egp: number
     features: string[]
   } | null
+  pending_request?: {
+    id: string
+    plan_name_ar: string
+    price_egp: number
+  } | null
   /** التجربة متاحة لو النشاط لسه مستخدمهاش + النشاط بتاع التاجر مش admin */
   trial_available?: boolean
 }
@@ -159,7 +164,7 @@ export async function getMyContacts(businessId: string): Promise<MerchantContact
 export async function getMySubscription(businessId: string): Promise<MerchantSubscription | null> {
   const supabase = await createClient()
 
-  const [{ data }, { data: biz }] = await Promise.all([
+  const [{ data: current }, { data: pending }, { data: biz }] = await Promise.all([
     supabase
       .from('business_subscriptions')
       .select(
@@ -169,6 +174,15 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
       `,
       )
       .eq('business_id', businessId)
+      .in('status', ['active', 'trial'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from('business_subscriptions')
+      .select('id, plan:subscription_plans(name_ar, price_egp)')
+      .eq('business_id', businessId)
+      .eq('status', 'pending')
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle(),
@@ -179,7 +193,25 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
       .maybeSingle(),
   ])
 
-  const sub = (data as unknown as MerchantSubscription | null) ?? null
+  // Keep an already-active plan as the current entitlement while an upgrade
+  // request waits for admin approval. A pending row must never shadow it.
+  const sub = (current ?? pending) as unknown as MerchantSubscription | null
+  const pendingRelation = pending?.plan as unknown as
+    | { name_ar: string; price_egp: number | string }[]
+    | { name_ar: string; price_egp: number | string }
+    | null
+  const pendingPlan = Array.isArray(pendingRelation)
+    ? (pendingRelation[0] ?? null)
+    : pendingRelation
+  const pendingRequest =
+    pending && pendingPlan
+      ? {
+          id: pending.id,
+          plan_name_ar: pendingPlan.name_ar,
+          price_egp: Number(pendingPlan.price_egp),
+        }
+      : null
+
   const bizRow = biz as {
     trial_used: boolean
     source: string
@@ -190,10 +222,9 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
     !!bizRow && !bizRow.trial_used && bizRow.source === 'merchant' && !!bizRow.owner_profile_id
 
   if (sub) {
-    return { ...sub, trial_available }
+    return { ...sub, trial_available, pending_request: pendingRequest }
   }
 
-  // مفيش اشتراك لسه — نرجّع object فاضي بس trial_available للزر
   return {
     id: '',
     status: 'none',
@@ -202,6 +233,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
     expires_at: '',
     plan: null,
     trial_available,
+    pending_request: pendingRequest,
   }
 }
 
