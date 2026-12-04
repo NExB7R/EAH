@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import type { BusinessMetrics, ComparisonData } from '@/lib/data/insights'
 import type { AnalysisResult } from './business-advisor'
-import { getPlanRetention, type RetentionPlanSnapshot } from './retention'
+import { getPlanRetention, type PlanRetention, type RetentionPlanSnapshot } from './retention'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Insights Storage + Retention
@@ -96,10 +96,16 @@ export async function saveInsight(
     return { ok: false, error: insertError?.message ?? 'حصل خطأ' }
   }
 
-  // 2. Apply retention (background — مش هيوقف العملية)
-  applyRetention(input.businessId, retention).catch(() => {
-    // فشل الـ retention مش مشكلة حرجة
-  })
+  // Apply the retention policy before returning; background promises can be
+  // terminated when a serverless request finishes.
+  try {
+    await applyRetention(input.businessId, retention)
+  } catch (retentionError) {
+    console.error(
+      '[ai-retention] cleanup failed:',
+      retentionError instanceof Error ? retentionError.message : 'unknown error',
+    )
+  }
 
   return { ok: true, insightId: created.id }
 }
