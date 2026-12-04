@@ -1,5 +1,25 @@
 # EAH — PROGRESS.md
 
+## موثوقية لوحة الالتزام وسجل الإجراءات في لوحة الأدمن — 2026-12-04
+
+### الإصلاحان
+- إصلاح `getViolationStats`: أصبح يقرأ خطأ Supabase صراحةً بدل إسقاطه وتحويل `data=null` إلى قائمة فارغة. عند فشل القراءة لا تظهر أصفار مضللة.
+- فصل حساب النقاط والعتبات في `web/lib/data/violation-stats.ts` مع 4 اختبارات تغطي الفشل، والنتيجة الفارغة، والأوزان، والعتبات.
+- إصلاح `getStandingEvents`: أصبح يعيد حالة توفر مستقلة عن قائمة الأحداث؛ عند فشل القراءة تعرض لوحة الأدمن رسالة تعذر تحميل السجل، ولا تدّعي أن السجل فارغ.
+- فصل تحويل سجل الإجراءات في `web/lib/data/standing-events.ts`، مع الحفاظ على اسم المسؤول والاسم المحايد عند غياب العلاقة، وإضافة 4 اختبارات تغطي الفشل والفراغ وربط المسؤول والبديل.
+- لا تتغير سياسة الإجراء الإداري أو صلاحياته أو قاعدة البيانات.
+
+### التحقق
+- آخر SHA كودي متحقق: `40e91ae40142c61f290a11eb549869c861470195`.
+- Quality Gate [47355922925](https://github.com/NExB7R/EAH/actions/runs/47355922925)، CodeQL [47355922945](https://github.com/NExB7R/EAH/actions/runs/47355922945)، Invariants [47355923381](https://github.com/NExB7R/EAH/actions/runs/47355923381)، وContext Map [47355923115](https://github.com/NExB7R/EAH/actions/runs/47355923115) نجحت على SHA نفسه.
+- شملت Quality Gate: TypeScript وESLint وPrettier للملفات المتغيرة وPrettier baseline وStylelint وWebpack Build وVitest وnpm audit للإنتاج وKnip وjscpd.
+- وظيفة `rls-tests` تحققت من عدم استخدام قاعدة EAH الأساسية، ثم تخطت Supabase CLI وmigrations وpgTAP وRLS audit لعدم وجود QA منفصلة؛ هذه الاختبارات غير منفذة وليست PASS.
+- لم يتم Deploy أو تعديل Vercel أو Supabase أو migrations أو بيانات أو Storage أو secrets.
+- ما زال الفحص البصري ورحلات E2E واختبارات DB المعزولة مطلوبة قبل الإطلاق.
+
+---
+
+
 ## موثوقية بيانات المخالفات في لوحة الأدمن — 2026-12-04
 
 - تم إصلاح `getViolationStats`: أصبح يقرأ خطأ Supabase صراحةً بدل إسقاطه وتحويل `data=null` إلى قائمة فارغة.

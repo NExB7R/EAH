@@ -2,16 +2,16 @@
 
 ## آخر تسليم مؤكد — 2026-12-04
 
-- العمل مستمر مباشرة على `main`. آخر SHA كودي متحقق: `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449`.
-- أصلح هذا الـSHA لوحة التزام الأدمن حتى تميّز فشل قراءة `trust_events` عن نتيجة صفر مخالفات؛ أضيفت وحدة حساب مستقلة وأربعة اختبارات regression.
-- Quality Gate [47354953175](https://github.com/NExB7R/EAH/actions/runs/47354953175)، CodeQL [47354953148](https://github.com/NExB7R/EAH/actions/runs/47354953148)، Invariants [47354953246](https://github.com/NExB7R/EAH/actions/runs/47354953246)، وContext Map [47354953327](https://github.com/NExB7R/EAH/actions/runs/47354953327) نجحت كلها على SHA الكودي نفسه.
+- العمل مستمر مباشرة على `main`. آخر SHA كودي متحقق: `40e91ae40142c61f290a11eb549869c861470195`.
+- أصلح هذا الـSHA لوحة سجل التزام الأدمن حتى تميّز فشل قراءة `standing_events` عن سجل فارغ؛ أضيفت وحدة بيانات مستقلة وأربعة اختبارات regression. ويتضمن الأب `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449` إصلاح أرقام المخالفات عند فشل قراءة `trust_events`.
+- Quality Gate [47355922925](https://github.com/NExB7R/EAH/actions/runs/47355922925)، CodeQL [47355922945](https://github.com/NExB7R/EAH/actions/runs/47355922945)، Invariants [47355923381](https://github.com/NExB7R/EAH/actions/runs/47355923381)، وContext Map [47355923115](https://github.com/NExB7R/EAH/actions/runs/47355923115) نجحت كلها على SHA الكودي نفسه.
 - وظيفة RLS تخطت Supabase CLI والمigrations وpgTAP وRLS audit بسبب غياب قاعدة QA منفصلة؛ لا توجد نتيجة اختبار DB.
 - إعداد وكيل Codex المحلي موجود: `.codex/config.toml` و`.agents/skills/eah-feature-delivery` و`.agents/skills/eah-security-review` و`.agents/skills/eah-quality-release`. راجع `docs/LOCAL_AGENT_SETUP.md`. لم يُثبت Codex CLI أو يُشغّل على جهاز المالك بعد.
 - ملف Codex يستخدم ملف صلاحيات مخصصًا يمنع قراءة ملفات البيئة والمفاتيح، ويصفّي متغيرات خدمات المشروع من أوامر الوكيل، ويوقف الشبكة. لا تمنح Full Access ولا تستخدم `--yolo`.
 - أدوات AI: مدخلات الأدوات صارمة، وأخطاء إحصائيات المستخدم لا تتحول إلى أصفار، وفلاتر حقن التعليمات مشتركة ومختبرة.
 - احتفاظ التقارير مبني على مدة الاشتراك التاريخية: المجاني 3، الشهري 6، 90/180 يومًا 12، السنوي 24 (12 كاملة + 12 ملخصة). قراءة قاعدة الإنتاج كانت فقط، وجدول `business_insights` كان بلا سجلات.
 - لم يتم Deploy أو تغيير إعدادات Vercel، ولم يتم تطبيق migration على Supabase الإنتاجي أو تعديل بياناته أو secrets.
-- موانع الإطلاق ما زالت: QA DB معزولة، فحوص RLS/pgTAP الفعلية، E2E إنشاء النشاط ورحلات الأدوار، الفحص البصري 320/390/tablet/desktop، وإعادة التحقق من السماح بالنشر. نجاح بوابة الكود لا يغلق هذه البنود.
+- موانع الإطلاق ما زالت: QA DB معزولة، فحوص RLS/pgTAP الفعلية، E2E إنشاء النشاط ورحلات الأدوار، الفحص البصري 320/390/tablet/desktop، وإعادة التحقق من السماح بالنشر. وظيفة RLS في التشغيل الحالي تخطت خطوات قاعدة البيانات لعدم توفر QA منفصلة؛ نجاح بوابة الكود لا يغلق هذه البنود.
 
 ## تشغيل الوكيل المحلي لاحقًا
 

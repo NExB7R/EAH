@@ -1,5 +1,15 @@
 # EAH — ERROR_REGISTER.md
 
+## تحديث مراجعة 2026-12-04 — موثوقية سجل الإجراءات في لوحة الالتزام
+
+- **ADMIN-STANDING-HISTORY-QUERY-FAILURE | FIXED — VERIFIED ON CODE SHA `40e91ae40142c61f290a11eb549869c861470195`**: كان فشل قراءة `standing_events` يتحول إلى قائمة فارغة وتظهر رسالة «لا توجد إجراءات سابقة». أصبح هناك حقل توفر صريح، وتعرض الواجهة حالة تعذر التحميل عند الفشل. أضيفت 4 اختبارات للحالة الفاشلة، والنتيجة الفارغة، وربط اسم المسؤول، والبديل المحايد.
+- Quality Gate [47355922925](https://github.com/NExB7R/EAH/actions/runs/47355922925)، CodeQL [47355922945](https://github.com/NExB7R/EAH/actions/runs/47355922945)، Invariants [47355923381](https://github.com/NExB7R/EAH/actions/runs/47355923381)، وContext Map [47355923115](https://github.com/NExB7R/EAH/actions/runs/47355923115) نجحت على SHA نفسه.
+- **QA-DATABASE-NOT-AVAILABLE | STILL BLOCKED — INFRA**: وظيفة RLS تخطت pgTAP وRLS وmigrations لغياب قاعدة QA منفصلة؛ لا تعد ذلك نجاحًا لاختبارات قاعدة البيانات.
+- **LOCAL-VISUAL-QA / ADMIN-BUSINESS-E2E / BUYER-MERCHANT-E2E | STILL OPEN**: لا توجد لقطات متصفح أو رحلات أدوار موثقة على قاعدة وحسابات QA.
+- لا يوجد Deploy أو تعديل على Supabase أو بياناته أو migrations أو Storage أو secrets.
+
+---
+
 ## تحديث مراجعة 2026-12-04 — موثوقية إحصائيات المخالفات
 
 - **ADMIN-VIOLATION-STATS-QUERY-FAILURE | FIXED — VERIFIED ON CODE SHA `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449`**: كان `getViolationStats` يتجاهل `error` ويحوّل فشل القراءة/غياب البيانات إلى أصفار؛ أصبحت حالة القراءة متاحة/غير متاحة صريحة، ولا تعرض لوحة الأدمن أرقامًا مضللة عند الفشل. أضيفت 4 اختبارات للنتيجة الفارغة والفشل والأوزان والعتبات.

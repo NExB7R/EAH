@@ -6,6 +6,11 @@
 
 ## آخر تحديث تشغيلي — 2026-12-04
 
+- آخر SHA كودي متحقق على `main`: `40e91ae40142c61f290a11eb549869c861470195`. لوحة الالتزام تميز الآن فشل قراءة سجل الإجراءات عن السجل الفارغ. يتضمن SHA الأب `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449` منع ظهور أصفار مضللة عند فشل قراءة المخالفات.
+- Quality Gate [47355922925](https://github.com/NExB7R/EAH/actions/runs/47355922925)، CodeQL [47355922945](https://github.com/NExB7R/EAH/actions/runs/47355922945)، Invariants [47355923381](https://github.com/NExB7R/EAH/actions/runs/47355923381)، وContext Map [47355923115](https://github.com/NExB7R/EAH/actions/runs/47355923115) كلها `PASS` على SHA نفسه.
+- اختبار RLS/pgTAP لم يُنفذ لأن قاعدة QA المعزولة غير متاحة؛ لا تعتبر التخطي نجاحًا. لا تزال رحلات E2E والفحص البصري غير متحققة. لا Deploy ولا تعديل DB.
+
+
 - آخر SHA كودي متحقق على `main`: `bda19c2dacccec7e6fa9b65dbaeb0ca9bae34449`. أصلح عرض إحصائيات المخالفات في لوحة الأدمن حتى يميز فشل الاستعلام عن صفر مخالفات، مع 4 اختبارات جديدة.
 - Quality Gate [47354953175](https://github.com/NExB7R/EAH/actions/runs/47354953175)، CodeQL [47354953148](https://github.com/NExB7R/EAH/actions/runs/47354953148)، Invariants [47354953246](https://github.com/NExB7R/EAH/actions/runs/47354953246)، وContext Map [47354953327](https://github.com/NExB7R/EAH/actions/runs/47354953327) كلها `PASS` على SHA نفسه.
 - اختبار RLS/pgTAP لم يُنفذ لأن قاعدة QA المعزولة غير متاحة؛ لا تعتبر التخطي نجاحًا.
