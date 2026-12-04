@@ -49,6 +49,7 @@ export type MerchantSubscription = {
     name_ar: string
     price_egp: number
     features: string[]
+    is_active: boolean
   } | null
   pending_request?: {
     id: string
@@ -170,7 +171,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
       .select(
         `
         id, status, is_trial, starts_at, expires_at,
-        plan:subscription_plans(code, name_ar, price_egp, features)
+        plan:subscription_plans(code, name_ar, price_egp, features, is_active)
       `,
       )
       .eq('business_id', businessId)
