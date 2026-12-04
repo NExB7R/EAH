@@ -1,191 +1,165 @@
-# EAH — Quality Gates (5 بوابات جودة)
+# EAH — بوابات الجودة والتحقق
 
-آخر تحديث: 2026-11-18
-الغرض: كل تغيير يمر على 5 بوابات قبل commit.
+**آخر مراجعة:** 2026-12-04  
+**المرجع التنفيذي:** `.github/workflows/quality.yml` و`AGENTS.md` و`DEVELOPMENT_GUIDE.md`.
 
-## قاعدة RLS قبل الإطلاق — 2026-12-02
+هذا الملف يشرح ما الذي يجب أن ينجح قبل اعتبار تغيير برمجي قابلًا للدمج/الاعتماد. لا يغيّر ضوابط المشروع ولا يسمح بتجاوزها.
 
-- وظيفة `rls-tests` تعمل فقط عند وجود `SUPABASE_DB_URL` مخصص لقاعدة غير إنتاجية.
-- إذا لم يكن السر مضبوطًا، يتخطى الـworkflow خطوات Supabase/pgTAP ويُظهر Notice صريحًا؛ هذا **ليس نجاحًا لاختبارات RLS** ولا يثبت صحة سياسات قاعدة البيانات.
-- إذا كان الاتصال يشير إلى مشروع EAH الأساسي `npmpiivmdksdirrumbmt`، يجب أن يفشل الحارس قبل أي migration أو كتابة.
-- لا تنشئ Supabase QA branch أو مشروعًا مدفوعًا للتطوير الروتيني دون موافقة مالك المشروع على التكلفة.
-- تظل مراجعة RLS وpgTAP واختبار دورة النشاط شرطًا قبل الإطلاق، حتى لو نجح Quality Gate لباقي فحوص الكود.
+## 1. ابدأ من الحالة الصحيحة
 
+1. تأكد من أنك على `main` وأن شجرة العمل نظيفة أو أن أي عمل محلي محفوظ.
+2. اقرأ `AGENTS.md` ثم `docs/DEVELOPMENT_GUIDE.md` وملفات المنتج/الأمان المتعلقة بالتغيير.
+3. تحقق من آخر SHA والـcommits القريبة. لا تنسب نتيجة فحص قديم إلى commit أحدث.
+4. افحص `web/package.json` قبل استخدام أي command؛ هو مصدر أوامر التطبيق.
+5. اختر تغييرًا صغيرًا له هدف واحد، وحدد الاختبار الذي يثبت نجاحه.
 
----
+## 2. فحوص الكود المحلية
 
-## Gate 1: Type Safety
+من مجلد التطبيق:
 
-قبل أي commit:
-- cd ~/EAH/web && npx tsc --noEmit > /tmp/tsc.log 2>&1; echo "REAL_EXIT=$?"
-- النتيجة يجب أن تكون REAL_EXIT=0
-- إذا فشل: اقرأ /tmp/tsc.log، أصلح، أعد
+```bash
+cd ~/EAH/web
 
-لا commit مع أخطاء TypeScript.
+# فحص الأنواع
+npm run typecheck
 
----
+# تحليل الكود
+npm run lint
 
-## Gate 2: Lint & Format
+# تنسيق الملفات التي تغيرت فقط
+npx prettier --check <changed-files>
 
-بعد Gate 1:
-- npx prettier --write <changed-files>
-- npx eslint <changed-files> — صفر errors
-- `npx prettier --write <changed-files>` ثم `npx prettier --check <changed-files>` محليًا.
-- CI يفحص كل ملفات TypeScript/TSX/CSS/JSON المتغيرة في الـpush أو PR كفحص حاجب.
-- يوجد فحص منفصل للمستودع كله يرصد الدين التاريخي ولا يحوّله إلى نجاح. آخر خط أساس موثق: 170 ملفًا في 2026-11-20؛ يجب خفض العدد تدريجيًا حتى الصفر، ملفًا واحدًا في كل patch.
-- عند `workflow_dispatch` يفحص Prettier كامل الملفات، وليس الملفات المتغيرة فقط.
+# CSS Modules
+npx stylelint "app/**/*.module.css" "components/**/*.module.css"
 
-Warnings مقبولة (unused vars في legacy). Errors لا. لا تتجاهل فشل فحص الملفات المتغيرة.
+# اختبارات الوحدة
+npm test
 
----
+# بناء الإنتاج
+npm run build
 
-## Gate 3: Logic Review
+# فحص الكود غير المستخدم والتكرار
+npm run knip
+npm run dup
 
-قبل commit. Checklist:
+# مراجعة ثغرات كل الاعتمادات إذا كان التغيير/المهمة يتطلب ذلك
+npm audit --omit=dev --audit-level=high
+```
 
-لل DB:
-- migration idempotent (IF EXISTS)?
-- SELECT قبل + بعد?
-- rollback ممكن?
+استبدل `<changed-files>` بقائمة الملفات الفعلية التي تغيرت؛ لا تمرر placeholder حرفيًا. استخدم `git diff --name-only` لمراجعة القائمة.
 
-لل API/Server Actions:
-- requireAdmin/getUserSession في البداية?
-- validated مع Zod?
-- rate-limited?
-- audit_logs مسجل?
-- revalidatePath بعد التغيير?
+## 3. ما الذي تحققه GitHub Actions
 
-لل UI:
-- يعمل 320px?
-- keyboard accessible?
-- aria-labels?
-- loading/empty/error states?
+ملف `.github/workflows/quality.yml` ينفذ على تغييرات الكود في `main` وطلبات السحب، أو يدويًا بـworkflow_dispatch. المسارات التوثيقية وملفات Markdown مستثناة من تشغيل Quality Gate التلقائي، لذلك تحديث docs وحده لا يعني أن CI أعاد فحص التطبيق.
 
----
+Quality job يرتب الفحوص كالتالي:
+1. تثبيت الاعتمادات بـ`npm ci`.
+2. TypeScript.
+3. ESLint.
+4. Prettier للملفات المتغيرة — فحص حاجب.
+5. Prettier على المستودع كاملًا — baseline تاريخي معلوماتي.
+6. Stylelint.
+7. Webpack production build.
+8. Unit tests.
+9. Production dependency audit.
+10. Knip ثم jscpd.
 
-## Gate 4: Security Review
+فشل أي فحص حاجب يعني أن Quality Gate لم ينجح. بعض الفحوص اللاحقة قد تظهر `skipped` عندما يفشل فحص سابق؛ لا تفسرها على أنها نجاح.
 
-قبل commit:
-- RLS يمر صحيح (أو service_role مع تبرير)?
-- لا sql.raw بدون validation?
-- Auth: session + role محقق?
-- Rate limiting مستدعى?
-- لا expose PII بدون تحقق?
-- Server Actions = محمي. API routes = تحقق.
-- لا dangerouslySetInnerHTML بدون replace(/</g, '\\u003c')?
-- لا secret في NEXT_PUBLIC_*?
-- createServiceClient فقط في server-only?
-- العمليات الحساسة في audit_logs?
+### دين التنسيق التاريخي
 
----
+آخر رقم موثق في `PROGRESS.md` بتاريخ 2026-12-03 هو 178 ملفًا غير منسق في الفحص الشامل. هذا دين تاريخي معلن، وليس تصريحًا بقبول ملفات جديدة غير منسقة. فحص الملفات المتغيرة يظل حاجبًا، ويجب خفض الدين العام تدريجيًا دون تغييرات تنسيق عشوائية واسعة.
 
-## Gate 5: Performance & Vercel Impact
+## 4. اختبارات قاعدة البيانات وRLS
 
-قبل commit (حرج — Vercel paused):
-- import جديد < 50KB?
-- force-dynamic أم revalidate: N?
-- DB queries: N+1?
-- الصور unoptimized (لتوفير CPU)?
-- unstable_cache للاستعلامات الثقيلة?
-- Vercel CPU impact < 0.1h/شهر?
+وظيفة `rls-tests` لا تعمل فعليًا إلا بوجود `SUPABASE_DB_URL` لقاعدة غير إنتاجية منفصلة.
 
----
+- إذا لم يكن السر موجودًا، تعرض Actions أن pgTAP/RLS تم تخطيهما. الحالة هنا `BLOCKED — INFRA` وليست `PASS`.
+- إذا كان الاتصال يشير إلى مشروع EAH الأساسي `npmpiivmdksdirrumbmt`، يجب أن يرفضه الحارس. لا تضعف الحارس ولا تلتف حوله.
+- لا تنشئ مشروعًا أو فرع Supabase مدفوعًا دون اعتماد التكلفة.
+- لا تطبق migrations أو seeds أو cleanup أو اختبارات كتابة على قاعدة EAH المتصلة؛ فهي قاعدة المشروع الأساسية وليست QA.
+- اختبر migrations وRLS وgrants وSECURITY DEFINER وAuth في بيئة معزولة فقط وبعد مراجعتها.
 
-## Stop Conditions
+غياب QA لا يبرر تخطي اختبارات الأمان ثم وضع علامة نجاح.
 
-STOP-1: فشل أي Gate حاجب (TypeScript/ESLint/Prettier للملفات المتغيرة/Stylelint/Build/Unit Tests/Audit/Knip/jscpd) — لا commit. فحص Prettier الشامل يظل دينًا تقنيًا معلنًا لا يُسجل نجاحًا، ويجب خفضه تدريجيًا.
-STOP-2: > 200 سطر تغيير في commit — قسّم.
-STOP-3: تعديل SACRED — يحتاج موافقة (app/layout, app/page, proxy.ts, lib/supabase/*).
-STOP-4: > ملف واحد في patch — واحد في كل مرة.
-STOP-5: regex شامل على ملفات — ممنوع (سبب 54 خطأ سابقًا).
-STOP-6: "تم" بدون إثبات — يحتاج output.
+## 5. الفحوص المستقلة عن Quality Gate
 
----
+على SHA الحالي أو أحدث منه، راجع:
+- CodeQL.
+- Invariants.
+- Context Map generation عند تغيّر المسارات أو المكونات أو خدمات البيانات.
 
-## Commit Message Convention
+نجاح هذه الفحوص لا يغني عن Quality Gate أو اختبار قاعدة البيانات أو فحص المتصفح. وسجّل التشغيلات بأرقامها وSHA المرتبطة بها.
 
-Types: feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert|sec
+## 6. مراجعة منطق وصلاحيات التغيير
 
-أمثلة صحيحة:
-- fix(csp): add script-src directive for eval
-- feat(orders): add accepts_online_orders to DB
+قبل اعتماد أي patch، راجع ما يناسب نطاقه:
 
-أمثلة خاطئة:
-- update
-- ux(home): ...
-- WIP
+### قاعدة البيانات
+- هل توجد migration جديدة بدل تعديل migration قديمة؟
+- هل التغيير additive وآمن للتشغيل المتدرج؟
+- هل تم تحديد التبعيات والـgrants وRLS والـsearch_path؟
+- هل توجد خطة rollback/restore؟
+- هل جرى تطبيقها واختبارها على QA فقط؟
 
----
+### Server Actions وAPI Routes
+- هل يتم التحقق من الجلسة والدور والملكية داخل الخادم؟
+- هل المدخلات محققة بـZod؟
+- هل rate limiting مطلوب وموجود؟
+- هل تُسجل العمليات الإدارية الحساسة؟
+- هل تُعاد صلاحية الكاش/المسار بعد الكتابة؟
+- هل الاستجابة العامة تستخدم allowlist ولا تكشف بيانات خاصة؟
 
-## Definition of Done
+### الواجهة
+- هل RTL سليم؟
+- هل 320–390px خالٍ من التمرير الأفقي؟
+- هل الأزرار والروابط واضحة وقابلة للوحة المفاتيح؟
+- هل حالات loading / empty / error / success صادقة؟
+- هل الصور المفقودة والشبكة البطيئة وفشل الرفع مغطاة؟
+- هل الحركة تحترم `prefers-reduced-motion`؟
 
-Bug Fix:
-- bug لا يحدث بعد الإصلاح
-- لا regressions (tsc + vitest)
-- commit message يوضح السبب
+## 7. قواعد التغيير والملفات المقدسة
 
-Feature:
-- DB + Data + UI + Test
-- docs محدّثة
-- 320px
-- offline-aware
+- أي تغيير في ملف Sacred أو عقده يتطلب الموافقة المحددة في `AGENTS.md`. صفحة `web/app/page.tsx` لا تُعدل قبل الموافقة الصريحة.
+- أي تغيير schema أو بيانات أو RLS أو grants يحتاج موافقة وQA منفصلة.
+- لا تضف dependency أو خدمة مدفوعة دون موافقة.
+- لا تستخدم `git reset --hard` أو force-push أو إعادة كتابة التاريخ كطريقة تراجع.
+- تراجع عن تغيير الكود بـrevert واضح؛ تراجع قاعدة البيانات له خطة مستقلة.
+- اجعل patch محدودًا وقابلًا للمراجعة، ولا تخلط UI مع DB/security في commit واحد.
+- استخدم Conventional Commit: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`, `build`, `revert`, `sec`.
 
-Refactor:
-- سلوك متطابق
-- tests موجودة
-- لا تغيير public API
+## 8. حالات التحقق الموحدة
 
-Docs:
-- صحيح ومحدّث
-- links تعمل
-- أمثلة واقعية
+| الحالة | معناها |
+|---|---|
+| `OPEN` | لم يبدأ العمل |
+| `IN PROGRESS` | الإصلاح أو الاختبار جارٍ |
+| `FIXED — VERIFY` | الكود/الوثيقة تغيرت، لكن دليل التحقق لم يكتمل |
+| `VERIFIED` | اختبار أو مراجعة محددة نجحت على SHA معلوم |
+| `BLOCKED — INFRA` | الاختبار تعذر بسبب البيئة أو الصلاحية؛ لا يعد نجاحًا |
 
----
+## 9. Definition of Done
 
-## Session Report
+**Bug fix:** سبب معروف، إصلاح محدود، regression test مناسب، وكل الفحوص المرتبطة نجحت على SHA نفسه.
 
-نهاية كل جلسة:
+**Feature:** قواعد المنتج/الصلاحيات واضحة، ثم Data + UI + Tests + Docs، وفحص الهاتف والإتاحة؛ لا تُقبل الميزة قبل التحقق من دورة الاستخدام الأساسية.
 
-## Completed
-- [hash] Description
+**Refactor:** السلوك السابق محفوظ، الاختبارات موجودة وناجحة، ولا تتغير الواجهات العامة دون سبب وموافقة.
 
-## Gates Passed
-- [x] 1-5
+**UI change:** فحص متصفح ولقطات فعلية للمقاسات المتفق عليها؛ لا تعتبر TypeScript أو Build دليلًا بصريًا.
 
-## Remaining
-- Next task
+**Database/security change:** QA معزولة، migrations مراجعة، pgTAP/RLS نجح، ولا توجد كتابة تطويرية على قاعدة EAH الأساسية.
 
-## Risks
-- Concern
+**Release:** كل موانع P0 في `LAUNCH_CHECKLIST.md` مغلقة، ونسخة الاستضافة راجعت، وقرار Production النهائي للمالك.
 
----
+## 10. تقرير تسليم كل دفعة
 
-## بدء جلسة جديدة
+حدّث `PROGRESS.md` و`ERROR_REGISTER.md` عندما تتغير الحالة، ثم اذكر:
+- SHA الدقيق والملفات المتغيرة.
+- ما الذي تغير ولماذا.
+- الاختبارات التي نفذت ونتائجها وروابط التشغيل.
+- الاختبارات التي لم تعمل أو تم تخطيها.
+- قاعدة/بيئة الاختبار المستخدمة، وأي مخاطر أو موافقات لازمة.
+- الخطوة التالية الواحدة ذات الأولوية الأعلى.
 
-1. اقرأ HANDOFF.md
-2. اقرأ RULES.md
-3. اقرأ COMMON_AI_MISTAKES.md
-4. اقرأ QUALITY_GATES.md (هذا)
-5. اقرأ WORKFLOW_CONSTRAINED.md
-6. git status + git log --oneline -10
-7. أعلن: "جاهز. سأتبع QUALITY_GATES."
-
----
-
-## علامات النجاح
-
-- كل commit يمر على 5 Gates
-- لا rework
-- المستخدم يفهم من Session Report
-- working tree clean
-- docs محدّثة
-- لا surprise commits
-
-## علامات الفشل
-
-- تجاوز gates لتوفير الوقت
-- commits كبيرة
-- "تم" بدون إثبات
-- patch متعدد الملفات
-- تعديل SACRED بدون موافقة
-- تجاهل Vercel limits
+**قاعدة نهائية:** لا تكتب «تم بنجاح» دون دليل. لا تخلط بين الكود الموجود، والكود المختبر، والميزة الجاهزة للإطلاق.
