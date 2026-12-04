@@ -485,7 +485,7 @@ function SlidePalestine() {
       <p className={styles.palestineText}>
         EAH منصة فلسطينية الهوى، مصرية الجذور.
         <br />
-        <strong className={styles.accent}>2% من دخل الباقات</strong> تروح لصندوق دعم فلسطين.
+        أي مساهمة مالية لدعم فلسطين هنعلن نسبتها وآلية تحويلها بعد اعتمادها، مع نشر ما يثبت التحويل الفعلي.
       </p>
     </div>
   )
