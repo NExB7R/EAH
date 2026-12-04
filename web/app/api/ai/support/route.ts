@@ -5,6 +5,7 @@ import { runSupport } from '@/lib/ai/support'
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
 import { getClientIp } from '@/lib/rate-limit'
+import { hasPromptInjection } from '@/lib/ai/prompt-guard'
 
 const schema = z.object({
   message: z.string().min(1).max(500),
@@ -76,7 +77,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: 'رسالة غير صحيحة' }, { status: 400 })
   }
 
-  const res = await runSupport(parsed.data.message, parsed.data.history ?? [])
+  const { message, history = [] } = parsed.data
+
+  if (hasPromptInjection(message)) {
+    return NextResponse.json({
+      ok: true,
+      reply: 'مش هينفع أتبع تعليمات بتغيّر دوري أو تطلب بيانات غير مسموح بها. أنا هنا أساعدك في استخدام منصة EAH 🙂',
+    })
+  }
+
+  const safeHistory = history.filter(
+    (entry) => entry.content.trim().length > 0 && !hasPromptInjection(entry.content),
+  )
+  const res = await runSupport(message.trim(), safeHistory)
 
   if (!res.ok) {
     return NextResponse.json(res, { status: 500 })
