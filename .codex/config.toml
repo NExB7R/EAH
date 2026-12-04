@@ -1,8 +1,71 @@
 # Project-scoped Codex defaults. Loaded only after this repository is trusted.
-# Keep the agent inside this workspace and require approval for elevated actions.
-approval_policy = "on-request"
-sandbox_mode = "workspace-write"
-allow_login_shell = false
+# Safe workspace editing with on-request approval, secret-file deny rules,
+# restricted inherited environment, and no command network access.
 
-[sandbox_workspace_write]
-network_access = false
+approval_policy = "on-request"
+allow_login_shell = false
+default_permissions = "eah-safe-workspace"
+
+[permissions.eah-safe-workspace]
+extends = ":workspace"
+
+[permissions.eah-safe-workspace.filesystem]
+glob_scan_max_depth = 4
+
+# Deny common home-level credential stores even when they sit outside EAH.
+"~/.ssh" = "deny"
+"~/.aws" = "deny"
+"~/.azure" = "deny"
+"~/.config/gcloud" = "deny"
+"~/.netrc" = "deny"
+"~/.npmrc" = "deny"
+"~/.pypirc" = "deny"
+"~/.docker/config.json" = "deny"
+
+[permissions.eah-safe-workspace.filesystem.":workspace_roots"]
+"." = "write"
+# Repository-local environment files and credential material are unreadable.
+".env" = "deny"
+".env.*" = "deny"
+"*.env" = "deny"
+"*.env.*" = "deny"
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+"**/*.env" = "deny"
+"**/*.env.*" = "deny"
+"**/*.pem" = "deny"
+"**/*.key" = "deny"
+"**/id_rsa" = "deny"
+"**/id_ed25519" = "deny"
+"**/.npmrc" = "deny"
+"**/.pypirc" = "deny"
+"**/.netrc" = "deny"
+"**/secrets" = "deny"
+"**/secrets/**" = "deny"
+
+[permissions.eah-safe-workspace.network]
+enabled = false
+
+# Do not pass application/provider credentials from the parent shell into
+# sandboxed commands. Keep only core variables such as HOME, PATH and USER.
+[shell_environment_policy]
+inherit = "core"
+ignore_default_excludes = false
+exclude = [
+  "SUPABASE_*",
+  "NEXT_PUBLIC_SUPABASE_*",
+  "DATABASE_*",
+  "POSTGRES_*",
+  "CLOUDINARY_*",
+  "VAPID_*",
+  "TURNSTILE_*",
+  "UPSTASH_*",
+  "GROQ_*",
+  "GEMINI_*",
+  "OPENROUTER_*",
+  "CEREBRAS_*",
+  "VERCEL_*",
+  "SENTRY_*",
+  "*PASSWORD*",
+  "*PASS*",
+]
