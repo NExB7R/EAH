@@ -8,28 +8,28 @@ export const ROLE_THEME: Record<
 > = {
   super_admin: {
     label: 'الأدمن',
-    gradient: 'linear-gradient(135deg,#8b5cf6,#6d28d9)',
-    soft: '#ede9fe',
-    onSoft: '#5b21b6',
+    gradient: 'linear-gradient(135deg, var(--gold-primary), var(--purple-primary))',
+    soft: 'var(--gold-soft)',
+    onSoft: 'var(--gold-light)',
   },
   merchant: {
     label: 'البايع',
-    gradient: 'linear-gradient(135deg,#10b981,#047857)',
-    soft: '#d1fae5',
-    onSoft: '#065f46',
+    gradient: 'linear-gradient(135deg, var(--purple-primary), var(--purple-neon))',
+    soft: 'var(--purple-soft)',
+    onSoft: 'var(--purple-light)',
   },
   customer: {
     label: 'المشتري',
-    gradient: 'linear-gradient(135deg,#0ea5e9,#0369a1)',
-    soft: '#e0f2fe',
-    onSoft: '#075985',
+    gradient: 'linear-gradient(135deg, var(--bg-surface), var(--bg-elevated))',
+    soft: 'var(--bg-surface)',
+    onSoft: 'var(--text-secondary)',
   },
 }
 
 export const BADGE_META: Record<BadgeKind, { label: string; bg: string; fg: string }> = {
-  verified: { label: 'موثّق', bg: '#0ea5e9', fg: '#ffffff' },
-  premium: { label: 'مميز', bg: '#f59e0b', fg: '#1f2937' },
-  new: { label: 'جديد', bg: '#22c55e', fg: '#ffffff' },
-  advertiser: { label: 'معلن', bg: '#f59e0b', fg: '#1f2937' },
-  merchant: { label: 'البايع', bg: '#10b981', fg: '#ffffff' },
+  verified: { label: 'موثّق', bg: 'var(--teal-06)', fg: 'var(--teal)' },
+  premium: { label: 'مميز', bg: 'var(--gold-soft)', fg: 'var(--gold-light)' },
+  new: { label: 'جديد', bg: 'var(--purple-soft)', fg: 'var(--purple-light)' },
+  advertiser: { label: 'معلن', bg: 'var(--gold-soft)', fg: 'var(--gold-light)' },
+  merchant: { label: 'البايع', bg: 'var(--purple-soft)', fg: 'var(--purple-light)' },
 }
