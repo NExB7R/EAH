@@ -30,6 +30,18 @@ describe('paid subscription feature eligibility', () => {
     expect(hasActivePaidPlanFeature(subscription(), 'featured_home', NOW)).toBe(true)
   })
 
+  it('grants paid offer gallery only when the active plan explicitly includes it', () => {
+    const offersPlan = subscription({
+      plan: {
+        price_egp: 150,
+        features: ['offers_gallery'],
+        is_active: true,
+      },
+    })
+    expect(hasActivePaidPlanFeature(offersPlan, 'offers_gallery', NOW)).toBe(true)
+    expect(hasActivePaidPlanFeature(subscription(), 'offers_gallery', NOW)).toBe(false)
+  })
+
   it('distinguishes a Featured badge from a Featured homepage placement', () => {
     const badgeOnly = subscription({
       plan: {
