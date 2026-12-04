@@ -26,6 +26,7 @@ export const dynamic = 'force-dynamic'
 type SearchParams = {
   q?: string
   type?: string
+  customType?: string
   area?: string
   open?: string
   online?: string
@@ -55,13 +56,18 @@ export default async function ExplorePage({
 }) {
   const params = await searchParams
   const q = params.q?.trim() ?? ''
+  const customType = params.customType?.trim() ?? ''
   const suggest = params.suggest === '1'
   const filters = parseFilters(params as Record<string, string | undefined>)
   const resultSort = resolveResultSort(Boolean(q), params.sort, filters)
 
-  // Discovery gets a larger, bounded pool; the home page keeps the 100-item default.
-  const allBusinesses = await getPublishedBusinesses(500)
-  let businesses = [...allBusinesses]
+  // Keep general counts intact while querying all public results for a selected
+  // approved custom type, independent of its position in the general discovery pool.
+  const [allBusinesses, customTypeBusinesses] = await Promise.all([
+    getPublishedBusinesses(500),
+    customType ? getPublishedBusinesses(500, customType) : Promise.resolve(null),
+  ])
+  let businesses = [...(customTypeBusinesses ?? allBusinesses)]
 
   if (q) {
     businesses = smartSearch(businesses, q, 500).map((r) => r.business)
@@ -87,6 +93,8 @@ export default async function ExplorePage({
     title = 'ترشيحات ليك'
   } else if (q) {
     title = 'نتائج البحث'
+  } else if (customType) {
+    title = customType
   } else if (filters.types.length === 1) {
     title = TYPE_TITLES[filters.types[0]!] ?? 'اكتشف'
   } else if (filters.userLocation) {

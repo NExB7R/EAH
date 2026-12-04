@@ -196,7 +196,10 @@ async function normalizeBusinesses(
 const DEFAULT_PUBLISHED_BUSINESSES = 100
 
 export const getPublishedBusinesses = unstable_cache(
-  async (requestedLimit = DEFAULT_PUBLISHED_BUSINESSES): Promise<Business[]> => {
+  async (
+    requestedLimit = DEFAULT_PUBLISHED_BUSINESSES,
+    approvedCustomType?: string,
+  ): Promise<Business[]> => {
     const limit = getPublishedBusinessLimit(requestedLimit)
     const supabase = createServiceClient()
     let query = supabase
@@ -207,6 +210,14 @@ export const getPublishedBusinesses = unstable_cache(
       query = query
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
+    }
+    if (approvedCustomType !== undefined) {
+      const cleanType = approvedCustomType.trim()
+      if (!cleanType || cleanType.length > 80) return []
+      query = query
+        .eq('business_type', 'misc')
+        .eq('business_type_status', 'approved')
+        .eq('custom_business_type', cleanType)
     }
     const { data, error } = await query
       .order('rating_count', { ascending: false })
@@ -224,7 +235,7 @@ export const getPublishedBusinesses = unstable_cache(
     const normalized = await normalizeBusinesses(publishedRows, supabase)
     return normalized.sort((a, b) => getBusinessReputationScore(b) - getBusinessReputationScore(a))
   },
-  ['businesses-published-v6', QA_DISCOVERY_CACHE_VARIANT],
+  ['businesses-published-v7', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses'] },
 )
 

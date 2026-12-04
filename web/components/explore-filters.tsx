@@ -80,6 +80,7 @@ export default function ExploreFilters({ area, counts, activeAreas, sort, hasQue
   const [open, setOpen] = useState(searchParams.get('filters') === '1')
 
   const currentType = searchParams.get('type')
+  const currentCustomType = searchParams.get('customType')
   const currentRating = searchParams.get('rating')
   const currentDistance = searchParams.get('distance')
   const currentSort = sort === 'trust' ? 'quality' : sort
@@ -127,6 +128,7 @@ export default function ExploreFilters({ area, counts, activeAreas, sort, hasQue
 
   const activeCount =
     (currentType ? 1 : 0) +
+    (currentCustomType ? 1 : 0) +
     (currentVerified ? 1 : 0) +
     (currentRating ? 1 : 0) +
     (currentDistance ? 1 : 0) +
@@ -239,6 +241,16 @@ export default function ExploreFilters({ area, counts, activeAreas, sort, hasQue
               })}
             </div>
           </Section>
+
+          {currentCustomType && (
+            <Section title="التصنيف المعتمد">
+              <div className={styles.chips}>
+                <Chip active onClick={() => updateParam('customType', null)}>
+                  {currentCustomType}
+                </Chip>
+              </div>
+            </Section>
+          )}
 
           <Section title="توثيق النشاط">
             <div className={styles.chips}>
