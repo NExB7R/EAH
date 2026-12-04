@@ -5,6 +5,7 @@ import { getWhatsAppDestinationBusinessIds } from '@/lib/data/contact-availabili
 import { isWhatsAppChannelAvailable } from '@/lib/data/contact-availability-utils'
 import type { ToolDefinition } from './providers'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
+import { sanitizeSearchInput } from './search-input'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — AI Tools
@@ -13,16 +14,6 @@ import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 // ═══════════════════════════════════════════════════════════
 // Input sanitization (أمان — ضد SQL wildcard injection)
 // ═══════════════════════════════════════════════════════════
-
-function sanitizeSearchInput(raw: unknown): string {
-  if (typeof raw !== 'string') return ''
-  return raw
-    .replace(/[%_\\]/g, '') // شيل wildcards
-    .replace(/[<>]/g, '') // شيل HTML
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 80) // حد أقصى 80 حرف
-}
 
 function sanitizeSlug(raw: unknown): string {
   if (typeof raw !== 'string') return ''
