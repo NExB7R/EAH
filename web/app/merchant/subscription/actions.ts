@@ -147,13 +147,16 @@ export async function startFreeTrial(): Promise<Result> {
   if (!rateLimit.ok) return { ok: false, error: rateLimit.error }
 
   // نشاطي
-  const { data: biz } = await supabase
+  const { data: biz, error: businessError } = await supabase
     .from('businesses')
     .select('id, name, trial_used, source')
     .eq('owner_profile_id', user.id)
     .limit(1)
     .maybeSingle()
 
+  if (businessError) {
+    return { ok: false, error: 'تعذر التحقق من نشاطك. حاول تاني.' }
+  }
   if (!biz) return { ok: false, error: 'مفيش نشاط مرتبط بحسابك' }
 
   if (biz.trial_used) {
@@ -166,7 +169,12 @@ export async function startFreeTrial(): Promise<Result> {
 
   // نادي الـ RPC بـ service role (RLS متقفل على الدالة)
   const { createServiceClient } = await import('@/lib/supabase/service')
-  const admin = createServiceClient()
+  let admin: ReturnType<typeof createServiceClient>
+  try {
+    admin = createServiceClient()
+  } catch {
+    return { ok: false, error: 'تفعيل التجربة غير متاح مؤقتًا. حاول بعد شوية.' }
+  }
   const { data, error } = await admin.rpc('start_business_trial', {
     p_business_id: biz.id,
     p_days: 30,
@@ -175,7 +183,17 @@ export async function startFreeTrial(): Promise<Result> {
 
   if (error) {
     console.error('[startFreeTrial]', error.message)
-    return { ok: false, error: 'حصلت مشكلة — جرب تاني' }
+    if (
+      error.code === '23505' ||
+      error.message.includes('business_subscriptions_one_active_idx')
+    ) {
+      return {
+        ok: false,
+        error:
+          'تفعيل التجربة الآمن لم يُجهّز على قاعدة البيانات بعد؛ لم يتم تغيير باقتك الحالية. يلزم تطبيق ترحيل الاشتراكات بعد اختباره على بيئة معزولة.',
+      }
+    }
+    return { ok: false, error: 'تفعيل التجربة غير متاح مؤقتًا. لم يتم تغيير باقتك الحالية.' }
   }
 
   const result = data as { ok: boolean; error?: string } | null
@@ -185,13 +203,22 @@ export async function startFreeTrial(): Promise<Result> {
 
   // إشعار للتاجر
   const { createNotification } = await import('@/lib/notifications/server')
-  await createNotification({
-    userId: user.id,
-    type: 'admin',
-    title: '🎉 بدأت تجربتك المجانية',
-    body: 'عندك 30 يوم على الباقة المميزة — استفد من كل المزايا',
-    deepLink: '/merchant/subscription',
-  })
+  try {
+    await createNotification({
+      userId: user.id,
+      type: 'admin',
+      title: '🎉 بدأت تجربتك المجانية',
+      body: 'عندك 30 يوم على الباقة المميزة — استفد من كل المزايا',
+      deepLink: '/merchant/subscription',
+    })
+  } catch (notificationError) {
+    // The trial is already committed; a notification failure must not turn
+    // a successful activation into a retryable UI failure.
+    console.error(
+      '[startFreeTrial] notification failed:',
+      notificationError instanceof Error ? notificationError.message : 'unknown error',
+    )
+  }
 
   revalidatePath('/merchant/subscription')
   revalidatePath('/merchant')
