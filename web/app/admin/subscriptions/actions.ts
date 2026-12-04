@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
 import { createNotification } from '@/lib/notifications/server'
+import { createServiceClient } from '@/lib/supabase/service'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Subscriptions Actions
@@ -40,15 +41,22 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
-  const { data: sub } = await ctx.supabase
+  const parsedId = z.string().uuid().safeParse(id)
+  if (!parsedId.success) return { ok: false, error: 'معرّف الاشتراك غير صحيح' }
+
+  const { data: sub, error: lookupError } = await ctx.supabase
     .from('business_subscriptions')
     .select(
-      'id, plan:subscription_plans(duration_days, trial_days), business:businesses(name, owner_profile_id)',
+      'id, business_id, status, plan:subscription_plans(duration_days, trial_days), business:businesses(name, owner_profile_id)',
     )
-    .eq('id', id)
+    .eq('id', parsedId.data)
     .maybeSingle()
 
+  if (lookupError) return { ok: false, error: 'تعذر قراءة طلب الاشتراك. حدّث الصفحة وحاول تاني.' }
   if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
+  if (sub.status !== 'pending') {
+    return { ok: false, error: 'الطلب اتعالج بالفعل أو لم يعد في انتظار الموافقة.' }
+  }
 
   const plan = sub.plan as unknown as {
     duration_days?: number | null
@@ -68,39 +76,117 @@ export async function approveSubscription(id: string, formData: FormData): Promi
 
   const now = new Date()
   const expires = new Date(now.getTime() + parsed.data.days * 24 * 60 * 60 * 1000)
+  let usedAtomicApproval = true
 
-  const { error } = await ctx.supabase
-    .from('business_subscriptions')
-    .update({
-      status: parsed.data.is_trial ? 'trial' : 'active',
-      is_trial: parsed.data.is_trial,
-      starts_at: now.toISOString(),
-      expires_at: expires.toISOString(),
-    })
-    .eq('id', id)
-
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
-
-  // إشعار للتاجر المرتبط بالنشاط
-  const biz = sub.business as unknown as { name: string; owner_profile_id: string } | null
-  if (biz?.owner_profile_id) {
-    await createNotification({
-      userId: biz.owner_profile_id,
-      type: 'admin',
-      title: parsed.data.is_trial ? 'بدأت تجربتك ✓' : 'اشتراكك اتفعّل ✓',
-      body: parsed.data.is_trial
-        ? `عندك ${parsed.data.days} يوم تجربة مجانية على "${biz.name}"`
-        : `اشتراك "${biz.name}" شغّال لحد ${expires.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`,
-      deepLink: '/merchant/subscription',
-    })
+  let service
+  try {
+    service = createServiceClient()
+  } catch {
+    return { ok: false, error: 'خدمة اعتماد الاشتراكات غير متاحة مؤقتًا' }
   }
 
-  await logAudit(ctx.supabase, 'subscription.approve', id, {
+  const { error: atomicError } = await service.rpc('admin_approve_subscription_atomically', {
+    p_subscription_id: parsedId.data,
+    p_is_trial: parsed.data.is_trial,
+    p_days: parsed.data.days,
+    p_actor_user_id: ctx.userId,
+  })
+
+  if (atomicError) {
+    const missingRpc =
+      atomicError.code === 'PGRST202' ||
+      atomicError.code === '42883' ||
+      /admin_approve_subscription_atomically.*(not found|does not exist)|schema cache/i.test(
+        atomicError.message,
+      )
+
+    if (!missingRpc) {
+      console.error('[subscription-approve] atomic approval failed:', atomicError.message)
+      return {
+        ok: false,
+        error: 'تعذر اعتماد الاشتراك بأمان. لم يتم تغيير الباقة الحالية؛ راجع سجل الإدارة وحاول تاني.',
+      }
+    }
+
+    // Compatibility path for installations that have not applied the migration:
+    // never try to activate a second row while another plan is active.
+    const { data: current, error: currentError } = await service
+      .from('business_subscriptions')
+      .select('id')
+      .eq('business_id', sub.business_id)
+      .neq('id', parsedId.data)
+      .in('status', ['active', 'trial'])
+      .limit(1)
+      .maybeSingle()
+
+    if (currentError) {
+      return { ok: false, error: 'تعذر التحقق من الباقة الحالية. لم يتم تغيير أي اشتراك.' }
+    }
+    if (current) {
+      return {
+        ok: false,
+        error:
+          'اعتماد الترقية الآمن غير مفعّل على قاعدة البيانات بعد. لم يتم تغيير باقتك الحالية؛ يلزم تطبيق ترحيل اعتماد الاشتراكات الذري واختباره على بيئة معزولة أولًا.',
+      }
+    }
+
+    usedAtomicApproval = false
+    const { data: updated, error: fallbackError } = await service
+      .from('business_subscriptions')
+      .update({
+        status: parsed.data.is_trial ? 'trial' : 'active',
+        is_trial: parsed.data.is_trial,
+        starts_at: now.toISOString(),
+        expires_at: expires.toISOString(),
+        approved_by: ctx.userId,
+        approved_at: now.toISOString(),
+        activated_by: ctx.userId,
+        updated_at: now.toISOString(),
+      })
+      .eq('id', parsedId.data)
+      .eq('status', 'pending')
+      .select('id')
+      .maybeSingle()
+
+    if (fallbackError) {
+      return { ok: false, error: 'تعذر تنفيذ الاعتماد. لم يتم تغيير أي اشتراك.' }
+    }
+    if (!updated) {
+      return { ok: false, error: 'الطلب اتعالج في جلسة أخرى. حدّث الصفحة.' }
+    }
+  }
+
+  const biz = sub.business as unknown as {
+    name: string
+    owner_profile_id: string | null
+  } | null
+  if (biz?.owner_profile_id) {
+    try {
+      await createNotification({
+        userId: biz.owner_profile_id,
+        type: 'admin',
+        title: parsed.data.is_trial ? 'بدأت تجربتك ✓' : 'اشتراكك اتفعّل ✓',
+        body: parsed.data.is_trial
+          ? `عندك ${parsed.data.days} يوم تجربة مجانية على "${biz.name}"`
+          : `اشتراك "${biz.name}" شغّال لحد ${expires.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`,
+        deepLink: '/merchant/subscription',
+      })
+    } catch (notificationError) {
+      console.error(
+        '[subscription-approve] notification failed:',
+        notificationError instanceof Error ? notificationError.message : 'unknown error',
+      )
+    }
+  }
+
+  await logAudit(ctx.supabase, 'subscription.approve', parsedId.data, {
     is_trial: parsed.data.is_trial,
     days: parsed.data.days,
+    approval_mode: usedAtomicApproval ? 'atomic' : 'single_active_fallback',
   })
 
   revalidatePath('/admin/subscriptions')
+  revalidatePath('/merchant/subscription')
   revalidateTag('admin-badges', 'default')
   return { ok: true }
 }
