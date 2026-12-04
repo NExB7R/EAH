@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (136)
+## Lib (137)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -256,6 +256,7 @@
 | `cloudinary.ts` | uploadImage, uploadRemoteImage, deleteImage | Never trust browser-provided MIME type. Inspect the file signature and |
 | `data/account.ts` | getAccountStats, getFavorites, getFollowing, getOrders, getPointsLog, … | EAH — Account Data Fetchers |
 | `data/ad-pricing.ts` | getActiveAdSlotPricing, getAdminAdSlotPricing | Public rates are restricted by RLS to active rows only. |
+| `data/admin-business-create.ts` | buildAdminBusinessInsert | Build the persisted row for an admin-created activity. |
 | `data/admin-business-list.ts` | getAdminBusinessesPage | — |
 | `data/admin-business.ts` | getBusinessById, getBusinessOwnerCandidates | EAH — Admin Business Detail (Service Role — bypass RLS) |
 | `data/admin-orders.ts` | getAdminOrders, computeAdminOrdersStats, getAdminOrderFlowStats | Admin Orders — centralized view across businesses |
