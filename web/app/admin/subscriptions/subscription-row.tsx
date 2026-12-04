@@ -17,7 +17,7 @@ type Row = {
   is_trial: boolean
   starts_at: string | null
   expires_at: string | null
-  plan: { name_ar: string; price_egp: number } | null
+  plan: { name_ar: string; price_egp: number; duration_days: number; trial_days: number } | null
   business: { name: string; slug: string } | null
 }
 
@@ -33,6 +33,8 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [showReject, setShowReject] = useState(false)
+  const [isTrial, setIsTrial] = useState(true)
+  const [days, setDays] = useState(String(sub.plan?.trial_days ?? 30))
   const router = useRouter()
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) => {
@@ -122,17 +124,36 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
             {isPending && (
               <form onSubmit={handleApprove} className={styles.approveForm}>
                 <label className={styles.checkLabel}>
-                  <input type="checkbox" name="is_trial" defaultChecked />
+                  <input
+                    type="checkbox"
+                    name="is_trial"
+                    checked={isTrial}
+                    onChange={(event) => {
+                      const nextIsTrial = event.target.checked
+                      setIsTrial(nextIsTrial)
+                      setDays(
+                        String(
+                          nextIsTrial
+                            ? (sub.plan?.trial_days ?? 30)
+                            : (sub.plan?.duration_days ?? 30),
+                        ),
+                      )
+                    }}
+                  />
                   <span>تجربة مجانية</span>
                 </label>
-                <input
-                  type="number"
-                  name="days"
-                  min={1}
-                  max={730}
-                  defaultValue={30}
-                  className={styles.daysInput}
-                />
+                <label className={styles.checkLabel}>
+                  <span>مدة التفعيل (بالأيام)</span>
+                  <input
+                    type="number"
+                    name="days"
+                    min={1}
+                    max={730}
+                    value={days}
+                    onChange={(event) => setDays(event.target.value)}
+                    className={styles.daysInput}
+                  />
+                </label>
                 <button type="submit" disabled={pending} className={styles.okBtn}>
                   <CheckCircleIcon size={14} />
                   <span>تفعيل</span>
