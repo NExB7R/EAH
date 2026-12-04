@@ -31,10 +31,12 @@ Canonical product, permission and security decisions live in the linked document
 
 - Work directly on `main`. Do not create test branches or unnecessary PR branches.
 - Do not deploy, change Vercel settings, alter secrets or re-run workflows without a reviewed reason.
+- Only one coding agent may write to the shared `main` working tree at a time. Do not let ChatGPT and local Codex edit the same checkout concurrently; inspect `git status` and `git diff` before switching tools.
 - Never create fake accounts, activities, uploads or seed data in the connected production Supabase project.
 - Database mutation tests require a dedicated non-production database. Keep the RLS workflow's guard that refuses the production project.
 - Do not apply SQL migrations to production from an agent session. Review and test them on isolated QA first.
 - Treat service-role clients as server-only. Authenticate and authorize before using them; never expose private fields in public payloads.
+- Never `cat`, print, grep values from, copy into prompts, or attach `.env`, `.env.local`, credential files, tokens, cookies or private keys. When checking configuration, report variable names and whether each is set; never report values.
 
 ## Engineering contract
 
