@@ -268,6 +268,13 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
   const parsedId = idSchema.safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الإعلان غير صحيح' }
 
+  if (formData.get('paymentConfirmed') !== 'true') {
+    return {
+      ok: false,
+      error: 'لازم تأكد استلام الدفع يدويًا قبل تفعيل الإعلان.',
+    }
+  }
+
   const parsed = approveSchema.safeParse({
     startsAt: String(formData.get('startsAt') ?? '').trim(),
     endsAt: String(formData.get('endsAt') ?? '').trim(),
@@ -302,6 +309,8 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
   await finishModeration(updated.id, 'ad.approve', {
     starts_at: start.toISOString(),
     ends_at: end?.toISOString() ?? null,
+    payment_confirmed: true,
+    payment_mode: 'manual_admin_confirmation',
   })
 
   revalidatePath('/admin/ads')
