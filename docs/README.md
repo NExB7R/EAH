@@ -13,11 +13,17 @@
 7. [`PROGRESS.md`](./PROGRESS.md) و[`ERROR_REGISTER.md`](./ERROR_REGISTER.md) — الحالة الحالية والديون المفتوحة؛ اقرأ أحدث قسم في بداية الملف، لا السجل التاريخي وحده.
 8. [`LAUNCH_PLAN.md`](./LAUNCH_PLAN.md) و[`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) — ترتيب التنفيذ وبوابات اعتماد الإطلاق.
 
+## الوكيل المحلي
+
+5. [`LOCAL_AGENT_SETUP.md`](./LOCAL_AGENT_SETUP.md) — تشغيل Codex محليًا على `~/EAH` بإعدادات صلاحيات محدودة ومهارات المشروع.
+
+مهارات Codex الخاصة بالمستودع موجودة تحت `.agents/skills/`، وإعدادات العزل والموافقة داخل `.codex/config.toml`.
+
 ## الوثائق حسب المجال
 
 | المجال | المرجع الأساسي | ملاحظات |
 |---|---|---|
-| تشغيل وتطوير | [DEVELOPMENT_GUIDE](./DEVELOPMENT_GUIDE.md) | المرجع اليومي للمطور ومساعد البرمجة |
+| تشغيل وتطوير | [DEVELOPMENT_GUIDE](./DEVELOPMENT_GUIDE.md)، [LOCAL_AGENT_SETUP](./LOCAL_AGENT_SETUP.md) | المرجع اليومي للمطور ومساعد البرمجة والوكيل المحلي |
 | المنتج | [PRODUCT_SPEC](./PRODUCT_SPEC.md)، [MASTER_BRIEF](./MASTER_BRIEF.md) | مواصفات المنتج والرؤية |
 | الأدوار | [ROLES_MATRIX](./ROLES_MATRIX.md) | لا تغيّر مفاتيح الأدوار أو مسمياتها من ملف آخر |
 | المعمارية | [ARCHITECTURE](./ARCHITECTURE.md)، [CONTEXT_MAP](./CONTEXT_MAP.md) | الخريطة تُولّد من الكود |
