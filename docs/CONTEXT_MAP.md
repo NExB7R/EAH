@@ -149,7 +149,7 @@
 | `business-share-modal.tsx` | BusinessShareModal | EAH — Business Share Modal |
 | `business-tabs.tsx` | BusinessTabs | — |
 | `card-image.tsx` | CardImage | The cover is the card's primary image. The logo is a small brand marker, |
-| `category-chips.tsx` | CategoryChips | Home categories are business types only. Discovery and feature filters stay separate. |
+| `category-chips.tsx` | CategoryChips | — |
 | `chip-scroll-handler.tsx` | ChipScrollHandler | EAH — Chip Scroll Handler |
 | `comment-item.tsx` | CommentItem | — |
 | `comments-list.tsx` | CommentsList | — |
@@ -252,7 +252,7 @@
 | `auth/roles.ts` | getRoleContext, getRedirectForRole | EAH — Roles (Central Authority) |
 | `auth/standing.ts` | getStandingErrorMessage, checkCanInteract | — |
 | `avatar-url.ts` | getAvatarImageUrl | Build an appropriately sized Cloudinary avatar URL without dropping the |
-| `business-type-label.ts` | getBusinessTypeLabel | A proposed custom label is public-facing only after admin approval. |
+| `business-type-label.ts` | getBusinessTypeLabel, normalizeApprovedCustomBusinessTypes | A proposed custom label is public-facing only after admin approval. |
 | `chips-config.ts` | CHIPS, EXPLORE_CHIP | EAH — Chips Config (Single Source of Truth) |
 | `cloudinary.ts` | uploadImage, uploadRemoteImage, deleteImage | Never trust browser-provided MIME type. Inspect the file signature and |
 | `data/account.ts` | getAccountStats, getFavorites, getFollowing, getOrders, getPointsLog, … | EAH — Account Data Fetchers |
@@ -272,7 +272,7 @@
 | `data/business-completeness.ts` | computeBusinessCompleteness, getGradeLabel | EAH — Business Completeness (2026-11-09) |
 | `data/business-detail.ts` | computeIsOpenNow, isBusinessOwner, getBusinessDetail, getBusinessReviews, computeReviewStats, … | EAH — Business Detail (Full Page Data) |
 | `data/business-owner-constraint.ts` | isBusinessOwnerUniqueConflict | Identifies the database-level one-business-per-owner constraint. |
-| `data/businesses.ts` | getPublishedBusinesses, getPublishedBusinessCount, getFeaturedBusinesses, getNewBusinesses, getBusinessesByType, … | EAH — Data Fetching Layer |
+| `data/businesses.ts` | getPublishedBusinesses, getApprovedHomeCustomBusinessTypes, getPublishedBusinessCount, getFeaturedBusinesses, getNewBusinesses, … | EAH — Data Fetching Layer |
 | `data/comments.ts` | getComments, getRootCommentId, isFollowingThread, getThreadFollowers, getMyFollowingRootIds | EAH — Comments Data Layer |
 | `data/contact-availability-utils.ts` | normalizeWhatsAppDestination, normalizePhoneDestination, hasUsablePhoneDestination, hasUsableWhatsAppDestination, isWhatsAppChannelAvailable | Do not guess a country code for ambiguous local numbers. |
 | `data/contact-availability.ts` | getWhatsAppDestinationBusinessIds | Return only the business IDs with at least one usable WhatsApp destination. |
