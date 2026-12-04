@@ -1,5 +1,16 @@
 # EAH — ERROR_REGISTER.md
 
+
+## تحديث مراجعة 2026-12-04 — دفعة توحيد تجربة الاستخدام
+
+- **UI-CONSISTENCY-PASS-2026-12-04 | VERIFIED ON CODE SHA `f55d8e1`**: تم توحيد عدد من الأسطح عالية الاستخدام (الهوم، بطاقات الأنشطة، صفحة النشاط، لوحات الأدمن والبايع والمشتري، الملف الشخصي والتنقل). فحوص JSX/CSS لم تظهر classes مستخدمة بلا تعريف في الشاشات الخمس التي فُحصت. Quality Gate [47272364355](https://github.com/NExB7R/EAH/actions/runs/47272364355)، CodeQL [47272364272](https://github.com/NExB7R/EAH/actions/runs/47272364272)، Invariants [47272364312](https://github.com/NExB7R/EAH/actions/runs/47272364312)، وContext Map [47272364496](https://github.com/NExB7R/EAH/actions/runs/47272364496) كلها نجحت على SHA الكودي نفسه.
+- **QA-DATABASE-NOT-AVAILABLE | STILL BLOCKED**: وظيفة `rls-tests` تخطت pgTAP وRLS وmigrations لعدم وجود قاعدة QA مستقلة. نجاح وظيفة الحارس يعني أن الإنتاج لم يُستخدم، ولا يعني نجاح اختبارات DB.
+- **LOCAL-VISUAL-QA | STILL OPEN**: لا توجد لقطات متصفح معتمدة عند 320/390/تابلت/ديسكتوب، ولم يُقَس LCP/INP/CLS بعد تغييرات هذه الدفعة.
+- **ADMIN-BUSINESS-E2E / BUYER-MERCHANT-E2E | STILL OPEN**: لا يوجد اختبار تفاعلي على حسابات وقاعدة QA لعُمر النشاط أو رحلات الأدوار.
+- **VERCEL-PREVIEW-BLOCKED | STILL NEEDS RECHECK**: لم يتم Deploy ولم تتغير إعدادات Vercel. لا تعتمد Preview/Production قبل التحقق من حالة الحساب وموافقة الإصدار.
+- لم يتم لمس Supabase الإنتاجي أو بياناته أو migrations أو secrets.
+
+
 ## مراجعة الحالة — 2026-12-04
 
 > هذه أحدث حالة تم التحقق منها على GitHub. لا تغلق بندًا لمجرد وجود الكود؛ اربط الإغلاق بـSHA ونتيجة الاختبار والبيئة الفعلية.
