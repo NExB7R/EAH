@@ -46,12 +46,16 @@ export type BusinessInsightSubscription = {
   is_trial: boolean
   starts_at: string | null
   expires_at: string | null
-  plan: { code: string } | null
+  plan: {
+    price_egp: number | string | null
+    features: unknown
+  } | null
 }
 
 /**
- * Business insight generation is available only to an active, non-trial
- * quarterly/yearly subscription. Keep this rule shared by UI and server action.
+ * Business insight generation follows the persisted plan entitlement rather
+ * than plan-code labels, which vary across the active monthly/term catalogue.
+ * Only a paid, active, non-trial plan with full_stats may generate reports.
  */
 export function hasBusinessInsightAccess(
   subscription: BusinessInsightSubscription | null,
@@ -60,12 +64,14 @@ export function hasBusinessInsightAccess(
 ): boolean {
   if (isAdmin) return true
 
-  if (
-    !subscription ||
-    subscription.status !== 'active' ||
-    subscription.is_trial ||
-    !['featured_quarterly', 'featured_yearly'].includes(subscription.plan?.code ?? '')
-  ) {
+  if (!subscription || subscription.status !== 'active' || subscription.is_trial) {
+    return false
+  }
+
+  const plan = subscription.plan
+  const price = Number(plan?.price_egp ?? 0)
+  const features = Array.isArray(plan?.features) ? plan.features : []
+  if (!Number.isFinite(price) || price <= 0 || !features.includes('full_stats')) {
     return false
   }
 
