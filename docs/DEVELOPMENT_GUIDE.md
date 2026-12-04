@@ -9,8 +9,8 @@ EAH is a local Egyptian discovery and activity platform. Its registered roles ar
 | User-facing role | Stored key | Scope |
 |---|---|---|
 | الأدمن | `super_admin` | Platform operations, user moderation and activity management |
-| التاجر | `merchant` | Management of the activity linked to the account |
-| العميل | `customer` | Discovery, orders and permitted customer interactions |
+| البايع | `merchant` | Management of the activity linked to the account |
+| المشتري | `customer` | Discovery, orders and permitted customer interactions |
 
 A visitor is not a role. Role, activity ownership, account standing, verification, subscription, publication and order eligibility must be checked independently. The authoritative rules are in `docs/PRODUCT_SPEC.md` and `docs/ROLES_MATRIX.md`.
 
@@ -100,20 +100,21 @@ Vercel deployments, project settings and production aliases are separate from Gi
 
 ## 8. Safe update and release workflow
 
-Use a reviewable path for normal product work. Direct commits to `main` are reserved for an explicitly approved emergency or a narrowly scoped repair; the current 3 December 2026 UX pass was performed directly on `main` at the owner's request and should not become the default.
+The owner-confirmed operating mode in `AGENTS.md` and `docs/CONSTITUTION.md` is direct work on `main` for routine pre-launch development. Do not create feature branches or pull requests unless the owner explicitly changes this rule.
 
-1. Start from a clean, up-to-date `main`; create a short-lived branch named by area, such as `ux/home-hero` or `feat/ad-campaigns`.
-2. Change one bounded feature at a time. Keep data migrations additive and independently reviewable. Never combine an unrelated CSS redesign with an RLS or schema change.
-3. Run the local checks listed above, then open a pull request. GitHub Actions must pass on the exact merge candidate. Review the changed files and verify all four access states: visitor, buyer (`customer`), seller (`merchant`) and admin (`super_admin`).
-4. Review a local or hosted preview before merging. For UI changes, capture 320px, 390px, tablet and desktop screenshots and check keyboard navigation, reduced motion, images, loading, empty and error states. A green build is not visual approval.
-5. Merge only after the PR review and required checks. Deploy from the approved merge commit, then run smoke checks on the production alias. Do not deploy while the provider reports the project is blocked or while the release pause is active.
-6. Record the deployed SHA, preview evidence and provider URL in the hand-off. Keep the previous known-good deployment available for rollback.
+1. Start from the latest `origin/main`; inspect `git status` and recent history before editing. Preserve existing local work and do not reset or force-push.
+2. Make one bounded, reviewable patch at a time. Keep commits small (under 200 changed lines), use the repository's Conventional Commit types, and do not mix UI work with database/RLS changes.
+3. Run the local checks from section 3. Format and lint every changed file. Do not commit when a required check fails.
+4. Push the reviewed commit to `main` only after the quality gates pass. Inspect GitHub Actions for that exact SHA; if a workflow was not triggered or a check was skipped, report it as unverified rather than assuming success.
+5. Review a Vercel Preview only when the provider account is available and deployment is explicitly permitted. Do not deploy or change provider settings while the documented account pause is active.
+6. For UI changes, inspect 320px, 390px, tablet and desktop layouts, keyboard focus, reduced motion, images, and loading/empty/error states before calling the change complete.
+7. Record the exact SHA, changed paths, test results, unverified areas and environment in the hand-off.
 
 ### Rollback and database safety
-- For a bad code release, revert the exact merge commit with a new reviewed commit (for example, `git revert <merge-sha>`). Do not rewrite shared history, force-push, or use `git reset --hard` as a rollback.
-- A code rollback does not undo a database migration. Prefer additive, backward-compatible migrations; test both old and new code against the changed schema in isolated QA. For a data correction, prepare a separately reviewed forward-fix or an approved restore plan.
-- Do not run SQL migrations, seeds, cleanup, RLS changes, or test-data writes against the connected EAH production project during development. The CI RLS job must keep rejecting the production project ref.
-- If an isolated QA database or preview provider is unavailable, mark the affected verification as blocked. Do not replace a skipped test with an assumed pass.
+- For a bad code change, revert the exact commit with a new reviewed commit (for example, `git revert <sha>`). Do not rewrite shared history, force-push or use `git reset --hard` as rollback.
+- A code rollback does not undo a database migration. Prefer additive, backward-compatible migrations; test them on an isolated QA database before any approved production release.
+- Do not run SQL migrations, seeds, cleanup, RLS changes or test-data writes against the connected EAH production project during development.
+- If isolated QA or hosted preview is unavailable, mark the affected verification as blocked. Do not replace a skipped test with an assumed pass.
 
 ## 9. Required hand-off in every task
 

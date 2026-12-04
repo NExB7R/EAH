@@ -10,10 +10,9 @@ import styles from './marquee.module.css'
 
 // ============================================================
 // EAH — Marquee (Home Hero)
-//   - Responsive image cards with activity name, hook and rating
-//   - Random swaps every 5.5s (2 items per swap)
+//   - Shows up to 8 eligible published activities, including a small launch pool
+//   - Swaps 2 hidden activities every 4.5s when replacements exist
 //   - Pauses on hover / touch / focus
-//   - Requires >= 8 published businesses
 //   - Static under prefers-reduced-motion
 // ============================================================
 
@@ -65,7 +64,14 @@ export default function Marquee({ businesses }: Props) {
   const reducedMotion = usePrefersReducedMotion()
 
   useEffect(() => {
-    if (paused || reducedMotion || visible.length === 0 || withImage.length <= visible.length) return
+    if (
+      paused ||
+      reducedMotion ||
+      visible.length === 0 ||
+      withImage.length <= visible.length
+    ) {
+      return
+    }
     const interval = setInterval(() => {
       setVisible((prev) => rotateMarqueeItems(prev, withImage, SWAP_COUNT))
     }, SWAP_INTERVAL_MS)
