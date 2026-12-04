@@ -52,6 +52,78 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: npm audit (full dependency tree — informational)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > "$RUNNER_TEMP/npm-audit-full.json"
+          audit_status=$?
+          set -e
+
+          node - "$RUNNER_TEMP/npm-audit-full.json" <<'NODE'
+          const fs = require('node:fs')
+          const reportPath = process.argv[2]
+          let report
+
+          try {
+            report = JSON.parse(fs.readFileSync(reportPath, 'utf8'))
+          } catch (error) {
+            console.error('Could not parse the full dependency audit report:', error.message)
+            process.exit(0)
+          }
+
+          const counts = report.metadata?.vulnerabilities ?? {}
+          const entries = Object.entries(report.vulnerabilities ?? {})
+          console.log(
+            `Full dependency audit: ${counts.total ?? entries.length} finding(s) — ` +
+            `critical ${counts.critical ?? 0}, high ${counts.high ?? 0}, ` +
+            `moderate ${counts.moderate ?? 0}, low ${counts.low ?? 0}`,
+          )
+
+          const rows = [
+            '| Package | Severity | Dependency | Advisory | Fix available |',
+            '|---|---|---|---|---|',
+          ]
+
+          for (const [name, item] of entries.sort(([a], [b]) => a.localeCompare(b))) {
+            const advisories = (item.via ?? [])
+              .map((advisory) => typeof advisory === 'string' ? advisory : advisory.name)
+              .filter(Boolean)
+              .join(', ')
+            const fix = item.fixAvailable === true
+              ? 'Yes'
+              : item.fixAvailable === false
+                ? 'No'
+                : item.fixAvailable
+                  ? `Yes (update ${item.fixAvailable.name ?? name})`
+                  : 'Unknown'
+
+            console.log(
+              `- ${name}: ${item.severity}; ${item.isDirect ? 'direct' : 'transitive'}; ` +
+              `range ${item.range}; advisory ${advisories || 'unspecified'}; fix ${fix}`,
+            )
+            rows.push(
+              `| ${name} | ${item.severity} | ${item.isDirect ? 'Direct' : 'Transitive'} | ${advisories || '—'} | ${fix} |`,
+            )
+          }
+
+          if (entries.length > 0) {
+            fs.appendFileSync(
+              process.env.GITHUB_STEP_SUMMARY,
+              '\n### Full dependency-tree audit (informational)\n\n' + rows.join('\n') + '\n',
+            )
+          } else if (report.error) {
+            console.log('Full dependency audit returned an error:', report.error.summary ?? report.error.code)
+          } else {
+            console.log('No vulnerabilities reported in the full dependency tree.')
+          }
+          NODE
+
+          if [[ "$audit_status" -ne 0 ]]; then
+            echo "::notice::Full dependency-tree findings are informational; the production-only audit remains a separate gate."
+          fi
+
       - name: TypeScript
         run: npx tsc --noEmit
 
