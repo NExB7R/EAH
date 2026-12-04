@@ -131,7 +131,6 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
   // without location access it keeps the existing Shibin El-Qanater fallback.
   const nearby = fairOrder(all, 'nearby', {}, { topWindow: 8, maxPerType: 2 })
 
-  const featuredMerged: Business[] = featured
   const homeBannerSlot = adSlots.find((slot) => slot.code === 'home_banner')
   const homeFeedSlot = adSlots.find((slot) => slot.code === 'home_feed')
   const homeFooterSlot = adSlots.find((slot) => slot.code === 'home_footer') ?? {
@@ -143,8 +142,13 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
 
   return (
     <>
-      {flags.featured_enabled && featuredMerged.length > 0 && (
-        <FeaturedBento businesses={featuredMerged} />
+      {flags.nearby_enabled && nearby.length > 0 && (
+        <div id="nearby">
+          <NearbyGrid businesses={nearby} favoriteIds={favoriteIds} />
+        </div>
+      )}
+      {flags.featured_enabled && featured.length > 0 && (
+        <FeaturedBento businesses={featured} />
       )}
       {flags.trends_enabled && trending.length >= 2 && (
         <div id="trending">
@@ -169,11 +173,6 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
       {flags.new_enabled && newOnes.length > 0 && (
         <div id="new">
           <NewRow businesses={newOnes} favoriteIds={favoriteIds} />
-        </div>
-      )}
-      {flags.nearby_enabled && nearby.length > 0 && (
-        <div id="nearby">
-          <NearbyGrid businesses={nearby} favoriteIds={favoriteIds} />
         </div>
       )}
       <div id="suggested">
