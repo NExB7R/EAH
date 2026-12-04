@@ -38,8 +38,7 @@ describe('OpenStreetMap location links', () => {
     )
   })
 
-  it('clamps preview bounds at the map projection edges', () => {
-    const result = buildOpenStreetMapEmbedUrl({ lat: 89.99, lng: 179.99 })
-    expect(result).toContain('bbox=179.985%2C85.05112878%2C180%2C85.05112878')
+  it('rejects coordinates outside the map projection', () => {
+    expect(buildOpenStreetMapEmbedUrl({ lat: 89.99, lng: 31 })).toBeNull()
   })
 })

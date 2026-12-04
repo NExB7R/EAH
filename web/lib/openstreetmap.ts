@@ -42,7 +42,9 @@ export function buildOpenStreetMapUrl(
 export function buildOpenStreetMapEmbedUrl(
   coordinates: MapCoordinates | null | undefined,
 ): string | null {
-  if (!isValidMapCoordinates(coordinates)) return null
+  if (!isValidMapCoordinates(coordinates) || Math.abs(coordinates.lat) > 85.05112878) {
+    return null
+  }
 
   const span = 0.005
   const minLat = Math.max(-85.05112878, coordinates.lat - span)
