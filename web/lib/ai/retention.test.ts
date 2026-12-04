@@ -27,7 +27,7 @@ describe('report retention follows active plan catalogue', () => {
     ).toEqual({ planCode: 'basic', totalLimit: 3, completeLimit: 3 })
   })
 
-  it('keeps six reports for paid listing plans without full statistics', () => {
+  it('preserves annual report retention for paid listing plans without full statistics', () => {
     expect(
       getPlanRetention({
         code: 'featured_12m',
@@ -35,7 +35,20 @@ describe('report retention follows active plan catalogue', () => {
         duration_days: 365,
         features: ['featured_badge', 'offers_gallery'],
       }),
-    ).toEqual({ planCode: 'featured_12m', totalLimit: 6, completeLimit: 6 })
+    ).toEqual({ planCode: 'featured_12m', totalLimit: 24, completeLimit: 12 })
+  })
+
+  it('preserves twelve reports for paid 90/180-day listing plans', () => {
+    for (const duration_days of [90, 180]) {
+      expect(
+        getPlanRetention({
+          code: 'featured_term',
+          price_egp: 800,
+          duration_days,
+          features: ['featured_badge', 'offers_gallery'],
+        }),
+      ).toEqual({ planCode: 'featured_term', totalLimit: 12, completeLimit: 12 })
+    }
   })
 
   it('keeps six complete reports for one-month full-statistics plans', () => {
