@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Avatar from '@/components/avatar'
+import type { AppRole } from '@/lib/data/user'
 import { getAdminUserDetail, getStandingEvents, getViolationStats } from '@/lib/data/admin-user-detail'
 import StandingCockpit from './standing-cockpit'
 import UserDetailActions from './user-detail-actions'
@@ -45,6 +46,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
     getViolationStats(id),
   ])
   const { profile, role, auditLogs, businesses, reviews } = detail
+  const avatarRole: AppRole = role === 'super_admin' ? 'super_admin' : role === 'merchant' ? 'merchant' : 'customer'
   const isBanned =
     profile.banned_until !== null && new Date(profile.banned_until).getTime() > Date.now()
   const joinedAt = new Date(profile.created_at).toLocaleDateString('ar-EG', {
@@ -65,7 +67,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           <Avatar
             displayName={profile.display_name}
             avatarUrl={profile.avatar_url}
-            role={role}
+            role={avatarRole}
             isVerified={Boolean(profile.verified_at || profile.phone_verified_at)}
             isPaidMember={profile.is_premium}
             size="lg"
