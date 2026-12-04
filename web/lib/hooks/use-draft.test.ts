@@ -28,11 +28,18 @@ describe('useDraft', () => {
     unmount()
   })
 
-  it('restores a saved draft after mounting', () => {
+  it('restores a saved draft after the first hydrated render', () => {
     const saved = { v: 1, savedAt: Date.now(), data: { name: 'مخبز البلد' } }
     localStorage.setItem(KEY, JSON.stringify(saved))
 
     const { result, unmount } = renderHook(() => useDraft(KEY, 1, INITIAL))
+
+    // The server and first browser render both use the same initial state.
+    expect(result.current.data).toEqual(INITIAL)
+
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
 
     expect(result.current.data).toEqual({ name: 'مخبز البلد' })
     expect(result.current.hasDraft).toBe(true)
@@ -43,6 +50,9 @@ describe('useDraft', () => {
   it('persists deliberate edits and exposes the saved state', () => {
     const { result, unmount } = renderHook(() => useDraft(KEY, 1, INITIAL))
 
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
     act(() => {
       result.current.setData((current) => ({ ...current, name: 'نشاط جديد' }))
     })
@@ -65,6 +75,9 @@ describe('useDraft', () => {
     )
     const { result, unmount } = renderHook(() => useDraft(KEY, 1, INITIAL))
 
+    act(() => {
+      vi.advanceTimersByTime(0)
+    })
     act(() => {
       result.current.clear(INITIAL)
     })
