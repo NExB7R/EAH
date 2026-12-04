@@ -1,0 +1,8 @@
+# Project-scoped Codex defaults. Loaded only after this repository is trusted.
+# Keep the agent inside this workspace and require approval for elevated actions.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+allow_login_shell = false
+
+[sandbox_workspace_write]
+network_access = false
