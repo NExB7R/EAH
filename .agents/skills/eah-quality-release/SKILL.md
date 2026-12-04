@@ -11,7 +11,7 @@ description: Run or review EAH TypeScript, lint, formatting, CSS, unit tests, bu
    - `npm run lint`
    - `npx prettier --check <changed-files>`
    - `npx stylelint "app/**/*.module.css" "components/**/*.module.css"`
-   - `npm test -- --run` only if supported by the package script, otherwise use `npx vitest run <files>`
+   - `npm test` for the configured full Vitest run, or `npx vitest run <files>` for focused tests
    - `npm run build`
    - `npm audit --omit=dev --audit-level=high`
    - `npm run knip` and `npm run dup`
