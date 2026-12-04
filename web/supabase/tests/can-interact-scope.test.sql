@@ -36,6 +36,8 @@ SELECT ok(
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) > 0
   AND position('auth.role()' IN
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) > 0
+  AND position('auth.uid()' IN
+    pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) > 0
   AND position('user_roles' IN
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) = 0,
   'only the caller or trusted service_role can inspect a target'
