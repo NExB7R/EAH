@@ -7,7 +7,6 @@ import {
   CheckCircleIcon,
   ArrowLeftIcon,
   SparklesIcon,
-  FileTextIcon,
 } from './icons'
 import type { SubscriptionPlan, PlanFeatureKey } from '@/lib/data/subscriptions'
 import { FEATURE_LABEL } from '@/lib/data/subscriptions'
@@ -15,51 +14,54 @@ import styles from './plan-card.module.css'
 
 type Props = {
   plan: SubscriptionPlan
-  featured?: boolean
+  ctaHref: string
+  ctaLabel: string
 }
 
-const PLAN_ICON: Record<string, typeof CrownGoldIcon> = {
-  basic: GiftIcon,
-  featured_monthly: CrownGoldIcon,
-  featured_quarterly: TrendingUpIcon,
-  featured_yearly: StoreIcon,
+function getDurationLabel(days: number): string {
+  switch (days) {
+    case 30:
+      return 'شهر واحد'
+    case 90:
+      return '3 شهور'
+    case 180:
+      return '6 شهور'
+    case 365:
+      return 'سنة واحدة'
+    case 3650:
+      return '10 سنوات'
+    default:
+      return `${days} يوم`
+  }
 }
 
-const PLAN_TAGLINE: Record<string, string> = {
-  basic: 'كل ده مجاناً — للأبد',
-  featured_monthly: 'البداية الصح',
-  featured_quarterly: 'الأكثر اختياراً',
-  featured_yearly: 'كل حاجة بدون حدود',
-}
-
-const PLAN_RETENTION: Record<string, number> = {
-  basic: 3,
-  featured_monthly: 6,
-  featured_quarterly: 12,
-  featured_yearly: 24,
-}
-
-export default function PlanCard({ plan, featured = false }: Props) {
-  const Icon = PLAN_ICON[plan.code] ?? CrownGoldIcon
-  const tagline = PLAN_TAGLINE[plan.code]
+export default function PlanCard({ plan, ctaHref, ctaLabel }: Props) {
   const isFree = plan.price_egp === 0
-  const retentionCount = PLAN_RETENTION[plan.code] ?? 3
-  const hasAI = plan.code === 'featured_quarterly' || plan.code === 'featured_yearly'
+  const hasFullStats = plan.features.includes('full_stats')
+  const hasBusinessSupport = plan.features.includes('dedicated_support')
+  const hasFeaturedPlacement = plan.features.includes('featured_badge')
+
+  const Icon = hasBusinessSupport
+    ? StoreIcon
+    : hasFullStats
+      ? TrendingUpIcon
+      : hasFeaturedPlacement
+        ? CrownGoldIcon
+        : GiftIcon
+
+  const durationLabel = getDurationLabel(plan.duration_days)
+  const safeDescription = plan.description?.replace(/مجاناً للأبد|مجانًا للأبد/g, 'مجانًا')
 
   return (
-    <div
-      className={`${styles.card} ${featured ? styles.featured : ''} ${isFree ? styles.free : ''}`}
-    >
-      {featured && <span className={styles.ribbon}>الأكثر اختياراً</span>}
-      {isFree && <span className={styles.freeRibbon}>مجاناً للأبد</span>}
+    <div className={`${styles.card} ${isFree ? styles.free : ''}`}>
+      {isFree && <span className={styles.freeRibbon}>مجانًا</span>}
 
       <div className={styles.head}>
         <span className={styles.icon}>
           <Icon size={26} />
         </span>
         <h3 className={styles.name}>{plan.name_ar}</h3>
-        {tagline && <p className={styles.tagline}>{tagline}</p>}
-        {plan.description && <p className={styles.desc}>{plan.description}</p>}
+        {safeDescription && <p className={styles.desc}>{safeDescription}</p>}
       </div>
 
       <div className={styles.priceWrap}>
@@ -71,16 +73,18 @@ export default function PlanCard({ plan, featured = false }: Props) {
           <>
             <span className={styles.price}>{plan.price_egp}</span>
             <span className={styles.currency}>ج.م</span>
-            <span className={styles.period}>/ شهر</span>
           </>
         )}
+        <span className={styles.period}>لكامل {durationLabel}</span>
       </div>
 
       {plan.trial_days > 0 && !isFree && (
-        <div className={styles.trial}>✨ {plan.trial_days} يوم تجربة مجانية</div>
+        <div className={styles.trial}>
+          ✨ تجربة مجانية حتى {plan.trial_days} يومًا بعد اعتماد الطلب
+        </div>
       )}
 
-      {isFree && <div className={styles.freeNote}>من غير بطاقة — من غير التزام — من غير رغي</div>}
+      {isFree && <div className={styles.freeNote}>بدون رسوم اشتراك أو بطاقة دفع</div>}
 
       <ul className={styles.features}>
         {plan.features.map((key: PlanFeatureKey) => (
@@ -91,22 +95,15 @@ export default function PlanCard({ plan, featured = false }: Props) {
         ))}
       </ul>
 
-      {/* Extras */}
-      <div className={styles.extras}>
-        <div className={styles.extra}>
-          <FileTextIcon size={14} />
-          <span>آخر {retentionCount} تقرير ذكي محفوظ</span>
+      {hasFullStats && (
+        <div className={`${styles.extras} ${styles.extraAI}`}>
+          <SparklesIcon size={14} />
+          <span>مساعد EAH الذكي والتقارير المتقدمة</span>
         </div>
-        {hasAI && (
-          <div className={`${styles.extra} ${styles.extraAI}`}>
-            <SparklesIcon size={14} />
-            <span>مساعد EAH الذكي (تحليل شامل)</span>
-          </div>
-        )}
-      </div>
+      )}
 
-      <Link href="/merchant/apply" className={styles.cta}>
-        <span>{isFree ? 'ابدأ مجاناً' : 'ابدأ التجربة'}</span>
+      <Link href={ctaHref} className={styles.cta}>
+        <span>{ctaLabel}</span>
         <ArrowLeftIcon size={16} />
       </Link>
     </div>
