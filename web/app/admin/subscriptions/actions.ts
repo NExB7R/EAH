@@ -78,7 +78,7 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   const expires = new Date(now.getTime() + parsed.data.days * 24 * 60 * 60 * 1000)
   let usedAtomicApproval = true
 
-  let service
+  let service: ReturnType<typeof createServiceClient>
   try {
     service = createServiceClient()
   } catch {
@@ -199,6 +199,9 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
+  const parsedId = z.string().uuid().safeParse(id)
+  if (!parsedId.success) return { ok: false, error: 'معرّف الاشتراك غير صحيح' }
+
   const parsed = rejectSchema.safeParse({
     reason: String(formData.get('reason') ?? '').trim(),
   })
@@ -207,35 +210,51 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'السبب قصير' }
   }
 
-  const { data: sub } = await ctx.supabase
+  const { data: sub, error: lookupError } = await ctx.supabase
     .from('business_subscriptions')
-    .select('id, business:businesses(name, owner_profile_id)')
-    .eq('id', id)
+    .select('id, status, business:businesses(name, owner_profile_id)')
+    .eq('id', parsedId.data)
     .maybeSingle()
 
+  if (lookupError) return { ok: false, error: 'تعذر قراءة طلب الاشتراك. حاول تاني.' }
   if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
-
-  const { error } = await ctx.supabase
-    .from('business_subscriptions')
-    .update({ status: 'rejected' })
-    .eq('id', id)
-
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
-
-  const biz = sub.business as unknown as { name: string; owner_profile_id: string } | null
-  if (biz?.owner_profile_id) {
-    await createNotification({
-      userId: biz.owner_profile_id,
-      type: 'admin',
-      title: 'الاشتراك مرفوض',
-      body: `السبب: ${parsed.data.reason}`,
-      deepLink: '/merchant/subscription',
-    })
+  if (sub.status !== 'pending') {
+    return { ok: false, error: 'لا يمكن رفض طلب لم يعد معلقًا.' }
   }
 
-  await logAudit(ctx.supabase, 'subscription.reject', id, { reason: parsed.data.reason })
+  const { data: updated, error } = await ctx.supabase
+    .from('business_subscriptions')
+    .update({ status: 'rejected', rejected_reason: parsed.data.reason })
+    .eq('id', parsedId.data)
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle()
+
+  if (error) return { ok: false, error: 'تعذر حفظ الرفض. حاول تاني.' }
+  if (!updated) return { ok: false, error: 'الطلب اتعالج في جلسة أخرى. حدّث الصفحة.' }
+
+  const biz = sub.business as unknown as { name: string; owner_profile_id: string | null } | null
+  if (biz?.owner_profile_id) {
+    try {
+      await createNotification({
+        userId: biz.owner_profile_id,
+        type: 'admin',
+        title: 'الاشتراك مرفوض',
+        body: `السبب: ${parsed.data.reason}`,
+        deepLink: '/merchant/subscription',
+      })
+    } catch (notificationError) {
+      console.error(
+        '[subscription-reject] notification failed:',
+        notificationError instanceof Error ? notificationError.message : 'unknown error',
+      )
+    }
+  }
+
+  await logAudit(ctx.supabase, 'subscription.reject', parsedId.data, { reason: parsed.data.reason })
 
   revalidatePath('/admin/subscriptions')
+  revalidatePath('/merchant/subscription')
   revalidateTag('admin-badges', 'default')
   return { ok: true }
 }
@@ -246,32 +265,45 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
-  if (!Number.isFinite(days) || days < 1 || days > 730) {
+  const parsedId = z.string().uuid().safeParse(id)
+  if (!parsedId.success) return { ok: false, error: 'معرّف الاشتراك غير صحيح' }
+
+  if (!Number.isInteger(days) || days < 1 || days > 730) {
     return { ok: false, error: 'عدد أيام غير صالح' }
   }
 
-  const { data: sub } = await ctx.supabase
+  const { data: sub, error: lookupError } = await ctx.supabase
     .from('business_subscriptions')
-    .select('id, expires_at')
-    .eq('id', id)
+    .select('id, status, expires_at')
+    .eq('id', parsedId.data)
     .maybeSingle()
 
+  if (lookupError) return { ok: false, error: 'تعذر قراءة الاشتراك. حاول تاني.' }
   if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
+  if (sub.status !== 'active' && sub.status !== 'trial') {
+    return { ok: false, error: 'لا يمكن تمديد اشتراك غير نشط أو طلب لم يُعتمد.' }
+  }
 
-  const base =
-    sub.expires_at && new Date(sub.expires_at) > new Date() ? new Date(sub.expires_at) : new Date()
+  const now = new Date()
+  const expiresAt = sub.expires_at ? new Date(sub.expires_at) : null
+  const base = expiresAt && expiresAt > now ? expiresAt : now
   const next = new Date(base.getTime() + days * 24 * 60 * 60 * 1000)
 
-  const { error } = await ctx.supabase
+  const { data: updated, error } = await ctx.supabase
     .from('business_subscriptions')
-    .update({ expires_at: next.toISOString(), status: 'active' })
-    .eq('id', id)
+    .update({ expires_at: next.toISOString(), updated_at: now.toISOString() })
+    .eq('id', parsedId.data)
+    .eq('status', sub.status)
+    .select('id')
+    .maybeSingle()
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (!updated) return { ok: false, error: 'حالة الاشتراك اتغيرت. حدّث الصفحة وحاول تاني.' }
 
-  await logAudit(ctx.supabase, 'subscription.extend', id, { days })
+  await logAudit(ctx.supabase, 'subscription.extend', parsedId.data, { days })
 
   revalidatePath('/admin/subscriptions')
+  revalidatePath('/merchant/subscription')
   return { ok: true }
 }
 
@@ -281,16 +313,36 @@ export async function cancelSubscription(id: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
-  const { error } = await ctx.supabase
+  const parsedId = z.string().uuid().safeParse(id)
+  if (!parsedId.success) return { ok: false, error: 'معرّف الاشتراك غير صحيح' }
+
+  const { data: sub, error: lookupError } = await ctx.supabase
     .from('business_subscriptions')
-    .update({ status: 'cancelled' })
-    .eq('id', id)
+    .select('id, status')
+    .eq('id', parsedId.data)
+    .maybeSingle()
+
+  if (lookupError) return { ok: false, error: 'تعذر قراءة الاشتراك. حاول تاني.' }
+  if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
+  if (sub.status !== 'active' && sub.status !== 'trial') {
+    return { ok: false, error: 'لا يمكن إلغاء اشتراك غير نشط أو طلب لم يُعتمد.' }
+  }
+
+  const { data: updated, error } = await ctx.supabase
+    .from('business_subscriptions')
+    .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+    .eq('id', parsedId.data)
+    .eq('status', sub.status)
+    .select('id')
+    .maybeSingle()
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (!updated) return { ok: false, error: 'حالة الاشتراك اتغيرت. حدّث الصفحة وحاول تاني.' }
 
-  await logAudit(ctx.supabase, 'subscription.cancel', id)
+  await logAudit(ctx.supabase, 'subscription.cancel', parsedId.data)
 
   revalidatePath('/admin/subscriptions')
+  revalidatePath('/merchant/subscription')
   revalidateTag('admin-badges', 'default')
   return { ok: true }
 }
