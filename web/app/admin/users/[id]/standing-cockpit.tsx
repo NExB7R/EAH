@@ -1,7 +1,11 @@
 'use client'
+
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { manageStandingAction } from '../actions'
 import type { StandingEvent, ViolationStats } from '@/lib/data/admin-user-detail'
+import { AlertIcon, CheckCircleIcon, ClockIcon, ShieldCheckIcon } from '@/components/icons'
+import styles from './standing-cockpit.module.css'
 
 type Props = {
   userId: string
@@ -12,6 +16,30 @@ type Props = {
   violationStats: ViolationStats
 }
 
+const STANDING_LABELS: Record<string, string> = {
+  excellent: 'عضو مميز',
+  good: 'عضو',
+  warning: 'تحت المراقبة',
+  restricted: 'مقيد',
+  suspended: 'موقوف',
+}
+
+const ACTION_LABELS: Record<string, string> = {
+  warn: 'تحذير',
+  restrict: 'تقييد',
+  suspend: 'إيقاف',
+  pardon: 'إعفاء',
+  auto_penalize: 'إجراء تلقائي',
+  auto_expire: 'انتهاء تلقائي',
+}
+
+const ACTIONS = [
+  { value: 'pardon', label: 'إعفاء', className: 'neutral' },
+  { value: 'warn', label: 'تحذير', className: 'warning' },
+  { value: 'restrict', label: 'تقييد', className: 'warning' },
+  { value: 'suspend', label: 'إيقاف', className: 'danger' },
+] as const
+
 export default function StandingCockpit({
   userId,
   currentStanding,
@@ -20,97 +48,198 @@ export default function StandingCockpit({
   history,
   violationStats,
 }: Props) {
+  const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [showForm, setShowForm] = useState(false)
-  const [actionType, setActionType] = useState('warn')
+  const [actionType, setActionType] = useState<(typeof ACTIONS)[number]['value']>('warn')
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); setLoading(true)
-    const fd = new FormData(e.currentTarget)
-    fd.append('userId', userId); fd.append('action', actionType)
-    await manageStandingAction(fd)
-    setLoading(false); setShowForm(false); window.location.reload()
+  const weighted = Math.max(0, violationStats?.weighted ?? 0)
+  const total = Math.max(0, violationStats?.total ?? 0)
+  const progress = Math.min((weighted / 10) * 100, 100)
+  const progressTone = weighted >= 6 ? styles.progressDanger : weighted >= 3 ? styles.progressWarning : styles.progressNeutral
+  const standingClass =
+    currentStanding === 'suspended'
+      ? styles.statusDanger
+      : currentStanding === 'restricted' || currentStanding === 'warning'
+        ? styles.statusWarning
+        : currentStanding === 'excellent'
+          ? styles.statusSuccess
+          : styles.statusNeutral
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (loading) return
+
+    setLoading(true)
+    setError(null)
+    setSuccess(null)
+
+    const formData = new FormData(event.currentTarget)
+    formData.set('userId', userId)
+    formData.set('action', actionType)
+
+    try {
+      const result = await manageStandingAction(formData)
+      if (!result.ok) {
+        setError(result.error || 'تعذر حفظ الإجراء. لم يتم تأكيد أي تغيير.')
+        return
+      }
+
+      setShowForm(false)
+      setSuccess('تم حفظ الإجراء وتحديث حالة الحساب.')
+      router.refresh()
+    } catch {
+      setError('تعذر تنفيذ الإجراء حاليًا. لم يتم تأكيد أي تغيير.')
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const colors: Record<string,string> = { excellent:'#4ade80', good:'#a0a0a0', warning:'#facc15', restricted:'#f97316', suspended:'#ef4444' }
-  const labels: Record<string,string> = { excellent:'عضو مميز', good:'عضو', warning:'تحت المراقبة', restricted:'مقيد', suspended:'موقوف' }
-  const aLabels: Record<string,string> = { warn:'تحذير', restrict:'تقييد', suspend:'حظر', pardon:'إعفاء', auto_penalize:'عقوبة تلقائية', auto_expire:'انتهت تلقائيًا' }
-
   return (
-    <div style={{ background:'rgba(20,15,30,0.6)', padding:'20px', borderRadius:'20px', border:'1px solid rgba(157,78,221,0.2)', marginTop:'16px' }}>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
-        <h3 style={{ color:'#fff', margin:0 }}>لوحة قيادة الالتزام</h3>
-        <span style={{ fontSize:'12px', background:'rgba(157,78,221,0.2)', color:'#C77DFF', padding:'4px 8px', borderRadius:'8px' }}>🤖 الطيار الآلي مُفعل</span>
+    <section className={styles.panel} aria-labelledby="standing-cockpit-title">
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <span className={styles.headingIcon}><ShieldCheckIcon size={18} /></span>
+          <div>
+            <h2 id="standing-cockpit-title" className={styles.title}>لوحة قيادة الالتزام</h2>
+            <p className={styles.subtitle}>حالة الحساب والإجراءات الإدارية وسجلها</p>
+          </div>
+        </div>
+        <span className={styles.automation}><CheckCircleIcon size={13} /> المتابعة التلقائية مفعّلة</span>
+      </header>
+
+      <div className={styles.currentStatus}>
+        <span className={`${styles.statusBadge} ${standingClass}`}>
+          <span className={styles.statusDot} />
+          {STANDING_LABELS[currentStanding] || currentStanding}
+        </span>
+        {expiresAt && (
+          <span className={styles.expiry}>
+            ينتهي: {new Date(expiresAt).toLocaleString('ar-EG')}
+          </span>
+        )}
       </div>
 
-      {/* الحالة الحالية */}
-      <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'12px', background:'rgba(0,0,0,0.2)', padding:'12px', borderRadius:'12px' }}>
-        <span style={{ width:'12px', height:'12px', borderRadius:'50%', background: colors[currentStanding] || '#fff' }}></span>
-        <span style={{ color:'#fff', fontWeight:'bold' }}>{labels[currentStanding] || currentStanding}</span>
-        {expiresAt && <span style={{ color:'#a0a0a0', fontSize:'12px' }}>(ينتهي: {new Date(expiresAt).toLocaleString('ar-EG')})</span>}
-      </div>
-      {currentReason && <p style={{ color:'#ffa500', fontSize:'12px', marginBottom:'12px' }}>السبب الأخير: {currentReason}</p>}
+      {currentReason && <p className={styles.reason}>السبب الأخير: {currentReason}</p>}
 
-      {/* عداد المخالفات */}
-      <div style={{ background:'rgba(0,0,0,0.3)', padding:'12px', borderRadius:'12px', marginBottom:'16px' }}>
-        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'6px', color:'#ccc', fontSize:'13px' }}>
-          <span>المخالفات (30 يوم): {violationStats?.weighted || 0} نقطة ({violationStats?.total || 0} مخالفة)</span>
+      <div className={styles.violations}>
+        <div className={styles.violationsHeader}>
+          <div>
+            <span className={styles.violationsTitle}>المخالفات خلال 30 يومًا</span>
+            <strong className={styles.violationsValue}>{weighted} نقطة</strong>
+            <span className={styles.violationsCount}>({total} مخالفة)</span>
+          </div>
           {violationStats?.nextThreshold && (
-            <span style={{ color:'#facc15', fontSize:'11px' }}>باقي {violationStats.nextThreshold.at - violationStats.weighted} لـ {violationStats.nextThreshold.level}</span>
+            <span className={styles.threshold}>
+              متبقٍ {Math.max(0, violationStats.nextThreshold.at - weighted)} إلى {violationStats.nextThreshold.level}
+            </span>
           )}
         </div>
-        <div style={{ width:'100%', height:'8px', background:'rgba(255,255,255,0.1)', borderRadius:'4px', overflow:'hidden' }}>
-          <div style={{ width: `${Math.min((violationStats?.weighted || 0) / 10 * 100, 100)}%`, height:'100%',
-            background: `linear-gradient(90deg, ${(violationStats?.weighted || 0) >= 6 ? '#ef4444' : (violationStats?.weighted || 0) >= 3 ? '#f97316' : '#4ade80'}, #C77DFF)` }}></div>
+        <div
+          className={styles.progressTrack}
+          role="progressbar"
+          aria-label="مؤشر نقاط المخالفات"
+          aria-valuemin={0}
+          aria-valuemax={10}
+          aria-valuenow={Math.min(weighted, 10)}
+        >
+          <span className={`${styles.progressFill} ${progressTone}`} style={{ width: `${progress}%` }} />
         </div>
+        <p className={styles.progressHint}>المؤشر يوضح الاقتراب من عتبات المراجعة، وليس تقييمًا عامًا للمستخدم.</p>
       </div>
 
-      {/* أزرار التحكم */}
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px', marginBottom:'16px' }}>
-        <button onClick={() => { setActionType('pardon'); setShowForm(true) }} style={{ padding:'10px', borderRadius:'8px', background:'rgba(74,222,128,0.2)', color:'#4ade80', border:'1px solid #4ade80', cursor:'pointer' }}>إعفاء</button>
-        <button onClick={() => { setActionType('warn'); setShowForm(true) }} style={{ padding:'10px', borderRadius:'8px', background:'rgba(250,204,21,0.2)', color:'#facc15', border:'1px solid #facc15', cursor:'pointer' }}>تحذير</button>
-        <button onClick={() => { setActionType('restrict'); setShowForm(true) }} style={{ padding:'10px', borderRadius:'8px', background:'rgba(249,115,22,0.2)', color:'#f97316', border:'1px solid #f97316', cursor:'pointer' }}>تقييد</button>
-        <button onClick={() => { setActionType('suspend'); setShowForm(true) }} style={{ padding:'10px', borderRadius:'8px', background:'rgba(239,68,68,0.2)', color:'#ef4444', border:'1px solid #ef4444', cursor:'pointer' }}>حظر</button>
+      <div className={styles.actionArea}>
+        <h3 className={styles.subheading}>إجراء إداري</h3>
+        <div className={styles.actionGrid}>
+          {ACTIONS.map((action) => (
+            <button
+              key={action.value}
+              type="button"
+              disabled={loading}
+              className={`${styles.actionButton} ${action.className === 'danger' ? styles.actionDanger : action.className === 'warning' ? styles.actionWarning : styles.actionNeutral}`}
+              onClick={() => {
+                setActionType(action.value)
+                setError(null)
+                setSuccess(null)
+                setShowForm(true)
+              }}
+            >
+              {action.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {showForm && (
-        <form onSubmit={handleSubmit} style={{ marginTop:'16px', background:'rgba(0,0,0,0.3)', padding:'16px', borderRadius:'12px' }}>
-          <h4 style={{ color:'#fff', marginBottom:'12px' }}>تأكيد: {aLabels[actionType]}</h4>
+        <form key={actionType} onSubmit={handleSubmit} className={styles.form}>
+          <h3 className={styles.subheading}>تأكيد: {ACTION_LABELS[actionType]}</h3>
           {actionType !== 'pardon' && (
-            <div style={{ marginBottom:'12px' }}>
-              <label style={{ color:'#a0a0a0', fontSize:'12px', display:'block', marginBottom:'4px' }}>المدة (أيام) - 0 يعني دائم</label>
-              <input type="number" name="durationDays" defaultValue={actionType === 'warn' ? 7 : actionType === 'restrict' ? 30 : 0} style={{ width:'100%', padding:'8px', borderRadius:'8px', border:'1px solid #333', background:'#111', color:'#fff' }} />
-            </div>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>المدة بالأيام — صفر يعني إجراء دائم</span>
+              <input
+                type="number"
+                name="durationDays"
+                min={0}
+                max={3650}
+                defaultValue={actionType === 'warn' ? 7 : actionType === 'restrict' ? 30 : 0}
+                className={styles.input}
+                disabled={loading}
+                required
+              />
+            </label>
           )}
-          <div style={{ marginBottom:'12px' }}>
-            <label style={{ color:'#a0a0a0', fontSize:'12px', display:'block', marginBottom:'4px' }}>السبب</label>
-            <input type="text" name="reason" required style={{ width:'100%', padding:'8px', borderRadius:'8px', border:'1px solid #333', background:'#111', color:'#fff' }} />
-          </div>
-          <div style={{ display:'flex', gap:'8px' }}>
-            <button type="submit" disabled={loading} style={{ flex:1, padding:'10px', borderRadius:'8px', background:'#9D4EDD', color:'#fff', border:'none', cursor:'pointer' }}>{loading ? 'جاري...' : 'تنفيذ'}</button>
-            <button type="button" onClick={() => setShowForm(false)} style={{ flex:1, padding:'10px', borderRadius:'8px', background:'#333', color:'#fff', border:'none', cursor:'pointer' }}>إلغاء</button>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>سبب الإجراء</span>
+            <input
+              type="text"
+              name="reason"
+              minLength={3}
+              maxLength={300}
+              defaultValue=""
+              className={styles.input}
+              dir="rtl"
+              disabled={loading}
+              required
+            />
+          </label>
+          {error && <p className={styles.error} role="alert"><AlertIcon size={15} />{error}</p>}
+          <div className={styles.formActions}>
+            <button type="button" className={styles.cancelButton} disabled={loading} onClick={() => setShowForm(false)}>
+              إلغاء
+            </button>
+            <button type="submit" className={styles.submitButton} disabled={loading}>
+              {loading ? 'جارٍ التنفيذ…' : 'تأكيد الإجراء'}
+            </button>
           </div>
         </form>
       )}
 
-      {/* السجل */}
-      <div style={{ marginTop:'24px', borderTop:'1px solid rgba(255,255,255,0.1)', paddingTop:'16px' }}>
-        <h4 style={{ color:'#a0a0a0', marginBottom:'12px', fontSize:'14px' }}>سجل العقوبات</h4>
-        {history.length === 0 ? <p style={{ color:'#666', fontSize:'12px' }}>لا توجد عقوبات.</p> : (
-          <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
-            {history.map((h) => (
-              <div key={h.id} style={{ background:'rgba(255,255,255,0.05)', padding:'10px', borderRadius:'8px', fontSize:'12px' }}>
-                <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'4px' }}>
-                  <span style={{ color: colors[h.new_standing ?? 'good'] || '#fff', fontWeight:'bold' }}>{aLabels[h.action] || h.action}</span>
-                  <span style={{ color:'#888' }}>{new Date(h.created_at).toLocaleString('ar-EG', { dateStyle:'short', timeStyle:'short' })}</span>
+      {error && !showForm && <p className={styles.error} role="alert"><AlertIcon size={15} />{error}</p>}
+      {success && <p className={styles.success} role="status"><CheckCircleIcon size={15} />{success}</p>}
+
+      <div className={styles.history}>
+        <h3 className={styles.subheading}><ClockIcon size={15} />سجل الإجراءات</h3>
+        {history.length === 0 ? (
+          <p className={styles.empty}>لا توجد إجراءات سابقة مسجلة.</p>
+        ) : (
+          <ul className={styles.historyList}>
+            {history.map((event) => (
+              <li key={event.id} className={styles.historyItem}>
+                <div className={styles.historyTop}>
+                  <strong>{ACTION_LABELS[event.action] || event.action}</strong>
+                  <time dateTime={event.created_at}>
+                    {new Date(event.created_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}
+                  </time>
                 </div>
-                <div style={{ color:'#ccc' }}>السبب: {h.reason}</div>
-                <div style={{ color:'#666', fontSize:'10px', marginTop:'4px' }}>بواسطة: {h.admin_name || '🤖 النظام التلقائي'}</div>
-              </div>
+                {event.reason && <p>السبب: {event.reason}</p>}
+                <span>بواسطة: {event.admin_name || 'النظام التلقائي'}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
-    </div>
+    </section>
   )
 }
