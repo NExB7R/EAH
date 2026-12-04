@@ -1,15 +1,26 @@
 # EAH — PROGRESS.md
 
+## الحالة الحالية — 2026-12-04 (اختبارات ثوابت إنشاء النشاط)
+
+- استخرجت تكوين صف إنشاء النشاط إلى `web/lib/data/admin-business-create.ts` وربطت `createBusiness` به. الدالة تضمن أن `owner_profile_id` اختياري ويُخزن `null` عند غيابه، وأن `source=admin`، وأن كل إنشاء من الأدمن يبدأ `is_published=false` مهما أرسل المتصفح من قيمة نشر.
+- أضيف `web/lib/data/admin-business-create.test.ts` وفيه 7 اختبارات تغطي: نشاط بلا مالك، مالك اختياري بمعرّف مستخدم، تطبيع المالك الفارغ إلى null، رفض النشر المباشر من payload، مراجعة التصنيف المخصص، حالة التصنيفات المدمجة، وعدم تفعيل الطلبات إلا صراحة.
+- لم يتغير شرط رقم التواصل الأساسي الخاص بالنشاط؛ لا يوجد حقل هاتف للمالك داخل helper أو شرط يتطلب هاتفه الشخصي.
+- Quality Gate run [47254266760](https://github.com/NExB7R/EAH/actions/runs/47254266760) اكتمل بنجاح على SHA الكودي `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`: TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وVitest وnpm audit للإنتاج وKnip وjscpd.
+- CodeQL [47254266758](https://github.com/NExB7R/EAH/actions/runs/47254266758)، Invariants [47254266655](https://github.com/NExB7R/EAH/actions/runs/47254266655)، وContext Map [47254266728](https://github.com/NExB7R/EAH/actions/runs/47254266728) نجحت على SHA نفسه.
+- وظيفة `rls-tests` تحققت من رفض قاعدة الإنتاج وسجلت تخطي Supabase CLI وpgTAP وRLS لعدم وجود قاعدة QA معزولة؛ لم تُختبر migrations أو سياسات RLS.
+- أحدث رأس `main` على GitHub بعد تحديث Context Map هو `fb3887000b3cb7cd819f00d12490a4c71929d831`؛ آخر طرفية من المالك أظهرت أن جهازه وصل إلى `2bfcc2a` قبل هذه الدفعة، لذا يحتاج fast-forward جديدًا. لا reset أو force-push.
+
+---
+
 ## الحالة الحالية — 2026-12-04 (جرد البنية + مسار إنشاء النشاط + CI)
 
 ### الحالة العامة
 - المشروع ما زال **قبل الإطلاق**. هذا التحديث لا يعني اختبار المستخدم النهائي ولا جاهزية النشر.
-- آخر SHA كودي اجتاز فحوص الكود هو `44c28749a74735715138f2e6c8e687c7c0ed619d`؛ تلاه تحديثان توثيقيان لا يغيران كود التشغيل.
+- آخر SHA كودي اجتاز Quality Gate هو `878ed58f1ec6b4083eb93c1209e8ceeb67f50187`؛ أحدث رأس GitHub بعد توليد Context Map هو `fb3887000b3cb7cd819f00d12490a4c71929d831`.
 - لا يوجد أي تغيير في قاعدة Supabase أو Vercel أو بيانات الأنشطة/العروض. لم نُشغّل seed أو migration ولم نحذف سجلات QA.
 
 ### فحوص الجودة على SHA الحالي
-- Quality Gate run [47253357232](https://github.com/NExB7R/EAH/actions/runs/47253357232) اكتمل بنجاح على `44c28749a74735715138f2e6c8e687c7c0ed619d`: TypeScript، ESLint، Prettier للملفات المتغيرة، Stylelint، Webpack Build، Vitest، npm audit للإنتاج، Knip وjscpd.
-- CodeQL run [47253357248](https://github.com/NExB7R/EAH/actions/runs/47253357248)، Invariants run [47253357331](https://github.com/NExB7R/EAH/actions/runs/47253357331)، وContext Map run [47253357590](https://github.com/NExB7R/EAH/actions/runs/47253357590) نجحت على SHA نفسه.
+- أحدث Quality Gate وCodeQL وInvariants وContext Map موثقة في قسم اختبارات ثوابت إنشاء النشاط أعلى هذا الملف. نتائج `44c28749` تخص الدفعة السابقة فقط.
 - Job باسم `rls-tests` نجح في التحقق من شرط عدم استخدام قاعدة الإنتاج ثم سجّل تخطي Supabase CLI وpgTAP واختبارات RLS لعدم وجود قاعدة QA منفصلة. **لا تعتبر RLS أو migrations مختبرة أو ناجحة.**
 - ما زال دين Prettier التاريخي الشامل المسجل سابقًا 190 ملفًا؛ الملفات المتغيرة في هذه الدفعة اجتازت فحص Prettier.
 
@@ -46,7 +57,7 @@
 8. خفض 190 ملف Prettier تدريجيًا، ومراجعة التكرار عند ظهور سبب فعلي دون refactor جماعي.
 
 ### مزامنة المطور
-- الطرفية المرسلة سابقًا أظهرت الجهاز على `main` ونظيفًا عند `d600b9fe`. رأس GitHub الآن أحدث، ويحتاج الجهاز إلى fast-forward لاحقًا.
+- آخر طرفية من المالك أظهرت الجهاز على `main` بعد fast-forward إلى `2bfcc2a`. رأس GitHub الآن `fb388700` بعد أربعة commits إضافية في هذه الدفعة، ويحتاج الجهاز إلى fast-forward لاحقًا.
 - لا تستخدم `reset` أو `force-push`؛ لا يوجد ما يستلزم حذف أو إعادة ضبط أي عمل محلي.
 
 ---
