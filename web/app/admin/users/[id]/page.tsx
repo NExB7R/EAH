@@ -47,8 +47,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   ])
   const { profile, role, auditLogs, businesses, reviews } = detail
   const avatarRole: AppRole = role === 'super_admin' ? 'super_admin' : role === 'merchant' ? 'merchant' : 'customer'
+  // eslint-disable-next-line react-hooks/purity -- Server component evaluates this once per request.
+  const nowMs = Date.now()
   const isBanned =
-    profile.banned_until !== null && new Date(profile.banned_until).getTime() > Date.now()
+    profile.banned_until !== null && new Date(profile.banned_until).getTime() > nowMs
   const joinedAt = new Date(profile.created_at).toLocaleDateString('ar-EG', {
     year: 'numeric',
     month: 'long',
