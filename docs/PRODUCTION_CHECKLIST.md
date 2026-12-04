@@ -114,8 +114,7 @@
 - [ ] Robots.txt
 - [ ] OG images
 - [ ] JSON-LD (LocalBusiness)
-- [ ] Google Search Console
-- [ ] Google Business Profile
+- [ ] فحص Sitemap وRobots وJSON-LD بمعايير ويب عامة، دون حساب Google أو Google API
 
 ---
 

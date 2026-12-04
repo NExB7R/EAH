@@ -226,7 +226,7 @@
 ### ⚪ مؤجل
 
 - [ ] **Telegram Mini App**
-- [ ] **Google Search Console** (بعد الدومين)
+- [ ] **SEO standards**: Sitemap وRobots وSchema.org دون حساب أو API لمزود بعينه
 - [ ] **تطبيق Native**
 - [ ] **Cloudinary migration**
 - [ ] **Multi-language**

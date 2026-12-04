@@ -487,9 +487,9 @@
 ### LocalBusiness Schema
 - JSON-LD على كل صفحة نشاط
 
-### Google Business Profile
-- ربط كل نشاط بـ GBP
-- مزامنة تلقائية
+### تكاملات بيانات الأنشطة
+- بيانات الأنشطة تُدار داخل EAH، دون ربط أو مزامنة Google Business Profile.
+- LocalBusiness Schema معيار Schema.org عام، وPublic API للقراءة دون ربط بمزود بعينه.
 
 ### Agentic Web
 - صفحات نظيفة + semantic

@@ -270,7 +270,6 @@ upgrade-insecure-requests
 
 | # | الحماية | الأداة | السبب |
 |---|---------|--------|-------|
-| 8 | Reverse Image Search | Google Vision API | مكلف بعد free tier |
 | 9 | WAF متقدم | Cloudflare Pro | مدفوع |
 | 10 | Penetration Testing | شركة متخصصة | مكلف |
 | 11 | ShieldLabs / Sift | كشف احتيال متقدم | 99$/شهر |
@@ -343,7 +342,6 @@ upgrade-insecure-requests
 | Cloudflare Turnstile | Anti-Bot | مجاني |
 | Upstash Redis | Rate Limit | مجاني (10K/day) |
 | FingerprintJS | Device ID | مجاني (OSS) |
-| Google Vision | Images | مجاني (1K/month) |
 | Cloudflare WAF | DDoS | مجاني (basic) |
 
 ---
