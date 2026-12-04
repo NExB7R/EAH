@@ -207,9 +207,9 @@
 }
 
 .tier_new {
-  color: var(--teal);
-  background: var(--teal-06);
-  border-color: var(--teal-40);
+  color: var(--purple-light);
+  background: var(--purple-soft);
+  border-color: var(--purple-line);
 }
 
 .tier_gold {
@@ -220,8 +220,8 @@
 
 .tier_purple {
   color: var(--purple-light);
-  background: #2a1741;
-  border-color: #694092;
+  background: var(--purple-soft);
+  border-color: var(--purple-line);
 }
 
 .trust {
