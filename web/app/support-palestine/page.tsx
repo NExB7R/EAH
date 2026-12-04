@@ -139,13 +139,13 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
   },
   {
     name: 'Web Push على Chrome / FCM',
-    status: 'ارتباط غير مباشر · قرار مفتوح',
+    status: 'تم حظر FCM داخل EAH',
     role: 'تسليم إشعارات المتصفح لمستخدمي Chrome',
-    reason: 'Chrome يستخدم Firebase Cloud Messaging كخدمة Push حتى مع Web Push القياسي ومن غير Firebase SDK في تطبيق EAH.',
-    interim: 'الإشعارات تعمل كما هي؛ لا يوجد مفتاح Firebase أو SDK خاص بـEAH. لذلك لا نعلن إزالة Google بالكامل عن مسار Push.',
-    target: 'لو كان الشرط عدم مرور أي إشعار Chrome عبر Google، نوقف Web Push على Chrome ونحتفظ بالإشعارات داخل المنصة أو بقنوات أخرى بعد تدقيقها.',
+    reason: 'توثيق Chrome الرسمي يؤكد أن خدمة Web Push في Chrome هي Google Firebase Cloud Messaging، حتى دون Firebase SDK داخل EAH.',
+    interim: 'نرفض تسجيل أي اشتراك يستخدم fcm.googleapis.com، ونتجاهل الاشتراكات القديمة من هذا النوع عند الإرسال. لا يُرسل محتوى إشعارات EAH إلى FCM، وتظل إشعارات الحساب داخل المنصة متاحة.',
+    target: 'يظل Web Push متاحًا فقط عندما يكون عنوان الخدمة غير تابع لـGoogle. على Chrome نستخدم مركز الإشعارات داخل EAH بدل Web Push؛ لا يوجد إعداد من طرف EAH يبدّل خدمة Push المدمجة في Chrome.',
     sources: [
-      { label: 'Chrome: Web Push وFCM', url: 'https://developer.chrome.com/docs/extensions/how-to/integrate/web-push' },
+      { label: 'Chrome: مزود Web Push المدمج هو FCM', url: 'https://developer.chrome.com/docs/extensions/how-to/integrate/web-push' },
     ],
   },
   {

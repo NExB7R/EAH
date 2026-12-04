@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
+import { isGoogleFcmEndpoint } from '@/lib/push/provider-policy'
 
 const schema = z.object({
   endpoint: z.string().url().max(4096),
@@ -47,6 +48,9 @@ export async function POST(request: Request) {
   }
 
   const { endpoint, keys } = parsed.data
+  if (isGoogleFcmEndpoint(endpoint)) {
+    return NextResponse.json({ ok: false, error: 'provider_not_supported' }, { status: 422 })
+  }
 
   const { error } = await supabase.from('push_subscriptions').upsert(
     {

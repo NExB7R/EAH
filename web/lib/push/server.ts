@@ -1,6 +1,7 @@
 import 'server-only'
 import webpush from 'web-push'
 import { createServiceClient } from '@/lib/supabase/service'
+import { isGoogleFcmEndpoint } from './provider-policy'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Push Notifications (Server)
@@ -48,12 +49,17 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
 
   if (!subs || subs.length === 0) return { sent: 0, failed: 0, removed: 0 }
 
+  // Chrome routes Web Push through Google FCM. Keep legacy subscriptions stored,
+  // but never send EAH notification payloads through that provider.
+  const eligibleSubs = subs.filter((sub) => !isGoogleFcmEndpoint(sub.endpoint))
+  if (eligibleSubs.length === 0) return { sent: 0, failed: 0, removed: 0 }
+
   let sent = 0
   let failed = 0
   const toRemove: string[] = []
 
   await Promise.all(
-    subs.map(async (sub) => {
+    eligibleSubs.map(async (sub) => {
       try {
         await webpush.sendNotification(
           {

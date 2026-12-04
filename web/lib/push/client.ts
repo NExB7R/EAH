@@ -1,5 +1,7 @@
 'use client'
 
+import { isGoogleFcmEndpoint } from './provider-policy'
+
 // ═══════════════════════════════════════════════════════════
 // EAH — Push Notifications (Client)
 // ═══════════════════════════════════════════════════════════
@@ -24,14 +26,35 @@ async function registerSW(): Promise<ServiceWorkerRegistration> {
   return navigator.serviceWorker.register('/sw.js', { scope: '/' })
 }
 
-export type PushStatus = 'unsupported' | 'default' | 'granted' | 'denied'
+export type PushStatus =
+  | 'unsupported'
+  | 'default'
+  | 'granted'
+  | 'subscribed'
+  | 'blocked-provider'
+  | 'denied'
 
 export async function getPushStatus(): Promise<PushStatus> {
   if (!isPushSupported()) return 'unsupported'
-  return Notification.permission as PushStatus
+  if (Notification.permission !== 'granted') return Notification.permission
+
+  try {
+    const registration = await navigator.serviceWorker.getRegistration()
+    const subscription = await registration?.pushManager.getSubscription()
+    if (!subscription) return 'granted'
+    return isGoogleFcmEndpoint(subscription.endpoint) ? 'blocked-provider' : 'subscribed'
+  } catch {
+    return 'granted'
+  }
 }
 
-export async function subscribeToPush(): Promise<{ ok: true } | { ok: false; error: string }> {
+const GOOGLE_PUSH_BLOCKED_MESSAGE =
+  'هذا المتصفح يسلّم إشعارات الويب عبر Google FCM؛ لذلك لن نرسل إشعارات EAH من خلاله. إشعاراتك داخل المنصة تظل متاحة.'
+
+export async function subscribeToPush(): Promise<
+  | { ok: true }
+  | { ok: false; error: string; blocked?: boolean }
+> {
   if (!isPushSupported()) return { ok: false, error: 'المتصفح لا يدعم الإشعارات' }
 
   const vapid = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
@@ -44,10 +67,25 @@ export async function subscribeToPush(): Promise<{ ok: true } | { ok: false; err
     const reg = await registerSW()
     await navigator.serviceWorker.ready
 
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapid) as BufferSource,
-    })
+    const existingSub = await reg.pushManager.getSubscription()
+    const sub =
+      existingSub ??
+      (await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapid) as BufferSource,
+      }))
+
+    if (isGoogleFcmEndpoint(sub.endpoint)) {
+      await sub.unsubscribe().catch(() => false)
+      if (existingSub) {
+        await fetch('/api/push/unsubscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        }).catch(() => undefined)
+      }
+      return { ok: false, error: GOOGLE_PUSH_BLOCKED_MESSAGE, blocked: true }
+    }
 
     const json = sub.toJSON()
     const res = await fetch('/api/push/subscribe', {
