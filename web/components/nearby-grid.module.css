@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   EAH — Nearby Grid (Teal Neon 2026)
+   EAH — Nearby Grid (Unified Purple Brand)
    ═══════════════════════════════════════════════════════════ */
 
 .section {
@@ -36,7 +36,7 @@
   display: inline-flex;
   align-items: center;
   color: var(--purple-light);
-  filter: drop-shadow(0 0 8px rgba(124, 58, 237, 0.5));
+  filter: none;
 }
 
 .title {
