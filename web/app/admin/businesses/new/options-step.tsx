@@ -56,7 +56,7 @@ export default function OptionsStep({ data, owners, update }: Props) {
                 type="checkbox"
                 checked={data.is_open}
                 onChange={(e) => update({ is_open: e.target.checked })}
-                style={{ display: 'none' }}
+                className={styles.visuallyHiddenControl}
               />
               <span className={styles.typeCardIcon}>
                 <CheckCircleIcon size={16} />
@@ -77,7 +77,7 @@ export default function OptionsStep({ data, owners, update }: Props) {
               type="checkbox"
               checked={data.accepts_online_orders}
               onChange={(e) => update({ accepts_online_orders: e.target.checked })}
-              style={{ display: 'none' }}
+              className={styles.visuallyHiddenControl}
             />
             <span className={styles.typeCardIcon}>
               <CartIcon size={16} />
