@@ -4,6 +4,16 @@
 **هذا الملف = ما يقرأه أي AI في جلسة جديدة أولاً.**
 **لا شيء قبل هذا الملف.**
 
+## أحدث تحديث تشغيلي — 2026-12-04
+
+- آخر commit كودي على main: dbcd041a870dbdb2da30ee72c676fef4ad290bc0؛ CI على هذا الـSHA لم يُتحقق منه بعد. آخر code SHA موثق اجتاز البوابات سابقًا هو 5fc2427.
+- تمت إزالة Gemini وOpenRouter من موجه AI، والاتصالات المتبقية مباشرة فقط إلى Groq وCerebras. أزيل حقل Google Maps من نموذج الأدمن والبيانات، وتُبنى روابط OpenStreetMap من الإحداثيات. 2FA يذكر TOTP بشكل عام.
+- اقرأ docs/PALESTINE_POLICY.md قبل إضافة أي مورد. الصفحة العامة /support-palestine تعرض الموردين المؤقتين وخطط التغيير.
+- مطلوب من المالك: حذف OPENROUTER_API_KEY من Vercel Production/Preview/Development وإلغاء المفتاح. GEMINI_API_KEY لم يظهر في inventory أسماء Vercel. لم تُقرأ أي قيمة سرية.
+- Chrome Web Push يمر عبر FCM تلقائيًا؛ احسم هل نقبل ذلك أم نعطل Push في Chrome. Cloudinary يتطلب ترحيل الصور؛ GitHub/Microsoft يحتاج قرار انتقال؛ Codeberg مشروط بالرخصة وموارد CI؛ Vercel بانتظار قرار ومراجعة.
+- لا Deploy أو تغيير Supabase أو migrations أو Storage أو بيانات الإنتاج. QA DB وRLS/pgTAP وE2E والفحص البصري ما زالت مفتوحة.
+
+---
 ## آخر تحديث تشغيلي — 2026-12-04
 
 - آخر SHA كودي متحقق على `main`: `5fc24276cd678e291792a50bc347589758f63236`. إصلاح جديد يمنع إخفاء أخطاء قراءة تفاصيل المستخدم: فشل الملف الشخصي لا يظهر كـ404، وفشل استعلام الدور أو الأنشطة أو التقييمات أو سجل التدقيق لا يتحول إلى دور/قائمة افتراضية مضللة.
@@ -125,7 +135,7 @@
 - ✅ Offline Phase 1 (Service Worker caching)
 - ✅ Offline Phase 2 (Flush API — idempotent)
 - ✅ Sidebar مجموعات (collapsible)
-- ✅ AI System (multi-provider: Groq→Gemini→OpenRouter + 7 tools + injection detection + rate limit)
+- ✅ AI System: Groq + Cerebras direct allow-list + 7 tools + injection detection + rate limit
 - ✅ StatCard أرقام لاتينية
 - ✅ TrustBar محذوف
 

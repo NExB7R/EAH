@@ -93,7 +93,7 @@
 
 #### الموقع (Map)
 - **خريطة تفاعلية** (Leaflet)
-- **زر الاتجاهات** (Google Maps)
+- **زر الاتجاهات** عبر OpenStreetMap المبني من إحداثيات النشاط
 - **عنوان نصي** + coordinates
 
 ### 1.3 الطلب (Ordering)
@@ -813,38 +813,30 @@
 
 ## 6. تكاملات (Integrations)
 
-### 6.1 Google Business Profile
-- **ربط كل نشاط** بـ GBP
-- **مزامنة تلقائية:**
-  - ساعات العمل
-  - العنوان
-  - التقييمات
-  - الصور
-- **تحديث عكسي** (من GBP لـ EAH)
+### 6.1 تكاملات بيانات النشاط الخارجية
+- لا يوجد ربط أو مزامنة مع Google Business Profile؛ بيانات النشاط تُدار من داخل EAH.
+- أي تكامل خارجي مستقبلي يحتاج مراجعة المورد وفق docs/PALESTINE_POLICY.md قبل اعتماده.
 
 ### 6.2 LocalBusiness Schema
-- **JSON-LD** على كل صفحة نشاط
-- **يفهمه Google** ويرشح النشاط
-- **بيانات:**
-  - الاسم + النوع
-  - العنوان + Coordinates
-  - ساعات العمل
-  - التقييمات
-  - الصور
+- JSON-LD بمعيار Schema.org على صفحات الأنشطة.
+- معيار ويب عام يساعد محركات البحث والمساعدات على فهم بيانات النشاط؛ لا يتطلب حساب Google أو Google API.
+- البيانات: الاسم والنوع والعنوان والإحداثيات وساعات العمل والتقييمات والصور.
 
 ### 6.3 Public API (Agentic Web)
-- **API للقراءة** (read-only)
-- **Endpoints:**
+- API للقراءة (read-only).
+- Endpoints:
   - GET /api/v1/businesses
   - GET /api/v1/businesses/[slug]
   - GET /api/v1/search?q=
   - GET /api/v1/areas
   - GET /api/v1/categories
-- **Rate limited**
-- **Documentation** واضحة
-- **هدف:** ChatGPT/Gemini يقرأوا ويقترحوا EAH
+- Rate limited وDocumentation واضحة.
+- الهدف: تمكين المساعدات المتوافقة مع API عام من قراءة EAH، دون اعتماد تكامل خاص بمزود بعينه.
 
-### 6.4 Cloudinary
+### 6.4 نقل الصور من Cloudinary
+- الوجهة المستهدفة: تخزين كائنات ذاتي الاستضافة مع معالجة صور ذاتية على مضيف يتم تدقيقه.
+- لا يبدأ النقل قبل جرد الصور والروابط القديمة واختبار النسخ والقراءة والحذف والخصوصية والنسخ الاحتياطي.
+
 - **WebP + AVIF** auto
 - **Watermark** خفيف
 - **Transforms:**

@@ -18,7 +18,7 @@
 - `CLOUDINARY_API_KEY` و `CLOUDINARY_API_SECRET`.
 - `VAPID_PRIVATE_KEY` (مفتاح الإشعارات الخاص).
 - `ADMIN_EMAIL` / `SMTP_PASS` (لو فيه إيميلات).
-- أي مفاتيح ذكاء اصطناعي (OpenAI/Gemini API Keys).
+- مفاتيح مزودي الذكاء الاصطناعي المباشرين الحاليين فقط (GROQ_API_KEY وCEREBRAS_API_KEY). لا تُعد إنشاء مفاتيح Gemini أو OpenRouter.
 
 ## 2. أين تُحفظ؟
 - **محليًا:** في `web/.env.local` فقط. تأكد إنه موجود في `.gitignore`.

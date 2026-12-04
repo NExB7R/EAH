@@ -118,13 +118,12 @@
 - [ ] `robots.ts`
 - [ ] `opengraph-image.tsx`
 - [ ] LocalBusiness Schema (JSON-LD) على business pages
-- [ ] Google Business Profile integration (basic)
 
 **Definition of Done:**
 - [ ] البحث شغّال باللهجة المصرية
 - [ ] AI Assistant يجاوب أسئلة بسيطة
 - [ ] SEO كامل + OG Images
-- [ ] Google يقرأ Schema
+- [ ] محركات البحث تقرأ Schema.org وSitemap القياسي
 
 ---
 
@@ -333,7 +332,7 @@
 - [ ] App Badge
 
 **Day 66-67: AI Assistant كامل**
-- [ ] Integration (OpenAI/Gemini)
+- [ ] Groq وCerebras عبر اتصال مباشر فقط؛ لا Gemini ولا وسيط توجيه
 - [ ] Context من المستخدم
 - [ ] Voice input/output
 - [ ] Rate limiting
@@ -396,7 +395,6 @@
 
 **Day 82-83: Marketing prep**
 - [ ] Domain نهائي
-- [ ] Google Business Profile
 - [ ] Social media
 - [ ] Launch announcement
 

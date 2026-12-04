@@ -22,11 +22,10 @@
 | 3 | **اختبار ميداني على موبايل** | 3 س | قبل الإطلاق |
 | 4 | **Playwright mobile viewport** | 2 س | قبل الإطلاق |
 | 5 | **Vercel Speed Insights** (مجاني) | 30 د | دلوقتي |
-| 6 | **Google Search Console** (مجاني) | 30 د | بعد الإطلاق |
 | 8 | **OG Images dynamic** (next/og) | 2 س | قبل الإطلاق |
 | 9 | **PWA Install Prompt محسّن** | 1 س | قبل الإطلاق |
 | 10 | **Deep Linking** (فتح التطبيق من link) | 2 س | قبل الإطلاق |
-| 11 | **Sitemap ping Google** | 30 د | بعد الإطلاق |
+| 11 | **تحسين اكتشاف Sitemap وrobots بمعايير ويب عامة** | 30 د | قبل الإطلاق |
 | 12 | **AI Agent + Support E2E كامل** | 3 س | قبل الإطلاق |
 | 13 | **Design System — live preview** | 4 س | مؤجل |
 | 14 | **نصوص ديناميكية** (جدول app_texts) | 6 س | مؤجل |
@@ -109,8 +108,8 @@
 ### 7. AI Credits — **10$ (مرة واحدة)**
 
 **ليه:**
-- OpenRouter Free: 20 req/min, 50 req/day
-- بعد 10$ → 1000 req/day + موديلات أفضل
+- المساعد يستخدم Groq وCerebras باتصال مباشر فقط في الوقت الحالي.
+- لا نشتري رصيد AI ولا نضيف وسيط توجيه قبل اكتمال مراجعة الموردين.
 
 **متى:** لما الاستخدام اليومي يعدي 40 سؤال
 
@@ -165,7 +164,7 @@
 
 ### قبل الإطلاق بشهر
 1. Vercel Speed Insights
-2. Google Search Console
+2. مراجعة ظهور Sitemap وrobots عبر معايير الويب العامة دون تكامل حساب Google.
 3. OG Images dynamic
 4. PWA محسّن
 

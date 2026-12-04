@@ -6,10 +6,21 @@
 
 > هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
 
+## موردون والمقاطعة — بوابة قبل الإطلاق
+
+- [ ] حذف OPENROUTER_API_KEY من بيئات Vercel الثلاث وإلغاء المفتاح لدى المزود.
+- [ ] مراجعة أي مفاتيح Gemini/OpenRouter محلية أو تاريخية وإلغاؤها؛ لا تطبع القيم ولا تعِد استخدامها.
+- [ ] ترحيل الصور والروابط من Cloudinary إلى بنية ذاتية الاستضافة ومدققة واختبار القراءة والرفع والحذف والنسخ الاحتياطي قبل إغلاق الحساب.
+- [ ] قرار موثق بخصوص انتقال GitHub/Microsoft؛ Codeberg مشروط برخصة مناسبة وموارد CI، وإلا Forgejo ذاتي الاستضافة على مضيف مدقق.
+- [ ] اختبار تشغيل Next.js خارج Vercel وقرار استضافة موثق قبل تغيير أي نشر قائم.
+- [ ] حسم قرار Chrome Push/FCM: إبقاء إشعارات Chrome يمر عبر FCM؛ إزالة هذا المسار تعني تعطيل Web Push على Chrome أو قبول الاعتماد بصورة معلنة.
+- [ ] اكتمال تدقيق Supabase وCloudflare وUpstash وGroq وCerebras وOpen-Meteo والملكية والكيانات القانونية ومناطق البيانات والمعالجين الفرعيين.
+- [ ] لا يجوز إعلان EAH «مقاطعة بالكامل» قبل إغلاق البنود الحرجة أعلاه وتدقيق الفوترة والبيئات الفعلية.
+
 ## P0 — موانع الإطلاق
 
 ### 1. الكود وCI
-- [x] Quality Gate ناجح على آخر SHA كودي `5fc24276cd678e291792a50bc347589758f63236` (TypeScript, ESLint, Prettier changed files, Stylelint, Build, Vitest, audit, Knip, jscpd) — [run 47356693486](https://github.com/NExB7R/EAH/actions/runs/47356693486).
+- [x] Quality Gate ناجح على آخر SHA كودي متحقق (ليس commit dbcd041) `5fc24276cd678e291792a50bc347589758f63236` (TypeScript, ESLint, Prettier changed files, Stylelint, Build, Vitest, audit, Knip, jscpd) — [run 47356693486](https://github.com/NExB7R/EAH/actions/runs/47356693486).
 - [x] CodeQL وInvariants وContext Map ناجحة على SHA نفسه — [CodeQL](https://github.com/NExB7R/EAH/actions/runs/47356693895)، [Invariants](https://github.com/NExB7R/EAH/actions/runs/47356693815)، [Context Map](https://github.com/NExB7R/EAH/actions/runs/47356694328).
 - [x] لا توجد اختبارات متخطاة موصوفة على أنها ناجحة؛ RLS/pgTAP متخطية وموسومة `BLOCKED — INFRA` وليست `PASS`.
 - [ ] إصلاح ترتيب اختبار التصنيفات العربية في commit `092d8b6` أعقبه Quality Gate ناجح. حتى ظهور التشغيل، يظل `FIXED — VERIFY`.

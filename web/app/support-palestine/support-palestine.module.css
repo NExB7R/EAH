@@ -124,7 +124,8 @@
 /* Commitments */
 .commitSection,
 .principlesSection,
-.destSection {
+.destSection,
+.supplySection {
   display: flex;
   flex-direction: column;
 }
@@ -464,5 +465,108 @@
   .principleCard:hover,
   .btnPrimary:hover {
     transform: none;
+  }
+}
+
+/* Responsible procurement */
+.supplyIntro {
+  max-width: 760px;
+  margin: -4px 0 16px;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.8;
+}
+
+.supplierGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.supplierCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(35, 25, 20, 0.45), rgba(10, 7, 20, 0.88));
+}
+
+.supplierHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.supplierTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.supplierStatus {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-full);
+  color: var(--gold-light);
+  background: var(--gold-soft);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  font-weight: 800;
+}
+
+.supplierRole {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.supplierDetails {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.supplierDetails strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--gold-light);
+  font-size: 0.72rem;
+}
+
+.supplierDetails p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.supplyNote {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-inline-start: 3px solid var(--gold-line);
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  background: rgba(232, 199, 154, 0.03);
+  font-size: 0.72rem;
+  line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+  .supplierGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .supplierCard {
+    padding: 15px;
   }
 }

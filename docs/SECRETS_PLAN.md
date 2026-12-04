@@ -2,7 +2,7 @@
 
 > ⚠️ **مؤجل لبعد ما نخلص الميزات الأساسية — وقبل المدفوعات.**
 
-**آخر تحديث:** 2026-10-08
+**آخر تحديث:** 2026-12-04
 
 ---
 
@@ -13,7 +13,7 @@
 | المفتاح | التسرّب | الخطورة | الحالة |
 |---------|---------|---------|--------|
 | `GROQ_API_KEY` | 2026-10-05 | 🟠 متوسط | لسه |
-| `GEMINI_API_KEY` | 2026-10-05 | 🟡 منخفض | لسه |
+| `GEMINI_API_KEY` | 2026-10-05 | 🟡 منخفض | استخدامه متوقف في كود EAH؛ تحقق من إلغاء المفتاح التاريخي لدى المزود قبل إغلاق البلاغ |
 | `TURNSTILE_SECRET_KEY` | 2026-10-05 | 🔴 عالي | **2026-10-08 — اتكشف تاني** |
 | `UPSTASH_REDIS_REST_TOKEN` | 2026-10-05 | 🔴 عالي | لسه |
 | **`TURNSTILE_SITE_KEY`** | **2026-10-08** | **🟢 منخفض** | **public — بسيط** |
@@ -66,8 +66,6 @@
 | الخدمة | الموقع | نوع المفتاح |
 |--------|--------|-------------|
 | Groq | console.groq.com/keys | API Key |
-| Google Gemini | aistudio.google.com/apikey | API Key |
-| OpenRouter | openrouter.ai/keys | API Key |
 | Cloudflare Turnstile | dash.cloudflare.com | Secret Key + Site Key |
 | Upstash Redis | console.upstash.com | REST Token + URL |
 | Supabase | supabase.com/dashboard | URL + anon + service_role |
@@ -122,8 +120,7 @@
 
 - [ ] **🔴 Turnstile: Rotate Secret فوراً** ← 2026-10-08 exposure
 - [ ] Groq: امسح القديم → جديد
-- [ ] Gemini: امسح القديم → جديد
-- [ ] OpenRouter: rotate
+- [ ] OPENROUTER_API_KEY: احذف متغير Vercel من Production وPreview وDevelopment وألغِ المفتاح لدى المزود (الكود لا يستخدمه الآن).
 - [ ] Upstash: Rotate Token
 - [ ] Supabase: rotate service_role (بحذر شديد)
 - [ ] Cloudinary: rotate (لو مستخدم)
@@ -178,8 +175,7 @@
 | المفتاح | كل |
 |---------|-----|
 | Groq | 3 شهور |
-| Gemini | 3 شهور |
-| OpenRouter | 3 شهور |
+| Cerebras | 3 شهور |
 | Turnstile | 6 شهور |
 | Upstash | 6 شهور |
 | Supabase service_role | سنة (بحذر) |

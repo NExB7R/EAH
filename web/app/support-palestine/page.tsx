@@ -65,6 +65,49 @@ const PRINCIPLES = [
   },
 ]
 
+const SUPPLY_CHAIN = [
+  {
+    name: 'Cloudinary',
+    status: 'استبدال مطلوب · P0',
+    role: 'رفع صور الأنشطة والحسابات ومعالجتها',
+    reason: 'الكيان القانوني Cloudinary Ltd مسجل في إسرائيل وفق سجل LEI؛ لذلك لا نعتبره موردًا متوافقًا.',
+    interim: 'يستمر مؤقتًا فقط حتى نقل الصور والروابط القديمة دون كسر صفحات الأنشطة أو الحسابات.',
+    target: 'تخزين كائنات ذاتي الاستضافة ومعالجة صور ذاتية على خادم ومضيف يتم تدقيقهما قبل التعاقد.',
+  },
+  {
+    name: 'GitHub / Microsoft',
+    status: 'انتقال مخطط · P1',
+    role: 'المستودع وسجل Git وعمليات CI',
+    reason: 'Microsoft استحوذت على GitHub؛ وBDS تصنف Microsoft ضمن أهداف الضغط وتدعو للتخارج منها ومن الشركات التابعة.',
+    interim: 'نستخدم المستودع الحالي لاستمرار التطوير وفحوص الأمان دون شراء إضافات أو اشتراكات جديدة أثناء التخطيط.',
+    target: 'Codeberg إذا كانت رخصة المشروع وسياسات النشر والـCI مناسبة؛ وإلا Forgejo مستضاف ذاتيًا مع Runner ونسخ احتياطي.',
+  },
+  {
+    name: 'Vercel',
+    status: 'مراجعة وقرار انتقال · P1',
+    role: 'إعدادات استضافة Next.js والتحليلات',
+    reason: 'لم نعثر في المصادر الرسمية التي راجعناها على تصنيف BDS رسمي لـVercel؛ توجد حملة مدنية تطالب بالانتقال، وهي ليست تصنيف BDS.',
+    interim: 'لا ننشئ إنفاقًا جديدًا قبل القرار، ولا نعدّ عدم ظهور الاسم في قائمة دليلًا على الاعتماد.',
+    target: 'تشغيل Next.js خارج المنصة في حاوية Node على استضافة مستقلة يتم تدقيقها، مع CI ونسخ احتياطي وRollback.',
+  },
+  {
+    name: 'Google / Alphabet',
+    status: 'أزيلت تكاملات AI والخرائط',
+    role: 'Gemini وOpenRouter وGoogle Maps',
+    reason: 'BDS تصنف Google ضمن أهداف الضغط المرتبطة بمشروع Nimbus؛ لذلك أزلنا المسارات التي لم تكن ضرورية.',
+    interim: 'حُذف Gemini وOpenRouter من مسار المساعد، وأزيل حقل Google Maps، وأصبحت إرشادات 2FA عامة لتطبيقات TOTP.',
+    target: 'Groq وCerebras مباشرة للمساعد مع استمرار تدقيقهما، وOpenStreetMap للخرائط من الإحداثيات. لا نعتمد Google Business Profile أو Search Console.',
+  },
+  {
+    name: 'خدمات أساسية أخرى',
+    status: 'مراجعة مفتوحة',
+    role: 'Supabase وCloudflare وUpstash وGroq وCerebras وOpen-Meteo',
+    reason: 'هذه الخدمات تشغّل قاعدة البيانات والمصادقة والحماية والحد من الطلبات والذكاء الاصطناعي والطقس؛ لم يكتمل فحص العقود والكيانات والمعالجين الفرعيين.',
+    interim: 'تبقى ضمن التشغيل الحالي فقط إلى أن يكتمل التدقيق أو يصبح النقل آمنًا، ولا نصفها بأنها معتمدة.',
+    target: 'نقيّم بدائل ذاتية الاستضافة أو موردين مستقلين بعد مراجعة قانونية وتقنية وخصوصية لكل بديل.',
+  },
+]
+
 const DESTINATIONS = [
   'سيتم الإعلان عن الجهات المستفيدة بعد مراجعة اعتمادها والتحقق من قنوات الاستلام الرسمية.',
 ]
@@ -86,8 +129,8 @@ export default function SupportPalestinePage() {
             <span className={styles.titleAccent}>في القلب</span>
           </h1>
           <p className={styles.heroText}>
-            EAH مش بس منصة اكتشاف — هي منصة ليها موقف. بنخصص جزء من أرباحنا لدعم أهلنا في فلسطين،
-            ونعلن ده بشفافية كاملة.
+            EAH مش بس منصة اكتشاف — هي منصة ليها موقف. نلتزم بالتضامن والمقاطعة المسؤولة،
+            وأي مساهمة مالية لا تُعلن إلا بعد اعتماد آليتها والجهة المستفيدة ونشر ما يثبت التنفيذ.
           </p>
         </section>
 
@@ -136,6 +179,53 @@ export default function SupportPalestinePage() {
               </article>
             ))}
           </div>
+        </section>
+
+        {/* سياسة المقاطعة والتوريد */}
+        <section className={styles.supplySection}>
+          <header className={styles.sectionHead}>
+            <span className={styles.sectionBadge}>
+              <ShieldCheckIcon size={12} />
+              التزام المقاطعة
+            </span>
+            <h2 className={styles.sectionTitle}>موردون مؤقتون وخطة الانتقال</h2>
+          </header>
+
+          <p className={styles.supplyIntro}>
+            مش هنخفي اعتمادًا ضروريًا ولا هنعلن توافقًا غير مثبت. بنوضح هنا إيه اللي مستمر مؤقتًا،
+            وليه، وإيه البنية اللي هننتقل لها بعد اختبار البديل والتأكد من عدم تعطيل المنصة.
+          </p>
+
+          <div className={styles.supplierGrid}>
+            {SUPPLY_CHAIN.map((supplier) => (
+              <article key={supplier.name} className={styles.supplierCard}>
+                <div className={styles.supplierHeader}>
+                  <h3 className={styles.supplierTitle}>{supplier.name}</h3>
+                  <span className={styles.supplierStatus}>{supplier.status}</span>
+                </div>
+                <p className={styles.supplierRole}>{supplier.role}</p>
+                <div className={styles.supplierDetails}>
+                  <div>
+                    <strong>سبب التصنيف</strong>
+                    <p>{supplier.reason}</p>
+                  </div>
+                  <div>
+                    <strong>الوضع المؤقت</strong>
+                    <p>{supplier.interim}</p>
+                  </div>
+                  <div>
+                    <strong>خطة التغيير</strong>
+                    <p>{supplier.target}</p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p className={styles.supplyNote}>
+            تصنيف «مراجعة مفتوحة» لا يعني أن المورد خالٍ من الارتباطات. ووجود بديل تقني لا يجعله
+            معتمدًا تلقائيًا؛ نفحص الشركة المضيفة والملكية والعقود والبيانات قبل الانتقال.
+          </p>
         </section>
 
         {/* الوجهات */}
