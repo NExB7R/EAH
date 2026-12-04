@@ -5,11 +5,16 @@ Canonical product, permission and security decisions live in the linked document
 
 ## Read before work
 
-1. `docs/DEVELOPMENT_GUIDE.md` — architecture, commands, security boundaries, testing and hand-off.
-2. `docs/LOCAL_AGENT_SETUP.md` — safe local Codex CLI setup; reusable EAH workflows live in `.agents/skills/`.
-3. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
-4. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
-5. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
+1. `docs/PALESTINE_POLICY.md` — mandatory owner policy for Palestine solidarity, boycotts, responsible sourcing and vendor review.
+2. `docs/DEVELOPMENT_GUIDE.md` — architecture, commands, security boundaries, testing and hand-off.
+3. `docs/LOCAL_AGENT_SETUP.md` — safe local Codex CLI setup; reusable EAH workflows live in `.agents/skills/`.
+4. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
+5. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
+6. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
+
+## Palestine solidarity and responsible sourcing
+
+- Every developer and AI agent must follow `docs/PALESTINE_POLICY.md` before adding, renewing, paying for, or routing data through an external provider. The audit records unresolved dependencies; do not claim full boycott compliance until the exit and verification work is complete.
 
 ## Current lifecycle and working mode (owner-confirmed 2026-12-02)
 

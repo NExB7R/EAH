@@ -5,13 +5,14 @@
 ## ابدأ من هنا — بالترتيب
 
 1. [`../AGENTS.md`](../AGENTS.md) — تعليمات المشروع الحالية، طريقة العمل، ما يحتاج موافقة، وسياسة البيانات.
-2. [`DEVELOPMENT_GUIDE.md`](./DEVELOPMENT_GUIDE.md) — فهم بنية الكود، أوامر التطوير، الأمان، الاختبارات وتسليم العمل.
-3. [`PRODUCT_SPEC.md`](./PRODUCT_SPEC.md) — قواعد المنتج والقرارات المؤكدة.
-4. [`ROLES_MATRIX.md`](./ROLES_MATRIX.md) — الأدوار والصلاحيات وسلوك النشاط.
-5. [`SECURITY.md`](./SECURITY.md) و[`DATABASE_RULES.md`](./DATABASE_RULES.md) — حدود الأمان وقاعدة البيانات.
-6. [`CONTEXT_MAP.md`](./CONTEXT_MAP.md) — خريطة مولّدة للمسارات والمكونات؛ لا تعدّلها يدويًا.
-7. [`PROGRESS.md`](./PROGRESS.md) و[`ERROR_REGISTER.md`](./ERROR_REGISTER.md) — الحالة الحالية والديون المفتوحة؛ اقرأ أحدث قسم في بداية الملف، لا السجل التاريخي وحده.
-8. [`LAUNCH_PLAN.md`](./LAUNCH_PLAN.md) و[`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) — ترتيب التنفيذ وبوابات اعتماد الإطلاق.
+2. [`PALESTINE_POLICY.md`](./PALESTINE_POLICY.md) — سياسة دعم فلسطين والمقاطعة والتوريد المسؤول، مع تدقيق الخدمات الحالية وخطة المراجعة.
+3. [`DEVELOPMENT_GUIDE.md`](./DEVELOPMENT_GUIDE.md) — فهم بنية الكود، أوامر التطوير، الأمان، الاختبارات وتسليم العمل.
+4. [`PRODUCT_SPEC.md`](./PRODUCT_SPEC.md) — قواعد المنتج والقرارات المؤكدة.
+5. [`ROLES_MATRIX.md`](./ROLES_MATRIX.md) — الأدوار والصلاحيات وسلوك النشاط.
+6. [`SECURITY.md`](./SECURITY.md) و[`DATABASE_RULES.md`](./DATABASE_RULES.md) — حدود الأمان وقاعدة البيانات.
+7. [`CONTEXT_MAP.md`](./CONTEXT_MAP.md) — خريطة مولّدة للمسارات والمكونات؛ لا تعدّلها يدويًا.
+8. [`PROGRESS.md`](./PROGRESS.md) و[`ERROR_REGISTER.md`](./ERROR_REGISTER.md) — الحالة الحالية والديون المفتوحة؛ اقرأ أحدث قسم في بداية الملف، لا السجل التاريخي وحده.
+9. [`LAUNCH_PLAN.md`](./LAUNCH_PLAN.md) و[`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) — ترتيب التنفيذ وبوابات اعتماد الإطلاق.
 
 ## الوكيل المحلي
 
@@ -31,6 +32,7 @@
 | التصميم | [DESIGN_SYSTEM](./DESIGN_SYSTEM.md)، [DESIGN_TOKENS](./DESIGN_TOKENS.md) | استخدم الرموز والمكونات القائمة |
 | الاختبار | [TESTING_GUIDE](./TESTING_GUIDE.md)، [QUALITY_GATES](./QUALITY_GATES.md)، [SCREENSHOT_PROTOCOL](./SCREENSHOT_PROTOCOL.md) | الاختبارات المتخطاة ليست ناجحة |
 | الإطلاق والتشغيل | [LAUNCH_PLAN](./LAUNCH_PLAN.md)، [LAUNCH_CHECKLIST](./LAUNCH_CHECKLIST.md)، [RESOURCE_BUDGET](./RESOURCE_BUDGET.md) | لا نشر قبل اجتياز P0 وموافقة المالك |
+| القيم والتوريد | [PALESTINE_POLICY](./PALESTINE_POLICY.md) | سياسة دعم فلسطين والمقاطعة ومراجعة الموردين؛ لا تضف مزودًا قبل مراجعتها |
 | سجل العمل | [PROGRESS](./PROGRESS.md)، [ERROR_REGISTER](./ERROR_REGISTER.md)، [LESSONS](./LESSONS.md) | حدّث الحالة الحالية والدليل بعد كل دفعة |
 
 ## قواعد الحفاظ على وضوح المستندات
