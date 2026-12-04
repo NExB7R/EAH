@@ -149,7 +149,7 @@
 | `business-share-modal.tsx` | BusinessShareModal | EAH — Business Share Modal |
 | `business-tabs.tsx` | BusinessTabs | — |
 | `card-image.tsx` | CardImage | The cover is the card's primary image. The logo is a small brand marker, |
-| `category-chips.tsx` | CategoryChips | — |
+| `category-chips.tsx` | CategoryChipsFallback, CategoryChips | — |
 | `chip-scroll-handler.tsx` | ChipScrollHandler | EAH — Chip Scroll Handler |
 | `comment-item.tsx` | CommentItem | — |
 | `comments-list.tsx` | CommentsList | — |
