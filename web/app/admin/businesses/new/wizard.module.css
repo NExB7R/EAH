@@ -295,6 +295,23 @@
   transition: all 180ms var(--ease-out);
 }
 
+.visuallyHiddenControl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+.typeCard:focus-within {
+  outline: 2px solid var(--purple-light);
+  outline-offset: 3px;
+}
+
 .typeCard:hover {
   border-color: rgba(168, 85, 247, 0.4);
   background: var(--purple-2-06);
