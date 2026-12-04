@@ -39,3 +39,43 @@ export function hasActivePaidPlanFeature(
     features.includes(feature)
   )
 }
+
+
+export type BusinessInsightSubscription = {
+  status: string
+  is_trial: boolean
+  starts_at: string | null
+  expires_at: string | null
+  plan: { code: string } | null
+}
+
+/**
+ * Business insight generation is available only to an active, non-trial
+ * quarterly/yearly subscription. Keep this rule shared by UI and server action.
+ */
+export function hasBusinessInsightAccess(
+  subscription: BusinessInsightSubscription | null,
+  isAdmin: boolean,
+  nowMs = Date.now(),
+): boolean {
+  if (isAdmin) return true
+
+  if (
+    !subscription ||
+    subscription.status !== 'active' ||
+    subscription.is_trial ||
+    !['featured_quarterly', 'featured_yearly'].includes(subscription.plan?.code ?? '')
+  ) {
+    return false
+  }
+
+  const startsAt =
+    subscription.starts_at === null ? null : new Date(subscription.starts_at).getTime()
+  const expiresAt =
+    subscription.expires_at === null ? null : new Date(subscription.expires_at).getTime()
+
+  const hasStarted = startsAt === null || (Number.isFinite(startsAt) && startsAt <= nowMs)
+  const hasNotExpired = expiresAt === null || (Number.isFinite(expiresAt) && expiresAt > nowMs)
+
+  return hasStarted && hasNotExpired
+}
