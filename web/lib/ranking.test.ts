@@ -15,7 +15,6 @@ function makeBusiness(overrides: Partial<Business> = {}): Business {
     area: null,
     city: null,
     address_text: null,
-    map_url: null,
     cover_image_url: null,
     is_open: true,
     is_featured: false,

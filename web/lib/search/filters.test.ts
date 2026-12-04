@@ -14,7 +14,6 @@ function makeBusiness(overrides: Partial<Business> = {}): Business {
     area: 'شبين القناطر',
     city: 'القليوبية',
     address_text: null,
-    map_url: null,
     cover_image_url: null,
     logo_url: null,
     is_open: true,
