@@ -33,6 +33,15 @@ export default function FeaturedBento({ businesses }: Props) {
 
   const hasMore = businesses.length > pageSize
 
+  const gridClass =
+    visible.length === 1
+      ? styles.gridSingle
+      : visible.length === 2
+        ? styles.gridPair
+        : visible.length === 3
+          ? styles.gridTrio
+          : ''
+
   return (
     <section ref={containerRef as React.RefObject<HTMLElement>} className={styles.section}>
       <div className={styles.frame}>
@@ -86,7 +95,7 @@ export default function FeaturedBento({ businesses }: Props) {
             </button>
           )}
 
-          <div className={styles.grid}>
+          <div className={`${styles.grid} ${gridClass}`}>
             {visible.map((b) => (
               <BusinessCard
                 key={b.id}
