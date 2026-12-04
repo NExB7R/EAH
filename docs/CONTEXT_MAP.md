@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (138)
+## Lib (139)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -240,6 +240,7 @@
 | `ai/narrative.ts` | generateNarrative | EAH — AI Narrative Generator |
 | `ai/providers.ts` | chatCompletion | EAH — AI Provider Router (Multi-Provider Fallback) |
 | `ai/retention.ts` | getPlanRetention | Derive report retention from the active catalogue's persisted price, |
+| `ai/search-input.ts` | sanitizeSearchInput | Sanitize free-text values before interpolating them into PostgREST filter |
 | `ai/storage.ts` | getBusinessRetention, saveInsight, applyRetention | EAH — Insights Storage + Retention |
 | `ai/support.ts` | runSupport | EAH — Support Bot (منفصل عن AI Agent) |
 | `ai/tools.ts` | TOOL_DEFS, executeTool | EAH — AI Tools |
