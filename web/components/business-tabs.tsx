@@ -20,6 +20,7 @@ import type {
   Review,
   ReviewStats,
 } from '@/lib/data/business-detail'
+import { buildOpenStreetMapUrl } from '@/lib/openstreetmap'
 import type { CommentNode } from '@/lib/data/comments'
 import styles from './business-tabs.module.css'
 
@@ -115,6 +116,7 @@ export default function BusinessTabs({
   }, [lightbox])
 
   const { business, contacts, branches, menu, gallery } = detail
+  const mapUrl = buildOpenStreetMapUrl(business.location)
   const featured = business.is_featured
 
   const visibleBranches = branches.filter((branch) => {
@@ -351,22 +353,24 @@ export default function BusinessTabs({
           )}
 
           {/* Address */}
-          {business.address_text && (
+          {(business.address_text || mapUrl) && (
             <div className={styles.block}>
               <h3 className={styles.blockTitle}>
                 <MapPinIcon size={14} />
-                العنوان
+                العنوان والموقع
               </h3>
-              <p className={styles.addressText}>{business.address_text}</p>
-              {business.map_url && (
+              {business.address_text && (
+                <p className={styles.addressText}>{business.address_text}</p>
+              )}
+              {mapUrl && (
                 <a
-                  href={business.map_url}
+                  href={mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.mapBtn}
                 >
                   <MapPinIcon size={14} />
-                  <span>افتح في الخرايط</span>
+                  <span>افتح على OpenStreetMap</span>
                 </a>
               )}
             </div>

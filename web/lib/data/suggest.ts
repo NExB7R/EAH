@@ -25,7 +25,7 @@ const AREA_DEFAULT = 'شبين القناطر'
 
 const BUSINESS_COLUMNS = `
   id, slug, name, owner_profile_id, business_type, description, hook,
-  area, city, address_text, map_url, cover_image_url,
+  area, city, address_text, cover_image_url,
   is_open, is_featured, is_new_project, is_opportunity, opportunity_until, opportunity_note,
   successful_orders,
   featured_order, featured_until, featured_pin,

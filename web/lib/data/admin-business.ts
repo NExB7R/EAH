@@ -18,7 +18,6 @@ export type AdminBusiness = {
   area: string | null
   city: string | null
   address_text: string | null
-  map_url: string | null
   location: { lat: number; lng: number } | null
   latitude?: number | null
   longitude?: number | null
@@ -163,7 +162,6 @@ export async function getBusinessById(id: string): Promise<AdminBusiness | null>
     area: (b.area as string | null) ?? null,
     city: (b.city as string | null) ?? null,
     address_text: (b.address_text as string | null) ?? null,
-    map_url: (b.map_url as string | null) ?? null,
     cover_image_url: (b.cover_image_url as string | null) ?? null,
     logo_url: (b.logo_url as string | null) ?? null,
     is_published: !!b.is_published,

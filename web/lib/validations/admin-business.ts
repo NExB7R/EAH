@@ -97,7 +97,6 @@ export const locationSchema = z.object({
   latitude: z.coerce.number().min(-90).max(90).optional().nullable(),
   longitude: z.coerce.number().min(-180).max(180).optional().nullable(),
   address_text: z.string().trim().max(200).optional().nullable(),
-  map_url: optionalUrl,
 })
 
 // ─── 4b. تحقق الإحداثيات ───

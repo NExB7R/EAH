@@ -122,15 +122,9 @@ export default function LocationSection() {
           dir="rtl"
         />
       </div>
-      <div className={styles.field}>
-        <label className={styles.label}>Google Maps URL</label>
-        <input
-          name="map_url"
-          defaultValue={ctx.business.map_url ?? ''}
-          className={styles.input}
-          dir="ltr"
-        />
-      </div>
+      <span className={styles.hint}>
+        معاينة الموقع وفتح الخريطة بيستخدموا OpenStreetMap، من غير ربط بخدمة خرائط تجارية.
+      </span>
       <SaveBar
         onClick={ctx.saveLocation}
         pending={ctx.pending}

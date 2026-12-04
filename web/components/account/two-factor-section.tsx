@@ -156,8 +156,7 @@ function DisabledView({
   return (
     <>
       <p className={styles.helper}>
-        عند التفعيل، ستحتاج كود 6 أرقام من تطبيق <strong>Google Authenticator</strong> أو{' '}
-        <strong>Authy</strong> عند كل تسجيل دخول.
+        عند التفعيل، ستحتاج كودًا من 6 أرقام من أي تطبيق مصادقة يدعم معيار TOTP عند كل تسجيل دخول.
       </p>
       {error && <p className={styles.error}>{error}</p>}
       <button type="button" className={styles.primaryBtn} onClick={onSetup} disabled={pending}>
@@ -274,7 +273,7 @@ function SetupView({
         </span>
         <div>
           <h3 className={styles.title}>تفعيل 2FA — الخطوة 1 من 2</h3>
-          <p className={styles.desc}>امسح الكود بتطبيق Google Authenticator</p>
+          <p className={styles.desc}>امسح الكود بتطبيق المصادقة الذي تستخدمه</p>
         </div>
       </header>
 
