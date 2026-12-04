@@ -36,7 +36,7 @@
 
 ## 3. ما تم تغييره في الكود — 2026-12-04
 
-سلسلة التنفيذ على main: `dbcd041` أزال مزودي Gemini/OpenRouter وحقل الخرائط، و`57e0071` أصلح fixtures الاختبارات، و`3dede77` حدّث صفحة الموردين بمصادر وFCM، و`801b7ac` أزال openrouter.ai من CSP ونظف خطط Google القديمة. آخر SHA كودي اجتاز كل البوابات هو `8be131542ff9fc116acd3288485334b45305628d`.
+سلسلة التنفيذ على main: `dbcd041` أزال مزودي Gemini/OpenRouter وحقل الخرائط، و`57e0071` أصلح fixtures الاختبارات، و`3dede77` حدّث صفحة الموردين بمصادر وFCM، و`801b7ac` أزال openrouter.ai من CSP ونظف خطط Google القديمة. آخر SHA كودي اجتاز كل البوابات هو `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
 
 1. إزالة تكامل Gemini المباشر ومتغير GEMINI_API_KEY من موجه المزودين.
 2. إزالة OpenRouter بالكامل من موجه المزودين، لأن النموذج الافتراضي السابق كان Gemini ولأن اختيار المزود النهائي قد يتم عبر وسيط خارجي.
@@ -49,9 +49,9 @@
 
 **التغيير لا يمس قاعدة Supabase أو بيانات الأنشطة أو الصور أو إعدادات Vercel أو أي أسرار.** لم نحذف عمود map_url من قاعدة البيانات؛ تُرك موجودًا للتوافق الخلفي، لكن الكود النشط لا يستخدمه كوجهة خرائط. الروابط القديمة المخزنة فيه لا يتم إرسال الزائر إليها.
 
-### التحقق البرمجي — `8be131542ff9fc116acd3288485334b45305628d`
+### التحقق البرمجي — `cb126f3dc74538baad6cd767e3fbab3e156f6a92`
 
-- Quality Gate [47368496350](https://github.com/NExB7R/EAH/actions/runs/47368496350) وCodeQL [47368496454](https://github.com/NExB7R/EAH/actions/runs/47368496454) وInvariants [47368496280](https://github.com/NExB7R/EAH/actions/runs/47368496280) وContext Map [47368496296](https://github.com/NExB7R/EAH/actions/runs/47368496296) كلها نجحت.
+- Quality Gate [47370609271](https://github.com/NExB7R/EAH/actions/runs/47370609271) وCodeQL [47370609254](https://github.com/NExB7R/EAH/actions/runs/47370609254) وInvariants [47370609243](https://github.com/NExB7R/EAH/actions/runs/47370609243) وContext Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) كلها نجحت.
 - Quality Gate شملت 49 ملف اختبار / 313 اختبارًا و0 vulnerabilities في npm audit للإنتاج. Prettier للملفات المتغيرة ناجح؛ full baseline ما زال به 213 ملفًا قديمًا.
 - RLS/pgTAP لم تُشغّل لغياب QA DB مستقلة؛ لا يثبت هذا الاختبار امتثال قاعدة البيانات.
 

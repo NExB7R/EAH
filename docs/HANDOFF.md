@@ -1,38 +1,18 @@
 # EAH — Handoff
 
-## أحدث تسليم مؤكد — موردو المقاطعة وإزالة تكاملات Google — 2026-12-04
+## أحدث تسليم مؤكد — تدقيق الموردين والخرائط المفتوحة — 2026-12-04
 
-- آخر commit كودي متحقق على main: `8be131542ff9fc116acd3288485334b45305628d`.
-- المساعد محصور في Groq وCerebras باتصالات مباشرة؛ Gemini وOpenRouter محذوفان، ومضيف OpenRouter أزيل من CSP.
-- خرائط الأنشطة العامة تُبنى من الإحداثيات عبر OpenStreetMap؛ حقل Google Maps URL وقراءات/حفظ map_url أزيلت من التطبيق. عمود DB القديم باقٍ للتوافق ولم يُمس.
-- صفحة `/support-palestine` تعرض خطط الموردين وروابط الأدلة، مع توضيح FCM كاعتماد غير مباشر لرسائل Chrome Push.
-- Quality Gate [47368496350](https://github.com/NExB7R/EAH/actions/runs/47368496350) وCodeQL [47368496454](https://github.com/NExB7R/EAH/actions/runs/47368496454) وInvariants [47368496280](https://github.com/NExB7R/EAH/actions/runs/47368496280) وContext Map [47368496296](https://github.com/NExB7R/EAH/actions/runs/47368496296) كلها ناجحة على SHA نفسه. 49 ملف اختبار / 313 اختبارًا؛ npm audit للإنتاج 0 vulnerabilities.
-- فحص Prettier للملفات المتغيرة ناجح؛ full-repository baseline ما زال به 213 ملفًا قديمًا. RLS/pgTAP وmigrations لم تُشغّل لعدم وجود QA DB منفصلة.
-- إجراء مالك: احذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment، ثم ألغِ المفتاح من OpenRouter. لم نقرأ القيم. `GEMINI_API_KEY` لم يظهر في inventory الحالي لأسماء متغيرات Vercel.
-- Chrome Web Push يستخدم FCM في Chrome حتى دون Firebase SDK؛ قرار الاحتفاظ به أو تعطيل Push على Chrome ما زال مطلوبًا. لم نغيّر تجربة الإشعارات.
-- Cloudinary ما زال فعليًا للصور ويحتاج جردًا ونقلًا واختبارًا قبل الإيقاف. GitHub تابع لـMicrosoft؛ Codeberg مشروط برخصة حرة مناسبة، وEAH لا تملك LICENSE معلنة حاليًا، كما أن CI عند Codeberg يتطلب تفعيلًا يدويًا. لا تنشر رخصة دون قرار المالك. Vercel ما زال قرار انتقال/استضافة مفتوحًا.
-- لا Deploy ولا تغيير DB أو Storage أو migrations أو بيانات أو secrets. QA DB وRLS/pgTAP وE2E ورحلات الأدوار والفحص البصري موانع إطلاق.
-
----## تسليم سابق قبل تحديث الموردين — 2026-12-04
-
-- العمل مستمر مباشرة على `main`. آخر SHA كودي متحقق: `5fc24276cd678e291792a50bc347589758f63236`.
-- أصلح هذا الـSHA تحميل تفاصيل المستخدم في لوحة الأدمن: أخطاء قراءة الملف الشخصي أو الدور أو سجل التدقيق أو الأنشطة أو التقييمات لم تعد تتحول إلى not-found أو أدوار/قوائم افتراضية مضللة؛ تظهر شاشة خطأ الإدارة برسالة آمنة قابلة لإعادة المحاولة. أضيف helper مستقل وثلاثة اختبارات.
-- يتضمن التاريخ القريب إصلاح سجل إجراءات الالتزام (`40e91ae`) وإحصائيات المخالفات (`bda19c2`): كل منهما يميز فشل القراءة عن النتيجة الفارغة الناجحة.
-- Quality Gate [47356693486](https://github.com/NExB7R/EAH/actions/runs/47356693486)، CodeQL [47356693895](https://github.com/NExB7R/EAH/actions/runs/47356693895)، Invariants [47356693815](https://github.com/NExB7R/EAH/actions/runs/47356693815)، وContext Map [47356694328](https://github.com/NExB7R/EAH/actions/runs/47356694328) نجحت كلها على SHA الكودي نفسه.
-- وظيفة RLS تخطت Supabase CLI والمigrations وpgTAP وRLS audit بسبب غياب قاعدة QA منفصلة؛ لا توجد نتيجة اختبار DB.
-- إعداد وكيل Codex المحلي موجود: `.codex/config.toml` و`.agents/skills/eah-feature-delivery` و`.agents/skills/eah-security-review` و`.agents/skills/eah-quality-release`. راجع `docs/LOCAL_AGENT_SETUP.md`. لم يُثبت Codex CLI أو يُشغّل على جهاز المالك بعد.
-- ملف Codex يستخدم ملف صلاحيات مخصصًا يمنع قراءة ملفات البيئة والمفاتيح، ويصفّي متغيرات خدمات المشروع من أوامر الوكيل، ويوقف الشبكة. لا تمنح Full Access ولا تستخدم `--yolo`.
-- أدوات AI: مدخلات الأدوات صارمة، وأخطاء إحصائيات المستخدم لا تتحول إلى أصفار، وفلاتر حقن التعليمات مشتركة ومختبرة.
-- احتفاظ التقارير مبني على مدة الاشتراك التاريخية: المجاني 3، الشهري 6، 90/180 يومًا 12، السنوي 24 (12 كاملة + 12 ملخصة). قراءة قاعدة الإنتاج كانت فقط، وجدول `business_insights` كان بلا سجلات.
-- لم يتم Deploy أو تغيير إعدادات Vercel، ولم يتم تطبيق migration على Supabase الإنتاجي أو تعديل بياناته أو secrets.
-- موانع الإطلاق ما زالت: QA DB معزولة، فحوص RLS/pgTAP الفعلية، E2E إنشاء النشاط ورحلات الأدوار، الفحص البصري 320/390/tablet/desktop، وإعادة التحقق من السماح بالنشر. وظيفة RLS في التشغيل الحالي تخطت خطوات قاعدة البيانات لعدم توفر QA منفصلة؛ نجاح بوابة الكود لا يغلق هذه البنود.
-
-## تشغيل الوكيل المحلي لاحقًا
-
-بعد التأكد من أن الشجرة المحلية نظيفة وعلى `main`، اتبع `docs/LOCAL_AGENT_SETUP.md` لتثبيت Codex CLI (لو غير مثبت) وفتحه من `~/EAH`. لا تترك ChatGPT وCodex يعدلان نفس checkout بالتزامن.
+- آخر commit كودي اجتاز البوابات على main: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
+- المساعد محصور في Groq وCerebras باتصالات مباشرة؛ Gemini وOpenRouter محذوفان، ومضيف OpenRouter أزيل من CSP. خرائط الأنشطة مبنية على إحداثيات OpenStreetMap؛ Google Maps URL وطبقات حفظه/قراءته أزيلت، وعمود DB القديم باقٍ للتوافق فقط.
+- صفحة `/support-palestine` تعرض مصادر وأسباب التصنيف وخطط الانتقال، وتفصح عن FCM على Chrome وعن اعتماد OSMF/خوادم البلاطات والـCDN كخدمة بديلة تحتاج مراجعة مستقلة.
+- Quality Gate [47370609271](https://github.com/NExB7R/EAH/actions/runs/47370609271) وCodeQL [47370609254](https://github.com/NExB7R/EAH/actions/runs/47370609254) وInvariants [47370609243](https://github.com/NExB7R/EAH/actions/runs/47370609243) وContext Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) كلها نجحت على SHA نفسه. Quality Gate: 49 ملف اختبار / 313 اختبارًا، Build/TypeScript/ESLint/Stylelint نجاح، وnpm audit للإنتاج 0 ثغرات.
+- تحذير غير مغلق: تثبيت كامل الاعتمادات أبلغ عن 11 ثغرة (9 متوسطة، 1 عالية، 1 حرجة)؛ فحص الإنتاج فقط 0. لم تظهر أسماء الحزم في ملخص CI. Prettier changed-files لم يجد ملفات قابلة للفحص؛ full baseline به 213 ملفًا تاريخيًا.
+- RLS/pgTAP وmigrations لم تُشغّل لعدم وجود QA DB مستقلة.
+- إجراء المالك: احذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment وألغِ المفتاح لدى OpenRouter. لم نقرأ القيم. `GEMINI_API_KEY` لم يظهر في inventory الحالي.
+- Cloudinary يحتاج ترحيل الصور قبل الإيقاف. GitHub تابع لـMicrosoft؛ Codeberg مشروط بقرار المالك حول الرخصة وباختبار CI. Vercel يحتاج قرار انتقال. Chrome Web Push يستخدم FCM، وOSM tile/CDN يحتاج تدقيقًا قبل اعتباره نهائيًا.
+- لا Deploy ولا تغيير DB أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. موانع إطلاق: قاعدة QA وRLS/E2E والفحص البصري ومراجعة ثغرات dev وانتقالات الموردين.
 
 ---
-
 > **🆕 اقرأ `docs/NEW_SESSION_BRIEF.md` أولاً — هذا الملف تفاصيل.**
 
 ## تحديث تشغيلي — 2026-12-03

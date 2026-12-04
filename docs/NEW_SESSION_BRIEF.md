@@ -6,18 +6,16 @@
 
 ## أحدث تحديث تشغيلي — 2026-12-04
 
-- آخر commit كودي متحقق على main: `8be131542ff9fc116acd3288485334b45305628d`.
-- أزيل Gemini وOpenRouter من موجه AI والـCSP؛ المساعد يستخدم Groq وCerebras مباشرة.
-- أزيل اعتماد Google Maps URL من نموذج الأدمن وطبقات البيانات؛ روابط الأنشطة تُبنى من الإحداثيات عبر OpenStreetMap. 2FA يقبل أي تطبيق TOTP متوافق.
-- صفحة `/support-palestine` تعرض الموردين المؤقتين وأدلتهم وخطط تغييرهم، بما فيها إفصاح Chrome Push/FCM.
-- Quality Gate [47368496350](https://github.com/NExB7R/EAH/actions/runs/47368496350) وCodeQL [47368496454](https://github.com/NExB7R/EAH/actions/runs/47368496454) وInvariants [47368496280](https://github.com/NExB7R/EAH/actions/runs/47368496280) وContext Map [47368496296](https://github.com/NExB7R/EAH/actions/runs/47368496296) كلها نجحت على SHA نفسه. 49 ملف اختبار / 313 اختبارًا؛ npm audit للإنتاج 0 vulnerabilities.
-- RLS/pgTAP/migrations لم تُشغّل لعدم وجود QA DB منفصلة. Prettier للملفات المتغيرة ناجح؛ full baseline به 213 ملفًا قديمًا.
-- إجراء المالك: حذف `OPENROUTER_API_KEY` من Vercel Production/Preview/Development وإلغاءه لدى OpenRouter. `GEMINI_API_KEY` غير موجود في inventory الحالي، ولم تُقرأ أي قيمة سرية.
-- Chrome Push يعتمد FCM؛ Cloudinary يحتاج ترحيل الصور؛ GitHub/Microsoft ينتظر قرار رخصة وانتقال CI؛ Vercel ينتظر قرارًا وتجربة استضافة بديلة مدققة.
-- لا Deploy ولا تغييرات Supabase أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. E2E والفحص البصري وQA DB ما زالت مفتوحة.
+- آخر commit كودي اجتاز البوابات على main: `cb126f3dc74538baad6cd767e3fbab3e156f6a92`.
+- أزيل Gemini وOpenRouter ومضيفه من CSP؛ مساعد EAH يتصل مباشرةً بـGroq وCerebras فقط. خرائط الأنشطة تُفتح من الإحداثيات عبر OpenStreetMap دون Google Maps URL.
+- صفحة `/support-palestine` توضح الموردين المؤقتين ومصادرهم وخطط التغيير؛ أضيفت مراجعة منفصلة لـOSMF وخوادم البلاطات وCDN، مع FCM كاعتماد Chrome Push غير المباشر.
+- Quality Gate [47370609271](https://github.com/NExB7R/EAH/actions/runs/47370609271) وCodeQL [47370609254](https://github.com/NExB7R/EAH/actions/runs/47370609254) وInvariants [47370609243](https://github.com/NExB7R/EAH/actions/runs/47370609243) وContext Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) كلها نجحت. 49 ملف اختبار / 313 اختبارًا؛ TypeScript/Build/ESLint/Stylelint ناجحة وnpm audit للإنتاج صفر.
+- تنبيه: تثبيت كامل الاعتمادات أبلغ عن 11 ثغرة (9 moderate / 1 high / 1 critical)، لكن فحص الإنتاج فقط صفر؛ مراجعة أسماء الحزم/تحديثاتها ما زالت مطلوبة. RLS/pgTAP لم تُشغّل لعدم وجود QA DB منفصلة.
+- إجراء المالك: حذف OPENROUTER_API_KEY من Vercel Production/Preview/Development وإلغاء المفتاح. GEMINI_API_KEY غير موجود في inventory الحالي؛ لم تُقرأ أي قيمة سرية.
+- Cloudinary يحتاج نقل الصور، GitHub/Microsoft وVercel يحتاجان قرار انتقال، Chrome Push يمر عبر FCM، وOSM tiles/CDN ما زالت مراجعتها مفتوحة.
+- لا Deploy ولا تغييرات Supabase أو Storage أو migrations أو بيانات الإنتاج أو الأسرار. E2E والفحص البصري وQA DB ومراجعة ثغرات dev مفتوحة.
 
----
-## آخر تحديث تشغيلي — 2026-12-04
+---## آخر تحديث تشغيلي — 2026-12-04
 
 - آخر SHA كودي متحقق على `main`: `5fc24276cd678e291792a50bc347589758f63236`. إصلاح جديد يمنع إخفاء أخطاء قراءة تفاصيل المستخدم: فشل الملف الشخصي لا يظهر كـ404، وفشل استعلام الدور أو الأنشطة أو التقييمات أو سجل التدقيق لا يتحول إلى دور/قائمة افتراضية مضللة.
 - إصلاحا لوحة الالتزام السابقان ما زالا ضمن سلسلة الكود: `40e91ae` يمنع وصف سجل الإجراءات الفاشل بأنه فارغ، و`bda19c2` يمنع وصف فشل إحصائيات المخالفات بأنه صفر.

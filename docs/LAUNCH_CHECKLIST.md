@@ -6,7 +6,7 @@
 
 > هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
 
-**آخر SHA كودي اجتاز بوابات GitHub:** `8be131542ff9fc116acd3288485334b45305628d` — Quality Gate [47368496350](https://github.com/NExB7R/EAH/actions/runs/47368496350)، CodeQL [47368496454](https://github.com/NExB7R/EAH/actions/runs/47368496454)، Invariants [47368496280](https://github.com/NExB7R/EAH/actions/runs/47368496280)، Context Map [47368496296](https://github.com/NExB7R/EAH/actions/runs/47368496296). pgTAP/RLS ما زالت غير منفذة بسبب غياب QA DB.
+**آخر SHA كودي اجتاز بوابات GitHub:** `cb126f3dc74538baad6cd767e3fbab3e156f6a92` — Quality Gate [47370609271](https://github.com/NExB7R/EAH/actions/runs/47370609271)، CodeQL [47370609254](https://github.com/NExB7R/EAH/actions/runs/47370609254)، Invariants [47370609243](https://github.com/NExB7R/EAH/actions/runs/47370609243)، Context Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300). pgTAP/RLS ما زالت غير منفذة بسبب غياب QA DB.
 
 ## موردون والمقاطعة — بوابة قبل الإطلاق
 
@@ -17,7 +17,10 @@
 - [ ] قرار موثق بخصوص انتقال GitHub/Microsoft؛ Codeberg يتطلب رخصة حرة مناسبة وطلب CI يدويًا واختبار workflows، وإلا Forgejo ذاتي الاستضافة على مضيف مدقق.
 - [ ] اختبار تشغيل Next.js خارج Vercel وقرار استضافة موثق قبل تغيير أي نشر قائم.
 - [ ] حسم قرار Chrome Push/FCM: إبقاء إشعارات Chrome يمر عبر FCM؛ إزالة هذا المسار تعني تعطيل Web Push على Chrome أو قبول الاعتماد بصورة معلنة.
-- [ ] اكتمال تدقيق Supabase وCloudflare وUpstash وGroq وCerebras وOpen-Meteo والملكية والكيانات القانونية ومناطق البيانات والمعالجين الفرعيين.
+- [ ] اكتمال تدقيق Supabase وCloudflare وUpstash وGroq وCerebras وOpen-Meteo وOpenStreetMap/OSMF/Tile CDN والملكية والكيانات القانونية ومناطق البيانات والمعالجين الفرعيين.
+- [ ] مراجعة خوادم بلاطات OpenStreetMap وOSMF والـCDN (بما فيها Fastly) وشروط attribution/cache وغياب SLA؛ لا تعتمد OSM كمزود نهائي قبل هذا الفحص.
+- [ ] مراجعة 11 ثغرة أبلغ عنها تثبيت شجرة الاعتمادات (9 متوسطة، 1 عالية، 1 حرجة) وتحديد الحزم المتأثرة؛ فحص Production-only صفر لكنه لا يغطي أدوات التطوير والبناء.
+
 - [ ] لا يجوز إعلان EAH «مقاطعة بالكامل» قبل إغلاق البنود الحرجة أعلاه وتدقيق الفوترة والبيئات الفعلية.
 
 ## P0 — موانع الإطلاق
