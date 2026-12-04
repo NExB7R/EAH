@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (141)
+## Lib (142)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -310,6 +310,7 @@
 | `data/suggest.ts` | getSuggestedBusinesses | EAH — Suggested Businesses (Recommendation) |
 | `data/two-factor.ts` | getTwoFactorState | — |
 | `data/user.ts` | getUserSession | EAH — User Session Fetcher (Combined Query) |
+| `data/violation-stats.ts` | buildViolationStats | — |
 | `engagement.ts` | addPendingReview, getDueReview, markReviewDone, markInstallAccepted, isInstallAccepted | EAH — Engagement Tracking |
 | `fair-ranking.ts` | WEIGHTS, fairScore, fairOrder, fairOrderOffers | EAH — Fair Ranking Engine (2026) |
 | `features-shared.ts` | DEFAULT_FLAGS, FEATURE_META | EAH — Feature Flags (Shared — Client + Server) |
