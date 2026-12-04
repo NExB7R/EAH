@@ -5,6 +5,7 @@ import { runAgent } from '@/lib/ai/agent'
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
 import { getClientIp } from '@/lib/rate-limit'
+import { hasPromptInjection } from '@/lib/ai/prompt-guard'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — AI Chat API
@@ -12,19 +13,6 @@ import { getClientIp } from '@/lib/rate-limit'
 //   • Rate limited (10 / 10m / user)
 //   • History validated (roles محددة، طول محدود، آخر 6)
 // ═══════════════════════════════════════════════════════════
-
-// حقن محتمل من history
-const INJECTION_PATTERNS = [
-  /ignore\s+(all\s+)?(previous|prior|above)/i,
-  /forget\s+(all\s+)?(previous|prior|above)/i,
-  /system\s*:/i,
-  /you\s+are\s+now/i,
-  /new\s+instructions/i,
-  /انسى\s+(كل\s+)?التعليمات/i,
-  /تجاهل\s+(كل\s+)?(التعليمات|الأوامر)/i,
-  /دور\s+جديد/i,
-  /أنت\s+الآن/i,
-]
 
 const schema = z.object({
   message: z
@@ -43,10 +31,6 @@ const schema = z.object({
     .optional()
     .default([]),
 })
-
-function hasInjection(text: string): boolean {
-  return INJECTION_PATTERNS.some((re) => re.test(text))
-}
 
 let limiter: Ratelimit | null = null
 
@@ -111,7 +95,7 @@ export async function POST(request: Request) {
     const { message, history } = parsed.data
 
     // حماية ضد prompt injection
-    if (hasInjection(message)) {
+    if (hasPromptInjection(message)) {
       return NextResponse.json(
         {
           ok: true,
@@ -122,7 +106,7 @@ export async function POST(request: Request) {
     }
 
     // فلتر الـ history من أي حقن
-    const safeHistory = history.filter((m) => !hasInjection(m.content))
+    const safeHistory = history.filter((m) => !hasPromptInjection(m.content))
 
     const res = await runAgent(message, safeHistory)
 
