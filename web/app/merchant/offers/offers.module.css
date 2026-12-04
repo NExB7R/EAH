@@ -503,3 +503,38 @@
     transition: none;
   }
 }
+
+
+.locked {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+
+.lockedTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.lockedText {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.lockedLink {
+  align-self: flex-start;
+  color: var(--purple-light);
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
