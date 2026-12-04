@@ -47,10 +47,11 @@ export function buildOpenStreetMapEmbedUrl(
   }
 
   const span = 0.005
-  const minLat = Math.max(-85.05112878, coordinates.lat - span)
-  const maxLat = Math.min(85.05112878, coordinates.lat + span)
-  const minLng = Math.max(-180, coordinates.lng - span)
-  const maxLng = Math.min(180, coordinates.lng + span)
+  const roundCoordinate = (value: number) => Number(value.toFixed(7))
+  const minLat = roundCoordinate(Math.max(-85.05112878, coordinates.lat - span))
+  const maxLat = roundCoordinate(Math.min(85.05112878, coordinates.lat + span))
+  const minLng = roundCoordinate(Math.max(-180, coordinates.lng - span))
+  const maxLng = roundCoordinate(Math.min(180, coordinates.lng + span))
   const url = new URL('https://www.openstreetmap.org/export/embed.html')
   url.searchParams.set('bbox', `${minLng},${minLat},${maxLng},${maxLat}`)
   url.searchParams.set('layer', 'mapnik')
