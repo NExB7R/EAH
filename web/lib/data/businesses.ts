@@ -250,24 +250,17 @@ export const getApprovedHomeCustomBusinessTypes = unstable_cache(
   async () => {
     const supabase = createServiceClient()
     const labels: string[] = []
-    const includeQa = shouldIncludeQaFixturesInLocalDemo()
 
     for (let offset = 0; ; offset += HOME_CATEGORY_PAGE_SIZE) {
-      let query = supabase
+      const { data, error } = await supabase
         .from('businesses')
         .select('slug, custom_business_type')
         .eq('is_published', true)
         .eq('business_type', 'misc')
         .eq('business_type_status', 'approved')
         .not('custom_business_type', 'is', null)
-
-      if (!includeQa) {
-        query = query
-          .not('slug', 'ilike', 'qa-test-%')
-          .not('slug', 'ilike', 'eah-qa-test-%')
-      }
-
-      const { data, error } = await query
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
         .order('slug', { ascending: true })
         .range(offset, offset + HOME_CATEGORY_PAGE_SIZE - 1)
 
@@ -287,7 +280,7 @@ export const getApprovedHomeCustomBusinessTypes = unstable_cache(
 
     return normalizeApprovedCustomBusinessTypes(labels)
   },
-  ['home-approved-custom-business-types-v2', QA_DISCOVERY_CACHE_VARIANT],
+  ['home-approved-custom-business-types-v3', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses'] },
 )
 
