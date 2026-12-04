@@ -2,7 +2,7 @@
 
 - جرى فحص أسماء project-level environment variables في Vercel مع `decrypt=false` فقط، دون الوصول إلى قيم أي secret.
 - الموجود: `OPENROUTER_API_KEY` في Production وPreview وDevelopment. لم يظهر: `GEMINI_API_KEY` و`GROQ_API_KEY` و`CEREBRAS_API_KEY` و`OPENROUTER_MODEL` في جرد متغيرات المشروع. متغيرات الفريق المشتركة وبيئات المالك المحلية وGitHub Secrets لم تُفحص.
-- الكود لا يستخدم OpenRouter أو Gemini؛ ويسمح فقط بمزودين مباشرين Groq/Cerebras. لذلك لا يوجد مفتاح مزود مباشر مهيأ في مشروع Vercel، والمساعد غير متاح على الاستضافة حتى يضيف المالك مفتاحًا بعد اعتماد المورد.
+- الكود لا يستخدم OpenRouter أو Gemini؛ ويسمح فقط بمزودين مباشرين Groq/Cerebras. لم يظهر مفتاح مزود مباشر في جرد متغيرات المشروع؛ متغيرات الفريق المشتركة وبيئات المالك المحلية وGitHub Actions secrets لم تُفحص، لذلك لا نؤكد توفر AI على الاستضافة قبل مراجعتها. إذا لم يوجد مفتاح مباشر، يضيف المالك واحدًا بعد اعتماد المورد.
 - يلزم حذف مفتاح OpenRouter من البيئات الثلاث وإلغاؤه عند المزود. حذف الكود وحده لا يلغي المفتاح. لم نتمكن من حذف متغير Vercel آليًا، ولم نحاول استبداله بقيمة فارغة أو إخفاءه.
 - الجرد يخص project-level Vercel variables فقط؛ لم نتحقق من الملفات المحلية أو GitHub Actions secrets أو shared team variables. لا ترسل أي قيم سرية.
 - لم نضف مفتاحًا، ولم نُعد Gemini/OpenRouter، ولم تتغير إعدادات الاستضافة أو البيانات.
