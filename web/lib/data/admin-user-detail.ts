@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { requireSuccessfulQuery } from './query-result'
 import { buildViolationStats, type ViolationStats } from './violation-stats'
 import { buildStandingEventsResult, type StandingEventsResult } from './standing-events'
 
@@ -48,7 +49,7 @@ export type UserDetail = {
 export async function getAdminUserDetail(userId: string): Promise<UserDetail | null> {
   const supabase = await createClient()
 
-  const { data: profile } = await supabase
+  const profileResult = await supabase
     .from('profiles')
     .select(
       'id, display_name, avatar_url, phone, phone_verified_at, trust_score, trust_tier, created_at, banned_until, ban_reason, is_premium, premium_until, verified_at, bio, standing, standing_reason, standing_expires_at',
@@ -56,6 +57,10 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
     .eq('id', userId)
     .maybeSingle()
 
+  const profile = requireSuccessfulQuery(
+    profileResult,
+    'تعذر تحميل بيانات المستخدم. حاول مرة أخرى.',
+  )
   if (!profile) return null
 
   const [rolesRes, auditRes, bizRes, reviewsRes] = await Promise.all([
@@ -80,6 +85,23 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
       .limit(10),
   ])
 
+  const roleData = requireSuccessfulQuery(
+    rolesRes,
+    'تعذر تحميل دور المستخدم. حاول مرة أخرى.',
+  )
+  const auditLogs = requireSuccessfulQuery(
+    auditRes,
+    'تعذر تحميل سجل النشاطات. حاول مرة أخرى.',
+  )
+  const businesses = requireSuccessfulQuery(
+    bizRes,
+    'تعذر تحميل الأنشطة المرتبطة. حاول مرة أخرى.',
+  )
+  const reviewData = requireSuccessfulQuery(
+    reviewsRes,
+    'تعذر تحميل تقييمات المستخدم. حاول مرة أخرى.',
+  )
+
   type JoinedBusiness =
     | { name: string | null; slug: string | null }
     | { name: string | null; slug: string | null }[]
@@ -94,7 +116,7 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
     business: JoinedBusiness
   }
 
-  const reviewRows = (reviewsRes.data ?? []) as unknown as AdminReviewRow[]
+  const reviewRows = (reviewData ?? []) as unknown as AdminReviewRow[]
   const reviews = reviewRows.map(({ business, ...review }) => {
     const relatedBusiness = Array.isArray(business) ? business[0] : business
     return {
@@ -124,9 +146,9 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
       standing_reason: profile.standing_reason ?? null,
       standing_expires_at: profile.standing_expires_at ?? null,
     },
-    role: rolesRes.data?.role ?? 'customer',
-    auditLogs: auditRes.data ?? [],
-    businesses: bizRes.data ?? [],
+    role: roleData?.role ?? 'customer',
+    auditLogs: auditLogs ?? [],
+    businesses: businesses ?? [],
     reviews,
   }
 }
