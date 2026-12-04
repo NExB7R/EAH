@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (140)
+## Lib (141)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -244,6 +244,7 @@
 | `ai/search-input.ts` | sanitizeSearchInput | Sanitize free-text values before interpolating them into PostgREST filter |
 | `ai/storage.ts` | getBusinessRetention, saveInsight, applyRetention | EAH — Insights Storage + Retention |
 | `ai/support.ts` | runSupport | EAH — Support Bot (منفصل عن AI Agent) |
+| `ai/tool-arguments.ts` | parseToolArguments | — |
 | `ai/tools.ts` | TOOL_DEFS, executeTool | EAH — AI Tools |
 | `ai/whisper.ts` | transcribeAudio | EAH — Groq Whisper Client |
 | `app-texts.ts` | DEFAULT_TEXTS, TEXT_META | EAH — App Texts (Shared Client + Server) |
