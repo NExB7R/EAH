@@ -1,38 +1,61 @@
-# EAH — إدارة المفاتيح (مرحلة التطوير)
+# EAH — إدارة المفاتيح والأسرار
 
-> **الحالة:** مرحلة التطوير (Pre-Launch). التدوير الدوري (90 يوم) مؤجل لما بعد الإطلاق.
-> **الهدف:** التأكد من عدم تسريب المفاتيح، وفصل بيئة التطوير عن الإنتاج.
+> **الحالة:** Pre-Launch. كل القيم الحقيقية تبقى خارج Git. ملف `web/.env.example` يحوي أسماء المتغيرات وقيمًا توضيحية فقط.
 
-## 1. تصنيف المفاتيح
+## 1. تصنيف المتغيرات
 
-### أ. مفاتيح عامة (Public)
-توضع في `.env.local` وتبدأ بـ `NEXT_PUBLIC_`، آمنة للظهور في المتصفح:
-- `NEXT_PUBLIC_SUPABASE_URL` (عنوان المشروع).
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (مفتاح عام، يعتمد على RLS في الحماية).
-- `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (اسم حساب الصور).
-- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (مفتاح الإشعارات العام).
+### مفاتيح عامة — يمكن أن تصل إلى المتصفح
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — هذا هو الاسم الذي تستخدمه حاليًا عملاء Supabase في التطبيق. لا تعتمد على `NEXT_PUBLIC_SUPABASE_ANON_KEY` وحده.
+- `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY`
+- `NEXT_PUBLIC_SITE_URL`
 
-### ب. مفاتيح سرية (Secret — Server-Only)
-ممنوع تبدأ بـ `NEXT_PUBLIC_`. تُستخدم فقط في الـ API Routes أو Server Actions أو Vercel Environment Variables:
-- `SUPABASE_SERVICE_ROLE_KEY` (يتخطى RLS بالكامل — أخطر مفتاح).
-- `CLOUDINARY_API_KEY` و `CLOUDINARY_API_SECRET`.
-- `VAPID_PRIVATE_KEY` (مفتاح الإشعارات الخاص).
-- `ADMIN_EMAIL` / `SMTP_PASS` (لو فيه إيميلات).
-- مفاتيح مزودي الذكاء الاصطناعي المباشرين الحاليين فقط (GROQ_API_KEY وCEREBRAS_API_KEY). لا تُعد إنشاء مفاتيح Gemini أو OpenRouter.
+وجود بادئة `NEXT_PUBLIC_` يعني أن القيمة قد تُضمّن في JavaScript/HTML وتصبح قابلة للرؤية؛ لا تستخدمها لأي سر أو رمز وصول.
 
-## 2. أين تُحفظ؟
-- **محليًا:** في `web/.env.local` فقط. تأكد إنه موجود في `.gitignore`.
-- **الإنتاج:** في Vercel → Settings → Environment Variables. (اختر نوع `Secret` مش `Config`).
-- **مرجع للمطورين:** في `web/.env.example` (بدون القيم الحقيقية، فقط أسماء المتغيرات).
+### أسرار الخادم فقط
+- `SUPABASE_SERVICE_ROLE_KEY` — يتجاوز RLS؛ أعلى حساسية، لا يستخدم في Client Components أو المتصفح.
+- `CLOUDINARY_API_KEY` و`CLOUDINARY_API_SECRET`.
+- `UPSTASH_REDIS_REST_TOKEN`.
+- `TURNSTILE_SECRET_KEY`.
+- `VAPID_PRIVATE_KEY`.
+- `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY` عند تفعيل مزود AI المعني.
+- `EAH_VISITOR_SALT` و`CRON_SECRET` عند استخدام المسارات التي تعتمد عليهما.
 
-## 3. قواعد الأمان الحالية (Pre-Launch)
-1. **ممنوع `NEXT_PUBLIC_` للأسرار:** أي مفتاح سري لازم يفضل في السيرفر.
-2. **التحقق من RLS:** مفتاح `ANON` آمن فقط لأن الجداول محمية بـ RLS. لو الـ RLS اتشال من جدول، الـ ANON يبقى خطر.
-3. **مراجعة الـ History:** أي توكن يتسرب في Git History لازم يتغير فورًا (زي ما عملنا مع `VERCEL_OIDC_TOKEN`).
-4. **الـ Service Role:** استخدامه فقط في الـ Server Actions المحمية، وممنوع استخدامه في أي Client Component.
+### إعدادات/قيم تشغيل غير سرية
+- `UPSTASH_REDIS_REST_URL` و`CLOUDINARY_CLOUD_NAME`.
+- `OPENROUTER_MODEL` و`VAPID_SUBJECT`.
+- `NODE_VERSION` و`NEXT_TELEMETRY_DISABLED` يضبطهما Netlify في إعداد البناء.
 
-## 4. خطة ما بعد الإطلاق (Launch Phase)
-- تفعيل تدوير (Rotation) كل 90 يوم لكل المفاتيح السرية (Service Role, Cloudinary Secret, VAPID).
-- تفعيل التنبيهات (Alerts) على أي استخدام غير عادي للمفاتيح.
-- استخدام Vercel Secrets (Sensitive) لكل المفاتيح الحساسة.
-- فصل بيئة `Preview` عن بيئة `Production` (مفاتيح مختلفة).
+## 2. أماكن التخزين
+
+- **محليًا:** `web/.env.local` فقط؛ الملف مستثنى من Git.
+- **Netlify QA:** عبر Manage → Keys and secrets، مع تقييد القيم بفرع `netlify-qa` وعدم إتاحتها لسياق Production أو Deploy Previews.
+- **Vercel:** تظل متغيراته تحت إعداداته الحالية؛ لا نسخ أو حذف أو تدوير لأي مفتاح قائم دون قرار انتقال مستقل.
+- **Git:** `web/.env.example` للأسماء والقيم الوهمية فقط. يمنع وضع أسرار حقيقية في أي ملف committed.
+
+## 3. متغيرات لا تُنقل إلى Netlify
+
+تبقى هذه المتغيرات محلية فقط لأنها تخص Backup وSeed وCleanup وE2E:
+`SUPABASE_DB_URL`, `EAH_QA_SUPABASE_URL`, `EAH_QA_ALLOWED_PROJECT_REF`, `EAH_QA_SERVICE_ROLE_KEY`, `EAH_QA_TARGET_MODE`, `EAH_PRELAUNCH_CONFIRMATION`, `EAH_PRELAUNCH_BACKUP_MANIFEST`, `EAH_ALLOW_QA_ACCOUNT_SEED`, `EAH_QA_ALLOW_FIXTURE_CLEANUP`, `DEMO_BYPASS_QA_FILTER`, `EAH_E2E_BATCH_CODE`, `EAH_E2E_ADMIN_PHONE`, `EAH_E2E_ADMIN_PASSWORD`, `PLAYWRIGHT_BASE_URL`.
+
+لا تستخدم بيانات دخول الأدمن أو حسابات E2E كمتغيرات تشغيل للموقع المستضاف.
+
+## 4. قواعد أمنية ملزمة
+
+1. لا تضع أي سر تحت اسم يبدأ بـ`NEXT_PUBLIC_`.
+2. اعتبر Service Role مفتاحًا ذا صلاحية كاملة؛ خزّنه Server-only، وضيّق سياق إتاحته إلى فرع QA عند الحاجة.
+3. مفاتيح Supabase العامة لا تكون آمنة إلا مع سياسات RLS صحيحة؛ لا تعتبر وجود المفتاح العام بديلًا عن مراجعة RLS/RPC.
+4. لا تنسخ قيمة سرية من Vercel إلى Netlify عبر Git أو الشات. أدخلها يدويًا في مدير أسرار Netlify بعد التحقق من المصدر والصلاحية.
+5. مفاتيح Turnstile يجب أن تتوافق كزوج Site Key/Secret Key مع hostname الخاص بالمعاينة. المفتاح العام ليس سرًا، لكن يجب أن يكون مفوضًا للنطاق الصحيح.
+6. لا تفعّل مزود AI أو Push أو الرفع إذا كانت مفاتيحه غير جاهزة؛ أبقِ الميزة غير مفعّلة بدل قيم تجريبية أو أسرار غير موثقة.
+7. إذا ثبت تسريب مفتاح، أوقف استخدامه ودوّره لدى المزود بعد مراجعة الاعتماديات، ثم حدّث البيئات المصرح بها. لا تطبع القيمة أثناء الفحص.
+
+## 5. ما بعد الإطلاق
+
+بعد موافقة المالك على الإطلاق فقط:
+- وضع خطة تدوير دورية للمفاتيح الحساسة.
+- فصل مفاتيح QA عن Production عند توفر بيئة وبيانات مستقلة.
+- مراجعة التنبيهات وسجلات استخدام المفاتيح.
+- توثيق مالك كل مفتاح، الغرض منه، وسياق النشر المسموح.
