@@ -844,3 +844,19 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 
 
 **تأكيد CI:** Quality Gate على SHA `cb0e8d37af28fe1d79ec0a66b51415970881be56` نجحت بالكامل، بما فيها Vitest واختبارات أمان الـfixtures والبناء. هذا يثبت جودة الكود فقط؛ لا يثبت تنفيذ رحلات Playwright أو اختبار Supabase/RLS على QA.
+
+
+---
+
+## 2026-12-05 — ADMIN OPERATIONS CONTROL CENTER
+
+| المعرّف | الحالة | الأثر / التوضيح | الإجراء والحواجز |
+|---|---|---|---|
+| ADMIN-OPS-ASSISTANT-2026-12-05 | **IMPLEMENTED — QUALITY GATE + CODEQL PASS; DEPLOYMENT BLOCKED** | أصبح للأدمن مساعد تشخيص داخل `/admin` وتحليل للحوادث المحددة من سجل الصحة. | المساعد قراءة فقط؛ لا أدوات تنفيذ أو SQL أو حذف أو نشر. الحادثة تُقرأ بعد `requireAdmin` وبحقول محدودة، مع حجب شائع للبريد والهاتف والرموز السرية والروابط وعناوين الشبكة قبل إرسال الرسالة. لا يُرسل user_id أو stack أو metadata. لا يُعد الحجب ضمانًا مطلقًا لاكتشاف كل الأسرار غير النمطية. |
+| ADMIN-ALERTS-AND-REPAIRS-2026-12-05 | **IMPLEMENTED — UNIT TESTS + QUALITY GATE PASS** | الأخطاء الموثوقة عالية/حرجة تُنبه الأدمن داخل التطبيق، وإصلاحات الصحة القديمة أصبحت تتطلب تأكيدًا. | تنبيهات generic مع dedupe؛ بلاغات العميل لا يمكنها رفع severity فوق medium. API الإصلاحات محمية بأدمن وCSRF وحدود ومدد محاولات fail-closed. لا توجد إصلاحات AI تلقائية. |
+| ADMIN-HEALTH-CRON-2026-12-05 | **CODE + QUALITY GATE PASS — NOT DEPLOYED** | أضيف فحص صحة يومي `/api/cron/admin-health` وإشعارات داخلية للحالات غير السليمة، مع منع التكرار لمدة 24 ساعة. | يعتمد على `verifyCron` و`CRON_SECRET` ويقرأ فقط؛ لا يعدل بيانات ولا يرسل Push. لا يصبح نشطًا قبل نشر Vercel ناجح والتأكد من وجود السر دون قراءة قيمته. |
+| ADMIN-LAUNCH-CHECKS-TRUTHFUL-2026-12-05 | **IMPLEMENTED — TESTS + QUALITY GATE PASS** | أزيلت توقعات demo/test الثابتة ومنع اعتبار استعلامات service_role دليلًا على RLS. | فحوص الرصد التي لا يمكن إثباتها داخل التطبيق تظهر كـغير متحقق. لا يُغلق فحص RLS قبل pgTAP على قاعدة QA مستقلة. |
+| QA-DATABASE-NOT-AVAILABLE | **STILL BLOCKED — INFRA** | وظيفة RLS في CI نجحت كحارس فقط؛ خطوات pgTAP والمigrations وRLS Audit كلها skipped لعدم وجود قاعدة QA مستقلة معتمدة. | اعتمد مشروع Supabase غير إنتاجي ومفاتيح مستقلة، ثم شغّل اختبارات الصلاحيات عليه. لا تستخدم قاعدة EAH الأساسية أو الإنتاجية. |
+| VERCEL-DEPLOYMENT-BLOCKED-2026-12-05 | **BLOCKED — EXTERNAL ACCOUNT** | لم يوجد Deployment للـSHA `9beefcfaa2c8c9e6852a57d68b69c9f427f20b3e`. أحدث Production Deployment ظاهر كان READY على `62e152d3a1d834416a4a307a279a9403298fb18f` بتاريخ `2026-11-14T22:02:13Z`. فحص Vercel الجديد يعرض حظر حساب النشر. | لا تدّعِ أن الميزات أو Cron نشطة في Production. يلزم حل حظر الحساب وإنتاج نشر ناجح، ثم تحقق من تشغيل Cron ووجود `CRON_SECRET`. |
+
+**حالة التحقق:** SHA الكود `9beefcfaa2c8c9e6852a57d68b69c9f427f20b3e` اجتاز Quality Gate [47548108229](https://github.com/NExB7R/EAH/actions/runs/47548108229)، CodeQL [47548108176](https://github.com/NExB7R/EAH/actions/runs/47548108176)، Invariants [47548108180](https://github.com/NExB7R/EAH/actions/runs/47548108180)، وContext Map [47548108215](https://github.com/NExB7R/EAH/actions/runs/47548108215). لم تُنفذ اختبارات Supabase/RLS على QA، ولم يحدث Deploy أو تعديل بيانات أو schema أو RLS أو أسرار.
