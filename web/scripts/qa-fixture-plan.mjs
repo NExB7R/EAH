@@ -299,11 +299,11 @@ export function buildQaFixturePlan(batchCode, accountIds) {
 
   const announcements = [
     {
-      key: 'announcement-active',
-      title: 'تنبيه تجريبي نشط',
-      body: 'رسالة تجريبية لاختبار بانر الصفحة الرئيسية.',
+      key: 'announcement-disabled-active-window',
+      title: 'تنبيه QA غير نشط — كان موعده ساريًا',
+      body: 'سجل إداري اصطناعي غير نشط؛ لا يظهر للزوار ولا يؤثر على الصفحة الرئيسية.',
       theme: 'purple',
-      isActive: true,
+      isActive: false,
       dismissible: true,
       linkUrl: '/explore',
       linkLabel: 'استكشف الأنشطة',
@@ -329,7 +329,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       title: 'تنبيه تجريبي مجدول',
       body: 'هذا السجل يبدأ غدًا ولا يجب أن يظهر قبل موعده.',
       theme: 'teal',
-      isActive: true,
+      isActive: false,
       dismissible: false,
       linkUrl: '/about',
       linkLabel: 'اعرف أكثر',
@@ -347,15 +347,6 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       title: 'متابع جديد — إشعار تجريبي',
       body: 'مشتري اختبار تابع نشاطك التجريبي.',
       deepLink: '/businesses/eah-qa-test-' + batchCode + '-merchant-owner-public',
-      readAt: null,
-    },
-    {
-      key: 'notification-admin-system',
-      userKey: 'super_admin',
-      type: 'admin',
-      title: 'إشعار إداري تجريبي',
-      body: 'رسالة داخلية لاختبار مركز إشعارات الأدمن.',
-      deepLink: '/admin',
       readAt: null,
     },
     {
