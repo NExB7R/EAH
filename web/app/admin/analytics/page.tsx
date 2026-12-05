@@ -37,7 +37,16 @@ export default async function AdminAnalyticsPage({
   const params = await searchParams
   const days = Math.min(90, Math.max(1, parseInt(params.days ?? '30', 10) || 30))
 
-  const [summary, daily, delta, topPages, topBiz, referrers, devices, growth] = await Promise.all([
+  const [
+    summary,
+    daily,
+    delta,
+    topPages,
+    topBiz,
+    referrers,
+    devices,
+    growth,
+  ] = await Promise.all([
     getAnalyticsSummary(),
     getDailyViews(days),
     getPeriodDelta(days),
@@ -110,9 +119,9 @@ export default async function AdminAnalyticsPage({
             hint="أدوار مشتري أُنشئت خلال الفترة"
           />
           <GrowthMetric
-            label="عمليات كشف التواصل"
+            label="كشوف بيانات التواصل"
             value={fmt(growth.demand.contactReveals)}
-            hint="عمليات اتصال/واتساب سُجلت فعليًا"
+            hint="مرات إظهار قناة هاتف/واتساب؛ لا تعني مكالمات مكتملة"
             tone="teal"
           />
           <GrowthMetric
@@ -143,7 +152,7 @@ export default async function AdminAnalyticsPage({
           <GrowthMetric
             label="اعتمادات باقات مدفوعة"
             value={fmt(growth.monetization.paidPlanApprovals)}
-            hint="اعتمادات غير تجريبية؛ لا تعني أن التحصيل المالي مسجل"
+            hint="اعتمادات لخطط مدفوعة؛ لا تعني أن التحصيل المالي مسجل"
             tone="gold"
           />
         </div>
@@ -352,7 +361,11 @@ type GrowthMetricProps = {
 
 function GrowthMetric({ label, value, hint, tone = 'purple' }: GrowthMetricProps) {
   const toneClass =
-    tone === 'gold' ? styles.growthValueGold : tone === 'teal' ? styles.growthValueTeal : ''
+    tone === 'gold'
+      ? styles.growthValueGold
+      : tone === 'teal'
+        ? styles.growthValueTeal
+        : ''
 
   return (
     <article className={styles.growthCard}>
