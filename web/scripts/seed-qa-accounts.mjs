@@ -477,6 +477,14 @@ async function createOptionalBasicSubscriptions(supabase, registry, businesses) 
 
   const subscriptions = []
   for (const item of businesses) {
+    // Owner assignment automatically grants a trial through grant_trial_on_owner().
+    // Retire that tracked trial before attaching a single free Basic subscription.
+    const { error: retireTrialError } = await supabase.from('business_subscriptions')
+      .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+      .eq('business_id', item.businessId)
+      .in('status', ['pending', 'trial'])
+    if (retireTrialError) throw new Error('Could not retire the owner-triggered QA trial for ' + item.key)
+
     const startsAt = new Date()
     const expiresAt = new Date(startsAt.getTime() + plan.duration_days * 24 * 60 * 60 * 1000)
     const { data, error: insertError } = await supabase.from('business_subscriptions').insert({
@@ -721,8 +729,9 @@ async function main() {
     if (!ownerBusinessId || !outsiderBusinessId || !adminUserId) {
       throw new Error('Missing QA merchant activities or admin actor for subscription fixtures.')
     }
+    // The owner activity receives the featured trial; the second merchant activity
+    // receives Basic only. Never leave two active subscriptions on one fixture business.
     const basicSubscriptions = await createOptionalBasicSubscriptions(supabase, registry, [
-      { key: 'merchant-owner-public', businessId: ownerBusinessId },
       { key: 'merchant-outsider-public', businessId: outsiderBusinessId },
     ])
     const trial = await createOptionalTrialSubscription(supabase, registry, ownerBusinessId, adminUserId)
