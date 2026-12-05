@@ -63,7 +63,8 @@ export default async function AdvertisePage() {
           </h1>
           <p className={styles.heroDesc}>
             احجز مكان ظهور محدد في الرئيسية أو التصنيفات أو الترند. الطلب يمر بمراجعة الإدارة،
-            والسعر يوضح فقط عندما يكون معتمدًا. لا نضمن عدد مشاهدات أو نقرات قبل تشغيل قياس إعلاني موثوق.
+            والسعر يوضح فقط عندما يكون معتمدًا. لا نضمن عدد مشاهدات أو نقرات قبل تشغيل قياس
+            إعلاني موثوق.
           </p>
         </div>
       </section>
@@ -97,9 +98,7 @@ export default async function AdvertisePage() {
                       <code>{slot.code}</code>
                       {placement && <code>{placement.displayCode}</code>}
                     </p>
-                    <p className={styles.cardPlacement}>
-                      {placementLabel}
-                    </p>
+                    <p className={styles.cardPlacement}>{placementLabel}</p>
                   </div>
                 </div>
 
@@ -121,7 +120,8 @@ export default async function AdvertisePage() {
                 <div className={styles.metaRow}>
                   <span className={styles.meta}>
                     <CheckCircleIcon size={13} />
-                    سعة حتى {slot.max_concurrent} {slot.max_concurrent === 1 ? 'إعلان متزامن' : 'إعلانات متزامنة'}
+                    سعة حتى {slot.max_concurrent}{' '}
+                    {slot.max_concurrent === 1 ? 'إعلان متزامن' : 'إعلانات متزامنة'}
                   </span>
                 </div>
 
@@ -166,7 +166,8 @@ export default async function AdvertisePage() {
             <h3 className={styles.noteTitle}>ليه الإعلان معانا؟</h3>
             <p className={styles.noteText}>
               EAH دليل محلي منظم للأنشطة في <strong>شبين القناطر والمناطق المحيطة</strong>.
-              الحجز يمنحك مساحة ظهور محددة داخل المنصة؛ أما نتائج المشاهدة والتفاعل فتُعرض فقط بعد تفعيل قياس موثوق.
+              الحجز يمنحك مساحة ظهور محددة داخل المنصة؛ أما نتائج المشاهدة والتفاعل فتُعرض فقط
+              بعد تفعيل قياس موثوق.
             </p>
             <p className={styles.noteText}>
               EAH بتتبنّى موقفًا داعمًا لفلسطين 🇵🇸. أي مساهمة مالية مرتبطة بالإعلانات هتُعلن
