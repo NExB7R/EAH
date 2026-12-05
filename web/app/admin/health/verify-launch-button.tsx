@@ -44,7 +44,7 @@ export default function VerifyLaunchButton() {
         <div>
           <h3 className={styles.title}>🔍 Verify Launch</h3>
           <p className={styles.subtitle}>
-            تشغيل 16 فحص سريع للتأكد من جاهزية المنصة
+            تشغيل فحوص تشغيل وأمان فعلية؛ ما لا يمكن إثباته سيظهر كتحذير
           </p>
         </div>
         <button onClick={run} disabled={loading} className={styles.btn}>

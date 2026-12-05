@@ -12,225 +12,248 @@ type CheckResult = {
   message: string
 }
 
-export async function GET() {
+const responseHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
+const allowedRoles = new Set(['super_admin', 'merchant', 'customer'])
+
+export async function GET(request: Request) {
   const access = await requireAdmin()
   if (!access.ok) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: 'غير مصرح' }, { status: 403, headers: responseHeaders })
+  }
+
+  if (request.headers.get('sec-fetch-site') === 'cross-site') {
+    return NextResponse.json({ error: 'طلب غير مسموح' }, { status: 403, headers: responseHeaders })
   }
 
   const svc = createServiceClient()
   const checks: CheckResult[] = []
-
-  // Helper
-  const push = (category: string, check_name: string, pass: boolean, message: string, isWarn = false) => {
-    checks.push({
-      category,
-      check_name,
-      status: pass ? 'ok' : isWarn ? 'warn' : 'fail',
-      message,
-    })
+  const add = (category: string, check_name: string, status: CheckResult['status'], message: string) => {
+    checks.push({ category, check_name, status, message })
   }
 
-  // 1. Test accounts
+  // 1. Database connectivity
   try {
-    const { count } = await svc
-      .schema('auth').from('users')
-      .select('*', { count: 'exact', head: true })
-      .in('email', ['customer1@eah.test', 'customer2@eah.test', 'merchant1@eah.test', 'merchant2@eah.test'])
-    push('1. Test accounts', '4 accounts exist', (count ?? 0) === 4, `${count ?? 0}/4`)
+    const { error } = await svc.from('profiles').select('id', { count: 'exact', head: true }).limit(1)
+    add('البنية التحتية', 'اتصال قاعدة البيانات', error ? 'fail' : 'ok', error ? 'تعذر الاتصال' : 'الاتصال يعمل')
   } catch {
-    push('1. Test accounts', '4 accounts exist', false, 'query failed')
+    add('البنية التحتية', 'اتصال قاعدة البيانات', 'fail', 'تعذر الاتصال')
   }
 
-  // 2. Demo businesses
+  // 2. The platform must retain exactly one super-admin.
   try {
-    const { count } = await svc.from('businesses').select('*', { count: 'exact', head: true }).like('slug', 'demo-%')
-    push('2. Demo businesses', '3 demo businesses exist', (count ?? 0) >= 3, `${count ?? 0}`)
-  } catch {
-    push('2. Demo businesses', '3 demo businesses exist', false, 'query failed')
-  }
-
-  // 3. Branches coverage
-  try {
-    const { data } = await svc
-      .from('businesses')
-      .select('id, business_branches!inner(id, is_primary)')
-      .eq('is_published', true)
-    const orphans = (data ?? []).filter(
-      (b: { business_branches: Array<{ is_primary: boolean }> }) =>
-        !b.business_branches.some((bb) => bb.is_primary),
+    const { count, error } = await svc
+      .from('user_roles')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('role', 'super_admin')
+    add(
+      'الصلاحيات',
+      'حساب الأدمن الأعلى',
+      error || count !== 1 ? 'fail' : 'ok',
+      error ? 'تعذر التحقق من حساب الأدمن' : count === 1 ? 'يوجد حساب أدمن أعلى واحد' : `العدد الحالي: ${count ?? 0}`,
     )
-    push('3. Branches coverage', 'No orphan published business', orphans.length === 0, `${orphans.length} orphans`)
   } catch {
-    push('3. Branches coverage', 'No orphan published business', false, 'query failed')
+    add('الصلاحيات', 'حساب الأدمن الأعلى', 'fail', 'تعذر التحقق من حساب الأدمن')
   }
 
-  // 4. Owner uniqueness
+  // 3. Detect legacy demo/QA records without deleting or exposing their content.
   try {
-    const { data } = await svc.from('businesses').select('owner_profile_id').not('owner_profile_id', 'is', null)
-    const counts: Record<string, number> = {}
-    for (const b of data ?? []) {
-      const id = (b as { owner_profile_id: string }).owner_profile_id
-      counts[id] = (counts[id] ?? 0) + 1
-    }
-    const duplicates = Object.values(counts).filter((n) => n > 1).length
-    push('4. Owner uniqueness', 'One business per account', duplicates === 0, `${duplicates} duplicate owners`)
-  } catch {
-    push('4. Owner uniqueness', 'One business per account', false, 'query failed')
-  }
-
-  // 5. Customer1
-  try {
-    const { data: user } = await svc.from('profiles').select('id, standing').eq('id', (
-      await svc.schema('auth').from('users').select('id').eq('email', 'customer1@eah.test').single()
-    ).data?.id ?? '').maybeSingle()
-    if (user) {
-      const { data: points } = await svc.from('points_log').select('delta').eq('user_id', user.id)
-      const total = (points ?? []).reduce((s: number, p: { delta: number }) => s + p.delta, 0)
-      push('5. customer1 active', 'standing=good, points>=100', user.standing === 'good' && total >= 100, `${total} pts, ${user.standing}`)
+    const results = await Promise.all([
+      svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'demo-%'),
+      svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'qa-test-%'),
+      svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'eah-qa-test-%'),
+    ])
+    if (results.some((result) => result.error)) {
+      add('البيانات', 'مراجعة بيانات التجربة', 'warn', 'تعذر إكمال جرد بيانات التجربة')
     } else {
-      push('5. customer1 active', 'standing=good, points>=100', false, 'user not found')
+      const count = results.reduce((total, result) => total + (result.count ?? 0), 0)
+      add(
+        'البيانات',
+        'مراجعة بيانات التجربة',
+        count === 0 ? 'ok' : 'warn',
+        count === 0 ? 'لم تُرصد أنشطة تجريبية بالبادئات المعروفة' : `يوجد ${count} سجل تجريبي يحتاج مراجعة يدوية؛ لم يتم حذف أي بيانات`,
+      )
     }
   } catch {
-    push('5. customer1 active', 'standing=good, points>=100', false, 'query failed')
+    add('البيانات', 'مراجعة بيانات التجربة', 'warn', 'تعذر إكمال جرد بيانات التجربة')
   }
 
-  // 6. Customer2 restricted
+  // 4. Check every published, non-fixture business for a primary branch.
   try {
-    const { data: user } = await svc.schema('auth').from('users').select('id').eq('email', 'customer2@eah.test').single()
-    if (user) {
-      const { data: profile } = await svc.from('profiles').select('standing').eq('id', user.id).maybeSingle()
-      push('6. customer2 restricted', 'standing=restricted', profile?.standing === 'restricted', `${profile?.standing}`)
+    const { data: businesses, error } = await svc
+      .from('businesses')
+      .select('id')
+      .eq('is_published', true)
+      .not('slug', 'ilike', 'demo-%')
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
+      .limit(501)
+
+    if (error) {
+      add('الأنشطة', 'الفروع الأساسية للأنشطة المنشورة', 'fail', 'تعذر فحص الأنشطة المنشورة')
+    } else if (!businesses?.length) {
+      add('الأنشطة', 'الفروع الأساسية للأنشطة المنشورة', 'warn', 'لا توجد أنشطة فعلية منشورة للفحص')
+    } else if (businesses.length > 500) {
+      add('الأنشطة', 'الفروع الأساسية للأنشطة المنشورة', 'warn', 'تجاوز العدد حد الفحص الآمن؛ يلزم فحص مقسّم إلى صفحات')
     } else {
-      push('6. customer2 restricted', 'standing=restricted', false, 'user not found')
+      const ids = businesses.map((business) => business.id)
+      const { data: branches, error: branchError } = await svc
+        .from('business_branches')
+        .select('business_id')
+        .in('business_id', ids)
+        .eq('is_primary', true)
+      if (branchError) {
+        add('الأنشطة', 'الفروع الأساسية للأنشطة المنشورة', 'fail', 'تعذر فحص الفروع')
+      } else {
+        const withPrimary = new Set((branches ?? []).map((branch) => branch.business_id))
+        const missing = ids.filter((id) => !withPrimary.has(id)).length
+        add(
+          'الأنشطة',
+          'الفروع الأساسية للأنشطة المنشورة',
+          missing === 0 ? 'ok' : 'fail',
+          missing === 0 ? `تم فحص ${ids.length} نشاطًا؛ لكل نشاط فرع أساسي` : `${missing} نشاط بلا فرع أساسي`,
+        )
+      }
     }
   } catch {
-    push('6. customer2 restricted', 'standing=restricted', false, 'query failed')
+    add('الأنشطة', 'الفروع الأساسية للأنشطة المنشورة', 'fail', 'تعذر فحص الفروع')
   }
 
-  // 7. Customer1 orders
+  // 5. One account must not own multiple businesses.
   try {
-    const { data: user } = await svc.schema('auth').from('users').select('id').eq('email', 'customer1@eah.test').single()
-    if (user) {
-      const { count } = await svc.from('order_requests')
-        .select('*', { count: 'exact', head: true })
-        .eq('customer_profile_id', user.id)
-        .eq('status', 'delivered')
-      push('7. customer1 orders', '>=2 delivered orders', (count ?? 0) >= 2, `${count ?? 0}`, (count ?? 0) < 2)
+    const { data, error } = await svc
+      .from('businesses')
+      .select('owner_profile_id')
+      .not('owner_profile_id', 'is', null)
+      .limit(1001)
+    if (error) {
+      add('الملكية', 'عدم تكرار مالك النشاط', 'fail', 'تعذر فحص الملكيات')
+    } else if ((data ?? []).length > 1000) {
+      add('الملكية', 'عدم تكرار مالك النشاط', 'warn', 'تجاوز عدد الملكيات حد الفحص؛ يلزم فحص مقسّم إلى صفحات')
+    } else {
+      const counts = new Map<string, number>()
+      for (const row of data ?? []) {
+        const ownerId = row.owner_profile_id
+        if (ownerId) counts.set(ownerId, (counts.get(ownerId) ?? 0) + 1)
+      }
+      const duplicates = [...counts.values()].filter((count) => count > 1).length
+      add(
+        'الملكية',
+        'عدم تكرار مالك النشاط',
+        duplicates === 0 ? 'ok' : 'fail',
+        duplicates === 0 ? 'لا توجد ملكيات مكررة' : `${duplicates} حساب مرتبط بأكثر من نشاط`,
+      )
     }
   } catch {
-    push('7. customer1 orders', '>=2 delivered orders', false, 'query failed', true)
+    add('الملكية', 'عدم تكرار مالك النشاط', 'fail', 'تعذر فحص الملكيات')
   }
 
-  // 8. Customer1 reviews
+  // 6. Only the three documented role keys may exist.
   try {
-    const { data: user } = await svc.schema('auth').from('users').select('id').eq('email', 'customer1@eah.test').single()
-    if (user) {
-      const { count } = await svc.from('business_reviews')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-        .eq('status', 'approved')
-      push('8. customer1 reviews', '>=2 approved reviews', (count ?? 0) >= 2, `${count ?? 0}`, (count ?? 0) < 2)
+    const { data, error } = await svc.from('user_roles').select('role').limit(1001)
+    if (error) {
+      add('الصلاحيات', 'سلامة مفاتيح الأدوار', 'fail', 'تعذر فحص الأدوار')
+    } else if ((data ?? []).length > 1000) {
+      add('الصلاحيات', 'سلامة مفاتيح الأدوار', 'warn', 'تجاوزت الحسابات حد الفحص؛ يلزم فحص مقسّم إلى صفحات')
+    } else {
+      const unknown = [...new Set((data ?? []).map((row) => row.role).filter((role) => !allowedRoles.has(role)))]
+      add(
+        'الصلاحيات',
+        'سلامة مفاتيح الأدوار',
+        unknown.length === 0 ? 'ok' : 'fail',
+        unknown.length === 0 ? 'كل الحسابات تستخدم الأدوار المعتمدة' : 'توجد مفاتيح أدوار غير معتمدة تحتاج مراجعة',
+      )
     }
   } catch {
-    push('8. customer1 reviews', '>=2 approved reviews', false, 'query failed', true)
+    add('الصلاحيات', 'سلامة مفاتيح الأدوار', 'fail', 'تعذر فحص الأدوار')
   }
 
-  // 9. Standing RPC
+  // 7. Verify the standing RPC through its returned error, not only thrown exceptions.
   try {
-    await svc.rpc('can_interact' as never, { p_user_id: '00000000-0000-0000-0000-000000000000' } as never)
-    push('9. Standing RPC', 'can_interact exists', true, 'OK')
+    const { error } = await svc.rpc('can_interact' as never, {
+      p_user_id: '00000000-0000-0000-0000-000000000000',
+    } as never)
+    add('الأنظمة', 'نظام الالتزام', error ? 'fail' : 'ok', error ? 'فشل فحص وظيفة الالتزام' : 'وظيفة الالتزام متاحة')
   } catch {
-    push('9. Standing RPC', 'can_interact exists', false, 'RPC failed')
+    add('الأنظمة', 'نظام الالتزام', 'fail', 'فشل فحص وظيفة الالتزام')
   }
 
-  // 10. Autopilot trigger
+  // 8. Verify autopilot trigger state.
   try {
-    const { data } = await svc.rpc('check_trigger_status' as never, {
+    const { data, error } = await svc.rpc('check_trigger_status' as never, {
       p_table: 'public.trust_events',
       p_trigger: 'trigger_autopilot_penalties',
     } as never)
-    const d = data as { exists?: boolean; enabled?: boolean } | null
-    push('10. Autopilot trigger', 'enabled', !!d?.exists && !!d?.enabled, d?.enabled ? 'enabled' : 'not enabled')
+    const trigger = data as { exists?: boolean; enabled?: boolean } | null
+    if (error) {
+      add('الأنظمة', 'التشغيل التلقائي', 'warn', 'تعذر التحقق من حالة المشغّل')
+    } else {
+      add(
+        'الأنظمة',
+        'التشغيل التلقائي',
+        trigger?.exists && trigger.enabled ? 'ok' : 'fail',
+        trigger?.exists && trigger.enabled ? 'المشغّل موجود ومفعّل' : 'المشغّل غير موجود أو غير مفعّل',
+      )
+    }
   } catch {
-    push('10. Autopilot trigger', 'enabled', false, 'RPC failed')
+    add('الأنظمة', 'التشغيل التلقائي', 'warn', 'تعذر التحقق من حالة المشغّل')
   }
 
-  // 11. Contact privacy
+  // 9. Public phone and WhatsApp values must remain private.
   try {
-    const { count } = await svc.from('business_contact_methods')
-      .select('*', { count: 'exact', head: true })
+    const { count, error } = await svc
+      .from('business_contact_methods')
+      .select('id', { count: 'exact', head: true })
       .eq('is_public', true)
       .in('method_type', ['phone', 'whatsapp'])
-    push('11. Contact privacy', 'No public phone/whatsapp', (count ?? 0) === 0, `${count ?? 0} leaked`)
+    add(
+      'الخصوصية',
+      'حماية أرقام التواصل',
+      error ? 'fail' : count === 0 ? 'ok' : 'fail',
+      error ? 'تعذر فحص قنوات التواصل' : count === 0 ? 'لا توجد أرقام هاتف أو واتساب عامة' : `تم رصد ${count ?? 0} قناة هاتف عامة`,
+    )
   } catch {
-    push('11. Contact privacy', 'No public phone/whatsapp', false, 'query failed')
+    add('الخصوصية', 'حماية أرقام التواصل', 'fail', 'تعذر فحص قنوات التواصل')
   }
 
-  // 12. Review trigger
+  // 10. The service role bypasses RLS: API reads cannot prove RLS correctness.
+  add('الأمان', 'التحقق من سياسات RLS', 'warn', 'غير متحقق من داخل التطبيق. يلزم pgTAP على قاعدة QA مستقلة بصلاحيات anon وauthenticated.')
+
+  // 11. Trigger source cannot be inspected through this PostgREST check.
+  add('الأنظمة', 'Trigger إشعار التقييم', 'warn', 'تعريف المشغّل غير متاح للفحص هنا؛ لا نعتبره سليمًا قبل تحقق SQL مستقل.')
+
+  // 12. Notifications storage connectivity.
   try {
-    // We can't easily check prosrc via PostgREST; skip and assume pass
-    push('12. Review trigger', 'uses notification_type', true, 'assumed OK (verify via SQL)')
+    const { error } = await svc.from('notifications').select('id', { count: 'exact', head: true }).limit(1)
+    add('التواصل', 'تخزين الإشعارات', error ? 'fail' : 'ok', error ? 'جدول الإشعارات غير متاح' : 'تخزين الإشعارات متاح')
   } catch {
-    push('12. Review trigger', 'uses notification_type', false, 'unable to verify')
+    add('التواصل', 'تخزين الإشعارات', 'fail', 'تعذر فحص تخزين الإشعارات')
   }
 
-  // 13. RLS coverage
+  // 13. Critical events require review; the check never mutates or resolves them.
   try {
-    const tables = ['profiles', 'user_roles', 'businesses', 'business_branches', 'business_reviews', 'business_comments', 'order_requests', 'points_log', 'standing_events', 'notifications', 'trust_events', 'business_contact_methods', 'merchant_order_settings', 'offers', 'business_follows']
-    let covered = 0
-    for (const t of tables) {
-      try {
-        await svc.from(t).select('*', { count: 'exact', head: true }).limit(1)
-        covered++
-      } catch {
-        // table not accessible
-      }
-    }
-    push('13. RLS coverage', 'RLS on 15 critical tables', covered === 15, `${covered}/15`)
-  } catch {
-    push('13. RLS coverage', 'RLS on 15 critical tables', false, 'query failed')
-  }
-
-  // 14. Demo offer
-  try {
-    const { count } = await svc.from('offers').select('*', { count: 'exact', head: true }).eq('is_published', true)
-    push('14. Demo offer', '>=1 published offer', (count ?? 0) >= 1, `${count ?? 0}`, (count ?? 0) === 0)
-  } catch {
-    push('14. Demo offer', '>=1 published offer', false, 'query failed', true)
-  }
-
-  // 15. Standing events
-  try {
-    const { count } = await svc.from('standing_events').select('*', { count: 'exact', head: true })
-    push('15. Standing events', '>=1 standing event', (count ?? 0) >= 1, `${count ?? 0}`, (count ?? 0) === 0)
-  } catch {
-    push('15. Standing events', '>=1 standing event', false, 'query failed', true)
-  }
-
-  // 16. Recent errors
-  try {
-    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
-    const { count } = await svc.from('system_errors')
-      .select('*', { count: 'exact', head: true })
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+    const { count, error } = await svc
+      .from('system_errors')
+      .select('id', { count: 'exact', head: true })
       .is('resolved_at', null)
       .in('severity', ['high', 'critical'])
-      .gte('created_at', yesterday)
-    push('16. Recent errors', 'No unresolved critical (24h)', (count ?? 0) === 0, `${count ?? 0}`, (count ?? 0) > 0)
+      .gte('created_at', since)
+    add(
+      'المراقبة',
+      'الأخطاء المهمة خلال 24 ساعة',
+      error ? 'warn' : count === 0 ? 'ok' : 'warn',
+      error ? 'تعذر فحص سجل الأخطاء' : count === 0 ? 'لا توجد أخطاء مهمة غير محلولة' : `يوجد ${count ?? 0} خطأ يحتاج مراجعة`,
+    )
   } catch {
-    push('16. Recent errors', 'No unresolved critical (24h)', false, 'query failed', true)
+    add('المراقبة', 'الأخطاء المهمة خلال 24 ساعة', 'warn', 'تعذر فحص سجل الأخطاء')
   }
 
-  const okCount = checks.filter((c) => c.status === 'ok').length
-  const warnCount = checks.filter((c) => c.status === 'warn').length
-  const failCount = checks.filter((c) => c.status === 'fail').length
+  const okCount = checks.filter((check) => check.status === 'ok').length
+  const warnCount = checks.filter((check) => check.status === 'warn').length
+  const failCount = checks.filter((check) => check.status === 'fail').length
 
-  return NextResponse.json({
-    timestamp: new Date().toISOString(),
-    total: checks.length,
-    okCount,
-    warnCount,
-    failCount,
-    checks,
-  })
+  return NextResponse.json(
+    { timestamp: new Date().toISOString(), total: checks.length, okCount, warnCount, failCount, checks },
+    { headers: responseHeaders },
+  )
 }
