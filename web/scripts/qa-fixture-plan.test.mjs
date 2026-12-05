@@ -148,26 +148,26 @@ test('covers buyer favorites/follows plus another merchant favorite on the publi
   assert.ok(plan.activities.every((item) => plan.businesses.some((business) => business.key === item.businessKey && business.published)))
 })
 
-test('covers active, disabled and future-scheduled home announcements', () => {
+test('keeps all prelaunch announcement fixtures inactive to avoid public banner side effects', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   assert.deepEqual(plan.announcements.map((item) => [item.key, item.isActive, item.startOffsetDays]), [
-    ['announcement-active', true, -1],
+    ['announcement-disabled-active-window', false, -1],
     ['announcement-disabled', false, -1],
-    ['announcement-scheduled', true, 1],
+    ['announcement-scheduled', false, 1],
   ])
   assert.ok(plan.announcements.every((item) => item.createdByKey === 'super_admin'))
   assert.ok(plan.announcements.every((item) => !item.linkUrl || item.linkUrl.startsWith('/')))
 })
 
-test('covers admin, buyer and merchant in-app notifications with read and unread states', () => {
+test('covers buyer and merchant notifications without writing to the existing admin inbox', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   assert.deepEqual(plan.notifications.map((item) => [item.key, item.userKey, item.type, item.readAt === null]), [
     ['notification-merchant-follow', 'merchant_owner', 'follow_new', true],
-    ['notification-admin-system', 'super_admin', 'admin', true],
     ['notification-buyer-announcement', 'customer', 'announcement', true],
     ['notification-buyer-read-order', 'customer', 'order_status', false],
     ['notification-merchant-order', 'merchant_owner', 'order_new', true],
   ])
+  assert.ok(plan.notifications.every((item) => item.userKey !== 'super_admin'))
   assert.ok(plan.notifications.every((item) => item.deepLink.startsWith('/')))
 })
 
