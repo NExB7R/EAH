@@ -48,11 +48,11 @@ describe('canStartSellerTrial', () => {
   it('fails closed for invalid or unknown subscription prices', () => {
     expect(canStartSellerTrial({
       ...eligible,
-      currentSubscription: { status: 'active', planPriceEgp: 'not-a-price' },
+      currentSubscription: { status: 'active', planCode: 'basic', planPriceEgp: 'not-a-price' },
     })).toBe(false)
     expect(canStartSellerTrial({
       ...eligible,
-      currentSubscription: { status: 'active', planPriceEgp: null },
+      currentSubscription: { status: 'active', planCode: 'basic', planPriceEgp: null },
     })).toBe(false)
   })
 })
