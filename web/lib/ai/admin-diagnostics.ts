@@ -61,13 +61,13 @@ export function sanitizeAdminIncident(input: {
     : 'unknown'
 
   const message = input.message
-    .replace(/Bearer\\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [محجوب]')
-    .replace(/\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b/g, '[رمز محجوب]')
-    .replace(/((?:api[_ -]?key|token|secret|password|authorization|cookie)\\s*[:=]\\s*)["']?[^\\s"' ,;]+/gi, '$1[محجوب]')
-    .replace(/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi, '[بريد محجوب]')
-    .replace(/(?:\\+?\\d[\\d\\s().-]{8,}\\d)/g, '[رقم محجوب]')
-    .replace(/\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/g, '[عنوان شبكة محجوب]')
-    .replace(/https?:\\/\\/[^\\s"'<>]+/gi, '[رابط محجوب]')
+    .replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [محجوب]')
+    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, '[رمز محجوب]')
+    .replace(/((?:api[_ -]?key|token|secret|password|authorization|cookie)\s*[:=]\s*)["']?[^\s"' ,;]+/gi, '$1[محجوب]')
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[بريد محجوب]')
+    .replace(/(?:\+?\d[\d\s().-]{8,}\d)/g, '[رقم محجوب]')
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[عنوان شبكة محجوب]')
+    .replace(/https?:\/\/[^\s"'<>]+/gi, '[رابط محجوب]')
     .slice(0, 500)
 
   return {
