@@ -11,7 +11,7 @@ test.describe('Published business discovery (pre-launch fixture data)', () => {
       qaFixtureCredentials?.e2e.draftBusinessName?.trim() ||
       ''
 
-    if (!publishedSlug || !/^eah-e2e-public-[a-z0-9-]+$/.test(publishedSlug)) {
+    if (!publishedSlug || !/^eah-qa-test-[a-f0-9]{8}-[a-z0-9-]+$/.test(publishedSlug)) {
       throw new Error('Set EAH_E2E_PUBLISHED_BUSINESS_SLUG to a published E2E activity slug in the pre-launch fixture database.')
     }
     if (!draftName) {
