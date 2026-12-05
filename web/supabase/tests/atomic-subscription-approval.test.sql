@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(37);
+SELECT plan(39);
 
 SELECT has_function(
   'public',
@@ -200,8 +200,23 @@ SELECT ok(
   position('pg_advisory_xact_lock' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0
     AND position('subscription.expires_at <= p_now' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0
     AND position('status = ''expired''' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0
-    AND position('new_basic_subscription_id' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0,
-  'expiry is serialized, date-bounded and restores the basic plan with an audit record'
+    AND position('new_basic_subscription_id' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0
+    AND position($needle$p_now,
+      NULL$needle$ IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0,
+  'expiry is serialized, date-bounded and restores the permanent Basic plan with an audit record'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM public.business_subscriptions AS subscription
+    JOIN public.subscription_plans AS plan ON plan.id = subscription.plan_id
+    WHERE plan.code = 'basic'
+      AND subscription.status = 'active'
+      AND subscription.is_trial IS FALSE
+      AND subscription.expires_at IS NOT NULL
+  ),
+  'existing active Basic subscriptions linked to the Basic plan are open-ended'
 );
 
 SELECT is(
