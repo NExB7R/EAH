@@ -14,6 +14,7 @@ function makeBusiness(index: number): Business {
     area: null,
     city: null,
     address_text: null,
+    map_url: null,
     cover_image_url: null,
     logo_url: null,
     is_open: false,
