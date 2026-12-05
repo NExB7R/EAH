@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getCairoDayStart } from '@/lib/utils/timezone'
 import { requireSuccessfulQuery } from './query-result'
+import { isAtomicSubscriptionRuntimeReady } from './subscription-runtime'
 import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
@@ -182,7 +183,7 @@ export async function getMyContacts(businessId: string): Promise<MerchantContact
 export async function getMySubscription(businessId: string): Promise<MerchantSubscription | null> {
   const supabase = await createClient()
 
-  const [currentResult, pendingResult, businessResult] = await Promise.all([
+  const [currentResult, pendingResult, businessResult, atomicTrialRuntimeReady] = await Promise.all([
     supabase
       .from('business_subscriptions')
       .select(
@@ -209,6 +210,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
       .select('trial_used, source, owner_profile_id, is_published')
       .eq('id', businessId)
       .maybeSingle(),
+    isAtomicSubscriptionRuntimeReady(),
   ])
 
   const readMessage = 'تعذر تحميل حالة الاشتراك. حاول إعادة تحميل الصفحة.'
@@ -251,6 +253,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
     bizRow.source === 'merchant' &&
     !!bizRow.owner_profile_id &&
     bizRow.is_published === true &&
+    atomicTrialRuntimeReady &&
     hasEligibleFreeBasePlan
 
   if (sub) {
