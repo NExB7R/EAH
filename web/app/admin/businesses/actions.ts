@@ -11,6 +11,7 @@ import { isBusinessOwnerUniqueConflict } from '@/lib/data/business-owner-constra
 import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
 import { buildAdminBusinessInsert } from '@/lib/data/admin-business-create'
 import { isEgyptianMobileNumber } from '@/lib/phone-validation'
+import { SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Businesses Actions
@@ -761,13 +762,12 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
 // التجربة المجانية (Admin) — start_business_trial RPC
 // ═══════════════════════════════════════════════════════════
 
-export async function adminStartTrial(businessId: string, days = 30): Promise<Result> {
+export async function adminStartTrial(businessId: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
-  if (!Number.isFinite(days) || days < 1 || days > 365) {
-    return { ok: false, error: 'عدد أيام غير صالح (1-365)' }
-  }
+  const parsedBusinessId = z.string().uuid().safeParse(businessId)
+  if (!parsedBusinessId.success) return { ok: false, error: 'معرّف النشاط غير صحيح' }
 
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات الإدارة غير متاحة مؤقتًا — حاول تاني' }
@@ -775,39 +775,88 @@ export async function adminStartTrial(businessId: string, days = 30): Promise<Re
     return { ok: false, error: 'تفعيل التجارب متوقف حتى تثبيت مسار الاشتراكات الذري الآمن.' }
   }
 
+  const { data: biz, error: businessError } = await admin
+    .from('businesses')
+    .select('id, name, owner_profile_id, is_published')
+    .eq('id', parsedBusinessId.data)
+    .maybeSingle()
+
+  if (businessError) return { ok: false, error: 'تعذر التحقق من النشاط. لم تبدأ التجربة.' }
+  if (!biz) return { ok: false, error: 'النشاط مش موجود' }
+  if (!biz.is_published) {
+    return { ok: false, error: 'انشر النشاط بعد اعتماده قبل بدء التجربة المجانية.' }
+  }
+  if (!biz.owner_profile_id) {
+    return { ok: false, error: 'اربط النشاط بحساب بايع أولاً قبل بدء التجربة.' }
+  }
+
+  const { data: ownerRole, error: ownerRoleError } = await admin
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', biz.owner_profile_id)
+    .maybeSingle()
+
+  if (ownerRoleError) return { ok: false, error: 'تعذر التحقق من دور البايع المرتبط. لم تبدأ التجربة.' }
+  if (ownerRole?.role !== 'merchant') {
+    return { ok: false, error: 'الحساب المرتبط يجب أن يكون مسجلاً بدور البايع.' }
+  }
+
+  const { data: trialPlan, error: planError } = await admin
+    .from('subscription_plans')
+    .select('trial_days, price_egp, is_active')
+    .eq('code', SELLER_TRIAL_PLAN_CODE)
+    .eq('is_active', true)
+    .maybeSingle()
+
+  if (planError || !trialPlan) {
+    return { ok: false, error: 'باقة التجربة غير متاحة حاليًا. لم تبدأ التجربة.' }
+  }
+
+  const trialDays = Number(trialPlan.trial_days)
+  const trialPrice = Number(trialPlan.price_egp)
+  if (
+    !trialPlan.is_active ||
+    !Number.isFinite(trialPrice) ||
+    trialPrice <= 0 ||
+    !Number.isInteger(trialDays) ||
+    trialDays < 1 ||
+    trialDays > 365
+  ) {
+    return { ok: false, error: 'إعدادات مدة باقة التجربة غير صالحة. لم تبدأ التجربة.' }
+  }
+
   const { data, error } = await admin.rpc('start_business_trial', {
-    p_business_id: businessId,
-    p_days: days,
+    p_business_id: parsedBusinessId.data,
+    p_days: trialDays,
     p_actor_user_id: ctx.userId,
   })
 
   if (error) {
     console.error('[adminStartTrial]', error.message)
-    return { ok: false, error: 'حصلت مشكلة — جرب تاني' }
+    return { ok: false, error: 'تعذر بدء التجربة بأمان — راجع حالة الاشتراك وحاول تاني.' }
   }
 
   const result = data as { ok: boolean; error?: string } | null
   if (!result?.ok) return { ok: false, error: result?.error ?? 'فشل بدء التجربة' }
 
-  // إشعار للبايع المرتبط بالنشاط (إذا كان مرتبطًا)
-  const { data: biz } = await admin
-    .from('businesses')
-    .select('name, owner_profile_id')
-    .eq('id', businessId)
-    .maybeSingle()
-
-  if (biz?.owner_profile_id) {
+  try {
     await createNotification({
       userId: biz.owner_profile_id,
       type: 'admin',
-      title: '🎉 بدأنا لك تجربة مجانية',
-      body: `بدأت تجربة باقة مميز لمدة ${days} يومًا. المزايا الفعلية موضحة في صفحة الاشتراك.`,
+      title: '🎉 بدأت تجربتك المجانية',
+      body: `بدأت تجربة باقة مميز لمدة ${trialDays} يومًا. افتح صفحة الاشتراك لمراجعة المزايا المتاحة.`,
       deepLink: '/merchant/subscription',
     })
+  } catch (notificationError) {
+    console.error(
+      '[adminStartTrial] notification failed:',
+      notificationError instanceof Error ? notificationError.message : 'unknown error',
+    )
   }
 
-  revalidatePath(`/admin/businesses/${businessId}`)
+  revalidatePath(`/admin/businesses/${parsedBusinessId.data}`)
   revalidatePath('/admin/businesses')
+  revalidatePath('/merchant/subscription')
   revalidateTag('admin-badges', 'default')
   return { ok: true }
 }

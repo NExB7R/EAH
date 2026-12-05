@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import { ArrowLeftIcon } from '@/components/icons'
 import { getBusinessById } from '@/lib/data/admin-business'
 import { getMerchantOrderSettings } from '@/lib/data/orders-settings'
+import { getSubscriptionPlans, FEATURE_LABEL } from '@/lib/data/subscriptions'
+import { SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
 import BusinessForm from '../business-form'
 import BusinessPreview from '../business-preview'
 import BusinessHero from './business-hero'
@@ -36,11 +38,23 @@ export default async function AdminBusinessDetailPage({ params, searchParams }: 
     ? (requested as TabKey)
     : 'overview'
 
-  const [biz, orderSettings] = await Promise.all([
+  const [biz, orderSettings, plans] = await Promise.all([
     getBusinessById(id),
     getMerchantOrderSettings(id),
+    getSubscriptionPlans(),
   ])
   if (!biz) notFound()
+
+  const trialPlan = plans.find((plan) => plan.code === SELLER_TRIAL_PLAN_CODE) ?? null
+  const trialPlanDays =
+    trialPlan &&
+    trialPlan.price_egp > 0 &&
+    Number.isInteger(trialPlan.trial_days) &&
+    trialPlan.trial_days >= 1 &&
+    trialPlan.trial_days <= 365
+      ? trialPlan.trial_days
+      : 0
+  const trialFeatureLabels = (trialPlan?.features ?? []).map((feature) => FEATURE_LABEL[feature])
 
   const logoUrl = biz.media.find((m) => m.media_type === 'logo')?.storage_path ?? biz.logo_url
   const publicBusinessHref = getPublishedBusinessHref(biz.is_published, biz.slug)
@@ -109,6 +123,9 @@ export default async function AdminBusinessDetailPage({ params, searchParams }: 
             ownerPhone={biz.owner?.phone ?? null}
             source={biz.source}
             trialUsed={biz.trial_used}
+            isPublished={biz.is_published}
+            trialDays={trialPlanDays}
+            featureLabels={trialFeatureLabels}
           />
           <BusinessForm mode="edit" business={biz} />
         </div>

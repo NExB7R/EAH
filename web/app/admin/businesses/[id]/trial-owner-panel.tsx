@@ -38,6 +38,9 @@ type Props = {
   ownerPhone: string | null
   source: 'merchant' | 'admin' | string
   trialUsed: boolean
+  isPublished: boolean
+  trialDays: number
+  featureLabels: string[]
 }
 
 const ROLE_LABEL: Record<string, string> = {
@@ -55,6 +58,9 @@ export default function TrialOwnerPanel({
   ownerPhone,
   source,
   trialUsed,
+  isPublished,
+  trialDays,
+  featureLabels,
 }: Props) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -85,9 +91,18 @@ export default function TrialOwnerPanel({
   }
 
   const handleStartTrial = () => {
-    if (trialUsed) return
-    if (!confirm(`تبدأ تجربة 30 يوم على "المميزة" للنشاط "${businessName}"؟`)) return
-    runAction(() => adminStartTrial(businessId, 30), 'التجربة بدأت — 30 يوم على المميزة')
+    if (trialUsed || !ownerProfileId || !isPublished || trialDays < 1) return
+    if (
+      !confirm(
+        `تبدأ تجربة ${trialDays} يومًا على باقة مميز للنشاط "${businessName}"؟`,
+      )
+    ) {
+      return
+    }
+    runAction(
+      () => adminStartTrial(businessId),
+      `التجربة بدأت — ${trialDays} يومًا على باقة مميز`,
+    )
   }
 
   const handleSearch = async () => {
@@ -154,16 +169,19 @@ export default function TrialOwnerPanel({
       </div>
 
       {/* ─── التجربة المجانية ─── */}
-      {!trialUsed && (
+      {!trialUsed && ownerProfileId && isPublished && trialDays > 0 && (
         <div className={styles.section}>
           <div className={styles.sectionHead}>
             <span className={styles.sectionIcon}>
               <GiftIcon size={18} />
             </span>
             <div>
-              <strong className={styles.sectionTitle}>ابدأ تجربة مجانية 30 يوم</strong>
+              <strong className={styles.sectionTitle}>
+                ابدأ تجربة مجانية لمدة {trialDays} يومًا
+              </strong>
               <p className={styles.sectionDesc}>
-                الباقة المميزة — ظهور في الرئيسية + شارة + إحصائيات كاملة
+                المزايا المتاحة في التجربة: {featureLabels.join('، ')}.
+                لا تشمل مزايا غير موجودة في الباقة أو ظهورًا مضمونًا في الرئيسية.
               </p>
             </div>
           </div>
@@ -175,6 +193,31 @@ export default function TrialOwnerPanel({
           >
             {pending ? '...' : 'ابدأ التجربة'}
           </button>
+        </div>
+      )}
+
+      {!trialUsed && !ownerProfileId && (
+        <div className={styles.section}>
+          <strong className={styles.sectionTitle}>اربط النشاط ببايع أولاً</strong>
+          <p className={styles.sectionDesc}>
+            التجربة المجانية متاحة بعد ربط النشاط بحساب بايع ونشر صفحته للزوار.
+          </p>
+        </div>
+      )}
+
+      {!trialUsed && ownerProfileId && !isPublished && (
+        <div className={styles.section}>
+          <strong className={styles.sectionTitle}>انشر النشاط أولاً</strong>
+          <p className={styles.sectionDesc}>
+            بعد اعتماد النشاط ونشر صفحته، يقدر البايع المرتبط يبدأ تجربته المجانية.
+          </p>
+        </div>
+      )}
+
+      {!trialUsed && isPublished && ownerProfileId && trialDays < 1 && (
+        <div className={styles.section}>
+          <strong className={styles.sectionTitle}>باقة التجربة غير متاحة حاليًا</strong>
+          <p className={styles.sectionDesc}>راجع إعدادات الباقة قبل تفعيل التجربة.</p>
         </div>
       )}
 
