@@ -9,7 +9,7 @@ import { EAH_PRODUCTION_PROJECT_REF } from './qa-fixture-policy.mjs'
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const BACKUP_FILES = Object.freeze(['roles.sql', 'schema.sql', 'data.sql'])
 
-function getProjectRefFromDatabaseUrl(rawUrl) {
+export function getProjectRefFromDatabaseUrl(rawUrl) {
   let databaseUrl
   try {
     databaseUrl = new URL(rawUrl)
