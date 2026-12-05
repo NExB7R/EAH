@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getCairoDayStart } from '@/lib/utils/timezone'
+import { requireSuccessfulQuery } from './query-result'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Data
@@ -73,7 +74,7 @@ export type MerchantStats = {
 // ─── Business (ملك التاجر) ───
 export async function getMyBusiness(userId: string): Promise<MerchantBusiness | null> {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  const businessResult = await supabase
     .from('businesses')
     .select(
       'id, slug, name, business_type, area, description, hook, address_text, cover_image_url, is_published, is_open, is_verified, accepts_whatsapp_orders, accepts_online_orders, trust_score, trust_tier, successful_orders, branches_count, offers_count, rating_avg, rating_count, created_at, business_locations(latitude, longitude, is_primary)',
@@ -81,8 +82,12 @@ export async function getMyBusiness(userId: string): Promise<MerchantBusiness | 
     .eq('owner_profile_id', userId)
     .limit(1)
     .maybeSingle()
+  const data = requireSuccessfulQuery(
+    businessResult,
+    'تعذر تحميل نشاطك. حاول إعادة تحميل الصفحة.',
+  )
 
-  if (error || !data) return null
+  if (!data) return null
 
   const { data: logo } = await supabase
     .from('business_media')
@@ -257,13 +262,13 @@ export async function getMerchantStats(businessId: string): Promise<MerchantStat
   const monthStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
 
   const [
-    { count: viewsToday },
-    { count: viewsWeek },
-    { count: viewsMonth },
-    { count: ordersToday },
-    { count: ordersWeek },
-    { count: ordersTotal },
-    { count: reviewsCount },
+    viewsTodayResult,
+    viewsWeekResult,
+    viewsMonthResult,
+    ordersTodayResult,
+    ordersWeekResult,
+    ordersTotalResult,
+    reviewsCountResult,
   ] = await Promise.all([
     supabase
       .from('page_view_events')
@@ -300,14 +305,27 @@ export async function getMerchantStats(businessId: string): Promise<MerchantStat
       .eq('business_id', businessId),
   ])
 
+  const message = 'تعذر تحميل مؤشرات نشاطك. حاول إعادة تحميل الصفحة.'
+  for (const result of [
+    viewsTodayResult,
+    viewsWeekResult,
+    viewsMonthResult,
+    ordersTodayResult,
+    ordersWeekResult,
+    ordersTotalResult,
+    reviewsCountResult,
+  ]) {
+    requireSuccessfulQuery(result, message)
+  }
+
   return {
-    viewsToday: viewsToday ?? 0,
-    viewsWeek: viewsWeek ?? 0,
-    viewsMonth: viewsMonth ?? 0,
-    ordersToday: ordersToday ?? 0,
-    ordersWeek: ordersWeek ?? 0,
-    ordersTotal: ordersTotal ?? 0,
-    reviewsCount: reviewsCount ?? 0,
+    viewsToday: viewsTodayResult.count ?? 0,
+    viewsWeek: viewsWeekResult.count ?? 0,
+    viewsMonth: viewsMonthResult.count ?? 0,
+    ordersToday: ordersTodayResult.count ?? 0,
+    ordersWeek: ordersWeekResult.count ?? 0,
+    ordersTotal: ordersTotalResult.count ?? 0,
+    reviewsCount: reviewsCountResult.count ?? 0,
   }
 }
 
@@ -525,7 +543,7 @@ export type MerchantOrderFlow = {
 export async function getMerchantOrderFlow(businessId: string): Promise<MerchantOrderFlow> {
   const supabase = await createClient()
 
-  const [pending, inProgress, ratings] = await Promise.all([
+  const [pendingResult, inProgressResult, ratingsResult] = await Promise.all([
     supabase
       .from('order_requests')
       .select('id', { count: 'exact', head: true })
@@ -545,19 +563,25 @@ export async function getMerchantOrderFlow(businessId: string): Promise<Merchant
       .limit(100),
   ])
 
-  const ratings_list = (ratings.data ?? [])
-    .map((r) => r.feedback_rating as number | null)
-    .filter((r): r is number => typeof r === 'number')
+  const message = 'تعذر تحميل حالة الطلبات والتقييمات. حاول إعادة تحميل الصفحة.'
+  const ratings = requireSuccessfulQuery(ratingsResult, message) ?? []
+  requireSuccessfulQuery(pendingResult, message)
+  requireSuccessfulQuery(inProgressResult, message)
 
-  const avg =
-    ratings_list.length > 0
-      ? Math.round((ratings_list.reduce((a, b) => a + b, 0) / ratings_list.length) * 10) / 10
+  const ratingsList = ratings
+    .map((row) => row.feedback_rating as number | null)
+    .filter((rating): rating is number => typeof rating === 'number' && Number.isFinite(rating))
+
+  const averageRating =
+    ratingsList.length > 0
+      ? Math.round((ratingsList.reduce((total, rating) => total + rating, 0) / ratingsList.length) *
+          10) / 10
       : null
 
   return {
-    pending: pending.count ?? 0,
-    in_progress: inProgress.count ?? 0,
-    avg_rating: avg,
-    rated_count: ratings_list.length,
+    pending: pendingResult.count ?? 0,
+    in_progress: inProgressResult.count ?? 0,
+    avg_rating: averageRating,
+    rated_count: ratingsList.length,
   }
 }

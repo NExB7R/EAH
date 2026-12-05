@@ -199,27 +199,38 @@ export default async function MerchantDashboard() {
       <section>
         <header className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>أداء نشاطك</h2>
-          <span className={styles.sectionHint}>آخر 7 أيام</span>
+          <span className={styles.sectionHint}>ملخص المشاهدات والنتائج</span>
         </header>
         <div className={styles.kpiGrid}>
           <StatCard
             icon={EyeIcon}
-            label="مشاهدات النهاردة"
+            label="مشاهدات اليوم"
             value={stats.viewsToday}
             tone="purple"
           />
-          <StatCard icon={EyeIcon} label="مشاهدات الأسبوع" value={stats.viewsWeek} tone="purple" />
           <StatCard
-            icon={FileTextIcon}
-            label="طلبات النهاردة"
-            value={stats.ordersToday}
-            tone="gold"
+            icon={EyeIcon}
+            label="مشاهدات 7 أيام"
+            value={stats.viewsWeek}
+            tone="purple"
+          />
+          <StatCard
+            icon={EyeIcon}
+            label="مشاهدات 30 يومًا"
+            value={stats.viewsMonth}
+            tone="purple"
           />
           <StatCard
             icon={FileTextIcon}
-            label="طلبات الأسبوع"
-            value={stats.ordersWeek}
+            label="إجمالي الطلبات"
+            value={stats.ordersTotal}
             tone="gold"
+          />
+          <StatCard
+            icon={StarIcon}
+            label="عدد التقييمات"
+            value={stats.reviewsCount}
+            tone="teal"
           />
         </div>
       </section>
