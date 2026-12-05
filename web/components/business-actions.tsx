@@ -28,6 +28,7 @@ type Props = {
   businessSlug: string
   businessName: string
   isLoggedIn: boolean
+  ownerUserId: string | null
   isOpen: boolean
   contactOptions: ContactOption[]
   ordersEnabled: boolean
@@ -44,6 +45,7 @@ export default function BusinessActions({
   businessSlug,
   businessName,
   isLoggedIn,
+  ownerUserId,
   isOpen,
   contactOptions,
   ordersEnabled,
@@ -60,6 +62,7 @@ export default function BusinessActions({
   const [pending, setPending] = useState(false)
   const [contactPending, setContactPending] = useState<'phone' | 'whatsapp' | null>(null)
   const [contactMessage, setContactMessage] = useState<string | null>(null)
+  const [offlineMessage, setOfflineMessage] = useState<string | null>(null)
   const [contactMenuType, setContactMenuType] = useState<'phone' | 'whatsapp' | null>(null)
   const phoneOptions = contactOptions.filter((option) => option.method === 'phone')
   const whatsappOptions = contactOptions.filter((option) => option.method === 'whatsapp')
@@ -152,9 +155,16 @@ export default function BusinessActions({
     setPending(true)
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (!ownerUserId) {
+        setOfflineMessage('تعذر ربط العملية بحسابك. اتصل بالإنترنت وسجّل الدخول من جديد.')
+        setPending(false)
+        return
+      }
+      setOfflineMessage(null)
       const next = !fav
       setFav(next)
       await enqueue({
+        ownerUserId,
         type: 'favorite',
         payload: { businessId, action: next ? 'add' : 'remove' },
       })
@@ -174,9 +184,16 @@ export default function BusinessActions({
     setPending(true)
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (!ownerUserId) {
+        setOfflineMessage('تعذر ربط العملية بحسابك. اتصل بالإنترنت وسجّل الدخول من جديد.')
+        setPending(false)
+        return
+      }
+      setOfflineMessage(null)
       const next = !follow
       setFollow(next)
       await enqueue({
+        ownerUserId,
         type: 'follow',
         payload: { businessId, action: next ? 'add' : 'remove' },
       })

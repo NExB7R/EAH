@@ -13,9 +13,13 @@ export async function offlineOrQueue(
   action: () => Promise<{ ok: true } | { ok: false; error: string }>,
   queueType: PendingType,
   queuePayload: Record<string, unknown>,
+  ownerUserId: string,
 ): Promise<OfflineResult> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    await enqueue({ type: queueType, payload: queuePayload })
+    if (!ownerUserId) {
+      return { ok: false, error: 'تعذر تحديد الحساب المرتبط بالعملية. اتصل بالإنترنت وسجّل الدخول مجددًا.' }
+    }
+    await enqueue({ ownerUserId, type: queueType, payload: queuePayload })
     return { ok: true, queued: true }
   }
 

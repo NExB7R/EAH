@@ -8,6 +8,7 @@ export type PendingType = 'favorite' | 'follow' | 'like'
 
 export type PendingAction = {
   id?: number
+  ownerUserId: string
   type: PendingType
   payload: Record<string, unknown>
   createdAt: number
@@ -50,11 +51,22 @@ export async function flushQueue(): Promise<{ flushed: number; failed: number; d
   let discarded = 0
 
   for (const action of queue) {
+    if (
+      typeof action.ownerUserId !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        action.ownerUserId,
+      )
+    ) {
+      if (action.id) await idbDelete(STORES.pending, action.id)
+      discarded++
+      continue
+    }
+
     try {
       const res = await fetch('/api/offline/flush', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: action.type, payload: action.payload }),
+        body: JSON.stringify({ ownerUserId: action.ownerUserId, type: action.type, payload: action.payload }),
       })
 
       if (res.ok) {

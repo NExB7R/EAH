@@ -231,6 +231,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             businessSlug={business.slug}
             businessName={business.name}
             isLoggedIn={!!session}
+            ownerUserId={session?.userId ?? null}
             isOpen={isOpen}
             contactOptions={detail.contactOptions}
             ordersEnabled={ordersEnabled}

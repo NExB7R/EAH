@@ -15,6 +15,7 @@ export const dynamic = 'force-dynamic'
 // ═══════════════════════════════════════════════════════════
 
 const PayloadSchema = z.object({
+  ownerUserId: z.string().uuid().optional(),
   type: z.enum(['favorite', 'follow', 'like', 'review', 'comment']),
   payload: z.record(z.string(), z.unknown()),
 })
@@ -72,7 +73,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'invalid_payload' }, { status: 400 })
   }
 
-  const { type, payload } = parsed.data
+  const { ownerUserId, type, payload } = parsed.data
+
+  if (!ownerUserId || ownerUserId !== user.id) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'queue_owner_mismatch',
+        discard: true,
+        code: ownerUserId ? 'QUEUE_OWNER_MISMATCH' : 'QUEUE_OWNER_UNKNOWN',
+      },
+      { status: 409 },
+    )
+  }
 
   // 4. review/comment — form-data, غير قابل للـ queue
   if (type === 'review' || type === 'comment') {

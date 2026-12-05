@@ -26,11 +26,12 @@ describe('offlineOrQueue', () => {
     const action = vi.fn().mockResolvedValue({ ok: true })
 
     await expect(
-      offlineOrQueue(action, 'favorite', { businessId: 'business-1', action: 'add' }),
+      offlineOrQueue(action, 'favorite', { businessId: 'business-1', action: 'add' }, '00000000-0000-4000-8000-000000000001'),
     ).resolves.toEqual({ ok: true, queued: true })
 
     expect(action).not.toHaveBeenCalled()
     expect(mockedEnqueue).toHaveBeenCalledWith({
+      ownerUserId: '00000000-0000-4000-8000-000000000001',
       type: 'favorite',
       payload: { businessId: 'business-1', action: 'add' },
     })
@@ -40,7 +41,7 @@ describe('offlineOrQueue', () => {
     const action = vi.fn().mockResolvedValue({ ok: true })
 
     await expect(
-      offlineOrQueue(action, 'like', { commentId: 'comment-1', action: 'add' }),
+      offlineOrQueue(action, 'like', { commentId: 'comment-1', action: 'add' }, '00000000-0000-4000-8000-000000000001'),
     ).resolves.toEqual({ ok: true, queued: false })
 
     expect(action).toHaveBeenCalledOnce()
@@ -51,7 +52,7 @@ describe('offlineOrQueue', () => {
     const action = vi.fn().mockResolvedValue({ ok: false, error: 'تعذر الحفظ' })
 
     await expect(
-      offlineOrQueue(action, 'follow', { businessId: 'business-1', action: 'add' }),
+      offlineOrQueue(action, 'follow', { businessId: 'business-1', action: 'add' }, '00000000-0000-4000-8000-000000000001'),
     ).resolves.toEqual({ ok: false, error: 'تعذر الحفظ' })
 
     expect(mockedEnqueue).not.toHaveBeenCalled()

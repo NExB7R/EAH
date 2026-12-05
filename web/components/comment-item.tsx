@@ -84,6 +84,7 @@ export default function CommentItem({
           () => (next ? likeComment(comment.id, slug) : unlikeComment(comment.id, slug)),
           'like',
           { commentId: comment.id, action: next ? 'add' : 'remove' },
+          currentUserId ?? '',
         )
         if (!res.ok) {
           setLiked(!next)
