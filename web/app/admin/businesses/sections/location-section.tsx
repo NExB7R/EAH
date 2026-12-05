@@ -129,9 +129,19 @@ export default function LocationSection() {
           dir="rtl"
         />
       </div>
-      <span className={styles.hint}>
-        معاينة الموقع وفتح الخريطة بيستخدموا OpenStreetMap، من غير ربط بخدمة خرائط تجارية.
-      </span>
+      <div className={styles.field}>
+        <label className={styles.label}>Google Maps URL (اختياري)</label>
+        <input
+          name="map_url"
+          defaultValue={ctx.business.map_url ?? ''}
+          className={styles.input}
+          dir="ltr"
+          placeholder="https://maps.google.com/..."
+        />
+        <span className={styles.hint}>
+          الرابط الحالي يظل متاحًا بجانب معاينة الإحداثيات عبر OpenStreetMap. قرار الاستبدال يُراجع لاحقًا دون تعطيل الميزة.
+        </span>
+      </div>
       <SaveBar
         onClick={ctx.saveLocation}
         pending={ctx.pending}

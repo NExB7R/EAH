@@ -415,6 +415,7 @@ export async function saveLocation(businessId: string, formData: FormData): Prom
     latitude: latRaw === '' ? null : latRaw,
     longitude: lngRaw === '' ? null : lngRaw,
     address_text: fd(formData, 'address_text'),
+    map_url: fd(formData, 'map_url'),
   })
   if (!parsed.success) return parseError(parsed)
 
@@ -481,6 +482,7 @@ export async function saveLocation(businessId: string, formData: FormData): Prom
     .from('businesses')
     .update({
       address_text: parsed.data.address_text ?? null,
+      map_url: parsed.data.map_url ?? null,
     })
     .eq('id', businessId)
   if (addressError) return { ok: false, error: 'الموقع اتحفظ لكن تعذر حفظ العنوان' }
