@@ -29,12 +29,13 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       EAH_BACKUP_AGE_RECIPIENT: ${{ secrets.EAH_BACKUP_AGE_RECIPIENT }}
+      EAH_BACKUP_CONFIRMATION: ${{ inputs.confirmation }}
 
     steps:
       - name: Check manual owner confirmation
         run: |
           set -euo pipefail
-          if [[ "${{ inputs.confirmation }}" != "BACKUP-EAH-PRELAUNCH" ]]; then
+          if [[ "${EAH_BACKUP_CONFIRMATION:-}" != "BACKUP-EAH-PRELAUNCH" ]]; then
             echo "::error::Explicit backup confirmation did not match."
             exit 1
           fi
