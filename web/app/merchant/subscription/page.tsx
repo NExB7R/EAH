@@ -11,7 +11,6 @@ import {
 import { getUserSession } from '@/lib/data/user'
 import { getMyBusiness, getMySubscription } from '@/lib/data/merchant'
 import { getSubscriptionPlans, FEATURE_LABEL } from '@/lib/data/subscriptions'
-import { getPublicContactSettings } from '@/lib/data/site-settings'
 import type { PlanFeatureKey } from '@/lib/data/subscriptions'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -45,10 +44,9 @@ export default async function MerchantSubscriptionPage() {
   const business = await getMyBusiness(session.userId)
   if (!business) redirect('/merchant')
 
-  const [subscription, plans, contactLinks] = await Promise.all([
+  const [subscription, plans] = await Promise.all([
     getMySubscription(business.id),
     getSubscriptionPlans(),
-    getPublicContactSettings(),
   ])
 
   const isPending = subscription?.status === 'pending'
@@ -159,30 +157,22 @@ export default async function MerchantSubscriptionPage() {
         </div>
       )}
 
-      {/* Trial message */}
+      {/* Trial conversion reminder — no review or social post is required */}
       {isTrial && daysLeft <= 15 && (
         <div className={styles.trialMsg}>
           <span className={styles.trialMsgIcon}>
             <SparklesIcon size={20} />
           </span>
           <div className={styles.trialMsgBody}>
-            <strong>عايز تكمّل التجربة 15 يوم كمان؟</strong>
-            <p>تقدر تراجع خيارات التواصل المعتمدة أو تتابع من مركز المساعدة.</p>
+            <strong>تجربتك قربت تخلص</strong>
+            <p>
+              فاضل {daysLeft} يوم. قارن الباقات لو المزايا مفيدة لنشاطك؛ وعند انتهاء التجربة يرجع
+              النشاط تلقائيًا للباقة الأساسية من غير حذف صفحته أو بياناته، ومن غير أي خصم تلقائي.
+            </p>
           </div>
-          {contactLinks.supportWhatsappUrl ? (
-            <a
-              href={`${contactLinks.supportWhatsappUrl}?text=${encodeURIComponent('عايز أكمّل التجربة المجانية')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.trialMsgBtn}
-            >
-              تواصل على واتساب
-            </a>
-          ) : (
-            <Link href="/contact" className={styles.trialMsgBtn}>
-              خيارات التواصل
-            </Link>
-          )}
+          <Link href="/pricing" className={styles.trialMsgBtn}>
+            قارن الباقات
+          </Link>
         </div>
       )}
 
