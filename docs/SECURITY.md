@@ -13,7 +13,7 @@
 
 | المرحلة | النطاق | الحالة عند آخر مراجعة |
 |---|---|---|
-| 1 | البنية، الإعدادات، Git/CI، الاعتماديات والأسرار | جرد Git/CI واكتمال Quality Gate؛ تدقيق الاعتماديات كشف 11 advisory في شجرة التطوير (1 Critical و1 High و9 Moderate)، وفحص الإنتاج نجح؛ تحليل السلسلة وتحديث الحزم ومراجعة تاريخ الأسرار ما زالت مفتوحة |
+| 1 | البنية، الإعدادات، Git/CI، الاعتماديات والأسرار | جرد Git/CI؛ تم إغلاق 11 advisory في شجرة التطوير بتحديثات lockfile غير كاسرة، واجتازت شجرة الاعتماديات كاملة التدقيق والتثبيت والبناء والاختبارات. مراجعة تاريخ الأسرار وإعدادات CI/branch protection ما زالت مفتوحة |
 | 2 | الهوية والمصادقة والجلسات | غير مكتمل؛ Auth Advisor أظهر أن Leaked Password Protection معطلة، ولم تتغير إعدادات Auth |
 | 3 | الصلاحيات والملكية وIDOR | بدأ؛ تأكدت ثغرتا وصول عابر للحسابات في `can_interact(uuid)` و`get_user_badges(uuid)`، ولم تُراجع كل مسارات التطبيق بعد |
 | 4 | PostgreSQL وSupabase وRLS وStorage وRPC | فحص حيّ للقراءة فقط؛ إصلاحات Git موجودة لكن غير مطبقة، واختبارات قاعدة البيانات محجوبة لغياب QA معزولة |
@@ -22,6 +22,13 @@
 | 7 | الخصوصية والملفات وPWA وCache | لم يكتمل |
 | 8 | منع الإساءة وRate Limiting والمراقبة | لم يكتمل |
 | 9 | مراجعة مستقلة واختبار نهائي | لم يبدأ؛ لا يُعتمد الإطلاق قبل إتمامه |
+
+### اعتماديات JavaScript — 2026-12-05
+
+- تم إغلاق نتائج npm الـ11 في شجرة التطوير (1 Critical، 1 High، 9 Moderate) عبر تحديثات transitive غير كاسرة؛ لا تغيير في `web/package.json`، والتغيير الوحيد في هذا الإصلاح هو `web/package-lock.json`.
+- تحديث lockfile: `f3d8cb849c38e744a95bde3af797eb6f74b9940e`.
+- تحقق GitHub Actions: `47561193792` نجح في `npm audit --audit-level=low` للشجرة كاملة، و`npm ci`، وTypeScript، وESLint، وPrettier للـmanifests، وStylelint، وWebpack Build، و53 QA fixture test، وVitest، وproduction audit، وKnip، وjscpd. ثبت Gitleaks بإصدار ثابت وبصمة SHA-256 موثقة واجتاز hook الأسرار قبل commit.
+- أزيل `.github/workflows/security-deps-remediation-once.yml` بعد إتمام المهمة؛ لا يبقى runner أو workflow مؤقت في المشروع.
 
 ### إصلاحات كود الطلبات — 2026-12-05
 
