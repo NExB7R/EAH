@@ -45,6 +45,8 @@
 - بصمة MD5 في سجل البحث تظل مخاطرة مستقلة تحتاج HMAC بمفتاح سري.
 - الحالة: **CODE STAGED — OWNER PRODUCT APPROVAL + DATABASE MIGRATION + pgTAP PENDING**.
 
+- **خصوصية سجل بحث الهاتف:** أضيفت إلى Migration المقترحة آلية HMAC-SHA256 بمفتاح عشوائي 256-bit يُولد مرة واحدة في `private.phone_search_hmac_keys`، مع منع قراءة الجدول من `PUBLIC/anon/authenticated/service_role`. استبدلت MD5 غير المملح في دالة RPC المقترحة وأضيفت assertions للتحقق من حماية المفتاح وغياب MD5. لا تصبح الحماية نافذة إلا بعد تطبيق Migration واختبارها على قاعدة معتمدة.
+
 ### سياسة تخزين صوت طلبات قديمة — 2026-12-05
 
 - فحص `storage.buckets` و`pg_policies` مباشرة أظهر أن `order-voice` bucket خاص وحده الأقصى 5MB، ويحتوي حاليًا **0 objects**.

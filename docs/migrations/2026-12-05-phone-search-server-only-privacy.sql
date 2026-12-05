@@ -3,6 +3,22 @@
 -- one-argument authenticated RPC is deliberately removed.
 BEGIN;
 
+-- Keep the phone-search audit digest resistant to offline phone-number guessing.
+-- This key is database-private, generated once, and never granted to API roles.
+CREATE TABLE IF NOT EXISTS private.phone_search_hmac_keys (
+  singleton boolean PRIMARY KEY DEFAULT TRUE CHECK (singleton IS TRUE),
+  secret bytea NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+REVOKE ALL PRIVILEGES
+ON TABLE private.phone_search_hmac_keys
+FROM PUBLIC, anon, authenticated, service_role;
+
+INSERT INTO private.phone_search_hmac_keys (singleton, secret)
+VALUES (TRUE, extensions.gen_random_bytes(32))
+ON CONFLICT (singleton) DO NOTHING;
+
 DROP FUNCTION IF EXISTS public.search_customer_by_phone(text);
 DROP FUNCTION IF EXISTS public.search_customer_by_phone(text, uuid);
 
@@ -25,6 +41,7 @@ DECLARE
   v_hour_count integer := 0;
   v_day_count integer := 0;
   v_phone_hash text;
+  v_hmac_key bytea;
   v_business jsonb;
   v_mode text;
   v_show_name boolean;
@@ -81,9 +98,19 @@ BEGIN
     END IF;
 
     v_phone_e164 := '+20' || v_digits;
-    -- Kept compatible with the existing audit table. HMAC replacement remains
-    -- a separate follow-up because it requires a protected database secret.
-    v_phone_hash := md5(v_phone_e164);
+    SELECT secret
+    INTO v_hmac_key
+    FROM private.phone_search_hmac_keys
+    WHERE singleton IS TRUE;
+
+    IF v_hmac_key IS NULL THEN
+      RAISE EXCEPTION 'phone_search_hmac_key_missing';
+    END IF;
+
+    v_phone_hash := encode(
+      extensions.hmac(convert_to(v_phone_e164, 'UTF8'), v_hmac_key, 'sha256'),
+      'hex'
+    );
 
     SELECT
       p.id,

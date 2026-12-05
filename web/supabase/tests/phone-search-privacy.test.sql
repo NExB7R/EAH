@@ -1,7 +1,7 @@
 -- Phone lookup must remain server-only and follow the approved reputation policy.
 BEGIN;
 
-SELECT plan(10);
+SELECT plan(12);
 
 SELECT ok(
   to_regprocedure('public.search_customer_by_phone(text, uuid)') IS NOT NULL,
@@ -67,6 +67,29 @@ SELECT ok(
     IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)
   ) = 0,
   'phone lookup reads from the existing business_branches table'
+);
+
+SELECT ok(
+  NOT has_table_privilege('anon', 'private.phone_search_hmac_keys', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'private.phone_search_hmac_keys', 'SELECT')
+  AND NOT has_table_privilege('service_role', 'private.phone_search_hmac_keys', 'SELECT'),
+  'the private phone HMAC key is unreadable by API roles'
+);
+
+SELECT ok(
+  position(
+    'extensions.hmac'
+    IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)
+  ) > 0
+  AND position(
+    'md5('
+    IN lower(pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure))
+  ) = 0
+  AND position(
+    'private.phone_search_hmac_keys'
+    IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)
+  ) > 0,
+  'phone audit digest uses the private HMAC key instead of unsalted MD5'
 );
 
 SELECT * FROM finish();
