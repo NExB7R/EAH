@@ -81,7 +81,11 @@ export default function PlanCard({ plan, ctaHref, ctaLabel }: Props) {
         </span>
       </div>
 
-      {plan.code === SELLER_TRIAL_PLAN_CODE && plan.trial_days > 0 && !isFree && (
+      {plan.code === SELLER_TRIAL_PLAN_CODE &&
+        Number.isInteger(plan.trial_days) &&
+        plan.trial_days > 0 &&
+        plan.trial_days <= 365 &&
+        !isFree && (
         <div className={styles.trial}>
           ✨ تجربة لمرة واحدة لمدة {plan.trial_days} يومًا بعد نشر النشاط وبدء التجربة
         </div>
