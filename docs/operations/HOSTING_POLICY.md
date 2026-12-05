@@ -47,8 +47,7 @@ Use Netlify Free only as a temporary private QA runtime while EAH remains pre-la
 ## Branch state and next QA gate
 - GitHub repository: `NExB7R/EAH`; default branch: `main`.
 - Netlify's GitHub App is limited to the EAH repository.
-- Latest verified `main` head during this review: `fb818d7f1ae4f5af080651cf7da0fb86441ee06d`.
-- `netlify-qa` was last verified at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`; compare showed it was 15 commits behind the reviewed `main`.
+- `netlify-qa` was last verified at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`. A later compare showed `main` 21 commits ahead before the final documentation updates in this review; re-run the compare immediately before synchronizing because `main` may continue to advance.
 - Do not sync `netlify-qa` yet: pushing to this allowed branch can automatically start its Branch Deploy. Wait until Pull Request previews are disabled and the required Netlify environment values are entered and reviewed.
 - After those gates, synchronize `netlify-qa` to the reviewed `main` commit and allow one deliberate private Branch Deploy build.
 - Do not press Publish or promote the branch deploy to Production.
