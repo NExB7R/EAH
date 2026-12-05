@@ -57,6 +57,7 @@ export default async function MerchantSubscriptionPage() {
   const expiryState = getSubscriptionExpiryState(
     {
       status: subscription?.status ?? 'none',
+      isTrial: subscription?.is_trial ?? false,
       planCode: subscription?.plan?.code ?? null,
       expiresAt: subscription?.expires_at ?? null,
     },
