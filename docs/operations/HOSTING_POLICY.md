@@ -7,7 +7,6 @@ Use Netlify Free only as a temporary private QA runtime while EAH remains pre-la
 - No Netlify Production publish or Vercel Production deployment unless the owner explicitly requests a public release.
 - A successful build, a QA preview, or the 2026-12-16 review date does not authorize Production publishing.
 - Keep Vercel configured but do not trigger, promote, or alias a Production deployment.
-- Keep Netlify Deploy Previews disabled.
 - Never enable all-branch deployment. The only QA branch permitted is `netlify-qa`.
 - Do not change DNS, primary domains, or public routing.
 - Do not trigger paid upgrades or enable paid features.
@@ -20,37 +19,44 @@ Use Netlify Free only as a temporary private QA runtime while EAH remains pre-la
 - Next.js output directory: `.next`.
 - Node.js build runtime: 22.
 - Use Netlify's automatically managed Next.js/OpenNext adapter; do not pin an adapter version unless a verified compatibility issue requires it.
-- The repository contains production and Deploy Preview ignore guards. However, the first import build ran in `production` context, so the UI branch controls below are mandatory; do not rely on TOML comments or ignore configuration alone.
-- Set the Netlify Production branch to the inert `netlify-prod-lock` branch and do not push updates to that branch.
-- Configure Branch deploys to the single named branch `netlify-qa`; never select All.
-- Keep Deploy Previews disabled.
-- Keep the QA site/project visibility Private and verify that setting in Project configuration before enabling the QA branch deploy.
+- The first import build ran in `production` context despite the repository ignore guard. UI branch controls are mandatory; do not rely on TOML comments or ignore configuration alone.
+- The Netlify UI now has Production branch `netlify-prod-lock`; do not push or merge application changes to this inert branch.
+- Branch previews are set to **Only the branches I choose**, with `netlify-qa` added as the sole permitted branch.
+- Keep the site and previews Private.
+- The owner confirmed enabling **Lock production deploys to Git**. This restricts the allowed source of Production publishing; it is not the same as disabling auto-publishing of Git Production deploys.
+- The Manage summary still showed `auto publishing on`, while the site showed `Not published yet`. There is no published Production version to lock. The inert Production branch is therefore a required additional control; never push to it or press Publish.
+- Pull Request previews were still enabled as `Every pull request gets its own preview link` in the latest screenshot. Turn this off before any QA build.
+- Keep Branch previews restricted to `netlify-qa`; never select All.
 
-## Access and secrets
-- The Netlify preview UI displayed a `Private` label, but project-level visibility must still be confirmed in settings.
-- Do not treat an unlisted URL or a no-index header as access control.
-- Runtime environment values must be added through Netlify's private environment-variable UI only after reviewing the required keys. Never put secret values in this document, Git, screenshots, or chat.
-- Supabase remains the existing project; no data migration or database modification is part of this hosting change.
+## Access, permissions, and secrets
+- Dashboard verified: **Who can see it = Private · only you**; **Team permissions = Only you**.
+- The Previews section also showed **Private · only you**.
+- At last observation, Netlify showed Free plan and `0 of 300 credits used`; no environment variables had been configured.
+- Required runtime environment inventory is in [NETLIFY_QA_ENVIRONMENT.md](./NETLIFY_QA_ENVIRONMENT.md). Actual values must be added only through Netlify's private Keys and secrets UI and scoped to `netlify-qa`.
+- Never copy secrets into this document, Git, screenshots, or chat.
+- Supabase remains the existing EAH project; no data migration or database modification is part of this hosting change.
 
 ## Build incident — 2026-12-05
 - The owner pressed `Start building`; Netlify created Version 0 from `main`, in `production` context.
-- Dependency installation and Next.js/Webpack compilation succeeded. The build failed during TypeScript validation.
+- Dependency installation and Next.js/Webpack compilation succeeded. The build failed during TypeScript validation with an unbound `growth` identifier in the analytics page and an incorrect assumption about the Supabase nested plan relation shape.
+- The latest source on `main` binds `growth` in the Promise.all result and has since refactored growth metrics to handle paginated, non-QA business IDs and array/scalar relation types. The fixes are source-level only until a fresh typecheck/build succeeds.
 - The detailed record is in [NETLIFY_BUILD_INCIDENT_2026-12-05.md](./NETLIFY_BUILD_INCIDENT_2026-12-05.md).
-- Current `main` contains the growth-result binding correction (commit `cb9c9e8e50caa2556f7c7a1f7bfc2d14c8d7f335`) and the current growth-metrics type accepts scalar and array Supabase relations. A successful Netlify rebuild has not yet verified these corrections.
-- No successful deploy or Publish action is evidenced. The failed build did not produce a usable preview.
-- The supplied log does not prove how many credits were consumed. Review Netlify Usage/Activity before authorizing another build.
+- No successful deploy or Publish action is evidenced. The site still showed `Not published yet`.
+- The supplied build log does not establish actual credit consumption; review Usage/Activity before and after the next deliberate QA build.
 
 ## Branch state and next QA gate
 - GitHub repository: `NExB7R/EAH`; default branch: `main`.
 - Netlify's GitHub App is limited to the EAH repository.
-- The original `netlify-qa` branch was found to be divergent and 27 commits behind `main`; it must be synchronized with the current `main` snapshot before any QA build.
-- Branch deploys are off by default in Netlify. Enable only `netlify-qa` after confirming Private visibility, Production branch lock, and Deploy Previews disabled.
-- Do not trigger another build until the branch and UI gates are all confirmed. The goal is one deliberate QA build, not repeated production attempts.
+- Latest verified `main` head during this review: `fb818d7f1ae4f5af080651cf7da0fb86441ee06d`.
+- `netlify-qa` was last verified at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`; compare showed it was 15 commits behind the reviewed `main`.
+- Do not sync `netlify-qa` yet: pushing to this allowed branch can automatically start its Branch Deploy. Wait until Pull Request previews are disabled and the required Netlify environment values are entered and reviewed.
+- After those gates, synchronize `netlify-qa` to the reviewed `main` commit and allow one deliberate private Branch Deploy build.
+- Do not press Publish or promote the branch deploy to Production.
 
 ## Temporary cost policy
 - Stay on Netlify Free.
-- Treat build activity, server execution, requests, and data transfer as metered credit usage.
-- Prefer local checks and avoid repeated remote builds. Trigger only one deliberate QA branch build after all safety and environment checks are ready.
+- Netlify's current credit-based plan documentation says Branch Deploys and Deploy Previews themselves do not consume deploy credits; compute used by preview functions/server runtime is still metered. Review actual Usage/Activity rather than assuming every preview build is free in all respects.
+- Avoid repeated remote builds. Run one deliberate QA build only after all privacy, branch, environment, and code checks are ready.
 - Review remaining credits and Activity after that test.
 
 ## Review date
