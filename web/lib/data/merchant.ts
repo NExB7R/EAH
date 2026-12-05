@@ -254,6 +254,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
       currentSubscription: current
         ? {
             status: current.status,
+            planCode: (current.plan as { code?: string | null } | null)?.code ?? null,
             planPriceEgp:
               (current.plan as { price_egp?: number | string | null } | null)?.price_egp ?? null,
           }
