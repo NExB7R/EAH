@@ -10,7 +10,8 @@
 - أضيفت `docs/GROWTH_AND_MONETIZATION_STRATEGY.md` كمرجع لخطة اكتساب البايعين والمشترين والإيرادات ومؤشرات التفعيل والتحويل والإعلانات. بقيت دورة الحملات الحديثة على `ad_campaigns/ad_creatives/ad_events` غير موصولة، كما أن `ad_slot_pricing` الحية فارغة؛ لم نعرض قياسات إعلان غير موجودة ولم نغيّر الأسعار.
 - فحص Supabase الحي قراءةً فقط: علامة Runtime غير موجودة، وRPC التجربة القديمة ما زالت `SECURITY DEFINER` مع `search_path=public`، و3 سجلات اشتراك نشطة لها `plan_id IS NULL`. لم تُغيّر أي اشتراكات أو أسعار أو دوال أو بيانات حية، ولم يُطبّق أي migration.
 - اختبار pgTAP المجهز في Git صار `plan(38)` / 38 assertion، لكنه **لم يُنفذ**؛ وظيفة `rls-tests` تتخطى تطبيق migrations وتشغيل pgTAP/RLS لعدم توفر قاعدة غير إنتاجية.
-- Quality Gate وCodeQL وInvariants وContext Map نجحت على كود SHA `98cb26ff05444557ccf4d6df45675d59a21e5af7` (Quality Gate `47568294362`). تعديلات Basic مفتوحة المدة واختبار pgTAP الأخير جاءت بعد ذلك في commits لاحقة؛ لذلك تحتاج دورة Quality Gate جديدة قبل اعتبار آخر دفعة متحققة بالكامل. لا يوجد Deploy.
+- **التحقق النهائي بعد تعديلات Basic ولوحة الأدمن:** Quality Gate نجحت على آخر SHA برمجي `72bd36a9d1b527316c031b97535d2d4bf496793a` (run `47569562764`): TypeScript، ESLint، Prettier للملفات المعدلة، Stylelint، Webpack Build، QA fixture safety، Unit Tests، npm audit للإنتاج، Knip وjscpd كلها PASS. CodeQL `47569562630` وInvariants `47569562715` وContext Map `47569562699` نجحت. أُصلح اختبار QA واحد كان يفتقد استيراد `verifyPrelaunchBackupManifest` ثم نجحت مجموعة QA fixture. ملف توثيق تشغيلي فقط أُضيف بعد SHA البرمجي هذا؛ لم تتغير ملفات runtime بعده.
+- وظيفة `rls-tests` أنهت التشغيل بحالة job success لكن خطوات إعداد DB/pgTAP وتطبيق migrations واختبارات RLS كانت **SKIPPED**؛ لا توجد نتيجة pgTAP/RLS منفذة على قاعدة QA. لا يوجد Deploy.
 
 ---
 
