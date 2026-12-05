@@ -44,9 +44,12 @@ export type AdSlot = {
   display_order: number
 }
 
-function normalizePlanFeatures(code: string, rawFeatures: unknown): PlanFeatureKey[] {
+export function normalizePlanFeatures(code: string, rawFeatures: unknown): PlanFeatureKey[] {
   const features = Array.isArray(rawFeatures)
-    ? (rawFeatures.filter((feature): feature is PlanFeatureKey => typeof feature === 'string') as PlanFeatureKey[])
+    ? rawFeatures.filter(
+        (feature): feature is PlanFeatureKey =>
+          typeof feature === 'string' && Object.prototype.hasOwnProperty.call(FEATURE_LABEL, feature),
+      )
     : []
   const normalized: PlanFeatureKey[] = []
   for (const feature of features) {
