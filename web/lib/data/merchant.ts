@@ -48,7 +48,7 @@ export type MerchantSubscription = {
   status: string
   is_trial: boolean
   starts_at: string
-  expires_at: string
+  expires_at: string | null
   plan: {
     code: string
     name_ar: string
@@ -269,7 +269,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
     status: 'none',
     is_trial: false,
     starts_at: '',
-    expires_at: '',
+    expires_at: null,
     plan: null,
     trial_available,
     pending_request: pendingRequest,
