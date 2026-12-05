@@ -644,7 +644,7 @@
 
 .growthNotes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--purple-2-12);
