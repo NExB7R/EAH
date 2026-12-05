@@ -22,7 +22,7 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 - **Acceptance still needed:** compare screenshots at 320/390/tablet/desktop, inspect a real activity with valid images, one without cover image, and one with/without contact channels. Verify no layout shift or horizontal overflow. The user’s newest activity-detail screenshot still shows an old “رجوع الأنشطة” control; that control is absent from the current main source and must be rechecked after local sync.
 
 ### Phase 1.5 — Subscription trial and conversion integrity
-- The seller trial is a rolling 30-day entitlement on the existing `featured_monthly` plan, available once per merchant-created business after the activity is approved, published and linked to its owner.
+- The seller trial is a rolling 30-day entitlement on the existing `featured_monthly` plan, available once per published business after a merchant owner is explicitly linked, regardless of whether the seller or admin created the listing. Unowned listings are never trial-eligible.
 - The trial starts only when the owner explicitly starts it; the public launch date does not shorten an individual seller's 30 days.
 - Trial feature access must use the same plan-feature and date checks as paid subscriptions. A trial receives only features actually present on its plan.
 - The current `featured_monthly` plan includes basic stats, offers, featured badge, trend eligibility and review replies; it does not include `full_stats` or `featured_home`. Do not promise those features during this trial.
