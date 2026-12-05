@@ -134,7 +134,7 @@ npm run qa:fixtures -- cleanup --batch <batch-code> --confirm CLEAN-EAH-QA-BATCH
 
 ### تحقق هوية الأدمن وحماية الملفات المحلية — 2026-12-05
 
-- قبل تسجيل أي دفعة، يتحقق Seeder من وجود `super_admin` واحد فقط، ويتأكد من تطابق معرفه بين `user_roles` و`profiles` وAuth. لا يتحقق من رقم هاتف الأدمن داخل Seeder؛ رقم الدخول وكلمة المرور يظلان متغيري بيئة محليين يستخدمهما Playwright فقط.
+- قبل تسجيل أي دفعة، يطلب Seeder `EAH_E2E_ADMIN_PHONE` محليًا، ويتحقق من وجود `super_admin` واحد فقط. يطابق الهاتف بعد تطبيعه مع `profiles.phone` أو `profiles.phone_e164`، وبريد Auth المتوقع، ونتيجة `is_phone_registered`، ثم يتأكد من تطابق معرف الدور والـProfile وAuth. كلمة مرور الأدمن لا يقرأها Seeder؛ يستخدمها Playwright محليًا فقط.
 - لا ينشئ Seeder حساب أدمن. كلمة مرور الأدمن لا تُقرأ أو تُخزن بواسطة Seeder؛ تستخدمها Playwright من EAH_E2E_ADMIN_PASSWORD محليًا فقط. ملف الدفعة يحوي حسابات المشتري والبايعين الاصطناعية فقط.
-- إذا لم يجد Seeder حساب `super_admin` واحدًا فقط مرتبطًا بصف Profile وصف Auth لهما نفس المعرف، يتوقف قبل تسجيل دفعة أو إنشاء أي حساب. لا يتحقق من رقم الهاتف الذي ستستخدمه Playwright.
+- إذا لم يطابق رقم الهاتف المحلي هوية الأدمن الوحيدة في الدور والـProfile وAuth، أو لم يرجع RPC نتيجة مطابقة، يتوقف Seeder قبل تسجيل دفعة أو إنشاء أي حساب.
 - جميع ملفات qa-test-credentials-*.local.json ومجلد web/.eah-prelaunch-backups مستثناة من Git.
