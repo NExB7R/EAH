@@ -25,19 +25,23 @@ describe('canStartSellerTrial', () => {
     expect(canStartSellerTrial({ ...eligible, hasPendingRequest: true })).toBe(false)
   })
 
-  it('allows no current plan or an active free base plan only', () => {
+  it('allows no current plan or the active zero-price Basic plan only', () => {
     expect(canStartSellerTrial(eligible)).toBe(true)
     expect(canStartSellerTrial({
       ...eligible,
-      currentSubscription: { status: 'active', planPriceEgp: '0.00' },
+      currentSubscription: { status: 'active', planCode: 'basic', planPriceEgp: '0.00' },
     })).toBe(true)
     expect(canStartSellerTrial({
       ...eligible,
-      currentSubscription: { status: 'active', planPriceEgp: '150.00' },
+      currentSubscription: { status: 'active', planCode: 'other_free_plan', planPriceEgp: '0.00' },
     })).toBe(false)
     expect(canStartSellerTrial({
       ...eligible,
-      currentSubscription: { status: 'trial', planPriceEgp: '150.00' },
+      currentSubscription: { status: 'active', planCode: 'featured_monthly', planPriceEgp: '150.00' },
+    })).toBe(false)
+    expect(canStartSellerTrial({
+      ...eligible,
+      currentSubscription: { status: 'trial', planCode: 'featured_monthly', planPriceEgp: '150.00' },
     })).toBe(false)
   })
 
