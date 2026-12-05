@@ -860,3 +860,10 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | VERCEL-DEPLOYMENT-BLOCKED-2026-12-05 | **BLOCKED — EXTERNAL ACCOUNT** | لم يوجد Deployment للـSHA `9beefcfaa2c8c9e6852a57d68b69c9f427f20b3e`. أحدث Production Deployment ظاهر كان READY على `62e152d3a1d834416a4a307a279a9403298fb18f` بتاريخ `2026-11-14T22:02:13Z`. فحص Vercel الجديد يعرض حظر حساب النشر. | لا تدّعِ أن الميزات أو Cron نشطة في Production. يلزم حل حظر الحساب وإنتاج نشر ناجح، ثم تحقق من تشغيل Cron ووجود `CRON_SECRET`. |
 
 **حالة التحقق:** SHA الكود `9beefcfaa2c8c9e6852a57d68b69c9f427f20b3e` اجتاز Quality Gate [47548108229](https://github.com/NExB7R/EAH/actions/runs/47548108229)، CodeQL [47548108176](https://github.com/NExB7R/EAH/actions/runs/47548108176)، Invariants [47548108180](https://github.com/NExB7R/EAH/actions/runs/47548108180)، وContext Map [47548108215](https://github.com/NExB7R/EAH/actions/runs/47548108215). لم تُنفذ اختبارات Supabase/RLS على QA، ولم يحدث Deploy أو تعديل بيانات أو schema أو RLS أو أسرار.
+
+
+### تحديث 2026-12-05 — محتوى التنبيهات التشغيلية
+
+- commit `e9cb196fbef6b16e04964a99f98c613598e11f80` يجعل التنبيه الدوري يوضح معنى الفحص والخطوة الآمنة المناسبة لكل مجال معروف، ويجعل إشعار الخطأ العالي/الحرج يشير إلى تحليل الحادثة بالذكاء الاصطناعي. الإرشادات ثابتة وآمنة، ولا تقتبس نص الخطأ الخام.
+- نجحت Quality Gate [47548933624](https://github.com/NExB7R/EAH/actions/runs/47548933624)، CodeQL [47548933674](https://github.com/NExB7R/EAH/actions/runs/47548933674)، Invariants [47548933762](https://github.com/NExB7R/EAH/actions/runs/47548933762)، وContext Map [47548933670](https://github.com/NExB7R/EAH/actions/runs/47548933670). RLS pgTAP والمigrations وRLS Audit كانت `skipped` لغياب QA مستقلة، لا ناجحة.
+- إعداد Cron موجود ويستخدم CRON_SECRET الإنتاجي الذي تم التحقق من وجوده دون كشف قيمته؛ لكنه لم يصبح نشطًا لأن Vercel لم ينشئ نشرًا للـSHA الجديد. أحدث Production Deployment ظاهر بقي على SHA `62e152d3a1d834416a4a307a279a9403298fb18f` بتاريخ `2026-11-14T22:02:13Z`.
