@@ -172,7 +172,7 @@ async function createBusiness(supabase, registry, batchCode, item) {
     await supabase.from('businesses').delete().eq('id', data.id)
     throw failure
   }
-  return { id: data.id, key: item.key, slug: item.slug }
+  return { id: data.id, key: item.key, slug: item.slug, name: item.name }
 }
 
 async function createBranch(supabase, registry, businessId, item) {
@@ -771,6 +771,12 @@ async function main() {
       notifications,
       announcements,
       businessActivities,
+      e2e: {
+        publishedBusinessSlug: activities.find((item) => item.key === 'merchant-owner-public')?.slug ?? null,
+        draftBusinessName: plan.businesses.find((item) => item.key === 'admin-ownerless-draft')?.name ?? null,
+        merchantOwnerBusinessName: plan.businesses.find((item) => item.key === 'merchant-owner-public')?.name ?? null,
+        merchantOutsiderBusinessName: plan.businesses.find((item) => item.key === 'merchant-outsider-public')?.name ?? null,
+      },
       trial,
       basicSubscriptions,
     }
