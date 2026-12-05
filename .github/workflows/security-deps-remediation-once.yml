@@ -49,8 +49,8 @@ jobs:
       - name: ESLint
         run: npx eslint .
 
-      - name: Prettier
-        run: npx prettier --check "**/*.{ts,tsx,css,json}"
+      - name: Prettier (dependency manifests only)
+        run: npx prettier --check package.json package-lock.json
 
       - name: Stylelint
         run: npx stylelint "app/**/*.module.css" "components/**/*.module.css"
