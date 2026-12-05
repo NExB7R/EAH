@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
-import { isMissingSellerTrialRpc, SELLER_TRIAL_DAYS } from '@/lib/subscription-policy'
+import { isMissingSellerTrialRpc, SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
 import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
 
 // ═══════════════════════════════════════════════════════════
@@ -178,6 +178,29 @@ export async function startFreeTrial(): Promise<Result> {
     }
   }
 
+  const { data: trialPlan, error: trialPlanError } = await supabase
+    .from('subscription_plans')
+    .select('id, price_egp, trial_days, is_active')
+    .eq('code', SELLER_TRIAL_PLAN_CODE)
+    .eq('is_active', true)
+    .maybeSingle()
+
+  if (trialPlanError || !trialPlan) {
+    return { ok: false, error: 'باقة التجربة غير متاحة حاليًا. باقتك الحالية لم تتغير.' }
+  }
+
+  const trialDays = Number(trialPlan.trial_days)
+  if (
+    !trialPlan.is_active ||
+    !Number.isFinite(Number(trialPlan.price_egp)) ||
+    Number(trialPlan.price_egp) <= 0 ||
+    !Number.isInteger(trialDays) ||
+    trialDays < 1 ||
+    trialDays > 365
+  ) {
+    return { ok: false, error: 'إعدادات باقة التجربة غير صالحة. لم يتم تغيير باقتك الحالية.' }
+  }
+
   // نادي الـ RPC بـ service role (RLS متقفل على الدالة)
   const { createServiceClient } = await import('@/lib/supabase/service')
   let admin: ReturnType<typeof createServiceClient>
@@ -188,7 +211,7 @@ export async function startFreeTrial(): Promise<Result> {
   }
   const { data, error } = await admin.rpc('start_business_trial', {
     p_business_id: biz.id,
-    p_days: SELLER_TRIAL_DAYS,
+    p_days: trialDays,
     p_actor_user_id: user.id,
   })
 
@@ -226,7 +249,7 @@ export async function startFreeTrial(): Promise<Result> {
       userId: user.id,
       type: 'admin',
       title: '🎉 بدأت تجربتك المجانية',
-      body: `بدأت تجربة باقة مميز لمدة ${SELLER_TRIAL_DAYS} يومًا. تشمل الشارة والعروض وأهلية الترند والإحصائيات الأساسية والرد على التقييمات.`,
+      body: `بدأت تجربة باقة مميز لمدة ${trialDays} يومًا. المزايا المتاحة موضحة في صفحة الاشتراك.`,
       deepLink: '/merchant/subscription',
     })
   } catch (notificationError) {
