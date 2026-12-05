@@ -1008,3 +1008,7 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 - اتصال Supabase MCP المتاح سمح بفحوص SQL للقراءة فقط، لكنه لا يوفر artifact كاملًا قابلًا للتنزيل ليحل محل `roles.sql` و`schema.sql` و`data.sql`.
 - **الإجراء:** استعادة مسار Backup محلي موثوق (إصلاح اتصال Session Pooler وتوفير Docker/CLI متوافق، أو مسار تصدير مدعوم مكافئ) ثم التحقق من manifest وSHA-256. لا تُطبّق migrations أو Registry ولا تشغّل Seeder/Cleanup قبل اجتياز هذا الحاجز.
 - لا تغيّر حالة هذا السجل إلى Resolved لمجرد نجاح استعلامات Supabase MCP أو ظهور المشروع بحالة Healthy؛ هذه النتائج لا تثبت وجود نسخة احتياطية.
+
+### Update — remote encrypted backup route prepared (2026-12-06)
+
+The owner approved preparation of a GitHub-hosted, manual-only encrypted backup. Workflow and runbook are committed on `main`; the blocker remains **OPEN** until the owner creates the `eah-prelaunch-backup` environment, restricts it to `main`, adds `SUPABASE_DB_URL` and `EAH_BACKUP_AGE_RECIPIENT` environment secrets, manually runs the workflow, downloads the ciphertext, verifies its checksum, decrypts it with the owner-held private age identity, and verifies the manifest. No run or backup artifact is claimed yet.
