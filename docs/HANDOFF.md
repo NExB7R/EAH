@@ -38,7 +38,7 @@
 - Migration البحث صُححت لتستخدم في `reply_to_review` عمودي `notifications.notification_type/deep_link` وقيمة `review_reply`؛ اختبار pgTAP يراجع هذه الأعمدة.
 - اختبار pgTAP الحالي يحتوي 85 assertion، بما فيها البادئتان القديمة والجديدة في قراءة النشاط وRPC البحث. لا تطبق Registry ولا Seed قبل نجاحه كاملًا.
 - Seeder preflight يستخدم publishable/anon key للقراءة فقط، ويتطلب أن يعيد `is_public_non_qa_business` false لعينة منشورة تاريخية، وألا تظهر العينة في REST أو `search_businesses`، وألا تظهر عروضها المنشورة أو مواردها العامة التابعة. أي فشل يوقفه قبل تسجيل batch أو إنشاء حسابات.
-- آخر تغيير كودي في طبقة الاختبار العامة هو تصحيح pgTAP dollar quoting في commit `be24ba9ca57d7cf38f7385d1927850c0574b0d34`. لا تعتبر نتيجة CI نهائية قبل فحصها على هذا التغيير/أحدث SHA.
+- آخر SHA كودي لاختبارات ما قبل الإطلاق هو `c54e9f059bc16af80f18cac1b19df4050a32bdc5`. Quality Gate run [47559213387](https://github.com/NExB7R/EAH/actions/runs/47559213387) نجح: TypeScript وESLint وPrettier (ملفات التغيير وخط الأساس) وStylelint وWebpack Build وQA fixture safety tests وUnit Tests وnpm audit الإنتاجي وKnip وjscpd. CodeQL [47559213394](https://github.com/NExB7R/EAH/actions/runs/47559213394) وInvariants [47559213405](https://github.com/NExB7R/EAH/actions/runs/47559213405) وContext Map [47559213399](https://github.com/NExB7R/EAH/actions/runs/47559213399) نجحت. تحديثات Main بعد هذا SHA توثيقية فقط. وظيفة `rls-tests` في تشغيل Quality نفسه تخطت إعداد Supabase CLI وpgTAP وتطبيق migrations واختبارات RLS وRLS Audit لعدم وجود قاعدة QA مستقلة؛ هذا **ليس** اجتيازًا لـRLS أو pgTAP. اختبار SQL `public-qa-fixture-boundary.test.sql` لم يُنفذ على EAH بعد.
 - لم تُطبق أي migration أو Registry أو بيانات Seed على قاعدة EAH حتى الآن. يلزم Backup خاص أولًا.
 
 ---
