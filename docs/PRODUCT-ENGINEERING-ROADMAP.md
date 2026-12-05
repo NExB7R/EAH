@@ -27,6 +27,7 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 - Trial feature access must use the same plan-feature and date checks as paid subscriptions. A trial receives only features actually present on its plan.
 - The current `featured_monthly` plan includes basic stats, offers, featured badge, trend eligibility and review replies; it does not include `full_stats` or `featured_home`. Do not promise those features during this trial.
 - At expiry, the existing atomic expiry path restores the free basic plan. No auto-charge, card capture, paid conversion, review incentive or data deletion is part of the trial.
+- Admin approval of a pending paid-plan request is paid-only. Trials are granted only through the dedicated owner-checked `start_business_trial` path; manual admin grants remain one-time and require a linked owner.
 - Runtime activation is fail-closed through `app_settings.subscription_trial_runtime` with `atomic_rpc_version=2`; an older RPC with the same name is not sufficient.
 - The live EAH database still has an older `start_business_trial` definition and no runtime marker; seller/admin trial controls remain hidden until the reviewed atomic migration is reconciled, applied and verified.
 - Acceptance: plan-entitlement unit tests; publish/owner/trial eligibility checks; offer creation during trial; expiry-to-basic verification; reminder copy and duplicate-notification checks; runtime-marker and RPC-grant pgTAP checks.
