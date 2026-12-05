@@ -50,7 +50,7 @@ function normalizePlanFeatures(code: string, rawFeatures: unknown): PlanFeatureK
     : []
   const normalized: PlanFeatureKey[] = []
   for (const feature of features) {
-    if (feature !== 'basic_stats') normalized.push(feature)
+    if (feature !== 'basic_stats' && feature !== 'verified_badge') normalized.push(feature)
   }
 
   if (code === 'basic') normalized.push('basic_stats')
