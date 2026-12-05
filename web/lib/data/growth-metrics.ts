@@ -55,18 +55,29 @@ async function getNonQaBusinessIdChunks(service: ServiceClient): Promise<Busines
       .select('id')
       .not('slug', 'ilike', 'eah-qa-test-%')
       .not('slug', 'ilike', 'qa-test-%')
+      .order('id', { ascending: true })
       .range(offset, offset + BUSINESS_ID_PAGE_SIZE - 1)
 
     if (error) throw new Error('تعذر تحميل معرّفات الأنشطة الحقيقية لمؤشرات النمو.')
 
     const ids = (data ?? []).map((row) => row.id)
+
+    // Fetch one final sentinel page at the bound so exactly 5,000 records
+    // remain supported while larger inventories fail closed.
+    if (offset === MAX_REAL_BUSINESSES) {
+      if (ids.length > 0) {
+        throw new Error(
+          'مخزون الأنشطة الحقيقية تجاوز حد القياس الآمن؛ يلزم توسيع الاستعلام المقسّم قبل عرض المؤشرات.',
+        )
+      }
+      return chunks
+    }
+
     if (ids.length > 0) chunks.push(ids)
     if (ids.length < BUSINESS_ID_PAGE_SIZE) return chunks
   }
 
-  throw new Error(
-    'مخزون الأنشطة الحقيقية تجاوز حد القياس الآمن؛ يلزم توسيع الاستعلام المقسّم قبل عرض المؤشرات.',
-  )
+  return chunks
 }
 
 async function countContactReveals(
