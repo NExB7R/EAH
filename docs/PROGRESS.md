@@ -1,3 +1,15 @@
+## معالجة خلل صياغة ملف النشاط وخصوصية صور المقيّمين — 2026-12-06
+
+- أصلحنا تلفًا نصيًا في `web/lib/data/business-detail.ts` كان يمنع TypeScript من تحليل دالة التقييمات وتعريف `ReviewStats`؛ الإصلاح في commit `6293c65a25a2ab57635cfd24b6007779a2ec151e`.
+- أظهر اختبار Vitest الموجود مسبقًا أن المسار الافتراضي لاسم المقيّم كان يعيد `avatar_url` الخام ويتجاوز `hide_avatar`. أصبح التحويل يستخدم القيمة المنقحة في جميع الأوضاع؛ commit `ddadbcf55bea98fff44111af664cfcdf810bac36`.
+- صفحة تقييمات النشاط تقرأ ملف المقيّم من الخادم بحقول محددة، وتحول الهوية عبر `toPublicReviewer` قبل تمريرها إلى الواجهة. نوع `Review` العام لا يعرّض `user_id` للمكوّن.
+- بوابة CI على آخر commit: Quality Gate `47578972837` نجحت؛ 71 ملف اختبار و409 اختبارات Vitest نجحت، وكذلك TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وQA fixture safety وproduction audit وKnip وjscpd. نجحت كذلك CodeQL `47578972846` وInvariants `47578972832` وContext Map `47578972805`.
+- اختبار RLS/pgTAP لم يُنفذ: خطواته تخطّت لعدم وجود قاعدة QA غير إنتاجية مخصصة. نتيجة الوظيفة الخضراء هنا لا تعني أن RLS اجتاز الاختبار.
+- تخفيف واجهة التقييمات لا يغلق الخطر الحي `LIVE-PROFILES-AUTH-DIRECTORY-01`: سياسة `profiles_authenticated_read` ما زالت تسمح بالقراءة الخام عبر PostgREST لكل صفوف الحسابات المسجلة، بما فيها أعمدة الهوية والصورة وإعدادات الخصوصية. لا تزال بحاجة إلى عقد خصوصية ثم Migration وpgTAP معتمدين.
+- لم يحدث أي تغيير على Supabase أو migrations أو RLS/grants أو البيانات أو Registry أو Seed/Cleanup. لم يتم تشغيل Backup ولم يُنشأ Artifact. لم يحدث نشر إلى Netlify أو Vercel.
+
+---
+
 ## توحيد مسار التطوير والاستضافة — 2026-12-05
 
 - أكد المالك تعطيل Pull Request Previews في Netlify.
