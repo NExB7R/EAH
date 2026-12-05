@@ -44,6 +44,16 @@ export type AdSlot = {
   display_order: number
 }
 
+function normalizePlanFeatures(code: string, rawFeatures: unknown): PlanFeatureKey[] {
+  const features = Array.isArray(rawFeatures)
+    ? (rawFeatures.filter((feature): feature is PlanFeatureKey => typeof feature === 'string') as PlanFeatureKey[])
+    : []
+  const normalized = features.filter((feature) => feature !== 'basic_stats')
+
+  if (code === 'basic') normalized.push('basic_stats')
+  return [...new Set(normalized)]
+}
+
 export async function getSubscriptionPlans(): Promise<SubscriptionPlan[]> {
   const supabase = createPublicClient()
   const { data, error } = await supabase
@@ -58,7 +68,7 @@ export async function getSubscriptionPlans(): Promise<SubscriptionPlan[]> {
   return (data ?? []).map((p) => ({
     ...p,
     price_egp: Number(p.price_egp),
-    features: (p.features ?? []) as PlanFeatureKey[],
+    features: normalizePlanFeatures(p.code, p.features),
   })) as SubscriptionPlan[]
 }
 
@@ -85,7 +95,7 @@ export const FEATURE_LABEL: Record<PlanFeatureKey, string> = {
   reply_to_reviews: 'رد على تقييمات المشترين',
   public_stats: 'إحصائيات أساسية عامة',
   featured_badge: 'شارة "مميز"',
-  verified_badge: 'شارة "موثّق" على صفحتك',
+  verified_badge: 'إظهار حالة التوثيق بعد اعتماد النشاط',
   basic_stats: 'إحصائيات الزوار والاتصالات',
   full_stats: 'إحصائيات متقدمة + مصادر الزيارات',
   offers_gallery: 'اعرض عروضك للعملاء',
