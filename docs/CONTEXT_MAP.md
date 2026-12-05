@@ -233,7 +233,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (155)
+## Lib (156)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -370,6 +370,7 @@
 | `search/online-orders.ts` | canReceiveInAppOrders, filterInAppOrderBusinesses | The public in-app order flag is independent from direct WhatsApp contact. |
 | `search/synonyms.ts` | extractTypes | EAH — Synonyms Dictionary (Egyptian Dialect) |
 | `site-config.ts` | SITE_URL | — |
+| `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, SELLER_TRIAL_DAYS | One-time seller trial policy shared by server actions and presentation. |
 | `supabase/public.ts` | createPublicClient | عميل عام للقراءات بدون auth |
 | `supabase/server.ts` | createClient | عميل السيرفر مع cookies (auth-aware) |
 | `supabase/service.ts` | createServiceClient | عميل service-role — bypass RLS |
