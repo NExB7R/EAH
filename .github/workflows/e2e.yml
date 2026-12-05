@@ -1,4 +1,4 @@
-name: E2E (pre-launch or QA only)
+name: E2E (isolated QA only)
 
 on:
   workflow_dispatch:
@@ -25,6 +25,7 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.QA_SUPABASE_SERVICE_ROLE_KEY }}
       EAH_QA_ALLOWED_PROJECT_REF: ${{ vars.EAH_QA_ALLOWED_PROJECT_REF }}
       EAH_E2E_ALLOW_NONPROD: 'yes'
+      DEMO_BYPASS_QA_FILTER: 'true'
       EAH_E2E_PUBLISHED_BUSINESS_SLUG: ${{ vars.EAH_E2E_PUBLISHED_BUSINESS_SLUG }}
       EAH_E2E_DRAFT_BUSINESS_NAME: ${{ vars.EAH_E2E_DRAFT_BUSINESS_NAME }}
       PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
