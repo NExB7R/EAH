@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const accountIds = {
   super_admin: 'admin-id',
@@ -8,6 +8,17 @@ const accountIds = {
   merchant_owner: 'seller-owner-id',
   merchant_outsider: 'seller-outsider-id',
 }
+
+
+test('builds synthetic credentials in the same phone-to-email format used by EAH login', () => {
+  assert.deepEqual(buildQaAuthIdentity('01000000001'), {
+    phone: '01000000001',
+    phoneE164: '+201000000001',
+    email: '+201000000001@auth.eah.invalid',
+  })
+  assert.throws(() => buildQaAuthIdentity('2025550101'), /Egyptian mobile number/)
+  assert.throws(() => buildQaAuthIdentity('010123'), /Egyptian mobile number/)
+})
 
 test('uses only three approved roles while providing two merchant identities', () => {
   assert.deepEqual([...new Set(QA_ACCOUNT_DEFINITIONS.map((account) => account.role))].sort(), ['customer', 'merchant', 'super_admin'])
