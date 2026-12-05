@@ -4,19 +4,26 @@ import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assertQaProjectTarget } from './qa-fixture-policy.mjs'
+import { assertQaProjectTarget, EAH_PRELAUNCH_CONFIRMATION, EAH_PRELAUNCH_TARGET_MODE } from './qa-fixture-policy.mjs'
 import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const marker = '[EAH QA FIXTURE — ISOLATED NONPRODUCTION DATA]'
+const marker = '[EAH QA FIXTURE — PRELAUNCH DATA — NO REAL ORDERS OR CONTACTS]'
 
 function requireQaEnvironment() {
   const supabaseUrl = process.env.EAH_QA_SUPABASE_URL
   const serviceRoleKey = process.env.EAH_QA_SERVICE_ROLE_KEY
   const allowedProjectRef = process.env.EAH_QA_ALLOWED_PROJECT_REF
   const appSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  if (!appSupabaseUrl) throw new Error('Set NEXT_PUBLIC_SUPABASE_URL to the same dedicated QA project before seeding.')
-  assertQaProjectTarget({ supabaseUrl, allowedProjectRef, appSupabaseUrl })
+  if (!appSupabaseUrl) throw new Error('Set NEXT_PUBLIC_SUPABASE_URL to the same EAH database before seeding.')
+  assertQaProjectTarget({
+    supabaseUrl,
+    allowedProjectRef,
+    appSupabaseUrl,
+    targetMode: process.env.EAH_QA_TARGET_MODE,
+    prelaunchConfirmation: process.env.EAH_PRELAUNCH_CONFIRMATION,
+    backupManifestPath: process.env.EAH_PRELAUNCH_BACKUP_MANIFEST,
+  })
   if (!serviceRoleKey) throw new Error('Set EAH_QA_SERVICE_ROLE_KEY; generic service keys are not accepted.')
   return { supabaseUrl, serviceRoleKey }
 }
@@ -31,13 +38,35 @@ async function ensureRegistry(supabase) {
   }
 }
 
+async function getExistingSuperAdmin(supabase) {
+  const { data: roles, error: roleError } = await supabase
+    .from('user_roles')
+    .select('user_id')
+    .eq('role', 'super_admin')
+    .limit(2)
+  if (roleError) throw new Error('Could not verify the existing platform administrator.')
+  if (!Array.isArray(roles) || roles.length !== 1 || typeof roles[0]?.user_id !== 'string') {
+    throw new Error('Pre-launch QA requires exactly one existing super_admin; no administrator accounts were created or changed.')
+  }
+
+  const adminUserId = roles[0].user_id
+  const [{ data: profile, error: profileError }, { data: authResult, error: authError }] = await Promise.all([
+    supabase.from('profiles').select('id').eq('id', adminUserId).maybeSingle(),
+    supabase.auth.admin.getUserById(adminUserId),
+  ])
+  if (profileError || !profile || authError || authResult?.user?.id !== adminUserId) {
+    throw new Error('The existing super_admin identity could not be verified; seeding was stopped.')
+  }
+  return adminUserId
+}
+
 async function registerBatch(supabase, id, code) {
   const { error } = await supabase.from('eah_qa_fixture_batches').insert({
     id,
     batch_code: code,
     status: 'seeding',
     summary: {
-      fixture_version: 3,
+      fixture_version: 4,
       coverage: ['three-roles', 'two-merchants', 'ownerless-draft', 'ownerless-public', 'branches', 'order-availability', 'offer-states', 'comment-thread'],
     },
   })
@@ -126,6 +155,18 @@ async function createAccount(supabase, registry, batchCode, definition) {
     throw failure
   }
 
+  // handle_new_user() fires welcome_new_user() on the database side.
+  // Track those rows so fixture cleanup reverses the trigger effect too.
+  const { data: welcomeNotifications, error: welcomeError } = await supabase
+    .from('notifications')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('notification_type', 'welcome')
+  if (welcomeError) throw new Error('Could not inspect the QA welcome notification for ' + definition.key)
+  for (const notification of welcomeNotifications ?? []) {
+    await registry.add('notifications', 'trigger-welcome:' + definition.key, { id: notification.id })
+  }
+
   const { error: roleError } = await supabase.from('user_roles')
     .upsert({ user_id: user.id, role: definition.role }, { onConflict: 'user_id' })
   if (roleError) throw new Error('Could not assign QA role ' + definition.key)
@@ -168,7 +209,18 @@ async function createBusiness(supabase, registry, batchCode, item) {
   if (error || !data) throw new Error('Could not create QA activity ' + item.key)
   try {
     await registry.add('businesses', 'business:' + item.key, { id: data.id })
+    // grant_trial_on_owner() may create a subscription as an INSERT side effect.
+    // A fresh fixture business cannot already have subscriptions, so these rows belong to this fixture.
+    const { data: triggeredSubscriptions, error: triggerError } = await supabase
+      .from('business_subscriptions')
+      .select('id')
+      .eq('business_id', data.id)
+    if (triggerError) throw new Error('Could not inspect owner-triggered subscription fixtures.')
+    for (const subscription of triggeredSubscriptions ?? []) {
+      await registry.add('business_subscriptions', 'trigger-subscription:' + item.key + ':' + subscription.id, { id: subscription.id })
+    }
   } catch (failure) {
+    await supabase.from('business_subscriptions').delete().eq('business_id', data.id)
     await supabase.from('businesses').delete().eq('id', data.id)
     throw failure
   }
@@ -607,7 +659,7 @@ async function setBatchStatus(supabase, batchId, status, summary) {
 async function main() {
   loadEnvConfig(webDirectory)
   if (process.env.EAH_ALLOW_QA_ACCOUNT_SEED !== 'yes') {
-    throw new Error('Seeding is disabled. Set EAH_ALLOW_QA_ACCOUNT_SEED=yes only for an approved isolated QA project.')
+    throw new Error('Seeding is disabled. Set EAH_ALLOW_QA_ACCOUNT_SEED=yes only after the EAH backup and same-project confirmation checks pass.')
   }
 
   const { supabaseUrl, serviceRoleKey } = requireQaEnvironment()
@@ -615,6 +667,7 @@ async function main() {
     auth: { autoRefreshToken: false, persistSession: false },
   })
   await ensureRegistry(supabase)
+  const existingAdminUserId = await getExistingSuperAdmin(supabase)
 
   const batchId = randomUUID()
   const batchCode = randomBytes(4).toString('hex')
@@ -627,7 +680,11 @@ async function main() {
       accounts.push(await createAccount(supabase, registry, batchCode, definition))
     }
     const accountIds = Object.fromEntries(accounts.map((account) => [account.key, account.userId]))
+    // The existing platform administrator is an actor for admin-only fixtures, not a QA account.
+    // Never create, update, delete or include this identity in the temporary credentials file.
+    accountIds.super_admin = existingAdminUserId
     const userIds = new Map(accounts.map((account) => [account.key, account.userId]))
+    userIds.set('super_admin', existingAdminUserId)
     const plan = buildQaFixturePlan(batchCode, accountIds)
 
     const activities = []
@@ -784,7 +841,7 @@ async function main() {
     chmodSync(credentialsPath, 0o600)
 
     await setBatchStatus(supabase, batchId, 'ready', {
-      fixture_version: 3,
+      fixture_version: 4,
       account_count: accounts.length,
       activity_count: activities.length,
       branch_count: branches.length,
@@ -829,21 +886,22 @@ async function main() {
       ],
     })
 
-    console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
+    console.log('QA fixture batch ' + batchCode + ' is ready on the EAH pre-launch project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
       branches.length + ' branches, ' + locations.length + ' map locations, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements and ' + businessActivities.length + ' favorite/follow interactions.')
     console.log('Basic subscriptions: ' + basicSubscriptions.status + ' (' + basicSubscriptions.subscriptions.length + ').')
     console.log('Trial fixture: ' + trial.status + (trial.reason ? ' (' + trial.reason + ')' : ' — ' + trial.days + ' days of ' + trial.planCode + '.'))
-    console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
+    console.log('Temporary buyer/merchant credentials saved locally with mode 0600: ' + credentialsPath)
+    console.log('The existing platform administrator was used as an actor only; it was not modified or recreated.')
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')
     console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)
   } catch (failure) {
     try {
       await setBatchStatus(supabase, batchId, 'cleanup_failed', {
-        fixture_version: 3,
+        fixture_version: 4,
         seeding_failed: true,
         registered_record_count: registry.count,
-        next_step: 'Review and clean batch ' + batchCode + ' after inspecting the isolated QA registry.',
+        next_step: 'Review and clean batch ' + batchCode + ' after inspecting the EAH pre-launch fixture registry.',
       })
     } catch {
       // Preserve the original failure; the batch remains visible as seeding.
