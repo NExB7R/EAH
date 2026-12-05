@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { loadEnvConfig } from '@next/env'
+import { createRequire } from 'node:module'
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 import { assertQaProjectTarget, classifyOrderCounterCleanup } from './qa-fixture-policy.mjs'
 import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
+const require = createRequire(import.meta.url)
+const { loadEnvConfig } = require('@next/env')
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const marker = '[EAH QA FIXTURE — PRELAUNCH DATA — NO REAL ORDERS OR CONTACTS]'
 
