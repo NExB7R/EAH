@@ -5,6 +5,7 @@ import { requireSuccessfulQuery } from './query-result'
 import { isAtomicSubscriptionRuntimeReady } from './subscription-runtime'
 import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
+import { canStartSellerTrial } from '@/lib/subscription-policy'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Data
@@ -207,7 +208,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
       .maybeSingle(),
     supabase
       .from('businesses')
-      .select('trial_used, source, owner_profile_id, is_published')
+      .select('trial_used, owner_profile_id, is_published')
       .eq('id', businessId)
       .maybeSingle(),
     isAtomicSubscriptionRuntimeReady(),
@@ -239,22 +240,25 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
 
   const bizRow = biz as {
     trial_used: boolean
-    source: string
     owner_profile_id: string | null
     is_published: boolean
   } | null
 
-  const hasEligibleFreeBasePlan =
-    !sub ||
-    (sub.status === 'active' && Number(sub.plan?.price_egp ?? 0) === 0)
   const trial_available =
-    !!bizRow &&
-    !bizRow.trial_used &&
-    bizRow.source === 'merchant' &&
-    !!bizRow.owner_profile_id &&
-    bizRow.is_published === true &&
     atomicTrialRuntimeReady &&
-    hasEligibleFreeBasePlan
+    canStartSellerTrial({
+      isPublished: bizRow?.is_published === true,
+      ownerProfileId: bizRow?.owner_profile_id ?? null,
+      trialUsed: bizRow?.trial_used !== false,
+      hasPendingRequest: pending !== null,
+      currentSubscription: current
+        ? {
+            status: current.status,
+            planPriceEgp:
+              (current.plan as { price_egp?: number | string | null } | null)?.price_egp ?? null,
+          }
+        : null,
+    })
 
   if (sub) {
     return { ...sub, trial_available, pending_request: pendingRequest }

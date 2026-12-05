@@ -154,7 +154,7 @@ export async function startFreeTrial(): Promise<Result> {
   // نشاطي
   const { data: biz, error: businessError } = await supabase
     .from('businesses')
-    .select('id, name, trial_used, source, is_published')
+    .select('id, name, trial_used, is_published')
     .eq('owner_profile_id', user.id)
     .limit(1)
     .maybeSingle()
@@ -169,10 +169,6 @@ export async function startFreeTrial(): Promise<Result> {
 
   if (biz.trial_used) {
     return { ok: false, error: 'التجربة المجانية اتستخدمت على النشاط ده' }
-  }
-
-  if (biz.source === 'admin') {
-    return { ok: false, error: 'النشاط ده مش مسجل بحسابك — تواصل معنا' }
   }
 
   if (!(await isAtomicSubscriptionRuntimeReady())) {
