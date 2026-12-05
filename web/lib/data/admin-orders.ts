@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireSuccessfulQuery } from './query-result'
+import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
+import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 // ═══════════════════════════════════════════════════════════════════
 // Admin Orders — centralized view across businesses
@@ -18,6 +20,7 @@ export type AdminOrder = {
   delivered_at: string | null
   expected_delivery_at: string | null
   payment_method: string | null
+  attachments: OrderAttachmentPreview[]
   feedback_rating: number | null
   business_id: string
   business_name: string
@@ -41,7 +44,7 @@ export async function getAdminOrders(limit = 300): Promise<AdminOrder[]> {
       `
       id, order_code, status, items, notes, customer_name, customer_phone,
       created_at, accepted_at, delivered_at, expected_delivery_at,
-      payment_method, feedback_rating, business_id,
+      payment_method, attachments, feedback_rating, business_id,
       business:businesses(name, slug)
     `,
     )
@@ -68,6 +71,7 @@ export async function getAdminOrders(limit = 300): Promise<AdminOrder[]> {
       delivered_at: r.delivered_at,
       expected_delivery_at: r.expected_delivery_at,
       payment_method: r.payment_method,
+      attachments: toOrderAttachmentPreviews(r.attachments),
       feedback_rating: r.feedback_rating,
       business_id: r.business_id,
       business_name: biz?.name ?? '—',
