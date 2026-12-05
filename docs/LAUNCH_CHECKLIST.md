@@ -57,6 +57,15 @@
 - [ ] لا أرقام خاصة أو معلومات حسابات أو مسودات في HTML/JSON-LD/cache العام.
 
 ### 5. تشغيل الإنتاج
+
+> **قرار المالك 2026-12-05:** لا نشر Production أو رابط عام على Netlify أو Vercel أو أي مزود حتى يطلب المالك ذلك صراحة. عودة Vercel المتوقعة في 15 ديسمبر لا تمنح إذن نشر.
+
+- [ ] Netlify branch preview خاص لفرع `main` فقط؛ تحقق من أن project visibility = Private، وProduction context وDeploy Preview context متوقفان.
+- [ ] `netlify.toml` skip guard لم يتم التحقق منه بعملية Build حية بعد؛ لا تعتبره Verified قبل اختبار Netlify branch deploy.
+- [ ] Vercel auto Git deployments disabled for all branches عبر `web/vercel.json`; تحقق من عدم ظهور Deployment جديد بعد أي commit.
+- [ ] لا Cron/جدولة فعالة على Netlify branch preview؛ افحص وظائف التذكير بعد نشر Production بموافقة المالك فقط.
+- [ ] النشر العام، DNS، custom domain، promotion أو إزالة release guard تتطلب طلبًا صريحًا مستقلًا من المالك.
+
 - [ ] إعادة التحقق من أن Vercel يسمح بالنشر؛ آخر حالة موثقة كانت `Account is blocked`.
 - [ ] متغيرات Production والدومين وSSL والإعدادات راجعت دون كشف الأسرار.
 - [ ] خطة rollback للكود وخطة مستقلة لاستعادة قاعدة البيانات جاهزتان.
