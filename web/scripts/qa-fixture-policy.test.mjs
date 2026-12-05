@@ -15,6 +15,7 @@ import {
   EAH_PRELAUNCH_TARGET_MODE,
   EAH_PRODUCTION_PROJECT_REF,
   getSupabaseProjectRef,
+  verifyPrelaunchBackupManifest,
   classifyOrderCounterCleanup,
   QA_CLEANUP_CONFIRMATION,
 } from './qa-fixture-policy.mjs'
