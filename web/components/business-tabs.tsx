@@ -116,7 +116,8 @@ export default function BusinessTabs({
   }, [lightbox])
 
   const { business, contacts, branches, menu, gallery } = detail
-  const mapUrl = buildOpenStreetMapUrl(business.location)
+  const osmMapUrl = buildOpenStreetMapUrl(business.location)
+  const googleMapUrl = business.map_url?.trim() || null
   const featured = business.is_featured
 
   const visibleBranches = branches.filter((branch) => {
@@ -353,7 +354,7 @@ export default function BusinessTabs({
           )}
 
           {/* Address */}
-          {(business.address_text || mapUrl) && (
+          {(business.address_text || googleMapUrl || osmMapUrl) && (
             <div className={styles.block}>
               <h3 className={styles.blockTitle}>
                 <MapPinIcon size={14} />
@@ -362,9 +363,20 @@ export default function BusinessTabs({
               {business.address_text && (
                 <p className={styles.addressText}>{business.address_text}</p>
               )}
-              {mapUrl && (
+              {googleMapUrl && (
                 <a
-                  href={mapUrl}
+                  href={googleMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.mapBtn}
+                >
+                  <MapPinIcon size={14} />
+                  <span>افتح في Google Maps</span>
+                </a>
+              )}
+              {osmMapUrl && (
+                <a
+                  href={osmMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.mapBtn}
