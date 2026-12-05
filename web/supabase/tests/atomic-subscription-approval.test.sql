@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(29);
+SELECT plan(33);
 
 SELECT has_function(
   'public',
@@ -126,6 +126,28 @@ SELECT ok(
 SELECT ok(
   position('v_business.owner_profile_id IS NULL' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
   'no trial can be granted while the activity has no linked owner, including admin grants'
+);
+
+SELECT ok(
+  position('v_business.is_published IS DISTINCT FROM TRUE' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
+  'trial activation rejects unpublished activities'
+);
+
+SELECT ok(
+  position('ur.user_id = v_business.owner_profile_id' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
+    AND position('ur.role = ''merchant''' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
+  'trial activation requires the linked owner to have merchant role even for admin grants'
+);
+
+SELECT ok(
+  position('p.trial_days' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
+    AND position('p_days <> v_plan_days' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
+  'trial duration must match the persisted trial_days plan setting'
+);
+
+SELECT ok(
+  position('v_plan_days * interval' IN lower(pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure))) > 0,
+  'trial expiration is calculated from the persisted plan duration'
 );
 
 

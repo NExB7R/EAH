@@ -125,6 +125,8 @@ AS $function$
 DECLARE
   v_business record;
   v_plan_id uuid;
+  v_plan_days integer;
+  v_plan_price numeric;
   v_current record;
   v_is_admin boolean;
   v_now timestamptz := pg_catalog.clock_timestamp();
@@ -137,13 +139,13 @@ BEGIN
   END IF;
 
   IF p_business_id IS NULL OR p_actor_user_id IS NULL
-     OR p_days IS NULL OR p_days < 1 OR p_days > 730 THEN
+     OR p_days IS NULL OR p_days < 1 OR p_days > 365 THEN
     RETURN jsonb_build_object('ok', false, 'error', 'بيانات بدء التجربة غير صحيحة');
   END IF;
 
   v_is_admin := COALESCE(private.is_admin(p_actor_user_id), false);
 
-  SELECT b.id, b.name, b.owner_profile_id, b.trial_used
+  SELECT b.id, b.name, b.owner_profile_id, b.trial_used, b.is_published
     INTO v_business
   FROM public.businesses AS b
   WHERE b.id = p_business_id
@@ -153,19 +155,31 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'error', 'النشاط مش موجود');
   END IF;
 
+  IF v_business.is_published IS DISTINCT FROM TRUE THEN
+    RETURN jsonb_build_object(
+      'ok', false,
+      'error', 'انشر النشاط بعد اعتماده قبل بدء التجربة المجانية.'
+    );
+  END IF;
+
   IF v_business.owner_profile_id IS NULL THEN
     RETURN jsonb_build_object('ok', false, 'error', 'اربط النشاط ببايع قبل بدء التجربة');
   END IF;
 
-  IF NOT v_is_admin AND (
-    v_business.owner_profile_id IS DISTINCT FROM p_actor_user_id
-    OR NOT EXISTS (
-      SELECT 1
-      FROM public.user_roles AS ur
-      WHERE ur.user_id = p_actor_user_id
-        AND ur.role = 'merchant'
-    )
+  -- Admin-created activities are eligible after a real merchant owner is linked.
+  -- The activity creation source never bypasses publication/ownership requirements.
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.user_roles AS ur
+    WHERE ur.user_id = v_business.owner_profile_id
+      AND ur.role = 'merchant'
   ) THEN
+    RAISE EXCEPTION 'business_merchant_owner_required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT v_is_admin
+     AND v_business.owner_profile_id IS DISTINCT FROM p_actor_user_id THEN
     RAISE EXCEPTION 'business_owner_required'
       USING ERRCODE = '42501';
   END IF;
@@ -207,18 +221,27 @@ BEGIN
     END IF;
   END IF;
 
-  SELECT p.id
-    INTO v_plan_id
+  SELECT p.id, p.trial_days, p.price_egp
+    INTO v_plan_id, v_plan_days, v_plan_price
   FROM public.subscription_plans AS p
   WHERE p.code = 'featured_monthly'
     AND p.is_active = true
   LIMIT 1;
 
-  IF v_plan_id IS NULL THEN
-    RETURN jsonb_build_object('ok', false, 'error', 'باقة التجربة غير متاحة حاليًا');
+  IF v_plan_id IS NULL
+     OR v_plan_days IS NULL
+     OR v_plan_days < 1
+     OR v_plan_days > 365
+     OR v_plan_price IS NULL
+     OR v_plan_price <= 0
+     OR p_days <> v_plan_days THEN
+    RETURN jsonb_build_object(
+      'ok', false,
+      'error', 'مدة أو إعدادات باقة التجربة غير صالحة أو غير متزامنة'
+    );
   END IF;
 
-  v_expires := v_now + (p_days * INTERVAL '1 day');
+  v_expires := v_now + (v_plan_days * INTERVAL '1 day');
 
   -- End the free active row before inserting the trial row, atomically.
   UPDATE public.business_subscriptions AS s
@@ -255,7 +278,7 @@ BEGIN
     jsonb_build_object(
       'business_id', p_business_id,
       'business_name', v_business.name,
-      'days', p_days,
+      'days', v_plan_days,
       'expires_at', v_expires
     )
   );
@@ -264,7 +287,7 @@ BEGIN
     'ok', true,
     'subscription_id', v_sub_id,
     'expires_at', v_expires,
-    'days', p_days
+    'days', v_plan_days
   );
 END;
 $function$;
@@ -275,7 +298,7 @@ GRANT EXECUTE ON FUNCTION public.start_business_trial(uuid, integer, uuid)
   TO service_role;
 
 COMMENT ON FUNCTION public.start_business_trial(uuid, integer, uuid)
-  IS 'Starts a one-time 30-day trial only for the verified owner or admin; atomically expires the free base plan and never replaces a paid active plan.';
+  IS 'Starts a one-time trial using subscription_plans.trial_days, only for a published activity with a linked merchant owner. An admin may start it on behalf of that owner; activity creation source is irrelevant.';
 
 
 -- Expire paid plans and trials on a schedule, then restore the free base plan.

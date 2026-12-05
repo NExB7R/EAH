@@ -1121,10 +1121,10 @@ Merchant side:
 - `startFreeTrial()` server action (service role RPC call)
 - `StartTrialButton` — ذهبي، مع تأكيد
 - `getMySubscription` يرجّع `trial_available`
-- الزر بيظهر بس لو: trial_used=false + source=merchant + owner موجود
+- الزر بيظهر لو: `trial_used=false` + النشاط منشور + مربوط ببايع بدور `merchant` + لا توجد تجربة/باقة مدفوعة أو طلب معلق. مصدر الإنشاء (`admin` أو `merchant`) لا يغيّر الأهلية، والمدة تأتي من `subscription_plans.trial_days`.
 
 Admin side:
-- `adminStartTrial()` — يبدأ تجربة لأي نشاط بأيام مخصصة (1-365)
+- `adminStartTrial()` — يبدأ التجربة على نشاط منشور ومرتبط بمالك بدور `merchant` فقط، ويستخدم مدة `subscription_plans.trial_days` نفسها.
 - `findUserByPhone()` — بحث برقم → user card
 - `linkBusinessToUser()` — ربط + ترقية لـ merchant + audit
 - `unlinkBusinessOwner()` — فك + تحويل source لـ admin
