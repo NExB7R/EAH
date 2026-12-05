@@ -113,8 +113,9 @@ SELECT is(
 SELECT ok(
   position('business_owner_required' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
     AND position('trial_used' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
-    AND position('price_egp > 0' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
-  'trial activation verifies owner, one-time use, and rejects replacing a paid plan'
+    AND position('v_current.plan_code IS DISTINCT FROM ''basic''' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
+    AND position('v_current.price_egp IS DISTINCT FROM 0' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
+  'trial activation is owner-scoped, one-time, and can replace only the Basic plan'
 );
 
 SELECT ok(
