@@ -1,6 +1,8 @@
 import { dirname, resolve } from 'node:path'
 import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { createRequire } from 'node:module'
+const require = createRequire(import.meta.url)
 import {
   assertQaProjectTarget, getBatchCleanupConfirmation, orderFixtureRecordsForCleanup,
   QA_CLEANUP_CONFIRMATION, classifyOrderCounterCleanup,
@@ -270,7 +272,7 @@ async function cleanupBatches(supabase, options) {
 async function main(argv) {
   const options = parseCommand(argv)
   if (options.command === 'help') return printHelp()
-  const { loadEnvConfig } = await import('@next/env')
+  const { loadEnvConfig } = require('@next/env')
   loadEnvConfig(webDirectory)
   const { supabaseUrl, serviceRoleKey } = requireQaEnvironment()
   const { createClient } = await import('@supabase/supabase-js')
