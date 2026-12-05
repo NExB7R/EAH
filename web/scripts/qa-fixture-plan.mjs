@@ -199,6 +199,27 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     { key: 'media-outsider-logo', businessKey: 'merchant-outsider-public', mediaType: 'logo', storagePath: '/qa/eah-qa-pharmacy.svg', altText: 'شعار تجريبي — نشاط صيدلية', sortOrder: 0 },
   ]
 
+  const activities = [
+    {
+      key: 'activity-buyer-favorite-owner',
+      businessKey: 'merchant-owner-public',
+      userKey: 'customer',
+      activityType: 'favorite',
+    },
+    {
+      key: 'activity-buyer-follow-owner',
+      businessKey: 'merchant-owner-public',
+      userKey: 'customer',
+      activityType: 'follow',
+    },
+    {
+      key: 'activity-outsider-favorite-ownerless',
+      businessKey: 'admin-ownerless-public',
+      userKey: 'merchant_outsider',
+      activityType: 'favorite',
+    },
+  ]
+
   const announcements = [
     {
       key: 'announcement-active',
@@ -242,6 +263,15 @@ export function buildQaFixturePlan(batchCode, accountIds) {
   ]
 
   const notifications = [
+    {
+      key: 'notification-merchant-follow',
+      userKey: 'merchant_owner',
+      type: 'follow_new',
+      title: 'متابع جديد — إشعار تجريبي',
+      body: 'مشتري اختبار تابع نشاطك التجريبي.',
+      deepLink: '/businesses/eah-e2e-public-' + batchCode + '-merchant-owner-public',
+      readAt: null,
+    },
     {
       key: 'notification-admin-system',
       userKey: 'super_admin',
@@ -293,5 +323,6 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     orders,
     notifications,
     announcements,
+    activities,
   }
 }

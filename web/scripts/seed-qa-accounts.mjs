@@ -308,6 +308,23 @@ async function createCommentLike(supabase, registry, commentId, userId, item) {
   }
 }
 
+async function createBusinessActivity(supabase, registry, businessId, userId, batchCode, item) {
+  const { data, error } = await supabase.from('business_activities').insert({
+    business_id: businessId,
+    user_id: userId,
+    activity_type: item.activityType,
+    metadata: { eah_qa_fixture: true, batch_code: batchCode, fixture_key: item.key },
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA business activity ' + item.key)
+  try {
+    await registry.add('business_activities', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('business_activities').delete().eq('id', data.id)
+    throw failure
+  }
+  return { id: data.id, key: item.key, businessId, userId, activityType: item.activityType }
+}
+
 async function createAnnouncement(supabase, registry, adminUserId, item) {
   const { data, error } = await supabase.from('announcements').insert({
     title: item.title,
@@ -487,6 +504,14 @@ async function main() {
       await createOrderReaction(supabase, registry, order, order.customerId)
     }
 
+    const businessActivities = []
+    for (const definition of plan.activities) {
+      const businessId = activityIds.get(definition.businessKey)
+      const userId = userIds.get(definition.userKey)
+      if (!businessId || !userId) throw new Error('Missing QA activity or user for engagement ' + definition.key)
+      businessActivities.push(await createBusinessActivity(supabase, registry, businessId, userId, batchCode, definition))
+    }
+
     const announcements = []
     for (const definition of plan.announcements) {
       const adminUserId = userIds.get(definition.createdByKey)
@@ -567,6 +592,7 @@ async function main() {
       orders,
       notifications,
       announcements,
+      businessActivities,
     }
     writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
     chmodSync(credentialsPath, 0o600)
@@ -583,6 +609,7 @@ async function main() {
       order_count: orders.length,
       notification_count: notifications.length,
       announcement_count: announcements.length,
+      engagement_count: businessActivities.length,
       registered_record_count: registry.count,
       coverage: [
         'three-roles',
@@ -599,6 +626,7 @@ async function main() {
         'buyer-sent-order-with-customer-stats-and-audit-reaction',
         'admin-buyer-merchant-in-app-notification-states',
         'active-inactive-scheduled-home-announcements',
+        'buyer-favorites-and-follows-in-business-activities',
         'static-local-logo-cover-gallery-menu-assets',
         'active-draft-expired-offer-states',
         'root-comment-and-merchant-reply',
@@ -608,7 +636,7 @@ async function main() {
 
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
-      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements.')
+      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements and ' + businessActivities.length + ' favorite/follow interactions.')
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')
     console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)

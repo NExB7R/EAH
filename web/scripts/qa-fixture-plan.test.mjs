@@ -110,6 +110,16 @@ test('creates one sent order for the buyer on the order-enabled merchant activit
   assert.match(plan.orders[0].orderCode, /^E2E-A1B2C3D4-/)
 })
 
+test('covers buyer favorites/follows plus another merchant favorite on the public account views', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  assert.deepEqual(plan.activities.map((item) => [item.key, item.userKey, item.activityType]), [
+    ['activity-buyer-favorite-owner', 'customer', 'favorite'],
+    ['activity-buyer-follow-owner', 'customer', 'follow'],
+    ['activity-outsider-favorite-ownerless', 'merchant_outsider', 'favorite'],
+  ])
+  assert.ok(plan.activities.every((item) => plan.businesses.some((business) => business.key === item.businessKey && business.published)))
+})
+
 test('covers active, disabled and future-scheduled home announcements', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   assert.deepEqual(plan.announcements.map((item) => [item.key, item.isActive, item.startOffsetDays]), [
