@@ -3,7 +3,7 @@ import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   assertQaProjectTarget, getBatchCleanupConfirmation, orderFixtureRecordsForCleanup,
-  QA_CLEANUP_CONFIRMATION,
+  QA_CLEANUP_CONFIRMATION, classifyOrderCounterCleanup,
 } from './qa-fixture-policy.mjs'
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -95,6 +95,55 @@ async function listBatches(supabase) {
   }
   console.log('Registry metadata is retained after cleanup as an audit trail.')
 }
+async function cleanupOrderCounter(supabase, recordKey) {
+  const { data: current, error: readError } = await supabase
+    .from('order_counters')
+    .select('year_month, last_seq')
+    .eq('year_month', recordKey.year_month)
+    .maybeSingle()
+  if (readError) throw new Error('order_counter_lookup_failed')
+
+  const decision = classifyOrderCounterCleanup(current, recordKey)
+  if (decision.action === 'missing') return { deleted: 0, restored: 0, retained: 0 }
+  if (decision.action === 'retain') {
+    return { deleted: 0, restored: 0, retained: 1, reason: decision.reason }
+  }
+
+  if (decision.action === 'delete') {
+    const { count, error } = await supabase.from('order_counters')
+      .delete({ count: 'exact' })
+      .eq('year_month', recordKey.year_month)
+      .eq('last_seq', recordKey.expected_last_seq)
+    if (error) throw new Error('order_counter_delete_failed')
+    if (count === 1) return { deleted: 1, restored: 0, retained: 0 }
+  } else if (decision.action === 'restore') {
+    const { count, error } = await supabase.from('order_counters')
+      .update({
+        last_seq: decision.previous.last_seq,
+        updated_at: decision.previous.updated_at,
+      }, { count: 'exact' })
+      .eq('year_month', recordKey.year_month)
+      .eq('last_seq', recordKey.expected_last_seq)
+    if (error) throw new Error('order_counter_restore_failed')
+    if (count === 1) return { deleted: 0, restored: 1, retained: 0 }
+  }
+
+  // A real order may have incremented the row between the read and conditional write.
+  // Keep that newer value; lowering it could reuse a real order number.
+  const { data: afterRace, error: raceError } = await supabase
+    .from('order_counters')
+    .select('year_month, last_seq')
+    .eq('year_month', recordKey.year_month)
+    .maybeSingle()
+  if (raceError) throw new Error('order_counter_race_verification_failed')
+  const retryDecision = classifyOrderCounterCleanup(afterRace, recordKey)
+  if (retryDecision.action === 'missing') return { deleted: 0, restored: 0, retained: 0 }
+  if (retryDecision.action === 'retain') {
+    return { deleted: 0, restored: 0, retained: 1, reason: retryDecision.reason }
+  }
+  throw new Error('order_counter_changed_during_cleanup')
+}
+
 async function deleteRecord(supabase, record) {
   const key = record.record_key
   if (record.table_name === 'auth.users') {
@@ -105,6 +154,7 @@ async function deleteRecord(supabase, record) {
     if (error) throw new Error('auth_delete_failed')
     return 1
   }
+  if (record.table_name === 'order_counters') return cleanupOrderCounter(supabase, key)
   if (record.table_name === 'storage_object') {
     const { data, error } = await supabase.storage.from(key.bucket).remove([key.path])
     if (error) throw new Error('storage_delete_failed')
@@ -155,10 +205,18 @@ async function cleanupBatch(supabase, batch, dryRun) {
   await setBatchStatus(supabase, batch.id, { status: 'cleaning' })
   const failures = []
   const deletedByTable = {}
+  const restoredByTable = {}
+  const retainedByTable = {}
   for (const row of records) {
     try {
-      const deleted = await deleteRecord(supabase, row)
-      deletedByTable[row.table_name] = (deletedByTable[row.table_name] || 0) + deleted
+      const result = await deleteRecord(supabase, row)
+      if (typeof result === 'number') {
+        deletedByTable[row.table_name] = (deletedByTable[row.table_name] || 0) + result
+      } else {
+        if (result.deleted) deletedByTable[row.table_name] = (deletedByTable[row.table_name] || 0) + result.deleted
+        if (result.restored) restoredByTable[row.table_name] = (restoredByTable[row.table_name] || 0) + result.restored
+        if (result.retained) retainedByTable[row.table_name] = (retainedByTable[row.table_name] || 0) + result.retained
+      }
     } catch {
       failures.push({ sequence: row.sequence_no, table: row.table_name })
       console.error('Cleanup failed for sequence ' + row.sequence_no + ' (' + row.table_name + '); batch remains retryable.')
@@ -170,13 +228,15 @@ async function cleanupBatch(supabase, batch, dryRun) {
     status, cleaned_at: failures.length ? null : finishedAt,
     summary: {
       ...(batch.summary && typeof batch.summary === 'object' ? batch.summary : {}),
-      cleanup: { finished_at: finishedAt, deleted_by_table: deletedByTable, failed_records: failures.length, failures },
+      cleanup: { finished_at: finishedAt, deleted_by_table: deletedByTable, restored_by_table: restoredByTable, retained_by_table: retainedByTable, failed_records: failures.length, failures },
     },
   })
   if (!failures.length) removeLocalCredentials(batch.batch_code)
   const total = Object.values(deletedByTable).reduce((sum, value) => sum + value, 0)
-  console.log('Batch ' + batch.batch_code + ': ' + status + '. Deleted ' + total + ' row(s); ' + failures.length + ' need retry.')
-  return { deleted: total, failed: failures.length }
+  const restored = Object.values(restoredByTable).reduce((sum, value) => sum + value, 0)
+  const retained = Object.values(retainedByTable).reduce((sum, value) => sum + value, 0)
+  console.log('Batch ' + batch.batch_code + ': ' + status + '. Deleted ' + total + ' row(s), safely restored ' + restored + ' counter row(s), retained ' + retained + ' counter row(s) advanced by concurrent orders; ' + failures.length + ' need retry.')
+  return { deleted: total, restored, retained, failed: failures.length }
 }
 async function cleanupBatches(supabase, options) {
   const batches = await loadBatches(supabase)
@@ -199,7 +259,7 @@ async function cleanupBatches(supabase, options) {
     failed += result.failed
   }
   if (!dryRun) {
-    console.log('Cleanup finished: ' + deleted + ' row(s) deleted; ' + failed + ' record(s) failed.')
+    console.log('Cleanup finished: ' + deleted + ' row(s) deleted/restored; ' + failed + ' record(s) failed.')
     console.log('Registry rows are retained as the permanent cleanup audit trail.')
   }
 }
