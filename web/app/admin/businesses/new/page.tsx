@@ -12,9 +12,9 @@ export const dynamic = 'force-dynamic'
 // ═══════════════════════════════════════════════════════════
 
 export default async function NewBusinessPage() {
-  const owners = await getBusinessOwnerCandidates()
+  const ownerCandidates = await getBusinessOwnerCandidates()
 
-  const ownerOptions: OwnerOption[] = owners.map((owner) => ({
+  const ownerOptions: OwnerOption[] = ownerCandidates.owners.map((owner) => ({
     id: owner.id,
     display_name: owner.display_name,
     phone: owner.phone,
@@ -23,7 +23,7 @@ export default async function NewBusinessPage() {
 
   return (
     <div className={fsStyles.container}>
-      <NewBusinessWizard owners={ownerOptions} />
+      <NewBusinessWizard owners={ownerOptions} ownerLoadError={ownerCandidates.error} />
     </div>
   )
 }

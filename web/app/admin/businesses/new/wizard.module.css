@@ -976,3 +976,41 @@
     display: none;
   }
 }
+
+
+.retryOwners {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--purple-line);
+  border-radius: 10px;
+  background: var(--purple-soft);
+  color: var(--purple-light);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 850;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease),
+    background-color var(--motion-fast) var(--ease);
+}
+
+.retryOwners:hover {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-light);
+}
+
+.retryOwners:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retryOwners {
+    transition: none;
+  }
+}

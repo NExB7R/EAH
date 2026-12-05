@@ -80,7 +80,13 @@ const STEPS = [
 const DRAFT_KEY = 'eah-admin-new-business'
 const DRAFT_VERSION = 1
 
-export default function NewBusinessWizard({ owners }: { owners: OwnerOption[] }) {
+export default function NewBusinessWizard({
+  owners,
+  ownerLoadError = null,
+}: {
+  owners: OwnerOption[]
+  ownerLoadError?: string | null
+}) {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const { data, setData, hasDraft, savedAt, clear } = useDraft<WizardData>(
@@ -276,7 +282,14 @@ export default function NewBusinessWizard({ owners }: { owners: OwnerOption[] })
         <div className={styles.card} key={step}>
           {step === 0 && <BasicsStep data={data} errors={errors} update={update} onNext={next} />}
           {step === 1 && <LocationStep data={data} errors={errors} update={update} onNext={next} />}
-          {step === 2 && <OptionsStep data={data} owners={owners} update={update} />}
+          {step === 2 && (
+            <OptionsStep
+              data={data}
+              owners={owners}
+              ownerLoadError={ownerLoadError}
+              update={update}
+            />
+          )}
           {step === 3 && <ReviewStep data={data} owners={owners} goTo={jumpTo} />}
         </div>
 

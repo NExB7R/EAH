@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { CartIcon, CheckCircleIcon, UserIcon } from '@/components/icons'
 import type { WizardData, OwnerOption } from './new-business-wizard'
 import styles from './wizard.module.css'
@@ -7,10 +8,13 @@ import styles from './wizard.module.css'
 type Props = {
   data: WizardData
   owners: OwnerOption[]
+  ownerLoadError?: string | null
   update: (patch: Partial<WizardData>) => void
 }
 
-export default function OptionsStep({ data, owners, update }: Props) {
+export default function OptionsStep({ data, owners, ownerLoadError = null, update }: Props) {
+  const router = useRouter()
+
   return (
     <div>
       <div className={styles.cardHead}>
@@ -41,12 +45,26 @@ export default function OptionsStep({ data, owners, update }: Props) {
           </span>
         </label>
 
-        {owners.length === 0 && (
+        {ownerLoadError ? (
+          <div className={styles.orderNotice} role="status" aria-live="polite">
+            <div className={styles.orderNoticeBody}>
+              <strong className={styles.orderNoticeTitle}>تعذر تحميل قائمة حسابات الربط</strong>
+              <p className={styles.orderNoticeText}>{ownerLoadError}</p>
+              <button
+                type="button"
+                className={styles.retryOwners}
+                onClick={() => router.refresh()}
+              >
+                إعادة تحميل الحسابات
+              </button>
+            </div>
+          </div>
+        ) : owners.length === 0 ? (
           <p className={styles.gpsHint}>
             لا توجد حسابات مشتري أو بايع متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من غير بايع
             مرتبط، وتربطه لاحقًا من الإدارة.
           </p>
-        )}
+        ) : null}
 
         <div className={styles.field}>
           <span className={styles.label}>الحالة الافتراضية</span>
