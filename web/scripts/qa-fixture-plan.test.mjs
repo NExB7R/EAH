@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getOwnerLinkSubscriptionGuardReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const accountIds = {
   super_admin: 'admin-id',
@@ -274,4 +274,15 @@ test('requires the atomic subscription runtime marker before seeding an optional
   assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: 3 }), true)
   assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: '3' }), true)
   assert.equal(isAtomicSubscriptionRuntimeMarkerReady([]), false)
+})
+
+
+test('owner-link guard allows only an explicit empty subscription result', () => {
+  assert.equal(getOwnerLinkSubscriptionGuardReason([]), null)
+  assert.equal(
+    getOwnerLinkSubscriptionGuardReason([{ id: 'legacy-trial', status: 'trial' }]),
+    'auto_subscription_detected',
+  )
+  assert.equal(getOwnerLinkSubscriptionGuardReason(null), 'invalid_subscription_result')
+  assert.equal(getOwnerLinkSubscriptionGuardReason(undefined), 'invalid_subscription_result')
 })

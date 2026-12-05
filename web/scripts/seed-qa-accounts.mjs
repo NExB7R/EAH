@@ -10,7 +10,7 @@ import {
   classifyOrderCounterCleanup,
   QA_PUBLIC_CHILD_VISIBILITY_SCOPES,
 } from './qa-fixture-policy.mjs'
-import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getOwnerLinkSubscriptionGuardReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const require = createRequire(import.meta.url)
 const { loadEnvConfig } = require('@next/env')
@@ -503,7 +503,8 @@ async function createBusiness(supabase, registry, batchCode, item) {
     for (const subscription of triggeredSubscriptions ?? []) {
       await registry.add('business_subscriptions', 'trigger-subscription:' + item.key + ':' + subscription.id, { id: subscription.id })
     }
-    if ((triggeredSubscriptions ?? []).length > 0) {
+    const ownerLinkSubscriptionIssue = getOwnerLinkSubscriptionGuardReason(triggeredSubscriptions)
+    if (ownerLinkSubscriptionIssue) {
       throw new Error(
         'Owner-link trial trigger is still active. This QA business cannot be used until the approved atomic subscription migration retires it.',
       )
@@ -786,7 +787,8 @@ async function createOptionalBasicSubscriptions(supabase, registry, businesses) 
     if (subscriptionCheckError) {
       throw new Error('Could not verify that owner linking left the QA activity unsubscribed for ' + item.key)
     }
-    if ((existingSubscriptions ?? []).length > 0) {
+    const existingSubscriptionIssue = getOwnerLinkSubscriptionGuardReason(existingSubscriptions)
+    if (existingSubscriptionIssue) {
       throw new Error('Unexpected subscription exists before Basic setup for ' + item.key + '; no rows were changed.')
     }
 

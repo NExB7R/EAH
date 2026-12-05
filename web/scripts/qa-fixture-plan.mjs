@@ -27,6 +27,12 @@ export function matchesExistingSuperAdminIdentity({
   return phoneMatches && authEmail === expectedIdentity.email
 }
 
+export function getOwnerLinkSubscriptionGuardReason(subscriptions) {
+  if (!Array.isArray(subscriptions)) return 'invalid_subscription_result'
+  if (subscriptions.length > 0) return 'auto_subscription_detected'
+  return null
+}
+
 export function getBasicPlanSkipReason(plan) {
   if (!plan) return 'plan_missing'
   if (plan.code !== 'basic') return 'wrong_plan'
