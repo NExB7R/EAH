@@ -968,3 +968,10 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
 | CRON-TRIAL-EXPIRY-LEGACY-FALLBACK | FIXED IN CODE — CI REQUIRED — ATOMIC MIGRATION NOT APPLIED | مسار انتهاء التجارب كان يغيّر حالة Trial إلى expired ثم ينشئ Basic بعمليات منفصلة؛ فشل INSERT بعد UPDATE يترك النشاط بلا باقة فعالة، وقد تتعارض الكتابات المتزامنة مع قيد الاشتراك النشط الوحيد. أُزيل fallback نهائيًا: قبل marker الذري يرجع Cron `blocked_until_atomic_runtime` دون أي تغيير، وبعد marker يستدعي RPC الذرية فقط، وأي خطأ فيها يفشل الـCron دون UPDATE/INSERT احتياطي. لم يحدث تعديل Supabase أو نشر. |
+
+
+## منع الروابط الرمزية في مسار Backup قبل QA — 2026-12-05
+
+| المعرّف | الحالة | الدليل والإجراء |
+|---|---|---|
+| QA-BACKUP-PARENT-SYMLINK | FIXED IN CODE — CI REQUIRED | كان Backup يثبت صلاحيات مجلد التاريخ والملفات لكنه لا يتحقق من المجلد الأب قبل إنشاء الملفات؛ وجود `.eah-prelaunch-backups` كـsymlink قد يوجّه النسخة إلى مسار آخر، كما قد يبقى parent موجودًا بصلاحيات أوسع. الآن يُفحص parent بـ`lstat` قبل أي dump، وتُرفض الروابط الرمزية وتُقفل صلاحياته إلى `0700`، كما يتحقق Seeder من parent الحقيقي والخاص عند قبول Manifest. أضيفت اختبارات symlink وchmod. لم يتم إنشاء Backup حي أو تشغيل Seed أو تعديل قاعدة البيانات. |
