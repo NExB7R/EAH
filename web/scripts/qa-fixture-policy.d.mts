@@ -23,6 +23,7 @@ export declare function classifyOrderCounterCleanup(
 
 export declare function assertQaFixturesHiddenFromPublic(options: {
   businessVisible: boolean
+  parentHelperExposesQa: boolean
   discoveryExposesQa: boolean
   visibleChildTables?: string[]
 }): true
