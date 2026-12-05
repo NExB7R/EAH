@@ -127,7 +127,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (99)
+## Components (100)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -190,6 +190,7 @@
 | `new-row.tsx` | NewRow | EAH — New Row (Home) |
 | `offers-strip.tsx` | OffersStrip, OfferCard | EAH — Offers Strip (Home — Single Row Carousel) |
 | `offline-badge.tsx` | OfflineBadge | EAH — Offline Badge |
+| `order-attachments.tsx` | OrderAttachments | — |
 | `order-modal.tsx` | OrderModal | — |
 | `page-header.tsx` | PageHeader | — |
 | `palestine-heart.tsx` | PalestineHeart | EAH — Palestine Heart (neon gold heart + animated flag) |
@@ -231,7 +232,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (153)
+## Lib (155)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -304,6 +305,7 @@
 | `data/marquee-rotation.ts` | uniqueById, rotateMarqueeItems | Keep the first item for each id and preserve the source order. |
 | `data/merchant-business-create.ts` | buildMerchantPrimaryBranch, buildMerchantPrimaryLocation | — |
 | `data/merchant.ts` | getMyBusiness, getMyContacts, getMySubscription, getMerchantStats, getMerchantOrders, … | EAH — Merchant Data |
+| `data/order-attachments.ts` | toOrderAttachmentPreviews | — |
 | `data/order-availability.ts` | canAcceptInAppOrders | In-platform ordering requires both an enabled setting and a linked platform owner. |
 | `data/orders-auto.ts` | autoDeliverDueOrders, sendFeedbackReminders | Lazy housekeeping — no cron needed. |
 | `data/orders-expire.ts` | expireStaleOrders | Lazy expire — no cron needed. |
@@ -371,6 +373,7 @@
 | `supabase/server.ts` | createClient | عميل السيرفر مع cookies (auth-aware) |
 | `supabase/service.ts` | createServiceClient | عميل service-role — bypass RLS |
 | `trust.ts` | TRUST_MIN, TRUST_MAX, TRUST_DEFAULT, TRUST_TIERS, TRUST_TIER_ORDER, … | EAH — Participation Points (2026-10-06). This is gamification, not reliability. |
+| `types/order-attachments.ts` | — | — |
 | `types/phone-search.ts` | phoneSearchResultSchema | EAH — Phone Search Result Type (shared between server + client) |
 | `types/privacy.ts` | — | EAH — Privacy Settings Types (shared server + client) |
 | `utils/business-cta.ts` | shouldRenderFixedBusinessCta | Keep the page's reserved bottom space in sync with FixedCta's render conditions. |
