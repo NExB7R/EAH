@@ -233,7 +233,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (156)
+## Lib (157)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -321,6 +321,7 @@
 | `data/reports-orders.ts` | getOrderMetricsForBusiness | Reports: orders + ETA + feedback aggregation |
 | `data/site-settings.ts` | SITE_SETTINGS_DEFAULTS, getSiteSettingsForAdmin, getPublicContactSettings | — |
 | `data/standing-events.ts` | buildStandingEventsResult | — |
+| `data/subscription-runtime.ts` | isAtomicSubscriptionRuntimeReady | A database migration writes this marker only after installing the atomic |
 | `data/subscriptions.ts` | getSubscriptionPlans, getAdSlots, FEATURE_LABEL | EAH — Subscriptions Data |
 | `data/suggest.ts` | getSuggestedBusinesses | EAH — Suggested Businesses (Recommendation) |
 | `data/two-factor.ts` | getTwoFactorState | — |
