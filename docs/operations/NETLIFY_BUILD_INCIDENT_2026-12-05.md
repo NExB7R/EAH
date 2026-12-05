@@ -22,7 +22,9 @@ Dependency installation completed. Next.js compiled successfully with Webpack in
 - The analytics page binds `growth` as the eighth Promise.all result and passes `getGrowthMetrics(days)`. This correction was committed in `cb9c9e8e50caa2556f7c7a1f7bfc2d14c8d7f335`.
 - The latest `main` source has since refactored growth metrics: business IDs are loaded in bounded pages, dependent demand/monetization queries are scoped to non-QA businesses, and plan relations are normalized as scalar-or-array types.
 - `netlify-qa` was last verified at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`. A later compare showed `main` 21 commits ahead before the final documentation updates in this review; re-run the compare immediately before synchronizing because `main` may continue to advance.
-- These changes address the reported source patterns, but no fresh local TypeScript run or successful Netlify build has verified them. Do not label the Netlify build issue resolved until a successful check is recorded.
+- GitHub Quality Gate run `47572385617` passed TypeScript and `Build (webpack)` on the code commit containing these source changes. ESLint, Prettier, Stylelint, QA fixture safety tests, unit tests, production audit, Knip, and jscpd also passed. CodeQL `47572385537`, Invariants `47572385577`, and Context Map `47572385559` passed.
+- The same workflow's RLS job was skipped because no dedicated non-production Supabase database was configured. This is a skip, not a pass; no migrations or database writes were performed.
+- A successful Netlify Branch Deploy is still pending. Keep the original Netlify incident open until one deliberate private QA Branch Deploy succeeds.
 - The Netlify log did not expose the exact checked-out SHA for Version 0.
 
 ## Outcome and release state
