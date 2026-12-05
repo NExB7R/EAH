@@ -22,15 +22,15 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 - **Acceptance still needed:** compare screenshots at 320/390/tablet/desktop, inspect a real activity with valid images, one without cover image, and one with/without contact channels. Verify no layout shift or horizontal overflow. The user’s newest activity-detail screenshot still shows an old “رجوع الأنشطة” control; that control is absent from the current main source and must be rechecked after local sync.
 
 ### Phase 1.5 — Subscription trial and conversion integrity
-- The seller trial is a rolling 30-day entitlement on the existing `featured_monthly` plan, available once per published business after a merchant owner is explicitly linked, regardless of whether the seller or admin created the listing. Unowned listings are never trial-eligible.
-- The trial starts only when the owner explicitly starts it; the public launch date does not shorten an individual seller's 30 days.
+- The seller trial is a one-time entitlement on the existing `featured_monthly` plan. Its duration comes only from the persisted `subscription_plans.trial_days` value (currently 30 days), and it is available once per published business after a merchant owner is explicitly linked, whether the seller or admin created the listing. Unowned listings are never trial-eligible.
+- The trial starts only when the linked owner explicitly starts it; the public launch date never shortens the plan's configured `trial_days`.
 - Trial feature access must use the same plan-feature and date checks as paid subscriptions. A trial receives only features actually present on its plan.
 - Basic visitor/engagement indicators are part of the free Basic experience; the subscription catalogue is normalized to show `basic_stats` only on Basic, with a staged data migration to reconcile the stored feature arrays. The trial's incremental benefits are offers, featured badge, trend eligibility and review replies.
 - Verification remains independent of subscription: no plan grants a verified badge before admin approval.
 - The current `featured_monthly` trial does not include `full_stats` or `featured_home`. Do not promise advanced reports or guaranteed homepage placement during this trial.
 - At expiry, the existing atomic expiry path restores the free basic plan. No auto-charge, card capture, paid conversion, review incentive or data deletion is part of the trial.
 - Admin approval of a pending paid-plan request is paid-only. Trials are granted only through the dedicated owner-checked `start_business_trial` path; manual admin grants remain one-time and require a linked owner.
-- Runtime activation is fail-closed through `app_settings.subscription_trial_runtime` with `atomic_rpc_version=2`; an older RPC with the same name is not sufficient.
+- Runtime activation is fail-closed through `app_settings.subscription_trial_runtime` with `atomic_rpc_version=3`; an older RPC with the same name is not sufficient.
 - The live EAH database still has an older `start_business_trial` definition and no runtime marker; seller/admin trial controls remain hidden until the reviewed atomic migration is reconciled, applied and verified.
 - Acceptance: plan-entitlement unit tests; publish/owner/trial eligibility checks; offer creation during trial; expiry-to-basic verification; reminder copy and duplicate-notification checks; runtime-marker and RPC-grant pgTAP checks.
 
