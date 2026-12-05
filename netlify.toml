@@ -1,11 +1,24 @@
-# EAH temporary hosting: the Next.js application lives in /web.
+# EAH temporary QA hosting.
+# The Next.js application and package lockfile live in /web.
+# Production and pull-request deployments stay disabled until the owner explicitly authorizes public release.
+
 [build]
   base = "web"
+  command = "npm run build"
+  publish = ".next"
 
-# Only the explicitly enabled main branch deploy may build.
-# Production and PR preview contexts are skipped until the owner authorizes publication.
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Never build or publish from the production branch by default.
 [context.production]
   ignore = "echo 'EAH Production deployment is locked by owner policy.' && exit 0"
 
+# Pull-request Deploy Previews are disabled for this temporary setup.
 [context.deploy-preview]
-  ignore = "echo 'EAH Deploy Previews are disabled; use the private main branch deploy.' && exit 0"
+  ignore = "echo 'EAH Deploy Previews are disabled by owner policy.' && exit 0"
+
+# Only explicitly enabled non-production branch deploys can build.
+[context.branch-deploy]
+  command = "npm run build"
