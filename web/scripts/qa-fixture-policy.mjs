@@ -1,4 +1,11 @@
+import { createHash } from 'node:crypto'
+import { lstatSync, readFileSync, statSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+
 export const EAH_PRODUCTION_PROJECT_REF = 'npmpiivmdksdirrumbmt'
+export const EAH_PRELAUNCH_TARGET_MODE = 'same-project-prelaunch'
+export const EAH_PRELAUNCH_CONFIRMATION = 'I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB'
+export const EAH_PRELAUNCH_BACKUP_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 export const QA_CLEANUP_CONFIRMATION = 'REMOVE-ALL-EAH-QA-FIXTURES'
 export const QA_FIXTURE_TABLES = Object.freeze([
   'auth.users', 'profiles', 'user_roles', 'businesses', 'business_branches',
@@ -23,18 +30,126 @@ export function getSupabaseProjectRef(rawUrl) {
   if (!/^[a-z0-9]{20}$/.test(ref)) throw new Error('QA Supabase URL does not contain a valid project ref.')
   return ref
 }
-export function assertQaProjectTarget({ supabaseUrl, allowedProjectRef, appSupabaseUrl, productionProjectRef = EAH_PRODUCTION_PROJECT_REF }) {
-  if (!supabaseUrl || !allowedProjectRef) throw new Error('Set EAH_QA_SUPABASE_URL and EAH_QA_ALLOWED_PROJECT_REF for a dedicated QA project.')
+export function verifyPrelaunchBackupManifest({
+  manifestPath,
+  expectedProjectRef = EAH_PRODUCTION_PROJECT_REF,
+  now = Date.now(),
+  maxAgeMs = EAH_PRELAUNCH_BACKUP_MAX_AGE_MS,
+}) {
+  if (!manifestPath) throw new Error('A verified local backup manifest is required before same-project QA writes.')
+  const fullManifestPath = resolve(manifestPath)
+  const manifestStat = lstatSync(fullManifestPath)
+  if (!manifestStat.isFile() || (manifestStat.mode & 0o077) !== 0) {
+    throw new Error('The backup manifest must be a regular file with private permissions (0600).')
+  }
+  const backupDirectory = dirname(fullManifestPath)
+  const directoryStat = statSync(backupDirectory)
+  if ((directoryStat.mode & 0o077) !== 0) {
+    throw new Error('The backup directory must be private (0700).')
+  }
+
+  let manifest
+  try {
+    manifest = JSON.parse(readFileSync(fullManifestPath, 'utf8'))
+  } catch {
+    throw new Error('The backup manifest is missing or is not valid JSON.')
+  }
+  if (
+    manifest?.schema_version !== 1 ||
+    manifest?.project_ref !== expectedProjectRef ||
+    manifest?.scope !== 'application-schema-and-public-data' ||
+    manifest?.auth_and_storage_included !== false
+  ) {
+    throw new Error('The backup manifest does not describe the expected EAH application-data backup.')
+  }
+
+  const createdAt = Date.parse(manifest.created_at)
+  if (!Number.isFinite(createdAt) || createdAt > now + 60_000 || now - createdAt > maxAgeMs) {
+    throw new Error('The EAH backup must be no more than seven days old.')
+  }
+
+  const requiredNames = ['roles.sql', 'schema.sql', 'data.sql']
+  if (!Array.isArray(manifest.files) || manifest.files.length !== requiredNames.length) {
+    throw new Error('The backup manifest must list roles.sql, schema.sql and data.sql.')
+  }
+
+  for (const name of requiredNames) {
+    const entry = manifest.files.find((item) => item?.name === name)
+    if (
+      !entry ||
+      !Number.isSafeInteger(entry.bytes) ||
+      entry.bytes < 1 ||
+      !/^[a-f0-9]{64}$/.test(entry.sha256 || '')
+    ) {
+      throw new Error('The backup manifest has an invalid entry for ' + name + '.')
+    }
+
+    const filePath = resolve(backupDirectory, name)
+    if (dirname(filePath) !== backupDirectory) {
+      throw new Error('Backup files must stay inside the private backup directory.')
+    }
+    const fileStat = lstatSync(filePath)
+    if (!fileStat.isFile() || (fileStat.mode & 0o077) !== 0 || fileStat.size !== entry.bytes) {
+      throw new Error('The backup file is missing, exposed or has an unexpected size: ' + name + '.')
+    }
+    const actualHash = createHash('sha256').update(readFileSync(filePath)).digest('hex')
+    if (actualHash !== entry.sha256) {
+      throw new Error('The backup file checksum does not match its manifest: ' + name + '.')
+    }
+  }
+
+  return {
+    projectRef: expectedProjectRef,
+    createdAt: new Date(createdAt).toISOString(),
+    files: requiredNames,
+    manifestPath: fullManifestPath,
+  }
+}
+
+export function assertQaProjectTarget({
+  supabaseUrl,
+  allowedProjectRef,
+  appSupabaseUrl,
+  targetMode,
+  prelaunchConfirmation,
+  backupManifestPath,
+  productionProjectRef = EAH_PRODUCTION_PROJECT_REF,
+}) {
+  if (!supabaseUrl || !allowedProjectRef) {
+    throw new Error('Set the exact EAH_QA_SUPABASE_URL and EAH_QA_ALLOWED_PROJECT_REF before QA writes.')
+  }
   const targetRef = getSupabaseProjectRef(supabaseUrl)
-  if (targetRef === productionProjectRef) throw new Error('Blocked: the EAH production project can never be used for QA fixture writes.')
-  if (targetRef !== allowedProjectRef.trim()) throw new Error('Blocked: QA Supabase URL does not match EAH_QA_ALLOWED_PROJECT_REF.')
-  if (appSupabaseUrl && getSupabaseProjectRef(appSupabaseUrl) !== targetRef) throw new Error('Blocked: the local app and fixture runner point to different Supabase projects.')
+  if (targetRef !== allowedProjectRef.trim()) {
+    throw new Error('Blocked: Supabase URL does not match EAH_QA_ALLOWED_PROJECT_REF.')
+  }
+  if (appSupabaseUrl && getSupabaseProjectRef(appSupabaseUrl) !== targetRef) {
+    throw new Error('Blocked: the local app and fixture runner point to different Supabase projects.')
+  }
+
+  if (targetRef === productionProjectRef) {
+    if (targetMode !== EAH_PRELAUNCH_TARGET_MODE) {
+      throw new Error('Blocked: EAH needs the explicit same-project pre-launch QA mode.')
+    }
+    if (prelaunchConfirmation !== EAH_PRELAUNCH_CONFIRMATION) {
+      throw new Error('Blocked: explicit same-project pre-launch confirmation is missing.')
+    }
+    verifyPrelaunchBackupManifest({
+      manifestPath: backupManifestPath,
+      expectedProjectRef: productionProjectRef,
+    })
+    return targetRef
+  }
+
+  if (targetMode === EAH_PRELAUNCH_TARGET_MODE) {
+    throw new Error('Blocked: same-project pre-launch mode is reserved for the exact EAH project.')
+  }
   return targetRef
 }
-export function buildFixtureSlug(batchCode, suffix, publicFixture = true) {
-  if (!/^[a-f0-9]{8}$/.test(batchCode)) throw new Error('Invalid QA batch code.')
-  if (!/^[a-z0-9-]+$/.test(suffix)) throw new Error('Invalid QA fixture suffix.')
-  return (publicFixture ? 'eah-e2e-public-' : 'eah-qa-test-') + batchCode + '-' + suffix
+export function buildFixtureSlug(batchCode, suffix) {
+  if (!/^[a-f0-9]{8}$/.test(batchCode)) throw new Error('Invalid QA batch code')
+  if (!/^[a-z0-9-]+$/.test(suffix)) throw new Error('Invalid QA fixture suffix')
+  // Every QA activity remains excluded from all ordinary public routes, including E2E targets.
+  return 'eah-qa-test-' + batchCode + '-' + suffix
 }
 export function validateFixtureRecord(record) {
   if (!record || typeof record !== 'object' || Array.isArray(record)) throw new Error('QA fixture record must be an object.')
