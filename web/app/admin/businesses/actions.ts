@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/auth/admin'
 import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
 import { isBusinessOwnerUniqueConflict } from '@/lib/data/business-owner-constraint'
+import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
 import { buildAdminBusinessInsert } from '@/lib/data/admin-business-create'
 import { isEgyptianMobileNumber } from '@/lib/phone-validation'
 
@@ -770,6 +771,9 @@ export async function adminStartTrial(businessId: string, days = 30): Promise<Re
 
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات الإدارة غير متاحة مؤقتًا — حاول تاني' }
+  if (!(await isAtomicSubscriptionRuntimeReady())) {
+    return { ok: false, error: 'تفعيل التجارب متوقف حتى تثبيت مسار الاشتراكات الذري الآمن.' }
+  }
 
   const { data, error } = await admin.rpc('start_business_trial', {
     p_business_id: businessId,
