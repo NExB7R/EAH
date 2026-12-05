@@ -1,5 +1,8 @@
 'use client'
 
+import { useEffect } from 'react'
+import { reportError } from '@/lib/logging/client'
+
 import Link from 'next/link'
 import { StoreIcon, AlertIcon } from '@/components/icons'
 import styles from './error.module.css'
@@ -11,6 +14,14 @@ export default function BusinessError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  useEffect(() => {
+    const message = error.digest
+      ? `${error.message || 'Business details route failed'} [digest:${error.digest}]`
+      : error.message || 'Business details route failed'
+
+    reportError({ message, stack: error.stack, severity: 'high' })
+  }, [error])
+
   return (
     <div className={styles.wrap}>
       <div className={styles.card}>
