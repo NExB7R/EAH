@@ -40,7 +40,7 @@ export function toPublicReviewer(profile: PublicReviewerProfile | null | undefin
   if (profile.display_name_mode === 'both' && alias) {
     return {
       display_name: `${displayName} (${alias})`,
-      avatar_url: profile.avatar_url,
+      avatar_url: avatarUrl,
     }
   }
 
