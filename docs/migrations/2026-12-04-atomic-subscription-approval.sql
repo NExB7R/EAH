@@ -491,7 +491,7 @@ WHERE code <> 'basic'
 INSERT INTO public.app_settings (key, value, updated_at)
 VALUES (
   'subscription_trial_runtime',
-  pg_catalog.jsonb_build_object('enabled', true, 'atomic_rpc_version', 2),
+  pg_catalog.jsonb_build_object('enabled', true, 'atomic_rpc_version', 3),
   pg_catalog.clock_timestamp()
 )
 ON CONFLICT (key) DO UPDATE
