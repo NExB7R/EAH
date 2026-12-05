@@ -221,19 +221,28 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
 
   const { data: sub, error: lookupError } = await ctx.supabase
     .from('business_subscriptions')
-    .select('id, status, is_trial, expires_at')
+    .select('id, status, is_trial, expires_at, plan:subscription_plans(price_egp)')
     .eq('id', parsedId.data)
     .maybeSingle()
 
   if (lookupError) return { ok: false, error: 'تعذر قراءة الاشتراك. حاول تاني.' }
   if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
-  if (sub.status !== 'active' || sub.is_trial) {
-    return { ok: false, error: 'تمديد التجربة المجانية غير متاح؛ تنتهي التجربة بعد مدتها المحددة. يمكن تمديد الاشتراك المدفوع النشط فقط.' }
+  const planRelation = sub.plan as unknown as { price_egp: number | string | null }[] | { price_egp: number | string | null } | null
+  const plan = Array.isArray(planRelation) ? (planRelation[0] ?? null) : planRelation
+  const price = Number(plan?.price_egp ?? 0)
+  if (sub.status !== 'active' || sub.is_trial || !Number.isFinite(price) || price <= 0) {
+    return {
+      ok: false,
+      error: 'تمديد Basic الدائمة أو التجربة غير متاح؛ يمكن تمديد الاشتراك المدفوع النشط فقط.',
+    }
   }
 
   const now = new Date()
   const expiresAt = sub.expires_at ? new Date(sub.expires_at) : null
-  const base = expiresAt && expiresAt > now ? expiresAt : now
+  if (!expiresAt || !Number.isFinite(expiresAt.getTime())) {
+    return { ok: false, error: 'تاريخ انتهاء الاشتراك المدفوع غير صالح؛ يلزم مراجعته قبل التمديد.' }
+  }
+  const base = expiresAt > now ? expiresAt : now
   const next = new Date(base.getTime() + days * 24 * 60 * 60 * 1000)
 
   const { data: updated, error } = await ctx.supabase
@@ -265,14 +274,26 @@ export async function cancelSubscription(id: string): Promise<Result> {
 
   const { data: sub, error: lookupError } = await ctx.supabase
     .from('business_subscriptions')
-    .select('id, status')
+    .select('id, status, is_trial, expires_at, plan:subscription_plans(price_egp)')
     .eq('id', parsedId.data)
     .maybeSingle()
 
   if (lookupError) return { ok: false, error: 'تعذر قراءة الاشتراك. حاول تاني.' }
   if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
-  if (sub.status !== 'active' && sub.status !== 'trial') {
-    return { ok: false, error: 'لا يمكن إلغاء اشتراك غير نشط أو طلب لم يُعتمد.' }
+
+  const planRelation = sub.plan as unknown as { price_egp: number | string | null }[] | { price_egp: number | string | null } | null
+  const plan = Array.isArray(planRelation) ? (planRelation[0] ?? null) : planRelation
+  const price = Number(plan?.price_egp ?? 0)
+  const expiry = sub.expires_at ? Date.parse(sub.expires_at) : Number.NaN
+  const isValidTimedTrial = sub.status === 'trial' && sub.is_trial && Number.isFinite(expiry)
+  const isValidPaid = sub.status === 'active' && !sub.is_trial &&
+    Number.isFinite(price) && price > 0 && Number.isFinite(expiry)
+
+  if (!isValidTimedTrial && !isValidPaid) {
+    return {
+      ok: false,
+      error: 'لا يمكن إلغاء Basic الدائمة أو اشتراك غير صالح؛ راجع حالة الاشتراك وتاريخه أولًا.',
+    }
   }
 
   const { data: updated, error } = await ctx.supabase
