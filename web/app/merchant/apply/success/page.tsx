@@ -17,15 +17,19 @@ export default function SuccessPage() {
             <CheckCircleIcon size={56} />
           </span>
 
-          <h1 className={styles.title}>تم تسجيل نشاطك ✓</h1>
+          <h1 className={styles.title}>تم استلام طلب نشاطك ✓</h1>
 
           <p className={styles.text}>
-            اهلاً بيك في عيلة EAH. النشاط هيتم مراجعته خلال 24 ساعة، وهنبلغك أول ما يتفعّل.
+            أهلاً بيك في EAH. طلبك وصل بنجاح، والنشاط هيفضل مسودة لحد ما الأدمن يراجعه ويوافق على
+            نشره. هتوصلك رسالة لما حالة الطلب تتحدّث.
           </p>
 
           <div className={styles.info}>
-            <strong>كل حاجة مجانية للأبد</strong>
-            <span>صفحتك جاهزة — تقدر تبدأ تستقبل طلبات واتساب فوراً</span>
+            <strong>الخطوة التالية</strong>
+            <span>
+              افتح لوحة البايع عشان تكمّل صور النشاط وساعات العمل والتفاصيل. الصفحة العامة وطلبات
+              واتساب مش هتظهر للزوار قبل اعتماد النشر وتجهيز قنوات التواصل.
+            </span>
           </div>
 
           <div className={styles.actions}>
