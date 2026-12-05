@@ -1,0 +1,77 @@
+# Netlify QA environment variables — 2026-12-05
+
+## Scope
+
+This inventory is for the private `netlify-qa` Branch Deploy only. Add values in Netlify's **Keys and secrets** UI, scoped to the `netlify-qa` branch context. Do not paste secret values into Git, GitHub issues, chat, screenshots, or this document. Do not copy local QA/backup variables into Netlify.
+
+The Netlify project currently shows:
+- Site address: `eah-app.netlify.app`.
+- Branch preview address: `netlify-qa--eah-app.netlify.app`.
+- Project/previews visibility: Private (owner-only).
+- Netlify plan/usage screen: Free, 0 of 300 credits used at last observation.
+- No runtime environment variables configured at last observation.
+- Production branch: `netlify-prod-lock`.
+- Allowed branch preview: `netlify-qa` only.
+- Pull Request previews still appeared enabled in the last screenshot; disable them before any build.
+
+## Required for the core application runtime
+
+| Variable | Type | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Public | Existing EAH Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Current Supabase publishable/anon-compatible key consumed by the app |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret, server-only | Server-side service client; bypasses RLS, never expose to browser |
+| `NEXT_PUBLIC_SITE_URL` | Public | Set to `https://netlify-qa--eah-app.netlify.app`; used for canonical URLs and Server Actions origin allowlist |
+| `UPSTASH_REDIS_REST_URL` | Secret/config | Shared rate-limiting backend URL |
+| `UPSTASH_REDIS_REST_TOKEN` | Secret | Shared rate-limiting token |
+
+Important: the previous `web/.env.example` listed `NEXT_PUBLIC_SUPABASE_ANON_KEY`, but the active server/browser clients read `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The example has been corrected. Do not add only the legacy variable.
+
+## Needed for feature-specific QA
+
+| Variable | Type | Feature |
+|---|---|---|
+| `CLOUDINARY_CLOUD_NAME` | Server config | Signed image/audio upload and authenticated asset handling |
+| `CLOUDINARY_API_KEY` | Secret | Cloudinary signed API |
+| `CLOUDINARY_API_SECRET` | Secret | Cloudinary signatures and attachment-proof security |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Public | Client/public Cloudinary URL helpers |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public | Browser Turnstile widget; must be authorized for the QA hostname |
+| `TURNSTILE_SECRET_KEY` | Secret | Server verification for signup and phone-search challenges; must match the site key |
+| `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY` | Secrets | Optional AI provider routing; configure only providers intentionally enabled for this test |
+| `OPENROUTER_MODEL` | Config | Optional model override when OpenRouter is enabled |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public | Browser push subscription |
+| `VAPID_PRIVATE_KEY` | Secret | Server push delivery |
+| `VAPID_SUBJECT` | Config | Optional VAPID contact subject; defaults in code |
+| `EAH_VISITOR_SALT` | Secret | Optional privacy-preserving IP fingerprint salt |
+| `CRON_SECRET` | Secret | Protects cron API routes if manually invoked; no Netlify scheduled jobs are enabled |
+
+The auth form now reads `NEXT_PUBLIC_TURNSTILE_SITE_KEY` with the existing public key as a backwards-compatible fallback. The new key is public, but it must be paired with the corresponding server secret and a Cloudflare Turnstile widget that authorizes the Netlify QA hostname.
+
+## Do not add these to Netlify
+
+These are local-only pre-launch safety, backup, fixture, or browser-test variables and must remain on the owner's local machine:
+
+- `SUPABASE_DB_URL`, `EAH_QA_SUPABASE_URL`, `EAH_QA_ALLOWED_PROJECT_REF`, `EAH_QA_SERVICE_ROLE_KEY`.
+- `EAH_QA_TARGET_MODE`, `EAH_PRELAUNCH_CONFIRMATION`, `EAH_PRELAUNCH_BACKUP_MANIFEST`.
+- `EAH_ALLOW_QA_ACCOUNT_SEED`, `EAH_QA_ALLOW_FIXTURE_CLEANUP`, `DEMO_BYPASS_QA_FILTER`.
+- `EAH_E2E_BATCH_CODE`, `EAH_E2E_ADMIN_PHONE`, `EAH_E2E_ADMIN_PASSWORD`, `PLAYWRIGHT_BASE_URL`.
+
+Do not run Seeder, Cleanup, Playwright E2E, Supabase migrations, or cron schedules from the hosted preview. The live EAH Supabase project already contains existing records and has unresolved database-security blockers documented in `docs/TEST_ENVIRONMENT.md` and `docs/ERROR_REGISTER.md`.
+
+## Order of operations
+
+1. Confirm Pull Request Deploy Previews are disabled.
+2. Confirm project and branch preview visibility is Private.
+3. Create the variables above in Netlify, scoped only to `netlify-qa`; keep server-only keys secret and never prefix them with `NEXT_PUBLIC_`.
+4. For any feature whose provider isn't configured, keep that feature out of the QA scope rather than inserting placeholder credentials.
+5. Review Netlify usage/activity and the exact branch commit SHA.
+6. Only then synchronize the QA branch to the reviewed `main` commit and allow one deliberate private Branch Deploy build.
+7. Test read-only pages first. Before testing any DB-writing action, complete the existing same-project pre-launch Backup, migration, RLS/pgTAP, and fixture-registry gates described in `docs/TEST_ENVIRONMENT.md`. A private preview does not isolate or clone Supabase data.
+
+## Build/publish guardrails
+
+- Branch Deploy URLs use the `netlify-qa--` hostname and are separate from the site's Production URL.
+- A Branch Deploy build is a preview, not a Production publish. Do not use the top-level `Publish` button.
+- The Production branch `netlify-prod-lock` is intentionally inert. Never merge or push application changes to it.
+- Netlify's `Lock production deploys to Git` setting restricts the source of Production publishing; it is not the same as stopping auto-publishing from Git. Since the site currently has no published version, retain the inert Production branch as the safety boundary.
+- Do not change DNS, domains, Supabase project, or production hosting as part of this QA setup.
