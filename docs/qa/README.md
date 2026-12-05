@@ -72,7 +72,7 @@ export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_
 export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 ```
 
-- يجب أن يكون `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` يجب أن يشيرا إلى EAH نفسه؛ فحص التطبيق وهدف Seeder يجب أن يتطابقا. يتطلب فحص حدود القراءة العامة أيضًا `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (أو `NEXT_PUBLIC_SUPABASE_ANON_KEY` legacy) للقراءة فقط.
+- يجب أن يشير `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` إلى EAH نفسه؛ فحص التطبيق وهدف Seeder يجب أن يتطابقا. يتطلب فحص حدود القراءة العامة أيضًا `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (أو `NEXT_PUBLIC_SUPABASE_ANON_KEY` legacy) للقراءة فقط.
 - `EAH_QA_SERVICE_ROLE_KEY` مفتاح محلي فقط، ولا تستخدم متغيرًا عامًا يشير إلى مشروع آخر.
 - تأكد يدويًا من Project Ref داخل لوحة Supabase قبل تنفيذ أي SQL.
 
@@ -87,7 +87,7 @@ export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 فحص Supabase المباشر وجد أن امتداد `pgtap` متاح بالإصدار `1.3.3` لكنه غير مثبّت حاليًا. بعد Backup وتطبيق migrations، ثبّت الامتداد مرة واحدة في قاعدة EAH ثم شغّل الاختبار من جذر المشروع:
 
 ```bash
-psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pgtap;'
+psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;'
 pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/public-qa-fixture-boundary.test.sql
 ```
 
