@@ -18,13 +18,13 @@
 
 1. توليد Backup محلي لهيكل وبيانات التطبيق باستخدام `npm run qa:backup:prelaunch`، مع `SUPABASE_DB_URL` محليًا.
 2. حراسة Project Ref ثابتة: `npmpiivmdksdirrumbmt`، ومطابقة `EAH_QA_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_URL` و`EAH_QA_ALLOWED_PROJECT_REF`.
-3. تفعيل `EAH_QA_TARGET_MODE=same-project-prelaunch` وتأكيد المالك الحرفي:
-   `I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB`.
+3. تفعيل `EAH_QA_TARGET_MODE=same-project-prelaunch` وتأكيد المالك الحرفي: `I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB`.
 4. إدخال مسار `manifest.json` من Backup حديث (7 أيام كحد أقصى). يتحقق الحارس من صلاحيات الملف والمجلد، ومحتوى manifest، وحجم وبصمة SHA-256 للملفات.
-5. تثبيت `docs/qa/fixture-registry.sql` بعد Backup والتحقق من إنشاء الجدولين وRLS وservice_role grants.
-6. لا يكتب Seeder إلا بيانات batch جديدة. لا يستخدم حساب الأدمن الحالي كFixture ولا يغير بياناته؛ يقرأ هويته كفاعل إداري فقط.
-7. جميع أنشطة QA تستخدم `eah-qa-test-<batch>-...`، وتظهر في التطوير المحلي فقط مع `NODE_ENV=development` و`DEMO_BYPASS_QA_FILTER=true`.
-8. التنظيف محصور بالـIDs المسجلة في Registry وبعبارة تأكيد خاصة بالدفعة؛ لا يمس سجلات QA التاريخية أو الأنشطة الحقيقية.
+5. بعد Backup فقط، تطبيق migrations حدود النشاط الأب والموارد التابعة وRPC البحث بالترتيب الموضح في `docs/qa/README.md`، ثم اجتياز اختبار pgTAP ذي 85 assertion. لا تثبيت Registry ولا Seed قبل نجاحه.
+6. بعد نجاح pgTAP، تثبيت `docs/qa/fixture-registry.sql` والتحقق من وجود الجدولين وRLS وservice_role grants.
+7. لا يكتب Seeder إلا بيانات batch جديدة. لا يستخدم حساب الأدمن الحالي كFixture ولا يغير بياناته؛ يطابق هاتف الأدمن المحلي مع Profile وAuth وRPC قبل استعماله كفاعل.
+8. جميع أنشطة QA تستخدم `eah-qa-test-<batch>-...`، وتظهر في التطوير المحلي فقط مع `NODE_ENV=development` و`DEMO_BYPASS_QA_FILTER=true`. قبل أي كتابة، يختبر Seeder عبر anon/publishable key أن helper العام وREST وRPC البحث والعروض والموارد التابعة لا تكشف عينة QA تاريخية.
+9. التنظيف محصور بالـIDs المسجلة في Registry وبعبارة تأكيد خاصة بالدفعة؛ لا يمس سجلات QA التاريخية أو الأنشطة الحقيقية. زيادة `order_counters` تبقى محفوظة عمدًا ولا تُخفض أبدًا.
 
 ### حدود Backup
 
@@ -36,6 +36,7 @@
 - `EAH_QA_SUPABASE_URL`: عنوان Supabase للهدف الحالي.
 - `EAH_QA_ALLOWED_PROJECT_REF=npmpiivmdksdirrumbmt`.
 - `EAH_QA_SERVICE_ROLE_KEY`: مفتاح Service Role محلي؛ لا تحفظه في Git ولا تشاركه.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: مفتاح عام للقراءة فقط يستخدمه Seeder لاختبار حدود anon قبل الكتابة.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: مفتاح عام للقراءة فقط يستخدمه Seeder لاختبار anon boundary قبل الكتابة.
 - `NEXT_PUBLIC_SUPABASE_URL`: يجب أن يطابق الهدف نفسه.
 - `EAH_QA_TARGET_MODE=same-project-prelaunch`.
@@ -61,6 +62,19 @@
 بعد تركيب Registry، يكرر Seeder فحصًا حيًا عبر مفتاح anon/publishable: يجب أن ترجع دالة `is_public_non_qa_business` قيمة false لعينة QA تاريخية، ولا يظهر النشاط في REST، ولا يرجع RPC البحث صفًا يحمل أي بادئة QA، ولا تظهر العروض والموارد العامة التابعة. هذا الفحص للقراءة فقط ويحدث قبل تسجيل batch أو إنشاء حساب. لا يثبت هذا وحده كل جوانب RLS؛ pgTAP هو بوابة قاعدة البيانات، وفحص Seeder هو حاجز إضافي يمنع الخطأ التشغيلي.
 
 **الحالة وقت المراجعة:** هذه migrations ما زالت في Git فقط ولم تُطبق على EAH. لا Backup حي ولا Registry ولا Seed batch. لا تعتبر حد البحث العام أو حد الموارد التابعة مفعّلًا حتى تطبيق SQL وتشغيل الاختبار على قاعدة المشروع نفسها.
+
+## فحص RPC والحدود العامة المكتشف — 2026-12-05
+
+تعريف `public.search_businesses` الحي في قاعدة EAH كان يرجع الأعمال المنشورة دون استبعاد بادئتي `qa-test-*` و`eah-qa-test-*`. هذا خلل مستقل عن فلاتر صفحة Next.js، ويمنع Seed الأنشطة المنشورة حتى إصلاحه في قاعدة البيانات.
+
+الحل المخطط والملفات الموجودة في Git:
+1. `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
+2. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
+3. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
+
+جرى إصلاح `reply_to_review` داخل Migration البحث لتستخدم `notification_type` و`deep_link` و`review_reply` بدل أسماء أعمدة غير موجودة في جدول الإشعارات. واختبار pgTAP تم توسيعه ليتأكد من إخفاء البادئتين معًا. لم تُطبق migrations على قاعدة EAH حتى الآن.
+
+بعد تثبيتها، يتأكد Seeder قراءةً فقط أن `is_public_non_qa_business` ترجع false لعينة QA، وأن قراءة anon المباشرة للنشاط لا تعيد صفًا، وأن RPC البحث لا تعيد أي نشاط QA، وأن العروض المنشورة والموارد العامة التابعة مخفية. أي فشل يوقف الدفعة قبل التسجيل أو إنشاء الحسابات.
 
 ## سيناريوهات التحقق
 
