@@ -349,20 +349,20 @@ function detectRemoteImageType(bytes: Buffer): RemoteImageType | null {
   if (
     bytes.length >= 12 &&
     bytes.toString('ascii', 4, 8) === 'ftyp' &&
-    ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1'].some((brand) =>
-      bytes.subarray(8, Math.min(bytes.length, 32)).includes(Buffer.from(brand)),
-    )
+    (bytes.subarray(8, Math.min(bytes.length, 32)).includes(Buffer.from('avif')) ||
+      bytes.subarray(8, Math.min(bytes.length, 32)).includes(Buffer.from('avis')))
   ) {
-    return { mimeType: 'image/heic', extension: 'heic' }
+    return { mimeType: 'image/avif', extension: 'avif' }
   }
 
   if (
     bytes.length >= 12 &&
     bytes.toString('ascii', 4, 8) === 'ftyp' &&
-    (bytes.subarray(8, Math.min(bytes.length, 32)).includes(Buffer.from('avif')) ||
-      bytes.subarray(8, Math.min(bytes.length, 32)).includes(Buffer.from('avis')))
+    ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1'].some((brand) =>
+      bytes.subarray(8, Math.min(bytes.length, 32)).includes(Buffer.from(brand)),
+    )
   ) {
-    return { mimeType: 'image/avif', extension: 'avif' }
+    return { mimeType: 'image/heic', extension: 'heic' }
   }
 
   return null
