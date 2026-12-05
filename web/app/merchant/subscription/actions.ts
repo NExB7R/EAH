@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
+import { SELLER_TRIAL_DAYS } from '@/lib/subscription-policy'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Subscription Actions
@@ -152,7 +153,7 @@ export async function startFreeTrial(): Promise<Result> {
   // نشاطي
   const { data: biz, error: businessError } = await supabase
     .from('businesses')
-    .select('id, name, trial_used, source')
+    .select('id, name, trial_used, source, is_published')
     .eq('owner_profile_id', user.id)
     .limit(1)
     .maybeSingle()
@@ -161,6 +162,9 @@ export async function startFreeTrial(): Promise<Result> {
     return { ok: false, error: 'تعذر التحقق من نشاطك. حاول تاني.' }
   }
   if (!biz) return { ok: false, error: 'مفيش نشاط مرتبط بحسابك' }
+  if (!biz.is_published) {
+    return { ok: false, error: 'ابدأ التجربة بعد اعتماد النشاط ونشر صفحته للزوار.' }
+  }
 
   if (biz.trial_used) {
     return { ok: false, error: 'التجربة المجانية اتستخدمت على النشاط ده' }
@@ -180,7 +184,7 @@ export async function startFreeTrial(): Promise<Result> {
   }
   const { data, error } = await admin.rpc('start_business_trial', {
     p_business_id: biz.id,
-    p_days: 30,
+    p_days: SELLER_TRIAL_DAYS,
     p_actor_user_id: user.id,
   })
 
