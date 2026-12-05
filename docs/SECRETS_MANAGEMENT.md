@@ -59,3 +59,12 @@
 - فصل مفاتيح QA عن Production عند توفر بيئة وبيانات مستقلة.
 - مراجعة التنبيهات وسجلات استخدام المفاتيح.
 - توثيق مالك كل مفتاح، الغرض منه، وسياق النشر المسموح.
+
+## Remote encrypted backup secrets — 2026-12-06
+
+The manual GitHub Actions workflow uses a dedicated GitHub Environment named `eah-prelaunch-backup`, restricted to `main`, with only these environment secrets:
+
+- `SUPABASE_DB_URL`: the EAH Session Pooler PostgreSQL URI on port 5432. Never print, commit, or share it.
+- `EAH_BACKUP_AGE_RECIPIENT`: the public age encryption recipient. This is not a private key, but keep its use scoped to the backup environment.
+
+The corresponding age **private identity** must remain under the owner's control and must never be stored in GitHub, Actions secrets, the repository, or artifacts. The workflow is manual-only, uploads ciphertext/checksum only, and does not perform database writes. Since the repository is public, never upload plaintext SQL or an unencrypted archive as an Actions artifact.
