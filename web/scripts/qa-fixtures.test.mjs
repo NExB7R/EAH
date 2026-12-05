@@ -11,6 +11,7 @@ function record(sequence_no, table_name = 'businesses', record_key = { id: 'row-
 test('table allow-list includes Auth and Storage but not the registry itself', () => {
   assert.ok(QA_FIXTURE_TABLES.includes('auth.users'))
   assert.ok(QA_FIXTURE_TABLES.includes('storage_object'))
+  assert.ok(QA_FIXTURE_TABLES.includes('order_counters'))
   assert.ok(!QA_FIXTURE_TABLES.includes('eah_qa_fixture_batches'))
 })
 test('cleanup order reverses creation sequence', () => {
