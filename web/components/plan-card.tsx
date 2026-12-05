@@ -10,6 +10,7 @@ import {
 } from './icons'
 import type { SubscriptionPlan, PlanFeatureKey } from '@/lib/data/subscriptions'
 import { FEATURE_LABEL } from '@/lib/data/subscriptions'
+import { SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
 import styles from './plan-card.module.css'
 
 type Props = {
@@ -80,9 +81,9 @@ export default function PlanCard({ plan, ctaHref, ctaLabel }: Props) {
         </span>
       </div>
 
-      {plan.trial_days > 0 && !isFree && (
+      {plan.code === SELLER_TRIAL_PLAN_CODE && plan.trial_days > 0 && !isFree && (
         <div className={styles.trial}>
-          ✨ تجربة مجانية حتى {plan.trial_days} يومًا بعد اعتماد الطلب
+          ✨ تجربة لمرة واحدة لمدة {plan.trial_days} يومًا بعد نشر النشاط وبدء التجربة
         </div>
       )}
 
