@@ -811,3 +811,20 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | QA-FIXTURE-LOCATION-PRIVATE-CONTACT-01 | CODE ADDED — CI VERIFY PENDING; LIVE QA BLOCKED — INFRA | لم تكن دفعة البيانات تشمل موقعًا على الخريطة أو قناة هاتف/واتساب خاصة، فلم تكن تغطي nearby وكشف التواصل مع حظر البيانات العامة. | أضيفت business_locations بنقطة مركزية عامة لا تمثل نشاطًا حقيقيًا، وقنوات phone/whatsapp الخاصة is_public=false، ورقم فرع خيالي لكشف التواصل عبر endpoint المصادق عليه. جميع السجلات DB مسجلة في Registry، وأرقام الاختبار 202-555-01xx. لا توجد بيانات حية ولم يُختبر reveal_contact على QA بعد. |
 
 | QA-FIXTURE-BASE-AND-TRIAL-SUBSCRIPTIONS-01 | CODE ADDED — CI VERIFY PENDING; LIVE QA BLOCKED — INFRA | لم تكن بيانات QA تمثل الباقة الأساسية المجانية ولا الانتقال إلى التجربة، مما يترك لوحات اشتراك البايع فارغة. | أضيف basic مجاني نشط لكل من نشاطي البايعين بشرط وجود plan نشطة بسعر صفر ومدة صالحة. ثم يحاول RPC الحالي نقل مالك النشاط الأول من basic إلى featured_monthly trial لمدة 30 يومًا مع audit. إذا غابت الشروط يتم التخطي مع سبب؛ لا اشتراكات مدفوعة مزيفة ولا مدفوعات. لم يُشغّل على QA حتى الآن. |
+
+
+---
+
+## تحديث 2026-12-05 — تسجيل خطأ صفحة النشاط وهوية حسابات QA
+
+| المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
+|---|---|---|---|
+| BUSINESS-DETAIL-ERROR-TRACE | **FIX ADDED — TEST / LIVE LOG PENDING** | Error Boundary لتفاصيل النشاط لم يكن يرسل الخطأ إلى سجل الأخطاء؛ الصورة أظهرت digest `2582365380`. أضيف `reportError` مع الرسالة والـstack والـdigest بمستوى high، واختبار يغطي الرسالة والـdigest وfallback وإعادة المحاولة. | انتظر نتيجة Quality Gate/Vitest على SHA الكود، ثم أعد إظهار الحالة على QA وافحص السجل للعثور على السبب الأصلي. تسجيل الخطأ لا يعني أن مشكلة التحميل نفسها أُصلحت. |
+| QA-FIXTURE-LOGIN-IDENTITY | **FIX ADDED — CI PENDING** | Seeder كان ينشئ حسابات ببريد `example.com` عشوائي، بينما صفحة EAH تدخل برقم الهاتف وتحوله إلى `+20...@auth.eah.invalid`؛ لذلك حسابات QA لا تصلح للدخول من الواجهة. | تم توحيد هوية Seeder مع صيغة الدخول، واختيار رقم محلي عشوائي وفحصه عبر `is_phone_registered` service-role، وحفظ الهاتف وكلمة السر داخل ملف batch محلي `0600`. أكمل Quality Gate ثم تحقق من تسجيل الدخول على قاعدة QA منفصلة. |
+| QA-ROLE-E2E-COVERAGE | **TESTS ADDED — NOT EXECUTED** | أضيف قارئ آمن لملف batch في Playwright، وتسجيل دخول آلي للأدمن والمشتري والبايعين، واختبار حدود الوصول وملكية نشاط كل بايع، وربط اختبار البحث بالـfixtures. | التشغيل ينتظر وجود QA منفصلة وbatch مولدة. لا تشغّل Playwright أو Seeder على مشروع الإنتاج. |
+| HOME-SECTION-DUPLICATION | **REGRESSION GUARD ADDED — VISUAL VERIFICATION OPEN** | لقطة الهاتف الطويلة أظهرت تكرار أقسام وشارات أخطاء، لكن كود الهوم يستدعي الأقسام مرة واحدة؛ تداخل/تركيب لقطة طويلة يظل احتمالًا ولا يوجد دليل كافٍ على تكرار داخل DOM. | أضيف Playwright guard لعدم تكرار ستة عناوين أقسام ولوجود Footer واحد، بعد انتظار القسم المتدفق. أعد الالتقاط بلقطات Browser عادية عند 320/390/تابلت/ديسكتوب قبل أي تعديل تصميمي. |
+| QA-DATABASE-NOT-AVAILABLE | **STILL BLOCKED — INFRA** | لا يوجد Project Supabase QA منفصل معتمد. في Quality Gate على SHA `cb0e8d37af28fe1d79ec0a66b51415970881be56`، وظيفة الحارس نجحت، بينما Setup Supabase CLI وpgTAP وmigrations وRLS regression وRLS Audit كلها `skipped`. | اعتماد QA Project Ref ومفتاح خدمة مستقلين، ثم تشغيل migrations/pgTAP/RLS على تلك القاعدة فقط، وتسجيل النتائج. لا تعتبر job success نجاحًا لقاعدة البيانات. |
+| QA-LIVE-SEED-AND-CLEANUP | **BLOCKED — NO ISOLATED PROJECT** | Fixtures تتضمن الآن حسابات/أنشطة/فروع/طلبات/عروض/تعليقات/إشعارات/إعلانات/تفاعلات واشتراكات اختيارية، لكن لم تُنشأ حيًا ولم يُختبر الحذف الجماعي على قاعدة QA. | بعد اعتماد QA فقط: dry-run للبذر والتنظيف، إنشاء batch، تحقق من Registry بعد كل كتابة، تشغيل الرحلات، ثم معاينة وحذف batch كامل وإثبات صفوف Auth والجداول وStorage. |
+
+**حالة الالتزام عند آخر توثيق:** كود رحلات QA الأخير `cb0e8d37af28fe1d79ec0a66b51415970881be56` كان Quality Gate الخاص به قيد التشغيل؛ TypeScript وESLint وPrettier للملفات المتغيرة وStylelint نجحت، وWebpack Build لم يكن قد انتهى. CodeQL وInvariants وContext Map نجحت على SHA نفسه. أحدث commit بعده خاص بالتوثيق ولا يغير الكود. لم يحدث Seed/Cleanup أو Deploy أو تعديل قاعدة إنتاج.
+
