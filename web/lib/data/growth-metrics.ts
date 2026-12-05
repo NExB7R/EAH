@@ -49,7 +49,7 @@ function countOrThrow(
 async function getNonQaBusinessIdChunks(service: ServiceClient): Promise<BusinessIdChunk[]> {
   const chunks: BusinessIdChunk[] = []
 
-  for (let offset = 0; offset < MAX_REAL_BUSINESSES; offset += BUSINESS_ID_PAGE_SIZE) {
+  for (let offset = 0; offset <= MAX_REAL_BUSINESSES; offset += BUSINESS_ID_PAGE_SIZE) {
     const { data, error } = await service
       .from('businesses')
       .select('id')
