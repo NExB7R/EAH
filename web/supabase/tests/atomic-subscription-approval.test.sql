@@ -208,8 +208,8 @@ SELECT is(
   (SELECT value ->> 'atomic_rpc_version'
    FROM public.app_settings
    WHERE key = 'subscription_trial_runtime'),
-  '2',
-  'the atomic subscription migration marks runtime version 2 as installed'
+  '3',
+  'the hardened atomic subscription migration marks runtime version 3 as installed'
 );
 
 SELECT is(
