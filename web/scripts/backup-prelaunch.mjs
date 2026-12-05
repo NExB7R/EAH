@@ -75,7 +75,18 @@ export async function createPrelaunchBackup({
   }
 
   const backupDirectory = resolve(outputDirectory)
-  mkdirSync(dirname(backupDirectory), { recursive: true, mode: 0o700 })
+  const backupParent = dirname(backupDirectory)
+  mkdirSync(backupParent, { recursive: true, mode: 0o700 })
+  const parentStat = lstatSync(backupParent)
+  if (!parentStat.isDirectory()) {
+    throw new Error('The backup output parent must be a real directory; symbolic links are not allowed.')
+  }
+  if ((parentStat.mode & 0o077) !== 0) chmodSync(backupParent, 0o700)
+  const privateParentStat = lstatSync(backupParent)
+  if (!privateParentStat.isDirectory() || (privateParentStat.mode & 0o077) !== 0) {
+    throw new Error('The backup output parent must have private permissions (0700).')
+  }
+
   // Never reuse an old directory: an existing file or symlink must not be
   // overwritten by pg_dump.
   mkdirSync(backupDirectory, { mode: 0o700 })
