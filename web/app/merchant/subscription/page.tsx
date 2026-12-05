@@ -80,8 +80,12 @@ export default async function MerchantSubscriptionPage() {
       plan.trial_days <= 365 &&
       plan.features.length > 0,
   )
+  const basicFeatures = new Set(plans.find((plan) => plan.code === 'basic')?.features ?? [])
   const sellerTrialFeatureLabels = sellerTrialPlan
-    ? sellerTrialPlan.features.map((feature) => FEATURE_LABEL[feature]).filter(Boolean)
+    ? sellerTrialPlan.features
+        .filter((feature) => !basicFeatures.has(feature))
+        .map((feature) => FEATURE_LABEL[feature])
+        .filter(Boolean)
     : []
 
   return (
@@ -153,7 +157,8 @@ export default async function MerchantSubscriptionPage() {
         !isTrial &&
         !subscription.pending_request &&
         business.name &&
-        sellerTrialPlan && (
+        sellerTrialPlan &&
+        sellerTrialFeatureLabels.length > 0 && (
           <StartTrialButton
             businessName={business.name}
             trialDays={sellerTrialPlan.trial_days}
