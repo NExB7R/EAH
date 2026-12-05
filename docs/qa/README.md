@@ -107,4 +107,6 @@ npm run qa:fixtures -- cleanup --all --confirm REMOVE-ALL-EAH-QA-FIXTURES
 
 ## إثبات الجودة
 
+آخر Quality Gate للكود الذي يتضمن مولد هوية الدخول واختبارات Error Boundary ورحلات Playwright الأساسية نجحت على SHA `cb0e8d37af28fe1d79ec0a66b51415970881be56`، وشملت TypeScript وESLint وPrettier وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit للإنتاج وKnip وjscpd. نجحت أيضًا CodeQL وInvariants وContext Map. هذا لا يشغّل Playwright ولا يثبت RLS/pgTAP؛ اختبارات E2E تحتاج batch فعلية، واختبارات قاعدة البيانات ما زالت `skipped` لحين اعتماد QA منفصلة.
+
 كل تجربة حية تسجل SHA النسخة وProject Ref لبيئة QA ورمز الدفعة والسيناريو والنتيجة، ثم تثبت إزالة بيانات التطبيق وAuth وStorage. نجاح TypeScript أو Build أو اختبارات السياسة المحلية لا يثبت نجاح RLS أو الرحلات الحية.
