@@ -59,11 +59,18 @@ export default function RequestForm({ slots }: Props) {
         <label htmlFor="ad-slot">المكان *</label>
         <select id="ad-slot" name="slotId" required>
           <option value="">اختر مكان الإعلان</option>
-          {slots.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name_ar} — {s.base_price_egp > 0 ? `${s.base_price_egp.toLocaleString('ar-EG')} ج.م / أسبوع` : 'السعر بعد مراجعة الإدارة'}
-            </option>
-          ))}
+          {slots.map((s) => {
+            const priceLabel =
+              s.base_price_egp > 0
+                ? `${s.base_price_egp.toLocaleString('ar-EG')} ج.م / أسبوع`
+                : 'السعر بعد مراجعة الإدارة'
+
+            return (
+              <option key={s.id} value={s.id}>
+                {s.name_ar} — {priceLabel}
+              </option>
+            )
+          })}
         </select>
       </div>
 
