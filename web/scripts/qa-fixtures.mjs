@@ -98,52 +98,19 @@ async function listBatches(supabase) {
   console.log('Registry metadata is retained after cleanup as an audit trail.')
 }
 async function cleanupOrderCounter(supabase, recordKey) {
-  const { data: current, error: readError } = await supabase
+  const { data: current, error } = await supabase
     .from('order_counters')
     .select('year_month, last_seq')
     .eq('year_month', recordKey.year_month)
     .maybeSingle()
-  if (readError) throw new Error('order_counter_lookup_failed')
+  if (error) throw new Error('order_counter_lookup_failed')
 
   const decision = classifyOrderCounterCleanup(current, recordKey)
   if (decision.action === 'missing') return { deleted: 0, restored: 0, retained: 0 }
   if (decision.action === 'retain') {
     return { deleted: 0, restored: 0, retained: 1, reason: decision.reason }
   }
-
-  if (decision.action === 'delete') {
-    const { count, error } = await supabase.from('order_counters')
-      .delete({ count: 'exact' })
-      .eq('year_month', recordKey.year_month)
-      .eq('last_seq', recordKey.expected_last_seq)
-    if (error) throw new Error('order_counter_delete_failed')
-    if (count === 1) return { deleted: 1, restored: 0, retained: 0 }
-  } else if (decision.action === 'restore') {
-    const { count, error } = await supabase.from('order_counters')
-      .update({
-        last_seq: decision.previous.last_seq,
-        updated_at: decision.previous.updated_at,
-      }, { count: 'exact' })
-      .eq('year_month', recordKey.year_month)
-      .eq('last_seq', recordKey.expected_last_seq)
-    if (error) throw new Error('order_counter_restore_failed')
-    if (count === 1) return { deleted: 0, restored: 1, retained: 0 }
-  }
-
-  // A real order may have incremented the row between the read and conditional write.
-  // Keep that newer value; lowering it could reuse a real order number.
-  const { data: afterRace, error: raceError } = await supabase
-    .from('order_counters')
-    .select('year_month, last_seq')
-    .eq('year_month', recordKey.year_month)
-    .maybeSingle()
-  if (raceError) throw new Error('order_counter_race_verification_failed')
-  const retryDecision = classifyOrderCounterCleanup(afterRace, recordKey)
-  if (retryDecision.action === 'missing') return { deleted: 0, restored: 0, retained: 0 }
-  if (retryDecision.action === 'retain') {
-    return { deleted: 0, restored: 0, retained: 1, reason: retryDecision.reason }
-  }
-  throw new Error('order_counter_changed_during_cleanup')
+  throw new Error('Unexpected order counter cleanup decision; manual review is required.')
 }
 
 async function deleteRecord(supabase, record) {
@@ -237,7 +204,7 @@ async function cleanupBatch(supabase, batch, dryRun) {
   const total = Object.values(deletedByTable).reduce((sum, value) => sum + value, 0)
   const restored = Object.values(restoredByTable).reduce((sum, value) => sum + value, 0)
   const retained = Object.values(retainedByTable).reduce((sum, value) => sum + value, 0)
-  console.log('Batch ' + batch.batch_code + ': ' + status + '. Deleted ' + total + ' row(s), safely restored ' + restored + ' counter row(s), retained ' + retained + ' counter row(s) advanced by concurrent orders; ' + failures.length + ' need retry.')
+  console.log('Batch ' + batch.batch_code + ': ' + status + '. Deleted ' + total + ' row(s), restored ' + restored + ' counter row(s), retained ' + retained + ' monthly counter increment(s) to preserve monotonic order numbers; ' + failures.length + ' need retry.')
   return { deleted: total, restored, retained, failed: failures.length }
 }
 async function cleanupBatches(supabase, options) {
@@ -265,7 +232,7 @@ async function cleanupBatches(supabase, options) {
     failed += result.failed
   }
   if (!dryRun) {
-    console.log('Cleanup finished: ' + deleted + ' row(s) deleted, ' + restored + ' monthly counter(s) restored, ' + retained + ' counter(s) retained after concurrent orders, and ' + failed + ' record(s) failed.')
+    console.log('Cleanup finished: ' + deleted + ' row(s) deleted, ' + restored + ' monthly counter(s) restored, ' + retained + ' monthly counter increment(s) retained to preserve unique order numbers, and ' + failed + ' record(s) failed.')
     console.log('Registry rows are retained as the permanent cleanup audit trail.')
   }
 }
