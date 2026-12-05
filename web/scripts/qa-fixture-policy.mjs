@@ -168,6 +168,32 @@ export function validateFixtureRecord(record) {
     }
   }
   if (record.table_name === 'auth.users' && (entries.length !== 1 || typeof key.id !== 'string')) throw new Error('Auth fixture records must be keyed by the Auth user id.')
+  if (record.table_name === 'order_counters') {
+    if (
+      entries.length !== 3 ||
+      typeof key.year_month !== 'string' ||
+      !/^\\d{4}$/.test(key.year_month) ||
+      !Number.isInteger(key.expected_last_seq) ||
+      key.expected_last_seq < 1 ||
+      typeof key.previous_state !== 'string'
+    ) {
+      throw new Error('Order counter fixture records require year_month, expected_last_seq and previous_state.')
+    }
+    let previous
+    try {
+      previous = JSON.parse(key.previous_state)
+    } catch {
+      throw new Error('Order counter snapshot is not valid JSON.')
+    }
+    if (
+      previous !== null &&
+      (!previous || typeof previous !== 'object' ||
+        !Number.isInteger(previous.last_seq) || previous.last_seq < 0 ||
+        typeof previous.updated_at !== 'string')
+    ) {
+      throw new Error('Order counter snapshot is invalid.')
+    }
+  }
   if (record.table_name === 'storage_object' &&
       (entries.length !== 2 || typeof key.bucket !== 'string' || typeof key.path !== 'string' ||
        !key.bucket.trim() || !key.path.trim() || key.path.startsWith('/') ||
