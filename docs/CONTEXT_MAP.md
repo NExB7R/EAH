@@ -231,7 +231,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (152)
+## Lib (153)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -264,7 +264,8 @@
 | `avatar-url.ts` | getAvatarImageUrl | Build an appropriately sized Cloudinary avatar URL without dropping the |
 | `business-type-label.ts` | getBusinessTypeLabel, normalizeApprovedCustomBusinessTypes | A proposed custom label is public-facing only after admin approval. |
 | `chips-config.ts` | CHIPS, EXPLORE_CHIP | EAH — Chips Config (Single Source of Truth) |
-| `cloudinary.ts` | uploadImage, uploadOrderVoice, uploadRemoteImage, deleteImage | Never trust browser-provided MIME type. Inspect the file signature and |
+| `cloudinary-authenticated-url.ts` | signCloudinaryDeliveryPath, createAuthenticatedOrderAssetUrl, parseAuthenticatedOrderAssetUrl, isAuthenticatedOrderAssetUrl | — |
+| `cloudinary.ts` | uploadImage, uploadOrderVoice, uploadRemoteImage, deleteImage | — |
 | `data/account.ts` | getAccountStats, getFavorites, getFollowing, getOrders, getPointsLog, … | EAH — Account Data Fetchers |
 | `data/ad-pricing.ts` | getActiveAdSlotPricing, getAdminAdSlotPricing | Public rates are restricted by RLS to active rows only. |
 | `data/admin-business-create.ts` | buildAdminBusinessInsert | Build the persisted row for an admin-created activity. |
@@ -347,7 +348,7 @@
 | `offline/queue.ts` | enqueue, getPending, clearPending, flushQueue, registerBackgroundSync | EAH — Pending Actions Queue (Offline → Sync) |
 | `offline/service-worker-policy.ts` | shouldUseNetworkOnly, isCacheablePublicImageUrl, resolveSafeNotificationUrl | — |
 | `openstreetmap.ts` | isValidMapCoordinates, buildOpenStreetMapUrl, buildOpenStreetMapEmbedUrl | Build a public OpenStreetMap URL from coordinates. |
-| `order-attachment-security.ts` | createOrderAttachmentProof, verifyOrderAttachmentProof | — |
+| `order-attachment-security.ts` | isValidOrderAttachmentUrl, createOrderAttachmentProof, verifyOrderAttachmentProof | — |
 | `order-attachment-utils.ts` | detectOrderVoiceFormat | Validate the declared audio type against the actual container signature. |
 | `phone-validation.ts` | isEgyptianMobileNumber | Validate an Egyptian mobile number stored in local 01xxxxxxxxx form. |
 | `plan-entitlements.ts` | hasActivePaidPlanFeature, hasBusinessInsightAccess | Pure eligibility rule shared by public placement and admin controls. |
