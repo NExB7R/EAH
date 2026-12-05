@@ -503,9 +503,25 @@ async function createBusiness(supabase, registry, batchCode, item) {
     for (const subscription of triggeredSubscriptions ?? []) {
       await registry.add('business_subscriptions', 'trigger-subscription:' + item.key + ':' + subscription.id, { id: subscription.id })
     }
+    if ((triggeredSubscriptions ?? []).length > 0) {
+      throw new Error(
+        'Owner-link trial trigger is still active. This QA business cannot be used until the approved atomic subscription migration retires it.',
+      )
+    }
   } catch (failure) {
-    await supabase.from('business_subscriptions').delete().eq('business_id', data.id)
-    await supabase.from('businesses').delete().eq('id', data.id)
+    const { error: subscriptionCleanupError } = await supabase
+      .from('business_subscriptions')
+      .delete()
+      .eq('business_id', data.id)
+    const { error: businessCleanupError } = await supabase
+      .from('businesses')
+      .delete()
+      .eq('id', data.id)
+    if (subscriptionCleanupError || businessCleanupError) {
+      throw new Error(
+        'Owner-link trial guard stopped the QA activity, but rollback was incomplete. Keep the batch for manual cleanup review.',
+      )
+    }
     throw failure
   }
   return { id: data.id, key: item.key, slug: item.slug, name: item.name }
@@ -761,13 +777,18 @@ async function createOptionalBasicSubscriptions(supabase, registry, businesses) 
 
   const subscriptions = []
   for (const item of businesses) {
-    // Owner assignment automatically grants a trial through grant_trial_on_owner().
-    // Retire that tracked trial before attaching a single free Basic subscription.
-    const { error: retireTrialError } = await supabase.from('business_subscriptions')
-      .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+    // Owner linking must leave the activity without any subscription. Never
+    // cancel or replace a legacy auto-trial; fail closed and preserve it for review.
+    const { data: existingSubscriptions, error: subscriptionCheckError } = await supabase
+      .from('business_subscriptions')
+      .select('id, status')
       .eq('business_id', item.businessId)
-      .in('status', ['pending', 'trial'])
-    if (retireTrialError) throw new Error('Could not retire the owner-triggered QA trial for ' + item.key)
+    if (subscriptionCheckError) {
+      throw new Error('Could not verify that owner linking left the QA activity unsubscribed for ' + item.key)
+    }
+    if ((existingSubscriptions ?? []).length > 0) {
+      throw new Error('Unexpected subscription exists before Basic setup for ' + item.key + '; no rows were changed.')
+    }
 
     const startsAt = new Date()
     const { data, error: insertError } = await supabase.from('business_subscriptions').insert({

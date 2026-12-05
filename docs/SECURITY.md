@@ -60,6 +60,13 @@
 - فحص dependency tree الكامل (يتضمن devDependencies) وجد 11 advisory: 1 Critical و1 High و9 Moderate. أبرز النتائج من سلسلة التطوير `cross-spawn` (Windows batch command injection) و`ws` (memory exhaustion). فحص الإنتاج فقط `npm audit --omit=dev` نجح. الحالة `DEPENDENCY-AUDIT-DEV-01` (P2 — OPEN)؛ لم تُحدّث الحزم بعد، لأن المطلوب تتبع السلسلة وتحديث مباشر متوافق ثم إعادة كل الاختبارات.
 - وظيفة RLS في CI أنهت كـsuccess مع تخطي Supabase CLI وpgTAP وكل اختبارات RLS لعدم توفر قاعدة QA غير إنتاجية؛ هذا **ليس** اجتيازًا لاختبارات قاعدة البيانات. اختبار upload/order end-to-end لم يُشغّل.
 
+### سلامة استحقاق التجربة المجانية — 2026-12-05
+
+- **خلل مباشر في قاعدة البيانات:** Trigger `public.businesses_grant_trial` يعمل بعد `INSERT` أو تغيير `owner_profile_id` في `public.businesses`، ويستدعي `public.grant_trial_on_owner()` ذات `SECURITY DEFINER` و`search_path=public`. الدالة تنشئ سجل `trial` تلقائيًا بمجرد ربط المالك، وتختار أول خطة نشطة بدل `featured_monthly`، ولا تتحقق من دور `merchant` أو النشر أو `trial_used`. هذا يتجاوز موافقة البايع الصريحة وشروط Runtime v3.
+- **تاريخ سابق يحتاج حماية من التكرار:** القراءة الحية وجدت سجل تجربة واحدًا قائمًا (`is_trial=true`) لنشاط لا مالك له حاليًا، مع `plan_id=NULL` و`businesses.trial_used=false` وانتهاء في 27 ديسمبر 2026. لا يُغيَّر سجل الاشتراك أو المالك.
+- الـSeeder أصبح يفشل مغلقًا إذا أدى ربط مالك لنشاط QA إلى اشتراك تلقائي، ويحاول التراجع عن بيانات النشاط الجديد فقط. لم يُعدل Trigger أو Migration أو أي بيانات قاعدة حية.
+- **الحالة:** LIVE TRIGGER STILL ACTIVE. تعديل Migration لإزالة Trigger والدالة وعمل backfill يحتاج موافقة المالك الصريحة؛ لا يمكن اعتبار Runtime v3 جاهزًا قبل pgTAP وBackup وتطبيق مصرح به.
+
 ### نتائج التحقق المباشر من Supabase
 
 - Advisor يعرض **14** دالة `SECURITY DEFINER` متاحة لـ`anon` و**69** متاحة لـ`authenticated`. هذه تحذيرات صلاحيات يجب فرز كل دالة فيها بحسب جسمها والغرض منها؛ ليست 83 ثغرة مثبتة.
