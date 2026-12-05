@@ -56,7 +56,8 @@ export async function POST(req: Request) {
     const userAgent = (h.get('user-agent') ?? '').slice(0, 500)
 
     await logError({
-      severity: parsed.data.severity ?? 'medium',
+      // Browser-reported severity is untrusted; client events cannot page the admin.
+      severity: 'medium',
       source: 'client',
       message: parsed.data.message,
       stack: parsed.data.stack,

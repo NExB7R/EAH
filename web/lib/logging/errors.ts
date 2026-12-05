@@ -1,4 +1,6 @@
 import { createServiceClient } from '@/lib/supabase/service'
+import { createNotification } from '@/lib/notifications/server'
+import { buildAdminErrorAlert } from './admin-alerts'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — System Error Logging
@@ -23,10 +25,50 @@ export type LogErrorInput = {
 const MAX_STACK = 4000
 const MAX_MESSAGE = 1000
 
+async function notifyAdmins(input: LogErrorInput): Promise<void> {
+  const alert = buildAdminErrorAlert(input.severity)
+  if (!alert) return
+
+  try {
+    const supabase = createServiceClient()
+    const { data: admins, error: adminError } = await supabase
+      .from('user_roles')
+      .select('user_id')
+      .eq('role', 'super_admin')
+      .limit(5)
+    if (adminError || !admins?.length) return
+
+    const cutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString()
+    for (const admin of admins) {
+      const { data: recent, error: lookupError } = await supabase
+        .from('notifications')
+        .select('id')
+        .eq('user_id', admin.user_id)
+        .eq('notification_type', 'admin')
+        .eq('title', alert.title)
+        .gte('created_at', cutoff)
+        .limit(1)
+        .maybeSingle()
+      if (lookupError || recent) continue
+
+      await createNotification({
+        userId: admin.user_id,
+        type: 'admin',
+        title: alert.title,
+        body: alert.body,
+        deepLink: alert.deepLink,
+        push: false,
+      })
+    }
+  } catch {
+    // Alert delivery must never interfere with the original error path.
+  }
+}
+
 export async function logError(input: LogErrorInput): Promise<void> {
   try {
     const supabase = createServiceClient()
-    await supabase.from('system_errors').insert({
+    const { error } = await supabase.from('system_errors').insert({
       severity: input.severity,
       source: input.source,
       message: input.message.slice(0, MAX_MESSAGE),
@@ -35,6 +77,7 @@ export async function logError(input: LogErrorInput): Promise<void> {
       user_id: input.userId ?? null,
       metadata: input.metadata ?? {},
     })
+    if (!error) await notifyAdmins(input)
   } catch {
     // فشل التسجيل مينفعش يكسر الطلب الأصلي
   }
