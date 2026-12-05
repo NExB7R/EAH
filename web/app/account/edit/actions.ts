@@ -139,5 +139,6 @@ export async function updatePrivacy(formData: FormData): Promise<ActionResult> {
   if (error) return { ok: false, error: 'فشل الحفظ — حاول تاني' }
 
   revalidatePath('/account/edit')
+  revalidateTag('reviews', 'default')
   return { ok: true }
 }
