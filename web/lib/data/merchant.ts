@@ -206,7 +206,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
       .maybeSingle(),
     supabase
       .from('businesses')
-      .select('trial_used, source, owner_profile_id')
+      .select('trial_used, source, owner_profile_id, is_published')
       .eq('id', businessId)
       .maybeSingle(),
   ])
@@ -239,6 +239,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
     trial_used: boolean
     source: string
     owner_profile_id: string | null
+    is_published: boolean
   } | null
 
   const hasEligibleFreeBasePlan =
@@ -249,6 +250,7 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
     !bizRow.trial_used &&
     bizRow.source === 'merchant' &&
     !!bizRow.owner_profile_id &&
+    bizRow.is_published === true &&
     hasEligibleFreeBasePlan
 
   if (sub) {
