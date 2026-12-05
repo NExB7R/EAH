@@ -18,7 +18,7 @@
 - أضيف فحص anon/publishable قبل وبعد Seed للنشاط وRPC البحث والعروض والموارد التابعة. أي صف ظاهر أو خطأ غير متوقع يوقف العملية؛ لا يجري تجاوز حارس التسرب.
 - فُحصت قاعدة EAH قراءةً فقط: 50 نشاطًا منشورًا بعلامة QA تاريخية و10 عروض، وسجل أدمن واحد؛ Registry غير مثبت. القراءة المباشرة أكدت أن حدود RLS وRPC العامة لم تُطبق بعد، لذلك لا يجوز تشغيل Seed قبل Backup والمigrations واختبارات pgTAP.
 - تصحيح اختبارات QA safety اجتاز Quality Gate على SHA c352774a: 53 اختبار سياسة/خطة/تنظيف/Backup، إضافة إلى Unit Tests وبناء TypeScript/ESLint/Prettier/Stylelint وnpm audit للإنتاج وKnip وjscpd. معالجة 11 npm advisory (1 Critical و1 High و9 Moderate) اجتازت full-tree audit عند --audit-level=low وبقية الفحوص في run 47561193792؛ التغيير اقتصر على web/package-lock.json.
-- على SHA 1a99e4e اجتازت Quality Gate 47561537254 وCodeQL 47561537285 وInvariants 47561537249. حدث بعده تعديل Offline على SHA 9b79f33؛ Quality Gate 47561740435 وCodeQL 47561740400 كانا قيد التشغيل عند آخر تحقق.
+- على SHA 1a99e4e اجتازت Quality Gate 47561537254 وCodeQL 47561537285 وInvariants 47561537249. ثم اجتاز تعديل Offline على SHA 9b79f33 Quality Gate 47561740435 وCodeQL 47561740400 وInvariants 47561740320 وContext Map 47561740367. أحدث تغيير بعد ذلك على main هو توليد Context Map فقط؛ SHA الفرع الحالي موثق في HANDOFF.
 - لم تُطبق أي migration أو Registry، ولم تُنشأ أو تُحذف أي بيانات Supabase، ولم يحدث Deploy إلى Vercel.
 
 الخطوة التالية المحكومة: Backup محلي خاص، ثم مراجعة وتطبيق migrations الأربع بالترتيب في docs/qa/README.md، وتثبيت pgTAP وتشغيل 9 + 85 assertions (الإجمالي 94). بعد نجاح الاختبارين فقط، يُثبت Registry ثم تُنشأ دفعة Seed صغيرة. يظل مسار RLS في CI متخطّيًا ولا يُحسب نجاحًا لاختبارات قاعدة البيانات.
