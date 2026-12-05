@@ -233,7 +233,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (158)
+## Lib (160)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -292,6 +292,8 @@
 | `data/contact-availability.ts` | getWhatsAppDestinationBusinessIds | Return only the business IDs with at least one usable WhatsApp destination. |
 | `data/contact-options.ts` | safeContactOptionLabel, buildContactOptions | Combines every valid public contact and active-branch destination. |
 | `data/fraud.ts` | getFlaggedReviews, getRecentTrustEvents, getFlaggedUsers, getFraudStats, getMultiAccountIps | EAH — Fraud Data |
+| `data/growth-metrics-core.ts` | hasPositivePaidPlanPrice, getPublishedShare | A subscription is counted as paid only when its persisted plan has a positive price. |
+| `data/growth-metrics.ts` | getGrowthMetrics | Admin-only acquisition and activation metrics. |
 | `data/health-check-utils.ts` | isOperationalHealthBusinessSlug, getBusinessIdsMissingPrimaryBranch, canOfferHealthRepair | — |
 | `data/health-checks.ts` | runHealthChecks, runScheduledHealthChecks | EAH — System Health Checks (2026-11-09) |
 | `data/health-fixes.ts` | fixHealthIssue | EAH — Health Check Auto-Fixes (2026-11-09) |
