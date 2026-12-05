@@ -18,7 +18,7 @@ type Row = {
   starts_at: string | null
   expires_at: string | null
   is_expired: boolean
-  plan: { name_ar: string; price_egp: number; duration_days: number; trial_days: number } | null
+  plan: { name_ar: string; price_egp: number; duration_days: number } | null
   business: { name: string; slug: string } | null
 }
 
@@ -34,8 +34,7 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [showReject, setShowReject] = useState(false)
-  const [isTrial, setIsTrial] = useState(true)
-  const [days, setDays] = useState(String(sub.plan?.trial_days ?? 30))
+  const [days, setDays] = useState(String(sub.plan?.duration_days ?? 30))
   const router = useRouter()
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) => {
@@ -129,26 +128,7 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
             {isPending && (
               <form onSubmit={handleApprove} className={styles.approveForm}>
                 <label className={styles.checkLabel}>
-                  <input
-                    type="checkbox"
-                    name="is_trial"
-                    checked={isTrial}
-                    onChange={(event) => {
-                      const nextIsTrial = event.target.checked
-                      setIsTrial(nextIsTrial)
-                      setDays(
-                        String(
-                          nextIsTrial
-                            ? (sub.plan?.trial_days ?? 30)
-                            : (sub.plan?.duration_days ?? 30),
-                        ),
-                      )
-                    }}
-                  />
-                  <span>تجربة مجانية</span>
-                </label>
-                <label className={styles.checkLabel}>
-                  <span>مدة التفعيل (بالأيام)</span>
+                  <span>مدة الاشتراك (بالأيام)</span>
                   <input
                     type="number"
                     name="days"
