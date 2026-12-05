@@ -84,6 +84,9 @@ export async function signInQaAccount(page: Page, key: QaAccountKey): Promise<vo
         : 'Set EAH_E2E_BATCH_CODE to a ready QA fixture batch before testing role access.',
     )
   }
+  if (!/^01[0125][0-9]{8}$/.test(phone) || password.length < 8) {
+    throw new Error('The admin login must use a valid local EAH phone format and a non-empty password.')
+  }
 
   await page.goto('/auth', { waitUntil: 'domcontentloaded' })
   await page.getByLabel('رقم الموبايل').fill(phone)

@@ -19,6 +19,9 @@ v2
 .vercel
 web/next-env.d.ts
 
+# Private EAH pre-launch backups — never commit
+/web/.eah-prelaunch-backups/
+
 # Database backups — never commit
 backup-*.sql
 *.dump
@@ -31,7 +34,7 @@ next
 web@1.0.0
 
 # Local-only test credentials. Never commit.
-/web/.qa-test-credentials.local.json
+/web/.qa-test-credentials-*.local.json
 .hexiel/imported
 .hexiel/pastes
 

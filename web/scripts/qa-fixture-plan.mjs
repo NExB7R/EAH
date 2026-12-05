@@ -13,6 +13,20 @@ export function buildQaAuthIdentity(phone) {
   }
 }
 
+export function matchesExistingSuperAdminIdentity({
+  profilePhone,
+  profilePhoneE164,
+  authEmail,
+  expectedIdentity,
+  phoneRegistered,
+}) {
+  if (phoneRegistered !== true || !expectedIdentity) return false
+  const phoneMatches = [profilePhone, profilePhoneE164].some(
+    (value) => value === expectedIdentity.phone || value === expectedIdentity.phoneE164,
+  )
+  return phoneMatches && authEmail === expectedIdentity.email
+}
+
 export function getBasicPlanSkipReason(plan) {
   if (!plan) return 'plan_missing'
   if (plan.code !== 'basic') return 'wrong_plan'

@@ -5,7 +5,7 @@ import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertQaProjectTarget } from './qa-fixture-policy.mjs'
-import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const marker = '[EAH QA FIXTURE — PRELAUNCH DATA — NO REAL ORDERS OR CONTACTS]'
@@ -39,6 +39,11 @@ async function ensureRegistry(supabase) {
 }
 
 async function getExistingSuperAdmin(supabase) {
+  const phone = process.env.EAH_E2E_ADMIN_PHONE?.trim()
+  if (!phone) {
+    throw new Error('Set EAH_E2E_ADMIN_PHONE locally to identify the existing admin; no admin account will be created or changed.')
+  }
+  const identity = buildQaAuthIdentity(phone)
   const { data: roles, error: roleError } = await supabase
     .from('user_roles')
     .select('user_id')
@@ -50,12 +55,23 @@ async function getExistingSuperAdmin(supabase) {
   }
 
   const adminUserId = roles[0].user_id
-  const [{ data: profile, error: profileError }, { data: authResult, error: authError }] = await Promise.all([
-    supabase.from('profiles').select('id').eq('id', adminUserId).maybeSingle(),
+  const [{ data: profile, error: profileError }, { data: authResult, error: authError }, phoneLookup] = await Promise.all([
+    supabase.from('profiles').select('id, phone, phone_e164').eq('id', adminUserId).maybeSingle(),
     supabase.auth.admin.getUserById(adminUserId),
+    supabase.rpc('is_phone_registered', { p_phone_e164: identity.phoneE164 }),
   ])
-  if (profileError || !profile || authError || authResult?.user?.id !== adminUserId) {
-    throw new Error('The existing super_admin identity could not be verified; seeding was stopped.')
+  const matches = matchesExistingSuperAdminIdentity({
+    profilePhone: profile?.phone,
+    profilePhoneE164: profile?.phone_e164,
+    authEmail: authResult?.user?.email,
+    expectedIdentity: identity,
+    phoneRegistered: phoneLookup.data === true,
+  })
+  if (
+    profileError || !profile || authError || authResult?.user?.id !== adminUserId ||
+    phoneLookup.error || !matches
+  ) {
+    throw new Error('The locally supplied admin phone does not match the single existing super_admin; seeding was stopped.')
   }
   return adminUserId
 }

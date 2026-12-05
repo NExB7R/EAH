@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const accountIds = {
   super_admin: 'admin-id',
@@ -24,6 +24,41 @@ test('creates only buyer and merchant fixtures; the existing sole admin is a sep
   assert.deepEqual([...new Set(QA_ACCOUNT_DEFINITIONS.map((account) => account.role))].sort(), ['customer', 'merchant'])
   assert.equal(QA_ACCOUNT_DEFINITIONS.filter((account) => account.role === 'merchant').length, 2)
   assert.equal(QA_ACCOUNT_DEFINITIONS.some((account) => account.key === 'super_admin'), false)
+})
+
+test('matches the supplied local admin phone to the one existing admin profile and Auth identity', () => {
+  const expectedIdentity = buildQaAuthIdentity('01000000001')
+  assert.equal(matchesExistingSuperAdminIdentity({
+    profilePhone: expectedIdentity.phone,
+    profilePhoneE164: expectedIdentity.phoneE164,
+    authEmail: expectedIdentity.email,
+    expectedIdentity,
+    phoneRegistered: true,
+  }), true)
+
+  assert.equal(matchesExistingSuperAdminIdentity({
+    profilePhone: '01000000002',
+    profilePhoneE164: '+201000000002',
+    authEmail: expectedIdentity.email,
+    expectedIdentity,
+    phoneRegistered: true,
+  }), false)
+
+  assert.equal(matchesExistingSuperAdminIdentity({
+    profilePhone: expectedIdentity.phone,
+    profilePhoneE164: expectedIdentity.phoneE164,
+    authEmail: '+201000000002@auth.eah.invalid',
+    expectedIdentity,
+    phoneRegistered: true,
+  }), false)
+
+  assert.equal(matchesExistingSuperAdminIdentity({
+    profilePhone: expectedIdentity.phone,
+    profilePhoneE164: expectedIdentity.phoneE164,
+    authEmail: expectedIdentity.email,
+    expectedIdentity,
+    phoneRegistered: false,
+  }), false)
 })
 
 test('covers an admin ownerless draft and an ownerless published activity', () => {
