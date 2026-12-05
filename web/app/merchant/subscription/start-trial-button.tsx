@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { GiftIcon, AlertIcon } from '@/components/icons'
 import { startFreeTrial } from './actions'
+import { SELLER_TRIAL_DAYS } from '@/lib/subscription-policy'
 import styles from './subscription.module.css'
 
 // زر بدء التجربة المجانية — مرة واحدة لكل نشاط
@@ -15,7 +16,7 @@ export default function StartTrialButton({ businessName }: { businessName: strin
   const handle = () => {
     if (
       !confirm(
-        `تبدأ تجربة مجانية 30 يوم على الباقة المميزة للنشاط "${businessName}"؟\n\nملاحظة: التجربة مرة واحدة فقط لكل نشاط.`,
+        `تبدأ تجربة مجانية لمدة ${SELLER_TRIAL_DAYS} يومًا على باقة مميز للنشاط "${businessName}"؟\n\nالتجربة مرة واحدة لكل نشاط، وتبدأ بعد نشره. لا توجد بطاقة دفع أو خصومات تلقائية.`,
       )
     ) {
       return
@@ -38,9 +39,11 @@ export default function StartTrialButton({ businessName }: { businessName: strin
           <GiftIcon size={22} />
         </span>
         <div>
-          <strong className={styles.trialCtaTitle}>جرّب الباقة المميزة 30 يوم مجاناً</strong>
+          <strong className={styles.trialCtaTitle}>
+            جرّب باقة مميز ${SELLER_TRIAL_DAYS} يومًا مجانًا
+          </strong>
           <p className={styles.trialCtaDesc}>
-            ظهور في الرئيسية + شارة مميز + إحصائيات كاملة + 3 عروض شهرياً — بدون دفع
+            شارة مميز + العروض + أهلية الترند + إحصائيات أساسية + الرد على التقييمات. بدون بطاقة دفع أو خصم تلقائي.
           </p>
         </div>
       </div>
