@@ -154,6 +154,7 @@ async function createBranch(supabase, registry, businessId, item) {
     name: item.name,
     area: item.area,
     address_text: item.addressText,
+    phone: item.phone,
     whatsapp: item.whatsapp,
     is_primary: item.isPrimary,
     is_active: item.isActive,
@@ -168,6 +169,24 @@ async function createBranch(supabase, registry, businessId, item) {
     throw failure
   }
   return { id: data.id, businessKey: item.businessKey, key: item.key }
+}
+
+async function createBusinessLocation(supabase, registry, businessId, item) {
+  const { data, error } = await supabase.from('business_locations').insert({
+    business_id: businessId,
+    address_text: item.addressText,
+    latitude: item.latitude,
+    longitude: item.longitude,
+    is_primary: item.isPrimary,
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA location ' + item.key)
+  try {
+    await registry.add('business_locations', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('business_locations').delete().eq('id', data.id)
+    throw failure
+  }
+  return { id: data.id, key: item.key, businessId, latitude: item.latitude, longitude: item.longitude }
 }
 
 async function createOrderSettings(supabase, registry, businessId, item) {
@@ -557,6 +576,13 @@ async function main() {
       branches.push(await createBranch(supabase, registry, businessId, definition))
     }
 
+    const locations = []
+    for (const definition of plan.locations) {
+      const businessId = activityIds.get(definition.businessKey)
+      if (!businessId) throw new Error('Missing QA activity for location ' + definition.key)
+      locations.push(await createBusinessLocation(supabase, registry, businessId, definition))
+    }
+
     for (const definition of plan.orderSettings) {
       const businessId = activityIds.get(definition.businessKey)
       if (!businessId) throw new Error('Missing QA activity for settings ' + definition.key)
@@ -660,6 +686,7 @@ async function main() {
       accounts,
       activities,
       branches,
+      locations,
       offers,
       comments,
       media,
@@ -678,6 +705,7 @@ async function main() {
       account_count: accounts.length,
       activity_count: activities.length,
       branch_count: branches.length,
+      location_count: locations.length,
       offer_count: offers.length,
       comment_count: comments.length,
       media_count: media.length,
@@ -697,6 +725,8 @@ async function main() {
         'merchant-owned-public',
         'merchant-non-owner-boundary',
         'primary-and-secondary-branches',
+        'private-branch-contact-reveal-and-public-contact-separation',
+        'town-centre-primary-location-for-map-and-nearby',
         'inactive-branch',
         'order-enabled-and-disabled',
         'reserved-test-whatsapp-destination',
@@ -715,7 +745,7 @@ async function main() {
 
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
-      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements and ' + businessActivities.length + ' favorite/follow interactions.')
+      branches.length + ' branches, ' + locations.length + ' map locations, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements and ' + businessActivities.length + ' favorite/follow interactions.')
     console.log('Trial fixture: ' + trial.status + (trial.reason ? ' (' + trial.reason + ')' : ' — ' + trial.days + ' days of ' + trial.planCode + '.'))
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')

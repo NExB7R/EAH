@@ -62,6 +62,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     isActive: true,
     sortOrder: 0,
     workingHours: {},
+    phone: business.key === 'merchant-owner-public' ? '+12025550103' : null,
     whatsapp: business.whatsapp,
   }))
 
@@ -134,6 +135,37 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       isPrimary: false,
       isPublic: true,
       sortOrder: 2,
+    },
+    {
+      key: 'contact-private-phone',
+      businessKey: 'merchant-owner-public',
+      methodType: 'phone',
+      value: '+12025550104',
+      label: 'هاتف اختبار خاص — لا يظهر للعامة',
+      isPrimary: true,
+      isPublic: false,
+      sortOrder: 3,
+    },
+    {
+      key: 'contact-private-whatsapp',
+      businessKey: 'merchant-owner-public',
+      methodType: 'whatsapp',
+      value: '+12025550105',
+      label: 'واتساب اختبار خاص — لا يرسل رسائل',
+      isPrimary: false,
+      isPublic: false,
+      sortOrder: 4,
+    },
+  ]
+
+  const locations = [
+    {
+      key: 'location-owner-town-center',
+      businessKey: 'merchant-owner-public',
+      addressText: 'نقطة مركزية تجريبية — شبين القناطر — ليست عنوان نشاط حقيقي',
+      latitude: 30.31269,
+      longitude: 31.32018,
+      isPrimary: true,
     },
   ]
 
@@ -344,6 +376,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     commentLikes,
     media,
     contacts,
+    locations,
     orders,
     notifications,
     announcements,

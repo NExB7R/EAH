@@ -76,15 +76,31 @@ test('covers published local-only logo, cover, gallery and menu assets without r
   assert.ok(plan.media.every((item) => item.altText && item.altText.includes('تجريب')))
 })
 
-test('publishes only fictional example.invalid website and social URLs for the detail page', () => {
+test('separates public example.invalid links from private phone and WhatsApp contacts', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
-  assert.deepEqual(plan.contacts.map((contact) => [contact.methodType, contact.isPublic]), [
-    ['website', true],
-    ['facebook', true],
-    ['instagram', true],
+  const publicContacts = plan.contacts.filter((contact) => contact.isPublic)
+  const privateContacts = plan.contacts.filter((contact) => !contact.isPublic)
+  assert.deepEqual(publicContacts.map((contact) => contact.methodType), ['website', 'facebook', 'instagram'])
+  assert.ok(publicContacts.every((contact) => new URL(contact.value).hostname === 'example.invalid'))
+  assert.deepEqual(privateContacts.map((contact) => [contact.methodType, contact.value]), [
+    ['phone', '+12025550104'],
+    ['whatsapp', '+12025550105'],
   ])
-  assert.ok(plan.contacts.every((contact) => new URL(contact.value).hostname === 'example.invalid'))
-  assert.ok(plan.contacts.every((contact) => contact.value.includes('a1b2c3d4')))
+  assert.ok(privateContacts.every((contact) => !contact.isPublic))
+  assert.ok(plan.branches.some((branch) => branch.businessKey === 'merchant-owner-public' &&
+    branch.isPrimary && branch.phone === '+12025550103' && branch.whatsapp === '+12025550101'))
+})
+
+test('provides one clearly labelled town-centre test location instead of a real business address', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  assert.deepEqual(plan.locations, [{
+    key: 'location-owner-town-center',
+    businessKey: 'merchant-owner-public',
+    addressText: 'نقطة مركزية تجريبية — شبين القناطر — ليست عنوان نشاط حقيقي',
+    latitude: 30.31269,
+    longitude: 31.32018,
+    isPrimary: true,
+  }])
 })
 
 test('creates active, draft and expired offer states with explicit dates', () => {
