@@ -380,7 +380,7 @@ export const getBusinessDetail = unstable_cache(
 // 2. Reviews (approved only — public)
 // ═══════════════════════════════════════════════════════════
 
-export const getBuexport const getBusinessReviews = unstable_cache(
+export const getBusinessReviews = unstable_cache(
   async (businessId: string, limit = 50): Promise<Review[]> => {
     const supabase = createPublicClient()
     const result = await supabase
@@ -432,7 +432,9 @@ export const getBuexport const getBusinessReviews = unstable_cache(
   },
   ['business-reviews-v2'],
   { revalidate: 120, tags: ['reviews'] },
-)ewStats = {
+)
+
+export type ReviewStats = {
   count: number
   avg: number
   breakdown: Record<string, number>
