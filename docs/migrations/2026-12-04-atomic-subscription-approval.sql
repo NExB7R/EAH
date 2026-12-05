@@ -438,3 +438,15 @@ GRANT EXECUTE ON FUNCTION public.expire_business_subscriptions(timestamptz, inte
 
 COMMENT ON FUNCTION public.expire_business_subscriptions(timestamptz, integer)
   IS 'Expires due active/trial subscriptions and restores an active free basic plan atomically per business. Server-only scheduled maintenance.';
+
+-- The application exposes seller/admin trial controls only after this complete
+-- migration has installed the guarded RPCs and service-role-only grants.
+INSERT INTO public.app_settings (key, value, updated_at)
+VALUES (
+  'subscription_trial_runtime',
+  pg_catalog.jsonb_build_object('enabled', true, 'atomic_rpc_version', 2),
+  pg_catalog.clock_timestamp()
+)
+ON CONFLICT (key) DO UPDATE
+SET value = EXCLUDED.value,
+    updated_at = EXCLUDED.updated_at;
