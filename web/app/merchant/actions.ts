@@ -5,6 +5,10 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { randomBytes } from 'crypto'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { applySchema } from '@/lib/validations/merchant'
+import {
+  buildMerchantPrimaryBranch,
+  buildMerchantPrimaryLocation,
+} from '@/lib/data/merchant-business-create'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Application Action
@@ -26,18 +30,27 @@ function makeSlug(name: string): string {
 async function rollbackMerchantApplication(businessId: string): Promise<boolean> {
   try {
     const service = createServiceClient()
-    const [subscriptions, contacts] = await Promise.all([
+    const [subscriptions, contacts, branches, locations] = await Promise.all([
       service.from('business_subscriptions').delete().eq('business_id', businessId),
       service.from('business_contact_methods').delete().eq('business_id', businessId),
+      service.from('business_branches').delete().eq('business_id', businessId),
+      service.from('business_locations').delete().eq('business_id', businessId),
     ])
     const business = await service.from('businesses').delete().eq('id', businessId)
 
-    const ok = !subscriptions.error && !contacts.error && !business.error
+    const ok =
+      !subscriptions.error &&
+      !contacts.error &&
+      !branches.error &&
+      !locations.error &&
+      !business.error
     if (!ok) {
       console.error('[merchant-apply] rollback incomplete', {
         businessId,
         subscriptions: subscriptions.error?.message,
         contacts: contacts.error?.message,
+        branches: branches.error?.message,
+        locations: locations.error?.message,
         business: business.error?.message,
       })
     }
@@ -258,6 +271,59 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
       error: rolledBack
         ? 'تعذر حفظ بيانات التواصل؛ تم إلغاء الطلب. راجع الأرقام وحاول تاني'
         : 'تعذر حفظ بيانات التواصل والتراجع التلقائي. تواصل مع الدعم قبل إعادة المحاولة',
+    }
+  }
+
+  const primaryBranchResult = await privileged
+    .from('business_branches')
+    .insert(
+      buildMerchantPrimaryBranch({
+        businessId,
+        name: data.name,
+        area: data.area,
+        addressText: data.address_text,
+        latitude: data.latitude ?? null,
+        longitude: data.longitude ?? null,
+      }),
+    )
+    .select('id')
+    .single()
+
+  if (primaryBranchResult.error || !primaryBranchResult.data) {
+    console.error(
+      '[merchant-apply] primary branch creation failed:',
+      primaryBranchResult.error?.message ?? 'No row returned',
+    )
+    const rolledBack = await rollbackMerchantApplication(businessId)
+    return {
+      ok: false,
+      error: rolledBack
+        ? 'تعذر إنشاء الفرع الأساسي؛ تم إلغاء طلب النشاط. حاول مرة أخرى'
+        : 'تعذر إنشاء الفرع الأساسي والتراجع التلقائي. تواصل مع الدعم قبل إعادة المحاولة',
+    }
+  }
+
+  const primaryLocation = buildMerchantPrimaryLocation({
+    businessId,
+    addressText: data.address_text,
+    latitude: data.latitude ?? null,
+    longitude: data.longitude ?? null,
+  })
+
+  if (primaryLocation) {
+    const { error: locationError } = await privileged
+      .from('business_locations')
+      .insert(primaryLocation)
+
+    if (locationError) {
+      console.error('[merchant-apply] primary location creation failed:', locationError.message)
+      const rolledBack = await rollbackMerchantApplication(businessId)
+      return {
+        ok: false,
+        error: rolledBack
+          ? 'تعذر حفظ موقع النشاط؛ تم إلغاء الطلب. حاول تاني'
+          : 'تعذر حفظ موقع النشاط والتراجع التلقائي. تواصل مع الدعم قبل إعادة المحاولة',
+      }
     }
   }
 
