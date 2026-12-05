@@ -37,7 +37,7 @@ export default async function AdminAnalyticsPage({
   const params = await searchParams
   const days = Math.min(90, Math.max(1, parseInt(params.days ?? '30', 10) || 30))
 
-  const [summary, daily, delta, topPages, topBiz, referrers, devices] = await Promise.all([
+  const [summary, daily, delta, topPages, topBiz, referrers, devices, growth] = await Promise.all([
     getAnalyticsSummary(),
     getDailyViews(days),
     getPeriodDelta(days),
@@ -64,7 +64,9 @@ export default async function AdminAnalyticsPage({
       <section className={styles.growthSection} aria-labelledby="growth-signals-title">
         <header className={styles.growthHead}>
           <div>
-            <h2 id="growth-signals-title" className={styles.growthTitle}>مؤشرات النمو والتفعيل</h2>
+            <h2 id="growth-signals-title" className={styles.growthTitle}>
+              مؤشرات النمو والتفعيل
+            </h2>
             <p className={styles.growthDescription}>
               أحداث فعلية من قاعدة البيانات — وليست توقعات أو أرقامًا تسويقية
             </p>
@@ -80,7 +82,9 @@ export default async function AdminAnalyticsPage({
           />
           <GrowthMetric
             label="نسبة نشر الأنشطة الجديدة"
-            value={growth.supply.publishedShare === null ? '—' : `${growth.supply.publishedShare}%`}
+            value={
+              growth.supply.publishedShare === null ? '—' : `${growth.supply.publishedShare}%`
+            }
             hint={`${fmt(growth.supply.newPublishedBusinesses)} من ${fmt(growth.supply.newBusinesses)} نشاطًا جديدًا منشور حاليًا`}
             tone="gold"
           />
@@ -124,7 +128,11 @@ export default async function AdminAnalyticsPage({
           />
           <GrowthMetric
             label="بدايات التجربة"
-            value={growth.monetization.trialStarts === null ? 'موقوفة' : fmt(growth.monetization.trialStarts)}
+            value={
+              growth.monetization.trialStarts === null
+                ? 'موقوفة'
+                : fmt(growth.monetization.trialStarts)
+            }
             hint={
               growth.monetization.trialRuntimeReady
                 ? 'تجارب باقة مميز التي بدأت في الفترة'
