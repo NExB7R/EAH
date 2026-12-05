@@ -1,4 +1,4 @@
-name: E2E (isolated QA only)
+name: E2E (pre-launch or QA only)
 
 on:
   workflow_dispatch:
@@ -70,8 +70,8 @@ jobs:
             process.exit(1);
           }
 
-          if (!/^eah-e2e-public-[a-z0-9-]+$/.test(process.env.EAH_E2E_PUBLISHED_BUSINESS_SLUG)) {
-            console.error('::error::Published E2E activity slug must use the eah-e2e-public- prefix in the isolated QA project.');
+          if (!/^eah-qa-test-[a-z0-9-]+$/.test(process.env.EAH_E2E_PUBLISHED_BUSINESS_SLUG)) {
+            console.error('::error::Published E2E activity slug must use the eah-qa-test- prefix and belong to the explicitly approved pre-launch or QA batch.');
             process.exit(1);
           }
           console.log('Isolated QA configuration validated.');
