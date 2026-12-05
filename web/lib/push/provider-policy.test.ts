@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isGoogleFcmEndpoint } from './provider-policy'
+import { isGoogleFcmEndpoint, isSecurePushEndpoint } from './provider-policy'
 
 describe('push provider policy', () => {
   it.each([
