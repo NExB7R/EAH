@@ -25,6 +25,7 @@ export type SellerTrialEligibilityInput = {
   hasPendingRequest: boolean
   currentSubscription: {
     status: string
+    planCode: string | null
     planPriceEgp: number | string | null
   } | null
 }
@@ -46,8 +47,8 @@ export function canStartSellerTrial(input: SellerTrialEligibilityInput): boolean
 
   if (input.currentSubscription === null) return true
 
-  const { status, planPriceEgp } = input.currentSubscription
-  if (status !== 'active' || planPriceEgp === null) return false
+  const { status, planCode, planPriceEgp } = input.currentSubscription
+  if (status !== 'active' || planCode !== 'basic' || planPriceEgp === null) return false
 
   const price = Number(planPriceEgp)
   return Number.isFinite(price) && price === 0
