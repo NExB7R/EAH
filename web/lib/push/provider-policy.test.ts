@@ -23,3 +23,20 @@ describe('push provider policy', () => {
     expect(isGoogleFcmEndpoint(endpoint)).toBe(false)
   })
 })
+
+
+describe('push endpoint transport policy', () => {
+  it.each([
+    'https://updates.push.services.mozilla.com/wpush/v2/example',
+    'https://push.example.net/subscriptions/example',
+  ])('accepts secure HTTPS endpoints: %s', (endpoint) => {
+    expect(isSecurePushEndpoint(endpoint)).toBe(true)
+  })
+
+  it.each(['http://push.example.net/subscriptions/example', 'not-a-url', ''])(
+    'rejects insecure or malformed endpoints: %s',
+    (endpoint) => {
+      expect(isSecurePushEndpoint(endpoint)).toBe(false)
+    },
+  )
+})

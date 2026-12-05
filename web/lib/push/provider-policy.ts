@@ -16,3 +16,12 @@ export function isGoogleFcmEndpoint(endpoint: string): boolean {
     return false
   }
 }
+
+/** Reject malformed URLs and insecure HTTP endpoints without throwing. */
+export function isSecurePushEndpoint(endpoint: string): boolean {
+  try {
+    return new URL(endpoint).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
