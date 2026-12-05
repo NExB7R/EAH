@@ -25,8 +25,9 @@ Use Netlify Free only as a temporary private QA runtime while EAH remains pre-la
 - Keep the site and previews Private.
 - The owner confirmed enabling **Lock production deploys to Git**. This restricts the allowed source of Production publishing; it is not the same as disabling auto-publishing of Git Production deploys.
 - The Manage summary still showed `auto publishing on`, while the site showed `Not published yet`. There is no published Production version to lock. The inert Production branch is therefore a required additional control; never push to it or press Publish.
-- Pull Request previews were still enabled as `Every pull request gets its own preview link` in the latest screenshot. Turn this off before any QA build.
-- Keep Branch previews restricted to `netlify-qa`; never select All.
+- The owner confirmed Pull Request previews are now disabled.
+- Simplify to a single application source branch: after the required QA environment variables are ready, change the sole allowed Netlify Branch preview from `netlify-qa` to `main`. Keep Production branch set to `netlify-prod-lock`; `main` will then build only as a private Branch Deploy, not as Production. Never select All branches.
+- Do not synchronize or merge the stale `netlify-qa` branch into `main`; all application work remains on `main`. Retire `netlify-qa` only after the Netlify UI is confirmed to use `main` and a successful QA preview has been verified.
 
 ## Access, permissions, and secrets
 - Dashboard verified: **Who can see it = Private · only you**; **Team permissions = Only you**.
@@ -49,9 +50,9 @@ Use Netlify Free only as a temporary private QA runtime while EAH remains pre-la
 ## Branch state and next QA gate
 - GitHub repository: `NExB7R/EAH`; default branch: `main`.
 - Netlify's GitHub App is limited to the EAH repository.
-- `netlify-qa` was last verified at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`. A later compare showed `main` 21 commits ahead before the final documentation updates in this review; re-run the compare immediately before synchronizing because `main` may continue to advance.
-- Do not sync `netlify-qa` yet: pushing to this allowed branch can automatically start its Branch Deploy. Wait until Pull Request previews are disabled and the required Netlify environment values are entered and reviewed.
-- After those gates, synchronize `netlify-qa` to the reviewed `main` commit and allow one deliberate private Branch Deploy build.
+- `netlify-qa` remains an older branch and was 29 commits behind `main` in the latest comparison. It is no longer the recommended long-term workflow.
+- Do not merge `netlify-qa` into `main` or sync it forward. After the required Netlify environment variables are ready, replace `netlify-qa` with `main` in the sole allowed Branch previews list. Because Production remains `netlify-prod-lock`, Netlify treats `main` as a Branch Deploy context.
+- Adding/switching the selected preview branch may trigger a new Branch Deploy. Do this only after all runtime variables are saved and reviewed. Then verify the resulting preview URL and branch SHA.
 - Do not press Publish or promote the branch deploy to Production.
 
 ## Temporary cost policy
