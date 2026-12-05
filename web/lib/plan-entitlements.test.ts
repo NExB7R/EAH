@@ -69,9 +69,31 @@ describe('paid subscription feature eligibility', () => {
     ).toBe(false)
   })
 
-  it('rejects trials even when their plan contains homepage placement', () => {
-    expect(hasActivePaidPlanFeature(subscription({ is_trial: true, status: 'trial' }), 'featured_home', NOW)).toBe(false)
-    expect(hasActivePaidPlanFeature(subscription({ is_trial: true }), 'featured_home', NOW)).toBe(false)
+  it('grants an explicitly entitled feature during a valid trial', () => {
+    expect(
+      hasActivePaidPlanFeature(
+        subscription({ is_trial: true, status: 'trial' }),
+        'featured_home',
+        NOW,
+      ),
+    ).toBe(true)
+  })
+
+  it('rejects inconsistent trial flags and statuses', () => {
+    expect(
+      hasActivePaidPlanFeature(
+        subscription({ is_trial: true, status: 'active' }),
+        'featured_home',
+        NOW,
+      ),
+    ).toBe(false)
+    expect(
+      hasActivePaidPlanFeature(
+        subscription({ is_trial: false, status: 'trial' }),
+        'featured_home',
+        NOW,
+      ),
+    ).toBe(false)
   })
 
   it('rejects inactive, not-yet-started, and expired subscriptions', () => {
@@ -158,7 +180,7 @@ describe('business insight access', () => {
     ).toBe(false)
   })
 
-  it('rejects pending, cancelled and trial subscriptions', () => {
+  it('rejects pending, cancelled and trials without the requested feature', () => {
     expect(
       hasBusinessInsightAccess(
         insightSubscription({ status: 'pending' }),
@@ -175,11 +197,29 @@ describe('business insight access', () => {
     ).toBe(false)
     expect(
       hasBusinessInsightAccess(
-        insightSubscription({ is_trial: true }),
+        insightSubscription({
+          status: 'trial',
+          is_trial: true,
+          plan: { price_egp: 150, features: ['basic_stats'], is_active: true },
+        }),
         false,
         INSIGHT_NOW,
       ),
     ).toBe(false)
+  })
+
+  it('allows advanced insights during a trial only when the trial plan explicitly grants full_stats', () => {
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({
+          status: 'trial',
+          is_trial: true,
+          plan: { price_egp: 300, features: ['full_stats'], is_active: true },
+        }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(true)
   })
 
   it('rejects subscriptions that have not started or have expired', () => {
