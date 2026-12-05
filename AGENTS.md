@@ -11,7 +11,7 @@ Canonical product, permission and security decisions live in the linked document
 4. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
 5. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
 6. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
-7. `docs/qa/README.md` and `docs/qa/FIXTURE_COVERAGE.md` — mandatory fixture creation, registry, preview, bulk-cleanup commands and remaining data coverage. Use only an approved isolated QA project; never seed or clean production.
+7. `docs/qa/README.md` and `docs/qa/FIXTURE_COVERAGE.md` — mandatory fixture creation, registry, preview, bulk-cleanup commands and remaining data coverage. Use a dedicated QA database for database mutation tests; the sole EAH pre-launch fixture exception is the explicitly owner-approved, fully guarded workflow documented there.
 
 ## Palestine solidarity and responsible sourcing
 
@@ -38,9 +38,10 @@ Canonical product, permission and security decisions live in the linked document
 - Work directly on `main`. Do not create test branches or unnecessary PR branches.
 - Do not deploy, change Vercel settings, alter secrets or re-run workflows without a reviewed reason.
 - Only one coding agent may write to the shared `main` working tree at a time. Do not let ChatGPT and local Codex edit the same checkout concurrently; inspect `git status` and `git diff` before switching tools.
-- Never create fake accounts, activities, uploads or seed data in the connected production Supabase project.
-- Database mutation tests require a dedicated non-production database. Keep the RLS workflow's guard that refuses the production project.
-- Do not apply SQL migrations to production from an agent session. Review and test them on isolated QA first.
+- Do not create synthetic accounts, activities, orders, uploads or other test data in the connected EAH Supabase project by default. The only exception is the explicitly owner-approved same-project **pre-launch fixture workflow** documented in `docs/qa/README.md`; it is not permission for general-purpose production mutation or cleanup.
+- The exception is permitted only through the repository's guarded Seeder/Cleanup scripts after exact Project Ref and application URL matching, explicit pre-launch confirmation, a recent private application-data Backup with verified manifest/checksums, a service-role-only fixture Registry, and successful public RLS boundary checks plus the required pgTAP assertions. It may create and remove only newly registered synthetic fixture rows. Never alter, reassign, overwrite or clean existing accounts, admin/Auth identity, businesses, orders, offers, trust history, legacy QA rows, or Storage objects; do not send outbound messages or create active public announcements. Stop if any gate or post-seed visibility check fails.
+- RLS migration/pgTAP regression tests and automated database mutation tests still require a dedicated non-production database. Keep the CI RLS workflow guard that refuses the connected EAH project. The guarded local pre-launch fixture workflow is a separate, narrowly scoped exception and does not make EAH a general test database.
+- Do not apply migrations, change RLS, install Registry DDL, or make other schema changes on the connected EAH project from an agent session without separate explicit owner approval for the exact reviewed SQL operation and a verified private Backup. Same-project fixture approval alone does not authorize schema changes.
 - Treat service-role clients as server-only. Authenticate and authorize before using them; never expose private fields in public payloads.
 - Never `cat`, print, grep values from, copy into prompts, or attach `.env`, `.env.local`, credential files, tokens, cookies or private keys. When checking configuration, report variable names and whether each is set; never report values.
 
