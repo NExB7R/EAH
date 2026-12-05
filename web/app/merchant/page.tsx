@@ -24,6 +24,7 @@ import {
   getMerchantOrderFlow,
 } from '@/lib/data/merchant'
 import StatCard from '@/components/dashboard/stat-card'
+import { getSubscriptionExpiryState } from '@/lib/data/subscription-expiry'
 import styles from './merchant-page.module.css'
 
 type Alert = {
@@ -84,12 +85,18 @@ export default async function MerchantDashboard() {
   const StatusIcon = statusBadge.Icon
 
   const trial = subscription?.is_trial
-  const expiresAt = subscription ? new Date(subscription.expires_at) : null
   // eslint-disable-next-line react-hooks/purity -- server component, runs per request
   const nowMs = Date.now()
-  const daysLeft = expiresAt
-    ? Math.max(0, Math.ceil((expiresAt.getTime() - nowMs) / (24 * 60 * 60 * 1000)))
-    : 0
+  const expiryState = getSubscriptionExpiryState(
+    {
+      status: subscription?.status ?? 'none',
+      isTrial: subscription?.is_trial ?? false,
+      planCode: subscription?.plan?.code ?? null,
+      expiresAt: subscription?.expires_at ?? null,
+    },
+    nowMs,
+  )
+  const daysLeft = expiryState.daysLeft ?? 0
 
   // ═══════════════════════════════════════════════════════════════
   // Alerts — only show what actually needs attention
@@ -116,7 +123,7 @@ export default async function MerchantDashboard() {
       Icon: GiftIcon,
       tone: 'gold',
     })
-  } else if (subscription && daysLeft === 0) {
+  } else if (subscription && expiryState.isExpired) {
     alerts.push({
       key: 'expired',
       title: 'الاشتراك انتهى',
