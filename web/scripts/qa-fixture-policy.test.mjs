@@ -12,6 +12,7 @@ import {
   EAH_PRELAUNCH_TARGET_MODE,
   EAH_PRODUCTION_PROJECT_REF,
   getSupabaseProjectRef,
+  classifyOrderCounterCleanup,
   QA_CLEANUP_CONFIRMATION,
 } from './qa-fixture-policy.mjs'
 
@@ -183,4 +184,63 @@ test('recognizes the EAH project ref in direct and session-pooler database URLs'
 test('rejects a backup URL that does not identify a Supabase project', () => {
   assert.throws(() => getProjectRefFromDatabaseUrl('postgresql://postgres:secret@db.example.com:5432/postgres'), /Could not identify/)
   assert.throws(() => getProjectRefFromDatabaseUrl('https://example.com'), /postgres or postgresql/)
+})
+
+test('removes a fixture-only monthly order counter and restores an existing counter snapshot', () => {
+  assert.deepEqual(
+    classifyOrderCounterCleanup(
+      { year_month: '2612', last_seq: 1 },
+      { year_month: '2612', expected_last_seq: 1, previous_state: 'null' },
+    ),
+    { action: 'delete' },
+  )
+  assert.deepEqual(
+    classifyOrderCounterCleanup(
+      { year_month: '2612', last_seq: 8 },
+      {
+        year_month: '2612',
+        expected_last_seq: 8,
+        previous_state: JSON.stringify({ last_seq: 7, updated_at: '2026-12-05T12:00:00.000Z' }),
+      },
+    ),
+    { action: 'restore', previous: { last_seq: 7, updated_at: '2026-12-05T12:00:00.000Z' } },
+  )
+})
+
+test('retains a monthly counter when another order may have consumed it', () => {
+  assert.deepEqual(
+    classifyOrderCounterCleanup(
+      { year_month: '2612', last_seq: 2 },
+      { year_month: '2612', expected_last_seq: 1, previous_state: 'null' },
+    ),
+    { action: 'retain', reason: 'counter_advanced_after_fixture' },
+  )
+  assert.deepEqual(
+    classifyOrderCounterCleanup(
+      { year_month: '2612', last_seq: 9 },
+      {
+        year_month: '2612',
+        expected_last_seq: 9,
+        previous_state: JSON.stringify({ last_seq: 7, updated_at: '2026-12-05T12:00:00.000Z' }),
+      },
+    ),
+    { action: 'retain', reason: 'another_order_preceded_fixture' },
+  )
+})
+
+test('rejects unsafe order counter snapshots and never lowers a concurrent counter', () => {
+  assert.throws(
+    () => classifyOrderCounterCleanup(
+      { year_month: '2612', last_seq: 8 },
+      { year_month: '2612', expected_last_seq: 8, previous_state: 'invalid' },
+    ),
+    /not valid JSON/,
+  )
+  assert.throws(
+    () => classifyOrderCounterCleanup(
+      { year_month: '2612', last_seq: 3 },
+      { year_month: '2612', expected_last_seq: 8, previous_state: 'null' },
+    ),
+    /lower than the fixture sequence/,
+  )
 })
