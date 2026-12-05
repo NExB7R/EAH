@@ -31,60 +31,128 @@ function requireQaEnvironment() {
 }
 
 async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!anonKey) {
-    throw new Error('Set NEXT_PUBLIC_SUPABASE_ANON_KEY to verify the public QA RLS boundary before seeding.')
+  const publicKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!publicKey) {
+    throw new Error('Set NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or legacy NEXT_PUBLIC_SUPABASE_ANON_KEY) to verify public QA visibility before seeding.')
   }
 
-  const { data: qaBusiness, error: qaBusinessError } = await serviceClient
-    .from('businesses')
-    .select('id, name')
+  const [legacyResult, currentResult] = await Promise.all([
+    serviceClient.from('businesses')
+      .select('id, name, slug')
+      .eq('is_published', true)
+      .like('slug', 'qa-test-%')
+      .limit(100),
+    serviceClient.from('businesses')
+      .select('id, name, slug')
+      .eq('is_published', true)
+      .like('slug', 'eah-qa-test-%')
+      .limit(100),
+  ])
+  if (legacyResult.error || currentResult.error) {
+    throw new Error('Could not inspect published QA sentinel businesses before public RLS verification.')
+  }
+  const candidates = [...(legacyResult.data ?? []), ...(currentResult.data ?? [])]
+  if (candidates.length === 0) {
+    throw new Error('No published legacy QA sentinel exists; refusing to seed without a known public-boundary probe.')
+  }
+
+  const candidateIds = candidates.map((item) => item.id)
+  const now = new Date().toISOString()
+  const { data: activeOffers, error: offersError } = await serviceClient
+    .from('offers')
+    .select('id, business_id')
+    .in('business_id', candidateIds)
     .eq('is_published', true)
-    .like('slug', 'qa-test-%')
-    .limit(1)
-    .maybeSingle()
-  if (qaBusinessError || !qaBusiness) {
-    throw new Error('Could not resolve a published legacy QA sentinel to verify the public RLS boundary.')
+    .or('starts_at.is.null,starts_at.lte.' + now)
+    .or('ends_at.is.null,ends_at.gte.' + now)
+    .limit(501)
+  if (offersError || !Array.isArray(activeOffers) || activeOffers.length > 500) {
+    throw new Error('Could not resolve a bounded active QA offer sentinel for child-resource visibility verification.')
+  }
+  const businessesWithOffers = new Set(activeOffers.map((item) => item.business_id))
+  const qaBusiness = candidates.find((item) => businessesWithOffers.has(item.id))
+  if (!qaBusiness) {
+    throw new Error('No published QA business with a currently public offer exists; refusing to infer child-resource visibility.')
+  }
+  const probeOfferIds = activeOffers
+    .filter((item) => item.business_id === qaBusiness.id)
+    .map((item) => item.id)
+  if (probeOfferIds.length === 0) {
+    throw new Error('The chosen QA probe has no published offer rows.')
   }
 
-  const publicClient = createClient(supabaseUrl, anonKey, {
+  const publicClient = createClient(supabaseUrl, publicKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
-  const { data: publicBusiness, error: publicBusinessError } = await publicClient
-    .from('businesses')
-    .select('id')
-    .eq('id', qaBusiness.id)
-    .maybeSingle()
-  if (publicBusinessError) {
+
+  const [
+    helperResult,
+    businessResult,
+    searchResult,
+    offerResult,
+  ] = await Promise.all([
+    publicClient.rpc('is_public_non_qa_business', { p_business_id: qaBusiness.id }),
+    publicClient.from('businesses')
+      .select('id')
+      .eq('id', qaBusiness.id)
+      .maybeSingle(),
+    publicClient.rpc('search_businesses', {
+      p_query: qaBusiness.name.slice(0, 120),
+      p_type: null,
+      p_area: null,
+      p_sort: 'relevance',
+      p_limit: 100,
+      p_offset: 0,
+    }),
+    publicClient.from('offers')
+      .select('id')
+      .in('id', probeOfferIds)
+      .limit(501),
+  ])
+
+  if (helperResult.error) {
+    throw new Error('The public parent-visibility helper is missing or unavailable; apply the parent QA boundary migration and rerun pgTAP.')
+  }
+  if (businessResult.error) {
     throw new Error('Could not verify anonymous access to the public business table.')
   }
-
-  const { data: searchResults, error: searchError } = await publicClient.rpc('search_businesses', {
-    p_query: qaBusiness.name.slice(0, 120),
-    p_type: null,
-    p_area: null,
-    p_sort: 'relevance',
-    p_limit: 100,
-    p_offset: 0,
-  })
-  if (searchError || !Array.isArray(searchResults)) {
-    throw new Error('The public discovery RPC must be available before QA fixture seeding.')
+  if (searchResult.error || !Array.isArray(searchResult.data)) {
+    throw new Error('The public discovery RPC must be hardened before QA fixture seeding.')
+  }
+  if (offerResult.error || !Array.isArray(offerResult.data)) {
+    throw new Error('Could not verify public visibility of QA-linked offers.')
   }
 
-  const childTables = [
-    'offers',
-    'business_branches',
-    'business_locations',
-    'business_media',
-    'business_contact_methods',
+  const childSpecs = [
+    {
+      table: 'business_branches',
+      applyFilter: (query) => query.eq('is_active', true),
+    },
+    {
+      table: 'business_locations',
+      applyFilter: (query) => query,
+    },
+    {
+      table: 'business_media',
+      applyFilter: (query) => query.eq('is_published', true),
+    },
+    {
+      table: 'business_contact_methods',
+      applyFilter: (query) => query
+        .eq('is_public', true)
+        .in('method_type', ['facebook', 'instagram', 'website']),
+    },
   ]
-  const visibleChildTables = []
-  for (const table of childTables) {
-    const { data: sourceRows, error: sourceError } = await serviceClient
-      .from(table)
+
+  const visibleChildTables = offerResult.data.length > 0 ? ['offers'] : []
+  for (const spec of childSpecs) {
+    let sourceQuery = serviceClient.from(spec.table)
       .select('id')
       .eq('business_id', qaBusiness.id)
-      .limit(501)
+    sourceQuery = spec.applyFilter(sourceQuery)
+    const { data: sourceRows, error: sourceError } = await sourceQuery.limit(501)
     if (sourceError || !Array.isArray(sourceRows)) {
       throw new Error('Could not inspect QA child data before public RLS verification.')
     }
@@ -94,21 +162,35 @@ async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
     if (sourceRows.length === 0) continue
 
     const { data: exposedRows, error: exposureError } = await publicClient
-      .from(table)
+      .from(spec.table)
       .select('id')
       .in('id', sourceRows.map((row) => row.id))
       .limit(501)
     if (exposureError || !Array.isArray(exposedRows)) {
       throw new Error('Could not verify anonymous child-resource visibility.')
     }
-    if (exposedRows.length > 0) visibleChildTables.push(table)
+    if (exposedRows.length > 0) visibleChildTables.push(spec.table)
   }
 
   assertQaFixturesHiddenFromPublic({
-    businessVisible: publicBusiness !== null,
-    discoveryExposesQa: searchResults.some((row) => row.id === qaBusiness.id),
+    businessVisible: businessResult.data !== null,
+    parentHelperExposesQa: helperResult.data !== false,
+    discoveryExposesQa: searchResult.data.some((row) =>
+      row.id === qaBusiness.id ||
+      (typeof row.slug === 'string' &&
+        (row.slug.toLowerCase().startsWith('qa-test-') ||
+          row.slug.toLowerCase().startsWith('eah-qa-test-'))),
+    ),
     visibleChildTables,
   })
+
+  return {
+    probePrefix: qaBusiness.slug.startsWith('eah-qa-test-') ? 'eah-qa-test-' : 'qa-test-',
+    verifiedChildTables: childSpecs.map((spec) => spec.table).filter((table) =>
+      !visibleChildTables.includes(table),
+    ),
+    verifiedPublishedOffers: probeOfferIds.length,
+  }
 }
 
 async function ensureRegistry(supabase) {
