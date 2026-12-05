@@ -308,6 +308,29 @@ async function createCommentLike(supabase, registry, commentId, userId, item) {
   }
 }
 
+async function createAnnouncement(supabase, registry, adminUserId, item) {
+  const { data, error } = await supabase.from('announcements').insert({
+    title: item.title,
+    body: item.body,
+    theme: item.theme,
+    is_active: item.isActive,
+    dismissible: item.dismissible,
+    link_url: item.linkUrl,
+    link_label: item.linkLabel,
+    starts_at: dateOffset(item.startOffsetDays),
+    ends_at: dateOffset(item.endOffsetDays),
+    created_by: adminUserId,
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA announcement ' + item.key)
+  try {
+    await registry.add('announcements', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('announcements').delete().eq('id', data.id)
+    throw failure
+  }
+  return { id: data.id, key: item.key, isActive: item.isActive, startsAtOffsetDays: item.startOffsetDays }
+}
+
 async function createNotificationRecord(supabase, registry, userId, item) {
   const { data, error } = await supabase.from('notifications').insert({
     user_id: userId,
@@ -464,6 +487,13 @@ async function main() {
       await createOrderReaction(supabase, registry, order, order.customerId)
     }
 
+    const announcements = []
+    for (const definition of plan.announcements) {
+      const adminUserId = userIds.get(definition.createdByKey)
+      if (!adminUserId) throw new Error('Missing QA creator for announcement ' + definition.key)
+      announcements.push(await createAnnouncement(supabase, registry, adminUserId, definition))
+    }
+
     const notifications = []
     for (const definition of plan.notifications) {
       const userId = userIds.get(definition.userKey)
@@ -536,6 +566,7 @@ async function main() {
       contacts,
       orders,
       notifications,
+      announcements,
     }
     writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
     chmodSync(credentialsPath, 0o600)
@@ -551,6 +582,7 @@ async function main() {
       contact_method_count: contacts.length,
       order_count: orders.length,
       notification_count: notifications.length,
+      announcement_count: announcements.length,
       registered_record_count: registry.count,
       coverage: [
         'three-roles',
@@ -566,6 +598,7 @@ async function main() {
         'public-example-invalid-social-contact-links',
         'buyer-sent-order-with-customer-stats-and-audit-reaction',
         'admin-buyer-merchant-in-app-notification-states',
+        'active-inactive-scheduled-home-announcements',
         'static-local-logo-cover-gallery-menu-assets',
         'active-draft-expired-offer-states',
         'root-comment-and-merchant-reply',
@@ -575,7 +608,7 @@ async function main() {
 
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
-      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications.')
+      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements.')
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')
     console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)

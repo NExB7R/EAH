@@ -199,6 +199,48 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     { key: 'media-outsider-logo', businessKey: 'merchant-outsider-public', mediaType: 'logo', storagePath: '/qa/eah-qa-pharmacy.svg', altText: 'شعار تجريبي — نشاط صيدلية', sortOrder: 0 },
   ]
 
+  const announcements = [
+    {
+      key: 'announcement-active',
+      title: 'تنبيه تجريبي نشط',
+      body: 'رسالة تجريبية لاختبار بانر الصفحة الرئيسية.',
+      theme: 'purple',
+      isActive: true,
+      dismissible: true,
+      linkUrl: '/explore',
+      linkLabel: 'استكشف الأنشطة',
+      startOffsetDays: -1,
+      endOffsetDays: 7,
+      createdByKey: 'super_admin',
+    },
+    {
+      key: 'announcement-disabled',
+      title: 'تنبيه تجريبي متوقف',
+      body: 'هذا السجل غير نشط ولا يجب أن يظهر للزائر.',
+      theme: 'gold',
+      isActive: false,
+      dismissible: true,
+      linkUrl: null,
+      linkLabel: null,
+      startOffsetDays: -1,
+      endOffsetDays: 7,
+      createdByKey: 'super_admin',
+    },
+    {
+      key: 'announcement-scheduled',
+      title: 'تنبيه تجريبي مجدول',
+      body: 'هذا السجل يبدأ غدًا ولا يجب أن يظهر قبل موعده.',
+      theme: 'teal',
+      isActive: true,
+      dismissible: false,
+      linkUrl: '/about',
+      linkLabel: 'اعرف أكثر',
+      startOffsetDays: 1,
+      endOffsetDays: 8,
+      createdByKey: 'super_admin',
+    },
+  ]
+
   const notifications = [
     {
       key: 'notification-admin-system',
@@ -250,5 +292,6 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     contacts,
     orders,
     notifications,
+    announcements,
   }
 }

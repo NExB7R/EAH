@@ -110,6 +110,17 @@ test('creates one sent order for the buyer on the order-enabled merchant activit
   assert.match(plan.orders[0].orderCode, /^E2E-A1B2C3D4-/)
 })
 
+test('covers active, disabled and future-scheduled home announcements', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  assert.deepEqual(plan.announcements.map((item) => [item.key, item.isActive, item.startOffsetDays]), [
+    ['announcement-active', true, -1],
+    ['announcement-disabled', false, -1],
+    ['announcement-scheduled', true, 1],
+  ])
+  assert.ok(plan.announcements.every((item) => item.createdByKey === 'super_admin'))
+  assert.ok(plan.announcements.every((item) => !item.linkUrl || item.linkUrl.startsWith('/')))
+})
+
 test('covers admin, buyer and merchant in-app notifications with read and unread states', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   assert.deepEqual(plan.notifications.map((item) => [item.key, item.userKey, item.type, item.readAt === null]), [
