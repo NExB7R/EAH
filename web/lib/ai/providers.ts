@@ -1,10 +1,14 @@
 import 'server-only'
 
+import { SITE_URL } from '@/lib/site-config'
+
 // ═══════════════════════════════════════════════════════════
-// EAH — AI Provider Router (Technical Allow-list; Supplier Review Pending)
-//   • مزودان مسموحان تقنيًا في الكود: Groq وCerebras؛ المراجعة السياسية/التعاقدية لم تكتمل
-//   • لا يوجد توجيه إلى Google أو وسيط يختار المزود النهائي تلقائيًا
+// EAH — AI Provider Router (Multi-Provider Fallback)
+//   • 4 integrations retained for now; supplier review is documented separately.
+//   • لا تحذف أو تستبدل مزودًا قبل خطة انتقال واختبار واعتماد المالك
+//   • Groq → Gemini → OpenRouter → Cerebras
 //   • تتبع الأعطال + cooldown ذكي
+//   • Gemini وOpenRouter اختياريان حسب المفاتيح؛ OpenRouter يستخدم OPENROUTER_MODEL أو Gemini افتراضيًا
 // ═══════════════════════════════════════════════════════════
 
 export type ToolCall = {
@@ -74,14 +78,42 @@ function getProviders(): Provider[] {
     })
   }
 
-  // 2) Cerebras — مزود احتياطي مباشر ومستقل
+  // 2) Gemini — 1500 req/day
+  if (process.env.GEMINI_API_KEY) {
+    providers.push({
+      name: 'gemini',
+      url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      model: 'gemini-3.8-flash',
+      apiKey: process.env.GEMINI_API_KEY,
+      priority: 2,
+      supportsTools: true,
+    })
+  }
+
+  // 3) OpenRouter — $10 → 1000 req/day
+  if (process.env.OPENROUTER_API_KEY) {
+    providers.push({
+      name: 'openrouter',
+      url: 'https://openrouter.ai/api/v1/chat/completions',
+      model: process.env.OPENROUTER_MODEL ?? 'google/gemini-3.8-flash',
+      apiKey: process.env.OPENROUTER_API_KEY,
+      priority: 3,
+      supportsTools: true,
+      extraHeaders: {
+        'HTTP-Referer': SITE_URL,
+        'X-Title': 'EAH',
+      },
+    })
+  }
+
+  // 4) Cerebras — 14,400 req/day
   if (process.env.CEREBRAS_API_KEY) {
     providers.push({
       name: 'cerebras',
       url: 'https://api.cerebras.ai/v1/chat/completions',
       model: 'gpt-oss-120b',
       apiKey: process.env.CEREBRAS_API_KEY,
-      priority: 2,
+      priority: 4,
       supportsTools: true,
     })
   }
