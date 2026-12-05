@@ -8,7 +8,6 @@ import {
   assertQaProjectTarget,
   assertQaFixturesHiddenFromPublic,
   classifyOrderCounterCleanup,
-  QA_PUBLIC_CHILD_TABLES,
 } from './qa-fixture-policy.mjs'
 import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
@@ -155,12 +154,17 @@ async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
       publicQuery = publicQuery.eq('business_id', qaBusiness.id)
     }
     const { data: exposedRows, error: exposureError } = await publicQuery.limit(1)
-    if (exposureError || !Array.isArray(exposedRows)) {
+    // Postgres 42501 means the anon role has no SELECT privilege on this table.
+    // That is a safe denial; every other query error remains a hard stop.
+    if (exposureError && exposureError.code !== '42501') {
       throw new Error('Could not verify anonymous visibility for child table: ' + spec.table)
+    }
+    if (!exposureError && !Array.isArray(exposedRows)) {
+      throw new Error('The public child-table query returned an invalid result: ' + spec.table)
     }
 
     verifiedChildTables.push(spec.table)
-    if (exposedRows.length > 0) visibleChildTables.push(spec.table)
+    if (!exposureError && exposedRows.length > 0) visibleChildTables.push(spec.table)
   }
 
   assertQaFixturesHiddenFromPublic({
