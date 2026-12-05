@@ -27,6 +27,18 @@ export function matchesExistingSuperAdminIdentity({
   return phoneMatches && authEmail === expectedIdentity.email
 }
 
+export function getAnonymousBusinessReadGuardReason(result) {
+  if (!result || typeof result !== 'object') return 'invalid_result'
+  if (result.error) {
+    const isExpectedPermissionDenied =
+      result.error.code === '42501' &&
+      /permission denied for (?:table|relation) businesses/i.test(String(result.error.message ?? ''))
+    return isExpectedPermissionDenied ? null : 'read_failed'
+  }
+  if (result.data) return 'qa_business_visible'
+  return null
+}
+
 export function getOwnerLinkSubscriptionGuardReason(subscriptions) {
   if (!Array.isArray(subscriptions)) return 'invalid_subscription_result'
   if (subscriptions.length > 0) return 'auto_subscription_detected'

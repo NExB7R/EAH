@@ -10,7 +10,7 @@ import {
   classifyOrderCounterCleanup,
   QA_PUBLIC_CHILD_VISIBILITY_SCOPES,
 } from './qa-fixture-policy.mjs'
-import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getOwnerLinkSubscriptionGuardReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getAnonymousBusinessReadGuardReason, getBasicPlanSkipReason, getOwnerLinkSubscriptionGuardReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const require = createRequire(import.meta.url)
 const { loadEnvConfig } = require('@next/env')
@@ -120,8 +120,11 @@ async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
   if (helperResult.error) {
     throw new Error('The public parent-visibility helper is missing or unavailable; apply the parent QA boundary migration and rerun pgTAP.')
   }
-  if (businessResult.error) {
-    throw new Error('Could not verify anonymous access to the public business table.')
+  const businessReadIssue = getAnonymousBusinessReadGuardReason(businessResult)
+  if (businessReadIssue) {
+    throw new Error(
+      'Anonymous parent-table visibility could not be safely verified (' + businessReadIssue + ').',
+    )
   }
   if (searchResult.error || !Array.isArray(searchResult.data)) {
     throw new Error('The public discovery RPC must be hardened before QA fixture seeding.')

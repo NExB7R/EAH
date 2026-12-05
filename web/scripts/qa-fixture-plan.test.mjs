@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getOwnerLinkSubscriptionGuardReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getAnonymousBusinessReadGuardReason, getBasicPlanSkipReason, getOwnerLinkSubscriptionGuardReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const accountIds = {
   super_admin: 'admin-id',
@@ -285,4 +285,28 @@ test('owner-link guard allows only an explicit empty subscription result', () =>
   )
   assert.equal(getOwnerLinkSubscriptionGuardReason(null), 'invalid_subscription_result')
   assert.equal(getOwnerLinkSubscriptionGuardReason(undefined), 'invalid_subscription_result')
+})
+
+
+test('anonymous parent table preflight accepts explicit permission denial or an empty result only', () => {
+  assert.equal(
+    getAnonymousBusinessReadGuardReason({
+      data: null,
+      error: { code: '42501', message: 'permission denied for table businesses' },
+    }),
+    null,
+  )
+  assert.equal(getAnonymousBusinessReadGuardReason({ data: null, error: null }), null)
+  assert.equal(
+    getAnonymousBusinessReadGuardReason({ data: { id: 'qa-business-id' }, error: null }),
+    'qa_business_visible',
+  )
+  assert.equal(
+    getAnonymousBusinessReadGuardReason({
+      data: null,
+      error: { code: 'PGRST000', message: 'temporary upstream failure' },
+    }),
+    'read_failed',
+  )
+  assert.equal(getAnonymousBusinessReadGuardReason(null), 'invalid_result')
 })

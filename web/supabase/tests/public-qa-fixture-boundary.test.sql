@@ -39,19 +39,29 @@ BEGIN
 END;
 $$;
 
--- Anonymous public requests.
-SET LOCAL ROLE anon;
+-- Anonymous discovery must use the scoped RPC, not direct SELECT on the wide parent table.
+SELECT ok(
+  NOT has_table_privilege('anon', 'public.businesses', 'SELECT'),
+  'anon cannot directly read the wide businesses table'
+);
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'businesses'
+      AND policyname = 'businesses_public_select'
+      AND permissive = 'PERMISSIVE'
+      AND roles @> ARRAY['anon']::name[]
+      AND NOT roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%qa-test-%'
+      AND qual ILIKE '%eah-qa-test-%'
+  ),
+  'future anonymous parent-table access remains scoped to published non-QA rows'
+);
 
-SELECT results_eq(
-  $$SELECT count(slug)::int FROM public.businesses WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
-  ARRAY[0]::int[],
-  'anon: QA fixture businesses stay hidden'
-);
-SELECT results_eq(
-  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'public-rls-boundary-%'$$,
-  ARRAY[1]::int[],
-  'anon: genuine public businesses remain visible'
-);
+-- Public child rows and the SECURITY DEFINER discovery RPC remain the supported anonymous surface.
+SET LOCAL ROLE anon;
 SELECT results_eq(
   $$SELECT count(title)::int FROM public.offers WHERE title LIKE 'QA RLS boundary sentinel %'$$,
   ARRAY[0]::int[],
