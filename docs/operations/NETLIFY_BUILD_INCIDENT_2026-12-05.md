@@ -10,36 +10,40 @@
 - Framework: Next.js `16.4.6`, Webpack build.
 - Command: `npm run build`.
 
-The dependency installation completed. Next.js compiled successfully with Webpack in 28.3 seconds. The build then failed during the TypeScript check; this was not a dependency-installation, Next.js adapter, or Webpack compilation failure.
+Dependency installation completed. Next.js compiled successfully with Webpack in 28.3 seconds. The build then failed during TypeScript validation; this was not a dependency-installation or Webpack compilation failure.
 
 ## Exact TypeScript failures from the supplied Netlify log
 
 1. `web/app/admin/analytics/page.tsx`: TS2304, `Cannot find name 'growth'`, reported at lines 72, 78, 83, 84, 89, 95, 100, 105, 110, 116, 122, 127, 129, and 137. The page rendered growth metrics without binding the `growth` result from its `Promise.all` call.
-2. `web/lib/data/growth-metrics.ts`: TS2352 at line 162, column 30. A Supabase nested relation can be an array, but the build snapshot asserted it as a singular plan object.
+2. `web/lib/data/growth-metrics.ts`: TS2352 at line 162, column 30. The generated nested Supabase relation could be an array, but the build snapshot cast it directly to a single plan object.
 
-## Current source status
+## Current source status at the latest review
 
-- The current `main` page binds `growth` as the eighth `Promise.all` result and calls `getGrowthMetrics(days)`. Commit: `cb9c9e8e50caa2556f7c7a1f7bfc2d14c8d7f335`.
-- The current growth-metrics implementation uses the shared `PlanPriceRelation` type, which explicitly accepts a single relation, an array relation, null, or undefined. `hasPositivePaidPlanPrice` normalizes array relations before reading `price_egp`.
-- The Netlify log supplied for this incident does not expose the checked-out commit SHA. The current source contains corrections for both reported error patterns, but a fresh typecheck/build has **not** been run to verify the correction.
+- The analytics page binds `growth` as the eighth Promise.all result and passes `getGrowthMetrics(days)`. This correction was committed in `cb9c9e8e50caa2556f7c7a1f7bfc2d14c8d7f335`.
+- The latest `main` source has since refactored growth metrics: business IDs are loaded in bounded pages, dependent demand/monetization queries are scoped to non-QA businesses, and plan relations are normalized as scalar-or-array types.
+- Latest reviewed `main` head: `fb818d7f1ae4f5af080651cf7da0fb86441ee06d`.
+- These changes address the reported source patterns, but no fresh local TypeScript run or successful Netlify build has verified them. Do not label the Netlify build issue resolved until a successful check is recorded.
+- The Netlify log did not expose the exact checked-out SHA for Version 0.
 
 ## Outcome and release state
 
 - Netlify marked Version 0 as failed and displayed `Deploy preview failed`.
-- No successful deployment or Publish action is evidenced by the supplied log/screenshots.
-- The preview UI displayed a `Private` label. Project-level visibility still needs to be verified in Netlify settings before any live QA branch deploy.
-- The first build ran in `production` context. The log detects a custom ignore command but proceeds into the build; therefore the owner must also enforce the branch and build controls in the Netlify UI rather than relying only on comments or TOML intent.
-- The supplied build log does not establish the number of credits consumed. Check Netlify usage/activity before the next build.
+- The site subsequently showed `Not published yet`; no successful deployment or Publish action is evidenced.
+- Dashboard settings later confirmed the site and previews as `Private · only you`, Production branch `netlify-prod-lock`, and the sole selected branch preview `netlify-qa`.
+- Pull Request previews were still enabled in the latest screenshot and must be disabled before the next build.
+- The owner confirmed enabling `Lock production deploys to Git`. The dashboard summary still showed `auto publishing on`; this setting is not the same as stopping auto-publishing from Git. The Production branch remains inert and must never receive application commits.
+- The supplied log does not establish actual credit consumption. The dashboard later showed `0 of 300 credits used`; check Usage/Activity again before the next build.
 
 ## Required actions before a second build
 
-1. Keep Publish disabled; do not create another build merely to test the current source.
-2. Change the Netlify Production branch to an inert branch named `netlify-prod-lock` (created from the current main snapshot and never updated).
-3. Keep Branch deploys disabled until explicitly configured for the single branch `netlify-qa`; do not select All.
-4. Keep Deploy Previews disabled and confirm project visibility is Private.
-5. Bring `netlify-qa` up to the current `main` snapshot before its first QA build. At incident review, the branch had diverged and was 27 commits behind main.
-6. Confirm required runtime environment variables in Netlify privately, without putting secret values in Git or this record.
-7. Run one deliberate QA branch build only after these gates are confirmed. Do not Publish or promote it to Production.
+1. Keep Publish disabled. Do not use the top-level Publish button.
+2. Keep Production branch set to `netlify-prod-lock`; never push or merge to it.
+3. Keep Branch previews restricted to the single `netlify-qa` branch.
+4. Disable Pull Request previews.
+5. Keep project and preview visibility Private.
+6. Add reviewed runtime variables through Netlify Keys and secrets, scoped only to `netlify-qa`; see `NETLIFY_QA_ENVIRONMENT.md`.
+7. At latest review, `netlify-qa` was at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`, 15 commits behind `main`. Do not sync it until the previous gates are complete, because a push to the enabled branch can trigger a Branch Deploy automatically.
+8. After the gates are confirmed, sync the branch to the reviewed main SHA and allow one deliberate private QA Branch Deploy build. Do not publish or promote it to Production.
 
 ## Owner policy
 
