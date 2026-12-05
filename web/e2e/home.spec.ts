@@ -7,6 +7,26 @@ test.describe('Home page', () => {
   })
 
 
+  test('does not duplicate home discovery sections or the shared footer', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+
+    const discoveryHeadings = [
+      'EAH القريب منك',
+      'EAH المميز',
+      'EAH الترند',
+      'EAH العروض',
+      'EAH الجديد',
+      'EAH المرشح ليك',
+    ]
+
+    for (const headingText of discoveryHeadings) {
+      const count = await page.getByRole('heading', { name: headingText, exact: true }).count()
+      expect(count, `home section heading should appear at most once: ${headingText}`).toBeLessThanOrEqual(1)
+    }
+
+    await expect(page.locator('footer')).toHaveCount(1)
+  })
+
   test('nearby section uses the granted visitor location', async ({ page, context }) => {
     const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000'
     const origin = new URL(baseUrl).origin
