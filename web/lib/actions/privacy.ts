@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import type { PhoneLookupMode } from '@/lib/types/privacy'
 
 type Input = {
@@ -46,5 +46,6 @@ export async function updateMyPrivacySettings(input: Input): Promise<Result> {
   revalidatePath('/account/edit')
   revalidatePath('/admin/profile')
   revalidatePath('/', 'layout')
+  revalidateTag('reviews', 'default')
   return { ok: true }
 }
