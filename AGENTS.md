@@ -44,6 +44,15 @@ Canonical product, permission and security decisions live in the linked document
 - Treat service-role clients as server-only. Authenticate and authorize before using them; never expose private fields in public payloads.
 - Never `cat`, print, grep values from, copy into prompts, or attach `.env`, `.env.local`, credential files, tokens, cookies or private keys. When checking configuration, report variable names and whether each is set; never report values.
 
+## Owner-controlled hosting and release lock (owner-confirmed 2026-12-05)
+
+- **Production deployment is disabled by default on every provider.** Do not create, trigger, promote, alias, or roll back to a public Production deployment on Netlify, Vercel, or another provider unless the owner explicitly asks to publish publicly and identifies the intended target.
+- Vercel's Git auto-deployment is disabled for all branches by `web/vercel.json` (`git.deploymentEnabled: false`). Keep the Git connection and existing deployments intact; do not re-enable automatic deployments.
+- Netlify is a temporary **private branch-preview** target only. The application root is `web/`; the repository-root `netlify.toml` skips the `production` and `deploy-preview` contexts. The owner must connect the account, keep project visibility private, set a non-`main` production branch, and enable a branch deploy for `main` only. Do not change those settings to production.
+- Do not add Netlify credentials to Git, chat, or `netlify.toml`. Add only the minimum required environment variables in the Netlify UI, scoped to the `branch-deploy` context; do not copy Production variables wholesale. Preserve Supabase and existing data; no database migration or project move is implied by hosting.
+- Do not add a custom domain, alter DNS, expose the preview publicly, upgrade a plan, buy credits, or enable a paid add-on. The Free plan has a hard credit cap; monitor consumption and stop testing before exhaustion.
+- The 16 December 2026 reminder is a review checkpoint only. It is not authorization to migrate back, deploy, change DNS, or enable Production. Wait for the owner's explicit instruction.
+
 ## Engineering contract
 
 - TypeScript strict mode. Do not introduce `any`, ignored errors, casual type assertions, swallowed write failures or untracked fire-and-forget mutations.
