@@ -66,11 +66,12 @@ export EAH_QA_TARGET_MODE="same-project-prelaunch"
 export EAH_PRELAUNCH_CONFIRMATION="I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB"
 export EAH_PRELAUNCH_BACKUP_MANIFEST="/absolute/path/to/manifest.json"
 export EAH_QA_SERVICE_ROLE_KEY="<the-current-EAH-service-role-key>"
-: "${NEXT_PUBLIC_SUPABASE_ANON_KEY:?Set the current EAH anon key in the local environment}"
+export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}}"
+: "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Set the current EAH publishable key (or legacy anon key) locally}"
 export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 ```
 
-- يجب أن يكون `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` يجب أن يشيرا إلى EAH نفسه؛ فحص التطبيق وهدف Seeder يجب أن يتطابقا. يتطلب فحص RLS العام أيضًا `NEXT_PUBLIC_SUPABASE_ANON_KEY` للقراءة فقط.
+- يجب أن يكون `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` يجب أن يشيرا إلى EAH نفسه؛ فحص التطبيق وهدف Seeder يجب أن يتطابقا. يتطلب فحص حدود القراءة العامة أيضًا `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (أو `NEXT_PUBLIC_SUPABASE_ANON_KEY` legacy) للقراءة فقط.
 - `EAH_QA_SERVICE_ROLE_KEY` مفتاح محلي فقط، ولا تستخدم متغيرًا عامًا يشير إلى مشروع آخر.
 - تأكد يدويًا من Project Ref داخل لوحة Supabase قبل تنفيذ أي SQL.
 
@@ -97,7 +98,11 @@ pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/public-qa-fixture-bounda
 
 ## المرحلة 3 — Seed دفعة اختبار
 
-بعد تثبيت Registry، فعّل الاختبار محليًا فقط:
+قبل إنشاء أي دفعة، ينفذ Seeder فحصًا حيًا read-only على بيانات QA التاريخية الموجودة: يختار نشاطًا منشورًا له عرض منشور وساري، ثم يثبت أن `is_public_non_qa_business` ترجع `false`، وأن استعلام `anon` المباشر للنشاط لا يرجع صفًا، وأن `search_businesses` لا يعيد أي صف ببادئة QA، وأن العرض والموارد التابعة المؤهلة مخفية. يستخدم المفتاح العام للقراءة فقط. **أي خطأ أو نتيجة غير مؤكدة توقف العملية قبل تسجيل batch أو إنشاء حساب أو نشاط.**
+
+إذا لم ينجح هذا الفحص بعد migrations وpgTAP وRegistry، فلا تحاول تجاوز الحارس أو تعطل الفلتر؛ أوقف الاختبار وراجع RLS وRPC.
+
+بعد تثبيت Registry واجتياز فحص الحدود العامة، فعّل الاختبار محليًا فقط:
 
 ```bash
 export EAH_ALLOW_QA_ACCOUNT_SEED="yes"
