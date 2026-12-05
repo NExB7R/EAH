@@ -2049,3 +2049,11 @@
 - سياسة DB تفرض phone/whatsapp غير عامين؛ اختبار الخطة يتأكد من الفصل بين website/facebook/instagram العامة وقنوات الهاتف/واتساب الخاصة. لا يوجد إرسال خارجي.
 - كل صف business_locations وbusiness_contact_methods مسجل في Registry بمفتاح id؛ كل فرع يحتوي رقمًا خاصًا في سجل الفرع نفسه ويتم حذفه مع الفرع.
 - لم تُكتب بيانات على Supabase ولم يُختبر reveal_contact حيًا لعدم وجود QA منفصلة.
+
+
+## إضافة الاشتراك الأساسي المجاني قبل تجربة featured — 2026-12-05
+
+- يقرأ Seeder خطة basic من subscription_plans ويتأكد أنها نشطة، سعرها صفر، ومدة صلاحيتها موجبة. عند تحقق الشروط ينشئ اشتراكًا basic active لكل من نشاطي البايعين التجريبيين ويسجل كل صف business_subscriptions بمفتاح id.
+- بعد تسجيل basic، يستدعي start_business_trial للبايع المالك الأول فقط. RPC ينهي basic المجاني لهذا النشاط بتحويله إلى expired ثم ينشئ featured_monthly trial ويكتب audit_logs. البايع الثاني يظل على basic active.
+- إذا لم تتوفر basic بالمواصفات، يتم تخطي إنشاء الاشتراك الأساسي؛ وإذا لم تتوفر featured_monthly أو RPC أو ميزة offers_gallery، تظل basic نشطة وتسجل trial كـskipped. لا ينشئ Seeder خططًا أو أسعارًا أو مدفوعات.
+- التنظيف العكسي يزيل audit trial ثم trial subscription ثم basic subscriptions قبل حذف الأنشطة والحسابات.

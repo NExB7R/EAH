@@ -5,7 +5,7 @@ import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertQaProjectTarget } from './qa-fixture-policy.mjs'
-import { buildQaFixturePlan, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const marker = '[EAH QA FIXTURE — ISOLATED NONPRODUCTION DATA]'
@@ -386,6 +386,48 @@ async function createNotificationRecord(supabase, registry, userId, item) {
   return { id: data.id, key: item.key, userId, type: item.type, readAt: item.readAt }
 }
 
+async function createOptionalBasicSubscriptions(supabase, registry, businesses) {
+  const { data: plan, error } = await supabase.from('subscription_plans')
+    .select('id, code, is_active, price_egp, duration_days')
+    .eq('code', 'basic')
+    .maybeSingle()
+  if (error) return { status: 'skipped', reason: 'basic_plan_lookup_failed', subscriptions: [] }
+
+  const skipReason = getBasicPlanSkipReason(plan)
+  if (skipReason) return { status: 'skipped', reason: skipReason, subscriptions: [] }
+
+  const subscriptions = []
+  for (const item of businesses) {
+    const startsAt = new Date()
+    const expiresAt = new Date(startsAt.getTime() + plan.duration_days * 24 * 60 * 60 * 1000)
+    const { data, error: insertError } = await supabase.from('business_subscriptions').insert({
+      business_id: item.businessId,
+      plan_id: plan.id,
+      status: 'active',
+      is_trial: false,
+      starts_at: startsAt.toISOString(),
+      expires_at: expiresAt.toISOString(),
+    }).select('id').single()
+    if (insertError || !data) throw new Error('Could not create free basic subscription for ' + item.key)
+    try {
+      await registry.add('business_subscriptions', 'subscription-basic:' + item.key, { id: data.id })
+    } catch (failure) {
+      await supabase.from('business_subscriptions').delete().eq('id', data.id)
+      throw failure
+    }
+    subscriptions.push({
+      id: data.id,
+      key: item.key,
+      businessId: item.businessId,
+      status: 'active',
+      planCode: plan.code,
+      expiresAt: expiresAt.toISOString(),
+    })
+  }
+
+  return { status: 'created', reason: null, subscriptions }
+}
+
 async function rollbackTrialFixture(supabase, businessId, subscriptionId, auditId, adminUserId) {
   const auditDelete = auditId
     ? await supabase.from('audit_logs').delete().eq('id', auditId)
@@ -590,8 +632,15 @@ async function main() {
     }
 
     const ownerBusinessId = activityIds.get('merchant-owner-public')
+    const outsiderBusinessId = activityIds.get('merchant-outsider-public')
     const adminUserId = userIds.get('super_admin')
-    if (!ownerBusinessId || !adminUserId) throw new Error('Missing QA owner activity or admin actor for optional trial.')
+    if (!ownerBusinessId || !outsiderBusinessId || !adminUserId) {
+      throw new Error('Missing QA merchant activities or admin actor for subscription fixtures.')
+    }
+    const basicSubscriptions = await createOptionalBasicSubscriptions(supabase, registry, [
+      { key: 'merchant-owner-public', businessId: ownerBusinessId },
+      { key: 'merchant-outsider-public', businessId: outsiderBusinessId },
+    ])
     const trial = await createOptionalTrialSubscription(supabase, registry, ownerBusinessId, adminUserId)
 
     const orders = []
@@ -696,6 +745,7 @@ async function main() {
       announcements,
       businessActivities,
       trial,
+      basicSubscriptions,
     }
     writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
     chmodSync(credentialsPath, 0o600)
@@ -714,6 +764,9 @@ async function main() {
       notification_count: notifications.length,
       announcement_count: announcements.length,
       engagement_count: businessActivities.length,
+      basic_subscription_status: basicSubscriptions.status,
+      basic_subscription_count: basicSubscriptions.subscriptions.length,
+      basic_subscription_skip_reason: basicSubscriptions.reason,
       trial_status: trial.status,
       trial_skip_reason: trial.reason,
       registered_record_count: registry.count,
@@ -746,6 +799,7 @@ async function main() {
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
       branches.length + ' branches, ' + locations.length + ' map locations, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements and ' + businessActivities.length + ' favorite/follow interactions.')
+    console.log('Basic subscriptions: ' + basicSubscriptions.status + ' (' + basicSubscriptions.subscriptions.length + ').')
     console.log('Trial fixture: ' + trial.status + (trial.reason ? ' (' + trial.reason + ')' : ' — ' + trial.days + ' days of ' + trial.planCode + '.'))
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')

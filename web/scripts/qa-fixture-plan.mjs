@@ -1,5 +1,14 @@
 import { buildFixtureSlug } from './qa-fixture-policy.mjs'
 
+export function getBasicPlanSkipReason(plan) {
+  if (!plan) return 'plan_missing'
+  if (plan.code !== 'basic') return 'wrong_plan'
+  if (plan.is_active !== true) return 'plan_inactive'
+  if (Number(plan.price_egp) !== 0) return 'plan_not_free'
+  if (!Number.isInteger(plan.duration_days) || plan.duration_days < 1) return 'invalid_duration'
+  return null
+}
+
 export function getTrialPlanSkipReason(plan) {
   if (!plan) return 'plan_missing'
   if (plan.code !== 'featured_monthly') return 'wrong_plan'

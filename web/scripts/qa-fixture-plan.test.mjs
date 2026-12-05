@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildQaFixturePlan, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const accountIds = {
   super_admin: 'admin-id',
@@ -174,6 +174,15 @@ test('creates a root comment, a merchant reply, thread follows and a third-party
 test('rejects missing account IDs and invalid batch codes before fixture writes', () => {
   assert.throws(() => buildQaFixturePlan('a1b2c3d4', { ...accountIds, merchant_owner: '' }), /Missing QA account id/)
   assert.throws(() => buildQaFixturePlan('invalid', accountIds), /Invalid QA batch code/)
+})
+
+test('allows only the existing active zero-price basic plan with a positive duration', () => {
+  const basic = { code: 'basic', is_active: true, price_egp: 0, duration_days: 3650 }
+  assert.equal(getBasicPlanSkipReason(basic), null)
+  assert.equal(getBasicPlanSkipReason(null), 'plan_missing')
+  assert.equal(getBasicPlanSkipReason({ ...basic, is_active: false }), 'plan_inactive')
+  assert.equal(getBasicPlanSkipReason({ ...basic, price_egp: 1 }), 'plan_not_free')
+  assert.equal(getBasicPlanSkipReason({ ...basic, duration_days: 0 }), 'invalid_duration')
 })
 
 test('allows only the existing active paid featured_monthly plan with offers_gallery for trials', () => {
