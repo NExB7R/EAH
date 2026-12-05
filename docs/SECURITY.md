@@ -39,6 +39,13 @@
 - سياسة `voice_upload_authenticated` تسمح لأي مستخدم `authenticated` بإنشاء object داخل bucket دون التحقق من أن أول مجلد في المسار يساوي `auth.uid()`. سياسات القراءة والحذف تقيد المستخدم بملكيته.
 - لم يظهر مسار رفع نشط في التطبيق يعتمد على Supabase Storage؛ الطلبات ترفع إلى Cloudinary. لذلك سجلت النتيجة كـ`STORAGE-ORDER-VOICE-LEGACY-01` (P2) وليست تسريبًا مثبتًا لملفات قائمة. لم أعدل السياسة الحية.
 
+### نتيجة تدقيق الاعتماديات — 2026-12-05
+
+- Quality Gate على الكود commit `c54e9f059bc16af80f18cac1b19df4050a32bdc5` اكتمل بنجاح، بما في ذلك TypeScript وESLint وPrettier وStylelint وWebpack Build وQA fixture safety tests وVitest وKnip وjscpd.
+- CodeQL وInvariants وContext Map نجحت كذلك. CI run IDs: Quality Gate `47559213387`، CodeQL `47559213394`، Invariants `47559213405`، Context Map `47559213399`.
+- فحص dependency tree الكامل (يتضمن devDependencies) وجد 11 advisory: 1 Critical و1 High و9 Moderate. أبرز النتائج من سلسلة التطوير `cross-spawn` (Windows batch command injection) و`ws` (memory exhaustion). فحص الإنتاج فقط `npm audit --omit=dev` نجح. الحالة `DEPENDENCY-AUDIT-DEV-01` (P2 — OPEN)؛ لم تُحدّث الحزم بعد، لأن المطلوب تتبع السلسلة وتحديث مباشر متوافق ثم إعادة كل الاختبارات.
+- وظيفة RLS في CI أنهت كـsuccess مع تخطي Supabase CLI وpgTAP وكل اختبارات RLS لعدم توفر قاعدة QA غير إنتاجية؛ هذا **ليس** اجتيازًا لاختبارات قاعدة البيانات. اختبار upload/order end-to-end لم يُشغّل.
+
 ### نتائج التحقق المباشر من Supabase
 
 - Advisor يعرض **14** دالة `SECURITY DEFINER` متاحة لـ`anon` و**69** متاحة لـ`authenticated`. هذه تحذيرات صلاحيات يجب فرز كل دالة فيها بحسب جسمها والغرض منها؛ ليست 83 ثغرة مثبتة.
