@@ -252,14 +252,18 @@ async function cleanupBatches(supabase, options) {
   if (dryRun && options.confirm && options.confirm !== expected) throw new Error('Confirmation phrase does not match the requested cleanup target.')
   if (dryRun) console.log('Cleanup is preview-only. Repeat with the exact confirmation phrase to delete.')
   let deleted = 0
+  let restored = 0
+  let retained = 0
   let failed = 0
   for (const batch of selected) {
     const result = await cleanupBatch(supabase, batch, dryRun)
     deleted += result.deleted
+    restored += result.restored ?? 0
+    retained += result.retained ?? 0
     failed += result.failed
   }
   if (!dryRun) {
-    console.log('Cleanup finished: ' + deleted + ' row(s) deleted/restored; ' + failed + ' record(s) failed.')
+    console.log('Cleanup finished: ' + deleted + ' row(s) deleted, ' + restored + ' monthly counter(s) restored, ' + retained + ' counter(s) retained after concurrent orders, and ' + failed + ' record(s) failed.')
     console.log('Registry rows are retained as the permanent cleanup audit trail.')
   }
 }
