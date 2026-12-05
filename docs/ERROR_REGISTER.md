@@ -934,3 +934,9 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
 | SELLER-TRIAL-RPC-MISSING-FEEDBACK | FIXED IN CODE — CI REQUIRED | قاعدة EAH لم تستقبل بعد ترحيل `2026-12-04-atomic-subscription-approval.sql`; لذلك قد يعيد RPC `start_business_trial` خطأ PostgREST `PGRST202` أو PostgreSQL `42883`. أصبح إجراء البايع يميز غياب RPC عن تعارض الاشتراكات والأعطال المؤقتة، ويخبره صراحة أن التجربة لم تبدأ وأن الباقة الحالية لم تتغير. أضيفت اختبارات لوظيفة تصنيف الخطأ. لم تُطبق أي Migration أو كتابة على Supabase؛ اعتماد الترحيل واختباره ما زال شرطًا قبل تفعيل التجربة فعليًا. |
+
+## بوابة أمان التجربة والـRPC القديم — 2026-12-05
+
+| المعرّف | الحالة | الدليل والإجراء |
+|---|---|---|
+| SELLER-TRIAL-LEGACY-RPC-GATE | FAIL-CLOSED IN CODE — MIGRATION NOT APPLIED | القراءة المباشرة لقاعدة EAH وجدت `public.start_business_trial(uuid, integer, uuid)` بنسخة قديمة تستخدم `SECURITY DEFINER` و`search_path=public` ولا تحتوي تحقق المالك/الدور والقفل الذري ومنع استبدال اشتراك مدفوع. لم تظهر دوال `expire_business_subscriptions` أو `admin_approve_subscription_atomically` في كتالوج الدوال، ولم يوجد صف `app_settings.subscription_trial_runtime`. أضيف `isAtomicSubscriptionRuntimeReady()` ويشترط الرمز `atomic_rpc_version=2` لإظهار زر البايع أو تنفيذ منح الأدمن. أضيفت كتابة العلامة في نهاية migration الذرية واختبارا pgTAP لها. لا يوجد تشغيل لأي تجربة أو تحديث قاعدة بيانات في هذه الدفعة؛ مصالحة سجل migrations واختبار الترحيل يسبقان التفعيل. |
