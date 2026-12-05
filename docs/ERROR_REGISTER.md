@@ -918,3 +918,12 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 - الإجراء: Backup خاص حديث، مراجعة Project Ref، تطبيق المigrations الثلاث بالترتيب، تشغيل pgTAP (85 assertions) بنجاح، ثم تثبيت Registry، ثم دفعة صغيرة. عند فشل الاختبار لا تُنفذ Seed/Cleanup.
 
 لم يحدث أي تغيير في RLS أو بيانات Supabase في هذه المراجعة.
+
+## Hosting controls — 2026-12-05
+
+| المعرّف | الحالة | الأثر / التوضيح | الإجراء والحواجز |
+|---|---|---|---|
+| HOSTING-NETLIFY-TEMP-2026-12-05 | **PREPARED — OWNER CONNECTION REQUIRED** | تم إعداد `netlify.toml` من جذر الريبو لتوجيه Base directory إلى `web` مع تخطي `production` و`deploy-preview` contexts. لم يتم إنشاء Netlify site أو ربط GitHub أو تشغيل build. | على المالك ربط المستودع بحساب Netlify، إبقاء Project visibility = Private، تحديد Production branch غير `main`، وتفعيل individual branch deploy لفرع `main` فقط. بعد ذلك اختبر Next SSR وServer Actions/Auth/roles/upload/CSP/Cron assumptions. لا أسرار في Git؛ متغيرات الحد الأدنى في branch-deploy context فقط. |
+| VERCEL-GIT-DEPLOYMENTS-OWNER-LOCK-2026-12-05 | **CONFIGURED — API CHECK NO NEW DEPLOYMENT** | `web/vercel.json` يحتوي `git.deploymentEnabled=false` لتعطيل deployments الناتجة عن Git commits على كل الفروع. إعدادات Cron السبعة لم تتغير. | لا تحذف الحاجز ولا تعِد تفعيل auto-deploy. أي Vercel deployment يدوي يتطلب طلبًا صريحًا من المالك. فحص قائمة النشر بعد Commit `2badd1a79c9f9259c2452df71953126653391ef6` لم يعرض Deployments جديدة ضمن نافذة الفحص. |
+| HOSTING-PRODUCTION-OWNER-APPROVAL-ONLY | **OWNER POLICY ACTIVE** | لا نشر عام أو Production على أي مزود حتى طلب المالك ذلك صراحة؛ تاريخ 16 ديسمبر نقطة مراجعة فقط. | لا DNS ولا custom domain ولا aliases ولا promotion. عند طلب النشر فقط تُراجع release guard وبيئة الإنتاج والتكلفة ثم يُنفذ النشر المصرح به. |
+| NETLIFY-CREDITS-AND-DUE-DILIGENCE | **MONITOR / REVIEW OPEN** | الخطة المجانية ذات حد 300 credits شهريًا؛ الـbranch deploy لا يستهلك deploy credits لكنه يستهلك compute/bandwidth/web requests. مراجعة المورد/المعالجين الفرعيين لم تكتمل. | إبقاء الموقع Private، عدم تشغيل بيانات عميل حقيقية، مراقبة الرصيد، لا upgrade/credit purchase/autorecharge. إغلاق تدقيق DPA/subprocessors/regions قبل أي استخدام إنتاجي أو تمرير بيانات شخصية. |
