@@ -76,7 +76,7 @@ const PHASES: {
     items: [
       { title: 'التوسع الجغرافي', body: 'القليوبية → الدلتا', status: 'future' },
       { title: 'مساعد ذكي متكامل', body: 'توصيات ذكية + كشف احتيال', status: 'future' },
-      { title: 'نظام شريك', body: 'نموذج امتياز تاجريني', status: 'future' },
+      { title: 'نظام شريك', body: 'نموذج شراكة للأنشطة', status: 'future' },
       { title: '10 آلاف نشاط', body: '500 ألف مستخدم', status: 'future' },
     ],
   },
