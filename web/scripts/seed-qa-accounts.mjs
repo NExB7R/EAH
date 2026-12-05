@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 import { loadEnvConfig } from '@next/env'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertQaProjectTarget } from './qa-fixture-policy.mjs'
-import { buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const marker = '[EAH QA FIXTURE — ISOLATED NONPRODUCTION DATA]'
@@ -61,8 +61,27 @@ function makeRegistrar(supabase, batchId) {
   return { add, get count() { return sequence } }
 }
 
+async function createUniqueQaAuthIdentity(supabase) {
+  const prefixes = ['010', '011', '012', '015']
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const prefix = prefixes[randomInt(0, prefixes.length)]
+    const phone = prefix + randomInt(0, 100_000_000).toString().padStart(8, '0')
+    const identity = buildQaAuthIdentity(phone)
+    const { data: isRegistered, error } = await supabase.rpc('is_phone_registered', {
+      p_phone_e164: identity.phoneE164,
+    })
+    if (error) throw new Error('Could not verify a unique QA login phone on the isolated QA project.')
+    if (typeof isRegistered !== 'boolean') {
+      throw new Error('The QA phone-registration check returned an unexpected result.')
+    }
+    if (!isRegistered) return identity
+  }
+  throw new Error('Could not reserve an unused synthetic QA login phone after 20 attempts.')
+}
+
 async function createAccount(supabase, registry, batchCode, definition) {
-  const email = 'eah.qa.' + definition.key + '+' + batchCode + '@example.com'
+  const identity = await createUniqueQaAuthIdentity(supabase)
+  const { email, phone, phoneE164 } = identity
   const password = randomBytes(24).toString('base64url')
   const { data, error } = await supabase.auth.admin.createUser({
     email,
@@ -71,6 +90,7 @@ async function createAccount(supabase, registry, batchCode, definition) {
     user_metadata: {
       full_name: definition.name,
       display_name: definition.name,
+      phone_e164: phoneE164,
       eah_qa_account: true,
       eah_qa_role: definition.role,
       eah_qa_batch_code: batchCode,
@@ -89,9 +109,14 @@ async function createAccount(supabase, registry, batchCode, definition) {
   const { data: profile, error: profileReadError } = await supabase.from('profiles')
     .select('id').eq('id', user.id).maybeSingle()
   if (profileReadError) throw new Error('Could not inspect QA profile for ' + definition.key)
+  const profileFields = {
+    display_name: definition.name,
+    phone: phoneE164,
+    phone_e164: phoneE164,
+  }
   const profileWrite = profile
-    ? supabase.from('profiles').update({ display_name: definition.name }).eq('id', user.id)
-    : supabase.from('profiles').insert({ id: user.id, display_name: definition.name })
+    ? supabase.from('profiles').update(profileFields).eq('id', user.id)
+    : supabase.from('profiles').insert({ id: user.id, ...profileFields })
   const { error: profileError } = await profileWrite
   if (profileError) throw new Error('Could not prepare QA profile for ' + definition.key)
   try {
@@ -114,6 +139,8 @@ async function createAccount(supabase, registry, batchCode, definition) {
   return {
     key: definition.key,
     email,
+    phone,
+    phoneE164,
     password,
     role: definition.role,
     userId: user.id,
