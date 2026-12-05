@@ -1,0 +1,173 @@
+name: EAH pre-launch encrypted database backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type BACKUP-EAH-PRELAUNCH to confirm this read-only database export
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eah-prelaunch-encrypted-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Export and encrypt EAH database
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: eah-prelaunch-backup
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      EAH_BACKUP_AGE_RECIPIENT: ${{ secrets.EAH_BACKUP_AGE_RECIPIENT }}
+
+    steps:
+      - name: Check manual owner confirmation
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.confirmation }}" != "BACKUP-EAH-PRELAUNCH" ]]; then
+            echo "::error::Explicit backup confirmation did not match."
+            exit 1
+          fi
+          if [[ -z "${SUPABASE_DB_URL:-}" || -z "${EAH_BACKUP_AGE_RECIPIENT:-}" ]]; then
+            echo "::error::Configure SUPABASE_DB_URL and EAH_BACKUP_AGE_RECIPIENT in the eah-prelaunch-backup environment."
+            exit 1
+          fi
+          echo "Manual confirmation and required environment secrets are present."
+
+      - name: Checkout main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install pinned Supabase CLI v2 maintenance line
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: v2.stable
+
+      - name: Validate EAH Session Pooler target
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const value = process.env.SUPABASE_DB_URL;
+          const expectedRef = 'npmpiivmdksdirrumbmt';
+          let url;
+          try {
+            url = new URL(value);
+          } catch {
+            throw new Error('SUPABASE_DB_URL is missing or is not a valid PostgreSQL URI.');
+          }
+
+          const username = decodeURIComponent(url.username);
+          if (
+            !['postgres:', 'postgresql:'].includes(url.protocol) ||
+            !url.hostname.endsWith('.pooler.supabase.com') ||
+            url.port !== '5432' ||
+            username !== `postgres.${expectedRef}`
+          ) {
+            throw new Error('Refusing backup: expected the EAH Session Pooler on port 5432.');
+          }
+
+          if (!/^age1[0-9a-z]+$/.test(process.env.EAH_BACKUP_AGE_RECIPIENT || '')) {
+            throw new Error('EAH_BACKUP_AGE_RECIPIENT is not a valid age public recipient.');
+          }
+
+          console.log('Target verified: EAH project ref, Session Pooler, port 5432.');
+          console.log('Encryption recipient format verified; no credential values were printed.');
+          NODE
+
+      - name: Install age encryption utility
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y age
+          age --version
+
+      - name: Install minimal project runtime dependencies
+        run: npm ci --ignore-scripts --omit=dev --no-audit --no-fund
+
+      - name: Create guarded application-data backup
+        run: |
+          set -euo pipefail
+          npm run qa:backup:prelaunch
+          test -d .eah-prelaunch-backups
+          mapfile -t backups < <(find .eah-prelaunch-backups -mindepth 1 -maxdepth 1 -type d -print)
+          if [[ "${#backups[@]}" -ne 1 ]]; then
+            echo "::error::Expected exactly one newly-created backup directory."
+            exit 1
+          fi
+          backup_dir="${backups[0]}"
+          for file in roles.sql schema.sql data.sql manifest.json; do
+            test -s "$backup_dir/$file" || {
+              echo "::error::Required backup file missing: $file"
+              exit 1
+            }
+          done
+          chmod 700 .eah-prelaunch-backups "$backup_dir"
+          chmod 600 "$backup_dir"/roles.sql "$backup_dir"/schema.sql "$backup_dir"/data.sql "$backup_dir"/manifest.json
+          echo "Guarded application-data dump and manifest created."
+
+      - name: Encrypt before artifact upload
+        run: |
+          set -euo pipefail
+          mapfile -t backups < <(find .eah-prelaunch-backups -mindepth 1 -maxdepth 1 -type d -print)
+          backup_dir="${backups[0]}"
+          archive="$RUNNER_TEMP/eah-prelaunch-backup.tar.gz"
+          encrypted="$RUNNER_TEMP/eah-prelaunch-backup.tar.gz.age"
+
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$archive" -C "$backup_dir" .
+          chmod 600 "$archive"
+          age -r "$EAH_BACKUP_AGE_RECIPIENT" -o "$encrypted" "$archive"
+          chmod 600 "$encrypted"
+          rm -f "$archive"
+
+          test -s "$encrypted"
+          sha256sum "$encrypted" > "$encrypted.sha256"
+          chmod 600 "$encrypted.sha256"
+
+          {
+            echo "### EAH pre-launch backup"
+            echo
+            echo "- Database export: completed"
+            echo "- Encryption: age public-key encryption completed before artifact upload"
+            echo "- Artifact contents: encrypted archive and SHA-256 checksum only"
+            echo "- Retention: 7 days; download and verify it before expiry"
+            echo "- Scope: application roles/schema/data; managed Auth and Storage objects are not included"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload encrypted backup only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eah-prelaunch-encrypted-backup-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/eah-prelaunch-backup.tar.gz.age
+            ${{ runner.temp }}/eah-prelaunch-backup.tar.gz.age.sha256
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Remove plaintext and temporary files
+        if: always()
+        run: |
+          set +e
+          rm -rf .eah-prelaunch-backups
+          rm -f "$RUNNER_TEMP/eah-prelaunch-backup.tar.gz"
+          rm -f "$RUNNER_TEMP/eah-prelaunch-backup.tar.gz.age"
+          rm -f "$RUNNER_TEMP/eah-prelaunch-backup.tar.gz.age.sha256"
+          echo "Temporary runner files removed."
