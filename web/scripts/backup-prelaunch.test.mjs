@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createPrelaunchBackup, getProjectRefFromDatabaseUrl } from './backup-prelaunch.mjs'
@@ -20,6 +20,7 @@ test('recognizes EAH direct and session-pooler database URLs', () => {
 
 test('creates a private non-overwriting backup and hashes all SQL files', async () => {
   const root = mkdtempSync(join(tmpdir(), 'eah-prelaunch-backup-test-'))
+  chmodSync(root, 0o755)
   const bin = join(root, 'bin')
   const outputDirectory = join(root, 'private-backup')
   mkdirSync(bin, { mode: 0o700 })
@@ -45,6 +46,7 @@ test('creates a private non-overwriting backup and hashes all SQL files', async 
   try {
     const result = await createPrelaunchBackup({ databaseUrl, outputDirectory })
     assert.equal(result.projectRef, projectRef)
+    assert.equal(statSync(root).mode & 0o777, 0o700)
     assert.equal(statSync(outputDirectory).mode & 0o777, 0o700)
     assert.deepEqual(result.files.map((file) => file.name), ['roles.sql', 'schema.sql', 'data.sql'])
 
@@ -66,6 +68,24 @@ test('creates a private non-overwriting backup and hashes all SQL files', async 
     )
   } finally {
     process.env.PATH = originalPath
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+
+test('rejects a symbolic-link backup parent before running Supabase CLI', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'eah-prelaunch-backup-symlink-'))
+  const target = join(root, 'target')
+  const linkedParent = join(root, 'linked-parent')
+  mkdirSync(target, { mode: 0o700 })
+  symlinkSync(target, linkedParent, 'dir')
+  try {
+    await assert.rejects(
+      createPrelaunchBackup({ databaseUrl, outputDirectory: join(linkedParent, 'backup') }),
+      /backup output parent must be a real directory/,
+    )
+    assert.equal(statSync(target).mode & 0o777, 0o700)
+  } finally {
     rmSync(root, { recursive: true, force: true })
   }
 })
