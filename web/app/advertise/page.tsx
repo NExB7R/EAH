@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'أعلن معانا',
-  description: 'إعلانات توصل للعملاء الفعليين في شبين القناطر',
+  description: 'احجز مساحة إعلانية محلية داخل EAH في شبين القناطر حسب الأماكن والأسعار المعتمدة',
 }
 
 const SLOT_ICON: Record<string, typeof HomeIcon> = {
@@ -58,12 +58,12 @@ export default async function AdvertisePage() {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <h1 className={styles.heroTitle}>
-            إعلانات توصل لـ
-            <span className={styles.accent}> عملاء حقيقيين</span>
+            مساحات إعلانية داخل
+            <span className={styles.accent}> دليل EAH المحلي</span>
           </h1>
           <p className={styles.heroDesc}>
-            مش مجرد ظهور — إنت بتوصل لناس في شبين القناطر والقرى حواليها بيدوروا على اللي بتقدمه
-            بالظبط.
+            احجز مكان ظهور محدد في الرئيسية أو التصنيفات أو الترند. الطلب يمر بمراجعة الإدارة،
+            والسعر يوضح فقط عندما يكون معتمدًا. لا نضمن عدد مشاهدات أو نقرات قبل تشغيل قياس إعلاني موثوق.
           </p>
         </div>
       </section>
@@ -121,7 +121,7 @@ export default async function AdvertisePage() {
                 <div className={styles.metaRow}>
                   <span className={styles.meta}>
                     <CheckCircleIcon size={13} />
-                    {slot.max_concurrent} {slot.max_concurrent === 1 ? 'مكان' : 'أماكن'} متاحة
+                    سعة حتى {slot.max_concurrent} {slot.max_concurrent === 1 ? 'إعلان متزامن' : 'إعلانات متزامنة'}
                   </span>
                 </div>
 
@@ -165,8 +165,8 @@ export default async function AdvertisePage() {
           <div className={styles.noteBody}>
             <h3 className={styles.noteTitle}>ليه الإعلان معانا؟</h3>
             <p className={styles.noteText}>
-              إحنا المنصة الوحيدة اللي بتجمع <strong>أنشطة شبين القناطر</strong> في مكان واحد.
-              جمهورنا <strong>محلي، مهتم، وبيدور</strong> — مش مجرد زوار.
+              EAH دليل محلي منظم للأنشطة في <strong>شبين القناطر والمناطق المحيطة</strong>.
+              الحجز يمنحك مساحة ظهور محددة داخل المنصة؛ أما نتائج المشاهدة والتفاعل فتُعرض فقط بعد تفعيل قياس موثوق.
             </p>
             <p className={styles.noteText}>
               EAH بتتبنّى موقفًا داعمًا لفلسطين 🇵🇸. أي مساهمة مالية مرتبطة بالإعلانات هتُعلن
