@@ -1,0 +1,73 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { buildQaFixturePlan, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+
+const accountIds = {
+  super_admin: 'admin-id',
+  customer: 'buyer-id',
+  merchant_owner: 'seller-owner-id',
+  merchant_outsider: 'seller-outsider-id',
+}
+
+test('uses only three approved roles while providing two merchant identities', () => {
+  assert.deepEqual([...new Set(QA_ACCOUNT_DEFINITIONS.map((account) => account.role))].sort(), ['customer', 'merchant', 'super_admin'])
+  assert.equal(QA_ACCOUNT_DEFINITIONS.filter((account) => account.role === 'merchant').length, 2)
+})
+
+test('covers an admin ownerless draft and an ownerless published activity', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  const draft = plan.businesses.find((business) => business.key === 'admin-ownerless-draft')
+  const published = plan.businesses.find((business) => business.key === 'admin-ownerless-public')
+  assert.equal(draft?.ownerId, null)
+  assert.equal(draft?.published, false)
+  assert.match(draft?.slug || '', /^eah-qa-test-/)
+  assert.equal(published?.ownerId, null)
+  assert.equal(published?.published, true)
+  assert.match(published?.slug || '', /^eah-e2e-public-/)
+})
+
+test('separates two merchant-owned businesses for ownership-boundary scenarios', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  const owned = plan.businesses.filter((business) => business.ownerKey)
+  assert.equal(owned.length, 2)
+  assert.deepEqual(new Set(owned.map((business) => business.ownerId)), new Set([accountIds.merchant_owner, accountIds.merchant_outsider]))
+})
+
+test('every activity gets exactly one active primary branch', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  for (const business of plan.businesses) {
+    const primary = plan.branches.filter((branch) => branch.businessKey === business.key && branch.isPrimary)
+    assert.equal(primary.length, 1, business.key)
+    assert.equal(primary[0].isActive, true)
+  }
+})
+
+test('covers active secondary and inactive branches', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  assert.ok(plan.branches.some((branch) => branch.key === 'branch-secondary:merchant-owner-public' && branch.isActive && !branch.isPrimary))
+  assert.ok(plan.branches.some((branch) => branch.key === 'branch-inactive:merchant-outsider-public' && !branch.isActive && !branch.isPrimary))
+})
+
+test('only one owned activity accepts internal orders', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  const ready = plan.businesses.find((business) => business.key === 'merchant-owner-public')
+  const blocked = plan.businesses.find((business) => business.key === 'merchant-outsider-public')
+  assert.equal(ready?.acceptsOrders, true)
+  assert.equal(blocked?.acceptsOrders, false)
+  assert.deepEqual(plan.orderSettings.map((settings) => [settings.businessKey, settings.enabled]), [
+    ['merchant-owner-public', true],
+    ['merchant-outsider-public', false],
+  ])
+})
+
+test('uses only an explicitly fictional reserved WhatsApp test destination', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  const destinations = plan.branches.map((branch) => branch.whatsapp).filter(Boolean)
+  assert.deepEqual(destinations, ['+12025550101'])
+  assert.match(destinations[0], /^\+1202555010[1-9]$/)
+})
+
+test('rejects missing account IDs and invalid batch codes before fixture writes', () => {
+  assert.throws(() => buildQaFixturePlan('a1b2c3d4', { ...accountIds, merchant_owner: '' }), /Missing QA account id/)
+  assert.throws(() => buildQaFixturePlan('invalid', accountIds), /Invalid QA batch code/)
+})

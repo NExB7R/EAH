@@ -1,0 +1,84 @@
+import { buildFixtureSlug } from './qa-fixture-policy.mjs'
+
+export const QA_ACCOUNT_DEFINITIONS = Object.freeze([
+  { key: 'super_admin', role: 'super_admin', name: 'أدمن اختبار EAH' },
+  { key: 'customer', role: 'customer', name: 'مشتري اختبار EAH' },
+  { key: 'merchant_owner', role: 'merchant', name: 'بايع اختبار EAH — مالك' },
+  { key: 'merchant_outsider', role: 'merchant', name: 'بايع اختبار EAH — غير مالك' },
+])
+
+export const QA_BUSINESS_DEFINITIONS = Object.freeze([
+  { key: 'admin-ownerless-draft', suffix: 'admin-ownerless-draft', name: 'نشاط أدمن تجريبي — مسودة بلا مالك', ownerKey: null, published: false, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
+  { key: 'admin-ownerless-public', suffix: 'admin-ownerless-public', name: 'نشاط أدمن تجريبي — منشور بلا مالك', ownerKey: null, published: true, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
+  { key: 'merchant-owner-public', suffix: 'merchant-owner-public', name: 'نشاط بايع تجريبي — مالك', ownerKey: 'merchant_owner', published: true, isOpen: true, acceptsOrders: true, whatsapp: '+12025550101', ordersEnabled: true },
+  { key: 'merchant-outsider-public', suffix: 'merchant-outsider-public', name: 'نشاط بايع تجريبي — حساب آخر', ownerKey: 'merchant_outsider', published: true, isOpen: false, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
+])
+
+export function buildQaFixturePlan(batchCode, accountIds) {
+  if (!accountIds || typeof accountIds !== 'object') throw new Error('QA account IDs are required.')
+  for (const definition of QA_ACCOUNT_DEFINITIONS) {
+    if (typeof accountIds[definition.key] !== 'string' || !accountIds[definition.key].trim()) {
+      throw new Error('Missing QA account id: ' + definition.key)
+    }
+  }
+
+  const businesses = QA_BUSINESS_DEFINITIONS.map((definition) => ({
+    ...definition,
+    slug: buildFixtureSlug(batchCode, definition.suffix, definition.published),
+    ownerId: definition.ownerKey ? accountIds[definition.ownerKey] : null,
+  }))
+
+  const branches = businesses.map((business) => ({
+    key: 'branch-primary:' + business.key,
+    businessKey: business.key,
+    name: 'الفرع الرئيسي — ' + business.name,
+    area: 'شبين القناطر',
+    addressText: 'عنوان اختباري — لا يتعامل معه أحد',
+    isPrimary: true,
+    isActive: true,
+    sortOrder: 0,
+    workingHours: {},
+    whatsapp: business.whatsapp,
+  }))
+
+  branches.push(
+    {
+      key: 'branch-secondary:merchant-owner-public',
+      businessKey: 'merchant-owner-public',
+      name: 'فرع ثانٍ تجريبي — نشط',
+      area: 'شبين القناطر',
+      addressText: 'عنوان فرع اختباري — لا يتعامل معه أحد',
+      isPrimary: false,
+      isActive: true,
+      sortOrder: 1,
+      workingHours: {},
+      whatsapp: null,
+    },
+    {
+      key: 'branch-inactive:merchant-outsider-public',
+      businessKey: 'merchant-outsider-public',
+      name: 'فرع تجريبي — غير نشط',
+      area: 'شبين القناطر',
+      addressText: 'عنوان فرع اختباري — غير نشط',
+      isPrimary: false,
+      isActive: false,
+      sortOrder: 1,
+      workingHours: {},
+      whatsapp: null,
+    },
+  )
+
+  const orderSettings = businesses
+    .filter((business) => business.ownerKey)
+    .map((business) => ({
+      key: 'order-settings:' + business.key,
+      businessKey: business.key,
+      enabled: business.ordersEnabled,
+      deadlineMinutes: 10,
+      deliveryEtaMinutes: 30,
+      offlineMode: false,
+      autoAccept: false,
+    }))
+
+  return { businesses, branches, orderSettings }
+}
