@@ -270,14 +270,14 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
 
   const { data: sub, error: lookupError } = await ctx.supabase
     .from('business_subscriptions')
-    .select('id, status, expires_at')
+    .select('id, status, is_trial, expires_at')
     .eq('id', parsedId.data)
     .maybeSingle()
 
   if (lookupError) return { ok: false, error: 'تعذر قراءة الاشتراك. حاول تاني.' }
   if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
-  if (sub.status !== 'active' && sub.status !== 'trial') {
-    return { ok: false, error: 'لا يمكن تمديد اشتراك غير نشط أو طلب لم يُعتمد.' }
+  if (sub.status !== 'active' || sub.is_trial) {
+    return { ok: false, error: 'تمديد التجربة المجانية غير متاح؛ تنتهي التجربة بعد مدتها المحددة. يمكن تمديد الاشتراك المدفوع النشط فقط.' }
   }
 
   const now = new Date()
