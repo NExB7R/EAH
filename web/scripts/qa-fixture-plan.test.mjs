@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const accountIds = {
   super_admin: 'admin-id',
@@ -261,4 +261,14 @@ test('accepts only a successful trial RPC response with a subscription id', () =
   })
   assert.deepEqual(parseTrialRpcResult({ ok: false }), { ok: false, reason: 'rpc_rejected' })
   assert.deepEqual(parseTrialRpcResult(null), { ok: false, reason: 'invalid_response' })
+})
+
+
+test('requires the atomic subscription runtime marker before seeding an optional trial fixture', () => {
+  assert.equal(isAtomicSubscriptionRuntimeMarkerReady(null), false)
+  assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: false, atomic_rpc_version: 2 }), false)
+  assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: 1 }), false)
+  assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: 2 }), true)
+  assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: '2' }), true)
+  assert.equal(isAtomicSubscriptionRuntimeMarkerReady([]), false)
 })

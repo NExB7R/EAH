@@ -10,7 +10,7 @@ import {
   classifyOrderCounterCleanup,
   QA_PUBLIC_CHILD_VISIBILITY_SCOPES,
 } from './qa-fixture-policy.mjs'
-import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, isAtomicSubscriptionRuntimeMarkerReady, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const require = createRequire(import.meta.url)
 const { loadEnvConfig } = require('@next/env')
@@ -817,6 +817,15 @@ async function rollbackTrialFixture(supabase, businessId, subscriptionId, auditI
 }
 
 async function createOptionalTrialSubscription(supabase, registry, businessId, adminUserId) {
+  const { data: runtime, error: runtimeError } = await supabase
+    .from('app_settings')
+    .select('value')
+    .eq('key', 'subscription_trial_runtime')
+    .maybeSingle()
+  if (runtimeError || !isAtomicSubscriptionRuntimeMarkerReady(runtime?.value)) {
+    return { status: 'skipped', reason: 'atomic_trial_runtime_not_ready' }
+  }
+
   const { data: plan, error: planError } = await supabase.from('subscription_plans')
     .select('id, code, is_active, price_egp, features')
     .eq('code', 'featured_monthly')

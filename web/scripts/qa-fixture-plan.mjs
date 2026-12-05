@@ -45,6 +45,11 @@ export function getTrialPlanSkipReason(plan) {
   return null
 }
 
+export function isAtomicSubscriptionRuntimeMarkerReady(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  return value.enabled === true && Number(value.atomic_rpc_version) === 2
+}
+
 export function parseTrialRpcResult(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return { ok: false, reason: 'invalid_response' }
