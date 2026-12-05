@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/security-deps-remediation-once.yml'
+      - 'web/scripts/qa-fixture-policy.test.mjs'
 
 permissions:
   contents: write

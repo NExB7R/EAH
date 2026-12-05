@@ -9,6 +9,7 @@ import {
   assertQaProjectTarget,
   assertQaFixturesHiddenFromPublic,
   QA_PUBLIC_CHILD_TABLES,
+  QA_PUBLIC_CHILD_VISIBILITY_SCOPES,
   buildFixtureSlug,
   EAH_PRELAUNCH_CONFIRMATION,
   EAH_PRELAUNCH_TARGET_MODE,
