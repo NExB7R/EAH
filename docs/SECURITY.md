@@ -1,11 +1,11 @@
 # EAH — SECURITY.md
 
 > الحمايات الأمنية + الملاحظات + خطة التحسين. تُقدّم الحالة التشغيلية الحالية على التفاصيل التاريخية عند التعارض.
-> آخر مراجعة للحالة التشغيلية: 2026-12-05. نتائج Advisor وقراءة قاعدة البيانات موضحة بتاريخ المراجعة، ولا تعني اجتياز اختبارات runtime.
+> آخر مراجعة للحالة التشغيلية: 2026-12-06. نتائج Advisor وقراءة قاعدة البيانات موضحة بتاريخ المراجعة، ولا تعني اجتياز اختبارات runtime.
 
 ## برنامج التدقيق الأمني الشامل — سجل التنفيذ الحالي 2026-12-05
 
-**آخر كود تطبيق تمت مراجعته:** SHA `c54e9f059bc16af80f18cac1b19df4050a32bdc5` (5 ديسمبر 2026، 19:22 UTC). اجتاز Quality Gate وCodeQL وInvariants وContext Map؛ تحديثات التوثيق اللاحقة لم تغير ملفات التطبيق.  
+**آخر كود تطبيق تمت مراجعته:** SHA `ddadbcf55bea98fff44111af664cfcdf810bac36` (6 ديسمبر 2026). اجتاز Quality Gate `47578972837` (71 ملف اختبار و409 اختبارات Vitest، مع Build وQA fixture safety وproduction audit وKnip وjscpd)، وCodeQL `47578972846` وInvariants `47578972832` وContext Map `47578972805`. اختبار RLS/pgTAP تخطّى لغياب قاعدة QA منفصلة؛ لا يُعد Pass.  
 **قاعدة البيانات:** مشروع EAH المتصل، Project Ref `npmpiivmdksdirrumbmt`، PostgreSQL 17.6.1، فحص قراءة فقط.  
 **حدود التنفيذ:** لا migrations أو DDL/DML أو إعدادات Auth/Storage أو أسرار أو نشر أو بيانات اختبار على قاعدة EAH. اختبارات RLS التي تحتاج قاعدة غير إنتاجية تظل غير متحققة حتى توفير هدف معزول معتمد بلا تكلفة إضافية.
 
@@ -85,7 +85,7 @@
 
 - **سياسة حيّة واسعة:** profiles_authenticated_read PERMISSIVE وتستخدم USING (true) لجميع authenticated. لا يوجد تقييد على id = auth.uid() أو وضع ملف عام.
 - Column Grants تحجب الهاتف/phone_e164، العنوان الدقيق والإحداثيات، وحقول الحظر/سبب الحظر/standing. لكنها تسمح بقراءة الاسم، bio، gender، avatar_url، default_area، display_name_mode/alias، hide flags، premium metadata، phone_verified_at، trust_score/tier، legend_points، streaks، successful_orders وبعض مفاتيح الإطار/الصورة عبر كل الصفوف.
-- هذا يجعل إخفاء الصورة/التعليقات/التقييمات إعدادات لا تفرضها سياسة الصف نفسها؛ مثال واضح: avatar_url قابل للقراءة حتى إذا hide_avatar=true. مسار التقييمات الحالي يجلب reviewer:profiles(display_name, avatar_url) ولا يظهر أنه يطبق hide_avatar في الـjoin.
+- سياسة RLS/Column Grants الخام لا تفرض hide flags؛ يمكن قراءة avatar_url مباشرة حتى مع hide_avatar=true. على مستوى التطبيق، صفحة تقييمات النشاط لم تعد تستخدم join مباشرًا إلى profiles: تجلب إسقاطًا خادميًا محدودًا ثم تطبق toPublicReviewer لاختيار display_name_mode واحترام hide_avatar في أوضاع الاسم الحقيقي/المستعار/الاسمين، بينما الوضع المجهول لا يعيد صورة. اجتازت هذه المعالجة اختبار الوحدة وQuality Gate. هذا يحمي مخرجات مسار تقييمات النشاط فقط؛ ولا يمنع PostgREST المباشر أو يعالج تلقائيًا بقية مستهلكي profiles.
 - يوجد **ملف واحد فقط** حاليًا في Supabase، لذا لا توجد بيانات حساب ثانٍ حاليًا ليُثبت كشفها. لكن صلاحية القراءة واسعة لكل صف مستقبلي وتحتاج إغلاقًا قبل فتح التسجيل العام.
 - سُجلت النتيجة LIVE-PROFILES-AUTH-DIRECTORY-01 (P1). لا تعديل على grants أو RLS تم؛ يلزم تحديد عقد profile directory ثم إزالة القراءة الواسعة واستخدام projection خادمي محدود يحترم إعدادات الخصوصية واختبارها.
 
