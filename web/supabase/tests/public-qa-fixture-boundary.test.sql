@@ -3,7 +3,7 @@
 -- Approved target: dedicated QA or owner-approved same-project EAH pre-launch mode. This test rolls back all sentinels.
 BEGIN;
 
-SELECT plan(84);
+SELECT plan(85);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -630,6 +630,19 @@ SELECT ok(
   AND position('is_published' IN
     pg_get_functiondef('public.is_public_non_qa_business(uuid)'::regprocedure)) > 0,
   'public parent visibility helper checks publication and both QA fixture prefixes'
+);
+
+SELECT ok(
+  (
+    SELECT prosecdef
+      AND proconfig @> ARRAY['search_path=pg_catalog, public']
+      AND NOT has_function_privilege('anon', p.oid, 'EXECUTE')
+      AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
+    FROM pg_proc AS p
+    WHERE p.oid = 'public.get_user_badges(uuid)'::regprocedure
+  ),
+  'legacy user badge RPC is not executable through API roles'
 );
 
 SELECT * FROM finish();

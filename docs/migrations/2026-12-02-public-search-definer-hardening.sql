@@ -458,4 +458,13 @@ REVOKE EXECUTE ON FUNCTION public.force_phone_whatsapp_private() FROM PUBLIC, an
 ALTER FUNCTION public.touch_2fa_updated_at() SET search_path = pg_catalog, public;
 REVOKE EXECUTE ON FUNCTION public.touch_2fa_updated_at() FROM PUBLIC, anon, authenticated;
 
+
+-- Legacy user-badge RPC has no application callsite. The active profile loader
+-- authorizes self/admin access before reading earned badges through server code.
+-- Disable direct PostgREST execution so UUID changes cannot bypass that guard.
+ALTER FUNCTION public.get_user_badges(uuid)
+  SET search_path = pg_catalog, public;
+REVOKE ALL PRIVILEGES ON FUNCTION public.get_user_badges(uuid)
+  FROM PUBLIC, anon, authenticated, service_role;
+
 COMMIT;

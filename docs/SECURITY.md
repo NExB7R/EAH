@@ -1,8 +1,6 @@
 # EAH — SECURITY.md
 
 > الحمايات الأمنية + الملاحظات + خطة التحسين. تُقدّم الحالة التشغيلية الحالية على التفاصيل التاريخية عند التعارض.
-> آخر مراجعة للحالة التشغيلية: 2026-12-05.
-
 > آخر مراجعة للحالة التشغيلية: 2026-12-05. نتائج Advisor وقراءة قاعدة البيانات موضحة بتاريخ المراجعة، ولا تعني اجتياز اختبارات runtime.
 
 ## برنامج التدقيق الأمني الشامل — سجل التنفيذ الحالي 2026-12-05
@@ -17,7 +15,7 @@
 |---|---|---|
 | 1 | البنية، الإعدادات، Git/CI، الاعتماديات والأسرار | بدأ الجرد وقراءة CI؛ مراجعة سلسلة التوريد وتاريخ الأسرار لم تكتمل |
 | 2 | الهوية والمصادقة والجلسات | غير مكتمل؛ Auth Advisor أظهر أن Leaked Password Protection معطلة، ولم تتغير إعدادات Auth |
-| 3 | الصلاحيات والملكية وIDOR | بدأ؛ تم إثبات تسريب نطاقه في `can_interact(uuid)`، ولم تُراجع كل مسارات التطبيق بعد |
+| 3 | الصلاحيات والملكية وIDOR | بدأ؛ تأكدت ثغرتا وصول عابر للحسابات في `can_interact(uuid)` و`get_user_badges(uuid)`، ولم تُراجع كل مسارات التطبيق بعد |
 | 4 | PostgreSQL وSupabase وRLS وStorage وRPC | فحص حيّ للقراءة فقط؛ إصلاحات Git موجودة لكن غير مطبقة، واختبارات قاعدة البيانات محجوبة لغياب QA معزولة |
 | 5 | ثغرات الويب وواجهات API | لم يكتمل |
 | 6 | منطق الأعمال والمعاملات والتزامن | لم يكتمل |
@@ -31,6 +29,7 @@
 - **تسريب مؤكد — `public.can_interact(uuid)`:** الدالة الحالية `SECURITY DEFINER` وتسمح لـ`anon` و`authenticated` بالتنفيذ، وتقبل UUID اعتباطيًا وتعيد حالة الالتزام وسببها ووقت انتهائها. هذا يكشف بيانات حالة حساب مستخدم آخر دون إذنه. سجل الإصلاح موجود في `docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql` واختباره في `web/supabase/tests/can-interact-scope.test.sql`، لكنه **لم يُطبق على قاعدة EAH**؛ لذلك التسريب قائم في Runtime حتى يثبت العكس على قاعدة اختبار معتمدة ثم في إجراء نشر مصرح به.
 - **تنفيذ تغيير حالة دون صلاحية كافية — `public.expire_standings()`:** الدالة `SECURITY DEFINER` بلا `search_path` ثابت وتسمح حاليًا لـ`anon` و`authenticated` بالتنفيذ؛ ويمكنها تحديث سجلات الحالات المنتهية وإضافة أحداثها. ملف `docs/migrations/2026-12-02-public-search-definer-hardening.sql` يقصرها على `service_role` ويثبت المسار، لكنه غير مطبق.
 - **كشف معلومات تشغيلية — `public.check_trigger_status(text,text)`:** الدالة متاحة لـ`anon` و`authenticated` وتكشف وجود/حالة triggers بالاسم. الإصلاح الموجود يقصرها على `service_role` بعد التحقق الإداري على الخادم، لكنه غير مطبق.
+- **كشف بيانات شارات المستخدم — `public.get_user_badges(uuid)`:** فحص الكتالوج الحي أكد `SECURITY DEFINER` مع `EXECUTE` لـ`anon` و`authenticated` و`service_role`. الدالة تقبل UUID اعتباطيًا وتعيد مفاتيح الشارات ووصفها وفئتها ووقت اكتسابها؛ وهذا يتجاوز حارس التطبيق الحالي الذي يسمح لصاحب الحساب أو الأدمن فقط بقراءة الشارات. بحث callsites لم يجد استدعاءً لهذه الـRPC داخل التطبيق؛ لذلك أُضيف سحب EXECUTE من أدوار API إلى migration hardening مع اختبار pgTAP، دون إسقاط الدالة أو تغيير بياناتها. الإصلاح **في Git فقط وغير مطبق على قاعدة EAH**.
 - Advisor رصد **5** دوال ذات `search_path` غير ثابت: `expire_standings` و`force_phone_whatsapp_private` و`handle_trust_event_autopilot` و`notify_merchant_on_review` و`touch_2fa_updated_at`. توجد معالجة لها في migration السابقة، وتحتاج اختبار pgTAP فعليًا.
 - **8** جداول عامة عليها RLS دون Policies: `ad_events` و`ad_slot_pricing` و`badge_catalog` و`loyalty_tiers` و`order_counters` و`rate_limits` و`standing_events` و`user_2fa`. الفحص المباشر لم يجد لها منح `SELECT` أو `INSERT` لـ`anon` أو `authenticated`؛ غياب السياسات هنا لا يثبت وحده تعرض البيانات، وRLS يمنع الصفوف افتراضيًا. لا تُضف سياسات عامة تلقائيًا.
 - كل جداول مخطط `public` التي جرى جردها كان RLS مفعّلًا عليها. جداول المخططات الداخلية مثل `auth` و`vault` و`realtime` تُراجع وفق حدود تعرضها وصلاحياتها، ولا يُعامل مجرد غياب RLS عنها كدليل اختراق.
@@ -43,7 +42,7 @@
 - على SHA `ced04646e354fd5d8dfa25400f0b33ba160ab83f`: Invariants وContext Map نجحا؛ Quality Gate وCodeQL كانا قيد التشغيل وقت القراءة. تشغيل Quality Gate: `47557876339`، CodeQL: `47557876241`، Invariants: `47557876342`، Context Map: `47557876280`.
 - حالة Vercel على نفس SHA كانت `failure` بسبب حالة حظر الحساب؛ لا يوجد Deploy ضمن هذا التدقيق.
 - غياب `SUPABASE_DB_URL` لقاعدة QA غير إنتاجية يجعل وظيفة RLS تتخطى Supabase CLI وpgTAP وmigrations؛ هذا **Skipped / Unverified** وليس Pass.
-- يحتوي المستودع بالفعل على مهارة `.agents/skills/eah-security-review/SKILL.md` واختبارات pgTAP وVitest وCodeQL. سنبني عليها ولا ننشئ سجلًا موازيًا للمشكلات. المعرّفات المرجعية في `docs/ERROR_REGISTER.md` تشمل `SUPABASE-ADVISOR-2026-12-03` و`LIVE-DEFINER-EXECUTE-01`.
+- يحتوي المستودع بالفعل على مهارة `.agents/skills/eah-security-review/SKILL.md` واختبارات pgTAP وVitest وCodeQL. سنبني عليها ولا ننشئ سجلًا موازيًا للمشكلات. المعرّفات المرجعية في `docs/ERROR_REGISTER.md` تشمل `SUPABASE-ADVISOR-2026-12-03` و`LIVE-DEFINER-EXECUTE-01` و`LIVE-USER-BADGES-RPC-01`.
 
 ### سياسة إغلاق النتائج
 
