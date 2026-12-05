@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto'
 import { chmodSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { loadEnvConfig } from '@next/env'
+import { createRequire } from 'node:module'
+const require = createRequire(import.meta.url)
+const { loadEnvConfig } = require('@next/env')
 import { EAH_PRODUCTION_PROJECT_REF } from './qa-fixture-policy.mjs'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
