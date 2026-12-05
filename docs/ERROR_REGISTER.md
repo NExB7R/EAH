@@ -1,3 +1,9 @@
+## Basic lifetime + preserved legacy subscription rows — 2026-12-05
+
+| المعرّف | الحالة | الدليل والإجراء |
+|---|---|---|
+| BASIC-LIFETIME-EXPIRY-01 | FIXED IN CODE + STAGED MIGRATION — DB APPLY/QA PENDING | وصف Basic كان «مجانًا للأبد» بينما إنشاء البايع واستعادة الاشتراك بعد الانتهاء يكتبان تاريخ انتهاء بعد 3650 يومًا. أصبح إنشاء Basic الجديد واستعادته يستخدمان `expires_at = NULL`; migration تحوّل السجلات النشطة المرتبطة صراحةً بخطة `basic` فقط إلى مفتوحة المدة. قراءة Supabase كشفت 3 سجلات active ذات `plan_id IS NULL`، ولم يظهر أي سجل active مرتبط بخطة basic أو paid؛ لم تُصنّف السجلات الثلاثة بالتخمين ولن تعدّلها migration. يلزم تطبيق migration بعد مصالحة التاريخ واختبارها على قاعدة QA، ثم مراجعة السجلات null-plan يدويًا من مصدر موثوق. |
+
 # EAH — ERROR_REGISTER.md
 
 ## QA pre-seed visibility boundary coverage — 2026-12-05
