@@ -62,6 +62,7 @@ export async function generateInsight(businessId: string, days = 30): Promise<Ac
             ? {
                 price_egp: subscription.plan.price_egp,
                 features: subscription.plan.features,
+                is_active: subscription.plan.is_active,
               }
             : null,
         }
