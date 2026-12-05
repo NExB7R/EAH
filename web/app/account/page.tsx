@@ -4,6 +4,8 @@ import { getBadgeCatalogWithStatus } from '@/lib/data/badges'
 import styles from './account-dashboard.module.css'
 import Link from 'next/link'
 import { ProfileHeader } from '@/components/profile/profile-header'
+import StatCard from '@/components/dashboard/stat-card'
+import { BellIcon, FileTextIcon, HeartIcon, StoreIcon } from '@/components/icons'
 import type { BadgeKind, ProfileRole } from '@/lib/profile/role-theme'
 
 export const dynamic = 'force-dynamic'
@@ -66,6 +68,47 @@ export default async function AccountPage() {
         }
         badges={headerBadges}
       />
+
+      <section className={styles.activitySection} aria-labelledby="account-activity-title">
+        <header className={styles.activityHeader}>
+          <div>
+            <span className={styles.activityEyebrow}>ملخص حسابك</span>
+            <h2 id="account-activity-title" className={styles.activityTitle}>
+              نشاطك على المنصة
+            </h2>
+          </div>
+        </header>
+        <div className={styles.activityGrid}>
+          <StatCard
+            icon={HeartIcon}
+            label="المفضلة"
+            value={stats.favoritesCount}
+            href="/account/favorites"
+            tone="purple"
+          />
+          <StatCard
+            icon={StoreIcon}
+            label="أنشطة تتابعها"
+            value={stats.followsCount}
+            href="/account/following"
+            tone="teal"
+          />
+          <StatCard
+            icon={FileTextIcon}
+            label="طلباتي"
+            value={stats.ordersCount}
+            href="/account/orders"
+            tone="gold"
+          />
+          <StatCard
+            icon={BellIcon}
+            label="إشعارات غير مقروءة"
+            value={stats.unreadNotifs}
+            href="/account/notifications"
+            tone="orange"
+          />
+        </div>
+      </section>
 
       <div className={styles.bentoGrid}>
         {/* Level Card */}
