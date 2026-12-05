@@ -30,6 +30,7 @@ export default async function PricingPage() {
   ])
 
   const isMerchant = !!business
+  const sellerTrialDays = plans.find((plan) => plan.code === 'featured_monthly')?.trial_days ?? 0
   const planCtaHref = isMerchant
     ? '/merchant/subscription'
     : session
@@ -57,7 +58,9 @@ export default async function PricingPage() {
           </h1>
           <p className={styles.heroDesc}>
             سجّل نشاطك بدون رسوم تسجيل أو عمولة على الطلبات. بعد اعتماد النشاط ونشره، تقدر تبدأ
-            تجربة باقة مميز لمدة 30 يومًا مرة واحدة، ثم يرجع نشاطك للمجاني ما لم تختر الاشتراك.
+            {sellerTrialDays > 0
+              ? `تجربة باقة مميز لمدة ${sellerTrialDays} يومًا مرة واحدة، ثم يرجع نشاطك للمجاني ما لم تختر الاشتراك.`
+              : 'يمكنك البدء بالباقة الأساسية مجانًا، وطلب الباقات المدفوعة بعد اعتماد نشاطك.'}
           </p>
 
           <div className={styles.heroPills}>
