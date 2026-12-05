@@ -1,36 +1,152 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
-  assertQaProjectTarget, buildFixtureSlug, EAH_PRODUCTION_PROJECT_REF,
-  getSupabaseProjectRef, QA_CLEANUP_CONFIRMATION,
+  assertQaProjectTarget,
+  buildFixtureSlug,
+  EAH_PRELAUNCH_CONFIRMATION,
+  EAH_PRELAUNCH_TARGET_MODE,
+  EAH_PRODUCTION_PROJECT_REF,
+  getSupabaseProjectRef,
+  QA_CLEANUP_CONFIRMATION,
 } from './qa-fixture-policy.mjs'
+
 const qaUrl = 'https://abcdefghijklmnopqrst.supabase.co'
+const eahUrl = 'https://' + EAH_PRODUCTION_PROJECT_REF + '.supabase.co'
+
+function createBackupFixture() {
+  const directory = mkdtempSync(join(tmpdir(), 'eah-qa-backup-'))
+  chmodSync(directory, 0o700)
+  const files = ['roles.sql', 'schema.sql', 'data.sql'].map((name) => {
+    const contents = '-- verified fixture backup: ' + name + '\n'
+    writeFileSync(join(directory, name), contents, { mode: 0o600 })
+    return {
+      name,
+      bytes: Buffer.byteLength(contents),
+      sha256: createHash('sha256').update(contents).digest('hex'),
+    }
+  })
+  const manifestPath = join(directory, 'manifest.json')
+  const manifest = {
+    schema_version: 1,
+    project_ref: EAH_PRODUCTION_PROJECT_REF,
+    created_at: new Date().toISOString(),
+    scope: 'application-schema-and-public-data',
+    auth_and_storage_included: false,
+    files,
+  }
+  writeFileSync(manifestPath, JSON.stringify(manifest), { mode: 0o600 })
+  return { directory, manifestPath, files }
+}
+
 test('extracts a Supabase project ref', () => assert.equal(getSupabaseProjectRef(qaUrl), 'abcdefghijklmnopqrst'))
+
 test('rejects non-HTTPS URLs and non-Supabase hosts', () => {
   assert.throws(() => getSupabaseProjectRef('http://abcdefghijklmnopqrst.supabase.co'), /HTTPS/)
   assert.throws(() => getSupabaseProjectRef('https://example.com'), /Supabase project host/)
 })
-test('blocks EAH production even if it is allow-listed', () => {
+
+test('blocks EAH without explicit same-project pre-launch mode', () => {
   assert.throws(() => assertQaProjectTarget({
-    supabaseUrl: 'https://' + EAH_PRODUCTION_PROJECT_REF + '.supabase.co',
+    supabaseUrl: eahUrl,
     allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
-  }), /production project/)
+  }), /pre-launch QA mode/)
 })
-test('rejects mismatched allow-list and app database targets', () => {
-  assert.throws(() => assertQaProjectTarget({ supabaseUrl: qaUrl, allowedProjectRef: 'zyxwvutsrqponmlkjihg' }), /does not match/)
+
+test('blocks EAH if explicit owner confirmation is missing', () => {
+  const backup = createBackupFixture()
+  try {
+    assert.throws(() => assertQaProjectTarget({
+      supabaseUrl: eahUrl,
+      allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
+      targetMode: EAH_PRELAUNCH_TARGET_MODE,
+      backupManifestPath: backup.manifestPath,
+    }), /confirmation is missing/)
+  } finally {
+    rmSync(backup.directory, { recursive: true, force: true })
+  }
+})
+
+test('blocks EAH if a verified backup is missing', () => {
   assert.throws(() => assertQaProjectTarget({
-    supabaseUrl: qaUrl, allowedProjectRef: 'abcdefghijklmnopqrst',
+    supabaseUrl: eahUrl,
+    allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
+    targetMode: EAH_PRELAUNCH_TARGET_MODE,
+    prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
+    backupManifestPath: '/missing/eah/manifest.json',
+  }), /backup manifest is required|ENOENT/)
+})
+
+test('blocks EAH if a backup checksum is changed after manifest creation', () => {
+  const backup = createBackupFixture()
+  try {
+    writeFileSync(join(backup.directory, 'data.sql'), '-- changed after backup\n', { mode: 0o600 })
+    assert.throws(() => assertQaProjectTarget({
+      supabaseUrl: eahUrl,
+      allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
+      targetMode: EAH_PRELAUNCH_TARGET_MODE,
+      prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
+      backupManifestPath: backup.manifestPath,
+    }), /checksum does not match/)
+  } finally {
+    rmSync(backup.directory, { recursive: true, force: true })
+  }
+})
+
+test('accepts EAH only with exact project, explicit confirmation and verified private backup', () => {
+  const backup = createBackupFixture()
+  try {
+    assert.equal(assertQaProjectTarget({
+      supabaseUrl: eahUrl,
+      allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
+      appSupabaseUrl: eahUrl,
+      targetMode: EAH_PRELAUNCH_TARGET_MODE,
+      prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
+      backupManifestPath: backup.manifestPath,
+    }), EAH_PRODUCTION_PROJECT_REF)
+  } finally {
+    rmSync(backup.directory, { recursive: true, force: true })
+  }
+})
+
+test('rejects mismatched allow-list and app database targets', () => {
+  assert.throws(() => assertQaProjectTarget({
+    supabaseUrl: qaUrl,
+    allowedProjectRef: 'zyxwvutsrqponmlkjihg',
+  }), /does not match/)
+  assert.throws(() => assertQaProjectTarget({
+    supabaseUrl: qaUrl,
+    allowedProjectRef: 'abcdefghijklmnopqrst',
     appSupabaseUrl: 'https://zyxwvutsrqponmlkjihg.supabase.co',
   }), /different Supabase projects/)
 })
-test('accepts a matching non-production project', () => {
+
+test('accepts a matching dedicated non-production project', () => {
   assert.equal(assertQaProjectTarget({
-    supabaseUrl: qaUrl, allowedProjectRef: 'abcdefghijklmnopqrst', appSupabaseUrl: qaUrl,
+    supabaseUrl: qaUrl,
+    allowedProjectRef: 'abcdefghijklmnopqrst',
+    appSupabaseUrl: qaUrl,
   }), 'abcdefghijklmnopqrst')
 })
-test('builds distinct public and private batch-scoped slugs', () => {
-  assert.equal(buildFixtureSlug('a1b2c3d4', 'restaurant'), 'eah-e2e-public-a1b2c3d4-restaurant')
-  assert.equal(buildFixtureSlug('a1b2c3d4', 'draft', false), 'eah-qa-test-a1b2c3d4-draft')
+
+test('blocks using same-project mode for a different Supabase project', () => {
+  assert.throws(() => assertQaProjectTarget({
+    supabaseUrl: qaUrl,
+    allowedProjectRef: 'abcdefghijklmnopqrst',
+    targetMode: EAH_PRELAUNCH_TARGET_MODE,
+    prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
+  }), /reserved for the exact EAH project/)
+})
+
+test('all public and private QA activities use the same excluded batch-scoped prefix', () => {
+  assert.equal(buildFixtureSlug('a1b2c3d4', 'restaurant'), 'eah-qa-test-a1b2c3d4-restaurant')
+  assert.equal(buildFixtureSlug('a1b2c3d4', 'draft'), 'eah-qa-test-a1b2c3d4-draft')
   assert.throws(() => buildFixtureSlug('bad', 'draft'), /Invalid QA batch code/)
 })
-test('defines the exact all-batches cleanup confirmation', () => assert.equal(QA_CLEANUP_CONFIRMATION, 'REMOVE-ALL-EAH-QA-FIXTURES'))
+
+test('defines the exact all-batches cleanup confirmation', () => {
+  assert.equal(QA_CLEANUP_CONFIRMATION, 'REMOVE-ALL-EAH-QA-FIXTURES')
+})
