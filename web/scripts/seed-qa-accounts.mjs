@@ -4,7 +4,7 @@ import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assertQaProjectTarget } from './qa-fixture-policy.mjs'
+import { assertQaProjectTarget, classifyOrderCounterCleanup } from './qa-fixture-policy.mjs'
 import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -601,6 +601,49 @@ async function createOptionalTrialSubscription(supabase, registry, businessId, a
   }
 }
 
+async function restoreOrderCounterSnapshot(supabase, recordKey) {
+  const { data: current, error: readError } = await supabase
+    .from('order_counters')
+    .select('year_month, last_seq')
+    .eq('year_month', recordKey.year_month)
+    .maybeSingle()
+  if (readError) throw new Error('Could not inspect the QA order counter snapshot.')
+
+  const decision = classifyOrderCounterCleanup(current, recordKey)
+  if (decision.action === 'missing' || decision.action === 'retain') return decision
+
+  if (decision.action === 'delete') {
+    const { count, error } = await supabase.from('order_counters')
+      .delete({ count: 'exact' })
+      .eq('year_month', recordKey.year_month)
+      .eq('last_seq', recordKey.expected_last_seq)
+    if (error) throw new Error('Could not restore the fixture-only monthly order counter.')
+    if (count === 1) return { action: 'deleted' }
+  } else if (decision.action === 'restore') {
+    const { count, error } = await supabase.from('order_counters')
+      .update({
+        last_seq: decision.previous.last_seq,
+        updated_at: decision.previous.updated_at,
+      }, { count: 'exact' })
+      .eq('year_month', recordKey.year_month)
+      .eq('last_seq', recordKey.expected_last_seq)
+    if (error) throw new Error('Could not restore the previous monthly order counter value.')
+    if (count === 1) return { action: 'restored' }
+  }
+
+  // A real order may have incremented the counter between the read and the conditional write.
+  // Never lower or delete a counter that has advanced since the QA order was inserted.
+  const { data: afterRace, error: raceError } = await supabase
+    .from('order_counters')
+    .select('year_month, last_seq')
+    .eq('year_month', recordKey.year_month)
+    .maybeSingle()
+  if (raceError) throw new Error('Could not verify the monthly order counter after rollback.')
+  const retryDecision = classifyOrderCounterCleanup(afterRace, recordKey)
+  if (retryDecision.action === 'missing' || retryDecision.action === 'retain') return retryDecision
+  throw new Error('The monthly order counter changed during rollback; manual review is required.')
+}
+
 async function createOrderRequest(supabase, registry, businessId, customerId, item) {
   const { data: existingStats, error: existingStatsError } = await supabase
     .from('customer_order_stats')
@@ -609,6 +652,15 @@ async function createOrderRequest(supabase, registry, businessId, customerId, it
     .maybeSingle()
   if (existingStatsError) throw new Error('Could not inspect QA customer order statistics.')
   if (existingStats) throw new Error('Fresh QA customer already has order statistics; refusing to overwrite them.')
+
+  const { data: counterSnapshot, error: counterReadError } = await supabase
+    .from('order_counters')
+    .select('year_month, last_seq, updated_at')
+  if (counterReadError) throw new Error('Could not snapshot monthly order counters before the QA order.')
+
+  const previousCounters = new Map(
+    (counterSnapshot ?? []).map((row) => [row.year_month, { last_seq: row.last_seq, updated_at: row.updated_at }]),
+  )
 
   const now = Date.now()
   const { data, error } = await supabase.from('order_requests').insert({
@@ -628,30 +680,61 @@ async function createOrderRequest(supabase, registry, businessId, customerId, it
     attachments: [],
     deadline_at: new Date(now + item.deadlineMinutes * 60 * 1000).toISOString(),
     expected_delivery_at: new Date(now + item.expectedDeliveryMinutes * 60 * 1000).toISOString(),
-  }).select('id').single()
+  }).select('id, monthly_seq, order_code_v2').single()
   if (error || !data) throw new Error('Could not create QA order ' + item.key)
+
+  const orderCodeV2 = typeof data.order_code_v2 === 'string' ? data.order_code_v2 : ''
+  const codeParts = orderCodeV2.split('-')
+  const yearMonth = codeParts[1]
+  if (
+    !/^EAH-\d{4}-\d{4}$/.test(orderCodeV2) ||
+    !/^\d{4}$/.test(yearMonth || '') ||
+    !Number.isInteger(data.monthly_seq) ||
+    data.monthly_seq < 1
+  ) {
+    await supabase.from('customer_order_stats').delete().eq('profile_id', customerId)
+    await supabase.from('order_requests').delete().eq('id', data.id)
+    throw new Error('The QA order trigger returned an invalid monthly order sequence.')
+  }
+
+  const previousState = previousCounters.get(yearMonth) ?? null
+  const orderCounterRecordKey = {
+    year_month: yearMonth,
+    expected_last_seq: data.monthly_seq,
+    previous_state: JSON.stringify(previousState),
+  }
 
   try {
     await registry.add('order_requests', item.key, { id: data.id })
-  } catch (failure) {
-    await supabase.from('customer_order_stats').delete().eq('profile_id', customerId)
-    await supabase.from('order_requests').delete().eq('id', data.id)
-    throw failure
-  }
-
-  try {
-    // The order trigger creates this aggregate row. Register its known primary key
-    // before verifying it so a failed verification never leaves an untracked row.
+    // assign_order_code_v2() increments the global monthly order_counters row.
+    // Register the exact sequence and pre-insert snapshot so cleanup can restore it
+    // only when no concurrent real order has advanced the counter.
+    await registry.add('order_counters', 'order-counter:' + item.key, orderCounterRecordKey)
     await registry.add('customer_order_stats', 'customer-order-stats:' + item.key, { profile_id: customerId })
   } catch (failure) {
     await supabase.from('customer_order_stats').delete().eq('profile_id', customerId)
+    await supabase.from('order_requests').delete().eq('id', data.id)
+    try {
+      await restoreOrderCounterSnapshot(supabase, orderCounterRecordKey)
+    } catch {
+      console.error('The QA order counter rollback needs manual review; keep the partial batch registered.')
+    }
     throw failure
   }
+
   const { data: stats, error: statsError } = await supabase.from('customer_order_stats')
     .select('profile_id').eq('profile_id', customerId).maybeSingle()
   if (statsError || !stats) throw new Error('The order insert did not create the expected customer_order_stats row.')
 
-  return { id: data.id, key: item.key, orderCode: item.orderCode, customerId, businessId, status: 'sent' }
+  return {
+    id: data.id,
+    key: item.key,
+    orderCode: item.orderCode,
+    monthlyOrderCode: orderCodeV2,
+    customerId,
+    businessId,
+    status: 'sent',
+  }
 }
 
 async function createOrderReaction(supabase, registry, order, customerId) {
