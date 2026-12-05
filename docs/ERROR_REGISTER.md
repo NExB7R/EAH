@@ -997,3 +997,14 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
 | SELLER-TRIAL-BASIC-ONLY | FIXED IN CODE — PG TAP REQUIRED | واجهة الأهلية وRPC كانت تقبلان أي اشتراك نشط بسعر صفر، رغم أن قاعدة العمل هي بدء التجربة من Basic فقط. أصبح التحقق يشترط `plan.code = 'basic'` مع السعر صفرًا في helper الواجهة والـRPC الذرية؛ الخطط المجانية الأخرى و`plan_id` المفقود تُرفض دون استبدالها. اختبارات Vitest وpgTAP تغطي ذلك. تم تصحيح Runbook ليستخدم marker الإصدار `3`. لم تُطبق Migration على Supabase. |
+
+## QA-LOCAL-PRELAUNCH-BACKUP-CLI-BLOCKED — 2026-12-06
+
+**الحالة: OPEN — يمنع أي DDL/DML أو Seed/Cleanup على قاعدة EAH الحالية.**
+
+- فشل اتصال الجهاز المحلي بخادم Session Pooler: DNS يعمل لكن TCP على المنفذ 5432 انتهى بمهلة.
+- Docker غير مثبت، وتشغيل Supabase CLI v2 المؤقت انتهى بـ `Illegal instruction`.
+- مشروع Supabase على Free ولا توجد نسخ احتياطية آلية يومية؛ لم يتم إنشاء dump أو manifest محلي.
+- اتصال Supabase MCP المتاح سمح بفحوص SQL للقراءة فقط، لكنه لا يوفر artifact كاملًا قابلًا للتنزيل ليحل محل `roles.sql` و`schema.sql` و`data.sql`.
+- **الإجراء:** استعادة مسار Backup محلي موثوق (إصلاح اتصال Session Pooler وتوفير Docker/CLI متوافق، أو مسار تصدير مدعوم مكافئ) ثم التحقق من manifest وSHA-256. لا تُطبّق migrations أو Registry ولا تشغّل Seeder/Cleanup قبل اجتياز هذا الحاجز.
+- لا تغيّر حالة هذا السجل إلى Resolved لمجرد نجاح استعلامات Supabase MCP أو ظهور المشروع بحالة Healthy؛ هذه النتائج لا تثبت وجود نسخة احتياطية.
