@@ -3,7 +3,7 @@ import 'server-only'
 import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
 import { isAtomicSubscriptionRuntimeReady } from './subscription-runtime'
-import { getPublishedShare, hasPositivePaidPlanPrice } from './growth-metrics-core'
+import { getPublishedShare, hasPositivePaidPlanPrice, type PlanPriceRelation } from './growth-metrics-core'
 
 export type GrowthMetrics = {
   periodDays: number
@@ -159,7 +159,7 @@ export async function getGrowthMetrics(days = 30): Promise<GrowthMetrics> {
     throw new Error('تعذر تحميل اعتمادات الباقات لمؤشرات النمو.')
   }
   const paidPlanApprovals = (paidApprovalsResult.data ?? []).filter((row) =>
-    hasPositivePaidPlanPrice(row.plan as { price_egp: number | string | null } | null),
+    hasPositivePaidPlanPrice(row.plan as unknown as PlanPriceRelation),
   ).length
 
   let trialStarts: number | null = null
