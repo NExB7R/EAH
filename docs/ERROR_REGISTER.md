@@ -975,3 +975,10 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
 | QA-BACKUP-PARENT-SYMLINK | FIXED IN CODE — CI REQUIRED | كان Backup يثبت صلاحيات مجلد التاريخ والملفات لكنه لا يتحقق من المجلد الأب قبل إنشاء الملفات؛ وجود `.eah-prelaunch-backups` كـsymlink قد يوجّه النسخة إلى مسار آخر، كما قد يبقى parent موجودًا بصلاحيات أوسع. الآن يُفحص parent بـ`lstat` قبل أي dump، وتُرفض الروابط الرمزية وتُقفل صلاحياته إلى `0700`، كما يتحقق Seeder من parent الحقيقي والخاص عند قبول Manifest. أضيفت اختبارات symlink وchmod. لم يتم إنشاء Backup حي أو تشغيل Seed أو تعديل قاعدة البيانات. |
+
+
+## قصر بدء التجربة على Basic فقط — 2026-12-05
+
+| المعرّف | الحالة | الدليل والإجراء |
+|---|---|---|
+| SELLER-TRIAL-BASIC-ONLY | FIXED IN CODE — PG TAP REQUIRED | واجهة الأهلية وRPC كانت تقبلان أي اشتراك نشط بسعر صفر، رغم أن قاعدة العمل هي بدء التجربة من Basic فقط. أصبح التحقق يشترط `plan.code = 'basic'` مع السعر صفرًا في helper الواجهة والـRPC الذرية؛ الخطط المجانية الأخرى و`plan_id` المفقود تُرفض دون استبدالها. اختبارات Vitest وpgTAP تغطي ذلك. تم تصحيح Runbook ليستخدم marker الإصدار `3`. لم تُطبق Migration على Supabase. |
