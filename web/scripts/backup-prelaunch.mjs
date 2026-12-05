@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmodSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
@@ -88,10 +88,15 @@ export async function createPrelaunchBackup({
   const rolesPath = resolve(backupDirectory, 'roles.sql')
   const schemaPath = resolve(backupDirectory, 'schema.sql')
   const dataPath = resolve(backupDirectory, 'data.sql')
+  const outputPaths = [rolesPath, schemaPath, dataPath]
+  if (outputPaths.some((path) => existsSync(path))) {
+    throw new Error('Refusing to overwrite an existing backup file; use a new timestamped backup directory.')
+  }
 
   runDump(databaseUrl, ['--role-only'], rolesPath)
   runDump(databaseUrl, [], schemaPath)
   runDump(databaseUrl, ['--use-copy', '--data-only', '-x', 'storage.buckets_vectors', '-x', 'storage.vector_indexes'], dataPath)
+  for (const path of outputPaths) chmodSync(path, 0o600)
 
   const files = [
     describeFile(rolesPath, 'roles.sql'),
