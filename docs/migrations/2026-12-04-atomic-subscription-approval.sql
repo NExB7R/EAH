@@ -470,8 +470,22 @@ GRANT EXECUTE ON FUNCTION public.expire_business_subscriptions(timestamptz, inte
 COMMENT ON FUNCTION public.expire_business_subscriptions(timestamptz, integer)
   IS 'Expires due active/trial subscriptions and restores an active free basic plan atomically per business. Server-only scheduled maintenance.';
 
+-- Basic visitor/engagement indicators are part of the permanent free seller
+-- experience. Advanced reports remain a paid full_stats entitlement.
+UPDATE public.subscription_plans
+SET features = features || '["basic_stats"]'::jsonb,
+    updated_at = pg_catalog.clock_timestamp()
+WHERE code = 'basic'
+  AND NOT (features @> '["basic_stats"]'::jsonb);
+
+UPDATE public.subscription_plans
+SET features = features - 'basic_stats',
+    updated_at = pg_catalog.clock_timestamp()
+WHERE code <> 'basic'
+  AND features ? 'basic_stats';
+
 -- The application exposes seller/admin trial controls only after this complete
--- migration has installed the guarded RPCs and service-role-only grants.
+-- migration has installed the guarded RPCs and their service-role-only grants.
 INSERT INTO public.app_settings (key, value, updated_at)
 VALUES (
   'subscription_trial_runtime',
