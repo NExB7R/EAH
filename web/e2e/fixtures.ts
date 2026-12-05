@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs'
+import { lstatSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { request as playwrightRequest, test as base, expect, type Page } from '@playwright/test'
 import { assertQaProjectTarget } from '../scripts/qa-fixture-policy.mjs'
@@ -34,7 +34,9 @@ function loadQaFixtureCredentials(): QaFixtureCredentials | null {
   let fileMode: number
   let parsed: unknown
   try {
-    fileMode = statSync(credentialsPath).mode
+    const credentialsStat = lstatSync(credentialsPath)
+    if (!credentialsStat.isFile()) throw new Error('Credentials must be a regular file.')
+    fileMode = credentialsStat.mode
     parsed = JSON.parse(readFileSync(credentialsPath, 'utf8'))
   } catch {
     throw new Error('The local QA credentials file for EAH_E2E_BATCH_CODE could not be read.')
