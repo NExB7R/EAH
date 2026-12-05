@@ -62,8 +62,7 @@ async function hasPaidOffersAccess(ctx: OfferContext): Promise<boolean> {
       'status, is_trial, starts_at, expires_at, plan:subscription_plans(price_egp, features, is_active)',
     )
     .eq('business_id', ctx.biz.id)
-    .eq('status', 'active')
-    .eq('is_trial', false)
+    .in('status', ['active', 'trial'])
     .or(`starts_at.is.null,starts_at.lte.${now}`)
     .or(`expires_at.is.null,expires_at.gt.${now}`)
     .order('created_at', { ascending: false })
