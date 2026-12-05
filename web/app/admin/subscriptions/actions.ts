@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
 import { createNotification } from '@/lib/notifications/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Subscriptions Actions
@@ -59,18 +60,23 @@ export async function approveSubscription(id: string, formData: FormData): Promi
 
   const plan = sub.plan as unknown as { duration_days?: number | null } | null
   const rawDays = String(formData.get('days') ?? '').trim()
-  const parsed = approveSchema.safeParse({
-    days: rawDays || plan?.duration_days || 30,
-  })
+  const requestedDays = rawDays || plan?.duration_days
+  if (requestedDays === null || requestedDays === undefined || requestedDays === '') {
+    return { ok: false, error: 'مدة الباقة غير محددة. لم يتم اعتماد الاشتراك.' }
+  }
 
+  const parsed = approveSchema.safeParse({ days: requestedDays })
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
   }
 
-  // Trial activation is handled only by the dedicated, owner-checked trial RPC.
-  const now = new Date()
-  const expires = new Date(now.getTime() + parsed.data.days * 24 * 60 * 60 * 1000)
-  let usedAtomicApproval = true
+  if (!(await isAtomicSubscriptionRuntimeReady())) {
+    return {
+      ok: false,
+      error:
+        'اعتماد الاشتراكات الآمن غير مفعّل على قاعدة البيانات بعد. لم يتم تغيير الباقة؛ يلزم تطبيق ترحيل الإصدار الذري 3 واختباره أولاً.',
+    }
+  }
 
   let service: ReturnType<typeof createServiceClient>
   try {
@@ -87,66 +93,10 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   })
 
   if (atomicError) {
-    const missingRpc =
-      atomicError.code === 'PGRST202' ||
-      atomicError.code === '42883' ||
-      /admin_approve_subscription_atomically.*(not found|does not exist)|schema cache/i.test(
-        atomicError.message,
-      )
-
-    if (!missingRpc) {
-      console.error('[subscription-approve] atomic approval failed:', atomicError.message)
-      return {
-        ok: false,
-        error: 'تعذر اعتماد الاشتراك بأمان. لم يتم تغيير الباقة الحالية؛ راجع سجل الإدارة وحاول تاني.',
-      }
-    }
-
-    // Compatibility path for installations that have not applied the migration:
-    // never try to activate a second row while another plan is active.
-    const { data: current, error: currentError } = await service
-      .from('business_subscriptions')
-      .select('id')
-      .eq('business_id', sub.business_id)
-      .neq('id', parsedId.data)
-      .in('status', ['active', 'trial'])
-      .limit(1)
-      .maybeSingle()
-
-    if (currentError) {
-      return { ok: false, error: 'تعذر التحقق من الباقة الحالية. لم يتم تغيير أي اشتراك.' }
-    }
-    if (current) {
-      return {
-        ok: false,
-        error:
-          'اعتماد الترقية الآمن غير مفعّل على قاعدة البيانات بعد. لم يتم تغيير باقتك الحالية؛ يلزم تطبيق ترحيل اعتماد الاشتراكات الذري واختباره على بيئة معزولة أولًا.',
-      }
-    }
-
-    usedAtomicApproval = false
-    const { data: updated, error: fallbackError } = await service
-      .from('business_subscriptions')
-      .update({
-        status: 'active',
-        is_trial: false,
-        starts_at: now.toISOString(),
-        expires_at: expires.toISOString(),
-        approved_by: ctx.userId,
-        approved_at: now.toISOString(),
-        activated_by: ctx.userId,
-        updated_at: now.toISOString(),
-      })
-      .eq('id', parsedId.data)
-      .eq('status', 'pending')
-      .select('id')
-      .maybeSingle()
-
-    if (fallbackError) {
-      return { ok: false, error: 'تعذر تنفيذ الاعتماد. لم يتم تغيير أي اشتراك.' }
-    }
-    if (!updated) {
-      return { ok: false, error: 'الطلب اتعالج في جلسة أخرى. حدّث الصفحة.' }
+    console.error('[subscription-approve] atomic approval failed:', atomicError.message)
+    return {
+      ok: false,
+      error: 'تعذر اعتماد الاشتراك بأمان. لم يتم تغيير الباقة الحالية؛ راجع سجل الإدارة وحاول تاني.',
     }
   }
 
@@ -163,8 +113,9 @@ export async function approveSubscription(id: string, formData: FormData): Promi
         body:
           'اشتراك "' +
           biz.name +
-          '" شغّال لحد ' +
-          expires.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
+          '" اتفعّل لمدة ' +
+          parsed.data.days.toLocaleString('ar-EG') +
+          ' يوم.',
         deepLink: '/merchant/subscription',
       })
     } catch (notificationError) {
@@ -178,7 +129,7 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   await logAudit(ctx.supabase, 'subscription.approve', parsedId.data, {
     is_trial: false,
     days: parsed.data.days,
-    approval_mode: usedAtomicApproval ? 'atomic' : 'single_active_fallback',
+    approval_mode: 'atomic',
   })
 
   revalidatePath('/admin/subscriptions')
