@@ -258,6 +258,23 @@ export function getBatchCleanupConfirmation(batchCode) {
   return 'CLEAN-EAH-QA-BATCH-' + batchCode
 }
 
+export const QA_PUBLIC_CHILD_VISIBILITY_SCOPES = Object.freeze({
+  business_activities: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_branches: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_comments: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_contact_methods: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_follows: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_food_categories: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_locations: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_media: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_menu_items: Object.freeze({ column: 'business_id', relation: 'business' }),
+  business_reviews: Object.freeze({ column: 'business_id', relation: 'business' }),
+  comment_likes: Object.freeze({ column: 'comment_id', relation: 'comments' }),
+  comment_thread_follows: Object.freeze({ column: 'business_id', relation: 'business' }),
+  coupons: Object.freeze({ column: 'business_id', relation: 'business' }),
+  reward_catalog: Object.freeze({ column: 'business_id', relation: 'business' }),
+})
+
 export const QA_PUBLIC_CHILD_TABLES = Object.freeze([
   'business_activities',
   'business_branches',
