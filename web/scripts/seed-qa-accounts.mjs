@@ -8,6 +8,7 @@ import {
   assertQaProjectTarget,
   assertQaFixturesHiddenFromPublic,
   classifyOrderCounterCleanup,
+  QA_PUBLIC_CHILD_VISIBILITY_SCOPES,
 } from './qa-fixture-policy.mjs'
 import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
@@ -129,42 +130,49 @@ async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
     throw new Error('Could not verify public visibility of QA-linked offers.')
   }
 
-  const childSpecs = [
-    { table: 'business_activities', columns: 'id', scope: 'global' },
-    { table: 'business_branches', columns: 'id', scope: 'business' },
-    { table: 'business_comments', columns: 'id', scope: 'business' },
-    { table: 'business_contact_methods', columns: 'id', scope: 'business' },
-    { table: 'business_follows', columns: 'business_id', scope: 'global' },
-    { table: 'business_food_categories', columns: 'business_id', scope: 'business' },
-    { table: 'business_locations', columns: 'id', scope: 'business' },
-    { table: 'business_media', columns: 'id', scope: 'business' },
-    { table: 'business_menu_items', columns: 'id', scope: 'business' },
-    { table: 'business_reviews', columns: 'id', scope: 'business' },
-    { table: 'comment_likes', columns: 'comment_id', scope: 'global' },
-    { table: 'comment_thread_follows', columns: 'id', scope: 'global' },
-    { table: 'coupons', columns: 'id', scope: 'business' },
-    { table: 'reward_catalog', columns: 'id', scope: 'business' },
-  ]
-
   const visibleChildTables = offerResult.data.length > 0 ? ['offers'] : []
   const verifiedChildTables = ['offers']
-  for (const spec of childSpecs) {
-    let publicQuery = publicClient.from(spec.table).select(spec.columns)
-    if (spec.scope === 'business') {
-      publicQuery = publicQuery.eq('business_id', qaBusiness.id)
+  let qaCommentIds = null
+
+  for (const [table, spec] of Object.entries(QA_PUBLIC_CHILD_VISIBILITY_SCOPES)) {
+    let relatedIds = null
+    if (spec.relation === 'comments') {
+      if (qaCommentIds === null) {
+        const { data: comments, error: commentsError } = await serviceClient
+          .from('business_comments')
+          .select('id')
+          .eq('business_id', qaBusiness.id)
+          .limit(501)
+        if (commentsError || !Array.isArray(comments) || comments.length > 500) {
+          throw new Error('Could not resolve bounded QA comment IDs for public like visibility verification.')
+        }
+        qaCommentIds = comments.map((comment) => comment.id)
+      }
+      relatedIds = qaCommentIds
     }
+
+    verifiedChildTables.push(table)
+    if (spec.relation === 'comments' && relatedIds.length === 0) continue
+
+    let publicQuery = publicClient.from(table).select(spec.column)
+    if (spec.relation === 'business') {
+      publicQuery = publicQuery.eq(spec.column, qaBusiness.id)
+    } else if (spec.relation === 'comments') {
+      publicQuery = publicQuery.in(spec.column, relatedIds)
+    } else {
+      throw new Error('Unknown public QA child relation for table: ' + table)
+    }
+
     const { data: exposedRows, error: exposureError } = await publicQuery.limit(1)
     // Postgres 42501 means the anon role has no SELECT privilege on this table.
     // That is a safe denial; every other query error remains a hard stop.
     if (exposureError && exposureError.code !== '42501') {
-      throw new Error('Could not verify anonymous visibility for child table: ' + spec.table)
+      throw new Error('Could not verify anonymous visibility for child table: ' + table)
     }
     if (!exposureError && !Array.isArray(exposedRows)) {
-      throw new Error('The public child-table query returned an invalid result: ' + spec.table)
+      throw new Error('The public child-table query returned an invalid result: ' + table)
     }
-
-    verifiedChildTables.push(spec.table)
-    if (!exposureError && exposedRows.length > 0) visibleChildTables.push(spec.table)
+    if (!exposureError && exposedRows.length > 0) visibleChildTables.push(table)
   }
 
   assertQaFixturesHiddenFromPublic({
