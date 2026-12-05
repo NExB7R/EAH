@@ -48,7 +48,7 @@ export default function StartTrialButton({ businessName, trialDays, featureLabel
             جرّب باقة مميز لمدة {trialDays} يومًا مجانًا
           </strong>
           <p className={styles.trialCtaDesc}>
-            المزايا المتاحة في التجربة: {featureLabels.join('، ')}. بدون بطاقة دفع أو خصم تلقائي.
+            المزايا الإضافية خلال التجربة: {featureLabels.join('، ')}. بدون بطاقة دفع أو خصم تلقائي.
           </p>
         </div>
       </div>
