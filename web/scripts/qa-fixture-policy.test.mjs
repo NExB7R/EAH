@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { getProjectRefFromDatabaseUrl } from './backup-prelaunch.mjs'
 import { join } from 'node:path'
@@ -23,8 +23,10 @@ const qaUrl = 'https://abcdefghijklmnopqrst.supabase.co'
 const eahUrl = 'https://' + EAH_PRODUCTION_PROJECT_REF + '.supabase.co'
 
 function createBackupFixture() {
-  const directory = mkdtempSync(join(tmpdir(), 'eah-qa-backup-'))
-  chmodSync(directory, 0o700)
+  const root = mkdtempSync(join(tmpdir(), 'eah-qa-backup-root-'))
+  chmodSync(root, 0o700)
+  const directory = join(root, 'backup')
+  mkdirSync(directory, { mode: 0o700 })
   const files = ['roles.sql', 'schema.sql', 'data.sql'].map((name) => {
     const contents = '-- verified fixture backup: ' + name + '\n'
     writeFileSync(join(directory, name), contents, { mode: 0o600 })
@@ -44,7 +46,7 @@ function createBackupFixture() {
     files,
   }
   writeFileSync(manifestPath, JSON.stringify(manifest), { mode: 0o600 })
-  return { directory, manifestPath, files }
+  return { root, directory, manifestPath, files }
 }
 
 test('extracts a Supabase project ref', () => assert.equal(getSupabaseProjectRef(qaUrl), 'abcdefghijklmnopqrst'))
@@ -71,7 +73,7 @@ test('blocks EAH if explicit owner confirmation is missing', () => {
       backupManifestPath: backup.manifestPath,
     }), /confirmation is missing/)
   } finally {
-    rmSync(backup.directory, { recursive: true, force: true })
+    rmSync(backup.root, { recursive: true, force: true })
   }
 })
 
@@ -97,7 +99,7 @@ test('blocks EAH if a backup checksum is changed after manifest creation', () =>
       backupManifestPath: backup.manifestPath,
     }), /checksum does not match/)
   } finally {
-    rmSync(backup.directory, { recursive: true, force: true })
+    rmSync(backup.root, { recursive: true, force: true })
   }
 })
 
@@ -114,7 +116,7 @@ test('blocks a backup file whose size no longer matches the manifest', () => {
       backupManifestPath: backup.manifestPath,
     }), /unexpected size/)
   } finally {
-    rmSync(backup.directory, { recursive: true, force: true })
+    rmSync(backup.root, { recursive: true, force: true })
   }
 })
 
@@ -130,7 +132,7 @@ test('accepts EAH only with exact project, explicit confirmation and verified pr
       backupManifestPath: backup.manifestPath,
     }), EAH_PRODUCTION_PROJECT_REF)
   } finally {
-    rmSync(backup.directory, { recursive: true, force: true })
+    rmSync(backup.root, { recursive: true, force: true })
   }
 })
 
@@ -324,4 +326,19 @@ test('fails closed when the database parent visibility helper is missing or perm
     discoveryExposesQa: false,
     visibleChildTables: [],
   }), /parent-visibility helper/)
+})
+
+
+test('rejects a backup manifest reached through a symbolic-link parent', () => {
+  const backup = createBackupFixture()
+  const linkedParent = join(backup.root, 'linked-parent')
+  symlinkSync(backup.root, linkedParent, 'dir')
+  try {
+    assert.throws(
+      () => verifyPrelaunchBackupManifest({ manifestPath: join(linkedParent, 'backup', 'manifest.json') }),
+      /backup parent must be a private real directory/,
+    )
+  } finally {
+    rmSync(backup.root, { recursive: true, force: true })
+  }
 })
