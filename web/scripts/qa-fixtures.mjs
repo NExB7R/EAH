@@ -35,14 +35,23 @@ function printHelp() {
     '  npm run qa:fixtures -- cleanup --all',
     '  npm run qa:fixtures -- cleanup --all --confirm ' + QA_CLEANUP_CONFIRMATION, '',
     'Cleanup is preview-only unless the exact confirmation and EAH_QA_ALLOW_FIXTURE_CLEANUP=yes are supplied.',
-    'Only a dedicated non-production QA project is accepted.',
+    'Production EAH fixture cleanup requires the explicit pre-launch mode, owner confirmation and a verified private backup.',
   ].join('\n'))
 }
 function requireQaEnvironment() {
   const supabaseUrl = process.env.EAH_QA_SUPABASE_URL
   const serviceRoleKey = process.env.EAH_QA_SERVICE_ROLE_KEY
   const allowedProjectRef = process.env.EAH_QA_ALLOWED_PROJECT_REF
-  assertQaProjectTarget({ supabaseUrl, allowedProjectRef })
+  const appSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!appSupabaseUrl) throw new Error('Set NEXT_PUBLIC_SUPABASE_URL to the same EAH database before fixture cleanup.')
+  assertQaProjectTarget({
+    supabaseUrl,
+    allowedProjectRef,
+    appSupabaseUrl,
+    targetMode: process.env.EAH_QA_TARGET_MODE,
+    prelaunchConfirmation: process.env.EAH_PRELAUNCH_CONFIRMATION,
+    backupManifestPath: process.env.EAH_PRELAUNCH_BACKUP_MANIFEST,
+  })
   if (!serviceRoleKey) throw new Error('Set EAH_QA_SERVICE_ROLE_KEY; generic service keys are not accepted.')
   return { supabaseUrl, serviceRoleKey }
 }
