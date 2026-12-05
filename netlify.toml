@@ -1,2 +1,11 @@
+# EAH temporary hosting: the Next.js application lives in /web.
 [build]
   base = "web"
+
+# Only the explicitly enabled main branch deploy may build.
+# Production and PR preview contexts are skipped until the owner authorizes publication.
+[context.production]
+  ignore = "echo 'EAH Production deployment is locked by owner policy.' && exit 0"
+
+[context.deploy-preview]
+  ignore = "echo 'EAH Deploy Previews are disabled; use the private main branch deploy.' && exit 0"
