@@ -76,6 +76,19 @@ export async function idbSet<T>(store: string, value: T): Promise<void> {
   }
 }
 
+// Queue writes must report persistence failures; unlike optional cache writes,
+ // they are user-visible actions that must never be acknowledged before storage.
+export async function idbSetStrict<T>(store: string, value: T): Promise<void> {
+  const db = await openDB()
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite')
+    tx.objectStore(store).put(value)
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error ?? new Error('IndexedDB write failed'))
+    tx.onabort = () => reject(tx.error ?? new Error('IndexedDB write aborted'))
+  })
+}
+
 export async function idbDelete(store: string, key: string | number): Promise<void> {
   try {
     const db = await openDB()

@@ -1,4 +1,4 @@
-import { idbGetAll, idbSet, idbDelete, STORES } from './db'
+import { idbGetAll, idbSetStrict, idbDelete, STORES } from './db'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Pending Actions Queue (Offline → Sync)
@@ -18,7 +18,7 @@ export type PendingAction = {
 export async function enqueue(
   action: Omit<PendingAction, 'id' | 'createdAt' | 'attempts'>,
 ): Promise<void> {
-  await idbSet(STORES.pending, {
+  await idbSetStrict(STORES.pending, {
     ...action,
     createdAt: Date.now(),
     attempts: 0,

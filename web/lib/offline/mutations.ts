@@ -19,7 +19,11 @@ export async function offlineOrQueue(
     if (!ownerUserId) {
       return { ok: false, error: 'تعذر تحديد الحساب المرتبط بالعملية. اتصل بالإنترنت وسجّل الدخول مجددًا.' }
     }
-    await enqueue({ ownerUserId, type: queueType, payload: queuePayload })
+    try {
+      await enqueue({ ownerUserId, type: queueType, payload: queuePayload })
+    } catch {
+      return { ok: false, error: 'تعذر حفظ العملية على الجهاز؛ لم يتم تسجيلها. جرّب مرة أخرى.' }
+    }
     return { ok: true, queued: true }
   }
 

@@ -48,6 +48,21 @@ describe('offlineOrQueue', () => {
     expect(mockedEnqueue).not.toHaveBeenCalled()
   })
 
+  it('reports a local persistence failure instead of confirming an unsaved action', async () => {
+    setOnline(false)
+    mockedEnqueue.mockRejectedValueOnce(new Error('IndexedDB unavailable'))
+    const action = vi.fn().mockResolvedValue({ ok: true })
+
+    await expect(
+      offlineOrQueue(action, 'favorite', { businessId: 'business-1', action: 'add' }, '00000000-0000-4000-8000-000000000001'),
+    ).resolves.toEqual({
+      ok: false,
+      error: 'تعذر حفظ العملية على الجهاز؛ لم يتم تسجيلها. جرّب مرة أخرى.',
+    })
+
+    expect(action).not.toHaveBeenCalled()
+  })
+
   it('preserves server action errors instead of treating them as queued work', async () => {
     const action = vi.fn().mockResolvedValue({ ok: false, error: 'تعذر الحفظ' })
 

@@ -160,14 +160,18 @@ export default function BusinessActions({
         setPending(false)
         return
       }
-      setOfflineMessage(null)
       const next = !fav
-      setFav(next)
-      await enqueue({
-        ownerUserId,
-        type: 'favorite',
-        payload: { businessId, action: next ? 'add' : 'remove' },
-      })
+      try {
+        await enqueue({
+          ownerUserId,
+          type: 'favorite',
+          payload: { businessId, action: next ? 'add' : 'remove' },
+        })
+        setFav(next)
+        setOfflineMessage(null)
+      } catch {
+        setOfflineMessage('تعذر حفظ التغيير على الجهاز؛ لم يتم تسجيله. جرّب مرة أخرى.')
+      }
       setPending(false)
       return
     }
@@ -189,14 +193,18 @@ export default function BusinessActions({
         setPending(false)
         return
       }
-      setOfflineMessage(null)
       const next = !follow
-      setFollow(next)
-      await enqueue({
-        ownerUserId,
-        type: 'follow',
-        payload: { businessId, action: next ? 'add' : 'remove' },
-      })
+      try {
+        await enqueue({
+          ownerUserId,
+          type: 'follow',
+          payload: { businessId, action: next ? 'add' : 'remove' },
+        })
+        setFollow(next)
+        setOfflineMessage(null)
+      } catch {
+        setOfflineMessage('تعذر حفظ التغيير على الجهاز؛ لم يتم تسجيله. جرّب مرة أخرى.')
+      }
       setPending(false)
       return
     }
