@@ -89,7 +89,7 @@ export async function getMyBusiness(userId: string): Promise<MerchantBusiness | 
 
   if (!data) return null
 
-  const { data: logo } = await supabase
+  const logoResult = await supabase
     .from('business_media')
     .select('storage_path')
     .eq('business_id', data.id)
@@ -98,6 +98,10 @@ export async function getMyBusiness(userId: string): Promise<MerchantBusiness | 
     .order('sort_order', { ascending: true })
     .limit(1)
     .maybeSingle()
+  const logo = requireSuccessfulQuery(
+    logoResult,
+    'تعذر تحميل شعار نشاطك. حاول إعادة تحميل الصفحة.',
+  )
 
   const rawLocations =
     (
@@ -136,25 +140,31 @@ export async function getMyContacts(businessId: string): Promise<MerchantContact
 
   // Contact methods are private: prove this registered account owns
   // the requested activity before reading phone/WhatsApp values.
-  const { data: ownedBusiness, error: ownershipError } = await supabase
+  const ownershipResult = await supabase
     .from('businesses')
     .select('id')
     .eq('id', businessId)
     .eq('owner_profile_id', user.id)
     .maybeSingle()
+  const ownedBusiness = requireSuccessfulQuery(
+    ownershipResult,
+    'تعذر التحقق من ملكية النشاط. حاول إعادة تحميل الصفحة.',
+  )
 
-  if (ownershipError || !ownedBusiness) return { phone: [], whatsapp: [] }
+  if (!ownedBusiness) return { phone: [], whatsapp: [] }
 
-  const { data, error: contactsError } = await supabase
+  const contactsResult = await supabase
     .from('business_contact_methods')
     .select('method_type, value, is_primary, sort_order')
     .eq('business_id', businessId)
     .in('method_type', ['phone', 'whatsapp'])
     .order('sort_order', { ascending: true })
 
-  if (contactsError) return { phone: [], whatsapp: [] }
-
-  const rows = data ?? []
+  const rows =
+    requireSuccessfulQuery(
+      contactsResult,
+      'تعذر تحميل أرقام التواصل الحالية. لم يتم إخفاؤها أو تغييرها؛ حاول إعادة تحميل الصفحة.',
+    ) ?? []
   const phone = rows
     .filter((contact) => contact.method_type === 'phone')
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))
@@ -170,7 +180,7 @@ export async function getMyContacts(businessId: string): Promise<MerchantContact
 export async function getMySubscription(businessId: string): Promise<MerchantSubscription | null> {
   const supabase = await createClient()
 
-  const [{ data: current }, { data: pending }, { data: biz }] = await Promise.all([
+  const [currentResult, pendingResult, businessResult] = await Promise.all([
     supabase
       .from('business_subscriptions')
       .select(
@@ -198,6 +208,11 @@ export async function getMySubscription(businessId: string): Promise<MerchantSub
       .eq('id', businessId)
       .maybeSingle(),
   ])
+
+  const readMessage = 'تعذر تحميل حالة الاشتراك. حاول إعادة تحميل الصفحة.'
+  const current = requireSuccessfulQuery(currentResult, readMessage)
+  const pending = requireSuccessfulQuery(pendingResult, readMessage)
+  const biz = requireSuccessfulQuery(businessResult, readMessage)
 
   // Keep an already-active plan as the current entitlement while an upgrade
   // request waits for admin approval. A pending row must never shadow it.
@@ -359,15 +374,19 @@ export async function getMerchantOrders(businessId: string, limit = 50): Promise
   if (!user || user.is_anonymous) return []
 
   // Verify ownership before any privileged lookup of buyer verification/history.
-  const { data: ownedBusiness } = await supabase
+  const ownershipResult = await supabase
     .from('businesses')
     .select('id')
     .eq('id', businessId)
     .eq('owner_profile_id', user.id)
     .maybeSingle()
+  const ownedBusiness = requireSuccessfulQuery(
+    ownershipResult,
+    'تعذر التحقق من ملكية النشاط. حاول إعادة تحميل الصفحة.',
+  )
   if (!ownedBusiness) return []
 
-  const { data, error } = await supabase
+  const ordersResult = await supabase
     .from('order_requests')
     .select(
       'id, order_code, status, items, notes, customer_name, customer_phone, created_at, customer_profile_id',
@@ -375,7 +394,11 @@ export async function getMerchantOrders(businessId: string, limit = 50): Promise
     .eq('business_id', businessId)
     .order('created_at', { ascending: false })
     .limit(limit)
-  if (error) return []
+  const data =
+    requireSuccessfulQuery(
+      ordersResult,
+      'تعذر تحميل الطلبات الحالية. حاول إعادة تحميل الصفحة.',
+    ) ?? []
 
   const rows = (data ?? []) as unknown as MerchantOrderRow[]
   const buyerIds = [
@@ -460,7 +483,7 @@ export type MerchantOffer = {
 
 export async function getMerchantOffers(businessId: string): Promise<MerchantOffer[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('offers')
     .select(
       'id, title, description, price, image_url, starts_at, ends_at, is_published, created_at',
@@ -469,7 +492,10 @@ export async function getMerchantOffers(businessId: string): Promise<MerchantOff
     .order('created_at', { ascending: false })
     .limit(100)
 
-  return (data ?? []) as MerchantOffer[]
+  return (requireSuccessfulQuery(
+    result,
+    'تعذر تحميل عروض نشاطك. حاول إعادة تحميل الصفحة.',
+  ) ?? []) as MerchantOffer[]
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -500,24 +526,27 @@ export async function getMyBranches(businessId: string): Promise<MerchantBranch[
 
   // Prove ownership with the registered signed-in session before using service-role access
   // to read private phone/WhatsApp fields that must not be publicly selectable.
-  const { data: ownedBusiness, error: ownershipError } = await supabase
+  const ownershipResult = await supabase
     .from('businesses')
     .select('id')
     .eq('id', businessId)
     .eq('owner_profile_id', user.id)
     .maybeSingle()
+  const ownedBusiness = requireSuccessfulQuery(
+    ownershipResult,
+    'تعذر التحقق من ملكية النشاط. حاول إعادة تحميل الصفحة.',
+  )
 
-  if (ownershipError || !ownedBusiness) return []
+  if (!ownedBusiness) return []
 
   let adminDb: ReturnType<typeof createServiceClient>
   try {
     adminDb = createServiceClient()
   } catch {
-    console.error('[merchant-data] branch contacts unavailable: service client is not configured')
-    return []
+    throw new Error('تعذر تجهيز اتصال آمن لقراءة فروع نشاطك. حاول إعادة تحميل الصفحة.')
   }
 
-  const { data, error } = await adminDb
+  const result = await adminDb
     .from('business_branches')
     .select(
       'id, business_id, name, area, address_text, latitude, longitude, phone, whatsapp, is_primary, is_active, sort_order',
@@ -526,11 +555,10 @@ export async function getMyBranches(businessId: string): Promise<MerchantBranch[
     .order('is_primary', { ascending: false })
     .order('sort_order', { ascending: true })
 
-  if (error) {
-    console.error('[merchant-data] failed to load own branches:', error.message)
-    return []
-  }
-  return (data ?? []) as MerchantBranch[]
+  return (requireSuccessfulQuery(
+    result,
+    'تعذر تحميل فروع نشاطك. حاول إعادة تحميل الصفحة.',
+  ) ?? []) as MerchantBranch[]
 }
 
 export type MerchantOrderFlow = {
