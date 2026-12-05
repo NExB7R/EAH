@@ -36,6 +36,20 @@ export const metadata: Metadata = {
   },
   description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
   manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'EAH',
+    statusBarStyle: 'black-translucent',
+  },
+  icons: {
+    apple: [
+      {
+        url: '/icon-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+      },
+    ],
+  },
   openGraph: {
     type: 'website',
     locale: 'ar_EG',

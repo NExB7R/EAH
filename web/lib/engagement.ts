@@ -58,10 +58,18 @@ function readPending(): PendingReview[] {
 // ─── Install tracking ───
 export function markInstallAccepted(): void {
   if (typeof window === 'undefined') return
-  localStorage.setItem(KEY_INSTALL_ACCEPTED, '1')
+  try {
+    localStorage.setItem(KEY_INSTALL_ACCEPTED, '1')
+  } catch {
+    // Installation state is best-effort when browser storage is unavailable.
+  }
 }
 
 export function isInstallAccepted(): boolean {
   if (typeof window === 'undefined') return false
-  return localStorage.getItem(KEY_INSTALL_ACCEPTED) === '1'
+  try {
+    return localStorage.getItem(KEY_INSTALL_ACCEPTED) === '1'
+  } catch {
+    return false
+  }
 }

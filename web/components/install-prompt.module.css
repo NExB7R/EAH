@@ -246,9 +246,21 @@
   box-shadow: 0 4px 16px rgba(168, 85, 247, 0.3);
 }
 
-.primaryBtn:hover {
+.primaryBtn:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 8px 24px rgba(168, 85, 247, 0.5);
+}
+
+.primaryBtn:disabled {
+  cursor: progress;
+  opacity: 0.72;
+  box-shadow: none;
+}
+
+.primaryBtn:focus-visible,
+.secondaryBtn:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
 }
 
 .secondaryBtn {
@@ -266,6 +278,17 @@
 .secondaryBtn:hover {
   border-color: var(--purple-primary);
   color: var(--text-secondary);
+}
+
+.installError {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(252, 165, 165, 0.32);
+  border-radius: var(--radius-md);
+  background: rgba(252, 165, 165, 0.08);
+  color: var(--red-bright);
+  font-size: 0.76rem;
+  line-height: 1.6;
 }
 
 @media (max-width: 480px) {
@@ -290,7 +313,8 @@
     animation: none;
   }
   .benefit,
-  .primaryBtn {
+  .primaryBtn,
+  .secondaryBtn {
     transition: none;
   }
   .primaryBtn:hover {

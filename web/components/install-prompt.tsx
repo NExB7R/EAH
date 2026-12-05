@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   InstallIcon,
   CloseIcon,
@@ -11,15 +11,9 @@ import {
   LampIcon,
   BellIcon,
 } from './icons'
+import { getFocusWrapTarget } from '@/lib/a11y/focus-trap'
+import { markInstallAccepted } from '@/lib/engagement'
 import styles from './install-prompt.module.css'
-
-// ═══════════════════════════════════════════════════════════
-// EAH — Install Prompt (2026)
-//   • يظهر عند حدث eah:show-install
-//   • iOS → تعليمات مصوّرة بالرموز
-//   • Android/Desktop → native prompt
-//   • 3 مستويات رفض (دقيقتين / أسبوع / أبداً)
-// ═══════════════════════════════════════════════════════════
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -28,96 +22,199 @@ type BeforeInstallPromptEvent = Event & {
 
 const KEY_DISMISSED_SOFT = 'eah-install-soft-dismiss'
 const KEY_DISMISSED_HARD = 'eah-install-hard-dismiss'
-const SOFT_COOLDOWN_MS = 3 * 60 * 1000 // 3 دقايق
+const SOFT_COOLDOWN_MS = 3 * 60 * 1000
 
 const BENEFITS = [
   {
     Icon: InstallIcon,
-    title: 'من غير متصفح',
-    desc: 'افتحها من أيقونة على الشاشة الرئيسية',
+    title: 'أيقونة على شاشتك',
+    desc: 'افتح EAH مباشرة من الشاشة الرئيسية',
   },
   {
     Icon: LampIcon,
-    title: 'أسرع بمرتين',
-    desc: 'تحميل فوري بدون انتظار',
+    title: 'تجربة مستقلة',
+    desc: 'استخدم المنصة في نافذة مخصصة بعيدًا عن تبويب المتصفح',
   },
   {
     Icon: BellIcon,
-    title: 'إشعارات فورية',
-    desc: 'العروض الجديدة توصلك أول بأول',
+    title: 'إشعارات باختيارك',
+    desc: 'فعّل التنبيهات من جهازك عندما تحتاج إليها',
   },
   {
     Icon: TargetIcon,
-    title: 'موقعك محفوظ',
-    desc: 'اكتشف اللي حواليك بضغطة',
+    title: 'موقعك بإذنك',
+    desc: 'اكتشاف الأنشطة القريبة لا يستخدم موقعك إلا بعد موافقتك',
   },
 ]
+
+function readInstallPreference(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeInstallPreference(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value)
+  } catch {
+    // Installation must remain available when browser storage is disabled.
+  }
+}
+
+function isAppleMobileDevice(): boolean {
+  const { userAgent, platform, maxTouchPoints } = window.navigator
+  return (
+    /iPad|iPhone|iPod/.test(userAgent) ||
+    (platform === 'MacIntel' && maxTouchPoints > 1)
+  )
+}
+
+function isStandaloneApp(): boolean {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    Reflect.get(window.navigator, 'standalone') === true
+  )
+}
 
 export default function InstallPrompt() {
   const [visible, setVisible] = useState(false)
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null)
   const [isIOS, setIsIOS] = useState(false)
   const [canNativeInstall, setCanNativeInstall] = useState(false)
+  const [installing, setInstalling] = useState(false)
+  const [installError, setInstallError] = useState<string | null>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (isStandaloneApp()) return
 
-    // خلاص مثبّت → خروج
-    if (window.matchMedia('(display-mode: standalone)').matches) return
-
-    const onPrompt = (e: Event) => {
-      e.preventDefault()
-      setDeferred(e as BeforeInstallPromptEvent)
+    const onPrompt = (event: Event) => {
+      event.preventDefault()
+      setDeferred(event as BeforeInstallPromptEvent)
       setCanNativeInstall(true)
     }
-    window.addEventListener('beforeinstallprompt', onPrompt)
+
+    const onInstalled = () => {
+      markInstallAccepted()
+      setDeferred(null)
+      setCanNativeInstall(false)
+      setInstalling(false)
+      setInstallError(null)
+      setVisible(false)
+    }
 
     const onShow = () => {
-      // رفض دائم
-      if (localStorage.getItem(KEY_DISMISSED_HARD)) return
+      if (readInstallPreference(KEY_DISMISSED_HARD)) return
 
-      // رفض مؤقت
-      const lastSoft = Number(localStorage.getItem(KEY_DISMISSED_SOFT) ?? 0)
-      if (Date.now() - lastSoft < SOFT_COOLDOWN_MS) return
+      const lastSoft = Number(readInstallPreference(KEY_DISMISSED_SOFT) ?? 0)
+      if (Number.isFinite(lastSoft) && Date.now() - lastSoft < SOFT_COOLDOWN_MS) return
 
-      const ua = window.navigator.userAgent
-      const ios = /iPad|iPhone|iPod/.test(ua) && !('MSStream' in window)
-      setIsIOS(ios)
+      setIsIOS(isAppleMobileDevice())
+      setInstallError(null)
       setVisible(true)
     }
+
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    window.addEventListener('appinstalled', onInstalled)
     window.addEventListener('eah:show-install', onShow)
 
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt)
+      window.removeEventListener('appinstalled', onInstalled)
       window.removeEventListener('eah:show-install', onShow)
     }
   }, [])
 
+  useEffect(() => {
+    if (!visible) return
+
+    const dialog = dialogRef.current
+    const previouslyFocusedElement =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousBodyOverflow = document.body.style.overflow
+    const getFocusableElements = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getAttribute('aria-disabled') !== 'true')
+
+    document.body.style.overflow = 'hidden'
+    dialog?.querySelector<HTMLElement>('[data-dialog-initial-focus]')?.focus()
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        writeInstallPreference(KEY_DISMISSED_SOFT, String(Date.now()))
+        setVisible(false)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusableElements = getFocusableElements()
+      const activeElement =
+        document.activeElement instanceof HTMLElement &&
+        focusableElements.includes(document.activeElement)
+          ? document.activeElement
+          : null
+      const focusIsOutsideDialog = !dialog?.contains(document.activeElement)
+      const wrapTarget = getFocusWrapTarget(
+        focusableElements,
+        activeElement,
+        event.shiftKey,
+        focusIsOutsideDialog,
+      )
+
+      if (wrapTarget) {
+        event.preventDefault()
+        wrapTarget.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousBodyOverflow
+      previouslyFocusedElement?.focus()
+    }
+  }, [visible])
+
   const dismissSoft = () => {
-    localStorage.setItem(KEY_DISMISSED_SOFT, String(Date.now()))
+    writeInstallPreference(KEY_DISMISSED_SOFT, String(Date.now()))
     setVisible(false)
   }
 
   const dismissHard = () => {
-    localStorage.setItem(KEY_DISMISSED_HARD, '1')
+    writeInstallPreference(KEY_DISMISSED_HARD, '1')
     setVisible(false)
   }
 
   const install = async () => {
-    if (!deferred) {
-      setVisible(false)
-      return
-    }
+    const pendingInstall = deferred
+    if (!pendingInstall || installing) return
+
+    // The browser's beforeinstallprompt event is single-use.
+    setDeferred(null)
+    setCanNativeInstall(false)
+    setInstalling(true)
+    setInstallError(null)
+
     try {
-      await deferred.prompt()
-      const choice = await deferred.userChoice
+      await pendingInstall.prompt()
+      const choice = await pendingInstall.userChoice
       if (choice.outcome === 'accepted') {
-        const { markInstallAccepted } = await import('@/lib/engagement')
         markInstallAccepted()
+        setVisible(false)
+      } else {
+        setInstallError('لم يكتمل التثبيت. يمكنك المحاولة لاحقًا من قائمة المتصفح.')
       }
-      setVisible(false)
     } catch {
-      setVisible(false)
+      setInstallError('تعذر فتح نافذة التثبيت. حدّث الصفحة وحاول مرة أخرى.')
+    } finally {
+      setInstalling(false)
     }
   }
 
@@ -126,10 +223,14 @@ export default function InstallPrompt() {
   return (
     <div className="eah-backdrop" onClick={dismissSoft}>
       <div
+        ref={dialogRef}
         className={`eah-modal ${styles.modal}`}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
+        aria-labelledby="eah-install-title"
+        aria-describedby="eah-install-description"
+        tabIndex={-1}
       >
         <button type="button" className="eah-close" onClick={dismissSoft} aria-label="إغلاق">
           <CloseIcon size={18} />
@@ -145,10 +246,11 @@ export default function InstallPrompt() {
           </span>
         </div>
 
-        <h2 className={styles.title}>ثبّت EAH</h2>
-        <p className={styles.subtitle}>تجربة أسرع، بدون متصفح — خدها على شاشتك الرئيسية.</p>
+        <h2 id="eah-install-title" className={styles.title}>ثبّت EAH</h2>
+        <p id="eah-install-description" className={styles.subtitle}>
+          ثبّت EAH للوصول إليها من أيقونة على شاشتك الرئيسية.
+        </p>
 
-        {/* iOS — خطوات مصوّرة */}
         {isIOS && !canNativeInstall ? (
           <div className={styles.iosSteps}>
             <div className={styles.iosStep}>
@@ -156,7 +258,7 @@ export default function InstallPrompt() {
               <div className={styles.iosBody}>
                 <strong>افتح زر المشاركة</strong>
                 <small>
-                  في شريط المتصفح تحت
+                  في شريط المتصفح
                   <ShareIcon size={14} className={styles.shareIcon} />
                 </small>
               </div>
@@ -164,30 +266,30 @@ export default function InstallPrompt() {
             <div className={styles.iosStep}>
               <span className={styles.iosNum}>2</span>
               <div className={styles.iosBody}>
-                <strong>اختار &quot;إضافة للشاشة الرئيسية&quot;</strong>
+                <strong>اختار «إضافة للشاشة الرئيسية»</strong>
                 <small>هتلاقيه في القائمة اللي هتفتح</small>
               </div>
             </div>
             <div className={styles.iosStep}>
               <span className={styles.iosNum}>3</span>
               <div className={styles.iosBody}>
-                <strong>اضغط &quot;إضافة&quot;</strong>
-                <small>ثانية واحدة والأيقونة هتبان</small>
+                <strong>اضغط «إضافة»</strong>
+                <small>هتظهر أيقونة EAH على شاشتك</small>
               </div>
             </div>
           </div>
         ) : (
           <ul className={styles.benefits}>
-            {BENEFITS.map((b) => (
-              <li key={b.title} className={styles.benefit}>
+            {BENEFITS.map((benefit) => (
+              <li key={benefit.title} className={styles.benefit}>
                 <span className={styles.benefitIcon}>
-                  <b.Icon size={16} />
+                  <benefit.Icon size={16} />
                 </span>
                 <div className={styles.benefitBody}>
-                  <strong className={styles.benefitTitle}>{b.title}</strong>
-                  <small className={styles.benefitDesc}>{b.desc}</small>
+                  <strong className={styles.benefitTitle}>{benefit.title}</strong>
+                  <small className={styles.benefitDesc}>{benefit.desc}</small>
                 </div>
-                <span className={styles.checkIcon}>
+                <span className={styles.checkIcon} aria-hidden="true">
                   <CheckIcon size={12} />
                 </span>
               </li>
@@ -195,14 +297,28 @@ export default function InstallPrompt() {
           </ul>
         )}
 
+        {installError && <p className={styles.installError} role="alert">{installError}</p>}
+
         <div className={styles.actions}>
-          {canNativeInstall ? (
-            <button type="button" className={styles.primaryBtn} onClick={install}>
+          {canNativeInstall && deferred ? (
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={install}
+              disabled={installing}
+              aria-busy={installing}
+              data-dialog-initial-focus
+            >
               <InstallIcon size={16} />
-              <span>ثبّت الآن</span>
+              <span>{installing ? 'جاري فتح التثبيت…' : 'ثبّت الآن'}</span>
             </button>
           ) : (
-            <button type="button" className={styles.primaryBtn} onClick={dismissSoft}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={dismissSoft}
+              data-dialog-initial-focus
+            >
               <span>تمام، فهمت</span>
             </button>
           )}
