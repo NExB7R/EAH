@@ -106,7 +106,7 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       category: 'محتوى',
       label: 'تقييمات معتمدة',
       status: n > 0 ? 'ready' : 'warning',
-      detail: n > 0 ? `${n} تقييم` : 'مفيش تقييمات — العملاء الجدد هيشوفوا نشاط بدون مراجعات',
+      detail: n > 0 ? `${n} تقييم` : 'مفيش تقييمات — المشترين الجدد هيشوفوا نشاط بدون مراجعات',
       weight: 2,
     })
   } catch {
