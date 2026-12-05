@@ -114,3 +114,16 @@
 ## سجلات QA التاريخية
 
 الـ50 نشاطًا والـ10 عروض الموجودة قبل هذا المسار ليست جزءًا من Registry الجديد. لا تستخدم `docs/seeds/cleanup.sql` ولا أي batch cleanup لحذفها. تنظيفها، إن لزم قبل الإطلاق، يحتاج جرد علاقات منفصلًا وموافقة مستقلة، ولا يُستخدم غياب owner كشرط للحذف أو الإخفاء.
+
+## Live verification — 2026-12-06 (read-only; backup still blocked)
+
+- Supabase connector confirmed project `npmpiivmdksdirrumbmt` is `ACTIVE_HEALTHY` on Postgres 17.6.1.166 in `eu-central-1`. The connector can inspect the database with read-only SQL, but does not expose a downloadable full logical-backup artifact; it is not a replacement for the required local dump.
+- The latest applied migration returned by Supabase is `20261106043104 rls_auth_initplan_optimization`. Later repository migrations dated 2026-11-20 through 2026-12-05 remain unapplied. Do not treat SQL files or CI checks as proof that live database protections are active.
+- Supabase table inventory reports RLS enabled for all listed `public` tables. This does not prove that each policy is safe.
+- A live read-only policy query reconfirmed broad policies: `profiles_authenticated_read` uses `true`; `businesses_public_select` allows every published row; `business_activities.activities_select_public`, `comment_likes.likes_public_read`, and `comment_thread_follows.ctf_read_all` use `true`; and `order_requests_customer_insert` permits `customer_profile_id IS NULL`. These require reviewed migrations and pgTAP verification after backup.
+- Current Supabase security findings: no critical-severity Advisor findings were returned, but warnings include 14 SECURITY DEFINER functions executable by `anon`, 69 executable by `authenticated`, and leaked-password protection disabled. Do not blanket-revoke SECURITY DEFINER grants; inspect intended caller contracts function-by-function.
+- Current performance findings include 149 multiple-permissive-policy findings and 4 RLS init-plan findings. These are separate from the immediate privacy-boundary fixes.
+- Extension inventory shows `pgtap` is available (default version 1.3.3) but not installed.
+- Local backup path did not complete: the Session Pooler URI was saved locally after project-ref validation; DNS resolved, but TCP to port 5432 timed out. Docker is not installed, and temporary Supabase CLI v2 execution terminated with `Illegal instruction`. No backup files or manifest were created.
+- Supabase Free projects do not receive automatic daily backups. A manual CLI dump is required unless the owner chooses a paid backup option. The CLI dump excludes managed Auth/Storage objects, so those require separate recovery planning.
+- No migration, extension installation, RLS/policy change, registry DDL, seed, cleanup, Auth/Storage write, or deployment was performed during this inspection.
