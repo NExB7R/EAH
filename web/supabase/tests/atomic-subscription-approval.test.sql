@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(33);
+SELECT plan(35);
 
 SELECT has_function(
   'public',
@@ -213,6 +213,23 @@ SELECT is(
    WHERE key = 'subscription_trial_runtime'),
   'true',
   'the trial controls are enabled only after the paired atomic migration is installed'
+);
+
+SELECT ok(
+  (SELECT features @> '["basic_stats"]'::jsonb
+   FROM public.subscription_plans
+   WHERE code = 'basic'),
+  'basic visitor and engagement indicators remain available on the free plan'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM public.subscription_plans
+    WHERE code <> 'basic'
+      AND features ? 'basic_stats'
+  ),
+  'basic_stats is not presented as a paid-only feature'
 );
 
 SELECT * FROM finish();
