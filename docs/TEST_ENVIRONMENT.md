@@ -54,9 +54,10 @@
 
 القراءة المباشرة لتعريف `public.search_businesses` في قاعدة EAH الحالية أثبتت أنه يرجع الأنشطة المنشورة دون استثناء `qa-test-*` أو `eah-qa-test-*`. بعض مسارات التطبيق كانت تخفي هذه البادئات في طبقة Next.js، لكن RPC مباشرة ظلت غير محمية. لذلك لا يجوز إنشاء أي Fixture منشور قبل تطبيق migrations الثلاثة التالية على نفس EAH بعد Backup:
 
-1. `docs/migrations/2026-12-02-public-business-qa-boundary.sql` — ينشئ `is_public_non_qa_business` ويضبط سياسة قراءة النشاط الأب والعروض والوسائط وطرق التواصل العامة
-2. `docs/migrations/2026-12-02-public-child-qa-boundary.sql` — يضبط سياسات الفروع والمواقع والتعليقات والتقييمات والتفاعلات والبيانات التابعة
-3. `docs/migrations/2026-12-02-public-search-definer-hardening.sql` — يحدّث RPC البحث ويقوي صلاحيات ومسارات SECURITY DEFINER
+1. `docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql` — يقصر `can_interact(uuid)` على حساب المستدعي، ويمنع anon من التنفيذ، مع السماح لـservice_role بعد تفويض الخادم.
+2. `docs/migrations/2026-12-02-public-business-qa-boundary.sql` — ينشئ `is_public_non_qa_business` ويضبط سياسة قراءة النشاط الأب والعروض والوسائط وطرق التواصل العامة
+3. `docs/migrations/2026-12-02-public-child-qa-boundary.sql` — يضبط سياسات الفروع والمواقع والتعليقات والتقييمات والتفاعلات والبيانات التابعة
+4. `docs/migrations/2026-12-02-public-search-definer-hardening.sql` — يحدّث RPC البحث ويقوي صلاحيات ومسارات SECURITY DEFINER
 
 امتداد `pgtap` متاح في المشروع لكنه غير مثبّت حاليًا. بعد Backup والمigrations، نفذ `CREATE EXTENSION IF NOT EXISTS pgtap` مرة واحدة، ثم شغّل `web/supabase/tests/public-qa-fixture-boundary.test.sql` باستخدام `pg_prove`. الاختبار الحالي يحتوي 85 assertion، ويغطي البادئتين القديم والجديد، ورفض القراءة المباشرة لحساب authenticated من غير مالك، وإبقاء السجلات العامة الحقيقية ظاهرة، وحواجز RPC وحقول إشعار الرد على التقييم. جميع Sentinels تُنشأ في Transaction وتنتهي بـROLLBACK. لا تثبت Registry ولا تبدأ Seeder إذا فشل assertion واحد.
 
@@ -73,7 +74,7 @@
 2. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
 3. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
 
-جرى إصلاح `reply_to_review` داخل Migration البحث لتستخدم `notification_type` و`deep_link` و`review_reply` بدل أسماء أعمدة غير موجودة في جدول الإشعارات. واختبار pgTAP تم توسيعه ليتأكد من إخفاء البادئتين معًا. لم تُطبق migrations على قاعدة EAH حتى الآن.
+جرى إصلاح `reply_to_review` داخل Migration البحث لتستخدم `notification_type` و`deep_link` و`review_reply` بدل أسماء أعمدة غير موجودة في جدول الإشعارات. واختبار pgTAP تم توسيعه ليتأكد من إخفاء البادئتين معًا. لم تُطبق migrations على قاعدة EAH حتى الآن. امتداد PGTAP غير مثبت وقت المراجعة.
 
 بعد تثبيتها، يتأكد Seeder قراءةً فقط أن `is_public_non_qa_business` ترجع false لعينة QA، وأن قراءة anon المباشرة للنشاط لا تعيد صفًا، وأن RPC البحث لا تعيد أي نشاط QA، وأن العروض المنشورة والموارد العامة التابعة مخفية. أي فشل يوقف الدفعة قبل التسجيل أو إنشاء الحسابات.
 
