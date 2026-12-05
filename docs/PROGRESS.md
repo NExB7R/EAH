@@ -1,3 +1,15 @@
+## تجهيز المعاينة الخاصة على Netlify من main — 2026-12-06
+
+- حدّثنا `netlify.toml` لتحديد `NEXT_PUBLIC_SITE_URL=https://main--eah-app.netlify.app` في سياق فرع `main` فقط؛ Production branch يبقى `netlify-prod-lock`، ولا يسمح هذا الإعداد بنشر Production.
+- حدّثنا `web/next.config.ts` لإضافة `X-Robots-Tag: noindex, nofollow, noarchive` تلقائيًا عند البناء على Netlify خارج سياق Production. تبقى رؤية المشروع والمعاينات Private هي طبقة الحماية الأساسية.
+- لم نثبت Netlify Next.js adapter يدويًا؛ Netlify يثبت OpenNext runtime تلقائيًا لتطبيقات Next.js الحديثة، والتطبيق الحالي Next.js 16.
+- فحوص GitHub على تغيير `next.config.ts` (commit `662b8bd8a4e34c8754add3464d64f631ec6a466a`) اجتازت TypeScript وESLint وPrettier للملفات المتغيرة وStylelint حتى آخر قراءة؛ Webpack Build وCodeQL ما زالا قيد التنفيذ حين تحديث هذا السجل. نجح Invariants وContext Map.
+- المعاينة الفعلية لم تُنشأ بعد. آخر إعداد Netlify موثق كان allowlist لفرع `netlify-qa` فقط، مع عدم وجود runtime environment variables في آخر جرد. لا يمكن تغيير إعدادات لوحة Netlify أو قراءة أسرارها عبر أدوات الربط المتاحة في هذه الجلسة.
+- المطلوب قبل أول بناء معاينة: استبدال فرع Branch Deploy المسموح من `netlify-qa` إلى `main` فقط، مع إبقاء Production branch `netlify-prod-lock` وخصوصية الموقع، ثم إضافة مفاتيح runtime الأساسية من مخزن الأسرار مباشرة إلى Netlify: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`. لا تُرسل هذه القيم في المحادثة. رابط المعاينة المتوقع: `https://main--eah-app.netlify.app`.
+- لم يتم تشغيل Netlify deploy أو Publish، ولم يحدث تغيير على Supabase أو DNS أو إعدادات Production.
+
+---
+
 ## معالجة خلل صياغة ملف النشاط وخصوصية صور المقيّمين — 2026-12-06
 
 - أصلحنا تلفًا نصيًا في `web/lib/data/business-detail.ts` كان يمنع TypeScript من تحليل دالة التقييمات وتعريف `ReviewStats`؛ الإصلاح في commit `6293c65a25a2ab57635cfd24b6007779a2ec151e`.
