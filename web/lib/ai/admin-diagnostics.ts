@@ -66,6 +66,8 @@ export function sanitizeAdminIncident(input: {
     .replace(/((?:api[_ -]?key|token|secret|password|authorization|cookie)\s*[:=]\s*)["']?[^\s"' ,;]+/gi, '$1[محجوب]')
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[بريد محجوب]')
     .replace(/(?:\+?\d[\d\s().-]{8,}\d)/g, '[رقم محجوب]')
+    .replace(/\b(?:user|profile|business|owner|actor|customer|merchant|request|order)[_-]?id\s*[:=]\s*["']?[^,\s;"']+/gi, '[معرّف محجوب]')
+    .replace(/\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\b/gi, '[معرّف محجوب]')
     .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[عنوان شبكة محجوب]')
     .replace(/https?:\/\/[^\s"'<>]+/gi, '[رابط محجوب]')
     .slice(0, 500)

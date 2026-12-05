@@ -73,3 +73,19 @@ describe('admin incident sanitization', () => {
     expect(incident.source).toBe('unknown')
   })
 })
+
+describe('admin incident identifier redaction', () => {
+  it('removes UUIDs and explicitly labelled record identifiers embedded in messages', () => {
+    const uuid = 'f18a2d4c-6b90-4e12-9a34-bc56d78e9012'
+    const incident = sanitizeAdminIncident({
+      severity: 'high',
+      source: 'server',
+      message: `user_id=${uuid}, business_id: 1234567890`,
+      createdAt: '2026-12-05T12:00:00.000Z',
+      resolved: false,
+    })
+    expect(incident.message).not.toContain(uuid)
+    expect(incident.message).not.toContain('1234567890')
+    expect(incident.message).toContain('[معرّف محجوب]')
+  })
+})
