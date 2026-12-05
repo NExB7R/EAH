@@ -58,7 +58,7 @@
 2. `docs/migrations/2026-12-02-public-child-qa-boundary.sql` — يضبط سياسات الفروع والمواقع والتعليقات والتقييمات والتفاعلات والبيانات التابعة
 3. `docs/migrations/2026-12-02-public-search-definer-hardening.sql` — يحدّث RPC البحث ويقوي صلاحيات ومسارات SECURITY DEFINER
 
-بعدها شغّل `web/supabase/tests/public-qa-fixture-boundary.test.sql` باستخدام Supabase CLI أو pgTAP. الاختبار الحالي يحتوي 85 assertion، ويغطي البادئتين القديم والجديد، ورفض القراءة المباشرة لحساب authenticated من غير مالك، وإبقاء السجلات العامة الحقيقية ظاهرة، وحواجز RPC وحقول إشعار الرد على التقييم. جميع Sentinels تُنشأ في Transaction وتنتهي بـROLLBACK. لا تثبت Registry ولا تبدأ Seeder إذا فشل assertion واحد.
+امتداد `pgtap` متاح في المشروع لكنه غير مثبّت حاليًا. بعد Backup والمigrations، نفذ `CREATE EXTENSION IF NOT EXISTS pgtap` مرة واحدة، ثم شغّل `web/supabase/tests/public-qa-fixture-boundary.test.sql` باستخدام `pg_prove`. الاختبار الحالي يحتوي 85 assertion، ويغطي البادئتين القديم والجديد، ورفض القراءة المباشرة لحساب authenticated من غير مالك، وإبقاء السجلات العامة الحقيقية ظاهرة، وحواجز RPC وحقول إشعار الرد على التقييم. جميع Sentinels تُنشأ في Transaction وتنتهي بـROLLBACK. لا تثبت Registry ولا تبدأ Seeder إذا فشل assertion واحد.
 
 بعد تركيب Registry، يكرر Seeder فحصًا حيًا عبر مفتاح anon/publishable: يجب أن ترجع دالة `is_public_non_qa_business` قيمة false لعينة QA تاريخية، ولا يظهر النشاط في REST، ولا يرجع RPC البحث صفًا يحمل أي بادئة QA، ولا تظهر العروض والموارد العامة التابعة. هذا الفحص للقراءة فقط ويحدث قبل تسجيل batch أو إنشاء حساب. لا يثبت هذا وحده كل جوانب RLS؛ pgTAP هو بوابة قاعدة البيانات، وفحص Seeder هو حاجز إضافي يمنع الخطأ التشغيلي.
 
