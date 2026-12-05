@@ -696,6 +696,21 @@ async function createOrderRequest(supabase, registry, businessId, customerId, it
   ) {
     await supabase.from('customer_order_stats').delete().eq('profile_id', customerId)
     await supabase.from('order_requests').delete().eq('id', data.id)
+    const candidateMonth = /^\d{4}$/.test(yearMonth || '') ? yearMonth : null
+    const candidateSequence = Number(data.monthly_seq)
+    if (candidateMonth && Number.isInteger(candidateSequence) && candidateSequence > 0) {
+      try {
+        await restoreOrderCounterSnapshot(supabase, {
+          year_month: candidateMonth,
+          expected_last_seq: candidateSequence,
+          previous_state: JSON.stringify(previousCounters.get(candidateMonth) ?? null),
+        })
+      } catch {
+        console.error('The invalid QA order response left a monthly counter requiring manual review.')
+      }
+    } else {
+      console.error('The invalid QA order response did not expose enough counter metadata for safe automatic rollback.')
+    }
     throw new Error('The QA order trigger returned an invalid monthly order sequence.')
   }
 
@@ -717,7 +732,10 @@ async function createOrderRequest(supabase, registry, businessId, customerId, it
     await supabase.from('customer_order_stats').delete().eq('profile_id', customerId)
     await supabase.from('order_requests').delete().eq('id', data.id)
     try {
-      await restoreOrderCounterSnapshot(supabase, orderCounterRecordKey)
+      const rollback = await restoreOrderCounterSnapshot(supabase, orderCounterRecordKey)
+      if (rollback.action === 'retain') {
+        console.error('The monthly counter was retained because another order advanced it; never lower a counter used by a real order.')
+      }
     } catch {
       console.error('The QA order counter rollback needs manual review; keep the partial batch registered.')
     }
