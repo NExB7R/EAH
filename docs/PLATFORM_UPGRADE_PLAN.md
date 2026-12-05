@@ -69,7 +69,6 @@
 | verified_badge | ✅ | ✅ | ✅ | ✅ |
 | public_stats | ✅ | ✅ | ✅ | ✅ |
 | basic_stats | ✅ | ❌ | ❌ | ❌ |
-| basic_stats | ✅ | ❌ | ❌ | ❌ |
 | featured_badge | ❌ | ✅ | ✅ | ✅ |
 | offers_gallery | ❌ | ✅ | ✅ | ✅ |
 | trend_eligibility | ❌ | ✅ | ✅ | ✅ |
