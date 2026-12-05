@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { SearchIcon, CloseIcon, FileTextIcon } from '@/components/icons'
 import AdminOrderCard from './order-card'
 import styles from './orders.module.css'
+import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 type Order = {
   id: string
@@ -16,6 +17,7 @@ type Order = {
   created_at: string
   expected_delivery_at: string | null
   payment_method: string | null
+  attachments: OrderAttachmentPreview[]
   business_name: string
   business_slug: string
   business_id: string
