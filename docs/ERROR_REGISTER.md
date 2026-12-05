@@ -900,10 +900,10 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 
 **الحالة: OPEN — يمنع Seed الأنشطة المنشورة والعروض حتى تطبيق migrations والتحقق.**
 
-- القراءة الحالية لسياسات RLS: `businesses_public_select` تسمح بقراءة الأنشطة المنشورة دون استثناء بادئتي QA. الـ50 نشاطًا الموجودون حاليًا كلهم منشورون وبادئة `qa-test-*`; واجهة التطبيق تستبعدهم، لكن سياسات REST الحالية لا تستبعدهم بنفسها.
-- ثلاث migrations في Git تعالج parent/child public boundary وSECURITY DEFINER search RPC. لم تطبق على قاعدة Supabase بعد.
-- تم تصحيح pgTAP لاختبار البادئتين `qa-test-*` و`eah-qa-test-*`، ومنع authenticated direct table access إلى `businesses` مع إبقاء discovery عبر `search_businesses`.
-- أضيف Seeder preflight يستخدم anon key للقراءة فقط ويتحقق من إخفاء QA business ونتيجة search RPC والموارد التابعة قبل Registry أو أي كتابة.
+- القراءة الحالية لسياسات RLS وتعريف الدوال: `businesses_public_select` تسمح بقراءة الأنشطة المنشورة دون استثناء بادئتي QA، و`public.search_businesses` الحية أيضًا ترجع الأعمال المنشورة دون استثناء `qa-test-*` أو `eah-qa-test-*`. الـ50 نشاطًا الموجودون حاليًا كلهم منشورون وبادئة `qa-test-*`؛ فلاتر Next.js لا تمنع استدعاء RPC مباشرة.
+- ثلاث migrations في Git تعالج parent/child public boundary وSECURITY DEFINER search RPC. أُصلح `reply_to_review` داخل Migration الأخيرة لاستخدام `notification_type/deep_link` وقيمة `review_reply`، مع assertions pgTAP على الأعمدة الحالية. لم تطبق على قاعدة Supabase بعد.
+- تم تصحيح pgTAP ليختبر البادئتين `qa-test-*` و`eah-qa-test-*` في REST وRPC البحث، ومنع authenticated direct table access إلى `businesses` مع إبقاء discovery العام عبر `search_businesses`. أُصلح dollar quoting في استعلامات الاختبار الثلاثة دون تغيير خطة الاختبار (85 assertion).
+- أضيف Seeder preflight يستخدم publishable/anon key للقراءة فقط ويتحقق من `is_public_non_qa_business` وanon REST وRPC البحث والعروض المنشورة والموارد العامة التابعة قبل Registry أو أي كتابة.
 - الإجراء: Backup خاص حديث، مراجعة Project Ref، تطبيق المigrations الثلاث بالترتيب، تشغيل pgTAP (85 assertions) بنجاح، ثم تثبيت Registry، ثم دفعة صغيرة. عند فشل الاختبار لا تُنفذ Seed/Cleanup.
 
 لم يحدث أي تغيير في RLS أو بيانات Supabase في هذه المراجعة.
