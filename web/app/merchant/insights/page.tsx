@@ -35,6 +35,7 @@ export default async function MerchantInsightsPage() {
             ? {
                 price_egp: subscription.plan.price_egp,
                 features: subscription.plan.features,
+                is_active: subscription.plan.is_active,
               }
             : null,
         }
