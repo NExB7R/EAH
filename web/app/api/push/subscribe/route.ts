@@ -2,14 +2,9 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
-import { isGoogleFcmEndpoint, isSecurePushEndpoint } from '@/lib/push/provider-policy'
 
 const schema = z.object({
-  endpoint: z
-    .string()
-    .url()
-    .max(4096)
-    .refine(isSecurePushEndpoint, { message: 'https_required' }),
+  endpoint: z.string().url().max(4096),
   keys: z.object({
     p256dh: z.string().min(1).max(1024),
     auth: z.string().min(1).max(1024),
@@ -52,9 +47,6 @@ export async function POST(request: Request) {
   }
 
   const { endpoint, keys } = parsed.data
-  if (isGoogleFcmEndpoint(endpoint)) {
-    return NextResponse.json({ ok: false, error: 'provider_not_supported' }, { status: 422 })
-  }
 
   const { error } = await supabase.from('push_subscriptions').upsert(
     {

@@ -23,10 +23,9 @@ export default function PushToggle() {
     startTransition(async () => {
       const res = await subscribeToPush()
       if (res.ok) {
-        setStatus('subscribed')
+        setStatus('granted')
         setMsg('تم تفعيل الإشعارات')
       } else {
-        setStatus(res.blocked ? 'blocked-provider' : await getPushStatus())
         setMsg(res.error)
       }
     })
@@ -72,32 +71,7 @@ export default function PushToggle() {
     )
   }
 
-  if (status === 'blocked-provider') {
-    return (
-      <div className={styles.card}>
-        <span className={styles.iconDanger}>
-          <AlertIcon size={20} />
-        </span>
-        <div className={styles.body}>
-          <h4 className={styles.title}>إشعارات المتصفح متوقفة</h4>
-          <p className={styles.desc}>
-            خدمة الإشعارات في هذا المتصفح تعتمد على Google FCM. لن ترسل EAH إشعارات عبرها؛
-            إشعارات حسابك داخل المنصة تظل متاحة.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleDisable}
-          disabled={pending}
-          className={`${styles.btn} ${styles.btnOff}`}
-        >
-          {pending ? '…' : 'إزالة الاشتراك'}
-        </button>
-      </div>
-    )
-  }
-
-  const isOn = status === 'subscribed'
+  const isOn = status === 'granted'
 
   return (
     <div className={`${styles.card} ${isOn ? styles.cardOn : ''}`}>
@@ -109,7 +83,7 @@ export default function PushToggle() {
         <p className={styles.desc}>
           {isOn
             ? 'هتوصلك إشعارات العروض والطلبات والتقييمات'
-            : 'فعّلها في المتصفحات التي توفر خدمة Push غير تابعة لـGoogle'}
+            : 'فعّلها عشان توصلك العروض الجديدة فوراً'}
         </p>
         {msg && <p className={styles.msg}>{msg}</p>}
       </div>
