@@ -101,7 +101,8 @@ export async function uploadImage(
           apiSecret: API_SECRET,
         })
       } catch {
-        console.error('[order-upload] authenticated image URL signing failed')
+        const removed = await destroyCloudinaryAuthenticatedAsset('image', data.public_id!)
+        if (!removed) console.error('[order-upload] rejected image asset cleanup failed')
         return { ok: false, error: 'تعذر تأمين رابط الصورة الخاصة' }
       }
     }
@@ -116,7 +117,10 @@ export type OrderVoiceUploadResult =
   | { ok: true; url: string; durationSeconds: number; mimeType: string }
   | { ok: false; error: string }
 
-async function destroyCloudinaryVideo(publicId: string): Promise<boolean> {
+async function destroyCloudinaryAuthenticatedAsset(
+  resourceType: 'image' | 'video',
+  publicId: string,
+): Promise<boolean> {
   if (!CLOUD_NAME || !API_KEY || !API_SECRET) return false
 
   const timestamp = Math.floor(Date.now() / 1000)
@@ -126,17 +130,19 @@ async function destroyCloudinaryVideo(publicId: string): Promise<boolean> {
     timestamp: String(timestamp),
     signature,
     api_key: API_KEY,
-    type: 'authenticated',
     invalidate: 'true',
   })
 
   try {
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/destroy`, {
-      method: 'POST',
-      body,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      signal: AbortSignal.timeout(15_000),
-    })
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/authenticated/destroy`,
+      {
+        method: 'POST',
+        body,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        signal: AbortSignal.timeout(15_000),
+      },
+    )
     if (!response.ok) return false
     const data = (await response.json()) as { result?: string }
     return data.result === 'ok' || data.result === 'not found'
@@ -219,7 +225,7 @@ export async function uploadOrderVoice(
       duration <= 0 ||
       duration > maxDurationSeconds
     ) {
-      const removed = await destroyCloudinaryVideo(data.public_id)
+      const removed = await destroyCloudinaryAuthenticatedAsset('video', data.public_id)
       if (!removed) {
         console.error('[order-upload] rejected voice asset cleanup failed')
       }
