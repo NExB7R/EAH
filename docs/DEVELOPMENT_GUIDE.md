@@ -113,7 +113,25 @@ The quality workflow must prove TypeScript, ESLint, Prettier, Stylelint, webpack
 
 For each change, inspect the exact commit's GitHub Actions. A check that failed before a runner starts is an infrastructure failure; a failing test, lint, audit or build after runner assignment is a code/dependency failure.
 
-Vercel deployments, project settings and production aliases are separate from GitHub CI. Do not deploy while the project's documented pause is active. A green CI run is not equivalent to launch approval.
+Hosting deployments are separate from GitHub CI. The owner-confirmed default is no Production deployment on any provider. Vercel Git auto-deployment is disabled in `web/vercel.json`; do not re-enable it. A green CI run is not equivalent to launch approval.
+
+### Temporary hosting mode — Netlify private branch deploy only
+
+**Owner decision (2026-12-05):** use Netlify Free temporarily for pre-launch review, without any Production release. This is not a permanent provider approval or permission to publish EAH publicly.
+
+- The Next.js application root is `web/`. Repository-root `netlify.toml` sets `base = "web"`; Netlify's managed OpenNext adapter should detect Next.js automatically. Do not pin or add an adapter dependency unless a reproduced build error requires it.
+- `netlify.toml` returns exit code 0 from the `production` and `deploy-preview` ignore contexts, which tells Netlify to skip those builds. This guard has not yet been validated by a live Netlify build.
+- In the Netlify account, create/import the GitHub site without making `main` the Production branch. Configure a dormant non-`main` branch as the Production branch, keep that branch untouched, and enable an individual branch deploy for `main` only under **Project configuration → Developer settings → Continuous deployment → Branches and deploy contexts**. The production ignore guard remains in place even if the UI is misconfigured.
+- Set project visibility to **Private**. On Free, private project access is restricted to the Team Owner. Do not assign a custom domain or modify DNS. Netlify's latest branch deploy may otherwise be indexable; project privacy is the required protection.
+- Keep the plan on **Free**, with no auto-recharge, paid upgrade, purchased credits, or optional paid add-ons. The published allowance is 300 credits/month. Branch deploys and Deploy Previews use 0 deploy credits, but runtime compute, bandwidth, and web requests still consume credits. Stop testing before the hard limit is exhausted.
+- Add environment variables only through Netlify's UI and only after checking which names are required by the code. Scope runtime secrets to the `branch-deploy` context; set `NEXT_PUBLIC_SITE_URL` to the exact private branch URL so the Server Actions origin allowlist can recognize it. Never copy every Vercel Production variable into Netlify or commit any values.
+- Keep the existing Supabase project and current data unchanged. Do not apply migrations, seed, clean, or move Storage as part of the hosting switch. Do not expose private customer data in the preview; use only approved pre-launch test records.
+- The seven schedules in `web/vercel.json` are Vercel Cron configuration; they do not become active on Netlify branch deploys. Netlify scheduled functions run only from a published Production deploy, which is intentionally blocked. Treat all scheduled jobs as inactive on the temporary preview and do not create a second scheduler.
+- The Netlify site has **not** yet been connected or deployed from this session. A private branch preview is not considered verified until the owner connects the account and the resulting deployment passes the route/auth/upload checks.
+
+### Production release authorization
+
+No Netlify or Vercel Production build, promotion, alias, custom domain, DNS change, or public release is allowed by default. `git.deploymentEnabled = false` keeps Vercel Git deployments off. `netlify.toml` skips Netlify Production and Deploy Preview contexts. Only a new explicit owner instruction to publish publicly can authorize removing the relevant release guard and performing a Production release. The 16 December 2026 reminder is review-only and grants no deployment permission.
 
 ## 8. Safe update and release workflow
 
