@@ -1,6 +1,6 @@
 import { test, expect, qaFixtureCredentials } from './fixtures'
 
-test.describe('Published business discovery (isolated QA data)', () => {
+test.describe('Published business discovery (pre-launch fixture data)', () => {
   test('search finds the published QA activity and never returns the QA draft', async ({ page }) => {
     const publishedSlug =
       process.env.EAH_E2E_PUBLISHED_BUSINESS_SLUG?.trim() ||
@@ -12,7 +12,7 @@ test.describe('Published business discovery (isolated QA data)', () => {
       ''
 
     if (!publishedSlug || !/^eah-e2e-public-[a-z0-9-]+$/.test(publishedSlug)) {
-      throw new Error('Set EAH_E2E_PUBLISHED_BUSINESS_SLUG to a published E2E activity slug in the isolated QA database.')
+      throw new Error('Set EAH_E2E_PUBLISHED_BUSINESS_SLUG to a published E2E activity slug in the pre-launch fixture database.')
     }
     if (!draftName) {
       throw new Error('Set EAH_E2E_DRAFT_BUSINESS_NAME to the exact name of an unpublished QA fixture.')
