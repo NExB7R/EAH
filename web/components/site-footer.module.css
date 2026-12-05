@@ -189,8 +189,8 @@
 /* Link groups */
 .columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
   max-width: 1140px;
   margin: 0 auto;
   padding: 26px 0 28px;

@@ -50,12 +50,19 @@ const COLUMNS = [
     ],
   },
   {
+    key: 'trust',
+    title: 'الثقة والشفافية',
+    Icon: ShieldCheckIcon,
+    links: [
+      { href: '/trust', label: 'السمعة والتوثيق', Icon: ShieldCheckIcon },
+    ],
+  },
+  {
     key: 'about',
-    title: 'عننا',
+    title: 'عن EAH',
     Icon: ShieldCheckIcon,
     links: [
       { href: '/about', label: 'مين إحنا', Icon: ShieldCheckIcon },
-      { href: '/trust', label: 'السمعة والتوثيق', Icon: ShieldCheckIcon },
       { href: '/contact', label: 'تواصل معانا', Icon: PhoneIcon },
       { href: '/support-palestine', label: 'دعم فلسطين', Icon: MapPinIcon },
       { href: '/help', label: 'المساعدة', Icon: ShieldCheckIcon },

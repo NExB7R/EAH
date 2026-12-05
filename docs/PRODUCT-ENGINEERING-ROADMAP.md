@@ -1,5 +1,5 @@
 # EAH — Product and engineering roadmap
-> Updated: 3 December 2026. This document is the working sequence, not a claim that every phase is complete.
+> Updated: 5 December 2026. This document is the working sequence, not a claim that every phase is complete.
 
 ## Product contract
 
@@ -44,27 +44,68 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 - Buyer, seller and admin labels follow the product contract; guest sees public discovery and seller onboarding only.
 - The admin navigation is grouped by platform health, activities, users/subscriptions, ads/announcements, trust/reports/fraud/audit, communications, and settings/profile. Direct routes replace nested query-tab shortcuts where dedicated pages exist.
 - Native list margins/padding are reset and menu touch rows maintain at least 44px height.
+- Public `/trust` is removed from “اكتشف المزيد” and placed under a dedicated “الثقة والمصداقية” menu section; the footer has a separate “الثقة والشفافية” column. Seller `/merchant/trust` remains inside the seller workspace because it is a different, role-specific surface.
 - **Acceptance still needed:** test every link while signed in as each role and as a visitor, including direct URL denial, mobile menu scrolling, single-current-section behavior, keyboard focus and a native 390px screenshot.
 
-### Phase 5 — Platform-wide design, performance and resilience
-**Not started as a full-platform pass.**
-- Inventory every public, account, merchant and admin route; establish shared tokens and responsive patterns.
-- Audit cards, forms, tables, empty/error/loading states, image sizes and lazy/eager loading.
-- Audit client bundle, data waterfalls, caching/revalidation, service-worker cache boundaries, offline queue and navigation transitions.
-- Audit route/server-action authorization, RLS, RPC grants, contact privacy, upload paths, rate limits, audit trails and secrets.
-- Add end-to-end QA for ownerless activity creation, optional owner linking, uploads, draft/publish, search, public detail, and role-permission boundaries.
+### Phase 5 — Platform-wide product, logic, design and operational intelligence
+**Full-platform pass not yet started. This is the required sequence; do not mark a phase complete without code, tests and evidence.**
+
+The work is organized around complete user journeys and domain rules—not isolated page makeovers.
+
+#### 5.1 — Product and route inventory
+- Build one route inventory for public discovery, activity details, buyer account, merchant workspace and admin workspace.
+- For each screen, document its primary user, goal, entry points, related data, permissions, loading/empty/error states and next action.
+- Identify duplicate routes, overlapping labels, dead ends, repeated controls and inconsistent navigation destinations. Preserve stable route URLs unless a migration and redirect plan are reviewed.
+
+#### 5.2 — Domain logic and single sources of truth
+- Trace each core rule from UI through server action/data layer to database policy: role, ownership, account standing, verification, publication, subscription entitlements, branches, order eligibility and public visibility.
+- Centralize reusable decisions in typed domain helpers; do not calculate the same eligibility differently in cards, pages, APIs and admin tools.
+- Distinguish “no data” from “could not load”; never convert database failures into zeros, empty success states or fake completion.
+- Keep public, buyer-private, seller-owned and admin-only data contracts explicit. Recheck cache boundaries and revalidation after every write.
+
+#### 5.3 — Journey-led experience and navigation
+- Public: discover → compare → understand the activity → contact or submit an eligible order.
+- Buyer: identity/security → favorites/follows → orders → notifications → reviews and rewards, with clear privacy explanations.
+- Merchant: one linked activity → profile and branches → availability/orders → offers/ads → insights → trust → subscription/settings.
+- Admin: platform pulse → prioritized exception → evidence/context → permitted action → audit trail and follow-up.
+- Keep exactly three registered role labels (الأدمن، البايع، المشتري); visitor remains a public-access state. A link being visible never grants permission.
+
+#### 5.4 — Unified design system and responsive audit
+- Define/verify shared tokens for typography, spacing, surfaces, borders, status colors, focus and motion; reuse existing primitives rather than introduce parallel visual systems.
+- Audit cards, page headers, forms, tables, dialogs, filters, drawers, notifications and dashboards for consistent hierarchy and Arabic RTL.
+- Make mobile the baseline. Verify 320/360/390px, tablet and desktop; preserve touch targets, keyboard access, visible focus, reduced motion and clear text contrast.
+- Every data-driven screen must have intentional loading, empty, partial-data, permission-denied and retryable-error states.
+
+#### 5.5 — Admin intelligence and safe assistance
+- Give the admin one operational overview ordered by severity and urgency, not a wall of raw metrics.
+- Group related alerts, explain impact and affected area, show what changed and when, and link to the exact screen/action.
+- For a problem, show: plain-language summary, evidence, likely cause, safe recommended action, expected effect and rollback/verification step.
+- AI may diagnose and suggest first. Read-only tools are the default; any write capability needs narrow server-side authorization, an explicit confirmation for consequential actions and an audit record. Never silently perform destructive or security-sensitive changes.
+- Notifications must be deduplicated, severity-aware and actionable; avoid sending one alert for every repeated symptom.
+
+#### 5.6 — Reliability, performance and security
+- Review query waterfalls, server/client boundaries, bundle size, image loading, caching, service-worker rules, offline queue retries and route transitions.
+- Review server actions/API routes, RLS/RPC grants, private contact data, upload ownership, rate limits, audit records, error reporting and secret handling.
+- Keep mutations idempotent where possible, handle partial failure explicitly and never show success before the write is confirmed.
+
+#### 5.7 — Release evidence and acceptance
+- Run automated checks on the exact code SHA, then role-based browser journeys and responsive screenshots on an isolated non-production environment.
+- Cover the admin activity lifecycle: create without owner, optionally link an existing platform user, add media, save draft, publish, find in search and open the public detail page.
+- Cover buyer/merchant order boundaries, seller ownership isolation, notifications, trust signals and public/private contact visibility.
+- Record the tested SHA, environment, viewport, fixture batch, result and remaining gaps. A skipped database or browser test remains unverified.
+
+**Current blockers:** no isolated EAH QA database is approved/connected, so database mutation/RLS and live fixture journeys are blocked. The hosting account is reported blocked, so hosted Preview/deployment and remote visual checks are unavailable. Do not use production data as a substitute.
 
 ## Development and release rules
 
-1. Start from a clean `main`; create a short-lived branch per bounded feature. Do not use direct production edits as a normal workflow.
-2. Run typecheck, lint, format check, Stylelint, unit tests, webpack build, dependency audit, dead-code scan, duplicate scan, invariants and CodeQL.
-3. Open a PR and review the exact merge candidate. A UI PR must include screenshots at 320px, 390px, tablet and desktop, plus keyboard and reduced-motion checks.
-4. Preview first. Merge only after review and required CI. Deploy only from the reviewed merge SHA; smoke-test production and keep the prior deployment available.
-5. Roll back code with a revert commit or a provider rollback. Do not rewrite shared history or use hard reset as a release procedure.
-6. Database migrations are separate release artifacts: additive, reviewed, applied and tested in a dedicated non-production database first. A code rollback does not reverse schema/data changes.
-7. If the only connected database is production, or the preview provider is blocked, record the test as blocked and do not improvise writes or claim an end-to-end pass.
+1. Work from the latest clean `main`. The owner-confirmed operating mode in `AGENTS.md` is direct work on `main` for routine tasks; do not create routine feature branches or PRs. Only one agent may write to the shared tree at a time.
+2. Keep each change bounded and review its exact diff. Add regression coverage for the behavior being changed; preserve route, role, data and permission contracts unless a reviewed change explicitly requires otherwise.
+3. Run the relevant TypeScript, lint, format, Stylelint, unit, build, audit, dead-code, duplication and invariant checks. Inspect CI for the exact commit SHA; an older green run does not validate new code.
+4. Use only an approved isolated non-production database for seeding, migrations, RLS/pgTAP and live browser journeys. If it is unavailable, record the check as blocked; never improvise against Production.
+5. Do not deploy, change hosting settings/secrets, create paid resources or apply database migrations without the owner's explicit approval and a reviewed rollback plan. A blocked Preview is not permission to route tests to Production.
+6. Update `PROGRESS.md`, `ERROR_REGISTER.md` and relevant canonical specifications when project status or decisions change. Keep generated `CONTEXT_MAP.md` generated by its script.
 
-## Current environment blockers — 3 December 2026
+## Current environment blockers — 5 December 2026
 
 - The connected Supabase project `npmpiivmdksdirrumbmt` is the EAH production database. All database inspections for this pass were read-only. No migrations, seed data, RLS changes or price updates were applied.
 - No isolated EAH QA database is connected; the CI RLS/pgTAP job deliberately skips when no dedicated non-production URL is supplied.

@@ -70,6 +70,10 @@ const PUBLIC_ITEMS: MenuItem[] = [
   { href: '/trends', label: 'الترند', Icon: TrendingUpIcon },
   { href: '/new', label: 'بدايات جديدة', Icon: SparklesIcon },
   { href: '/suggest', label: 'ارشحلك', Icon: TargetIcon },
+]
+
+// ─── معلومات الثقة العامة — منفصلة عن سمعة نشاط البايع ───
+const TRUST_ITEMS: MenuItem[] = [
   { href: '/trust', label: 'السمعة والتوثيق', Icon: ShieldCheckIcon },
 ]
 
@@ -154,6 +158,7 @@ const LEGAL_ITEMS: MenuItem[] = [
 
 const ALL_MENU_ITEMS: MenuItem[] = [
   ...PUBLIC_ITEMS,
+  ...TRUST_ITEMS,
   ...ACCOUNT_ITEMS,
   ...SELLER_SECTION,
   ...SELLER_ONBOARDING_ITEMS,
@@ -650,8 +655,36 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
             </>
           )}
 
-          {/* Bottom */}
+          {/* الثقة والسمعة العامة — ليست جزءًا من الاكتشاف ولا من نقاط المشاركة */}
           <div className={styles.divider} />
+          <div className={styles.sectionLabel}>
+            <ShieldCheckIcon size={14} />
+            <span>الثقة والمصداقية</span>
+          </div>
+          <ul className={styles.list}>
+            {TRUST_ITEMS.map(({ href, label, Icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className={styles.item}
+                  aria-current={activeHref === href ? 'page' : undefined}
+                  onClick={onClose}
+                >
+                  <span className={styles.itemIcon}>
+                    <Icon size={20} />
+                  </span>
+                  <span>{label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* معلومات المنصة والمساعدة */}
+          <div className={styles.divider} />
+          <div className={styles.sectionLabel}>
+            <InfoIcon size={14} />
+            <span>عن EAH والمساعدة</span>
+          </div>
           <ul className={styles.list}>
             {BOTTOM_ITEMS.map(({ href, label, Icon }) => (
               <li key={href}>
