@@ -34,7 +34,6 @@ async function logAudit(
 // ─── قبول اشتراك معلّق ───
 
 const approveSchema = z.object({
-  is_trial: z.boolean(),
   days: z.coerce.number().int().min(1).max(730),
 })
 
@@ -48,7 +47,7 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   const { data: sub, error: lookupError } = await ctx.supabase
     .from('business_subscriptions')
     .select(
-      'id, business_id, status, plan:subscription_plans(duration_days, trial_days), business:businesses(name, owner_profile_id)',
+      'id, business_id, status, plan:subscription_plans(duration_days), business:businesses(name, owner_profile_id)',
     )
     .eq('id', parsedId.data)
     .maybeSingle()
@@ -59,30 +58,17 @@ export async function approveSubscription(id: string, formData: FormData): Promi
     return { ok: false, error: 'الطلب اتعالج بالفعل أو لم يعد في انتظار الموافقة.' }
   }
 
-  const plan = sub.plan as unknown as {
-    duration_days?: number | null
-    trial_days?: number | null
-  } | null
-  const isTrial = formData.get('is_trial') === 'on'
-  const configuredDays = isTrial ? plan?.trial_days : plan?.duration_days
+  const plan = sub.plan as unknown as { duration_days?: number | null } | null
   const rawDays = String(formData.get('days') ?? '').trim()
   const parsed = approveSchema.safeParse({
-    is_trial: isTrial,
-    days: rawDays || configuredDays || 30,
+    days: rawDays || plan?.duration_days || 30,
   })
 
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
   }
 
-  // Never activate a trial through the non-atomic compatibility path.
-  if (parsed.data.is_trial && !(await isAtomicSubscriptionRuntimeReady())) {
-    return {
-      ok: false,
-      error: 'اعتماد التجارب متوقف حتى تثبيت مسار الاشتراكات الذري الآمن؛ لم يتم تغيير أي باقة.',
-    }
-  }
-
+  // Trial activation is handled only by the dedicated, owner-checked trial RPC.
   const now = new Date()
   const expires = new Date(now.getTime() + parsed.data.days * 24 * 60 * 60 * 1000)
   let usedAtomicApproval = true
@@ -96,7 +82,7 @@ export async function approveSubscription(id: string, formData: FormData): Promi
 
   const { error: atomicError } = await service.rpc('admin_approve_subscription_atomically', {
     p_subscription_id: parsedId.data,
-    p_is_trial: parsed.data.is_trial,
+    p_is_trial: false,
     p_days: parsed.data.days,
     p_actor_user_id: ctx.userId,
   })
@@ -143,8 +129,8 @@ export async function approveSubscription(id: string, formData: FormData): Promi
     const { data: updated, error: fallbackError } = await service
       .from('business_subscriptions')
       .update({
-        status: parsed.data.is_trial ? 'trial' : 'active',
-        is_trial: parsed.data.is_trial,
+        status: 'active',
+        is_trial: false,
         starts_at: now.toISOString(),
         expires_at: expires.toISOString(),
         approved_by: ctx.userId,
@@ -174,10 +160,12 @@ export async function approveSubscription(id: string, formData: FormData): Promi
       await createNotification({
         userId: biz.owner_profile_id,
         type: 'admin',
-        title: parsed.data.is_trial ? 'بدأت تجربتك ✓' : 'اشتراكك اتفعّل ✓',
-        body: parsed.data.is_trial
-          ? `عندك ${parsed.data.days} يوم تجربة مجانية على "${biz.name}"`
-          : `اشتراك "${biz.name}" شغّال لحد ${expires.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`,
+        title: 'اشتراكك اتفعّل ✓',
+        body:
+          'اشتراك "' +
+          biz.name +
+          '" شغّال لحد ' +
+          expires.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
         deepLink: '/merchant/subscription',
       })
     } catch (notificationError) {
@@ -189,7 +177,7 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   }
 
   await logAudit(ctx.supabase, 'subscription.approve', parsedId.data, {
-    is_trial: parsed.data.is_trial,
+    is_trial: false,
     days: parsed.data.days,
     approval_mode: usedAtomicApproval ? 'atomic' : 'single_active_fallback',
   })
