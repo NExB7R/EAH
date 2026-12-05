@@ -1,5 +1,18 @@
 # EAH — ERROR_REGISTER.md
 
+## استكمال هندسة اختبارات ما قبل الإطلاق — 2026-12-05
+
+| المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
+|---|---|---|---|
+| QA-SAME-PROJECT-PRELAUNCH-GUARD | CODE IMPLEMENTED — CI RUN 47557054041 IN PROGRESS AT LAST CHECK | تم تجهيز حارس لاستخدام Project Ref الحالي فقط عند مطابقة URL وProject Ref وURL التطبيق، مع وضع `same-project-prelaunch` وعبارة تأكيد ثابتة وmanifest لنسخة حديثة لا تتجاوز 7 أيام، وصلاحيات ملفات محلية خاصة وبصمات SHA-256. | لا تُشغّل أي Seed/Cleanup حتى إنشاء Backup محليًا وتثبيت Registry بعده. لا كتابة أو DDL نفذت على Supabase. |
+| QA-PRELAUNCH-BACKUP | CODE IMPLEMENTED — NOT RUN | أداة `npm run qa:backup:prelaunch` تنشئ roles/schema/data وmanifest. ملفات Auth وStorage المُدارة مستبعدة من Supabase CLI dump؛ هذه نسخة حماية لبيانات التطبيق وليست PITR أو استعادة كاملة. | تشغيل الأداة محليًا باستخدام `SUPABASE_DB_URL`، ومراجعة الملفات الخاصة والبصمات. لا تشارك Connection String أو المفاتيح. |
+| QA-ORDER-COUNTER-SIDE-EFFECT | CODE IMPLEMENTED — CI PENDING | Trigger `assign_order_code_v2` يستدعي `get_next_order_seq` ويزيد `public.order_counters` لكل طلب جديد. تم تعديل Seeder لقراءة لقطة العدادات قبل الطلب وتسجيل الشهر والرقم المخصص واللقطة السابقة. التنظيف يرجع العداد فقط إذا كانت زيادة QA منفردة؛ وإذا تحرك العداد لطلب آخر يحتفظ بالقيمة ولا يعيد استخدام رقم. | تأكد من QA fixture safety tests على أحدث SHA. لم يُنشأ طلب اختبار في قاعدة البيانات. |
+| QA-NO-PUBLIC-ANNOUNCEMENT-OR-ADMIN-INBOX | CODE + PLAN TESTS IMPLEMENTED — CI PENDING | جميع سجلات إعلانات QA أصبحت `is_active=false`، وتم حذف إشعار الأدمن من خطة Seeder. تظل الإشعارات لحسابات المشتري والبايع التجريبية فقط لتجنب تلويث صندوق الأدمن الحقيقي أو عرض بانر عام. | تحقق من اختبارات الخطة. لم تُكتب سجلات إعلانات أو إشعارات إلى قاعدة البيانات. |
+| QA-EXISTING-ADMIN-IDENTITY | CODE IMPLEMENTED — ADMIN ACCOUNT READ-ONLY | Seeder ينشئ ثلاثة حسابات اختبار فقط: مشتري وبايعين. يقرأ هوية الأدمن الحالية للتحقق من وجود دور `super_admin` وحساب/Profile مطابقين؛ لا ينشئه أو يغيّر دوره أو كلمة مروره أو ملفه. | دخول Playwright للأدمن يعتمد على متغيري البيئة المحليين `EAH_E2E_ADMIN_PHONE` و`EAH_E2E_ADMIN_PASSWORD`. لا تحفظهما في Git أو ملف Fixture. |
+| QA-REGISTRY-NOT-INSTALLED | PENDING MANUAL STEP — NO DB WRITES | جدولا `eah_qa_fixture_batches` و`eah_qa_fixture_records` غير موجودين في القراءة الأولى. تم تحديث SQL للسماح بتسجيل `order_counters` أيضًا. | بعد Backup فقط، نفذ `docs/qa/fixture-registry.sql` على EAH الصحيح، ثم تحقق من RLS وservice_role grants والجدولين. |
+| QA-CI-RLS-NOT-EXECUTED | SKIPPED — NOT A PASS | وظيفة RLS في تشغيل 47557054041 أنهت حارس منع الإنتاج فقط، وتخطت pgTAP وmigrations وRLS regression وRLS audit. | لا تدّعِ أن قاعدة البيانات أو سياسات RLS اجتازت الاختبار. سيظل CI يتخطى migrations على EAH لتجنب تغيير قاعدة العمل تلقائيًا. |
+
+
 ## تصحيح فحوص صحة النظام والإصلاحات الإدارية — 2026-12-05
 
 | المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
@@ -874,7 +887,7 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | المعرّف | الحالة | التفسير والحواجز |
 |---|---|---|
 | QA-SAME-PROJECT-PRELAUNCH | **OWNER APPROVED — GUARDED; NO LIVE SEED YET** | لا حاجة لقاعدة مستقلة قبل الإطلاق. يستخدم مشروع EAH الحالي فقط مع backup guard وconfirmation وRegistry. القراءة الأخيرة: 50 نشاطًا تاريخيًا qa-test-، 10 عروض، 3 اشتراكات، 24 سجل ثقة، دور أدمن واحد؛ Registry غير مركب. لا تُلمس السجلات القديمة. |
-| QA-EXISTING-ADMIN-IDENTITY | **CODE + UNIT TEST ADDED** | Seeder يطابق هاتف الأدمن المحلي مع profile.phone / phone_e164 وبريد Auth وRPC is_phone_registered، ويتوقف قبل تسجيل أي دفعة إذا لم يطابق الحساب الوحيد. لا ينشئ أدمنًا ثانيًا ولا يخزن كلمة مروره. |
+| QA-EXISTING-ADMIN-IDENTITY | **CODE IMPLEMENTED — CI IN PROGRESS** | Seeder يتحقق من وجود `super_admin` واحد فقط، ويطابق user_id بين `user_roles` و`profiles` وAuth. لا يفحص رقم الهاتف المحلي داخل Seeder ولا يقرأ أو يخزن كلمة مرور الأدمن أو يعدّل الحساب. Playwright يستخدم `EAH_E2E_ADMIN_PHONE` و`EAH_E2E_ADMIN_PASSWORD` من متغيرات محلية مستقلة للاختبار فقط. |
 | QA-LOCAL-BACKUP-SECRETS | **GITIGNORE HARDENED** | ملفات qa-test-credentials-*.local.json ومجلد web/.eah-prelaunch-backups مستثناة من Git. |
 | VERCEL-TRIAL-RESUME-2026-12-15 | **DEFERRED BY OWNER** | المالك أكد العودة المتوقعة 15 ديسمبر 2026 بعد انتهاء التجربة/الحد المجاني. لا تغييرات في الخطة أو الفوترة أو محاولات التفاف؛ إعادة فحص بعد التاريخ. |
 
