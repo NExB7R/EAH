@@ -237,6 +237,25 @@ test('rejects unsafe order counter snapshots and never lowers a concurrent count
   )
 })
 
+test('queries public child resources only through their QA business/comment foreign keys', () => {
+  assert.deepEqual(QA_PUBLIC_CHILD_VISIBILITY_SCOPES.business_activities, {
+    column: 'business_id',
+    relation: 'business',
+  })
+  assert.deepEqual(QA_PUBLIC_CHILD_VISIBILITY_SCOPES.business_follows, {
+    column: 'business_id',
+    relation: 'business',
+  })
+  assert.deepEqual(QA_PUBLIC_CHILD_VISIBILITY_SCOPES.comment_thread_follows, {
+    column: 'business_id',
+    relation: 'business',
+  })
+  assert.deepEqual(QA_PUBLIC_CHILD_VISIBILITY_SCOPES.comment_likes, {
+    column: 'comment_id',
+    relation: 'comments',
+  })
+})
+
 test('tracks every public child resource in the pre-seed RLS boundary probe', () => {
   assert.deepEqual([...QA_PUBLIC_CHILD_TABLES], [
     'business_activities',
