@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(24);
+SELECT plan(26);
 
 SELECT has_function(
   'public',
@@ -159,6 +159,22 @@ SELECT ok(
     AND position('status = ''expired''' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0
     AND position('new_basic_subscription_id' IN pg_get_functiondef('public.expire_business_subscriptions(timestamp with time zone, integer)'::regprocedure)) > 0,
   'expiry is serialized, date-bounded and restores the basic plan with an audit record'
+);
+
+SELECT is(
+  (SELECT value ->> 'atomic_rpc_version'
+   FROM public.app_settings
+   WHERE key = 'subscription_trial_runtime'),
+  '2',
+  'the atomic subscription migration marks runtime version 2 as installed'
+);
+
+SELECT is(
+  (SELECT value ->> 'enabled'
+   FROM public.app_settings
+   WHERE key = 'subscription_trial_runtime'),
+  'true',
+  'the trial controls are enabled only after the paired atomic migration is installed'
 );
 
 SELECT * FROM finish();
