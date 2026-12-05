@@ -24,7 +24,8 @@
     "test:e2e:ui": "playwright test --ui",
     "qa:seed:accounts": "node scripts/seed-qa-accounts.mjs",
     "qa:test": "node --test scripts/qa-fixture-policy.test.mjs scripts/qa-fixtures.test.mjs scripts/qa-fixture-plan.test.mjs",
-    "qa:fixtures": "node scripts/qa-fixtures.mjs"
+    "qa:fixtures": "node scripts/qa-fixtures.mjs",
+    "qa:backup:prelaunch": "node scripts/backup-prelaunch.mjs"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.6.3",
