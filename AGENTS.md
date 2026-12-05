@@ -11,6 +11,7 @@ Canonical product, permission and security decisions live in the linked document
 4. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
 5. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
 6. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
+7. `docs/qa/README.md` and `docs/qa/FIXTURE_COVERAGE.md` — mandatory fixture creation, registry, preview, bulk-cleanup commands and remaining data coverage. Use only an approved isolated QA project; never seed or clean production.
 
 ## Palestine solidarity and responsible sourcing
 

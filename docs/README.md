@@ -13,6 +13,7 @@
 7. [`CONTEXT_MAP.md`](./CONTEXT_MAP.md) — خريطة مولّدة للمسارات والمكونات؛ لا تعدّلها يدويًا.
 8. [`PROGRESS.md`](./PROGRESS.md) و[`ERROR_REGISTER.md`](./ERROR_REGISTER.md) — الحالة الحالية والديون المفتوحة؛ اقرأ أحدث قسم في بداية الملف، لا السجل التاريخي وحده.
 9. [`LAUNCH_PLAN.md`](./LAUNCH_PLAN.md) و[`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) — ترتيب التنفيذ وبوابات اعتماد الإطلاق.
+10. [`qa/README.md`](./qa/README.md) و[`qa/FIXTURE_COVERAGE.md`](./qa/FIXTURE_COVERAGE.md) — طريقة إنشاء دفعات QA وتنظيفها وما لم تُجهز بياناته بعد.
 
 ## الوكيل المحلي
 
@@ -30,7 +31,7 @@
 | المعمارية | [ARCHITECTURE](./ARCHITECTURE.md)، [CONTEXT_MAP](./CONTEXT_MAP.md) | الخريطة تُولّد من الكود |
 | الأمان والبيانات | [SECURITY](./SECURITY.md)، [DATABASE_RULES](./DATABASE_RULES.md)، [migrations](./migrations/) | لا تطبق migration على قاعدة EAH المتصلة أثناء التطوير |
 | التصميم | [DESIGN_SYSTEM](./DESIGN_SYSTEM.md)، [DESIGN_TOKENS](./DESIGN_TOKENS.md) | استخدم الرموز والمكونات القائمة |
-| الاختبار | [TESTING_GUIDE](./TESTING_GUIDE.md)، [QUALITY_GATES](./QUALITY_GATES.md)، [SCREENSHOT_PROTOCOL](./SCREENSHOT_PROTOCOL.md) | الاختبارات المتخطاة ليست ناجحة |
+| الاختبار | [TESTING_GUIDE](./TESTING_GUIDE.md)، [QUALITY_GATES](./QUALITY_GATES.md)، [SCREENSHOT_PROTOCOL](./SCREENSHOT_PROTOCOL.md)، [qa/README](./qa/README.md)، [qa/FIXTURE_COVERAGE](./qa/FIXTURE_COVERAGE.md) | الاختبارات المتخطاة ليست ناجحة؛ بيانات QA يجب أن تكون مسجلة وقابلة للتنظيف |
 | الإطلاق والتشغيل | [LAUNCH_PLAN](./LAUNCH_PLAN.md)، [LAUNCH_CHECKLIST](./LAUNCH_CHECKLIST.md)، [RESOURCE_BUDGET](./RESOURCE_BUDGET.md) | لا نشر قبل اجتياز P0 وموافقة المالك |
 | القيم والتوريد | [PALESTINE_POLICY](./PALESTINE_POLICY.md) | سياسة دعم فلسطين والمقاطعة ومراجعة الموردين؛ لا تضف مزودًا قبل مراجعتها |
 | سجل العمل | [PROGRESS](./PROGRESS.md)، [ERROR_REGISTER](./ERROR_REGISTER.md)، [LESSONS](./LESSONS.md) | حدّث الحالة الحالية والدليل بعد كل دفعة |

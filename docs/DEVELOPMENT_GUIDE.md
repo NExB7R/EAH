@@ -132,6 +132,7 @@ The owner-confirmed operating mode in `AGENTS.md` and `docs/CONSTITUTION.md` is 
 - A code rollback does not undo a database migration. Prefer additive, backward-compatible migrations; test them on an isolated QA database before any approved production release.
 - Do not run SQL migrations, seeds, cleanup, RLS changes or test-data writes against the connected EAH production project during development.
 - If isolated QA or hosted preview is unavailable, mark the affected verification as blocked. Do not replace a skipped test with an assumed pass.
+- Follow `docs/qa/README.md` for the only registered fixture lifecycle. Use its dedicated EAH_QA_* settings, batch preview, exact cleanup confirmation and allow-list; never run the seeder or cleanup against production.
 
 ## 9. Required hand-off in every task
 
