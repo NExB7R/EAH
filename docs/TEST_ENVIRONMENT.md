@@ -127,3 +127,11 @@
 - Local backup path did not complete: the Session Pooler URI was saved locally after project-ref validation; DNS resolved, but TCP to port 5432 timed out. Docker is not installed, and temporary Supabase CLI v2 execution terminated with `Illegal instruction`. No backup files or manifest were created.
 - Supabase Free projects do not receive automatic daily backups. A manual CLI dump is required unless the owner chooses a paid backup option. The CLI dump excludes managed Auth/Storage objects, so those require separate recovery planning.
 - No migration, extension installation, RLS/policy change, registry DDL, seed, cleanup, Auth/Storage write, or deployment was performed during this inspection.
+
+## Column-grant verification — 2026-12-06
+
+A second read-only query inspected column-level SELECT grants for `profiles` and `businesses`:
+
+- `authenticated` can SELECT many profile columns across rows under the live `profiles_authenticated_read USING (true)` policy, including `gender`, `default_area`, `is_premium`, `legend_points`, `trust_score`, `trust_tier`, streak/activity counters, avatar/privacy preferences, and timestamps. The `phone` column was not in the returned SELECT grant list. This is still broader than the intended self-only profile contract.
+- `anon` has a narrower public-column grant on `businesses`, but `authenticated` has a wider grant including `owner_profile_id`, `trust_score`, `trust_tier`, `trial_used`, moderation/rejection metadata, source and internal engagement fields. Because `businesses_public_select` also applies to `authenticated` for every published row, these columns require the pending business-boundary migration and pgTAP assertions before QA.
+- These findings are policy/privilege metadata only; no profile or business row content was exported. Do not broaden grants or attempt ad-hoc policy changes. Apply the reviewed migrations only after the verified local backup gate.
