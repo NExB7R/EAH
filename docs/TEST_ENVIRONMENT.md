@@ -35,7 +35,8 @@
 - `SUPABASE_DB_URL`: اتصال PostgreSQL المستخدم لأمر Backup فقط.
 - `EAH_QA_SUPABASE_URL`: عنوان Supabase للهدف الحالي.
 - `EAH_QA_ALLOWED_PROJECT_REF=npmpiivmdksdirrumbmt`.
-- `EAH_QA_SERVICE_ROLE_KEY`: مفتاح Service Role محلي؛ لا تحفظه في Git ولا تشاركه.
+- `EAH_QA_SERVICE_ROLE_KEY`: مفتاح Service Role محلي لـSeeder/Cleanup؛ لا تحفظه في Git ولا تشاركه.
+- `SUPABASE_SERVICE_ROLE_KEY`: يجب أن يساوي نفس المفتاح محليًا حتى تستخدم صفحات التطبيق ومسارات السيرفر نفس قاعدة EAH.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: مفتاح عام للقراءة فقط يستخدمه Seeder لاختبار حدود anon قبل الكتابة.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: مفتاح عام للقراءة فقط يستخدمه Seeder لاختبار anon boundary قبل الكتابة.
 - `NEXT_PUBLIC_SUPABASE_URL`: يجب أن يطابق الهدف نفسه.
