@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
-import { SELLER_TRIAL_DAYS } from '@/lib/subscription-policy'
+import { isMissingSellerTrialRpc, SELLER_TRIAL_DAYS } from '@/lib/subscription-policy'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Subscription Actions
@@ -190,6 +190,13 @@ export async function startFreeTrial(): Promise<Result> {
 
   if (error) {
     console.error('[startFreeTrial]', error.message)
+    if (isMissingSellerTrialRpc(error)) {
+      return {
+        ok: false,
+        error:
+          'نظام التجربة الآمن لم يُجهّز على قاعدة البيانات بعد؛ لم تبدأ التجربة ولم تتغير باقتك الحالية. يلزم اعتماد ترحيل الاشتراكات واختباره قبل التفعيل.',
+      }
+    }
     if (
       error.code === '23505' ||
       error.message.includes('business_subscriptions_one_active_idx')
@@ -197,10 +204,10 @@ export async function startFreeTrial(): Promise<Result> {
       return {
         ok: false,
         error:
-          'تفعيل التجربة الآمن لم يُجهّز على قاعدة البيانات بعد؛ لم يتم تغيير باقتك الحالية. يلزم تطبيق ترحيل الاشتراكات بعد اختباره على بيئة معزولة.',
+          'لم تبدأ التجربة بسبب اشتراك نشط أو تفعيل متزامن. حدّث الصفحة للتحقق من باقتك الحالية؛ لم يتم استبدالها.',
       }
     }
-    return { ok: false, error: 'تفعيل التجربة غير متاح مؤقتًا. لم يتم تغيير باقتك الحالية.' }
+    return { ok: false, error: 'تعذر تفعيل التجربة مؤقتًا. لم تبدأ التجربة ولم تتغير باقتك الحالية.' }
   }
 
   const result = data as { ok: boolean; error?: string } | null
