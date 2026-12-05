@@ -125,7 +125,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (95)
+## Components (97)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -224,6 +224,8 @@
 | `voice-search.tsx` | VoiceSearch | EAH — Voice Search Modal |
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
+| `workspace-error.tsx` | WorkspaceError | — |
+| `workspace-loading.tsx` | WorkspaceLoading | — |
 
 ## Lib (145)
 
