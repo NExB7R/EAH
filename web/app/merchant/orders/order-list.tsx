@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { FileTextIcon, SearchIcon, CloseIcon } from '@/components/icons'
 import OrderRow from './order-row'
 import styles from './orders.module.css'
+import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 type Order = {
   id: string
@@ -15,6 +16,7 @@ type Order = {
   customer_name: string | null
   customer_phone: string | null
   created_at: string
+  attachments: OrderAttachmentPreview[]
   buyerAccountLinked: boolean
   buyerPhoneVerified: boolean | null
   buyerCompletedOrders: number | null
