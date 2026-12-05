@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getCairoDayStart } from '@/lib/utils/timezone'
 import { requireSuccessfulQuery } from './query-result'
+import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
+import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Data
@@ -354,6 +356,7 @@ export type MerchantOrder = {
   customer_name: string | null
   customer_phone: string | null
   created_at: string
+  attachments: OrderAttachmentPreview[]
   buyerAccountLinked: boolean
   buyerPhoneVerified: boolean | null
   buyerCompletedOrders: number | null
@@ -361,9 +364,10 @@ export type MerchantOrder = {
 
 type MerchantOrderRow = Omit<
   MerchantOrder,
-  'buyerAccountLinked' | 'buyerPhoneVerified' | 'buyerCompletedOrders'
+  'buyerAccountLinked' | 'buyerPhoneVerified' | 'buyerCompletedOrders' | 'attachments'
 > & {
   customer_profile_id: string | null
+  attachments: unknown
 }
 
 export async function getMerchantOrders(businessId: string, limit = 50): Promise<MerchantOrder[]> {
@@ -389,7 +393,7 @@ export async function getMerchantOrders(businessId: string, limit = 50): Promise
   const ordersResult = await supabase
     .from('order_requests')
     .select(
-      'id, order_code, status, items, notes, customer_name, customer_phone, created_at, customer_profile_id',
+      'id, order_code, status, items, notes, customer_name, customer_phone, created_at, customer_profile_id, attachments',
     )
     .eq('business_id', businessId)
     .order('created_at', { ascending: false })
@@ -451,6 +455,7 @@ export async function getMerchantOrders(businessId: string, limit = 50): Promise
     customer_name: row.customer_name,
     customer_phone: row.customer_phone,
     created_at: row.created_at,
+    attachments: toOrderAttachmentPreviews(row.attachments),
     buyerAccountLinked: !!row.customer_profile_id,
     buyerPhoneVerified:
       row.customer_profile_id &&
