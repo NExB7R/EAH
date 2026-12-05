@@ -940,7 +940,7 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
-| SELLER-TRIAL-LEGACY-RPC-GATE | FAIL-CLOSED IN CODE — MIGRATION NOT APPLIED | القراءة المباشرة لقاعدة EAH وجدت `public.start_business_trial(uuid, integer, uuid)` بنسخة قديمة تستخدم `SECURITY DEFINER` و`search_path=public` ولا تحتوي تحقق المالك/الدور والقفل الذري ومنع استبدال اشتراك مدفوع. لم تظهر دوال `expire_business_subscriptions` أو `admin_approve_subscription_atomically` في كتالوج الدوال، ولم يوجد صف `app_settings.subscription_trial_runtime`. أضيف `isAtomicSubscriptionRuntimeReady()` ويشترط الرمز `atomic_rpc_version=3` لإظهار زر البايع أو تنفيذ منح الأدمن. أضيفت كتابة العلامة في نهاية migration الذرية واختبارا pgTAP لها. لا يوجد تشغيل لأي تجربة أو تحديث قاعدة بيانات في هذه الدفعة؛ مصالحة سجل migrations واختبار الترحيل يسبقان التفعيل. |
+| SELLER-TRIAL-LEGACY-RPC-GATE | FIXED IN CODE — VERSION 3 REQUIRED — MIGRATION NOT APPLIED | قاعدة EAH الحية ما زالت تملك RPC قديمة بـ`SECURITY DEFINER` و`search_path=public` ولا يوجد صف `app_settings.subscription_trial_runtime`. تم الآن توحيد ضوابط الكود والـMigration: النشاط منشور، المالك مرتبط بدور `merchant`، التجربة لم تُستخدم، لا تستبدل باقة مدفوعة، ومدة RPC تطابق `subscription_plans.trial_days`. إجراء الأدمن يقرأ المالك والدور ومدة الخطة من الخادم؛ واجهة الأدمن تعرض نفس المدة والمزايا؛ Seeder يقرأ مدة الخطة ولا يثبت 30 يومًا. كل الواجهات وQA تشترط `atomic_rpc_version=3`. فحص قراءة فقط أكد غياب marker الحي وعدم وجود تجارب نشطة؛ لا DDL/DML أو migration أو seed نفذ على Supabase. |
 
 
 ## بوابة اعتماد تجربة الأدمن — 2026-12-05
