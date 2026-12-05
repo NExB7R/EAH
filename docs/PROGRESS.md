@@ -2155,9 +2155,9 @@
 
 ## حاجز RLS قبل أول Seed على مشروع EAH الحالي — 2026-12-05
 
-- القراءة المباشرة لـ`pg_policies` أثبتت أن سياسة `businesses_public_select` الحالية لا تستثني بادئتي QA. جميع الأنشطة الحالية الخمسون منشورة وبادئة `qa-test-*`، ولذلك قد تُقرأ مباشرة عبر REST رغم إخفائها في واجهة Next.js. الموارد التابعة تخضع لشروط سياساتها المنشورة/العامة.
+- القراءة الحية لسياسة `businesses_public_select` أثبتت أن القراءة المباشرة للأنشطة المنشورة لا تستثني بادئتي QA. كما أثبت تعريف `public.search_businesses` الحي أنه لا يستبعد `qa-test-*` أو `eah-qa-test-*`؛ لذلك يمكن استدعاء RPC مباشرة رغم الفلاتر الموجودة في بعض مسارات Next.js. هناك 50 نشاطًا تاريخيًا منشورًا و10 عروض قائمة في هذه العينة.
 - تمت مراجعة أن قائمة الاستكشاف وتفاصيل النشاط والطلب تقرأ من الطبقة الخادمية/الخدمة، وبحث المشتري يستخدم RPC؛ كما أن صفحات البايع تقرأ بيانات أنشطته حسب الملكية. لذلك تقييد القراءة المباشرة لجدول `businesses` على anon مع إبقاء RPC العامة وقراءة المالك/الأدمن هو المقصود لحماية owner_profile_id.
 - عُدّل pgTAP ليتوقع رفض القراءة المباشرة للجدول من authenticated ويستمر في توقع ظهور السجل العام عبر `search_businesses`. كما أضيف sentinel للبادئة الجديدة `eah-qa-test-*` بجانب القديمة `qa-test-*`.
-- أضيف فحص RLS للقراءة فقط داخل Seeder: يرفض البذر ما لم تختفِ عينة QA القديمة من anon REST وRPC البحث ومواردها التابعة. لا ينشئ أو يعدل بيانات.
-- الملفات الثلاثة المطلوبة قبل Registry/Seed: public-business boundary، public-child boundary، public search/SECURITY DEFINER hardening. اختبار pgTAP ذو 85 assertion يجب أن ينجح قبل تثبيت Registry.
+- أضيف فحص Seeder للقراءة فقط قبل Registry/batch: يتطلب أن يرجع `is_public_non_qa_business` false، وألا تظهر عينة QA في anon REST أو RPC البحث أو العروض المنشورة والموارد العامة التابعة. لا ينشئ أو يعدل بيانات.
+- الملفات الثلاثة المطلوبة قبل Registry/Seed: public-business boundary، public-child boundary، public search/SECURITY DEFINER hardening. تم تعديل `reply_to_review` لاستخدام أعمدة `notification_type/deep_link` الحالية وقيمة `review_reply`. اختبار pgTAP ذو 85 assertion يغطي البادئتين في parent/search ويحمي تعريف RPC؛ يجب أن ينجح قبل تثبيت Registry.
 - لم تطبق أي migration أو Registry على قاعدة EAH في هذه الجلسة؛ يلزم Backup خاص حديث وتطبيق SQL بعد مراجعة المالك.
