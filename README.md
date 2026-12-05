@@ -31,7 +31,7 @@
 | Styling | CSS Modules |
 | Backend | Supabase (Postgres + Auth + Storage + Realtime) |
 | Images | Cloudinary |
-| Hosting | Vercel |
+| Hosting | Netlify Free (temporary private `main` branch preview only; connection pending); Vercel Git auto-deploy disabled; Production requires explicit owner approval |
 | Push | Web Push (VAPID) |
 
 ## طريقة العمل
