@@ -74,6 +74,13 @@
 - لم يظهر في البحث عن مسارات الإدخال سوى Server Action الطلب وSeeder، وكلاهما يرسل معرف حساب. Server Action يتحقق من الجلسة والملكية والنشر وقبول الطلبات والإعدادات ووقت التوقف وETA. لذا لا يوجد مسار ضيف نشط في واجهة التطبيق، لكن direct REST يظل أوسع من عقد الخادم.
 - سُجلت النتيجة `ORDER-RLS-NULL-CUSTOMER-01` (P2). لا يُعد هذا انتحال UUID لحساب آخر لأن سياسة المالك الذاتي تمنع ذلك؛ المسار المرصود هو طلب يتيم بـNULL وقد يتجاوز منع الطلب الذاتي وبوابات قبول الطلبات. يلزم حسم دعم guest orders قبل تغيير السياسة. لا DDL/DML أو سياسة حية تغيرت.
 
+### قراءة مباشرة غير مقيدة لأعمدة النشاط المنشور — 2026-12-05
+
+- **تسريب مؤكد:** `has_table_privilege('authenticated','public.businesses','SELECT') = true`، والسياسة الحية `businesses_public_select` هي PERMISSIVE للأدوار `anon,authenticated` وشرطها الوحيد `is_published=true`. هذا يمنح أي حساب مسجل قراءة كل الأعمدة على كل نشاط منشور، بما فيها `owner_profile_id`, `trust_score`, `trust_tier`, `legend_points`, `rejection_reason`, `rejected_by`, `claimed_by_user_id`, `trial_used`, وحقول التوثيق والإدارة. هذا يتجاوز إسقاط `search_businesses` المحدود ويكشف metadata داخلية.
+- فحص البيانات الحي: 50 نشاطًا منشورًا من أصل 50، وكلها تحمل بادئات QA. RPC `search_businesses` متاحة لـanon/authenticated ونسختها الحية لا تستبعد QA. يوجد 10 عروض منشورة حالياً على هذه الأنشطة؛ سياسة العروض لا تفحص أن النشاط الأب غير QA. أما 50 وسيلة التواصل فهي جميعًا من النوع `phone` وغير public، ولا تسمح بها سياسة القراءة العامة؛ لا يوجد دليل على كشفها للزوار.
+- الإصلاح موجود في Git: `2026-12-02-public-business-qa-boundary.sql` تقصر القراءة المباشرة إلى anon وتضيف استثناء QA، وتُبقي سياسات owner/admin؛ و`2026-12-02-public-search-definer-hardening.sql` تضيق RPC البحث؛ و`2026-12-02-public-child-qa-boundary.sql` تحمي العروض والموارد التابعة. اختبار pgTAP `public-qa-fixture-boundary.test.sql` يحتوي 85 assertion ويغطي هذه الحدود.
+- الحالة: **P1 — LIVE DB EXPOSED — THREE MIGRATIONS IN GIT, NOT APPLIED**. لا DDL/DML أو تغيير grants/سياسات نفذ على Supabase الحي.
+
 ### نتائج التحقق المباشر من Supabase
 
 - Advisor يعرض **14** دالة `SECURITY DEFINER` متاحة لـ`anon` و**69** متاحة لـ`authenticated`. هذه تحذيرات صلاحيات يجب فرز كل دالة فيها بحسب جسمها والغرض منها؛ ليست 83 ثغرة مثبتة.
