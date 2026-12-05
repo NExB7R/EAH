@@ -83,9 +83,13 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
     role: 'رفع صور الأنشطة والحسابات ومعالجتها',
     reason: 'الكيان القانوني Cloudinary Ltd مسجل في إسرائيل وفق سجل LEI؛ لذلك لا نعتبره موردًا متوافقًا.',
     interim: 'يستمر مؤقتًا فقط حتى نقل الصور والروابط القديمة دون كسر صفحات الأنشطة أو الحسابات.',
-    target: 'تخزين كائنات ذاتي الاستضافة ومعالجة صور ذاتية على خادم ومضيف يتم تدقيقهما قبل التعاقد.',
+    target: 'المرشحان الفنيان قيد التقييم: Garage أخف للصغير/المتوسط (AGPLv3)، أو SeaweedFS بواجهة S3 أوسع وترخيص Apache-2.0. لا نعتمد أيًا منهما قبل اختبار التشغيل والنسخ الاحتياطي وتدقيق الخادم ومركز البيانات. نستبعد MinIO OSS القديم لأنه أُرشف ولم يعد يتلقى إصلاحات أمنية؛ خط AIStor النشط تجاري الترخيص.',
     sources: [
       { label: 'سجل Cloudinary القانوني (LEI)', url: 'https://lei.bloomberg.com/leis/view/254900QBWWT6EU7FCN71' },
+      { label: 'Garage — تخزين S3 ذاتي (AGPLv3)', url: 'https://github.com/deuxfleurs-org/garage' },
+      { label: 'SeaweedFS — S3 ذاتي (Apache-2.0)', url: 'https://github.com/seaweedfs/seaweedfs' },
+      { label: 'MinIO OSS — مستودع مؤرشف', url: 'https://github.com/minio/minio' },
+      { label: 'MinIO — حالة الترخيص والصيانة', url: 'https://www.min.io/pricing' },
     ],
   },
   {
