@@ -25,7 +25,9 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 - The seller trial is a rolling 30-day entitlement on the existing `featured_monthly` plan, available once per published business after a merchant owner is explicitly linked, regardless of whether the seller or admin created the listing. Unowned listings are never trial-eligible.
 - The trial starts only when the owner explicitly starts it; the public launch date does not shorten an individual seller's 30 days.
 - Trial feature access must use the same plan-feature and date checks as paid subscriptions. A trial receives only features actually present on its plan.
-- The current `featured_monthly` plan includes basic stats, offers, featured badge, trend eligibility and review replies; it does not include `full_stats` or `featured_home`. Do not promise those features during this trial.
+- Basic visitor/engagement indicators are part of the free Basic experience; the subscription catalogue is normalized to show `basic_stats` only on Basic, with a staged data migration to reconcile the stored feature arrays. The trial's incremental benefits are offers, featured badge, trend eligibility and review replies.
+- Verification remains independent of subscription: no plan grants a verified badge before admin approval.
+- The current `featured_monthly` trial does not include `full_stats` or `featured_home`. Do not promise advanced reports or guaranteed homepage placement during this trial.
 - At expiry, the existing atomic expiry path restores the free basic plan. No auto-charge, card capture, paid conversion, review incentive or data deletion is part of the trial.
 - Admin approval of a pending paid-plan request is paid-only. Trials are granted only through the dedicated owner-checked `start_business_trial` path; manual admin grants remain one-time and require a linked owner.
 - Runtime activation is fail-closed through `app_settings.subscription_trial_runtime` with `atomic_rpc_version=2`; an older RPC with the same name is not sufficient.
