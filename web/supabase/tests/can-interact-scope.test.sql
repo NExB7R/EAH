@@ -34,7 +34,7 @@ SELECT ok(
 SELECT ok(
   position('p_user_id IS DISTINCT FROM v_caller_id' IN
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) > 0
-  AND position('auth.role()' IN
+  AND position('auth.jwt()' IN
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) > 0
   AND position('auth.uid()' IN
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) > 0
