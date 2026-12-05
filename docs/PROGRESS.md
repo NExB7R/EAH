@@ -2149,3 +2149,15 @@
 - **اختبارات البرمجيات:** أحدث كود اختبارات وSeeder عند SHA `ca156b44d43d2a1283ad46b44b458a399c78ffdb`. Quality Gate run [47557163758](https://github.com/NExB7R/EAH/actions/runs/47557163758) وCodeQL [47557163703](https://github.com/NExB7R/EAH/actions/runs/47557163703) كانا قيد التشغيل عند آخر تحقق؛ Invariants [47557163769](https://github.com/NExB7R/EAH/actions/runs/47557163769) وContext Map [47557163747](https://github.com/NExB7R/EAH/actions/runs/47557163747) نجحا. وظيفة RLS تخطت pgTAP وmigrations وRLS regression وRLS Audit؛ لا تسجلها نجاحًا.
 - **الفشل السابق:** تشغيل QA على SHA `0c96b21dc32c03673d0739137080bc371f2957db` فشل عند استيراد `loadEnvConfig` من `@next/env` بصيغة ESM. تم تحويل أدوات Backup وSeeder والتنظيف إلى `createRequire`، وأضيفت تغطية عدّاد الطلب. التشغيل الأحدث هو المرجع بعد اكتماله.
 - **حالة Supabase:** لا Backup حي، ولا Registry DDL، ولا Seed/Cleanup، ولا تعديل بيانات أو schema أو RLS أو Auth أو Storage في هذه الدفعة. لا Deploy أو تغيير Vercel.
+
+
+---
+
+## حاجز RLS قبل أول Seed على مشروع EAH الحالي — 2026-12-05
+
+- القراءة المباشرة لـ`pg_policies` أثبتت أن سياسة `businesses_public_select` الحالية لا تستثني بادئتي QA. جميع الأنشطة الحالية الخمسون منشورة وبادئة `qa-test-*`، ولذلك قد تُقرأ مباشرة عبر REST رغم إخفائها في واجهة Next.js. الموارد التابعة تخضع لشروط سياساتها المنشورة/العامة.
+- تمت مراجعة أن قائمة الاستكشاف وتفاصيل النشاط والطلب تقرأ من الطبقة الخادمية/الخدمة، وبحث المشتري يستخدم RPC؛ كما أن صفحات البايع تقرأ بيانات أنشطته حسب الملكية. لذلك تقييد القراءة المباشرة لجدول `businesses` على anon مع إبقاء RPC العامة وقراءة المالك/الأدمن هو المقصود لحماية owner_profile_id.
+- عُدّل pgTAP ليتوقع رفض القراءة المباشرة للجدول من authenticated ويستمر في توقع ظهور السجل العام عبر `search_businesses`. كما أضيف sentinel للبادئة الجديدة `eah-qa-test-*` بجانب القديمة `qa-test-*`.
+- أضيف فحص RLS للقراءة فقط داخل Seeder: يرفض البذر ما لم تختفِ عينة QA القديمة من anon REST وRPC البحث ومواردها التابعة. لا ينشئ أو يعدل بيانات.
+- الملفات الثلاثة المطلوبة قبل Registry/Seed: public-business boundary، public-child boundary، public search/SECURITY DEFINER hardening. اختبار pgTAP ذو 83 assertion يجب أن ينجح قبل تثبيت Registry.
+- لم تطبق أي migration أو Registry على قاعدة EAH في هذه الجلسة؛ يلزم Backup خاص حديث وتطبيق SQL بعد مراجعة المالك.

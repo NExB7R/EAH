@@ -1,5 +1,6 @@
 -- Public data visibility and sensitive SECURITY DEFINER RPC regression tests.
--- Run only after the three 2026-12-02 public QA boundary migrations on the isolated QA database.
+-- Run only after the three 2026-12-02 boundary migrations, a verified private backup and exact pre-launch target confirmation.
+-- Approved target: dedicated QA or owner-approved same-project EAH pre-launch mode. This test rolls back all sentinels.
 BEGIN;
 
 SELECT plan(83);

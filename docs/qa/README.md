@@ -60,22 +60,40 @@ npm run qa:backup:prelaunch
 
 ```bash
 export EAH_QA_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL"
+export SUPABASE_URL="$EAH_QA_SUPABASE_URL"
 export EAH_QA_ALLOWED_PROJECT_REF="npmpiivmdksdirrumbmt"
 export EAH_QA_TARGET_MODE="same-project-prelaunch"
 export EAH_PRELAUNCH_CONFIRMATION="I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB"
 export EAH_PRELAUNCH_BACKUP_MANIFEST="/absolute/path/to/manifest.json"
 export EAH_QA_SERVICE_ROLE_KEY="<the-current-EAH-service-role-key>"
+export NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY"
 export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 ```
 
-- يجب أن يكون `NEXT_PUBLIC_SUPABASE_URL` هو EAH نفسه؛ فحص التطبيق وهدف Seeder يجب أن يتطابقا.
+- يجب أن يكون `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` يجب أن يشيرا إلى EAH نفسه؛ فحص التطبيق وهدف Seeder يجب أن يتطابقا. يتطلب فحص RLS العام أيضًا `NEXT_PUBLIC_SUPABASE_ANON_KEY` للقراءة فقط.
 - `EAH_QA_SERVICE_ROLE_KEY` مفتاح محلي فقط، ولا تستخدم متغيرًا عامًا يشير إلى مشروع آخر.
 - تأكد يدويًا من Project Ref داخل لوحة Supabase قبل تنفيذ أي SQL.
 
-بعد Backup فقط، افتح SQL Editor في مشروع EAH الصحيح ونفذ الملف الكامل `docs/qa/fixture-registry.sql` مرة واحدة. الملف ينشئ جدولي Registry مع RLS مفعّل، ويسحب صلاحيات `PUBLIC/anon/authenticated` ويمنح `service_role` فقط. لا ينشئ حسابات أو أنشطة أو يحذف أي بيانات قائمة. تحقق من ظهور الجدولين:
+بعد Backup فقط، راجع ثم طبّق ملفات حدود القراءة العامة بالترتيب التالي في مشروع EAH الصحيح. هذه تغييرات RLS دائمة، ولا تطبقها قبل مراجعة Project Ref والـBackup:
+
+1. `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
+2. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
+3. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
+
+هذه migrations تخفي الأنشطة المنشورة ذات البادئتين `qa-test-*` و`eah-qa-test-*` من REST العام، وتطبق حد الأب على العروض والفروع والمواقع والوسائط وطرق التواصل وبقية الموارد التابعة، وتقوي صلاحيات RPC الحساسة. **القراءة المباشرة لجدول `businesses` عبر جلسة authenticated غير المالك أو الأدمن ستظل مقيدة** لحماية `owner_profile_id`; اكتشاف الأنشطة العامة للمشتري المسجل يتم عبر `search_businesses` وطبقة القراءة الخادمية، وليس عبر استعلام جدول خام من المتصفح.
+
+بعد migrations، شغّل اختبار pgTAP كاملًا من جذر المشروع باستخدام اتصال PostgreSQL المحلي:
+
+```bash
+pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/public-qa-fixture-boundary.test.sql
+```
+
+يتحقق الاختبار من أن `anon` لا يرى أيًا من بادئتي QA، وأن الجلسة المسجلة لا تقرأ جدول الأنشطة العام مباشرة، وأن العروض والموارد التابعة والـRPC العامة لا تكشف QA وتظل السجلات العامة الحقيقية متاحة. الاختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته. يجب أن تنجح كل assertions الـ83؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
+
+بعد نجاح RLS tests فقط، افتح SQL Editor في مشروع EAH الصحيح ونفذ الملف الإضافي `docs/qa/fixture-registry.sql` مرة واحدة. ينشئ جدولي Registry مع RLS، ويسحب صلاحيات `PUBLIC/anon/authenticated` ويمنح `service_role` فقط. لا ينشئ حسابات أو أنشطة ولا يحذف بيانات قائمة. تحقق من ظهور:
 `public.eah_qa_fixture_batches` و`public.eah_qa_fixture_records`.
 
-لم يُنفذ هذا الـDDL من جلسة تجهيز الكود هذه؛ لا تعتبر Registry موجودًا قبل تطبيقه والتحقق من ظهوره.
+لم تُطبق migrations أو Registry من جلسة تجهيز الكود هذه؛ لا تعتبر أي حماية أو Registry مفعلة في قاعدة Supabase حتى تطبيقها والتحقق منها فعليًا.
 
 ## المرحلة 3 — Seed دفعة اختبار
 
@@ -106,7 +124,7 @@ npm run test:e2e
 
 بيانات دخول الأدمن مطلوبة لاختبار لوحة الأدمن، وتبقى في البيئة المحلية فقط؛ لا يحفظها Seeder ولا ملف بيانات الاعتماد. رقم الهاتف مطلوب قبل تشغيل Seeder للتحقق من هوية الأدمن الحالي، وكلمة المرور تُضاف محليًا قبل Playwright فقط. اختبارات حسابات المشتري والبايع تقرأ بيانات الدفعة المحلية.
 
-تأكد أن التطبيق يعمل على `localhost` وأن `DEMO_BYPASS_QA_FILTER=true` موجود عند تشغيل `next dev`. الحارس يرفض النشر البعيد، ويشترط التأكيد وBackup عندما يكون Project Ref هو EAH.
+تأكد أن التطبيق يعمل على `localhost` وأن `DEMO_BYPASS_QA_FILTER=true` موجود عند تشغيل `next dev`. لا يسمح هذا المتغير بتجاوز RLS على REST؛ إنه معاينة محلية للتطبيق فقط. الحارس يرفض النشر البعيد، ويشترط التأكيد وBackup عندما يكون Project Ref هو EAH.
 
 ## المرحلة 5 — جرد وتنظيف دفعة الاختبار
 

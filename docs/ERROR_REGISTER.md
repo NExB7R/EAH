@@ -892,3 +892,16 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | VERCEL-TRIAL-RESUME-2026-12-15 | **DEFERRED BY OWNER** | المالك أكد العودة المتوقعة 15 ديسمبر 2026 بعد انتهاء التجربة/الحد المجاني. لا تغييرات في الخطة أو الفوترة أو محاولات التفاف؛ إعادة فحص بعد التاريخ. |
 
 لم يتم تركيب Registry أو تشغيل Seed/Cleanup أو تطبيق migrations أو كتابة أي بيانات إلى Supabase في هذه المراجعة.
+
+
+## QA-RLS-PUBLIC-BOUNDARY-NOT-APPLIED — 2026-12-05
+
+**الحالة: OPEN — يمنع Seed الأنشطة المنشورة والعروض حتى تطبيق migrations والتحقق.**
+
+- القراءة الحالية لسياسات RLS: `businesses_public_select` تسمح بقراءة الأنشطة المنشورة دون استثناء بادئتي QA. الـ50 نشاطًا الموجودون حاليًا كلهم منشورون وبادئة `qa-test-*`; واجهة التطبيق تستبعدهم، لكن سياسات REST الحالية لا تستبعدهم بنفسها.
+- ثلاث migrations في Git تعالج parent/child public boundary وSECURITY DEFINER search RPC. لم تطبق على قاعدة Supabase بعد.
+- تم تصحيح pgTAP لاختبار البادئتين `qa-test-*` و`eah-qa-test-*`، ومنع authenticated direct table access إلى `businesses` مع إبقاء discovery عبر `search_businesses`.
+- أضيف Seeder preflight يستخدم anon key للقراءة فقط ويتحقق من إخفاء QA business ونتيجة search RPC والموارد التابعة قبل Registry أو أي كتابة.
+- الإجراء: Backup خاص حديث، مراجعة Project Ref، تطبيق المigrations الثلاث بالترتيب، تشغيل pgTAP (83 assertions) بنجاح، ثم تثبيت Registry، ثم دفعة صغيرة. عند فشل الاختبار لا تُنفذ Seed/Cleanup.
+
+لم يحدث أي تغيير في RLS أو بيانات Supabase في هذه المراجعة.
