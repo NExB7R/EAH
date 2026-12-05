@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { createNotification } from '@/lib/notifications/server'
 import { logError, captureException } from '@/lib/logging/errors'
 import { verifyCron } from '@/lib/auth/cron'
+import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Cron: Trial Notifications (يومي)
@@ -73,83 +74,6 @@ function daysElapsed(startsAt: string | null, now: Date, fallback: number): numb
 }
 
 // ─── Legacy trial-only fallback — used only until the atomic DB migration is applied.
-async function downgradeExpiredTrialsLegacy(
-  supabase: ReturnType<typeof createServiceClient>,
-  now: Date,
-): Promise<{ count: number; ids: string[] }> {
-  const { data: expired, error: readError } = await supabase
-    .from('business_subscriptions')
-    .select('id, business_id, business:businesses(name, owner_profile_id)')
-    .eq('status', 'trial')
-    .eq('is_trial', true)
-    .lt('expires_at', now.toISOString())
-
-  if (readError) throw readError
-  if (!expired || expired.length === 0) return { count: 0, ids: [] }
-
-  const { data: basicPlan, error: planError } = await supabase
-    .from('subscription_plans')
-    .select('id, duration_days')
-    .eq('code', 'basic')
-    .eq('is_active', true)
-    .maybeSingle()
-
-  if (planError) throw planError
-  if (!basicPlan) throw new Error('Active basic subscription plan is unavailable')
-
-  const ids = expired.map((row) => row.id as string)
-  const { error: updateError } = await supabase
-    .from('business_subscriptions')
-    .update({ status: 'expired', updated_at: now.toISOString() })
-    .in('id', ids)
-    .eq('status', 'trial')
-
-  if (updateError) throw updateError
-
-  for (const sub of expired) {
-    const business = sub.business as unknown as
-      | { name: string; owner_profile_id: string | null }
-      | null
-
-    const { error: insertError } = await supabase.from('business_subscriptions').insert({
-      business_id: sub.business_id,
-      plan_id: basicPlan.id,
-      status: 'active',
-      is_trial: false,
-      starts_at: now.toISOString(),
-      expires_at: new Date(
-        now.getTime() + (basicPlan.duration_days ?? 3650) * 24 * 60 * 60 * 1000,
-      ).toISOString(),
-    })
-
-    if (insertError) {
-      console.error('[trial-notifications] legacy basic fallback insert failed:', {
-        subscriptionId: sub.id,
-        error: insertError.message,
-      })
-      continue
-    }
-
-    if (!business?.owner_profile_id) continue
-    try {
-      await createNotification({
-        userId: business.owner_profile_id,
-        type: 'admin',
-        title: 'انتهت تجربتك المجانية',
-        body: `تجربة "${business.name}" انتهت — رجعت للباقة الأساسية. اشترك دلوقتي واسترجع كل المزايا.`,
-        deepLink: '/merchant/subscription',
-      })
-    } catch (notificationError) {
-      console.error(
-        '[trial-notifications] legacy notification failed:',
-        notificationError instanceof Error ? notificationError.message : 'unknown error',
-      )
-    }
-  }
-
-  return { count: ids.length, ids }
-}
-
 type ExpiredSubscription = {
   subscription_id: string
   business_id: string
@@ -164,32 +88,28 @@ type ExpiredSubscription = {
 type ExpiryRun = {
   count: number
   ids: string[]
-  mode: 'atomic' | 'legacy_trials_only'
+  mode: 'atomic' | 'blocked_until_atomic_runtime'
 }
 
 async function expireDueSubscriptions(
   supabase: ReturnType<typeof createServiceClient>,
   now: Date,
 ): Promise<ExpiryRun> {
+  // Do not run legacy multi-step updates when the atomic database runtime is absent.
+  // The trial stays untouched until the reviewed atomic expiry migration is installed.
+  if (!(await isAtomicSubscriptionRuntimeReady())) {
+    console.error('[subscription-expiry] atomic runtime is not ready; subscription rows were left unchanged')
+    return { count: 0, ids: [], mode: 'blocked_until_atomic_runtime' }
+  }
+
   const { data, error } = await supabase.rpc('expire_business_subscriptions', {
     p_now: now.toISOString(),
     p_limit: 500,
   })
 
-  if (error) {
-    const migrationMissing =
-      error.code === 'PGRST202' ||
-      error.code === '42883' ||
-      /expire_business_subscriptions.*(not found|does not exist)|schema cache/i.test(error.message)
-
-    if (!migrationMissing) throw error
-
-    console.error(
-      '[subscription-expiry] atomic RPC is not installed; using the trial-only compatibility path',
-    )
-    const legacy = await downgradeExpiredTrialsLegacy(supabase, now)
-    return { ...legacy, mode: 'legacy_trials_only' }
-  }
+  // Once the atomic marker is installed, a missing or broken RPC is an operational
+  // error. Never fall back to independent UPDATE + INSERT statements.
+  if (error) throw error
 
   const result = data as
     | { ok: boolean; count?: number; subscriptions?: ExpiredSubscription[] }
@@ -224,7 +144,6 @@ async function expireDueSubscriptions(
     mode: 'atomic',
   }
 }
-
 export async function GET(req: Request) {
   const denied = verifyCron(req)
   if (denied) return denied

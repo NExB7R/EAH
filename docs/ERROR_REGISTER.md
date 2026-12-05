@@ -955,3 +955,10 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
 | QA-TRIAL-SEED-ATOMIC-MARKER | FIXED IN CODE — CI REQUIRED | أداة QA كانت تعتبر وجود RPC القديمة كافيًا لتجربة fixture، رغم أن الدالة القديمة قد تبقى موجودة بعد انتهاء صلاحية مسارها الآمن. أصبح Seeder يفحص marker atomic version 2 من app_settings قبل استدعائها، ويتخطى fixture التجربة إن غابت حتى لو كانت الدالة القديمة موجودة. أضيف اختبار helper وتحديث Runbook. لا كتابة على قاعدة Supabase. |
+
+
+## إيقاف fallback غير الذري لانتهاء الاشتراكات — 2026-12-05
+
+| المعرّف | الحالة | الدليل والإجراء |
+|---|---|---|
+| CRON-TRIAL-EXPIRY-LEGACY-FALLBACK | FIXED IN CODE — CI REQUIRED — ATOMIC MIGRATION NOT APPLIED | مسار انتهاء التجارب كان يغيّر حالة Trial إلى expired ثم ينشئ Basic بعمليات منفصلة؛ فشل INSERT بعد UPDATE يترك النشاط بلا باقة فعالة، وقد تتعارض الكتابات المتزامنة مع قيد الاشتراك النشط الوحيد. أُزيل fallback نهائيًا: قبل marker الذري يرجع Cron `blocked_until_atomic_runtime` دون أي تغيير، وبعد marker يستدعي RPC الذرية فقط، وأي خطأ فيها يفشل الـCron دون UPDATE/INSERT احتياطي. لم يحدث تعديل Supabase أو نشر. |
