@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { isMissingSellerTrialRpc, SELLER_TRIAL_DAYS } from '@/lib/subscription-policy'
+import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Subscription Actions
@@ -172,6 +173,13 @@ export async function startFreeTrial(): Promise<Result> {
 
   if (biz.source === 'admin') {
     return { ok: false, error: 'النشاط ده مش مسجل بحسابك — تواصل معنا' }
+  }
+
+  if (!(await isAtomicSubscriptionRuntimeReady())) {
+    return {
+      ok: false,
+      error: 'التجربة المجانية تحت التجهيز الآمن حاليًا. باقتك الحالية لم تتغير؛ جرّب لاحقًا.',
+    }
   }
 
   // نادي الـ RPC بـ service role (RLS متقفل على الدالة)
