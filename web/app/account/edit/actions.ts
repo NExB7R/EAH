@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { AREAS } from '@/lib/data/areas'
 
 // ═══════════════════════════════════════════════════════════
@@ -68,6 +68,7 @@ export async function updateProfile(formData: FormData): Promise<ActionResult> {
 
   revalidatePath('/account')
   revalidatePath('/account/edit')
+  revalidateTag('reviews', 'default')
   return { ok: true }
 }
 

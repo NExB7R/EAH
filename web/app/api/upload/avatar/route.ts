@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { uploadImage, deleteImage } from '@/lib/cloudinary'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { logUserEvent } from '@/lib/audit/user-event'
 
 export const runtime = 'nodejs'
@@ -74,6 +74,7 @@ export async function POST(req: NextRequest) {
 
   revalidatePath('/account')
   revalidatePath('/account/edit')
+  revalidateTag('reviews', 'default')
   revalidatePath('/admin/profile')
   revalidatePath('/', 'layout')
   await logUserEvent({

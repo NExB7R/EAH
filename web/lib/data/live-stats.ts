@@ -48,7 +48,7 @@ export const getLiveStats = unstable_cache(
         .eq('is_published', true)
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%'),
-      supabase.from('profiles').select('*', { count: 'exact', head: true }),
+      privileged.from('profiles').select('id', { count: 'exact', head: true }),
       supabase
         .from('business_reviews')
         .select('*', { count: 'exact', head: true })

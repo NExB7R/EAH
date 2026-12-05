@@ -2,6 +2,8 @@ import { unstable_cache } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createPublicClient } from '@/lib/supabase/public'
 import { createServiceClient } from '@/lib/supabase/service'
+import { toPublicReviewer } from '@/lib/profile/public-reviewer'
+import { createServiceClient } from '@/lib/supabase/service'
 import { requireSuccessfulQuery } from './query-result'
 import { isBusinessOpen, isOpenNow, type Business, type WorkingHours } from './businesses'
 import { getWhatsAppDestinationBusinessIds } from './contact-availability'
@@ -99,7 +101,6 @@ export type Branch = {
 
 export type Review = {
   id: string
-  user_id: string
   dimensions: Record<string, number> | null
   comment: string | null
   status: string
@@ -382,33 +383,58 @@ export const getBusinessDetail = unstable_cache(
 // 2. Reviews (approved only — public)
 // ═══════════════════════════════════════════════════════════
 
-export const getBusinessReviews = unstable_cache(
+export const getBuexport const getBusinessReviews = unstable_cache(
   async (businessId: string, limit = 50): Promise<Review[]> => {
     const supabase = createPublicClient()
     const result = await supabase
       .from('business_reviews')
       .select(
-        `
-        id, user_id, dimensions, comment, status, created_at,
-        merchant_reply, merchant_reply_at,
-        reviewer:profiles(display_name, avatar_url)
-      `,
+        'id, user_id, dimensions, comment, status, created_at, merchant_reply, merchant_reply_at, review_quality_score, is_verified_transaction',
       )
       .eq('business_id', businessId)
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
       .limit(limit)
 
-    return (requireSuccessfulQuery(
+    const reviews = requireSuccessfulQuery(
       result,
       'تعذر تحميل تقييمات النشاط. حاول إعادة تحميل الصفحة.',
-    ) ?? []) as unknown as Review[]
-  },
-  ['business-reviews-v1'],
-  { revalidate: 120, tags: ['reviews'] },
-)
+    ) ?? []
+    if (reviews.length === 0) return []
 
-export type ReviewStats = {
+    const reviewerIds = [...new Set(reviews.map((review) => review.user_id).filter(Boolean))]
+    const service = createServiceClient()
+    const { data: profiles, error: profilesError } = reviewerIds.length
+      ? await service
+          .from('profiles')
+          .select('id, display_name, alias, display_name_mode, avatar_url')
+          .in('id', reviewerIds)
+      : { data: [], error: null }
+
+    if (profilesError) {
+      console.error('[business-reviews] reviewer projection failed:', profilesError.message)
+    }
+
+    const reviewerMap = new Map(
+      (profiles ?? []).map((profile) => [
+        profile.id,
+        toPublicReviewer({
+          display_name: profile.display_name,
+          alias: profile.alias,
+          display_name_mode: profile.display_name_mode,
+          avatar_url: profile.avatar_url,
+        }),
+      ]),
+    )
+
+    return reviews.map(({ user_id: reviewerId, ...review }) => ({
+      ...review,
+      reviewer: reviewerMap.get(reviewerId) ?? toPublicReviewer(null),
+    })) as Review[]
+  },
+  ['business-reviews-v2'],
+  { revalidate: 120, tags: ['reviews'] },
+)ewStats = {
   count: number
   avg: number
   breakdown: Record<string, number>
