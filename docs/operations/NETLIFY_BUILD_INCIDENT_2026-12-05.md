@@ -21,7 +21,7 @@ Dependency installation completed. Next.js compiled successfully with Webpack in
 
 - The analytics page binds `growth` as the eighth Promise.all result and passes `getGrowthMetrics(days)`. This correction was committed in `cb9c9e8e50caa2556f7c7a1f7bfc2d14c8d7f335`.
 - The latest `main` source has since refactored growth metrics: business IDs are loaded in bounded pages, dependent demand/monetization queries are scoped to non-QA businesses, and plan relations are normalized as scalar-or-array types.
-- Latest reviewed `main` head: `fb818d7f1ae4f5af080651cf7da0fb86441ee06d`.
+- `netlify-qa` was last verified at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`. A later compare showed `main` 21 commits ahead before the final documentation updates in this review; re-run the compare immediately before synchronizing because `main` may continue to advance.
 - These changes address the reported source patterns, but no fresh local TypeScript run or successful Netlify build has verified them. Do not label the Netlify build issue resolved until a successful check is recorded.
 - The Netlify log did not expose the exact checked-out SHA for Version 0.
 
@@ -42,7 +42,7 @@ Dependency installation completed. Next.js compiled successfully with Webpack in
 4. Disable Pull Request previews.
 5. Keep project and preview visibility Private.
 6. Add reviewed runtime variables through Netlify Keys and secrets, scoped only to `netlify-qa`; see `NETLIFY_QA_ENVIRONMENT.md`.
-7. At latest review, `netlify-qa` was at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`, 15 commits behind `main`. Do not sync it until the previous gates are complete, because a push to the enabled branch can trigger a Branch Deploy automatically.
+7. `netlify-qa` remains at the older SHA `f88533061d984bdb5d0fa1de77dadfc870a6af1a`. Do not sync it until the previous gates are complete; compare it with the then-current `main` immediately before syncing because pushing to the enabled branch can automatically start a Branch Deploy.
 8. After the gates are confirmed, sync the branch to the reviewed main SHA and allow one deliberate private QA Branch Deploy build. Do not publish or promote it to Production.
 
 ## Owner policy
