@@ -20,7 +20,7 @@
 2. حراسة Project Ref ثابتة: `npmpiivmdksdirrumbmt`، ومطابقة `EAH_QA_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_URL` و`EAH_QA_ALLOWED_PROJECT_REF`.
 3. تفعيل `EAH_QA_TARGET_MODE=same-project-prelaunch` وتأكيد المالك الحرفي: `I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB`.
 4. إدخال مسار `manifest.json` من Backup حديث (7 أيام كحد أقصى). يتحقق الحارس من صلاحيات الملف والمجلد، ومحتوى manifest، وحجم وبصمة SHA-256 للملفات.
-5. بعد Backup فقط، تطبيق migrations حدود النشاط الأب والموارد التابعة وRPC البحث بالترتيب الموضح في `docs/qa/README.md`، ثم اجتياز اختبار pgTAP ذي 85 assertion. لا تثبيت Registry ولا Seed قبل نجاحه.
+5. بعد Backup فقط، تطبيق migration `2026-11-20-can-interact-scope-authenticated-user.sql` أولًا، ثم migrations حدود النشاط الأب والموارد التابعة وRPC البحث بالترتيب الموضح في `docs/qa/README.md`. ثبّت امتداد `pgtap` في schema `extensions` ثم اجتز اختبار `can-interact-scope.test.sql` (9 assertions) واختبار `public-qa-fixture-boundary.test.sql` (85 assertions)، بإجمالي 94 assertion. لا تثبيت Registry ولا Seed قبل نجاحهما.
 6. بعد نجاح pgTAP، تثبيت `docs/qa/fixture-registry.sql` والتحقق من وجود الجدولين وRLS وservice_role grants.
 7. لا يكتب Seeder إلا بيانات batch جديدة. لا يستخدم حساب الأدمن الحالي كFixture ولا يغير بياناته؛ يطابق هاتف الأدمن المحلي مع Profile وAuth وRPC قبل استعماله كفاعل.
 8. جميع أنشطة QA تستخدم `eah-qa-test-<batch>-...`، وتظهر في التطوير المحلي فقط مع `NODE_ENV=development` و`DEMO_BYPASS_QA_FILTER=true`. قبل أي كتابة، يختبر Seeder عبر anon/publishable key أن helper العام وREST وRPC البحث والعروض والموارد التابعة لا تكشف عينة QA تاريخية.
@@ -38,7 +38,6 @@
 - `EAH_QA_SERVICE_ROLE_KEY`: مفتاح Service Role محلي لـSeeder/Cleanup؛ لا تحفظه في Git ولا تشاركه.
 - `SUPABASE_SERVICE_ROLE_KEY`: يجب أن يساوي نفس المفتاح محليًا حتى تستخدم صفحات التطبيق ومسارات السيرفر نفس قاعدة EAH.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: مفتاح عام للقراءة فقط يستخدمه Seeder لاختبار حدود anon قبل الكتابة.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: مفتاح عام للقراءة فقط يستخدمه Seeder لاختبار anon boundary قبل الكتابة.
 - `NEXT_PUBLIC_SUPABASE_URL`: يجب أن يطابق الهدف نفسه.
 - `EAH_QA_TARGET_MODE=same-project-prelaunch`.
 - `EAH_PRELAUNCH_CONFIRMATION=I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB`.
@@ -52,14 +51,14 @@
 
 ## بوابة تسرب البيانات العامة — اكتشاف 2026-12-05
 
-القراءة المباشرة لتعريف `public.search_businesses` في قاعدة EAH الحالية أثبتت أنه يرجع الأنشطة المنشورة دون استثناء `qa-test-*` أو `eah-qa-test-*`. بعض مسارات التطبيق كانت تخفي هذه البادئات في طبقة Next.js، لكن RPC مباشرة ظلت غير محمية. لذلك لا يجوز إنشاء أي Fixture منشور قبل تطبيق migrations الثلاثة التالية على نفس EAH بعد Backup:
+القراءة المباشرة لتعريف `public.search_businesses` في قاعدة EAH الحالية أثبتت أنه يرجع الأنشطة المنشورة دون استثناء `qa-test-*` أو `eah-qa-test-*`. بعض مسارات التطبيق كانت تخفي هذه البادئات في طبقة Next.js، لكن RPC مباشرة ظلت غير محمية. لذلك لا يجوز إنشاء أي Fixture منشور قبل تطبيق أربع migrations بالترتيب التالي على نفس EAH بعد Backup:
 
 1. `docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql` — يقصر `can_interact(uuid)` على حساب المستدعي، ويمنع anon من التنفيذ، مع السماح لـservice_role بعد تفويض الخادم.
 2. `docs/migrations/2026-12-02-public-business-qa-boundary.sql` — ينشئ `is_public_non_qa_business` ويضبط سياسة قراءة النشاط الأب والعروض والوسائط وطرق التواصل العامة
 3. `docs/migrations/2026-12-02-public-child-qa-boundary.sql` — يضبط سياسات الفروع والمواقع والتعليقات والتقييمات والتفاعلات والبيانات التابعة
 4. `docs/migrations/2026-12-02-public-search-definer-hardening.sql` — يحدّث RPC البحث ويقوي صلاحيات ومسارات SECURITY DEFINER
 
-امتداد `pgtap` متاح في المشروع لكنه غير مثبّت حاليًا. بعد Backup والمigrations، نفذ `CREATE EXTENSION IF NOT EXISTS pgtap` مرة واحدة، ثم شغّل `web/supabase/tests/public-qa-fixture-boundary.test.sql` باستخدام `pg_prove`. الاختبار الحالي يحتوي 85 assertion، ويغطي البادئتين القديم والجديد، ورفض القراءة المباشرة لحساب authenticated من غير مالك، وإبقاء السجلات العامة الحقيقية ظاهرة، وحواجز RPC وحقول إشعار الرد على التقييم. جميع Sentinels تُنشأ في Transaction وتنتهي بـROLLBACK. لا تثبت Registry ولا تبدأ Seeder إذا فشل assertion واحد.
+امتداد `pgtap` متاح في المشروع لكنه غير مثبّت حاليًا. بعد Backup والمigrations، نفذ `CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions` مرة واحدة، ثم شغّل `web/supabase/tests/can-interact-scope.test.sql` و`web/supabase/tests/public-qa-fixture-boundary.test.sql` باستخدام `pg_prove`. يحتوي الاختبار الأول على 9 assertions والثاني على 85 assertion، ويغطي الاختبار الثاني البادئتين القديم والجديد، ورفض القراءة المباشرة لحساب authenticated من غير مالك، وإبقاء السجلات العامة الحقيقية ظاهرة، وحواجز RPC وحقول إشعار الرد على التقييم. جميع Sentinels تُنشأ في Transaction وتنتهي بـROLLBACK. لا تثبت Registry ولا تبدأ Seeder إذا فشل assertion واحد.
 
 بعد تركيب Registry، يكرر Seeder فحصًا حيًا عبر مفتاح anon/publishable: يجب أن ترجع دالة `is_public_non_qa_business` قيمة false لعينة QA تاريخية، ولا يظهر النشاط في REST، ولا يرجع RPC البحث صفًا يحمل أي بادئة QA، ولا تظهر العروض والموارد العامة التابعة. هذا الفحص للقراءة فقط ويحدث قبل تسجيل batch أو إنشاء حساب. لا يثبت هذا وحده كل جوانب RLS؛ pgTAP هو بوابة قاعدة البيانات، وفحص Seeder هو حاجز إضافي يمنع الخطأ التشغيلي.
 
