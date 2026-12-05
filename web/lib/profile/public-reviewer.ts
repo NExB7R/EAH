@@ -44,5 +44,5 @@ export function toPublicReviewer(profile: PublicReviewerProfile | null | undefin
     }
   }
 
-  return { display_name: displayName, avatar_url: profile.avatar_url }
+  return { display_name: displayName, avatar_url: avatarUrl }
 }
