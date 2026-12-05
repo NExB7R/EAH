@@ -55,10 +55,17 @@
 | Backup | Backup أُنتج عبر Supabase CLI، ملفات خاصة، manifest وبصمات SHA-256 حديثة |
 | Project guard | Project URL وProject Ref وURL التطبيق متطابقة، وعبارة تأكيد same-project موجودة |
 | Registry | تثبيت `docs/qa/fixture-registry.sql` والتحقق من الجدولين وRLS وservice_role grants |
-| Seed | تسجيل كل fixture وside effect؛ لا تحديث/حذف لأي حساب أو نشاط قائم |
+| Seed | تسجيل كل fixture وside effect؛ لا تحديث/حذف لأي حساب أو نشاط قائم؛ فحص anon قبل إنشاء batch ثم فحص ثانٍ لكل نشاط وطفل بعد الكتابة وقبل ready |
 | Playwright | localhost فقط، `DEMO_BYPASS_QA_FILTER=true` في بيئة development، وحساب الأدمن الحالي من env محلي |
 | Cleanup | Dry-run، مراجعة batch، عبارة تأكيد محددة، سجل Registry retained |
 | Verification | لا تبقى سجلات التطبيق التابعة للدفعة؛ تبقى سجلات Registry كأثر تدقيق، وتبقى زيادة `order_counters` المستهلكة عمدًا؛ سجل الدفعة بحالة `cleaned`؛ بيانات QA التاريخية خارج النطاق |
+
+### تحقق علني قبل وبعد Seed
+
+- قبل تسجيل batch أو إنشاء Auth users، يختبر Seeder نشاطًا تاريخيًا منشورًا ذا عرض نشط: helper الأب، REST، RPC البحث، العروض، والموارد التابعة الموجودة بالفعل.
+- بعد إنشاء الدفعة كاملة، يعيد الاختبار نفسه على كل نشاط جديد وكل صف تابع أنشأته الدفعة، بما في ذلك وسائطه واتصالاته وتعليقاته وإعجاباته ومتابعاته.
+- كل probe تابع يفلتر أولًا على `business_id` أو معرّفات تعليقات النشاط المختبر؛ لا يستعلم جدولًا عالميًا ويخلط بيانات أنشطة أخرى.
+- لا تتحول الدفعة إلى `ready` ولا ينشأ ملف بيانات الاعتماد حتى تمر فحوص anon. الفشل يجعل الحالة `cleanup_failed` ويحتفظ بالـRegistry للمراجعة.
 
 ## غير مغطى كرحلات كاملة
 
