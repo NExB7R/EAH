@@ -48,10 +48,11 @@ export async function getAdminOrders(limit = 300): Promise<AdminOrder[]> {
     .order('created_at', { ascending: false })
     .limit(limit)
 
-  const data = requireSuccessfulQuery(
-    result,
-    'تعذر تحميل الطلبات الإدارية. حاول إعادة تحميل الصفحة.',
-  )
+  const data =
+    requireSuccessfulQuery(
+      result,
+      'تعذر تحميل الطلبات الإدارية. حاول إعادة تحميل الصفحة.',
+    ) ?? []
   return data.map((r) => {
     const biz = r.business as unknown as { name: string; slug: string } | null
     return {

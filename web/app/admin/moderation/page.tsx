@@ -31,10 +31,11 @@ async function getReviews(): Promise<ModerationReview[]> {
     .order('created_at', { ascending: false })
     .limit(100)
 
-  const data = requireSuccessfulQuery(
-    result,
-    'تعذر تحميل التقييمات التي تحتاج مراجعة. حاول إعادة تحميل الصفحة.',
-  )
+  const data =
+    requireSuccessfulQuery(
+      result,
+      'تعذر تحميل التقييمات التي تحتاج مراجعة. حاول إعادة تحميل الصفحة.',
+    ) ?? []
   return data.map((r) => {
     const u = r.user as unknown as { display_name: string }[] | { display_name: string } | null
     const b = r.business as unknown as

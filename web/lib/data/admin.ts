@@ -314,7 +314,7 @@ export async function getUserIdsForAudience(type: AudienceType): Promise<string[
       result,
       'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
     )
-    return data.map((r) => r.user_id as string)
+    return (data ?? []).map((r) => r.user_id as string)
   }
 
   let q = supabase.from('profiles').select('id')
@@ -326,7 +326,7 @@ export async function getUserIdsForAudience(type: AudienceType): Promise<string[
     result,
     'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
   )
-  return data.map((r) => r.id)
+  return (data ?? []).map((r) => r.id)
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -612,10 +612,11 @@ export async function getReports(status: string = 'open'): Promise<ReportRow[]> 
   else if (status !== 'all') q = q.eq('status', status)
 
   const reportsResult = await q
-  const reports = requireSuccessfulQuery(
-    reportsResult,
-    'تعذر تحميل البلاغات. حاول إعادة تحميل الصفحة.',
-  )
+  const reports =
+    requireSuccessfulQuery(
+      reportsResult,
+      'تعذر تحميل البلاغات. حاول إعادة تحميل الصفحة.',
+    ) ?? []
   if (reports.length === 0) return []
 
   const reporterIds = [...new Set(reports.map((r) => r.reporter_id))]
