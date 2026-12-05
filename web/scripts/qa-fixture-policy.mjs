@@ -43,6 +43,11 @@ export function verifyPrelaunchBackupManifest({
     throw new Error('The backup manifest must be a regular file with private permissions (0600).')
   }
   const backupDirectory = dirname(fullManifestPath)
+  const backupParent = dirname(backupDirectory)
+  const parentStat = lstatSync(backupParent)
+  if (!parentStat.isDirectory() || (parentStat.mode & 0o077) !== 0) {
+    throw new Error('The backup parent must be a private real directory (0700), not a symbolic link.')
+  }
   const directoryStat = lstatSync(backupDirectory)
   if (!directoryStat.isDirectory() || (directoryStat.mode & 0o077) !== 0) {
     throw new Error('The backup directory must be private (0700).')
