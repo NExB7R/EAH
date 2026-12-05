@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(28);
+SELECT plan(29);
 
 SELECT has_function(
   'public',
@@ -52,6 +52,11 @@ SELECT has_index(
 SELECT ok(
   position('pg_advisory_xact_lock' IN pg_get_functiondef('public.admin_approve_subscription_atomically(uuid, boolean, integer, uuid)'::regprocedure)) > 0,
   'approvals serialize per business to prevent concurrent plan switches'
+);
+
+SELECT ok(
+  position('trial_requires_dedicated_rpc' IN pg_get_functiondef('public.admin_approve_subscription_atomically(uuid, boolean, integer, uuid)'::regprocedure)) > 0,
+  'paid subscription approval cannot bypass the dedicated owner-checked trial RPC'
 );
 
 SELECT ok(
