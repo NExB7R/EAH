@@ -28,7 +28,7 @@ The experience is Arabic-first, RTL and mobile-first. The public journey priorit
 - Basic visitor/engagement indicators are part of the free Basic experience; the subscription catalogue is normalized to show `basic_stats` only on Basic, with a staged data migration to reconcile the stored feature arrays. The trial's incremental benefits are offers, featured badge, trend eligibility and review replies.
 - Verification remains independent of subscription: no plan grants a verified badge before admin approval.
 - The current `featured_monthly` trial does not include `full_stats` or `featured_home`. Do not promise advanced reports or guaranteed homepage placement during this trial.
-- At expiry, the existing atomic expiry path restores the free basic plan. No auto-charge, card capture, paid conversion, review incentive or data deletion is part of the trial.
+- At expiry, the atomic expiry path restores a non-expiring free Basic subscription (`expires_at = NULL`). New seller onboarding also creates Basic without an expiry date. No auto-charge, card capture, paid conversion, review incentive or data deletion is part of the trial.
 - Admin approval of a pending paid-plan request is paid-only. Trials are granted only through the dedicated owner-checked `start_business_trial` path; manual admin grants remain one-time and require a linked owner.
 - Runtime activation is fail-closed through `app_settings.subscription_trial_runtime` with `atomic_rpc_version=3`; an older RPC with the same name is not sufficient.
 - The live EAH database still has an older `start_business_trial` definition and no runtime marker; seller/admin trial controls remain hidden until the reviewed atomic migration is reconciled, applied and verified.
