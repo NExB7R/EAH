@@ -6,7 +6,7 @@
 
 > هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
 
-**آخر SHA كودي اجتاز بوابات GitHub:** `73e9c0e6b037433c8b6902797be561109bcfea27` — Quality Gate [47450021939](https://github.com/NExB7R/EAH/actions/runs/47450021939)، CodeQL [47450022025](https://github.com/NExB7R/EAH/actions/runs/47450022025)، Verify [47450021975](https://github.com/NExB7R/EAH/actions/runs/47450021975)، Context Map [47450021953](https://github.com/NExB7R/EAH/actions/runs/47450021953). وظيفة pgTAP/RLS تخطت الاختبارات لغياب QA DB مستقلة؛ لا تمثل PASS لقاعدة البيانات.
+**آخر SHA كودي اجتاز كل بوابات GitHub:** `ad1808aa0646f325404994a7be9cc645e6aa66ea` — Quality Gate [47513450859](https://github.com/NExB7R/EAH/actions/runs/47513450859)، CodeQL [47513450903](https://github.com/NExB7R/EAH/actions/runs/47513450903)، Invariants [47513450904](https://github.com/NExB7R/EAH/actions/runs/47513450904)، Context Map [47513450876](https://github.com/NExB7R/EAH/actions/runs/47513450876). شملت الجودة 51 ملف اختبار و329 اختبارًا. وظيفة pgTAP/RLS لا تحتوي خطوات منفذة لغياب QA DB مستقلة؛ لا تمثل PASS لقاعدة البيانات. Vercel ما زال يعيد `Account is blocked` ولم يحدث نشر.
 
 ## موردون والمقاطعة — بوابة قبل الإطلاق
 
@@ -28,8 +28,8 @@
 ## P0 — موانع الإطلاق
 
 ### 1. الكود وCI
-- [x] Quality Gate ناجح على آخر SHA كودي متحقق (ليس commit dbcd041) `5fc24276cd678e291792a50bc347589758f63236` (TypeScript, ESLint, Prettier changed files, Stylelint, Build, Vitest, audit, Knip, jscpd) — [run 47356693486](https://github.com/NExB7R/EAH/actions/runs/47356693486).
-- [x] CodeQL وInvariants وContext Map ناجحة على SHA نفسه — [CodeQL](https://github.com/NExB7R/EAH/actions/runs/47356693895)، [Invariants](https://github.com/NExB7R/EAH/actions/runs/47356693815)، [Context Map](https://github.com/NExB7R/EAH/actions/runs/47356694328).
+- [x] Quality Gate ناجح على SHA `ad1808aa0646f325404994a7be9cc645e6aa66ea` (TypeScript, ESLint, Prettier changed files, Stylelint, Webpack Build, Vitest: 51 ملفات / 329 اختبارًا، production audit, Knip, jscpd) — [run 47513450859](https://github.com/NExB7R/EAH/actions/runs/47513450859).
+- [x] CodeQL وInvariants وContext Map ناجحة على SHA نفسه — [CodeQL](https://github.com/NExB7R/EAH/actions/runs/47513450903)، [Invariants](https://github.com/NExB7R/EAH/actions/runs/47513450904)، [Context Map](https://github.com/NExB7R/EAH/actions/runs/47513450876).
 - [x] لا توجد اختبارات متخطاة موصوفة على أنها ناجحة؛ RLS/pgTAP متخطية وموسومة `BLOCKED — INFRA` وليست `PASS`.
 - [ ] إصلاح ترتيب اختبار التصنيفات العربية في commit `092d8b6` أعقبه Quality Gate ناجح. حتى ظهور التشغيل، يظل `FIXED — VERIFY`.
 
@@ -47,7 +47,8 @@
 - [ ] رفع الصور والشعار والغلاف والتحقق من الحفظ والفشل.
 - [ ] المسودة لا تظهر للزائر؛ النشر المعتمد يظهر في البحث والتصنيفات والصفحة العامة.
 - [ ] التصنيف المخصص يظهر في سلايدر الهيرو فقط بعد اعتماده ووجود نشاط منشور مؤهل.
-- [ ] اختبار الدورة كاملة على QA: إنشاء ← ربط اختياري ← صور ← نشر ← بحث ← صفحة عامة.
+- [ ] طلب تسجيل البايع ينشئ فرعًا رئيسيًا نشطًا، ويحفظ `business_locations` فقط عند إرسال زوج إحداثيات كامل، ويتراجع عن السجلات التابعة عند فشل خطوة مطلوبة.
+- [ ] اختبار الدورة كاملة على QA: إنشاء الأدمن أو تقديم البايع ← فرع/موقع أساسي ← ربط اختياري ← صور ← نشر ← بحث ← صفحة عامة، مع اختبار rollback وفشل كل خطوة.
 
 ### 4. رحلتا البايع والمشتري
 - [ ] البايع لا يصل إلا إلى النشاط المرتبط بحسابه وبالصلاحيات الصحيحة.
