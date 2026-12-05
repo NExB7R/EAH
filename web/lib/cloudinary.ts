@@ -249,7 +249,7 @@ export async function uploadOrderVoice(
         apiSecret: API_SECRET,
       })
     } catch {
-      const removed = await destroyCloudinaryVideo(data.public_id)
+      const removed = await destroyCloudinaryAuthenticatedAsset('video', data.public_id)
       if (!removed) console.error('[order-upload] rejected voice asset cleanup failed')
       return { ok: false, error: 'تعذر تأمين رابط الملف الصوتي الخاص' }
     }

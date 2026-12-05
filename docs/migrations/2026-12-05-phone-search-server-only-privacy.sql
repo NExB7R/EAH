@@ -111,9 +111,15 @@ BEGIN
       b.is_open,
       b.area
     INTO v_branch
-    FROM public.branches AS br
+    FROM public.business_branches AS br
     JOIN public.businesses AS b ON b.id = br.business_id
-    WHERE (br.phone = v_phone_e164 OR br.whatsapp = v_phone_e164)
+    WHERE br.is_active IS TRUE
+      AND (
+        regexp_replace(coalesce(br.phone, ''), '[^0-9]', '', 'g')
+          IN (v_digits, '0' || v_digits, '20' || v_digits)
+        OR regexp_replace(coalesce(br.whatsapp, ''), '[^0-9]', '', 'g')
+          IN (v_digits, '0' || v_digits, '20' || v_digits)
+      )
       AND b.is_published IS TRUE
       AND b.slug NOT ILIKE 'qa-test-%'
       AND b.slug NOT ILIKE 'eah-qa-test-%'

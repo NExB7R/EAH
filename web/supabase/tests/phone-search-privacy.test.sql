@@ -1,7 +1,7 @@
 -- Phone lookup must remain server-only and follow the approved reputation policy.
 BEGIN;
 
-SELECT plan(9);
+SELECT plan(10);
 
 SELECT ok(
   to_regprocedure('public.search_customer_by_phone(text, uuid)') IS NOT NULL,
@@ -55,6 +55,18 @@ SELECT ok(
     AND position($needle$display_name_mode$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) > 0
     AND position($needle$hide_avatar$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) > 0,
   'phone search enforces anonymous, activity-only and full identity privacy modes'
+);
+
+SELECT ok(
+  position(
+    'public.business_branches'
+    IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)
+  ) > 0
+  AND position(
+    'public.branches'
+    IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)
+  ) = 0,
+  'phone lookup reads from the existing business_branches table'
 );
 
 SELECT * FROM finish();
