@@ -225,7 +225,7 @@
 | `watermark.tsx` | Watermark | EAH — Watermark Overlay |
 | `wm-image.tsx` | WmImage | EAH — Watermarked Image |
 
-## Lib (146)
+## Lib (145)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -341,7 +341,6 @@
 | `profile/crop-image.ts` | cropImageToBlob, readFileAsDataURL | EAH — Client-side crop helper (Canvas, no dependencies) |
 | `profile/role-theme.ts` | ROLE_THEME, BADGE_META | EAH — Role theme + badges (shared across all profile pages) |
 | `push/client.ts` | isPushSupported, getPushStatus, subscribeToPush, unsubscribeFromPush | EAH — Push Notifications (Client) |
-| `push/provider-policy.ts` | isGoogleFcmEndpoint, isSecurePushEndpoint | Chrome's built-in Web Push transport is Google FCM. EAH must not send |
 | `push/server.ts` | sendPushToUser, sendPushToUsers | EAH — Push Notifications (Server) |
 | `ranking.ts` | trendScore, sortByTrend, sortByTrust, dailyShuffle | EAH — Trend Score (2026) — 7 معايير |
 | `rate-limit.ts` | authLimiter, apiLimiter, strictLimiter, adminUploadLimiter, exportLimiter, … | EAH — Rate Limiting (Upstash Redis) |
