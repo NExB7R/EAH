@@ -99,6 +99,7 @@ export default async function PricingPage() {
             <PlanCard
               key={plan.id}
               plan={plan}
+              trialAvailable={sellerTrialDays > 0}
               ctaHref={planCtaHref}
               ctaLabel={
                 isMerchant
