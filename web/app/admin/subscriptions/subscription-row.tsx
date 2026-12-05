@@ -18,7 +18,8 @@ type Row = {
   starts_at: string | null
   expires_at: string | null
   is_expired: boolean
-  plan: { name_ar: string; price_egp: number; duration_days: number } | null
+  is_permanent_basic: boolean
+  plan: { code: string; name_ar: string; price_egp: number; duration_days: number } | null
   business: { name: string; slug: string } | null
 }
 
@@ -71,14 +72,29 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
       label: sub.status,
       tone: 'pending',
     }
-  const expires = sub.expires_at
-    ? new Date(sub.expires_at).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : '—'
+  const expires = sub.is_permanent_basic
+    ? 'دائم'
+    : sub.expires_at
+      ? new Date(sub.expires_at).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        })
+      : 'غير متاح'
   const isPending = sub.status === 'pending'
+  const paidActive =
+    sub.status === 'active' &&
+    !sub.is_trial &&
+    !sub.is_expired &&
+    !sub.is_permanent_basic &&
+    Number(sub.plan?.price_egp ?? 0) > 0 &&
+    !!sub.expires_at
+  const timedTrial =
+    sub.status === 'trial' &&
+    sub.is_trial &&
+    !sub.is_expired &&
+    Number(sub.plan?.price_egp ?? 0) > 0 &&
+    !!sub.expires_at
 
   return (
     <div className={styles.row}>
@@ -155,7 +171,7 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
               </form>
             )}
 
-            {sub.status === 'active' && !sub.is_trial && (
+            {paidActive && (
               <button
                 type="button"
                 onClick={() => run(() => extendSubscription(sub.id, 30))}
@@ -166,7 +182,7 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
               </button>
             )}
 
-            {(sub.status === 'trial' || sub.status === 'active') && (
+            {(paidActive || timedTrial) && (
               <button
                 type="button"
                 onClick={() => {
