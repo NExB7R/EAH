@@ -109,7 +109,7 @@ export function analyzeBusiness(
   if (metrics.uniqueVisitors >= 30) strengths.push(`تفاعل جيد (${metrics.uniqueVisitors} زائر)`)
 
   // الضعف
-  if (metrics.reviewsTotal === 0) weaknesses.push('مفيش تقييمات لسه — شجّع العملاء')
+  if (metrics.reviewsTotal === 0) weaknesses.push('مفيش تقييمات لسه — شجّع المشترين')
   else if (metrics.avgRating < 3.5 && metrics.reviewsTotal >= 3)
     weaknesses.push(`التقييم متوسط (${metrics.avgRating}) — راجع الشكاوى`)
   if (metrics.ordersTotal > 0) {
@@ -170,7 +170,7 @@ function getScoreLabel(score: number): {
 
 function generateSummary(score: number, metrics: BusinessMetrics, sc: number, wc: number): string {
   if (metrics.pageViews === 0 && metrics.ordersTotal === 0 && metrics.reviewsTotal === 0) {
-    return 'نشاطك جديد — ابدأ بنشر صور، تفعيل الواتساب، ودعوة العملاء للتفاعل.'
+    return 'نشاطك جديد — ابدأ بنشر صور، تفعيل الواتساب، ودعوة المشترين للتفاعل.'
   }
   if (score >= 85) return `أداءك ممتاز! ${sc} نقاط قوة vs ${wc} ضعف. حافظ على المستوى.`
   if (score >= 70) return `أداءك جيد جداً. عندك ${sc} نقاط قوة، بس ${wc} محتاجة تحسين.`
@@ -186,7 +186,7 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       id: 'no-reviews',
       severity: 'warning',
       title: 'مفيش تقييمات لسه',
-      description: 'التقييمات بتساعد 90% من العملاء ياخدوا قرارهم.',
+      description: 'التقييمات بتساعد 90% من المشترين ياخدوا قرارهم.',
       action: 'اطلب من 3 عملاء يكتبوا تقييم',
     })
   } else if (metrics.avgRating >= 4.5) {
@@ -194,7 +194,7 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       id: 'great-rating',
       severity: 'success',
       title: `تقييم ممتاز (${metrics.avgRating} ⭐)`,
-      description: 'عملاؤك راضيين — استغل ده في التسويق.',
+      description: 'المشترين راضيين — استغل ده في التسويق.',
       action: 'انشر التقييمات على السوشيال',
     })
   } else if (metrics.avgRating < 3.5) {

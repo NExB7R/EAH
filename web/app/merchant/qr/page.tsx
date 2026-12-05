@@ -48,7 +48,7 @@ export default async function QrPage() {
 
       <section className={styles.hero}>
         <p className={styles.hint}>
-          حط الكود على: واجهة المحل، المنيو، السيارات، أو أي حتة يشوفها العملاء.
+          حط الكود على: واجهة المحل، المنيو، السيارات، أو أي حتة يشوفها المشترين.
         </p>
       </section>
 
