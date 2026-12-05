@@ -9,6 +9,7 @@ test.describe('Home page', () => {
 
   test('does not duplicate home discovery sections or the shared footer', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('heading', { name: 'EAH المرشح ليك', exact: true })).toBeVisible()
 
     const discoveryHeadings = [
       'EAH القريب منك',
