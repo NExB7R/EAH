@@ -77,7 +77,8 @@ export default async function MerchantSubscriptionPage() {
       plan.price_egp > 0 &&
       Number.isInteger(plan.trial_days) &&
       plan.trial_days > 0 &&
-      plan.trial_days <= 365,
+      plan.trial_days <= 365 &&
+      plan.features.length > 0,
   )
   const sellerTrialFeatureLabels = sellerTrialPlan
     ? sellerTrialPlan.features.map((feature) => FEATURE_LABEL[feature]).filter(Boolean)
