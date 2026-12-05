@@ -9,7 +9,7 @@
 
 ---
 
-## Routes (112)
+## Routes (113)
 
 | Route | File |
 |-------|------|
@@ -67,6 +67,7 @@
 | `/api/ai/chat` | `app/api/ai/chat/route.ts` |
 | `/api/ai/support` | `app/api/ai/support/route.ts` |
 | `/api/ai/transcribe` | `app/api/ai/transcribe/route.ts` |
+| `/api/cron/admin-health` | `app/api/cron/admin-health/route.ts` |
 | `/api/cron/cleanup-errors` | `app/api/cron/cleanup-errors/route.ts` |
 | `/api/cron/review-reminder` | `app/api/cron/review-reminder/route.ts` |
 | `/api/cron/trial-notifications` | `app/api/cron/trial-notifications/route.ts` |
@@ -230,7 +231,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (149)
+## Lib (150)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -289,7 +290,7 @@
 | `data/contact-options.ts` | safeContactOptionLabel, buildContactOptions | Combines every valid public contact and active-branch destination. |
 | `data/fraud.ts` | getFlaggedReviews, getRecentTrustEvents, getFlaggedUsers, getFraudStats, getMultiAccountIps | EAH — Fraud Data |
 | `data/health-check-utils.ts` | isOperationalHealthBusinessSlug, getBusinessIdsMissingPrimaryBranch, canOfferHealthRepair | — |
-| `data/health-checks.ts` | runHealthChecks | EAH — System Health Checks (2026-11-09) |
+| `data/health-checks.ts` | runHealthChecks, runScheduledHealthChecks | EAH — System Health Checks (2026-11-09) |
 | `data/health-fixes.ts` | fixHealthIssue | EAH — Health Check Auto-Fixes (2026-11-09) |
 | `data/health.ts` | getHealthSummary, getRecentErrors, getErrorsWithFilters | EAH — System Health data |
 | `data/in-app-order-availability-core.ts` | toInAppOrderCandidate, isInAppOrderOperational | The shared product rule for showing in-platform orders as currently available. |
@@ -338,6 +339,7 @@
 | `logging/errors.ts` | logError, captureException | EAH — System Error Logging |
 | `nav-items.ts` | NAV_ITEMS | EAH — Section Nav Items |
 | `navigation/public-chrome.ts` | shouldRenderPublicChrome | — |
+| `notifications/admin-health-alerts.ts` | buildAdminHealthAlert | — |
 | `notifications/server.ts` | createNotification, createBulkNotifications | EAH — Notifications (Server helper موحّد) |
 | `offline/businesses.ts` | cacheBusinessDetail, getCachedBusiness, getAllCachedSlugs | EAH — Offline Businesses Cache |
 | `offline/db.ts` | STORES, openDB, idbGet, idbSet, idbDelete, … | EAH — Offline DB (IndexedDB wrapper) |
