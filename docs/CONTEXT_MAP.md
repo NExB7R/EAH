@@ -9,7 +9,7 @@
 
 ---
 
-## Routes (111)
+## Routes (112)
 
 | Route | File |
 |-------|------|
@@ -55,6 +55,7 @@
 | `/admin/users` | `app/admin/users/page.tsx` |
 | `/admin/users/[id]` | `app/admin/users/[id]/page.tsx` |
 | `/advertise` | `app/advertise/page.tsx` |
+| `/api/admin/assistant` | `app/api/admin/assistant/route.ts` |
 | `/api/admin/critical-pulse` | `app/api/admin/critical-pulse/route.ts` |
 | `/api/admin/export` | `app/api/admin/export/route.ts` |
 | `/api/admin/health-checks` | `app/api/admin/health-checks/route.ts` |
@@ -228,7 +229,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (146)
+## Lib (147)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -237,6 +238,7 @@
 | `actions/privacy.ts` | updateMyPrivacySettings | — |
 | `actions/two-factor.ts` | setupTwoFactor, verifyTwoFactor, disableTwoFactor | 1. Setup — توليد secret + QR (لم يُفعّل بعد) |
 | `ads/placements.ts` | getAdSlotPlacement | — |
+| `ai/admin-diagnostics.ts` | buildAdminAdvisorSnapshot, buildAdminAdvisorMessages | — |
 | `ai/agent.ts` | runAgent | EAH — AI Agent (loop: chat → tools → chat → final) |
 | `ai/business-advisor.ts` | analyzeBusiness | EAH — AI Business Advisor (Analysis Engine) |
 | `ai/insight-period.ts` | getInsightDateRange | Normalize untrusted insight period input and derive one consistent time window. |
