@@ -1,5 +1,6 @@
 export type SubscriptionExpiryInput = {
   status: string
+  isTrial: boolean
   planCode: string | null
   expiresAt: string | null
 }
@@ -19,12 +20,21 @@ export function getSubscriptionExpiryState(
   nowMs: number,
 ): SubscriptionExpiryState {
   const isPending = input.status === 'pending'
-  const isTimedEntitlement = input.status === 'active' || input.status === 'trial'
+  const isValidStatus =
+    (input.status === 'active' && !input.isTrial) ||
+    (input.status === 'trial' && input.isTrial)
   const isPermanentBasic =
-    input.status === 'active' && input.planCode === 'basic' && input.expiresAt === null
+    input.status === 'active' &&
+    !input.isTrial &&
+    input.planCode === 'basic' &&
+    input.expiresAt === null
 
-  if (isPending || !isTimedEntitlement) {
+  if (isPending || (!isValidStatus && input.status !== 'active' && input.status !== 'trial')) {
     return { isExpired: false, isPermanentBasic: false, daysLeft: null }
+  }
+
+  if (!isValidStatus) {
+    return { isExpired: true, isPermanentBasic: false, daysLeft: 0 }
   }
 
   if (isPermanentBasic) {
