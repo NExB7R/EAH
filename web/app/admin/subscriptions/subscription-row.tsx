@@ -155,27 +155,28 @@ export default function SubscriptionRow({ sub }: { sub: Row }) {
               </form>
             )}
 
+            {sub.status === 'active' && !sub.is_trial && (
+              <button
+                type="button"
+                onClick={() => run(() => extendSubscription(sub.id, 30))}
+                disabled={pending}
+                className={styles.okBtn}
+              >
+                تمديد الاشتراك 30 يومًا
+              </button>
+            )}
+
             {(sub.status === 'trial' || sub.status === 'active') && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => run(() => extendSubscription(sub.id, 30))}
-                  disabled={pending}
-                  className={styles.okBtn}
-                >
-                  تمديد 30 يوم
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (confirm('إلغاء الاشتراك؟')) run(() => cancelSubscription(sub.id))
-                  }}
-                  disabled={pending}
-                  className={styles.dangerBtn}
-                >
-                  إلغاء
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirm('إلغاء الاشتراك؟')) run(() => cancelSubscription(sub.id))
+                }}
+                disabled={pending}
+                className={styles.dangerBtn}
+              >
+                إلغاء
+              </button>
             )}
           </div>
         )}
