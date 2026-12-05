@@ -61,6 +61,16 @@ export const applySchema = z.object({
     message: 'لازم توافق على الشروط',
   }),
 }).superRefine((data, ctx) => {
+  const hasLatitude = data.latitude !== null && data.latitude !== undefined
+  const hasLongitude = data.longitude !== null && data.longitude !== undefined
+  if (hasLatitude !== hasLongitude) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [hasLatitude ? 'longitude' : 'latitude'],
+      message: 'لازم تدخل خط العرض وخط الطول مع بعض، أو تسيب الاتنين فاضيين',
+    })
+  }
+
   for (const [field, numbers] of [
     ['phoneNumbers', data.phoneNumbers ?? []],
     ['whatsappNumbers', data.whatsappNumbers ?? []],
