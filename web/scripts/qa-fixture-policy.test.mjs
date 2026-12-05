@@ -239,25 +239,44 @@ test('rejects unsafe order counter snapshots and never lowers a concurrent count
 test('requires the public RLS boundary to hide QA parents, discovery results and child rows', () => {
   assert.equal(assertQaFixturesHiddenFromPublic({
     businessVisible: false,
+    parentHelperExposesQa: false,
     discoveryExposesQa: false,
     visibleChildTables: [],
   }), true)
 
   assert.throws(() => assertQaFixturesHiddenFromPublic({
     businessVisible: true,
+    parentHelperExposesQa: false,
     discoveryExposesQa: false,
     visibleChildTables: [],
   }), /direct table access/)
 
   assert.throws(() => assertQaFixturesHiddenFromPublic({
     businessVisible: false,
+    parentHelperExposesQa: false,
     discoveryExposesQa: true,
     visibleChildTables: [],
   }), /discovery RPC/)
 
   assert.throws(() => assertQaFixturesHiddenFromPublic({
     businessVisible: false,
+    parentHelperExposesQa: false,
     discoveryExposesQa: false,
     visibleChildTables: ['offers', 'business_media'],
   }), /offers, business_media/)
+})
+
+test('fails closed when the database parent visibility helper is missing or permissive', () => {
+  assert.throws(() => assertQaFixturesHiddenFromPublic({
+    businessVisible: false,
+    parentHelperExposesQa: true,
+    discoveryExposesQa: false,
+    visibleChildTables: [],
+  }), /parent-visibility helper/)
+
+  assert.throws(() => assertQaFixturesHiddenFromPublic({
+    businessVisible: false,
+    discoveryExposesQa: false,
+    visibleChildTables: [],
+  }), /parent-visibility helper/)
 })
