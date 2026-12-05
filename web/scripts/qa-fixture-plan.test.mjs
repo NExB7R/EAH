@@ -237,6 +237,7 @@ test('allows only the existing active paid featured_monthly plan with offers_gal
     code: 'featured_monthly',
     is_active: true,
     price_egp: 150,
+    trial_days: 30,
     features: ['basic_listing', 'offers_gallery'],
   }
   assert.equal(getTrialPlanSkipReason(eligible), null)
@@ -244,6 +245,8 @@ test('allows only the existing active paid featured_monthly plan with offers_gal
   assert.equal(getTrialPlanSkipReason({ ...eligible, is_active: false }), 'plan_inactive')
   assert.equal(getTrialPlanSkipReason({ ...eligible, price_egp: 0 }), 'plan_not_paid')
   assert.equal(getTrialPlanSkipReason({ ...eligible, features: ['basic_listing'] }), 'offers_feature_missing')
+  assert.equal(getTrialPlanSkipReason({ ...eligible, trial_days: 0 }), 'invalid_trial_duration')
+  assert.equal(getTrialPlanSkipReason({ ...eligible, trial_days: 366 }), 'invalid_trial_duration')
   assert.equal(getTrialPlanSkipReason({ ...eligible, code: 'basic' }), 'wrong_plan')
 })
 
@@ -268,7 +271,7 @@ test('requires the atomic subscription runtime marker before seeding an optional
   assert.equal(isAtomicSubscriptionRuntimeMarkerReady(null), false)
   assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: false, atomic_rpc_version: 2 }), false)
   assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: 1 }), false)
-  assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: 2 }), true)
-  assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: '2' }), true)
+  assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: 3 }), true)
+  assert.equal(isAtomicSubscriptionRuntimeMarkerReady({ enabled: true, atomic_rpc_version: '3' }), true)
   assert.equal(isAtomicSubscriptionRuntimeMarkerReady([]), false)
 })
