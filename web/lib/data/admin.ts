@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import 'server-only'
 import { requireSuccessfulQuery } from './query-result'
 
@@ -54,6 +55,7 @@ export type BusinessStatus = 'pending' | 'published' | 'rejected' | 'admin_owned
 
 export async function getAdminStats(): Promise<AdminStats> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
 
   const [
     totalBusinessesResult,
@@ -63,19 +65,19 @@ export async function getAdminStats(): Promise<AdminStats> {
     totalOrdersResult,
     totalReviewsResult,
   ] = await Promise.all([
-    supabase.from('businesses').select('*', { count: 'exact', head: true }),
+    supabase.from('businesses').select('id', { count: 'exact', head: true }),
     supabase
       .from('businesses')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .eq('is_published', false)
       .is('rejected_at', null),
     supabase
       .from('businesses')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .eq('is_published', true),
-    supabase.from('profiles').select('*', { count: 'exact', head: true }),
-    supabase.from('order_requests').select('*', { count: 'exact', head: true }),
-    supabase.from('business_reviews').select('*', { count: 'exact', head: true }),
+    adminProfiles.from('profiles').select('id', { count: 'exact', head: true }),
+    supabase.from('order_requests').select('id', { count: 'exact', head: true }),
+    supabase.from('business_reviews').select('id', { count: 'exact', head: true }),
   ])
 
   const message = 'تعذر تحميل مؤشرات لوحة الإدارة. حاول إعادة تحميل الصفحة.'
@@ -158,6 +160,7 @@ export type AdminRecent = {
 
 export async function getAdminRecent(): Promise<AdminRecent> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
 
   const [
@@ -168,16 +171,16 @@ export async function getAdminRecent(): Promise<AdminRecent> {
   ] = await Promise.all([
     supabase
       .from('businesses')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
-    supabase.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', since),
+    adminProfiles.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', since),
     supabase
       .from('order_requests')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
     supabase
       .from('business_reviews')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
   ])
 
@@ -268,25 +271,26 @@ export type AudienceCount = {
 
 export async function getAudienceCounts(): Promise<AudienceCount[]> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
 
   const [allResult, customersResult, merchantsResult, verifiedResult, premiumResult] =
     await Promise.all([
-      supabase.from('profiles').select('*', { count: 'exact', head: true }),
+      adminProfiles.from('profiles').select('id', { count: 'exact', head: true }),
       supabase
         .from('user_roles')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('role', 'customer'),
       supabase
         .from('user_roles')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('role', 'merchant'),
-      supabase
+      adminProfiles
         .from('profiles')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .not('phone_verified_at', 'is', null),
-      supabase
+      adminProfiles
         .from('profiles')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('is_premium', true),
     ])
 
@@ -306,6 +310,7 @@ export async function getAudienceCounts(): Promise<AudienceCount[]> {
 
 export async function getUserIdsForAudience(type: AudienceType): Promise<string[]> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
 
   if (type === 'customers' || type === 'merchants') {
     const role = type === 'customers' ? 'customer' : 'merchant'
@@ -317,7 +322,7 @@ export async function getUserIdsForAudience(type: AudienceType): Promise<string[
     return (data ?? []).map((r) => r.user_id as string)
   }
 
-  let q = supabase.from('profiles').select('id')
+  let q = adminProfiles.from('profiles').select('id')
   if (type === 'verified') q = q.not('phone_verified_at', 'is', null)
   if (type === 'premium') q = q.eq('is_premium', true)
 
@@ -346,6 +351,7 @@ export type AuditLog = {
 
 export async function getAuditLogs(limit = 100, action?: string): Promise<AuditLog[]> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   let q = supabase
     .from('audit_logs')
     .select('id, actor_user_id, action, entity_type, entity_id, metadata, created_at')
@@ -360,7 +366,7 @@ export async function getAuditLogs(limit = 100, action?: string): Promise<AuditL
   // جيب أسماء الأدمن
   const userIds = [...new Set(logs.map((l) => l.actor_user_id).filter(Boolean))] as string[]
   const { data: profiles } = userIds.length
-    ? await supabase.from('profiles').select('id, display_name').in('id', userIds)
+    ? await adminProfiles.from('profiles').select('id, display_name').in('id', userIds)
     : { data: [] }
 
   const namesMap = new Map((profiles ?? []).map((p) => [p.id, p.display_name]))
@@ -424,15 +430,15 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
   ] = await Promise.all([
     supabase
       .from('page_view_events')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .gte('occurred_at', todayStart),
     supabase
       .from('page_view_events')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .gte('occurred_at', weekStart),
     supabase
       .from('page_view_events')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .gte('occurred_at', monthStart),
     supabase
       .from('page_view_events')
@@ -602,6 +608,7 @@ export type ReportRow = {
 
 export async function getReports(status: string = 'open'): Promise<ReportRow[]> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   let q = supabase
     .from('reports')
     .select('id, reporter_id, entity_type, entity_id, reason, note, status, admin_note, reviewed_by, reviewed_at, created_at')
@@ -620,7 +627,7 @@ export async function getReports(status: string = 'open'): Promise<ReportRow[]> 
   if (reports.length === 0) return []
 
   const reporterIds = [...new Set(reports.map((r) => r.reporter_id))]
-  const profilesResult = await supabase
+  const profilesResult = await adminProfiles
     .from('profiles')
     .select('id, display_name')
     .in('id', reporterIds)
