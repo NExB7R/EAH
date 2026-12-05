@@ -20,3 +20,9 @@ export declare function classifyOrderCounterCleanup(
   current: { year_month: string; last_seq: number } | null,
   recordKey: { year_month: string; expected_last_seq: number; previous_state: string },
 ): { action: 'missing' | 'delete' | 'restore' | 'retain'; reason?: string; previous?: { last_seq: number; updated_at: string } }
+
+export declare function assertQaFixturesHiddenFromPublic(options: {
+  businessVisible: boolean
+  discoveryExposesQa: boolean
+  visibleChildTables?: string[]
+}): true

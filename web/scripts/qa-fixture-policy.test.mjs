@@ -7,6 +7,7 @@ import { getProjectRefFromDatabaseUrl } from './backup-prelaunch.mjs'
 import { join } from 'node:path'
 import {
   assertQaProjectTarget,
+  assertQaFixturesHiddenFromPublic,
   buildFixtureSlug,
   EAH_PRELAUNCH_CONFIRMATION,
   EAH_PRELAUNCH_TARGET_MODE,
@@ -233,4 +234,30 @@ test('rejects unsafe order counter snapshots and never lowers a concurrent count
     ),
     /lower than the fixture sequence/,
   )
+})
+
+test('requires the public RLS boundary to hide QA parents, discovery results and child rows', () => {
+  assert.equal(assertQaFixturesHiddenFromPublic({
+    businessVisible: false,
+    discoveryExposesQa: false,
+    visibleChildTables: [],
+  }), true)
+
+  assert.throws(() => assertQaFixturesHiddenFromPublic({
+    businessVisible: true,
+    discoveryExposesQa: false,
+    visibleChildTables: [],
+  }), /direct table access/)
+
+  assert.throws(() => assertQaFixturesHiddenFromPublic({
+    businessVisible: false,
+    discoveryExposesQa: true,
+    visibleChildTables: [],
+  }), /discovery RPC/)
+
+  assert.throws(() => assertQaFixturesHiddenFromPublic({
+    businessVisible: false,
+    discoveryExposesQa: false,
+    visibleChildTables: ['offers', 'business_media'],
+  }), /offers, business_media/)
 })

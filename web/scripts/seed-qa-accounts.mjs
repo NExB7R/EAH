@@ -4,7 +4,7 @@ import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assertQaProjectTarget, classifyOrderCounterCleanup } from './qa-fixture-policy.mjs'
+import { assertQaProjectTarget, assertQaFixturesHiddenFromPublic, classifyOrderCounterCleanup } from './qa-fixture-policy.mjs'
 import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const require = createRequire(import.meta.url)
@@ -30,13 +30,94 @@ function requireQaEnvironment() {
   return { supabaseUrl, serviceRoleKey }
 }
 
+async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!anonKey) {
+    throw new Error('Set NEXT_PUBLIC_SUPABASE_ANON_KEY to verify the public QA RLS boundary before seeding.')
+  }
+
+  const { data: qaBusiness, error: qaBusinessError } = await serviceClient
+    .from('businesses')
+    .select('id, name')
+    .eq('is_published', true)
+    .like('slug', 'qa-test-%')
+    .limit(1)
+    .maybeSingle()
+  if (qaBusinessError || !qaBusiness) {
+    throw new Error('Could not resolve a published legacy QA sentinel to verify the public RLS boundary.')
+  }
+
+  const publicClient = createClient(supabaseUrl, anonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+  const { data: publicBusiness, error: publicBusinessError } = await publicClient
+    .from('businesses')
+    .select('id')
+    .eq('id', qaBusiness.id)
+    .maybeSingle()
+  if (publicBusinessError) {
+    throw new Error('Could not verify anonymous access to the public business table.')
+  }
+
+  const { data: searchResults, error: searchError } = await publicClient.rpc('search_businesses', {
+    p_query: qaBusiness.name.slice(0, 120),
+    p_type: null,
+    p_area: null,
+    p_sort: 'relevance',
+    p_limit: 100,
+    p_offset: 0,
+  })
+  if (searchError || !Array.isArray(searchResults)) {
+    throw new Error('The public discovery RPC must be available before QA fixture seeding.')
+  }
+
+  const childTables = [
+    'offers',
+    'business_branches',
+    'business_locations',
+    'business_media',
+    'business_contact_methods',
+  ]
+  const visibleChildTables = []
+  for (const table of childTables) {
+    const { data: sourceRows, error: sourceError } = await serviceClient
+      .from(table)
+      .select('id')
+      .eq('business_id', qaBusiness.id)
+      .limit(501)
+    if (sourceError || !Array.isArray(sourceRows)) {
+      throw new Error('Could not inspect QA child data before public RLS verification.')
+    }
+    if (sourceRows.length > 500) {
+      throw new Error('QA child data exceeds the safe verification limit; inspect it before seeding.')
+    }
+    if (sourceRows.length === 0) continue
+
+    const { data: exposedRows, error: exposureError } = await publicClient
+      .from(table)
+      .select('id')
+      .in('id', sourceRows.map((row) => row.id))
+      .limit(501)
+    if (exposureError || !Array.isArray(exposedRows)) {
+      throw new Error('Could not verify anonymous child-resource visibility.')
+    }
+    if (exposedRows.length > 0) visibleChildTables.push(table)
+  }
+
+  assertQaFixturesHiddenFromPublic({
+    businessVisible: publicBusiness !== null,
+    discoveryExposesQa: searchResults.some((row) => row.id === qaBusiness.id),
+    visibleChildTables,
+  })
+}
+
 async function ensureRegistry(supabase) {
   const checks = await Promise.all([
     supabase.from('eah_qa_fixture_batches').select('id', { count: 'exact', head: true }),
     supabase.from('eah_qa_fixture_records').select('id', { count: 'exact', head: true }),
   ])
   if (checks.some((result) => result.error)) {
-    throw new Error('The complete QA fixture registry is missing. Install docs/qa/fixture-registry.sql on the dedicated QA project only.')
+    throw new Error('The QA fixture registry is missing. Install docs/qa/fixture-registry.sql only after the pre-launch backup and public RLS boundary tests pass.')
   }
 }
 
@@ -117,7 +198,7 @@ async function createUniqueQaAuthIdentity(supabase) {
     const { data: isRegistered, error } = await supabase.rpc('is_phone_registered', {
       p_phone_e164: identity.phoneE164,
     })
-    if (error) throw new Error('Could not verify a unique QA login phone on the isolated QA project.')
+    if (error) throw new Error('Could not verify a unique synthetic QA login phone on the approved pre-launch target.')
     if (typeof isRegistered !== 'boolean') {
       throw new Error('The QA phone-registration check returned an unexpected result.')
     }
@@ -762,6 +843,9 @@ async function main() {
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
+  // Public REST and discovery must already hide the existing QA fixtures.
+  // This is read-only and deliberately fails closed before Registry or fixture writes.
+  await ensurePublicQaBoundary(supabase, supabaseUrl)
   await ensureRegistry(supabase)
   const existingAdminUserId = await getExistingSuperAdmin(supabase)
 

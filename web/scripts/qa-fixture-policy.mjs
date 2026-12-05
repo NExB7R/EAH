@@ -257,3 +257,23 @@ export function getBatchCleanupConfirmation(batchCode) {
   if (!/^[a-f0-9]{8}$/.test(batchCode)) throw new Error('Invalid QA batch code.')
   return 'CLEAN-EAH-QA-BATCH-' + batchCode
 }
+
+export function assertQaFixturesHiddenFromPublic({
+  businessVisible,
+  discoveryExposesQa,
+  visibleChildTables = [],
+}) {
+  if (businessVisible) {
+    throw new Error('Public RLS exposes a published QA business through direct table access.')
+  }
+  if (discoveryExposesQa) {
+    throw new Error('The public business discovery RPC exposes a QA fixture.')
+  }
+  if (!Array.isArray(visibleChildTables) || visibleChildTables.length > 0) {
+    throw new Error(
+      'Public RLS exposes QA child records: ' +
+      (Array.isArray(visibleChildTables) ? visibleChildTables.join(', ') : 'unknown'),
+    )
+  }
+  return true
+}
