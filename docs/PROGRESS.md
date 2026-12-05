@@ -2133,3 +2133,19 @@
 - القراءة الأخيرة: ACTIVE_HEALTHY؛ 50 نشاطًا قديمًا ببادئة qa-test-، و10 عروض، و3 اشتراكات نشاط، و24 سجل ثقة، وحساب أدمن واحد؛ Registry غير مركب. جميع السجلات القديمة خارج نطاق التنظيف.
 - تحسين الحماية: Seeder يطابق رقم الأدمن المحلي مع الملف الشخصي وبريد Auth وRPC قبل تسجيل أي دفعة. لا ينشئ أدمنًا ثانيًا. ملفات اعتماد الدفعات ونسخ Backup المحلية مستثناة من Git.
 - لم يحدث تركيب Registry أو Seed أو Cleanup أو تطبيق migrations. CI RLS/pgTAP يظل منفصلًا ولا يستخدم قاعدة EAH لأنه يطبق migrations.
+
+
+---
+
+## استكمال تجهيز same-project prelaunch QA — 2026-12-05
+
+- **القرار:** يستخدم EAH الحالي للاختبار المحدود قبل الإطلاق، دون إنشاء Supabase project أو branch مدفوع. الـProject Ref الوحيد هو `npmpiivmdksdirrumbmt`.
+- **حارس المشروع:** وضع `same-project-prelaunch` يطلب Project Ref مطابقًا، وعبارة تأكيد صريحة، وmanifest لنسخة لا تتجاوز 7 أيام، وملفات خاصة mode 0600 داخل مجلد خاص 0700 مع بصمات SHA-256 مطابقة.
+- **Backup:** أضيف `npm run qa:backup:prelaunch` عبر Supabase CLI لإنتاج roles/schema/data وmanifest. الملفات الإدارية المُدارة Auth وStorage مستبعدة؛ هذه نسخة بيانات تطبيق وليست PITR أو استعادة كاملة. لم يُشغّل الأمر لعدم توافر `SUPABASE_DB_URL` المحلي في جلسة العمل.
+- **Registry:** تم تحديث `docs/qa/fixture-registry.sql` مع RLS وservice_role grants وإضافة `order_counters` إلى سجل الآثار الجانبية. لم يُطبّق DDL على EAH بعد؛ يلزم Backup أولًا.
+- **Seeder:** ينشئ حساب مشتري وبايعين فقط، ويستخدم الأدمن الحالي كفاعل بعد التحقق من وجود super_admin وحساب/Profile/Auth مطابقين. لا يغيّر الأدمن ولا يخزن كلمة مروره. جميع أنشطة QA المنشورة والمسودات تستخدم `eah-qa-test-<batch>-*`.
+- **تقليل الآثار:** الإعلانات التجريبية كلها غير نشطة، ولا يوجد إشعار في صندوق الأدمن الحقيقي. الإشعارات تذهب لحسابات QA فقط. روابط التواصل تستخدم `example.invalid`، ولا يوجد اتصال خارجي أو رفع Storage/Cloudinary.
+- **آثار الطلب:** جرد Trigger أثبت أن `assign_order_code_v2` يحدّث `order_counters`. يسجل Seeder اللقطة السابقة والرقم الشهري؛ التنظيف يعيد القيمة فقط عندما لا يوجد طلب متزامن، ويحتفظ بقيمة العداد المتقدمة حتى لا يعيد استخدام رقم حقيقي.
+- **اختبارات البرمجيات:** أحدث كود اختبارات وSeeder عند SHA `ca156b44d43d2a1283ad46b44b458a399c78ffdb`. Quality Gate run [47557163758](https://github.com/NExB7R/EAH/actions/runs/47557163758) وCodeQL [47557163703](https://github.com/NExB7R/EAH/actions/runs/47557163703) كانا قيد التشغيل عند آخر تحقق؛ Invariants [47557163769](https://github.com/NExB7R/EAH/actions/runs/47557163769) وContext Map [47557163747](https://github.com/NExB7R/EAH/actions/runs/47557163747) نجحا. وظيفة RLS تخطت pgTAP وmigrations وRLS regression وRLS Audit؛ لا تسجلها نجاحًا.
+- **الفشل السابق:** تشغيل QA على SHA `0c96b21dc32c03673d0739137080bc371f2957db` فشل عند استيراد `loadEnvConfig` من `@next/env` بصيغة ESM. تم تحويل أدوات Backup وSeeder والتنظيف إلى `createRequire`، وأضيفت تغطية عدّاد الطلب. التشغيل الأحدث هو المرجع بعد اكتماله.
+- **حالة Supabase:** لا Backup حي، ولا Registry DDL، ولا Seed/Cleanup، ولا تعديل بيانات أو schema أو RLS أو Auth أو Storage في هذه الدفعة. لا Deploy أو تغيير Vercel.
