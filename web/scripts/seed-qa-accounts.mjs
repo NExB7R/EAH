@@ -756,10 +756,10 @@ async function createOrderRequest(supabase, registry, businessId, customerId, it
           previous_state: JSON.stringify(previousCounters.get(candidateMonth) ?? null),
         })
       } catch {
-        console.error('The invalid QA order response left a monthly counter requiring manual review.')
+        console.error('The invalid QA order response left a monthly sequence consumed; inspect the partial batch before retrying.')
       }
     } else {
-      console.error('The invalid QA order response did not expose enough counter metadata for safe automatic rollback.')
+      console.error('The invalid QA order response did not expose enough counter metadata for safe counter verification; the monthly sequence must remain consumed.')
     }
     throw new Error('The QA order trigger returned an invalid monthly order sequence.')
   }
@@ -784,7 +784,7 @@ async function createOrderRequest(supabase, registry, businessId, customerId, it
     try {
       const rollback = await retainMonotonicOrderCounter(supabase, orderCounterRecordKey)
       if (rollback.action === 'retain') {
-        console.error('The monthly counter was retained because another order advanced it; never lower a counter used by a real order.')
+        console.error('The QA monthly sequence remains consumed by design; never decrement the shared order counter or reuse this number.')
       }
     } catch {
       console.error('The QA order counter could not be verified; keep the partial batch registered for manual review.')
