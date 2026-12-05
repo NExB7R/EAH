@@ -7,12 +7,11 @@ const GOOGLE_FCM_HOST = 'fcm.googleapis.com'
 export function isGoogleFcmEndpoint(endpoint: string): boolean {
   try {
     const url = new URL(endpoint)
-    const hostname = url.hostname.toLowerCase()
+    // DNS treats a final dot as the same absolute hostname. Normalize it so
+    // alternate spellings cannot bypass the provider block.
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, '')
 
-    return (
-      url.protocol === 'https:' &&
-      (hostname === GOOGLE_FCM_HOST || hostname.endsWith(`.${GOOGLE_FCM_HOST}`))
-    )
+    return hostname === GOOGLE_FCM_HOST || hostname.endsWith(`.${GOOGLE_FCM_HOST}`)
   } catch {
     return false
   }

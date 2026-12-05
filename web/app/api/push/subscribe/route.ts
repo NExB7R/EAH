@@ -5,7 +5,11 @@ import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { isGoogleFcmEndpoint } from '@/lib/push/provider-policy'
 
 const schema = z.object({
-  endpoint: z.string().url().max(4096),
+  endpoint: z
+    .string()
+    .url()
+    .max(4096)
+    .refine((value) => new URL(value).protocol === 'https:', { message: 'https_required' }),
   keys: z.object({
     p256dh: z.string().min(1).max(1024),
     auth: z.string().min(1).max(1024),

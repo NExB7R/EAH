@@ -94,12 +94,13 @@ const SUPPLY_CHAIN: SupplierEntry[] = [
   },
   {
     name: 'GitHub / Microsoft',
-    status: 'انتقال مخطط · P1',
+    status: 'استخدام انتقالي مؤقت · P1',
     role: 'المستودع وسجل Git وعمليات CI',
-    reason: 'Microsoft استحوذت على GitHub؛ وBDS تصنف Microsoft ضمن أهداف الضغط. مستودع EAH عام لكن لا توجد له رخصة معلنة حاليًا.',
-    interim: 'نستخدم المستودع الحالي لاستمرار التطوير وفحوص الأمان دون شراء إضافات جديدة. لا نغيّر الترخيص ولا ننقل الكود قبل قرار المالك.',
+    reason: 'GitHub مملوك لـMicrosoft؛ وتدعو BDS للتخارج من Microsoft وشركاتها التابعة والانتقال بعيدًا عن خدماتها المؤسسية متى أمكن. لم أجد GitHub مذكورًا كهدف مستقل بالاسم. مستودع EAH عام بلا رخصة معلنة حاليًا.',
+    interim: 'نستخدم GitHub حاليًا فقط لاستمرار التطوير وسجل الكود وفحوص الأمان. لا نشتري إضافات جديدة ولا نغير ترخيص المستودع أو ننقله قبل تجهيز بديل آمن وقرارك بشأن حقوق الاستخدام.',
     target: 'Codeberg بعد اعتماد رخصة حرة مناسبة وتجربة Woodpecker CI (طلب تفعيل يدوي وموارد محدودة)؛ وإلا Forgejo ذاتي الاستضافة مع Runner ونسخ احتياطي.',
     sources: [
+      { label: 'بيان BDS عن شركات التقنية وGoogle وMicrosoft', url: 'https://www.bdsmovement.net/news/palestinians-call-increased-pressure-tech-companies-powering-israel%E2%80%99s-occupation-and-gaza' },
       { label: 'موقف BDS من Microsoft', url: 'https://www.bdsmovement.net/microsoft' },
       { label: 'Microsoft أكملت الاستحواذ على GitHub', url: 'https://blogs.microsoft.com/blog/2018/10/26/microsoft-completes-github-acquisition/' },
       { label: 'Codeberg: شروط الرخصة', url: 'https://docs.codeberg.org/getting-started/licensing/' },
