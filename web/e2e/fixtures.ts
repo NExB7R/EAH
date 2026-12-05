@@ -1,4 +1,90 @@
-import { request as playwrightRequest, test as base, expect } from '@playwright/test'
+import { readFileSync, statSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { request as playwrightRequest, test as base, expect, type Page } from '@playwright/test'
+
+export type QaAccountKey = 'super_admin' | 'customer' | 'merchant_owner' | 'merchant_outsider'
+
+type QaAccountCredential = {
+  key: QaAccountKey
+  phone: string
+  password: string
+  role: 'super_admin' | 'customer' | 'merchant'
+}
+
+type QaFixtureCredentials = {
+  batchCode: string
+  accounts: QaAccountCredential[]
+  e2e: {
+    publishedBusinessSlug: string | null
+    draftBusinessName: string | null
+    merchantOwnerBusinessName: string | null
+    merchantOutsiderBusinessName: string | null
+  }
+}
+
+function loadQaFixtureCredentials(): QaFixtureCredentials | null {
+  const batchCode = process.env.EAH_E2E_BATCH_CODE?.trim()
+  if (!batchCode) return null
+  if (!/^[a-f0-9]{8}$/.test(batchCode)) {
+    throw new Error('EAH_E2E_BATCH_CODE must be the eight-character code of an isolated QA fixture batch.')
+  }
+
+  const credentialsPath = resolve(process.cwd(), '.qa-test-credentials-' + batchCode + '.local.json')
+  let fileMode: number
+  let parsed: unknown
+  try {
+    fileMode = statSync(credentialsPath).mode
+    parsed = JSON.parse(readFileSync(credentialsPath, 'utf8'))
+  } catch {
+    throw new Error('The local QA credentials file for EAH_E2E_BATCH_CODE could not be read.')
+  }
+  if ((fileMode & 0o077) !== 0) {
+    throw new Error('The local QA credentials file must be private (mode 0600).')
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('The local QA credentials file has an invalid structure.')
+  }
+
+  const record = parsed as Partial<QaFixtureCredentials>
+  if (record.batchCode !== batchCode || !Array.isArray(record.accounts) || !record.e2e) {
+    throw new Error('The local QA credentials do not match the requested fixture batch.')
+  }
+
+  const requiredAccounts: QaAccountKey[] = [
+    'super_admin',
+    'customer',
+    'merchant_owner',
+    'merchant_outsider',
+  ]
+  for (const key of requiredAccounts) {
+    const account = record.accounts.find((item) => item.key === key)
+    if (
+      !account ||
+      !/^01[0125][0-9]{8}$/.test(account.phone) ||
+      typeof account.password !== 'string' ||
+      account.password.length < 8
+    ) {
+      throw new Error('The local QA credentials are missing a usable login for ' + key + '.')
+    }
+  }
+
+  return record as QaFixtureCredentials
+}
+
+export const qaFixtureCredentials = loadQaFixtureCredentials()
+
+export async function signInQaAccount(page: Page, key: QaAccountKey): Promise<void> {
+  const account = qaFixtureCredentials?.accounts.find((item) => item.key === key)
+  if (!account) {
+    throw new Error('Set EAH_E2E_BATCH_CODE to a ready QA fixture batch before testing role access.')
+  }
+
+  await page.goto('/auth', { waitUntil: 'domcontentloaded' })
+  await page.getByLabel('رقم الموبايل').fill(account.phone)
+  await page.getByLabel('كلمة السر').fill(account.password)
+  await page.getByRole('button', { name: 'دخول', exact: true }).click()
+  await page.waitForURL((url) => url.pathname !== '/auth', { timeout: 20_000 })
+}
 
 const trustedToken = process.env.VERCEL_TRUSTED_OIDC_TOKEN
 const targetUrl = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000'
