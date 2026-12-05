@@ -258,11 +258,30 @@ export function getBatchCleanupConfirmation(batchCode) {
   return 'CLEAN-EAH-QA-BATCH-' + batchCode
 }
 
+export const QA_PUBLIC_CHILD_TABLES = Object.freeze([
+  'business_activities',
+  'business_branches',
+  'business_comments',
+  'business_contact_methods',
+  'business_follows',
+  'business_food_categories',
+  'business_locations',
+  'business_media',
+  'business_menu_items',
+  'business_reviews',
+  'comment_likes',
+  'comment_thread_follows',
+  'coupons',
+  'offers',
+  'reward_catalog',
+])
+
 export function assertQaFixturesHiddenFromPublic({
   businessVisible,
   parentHelperExposesQa,
   discoveryExposesQa,
   visibleChildTables = [],
+  verifiedChildTables = [],
 }) {
   if (parentHelperExposesQa !== false) {
     throw new Error('The public parent-visibility helper does not hide the QA business.')
@@ -272,6 +291,14 @@ export function assertQaFixturesHiddenFromPublic({
   }
   if (discoveryExposesQa) {
     throw new Error('The public business discovery RPC exposes a QA fixture.')
+  }
+  if (!Array.isArray(verifiedChildTables)) {
+    throw new Error('The public QA child-table verification result is invalid.')
+  }
+  const verified = new Set(verifiedChildTables)
+  const missing = QA_PUBLIC_CHILD_TABLES.filter((table) => !verified.has(table))
+  if (missing.length > 0) {
+    throw new Error('Public QA child-table verification is incomplete: ' + missing.join(', '))
   }
   if (!Array.isArray(visibleChildTables) || visibleChildTables.length > 0) {
     throw new Error(

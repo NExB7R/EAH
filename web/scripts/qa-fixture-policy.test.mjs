@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import {
   assertQaProjectTarget,
   assertQaFixturesHiddenFromPublic,
+  QA_PUBLIC_CHILD_TABLES,
   buildFixtureSlug,
   EAH_PRELAUNCH_CONFIRMATION,
   EAH_PRELAUNCH_TARGET_MODE,
@@ -236,34 +237,57 @@ test('rejects unsafe order counter snapshots and never lowers a concurrent count
   )
 })
 
-test('requires the public RLS boundary to hide QA parents, discovery results and child rows', () => {
-  assert.equal(assertQaFixturesHiddenFromPublic({
+test('tracks every public child resource in the pre-seed RLS boundary probe', () => {
+  assert.deepEqual([...QA_PUBLIC_CHILD_TABLES], [
+    'business_activities',
+    'business_branches',
+    'business_comments',
+    'business_contact_methods',
+    'business_follows',
+    'business_food_categories',
+    'business_locations',
+    'business_media',
+    'business_menu_items',
+    'business_reviews',
+    'comment_likes',
+    'comment_thread_follows',
+    'coupons',
+    'offers',
+    'reward_catalog',
+  ])
+})
+
+test('requires every public child table and hides QA parents, discovery results and child rows', () => {
+  const verifiedChildTables = [...QA_PUBLIC_CHILD_TABLES]
+  const base = {
     businessVisible: false,
     parentHelperExposesQa: false,
     discoveryExposesQa: false,
     visibleChildTables: [],
-  }), true)
+    verifiedChildTables,
+  }
+
+  assert.equal(assertQaFixturesHiddenFromPublic(base), true)
 
   assert.throws(() => assertQaFixturesHiddenFromPublic({
+    ...base,
     businessVisible: true,
-    parentHelperExposesQa: false,
-    discoveryExposesQa: false,
-    visibleChildTables: [],
   }), /direct table access/)
 
   assert.throws(() => assertQaFixturesHiddenFromPublic({
-    businessVisible: false,
-    parentHelperExposesQa: false,
+    ...base,
     discoveryExposesQa: true,
-    visibleChildTables: [],
   }), /discovery RPC/)
 
   assert.throws(() => assertQaFixturesHiddenFromPublic({
-    businessVisible: false,
-    parentHelperExposesQa: false,
-    discoveryExposesQa: false,
-    visibleChildTables: ['offers', 'business_media'],
-  }), /offers, business_media/)
+    ...base,
+    visibleChildTables: ['comment_likes', 'business_activities'],
+  }), /comment_likes, business_activities/)
+
+  assert.throws(() => assertQaFixturesHiddenFromPublic({
+    ...base,
+    verifiedChildTables: verifiedChildTables.filter((table) => table !== 'comment_likes'),
+  }), /comment_likes/)
 })
 
 test('fails closed when the database parent visibility helper is missing or permissive', () => {

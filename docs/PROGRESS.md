@@ -2161,3 +2161,13 @@
 - أضيف فحص Seeder للقراءة فقط قبل Registry/batch: يتطلب أن يرجع `is_public_non_qa_business` false، وألا تظهر عينة QA في anon REST أو RPC البحث أو العروض المنشورة والموارد العامة التابعة. لا ينشئ أو يعدل بيانات.
 - أربع migrations مطلوبة قبل Registry/Seed: `2026-11-20-can-interact-scope-authenticated-user.sql` أولًا لحصر فحص standing في المستخدم الحالي وservice_role، ثم public-business boundary، وpublic-child boundary، وpublic search/SECURITY DEFINER hardening. اختبارا pgTAP يحتويان 9 + 85 = 94 assertion؛ يجب أن ينجحا قبل تثبيت Registry.
 - لم تطبق أي migration أو Registry على قاعدة EAH في هذه الجلسة؛ يلزم Backup خاص حديث وتطبيق SQL بعد مراجعة المالك.
+
+
+---
+
+## توسيع فحص الخصوصية قبل أول دفعة QA — 2026-12-05
+
+- القراءة الحية لسياسات RLS أظهرت أن business_activities وcomment_likes وcomment_thread_follows ما زالت لها سياسات SELECT عامة واسعة. لا توجد حاليًا صفوف في هذه الجداول بحسب قراءة count فقط، لكن بقاء السياسة يسمح بقراءة هويات التفاعل إذا أُضيفت بيانات لاحقًا.
+- وسّعنا فحص Seeder للقراءة المجهولة ليغطي 15 جدولًا تابعًا: الموارد المرتبطة بالنشاط، والتفاعلات الخاصة على مستوى المنصة، والعروض والوسائط والمحتوى.
+- أضيف شرط تغطية صريح: لا ينجح فحص ما قبل البذر إذا لم يستعلم عن كل جدول مطلوب، حتى لو كانت نتيجة جدول ما فارغة.
+- الكود ينتظر CI؛ migrations وحدود RLS في القاعدة لم تُطبق، ولا Registry أو Seed أو Cleanup. pgTAP بعد migrations يظل شرطًا مستقلًا ولا يستبدله فحص Seeder.

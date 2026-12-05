@@ -21,9 +21,12 @@ export declare function classifyOrderCounterCleanup(
   recordKey: { year_month: string; expected_last_seq: number; previous_state: string },
 ): { action: 'missing' | 'retain'; reason?: 'counter_advanced_after_fixture' | 'monthly_sequence_is_monotonic' }
 
+export declare const QA_PUBLIC_CHILD_TABLES: readonly string[]
+
 export declare function assertQaFixturesHiddenFromPublic(options: {
   businessVisible: boolean
   parentHelperExposesQa: boolean
   discoveryExposesQa: boolean
   visibleChildTables?: string[]
+  verifiedChildTables?: string[]
 }): true

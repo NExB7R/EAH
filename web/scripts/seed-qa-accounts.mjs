@@ -4,7 +4,12 @@ import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assertQaProjectTarget, assertQaFixturesHiddenFromPublic, classifyOrderCounterCleanup } from './qa-fixture-policy.mjs'
+import {
+  assertQaProjectTarget,
+  assertQaFixturesHiddenFromPublic,
+  classifyOrderCounterCleanup,
+  QA_PUBLIC_CHILD_TABLES,
+} from './qa-fixture-policy.mjs'
 import { buildQaAuthIdentity, buildQaFixturePlan, getBasicPlanSkipReason, getTrialPlanSkipReason, matchesExistingSuperAdminIdentity, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const require = createRequire(import.meta.url)
@@ -126,49 +131,35 @@ async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
   }
 
   const childSpecs = [
-    {
-      table: 'business_branches',
-      applyFilter: (query) => query.eq('is_active', true),
-    },
-    {
-      table: 'business_locations',
-      applyFilter: (query) => query,
-    },
-    {
-      table: 'business_media',
-      applyFilter: (query) => query.eq('is_published', true),
-    },
-    {
-      table: 'business_contact_methods',
-      applyFilter: (query) => query
-        .eq('is_public', true)
-        .in('method_type', ['facebook', 'instagram', 'website']),
-    },
+    { table: 'business_activities', columns: 'id', scope: 'global' },
+    { table: 'business_branches', columns: 'id', scope: 'business' },
+    { table: 'business_comments', columns: 'id', scope: 'business' },
+    { table: 'business_contact_methods', columns: 'id', scope: 'business' },
+    { table: 'business_follows', columns: 'business_id', scope: 'global' },
+    { table: 'business_food_categories', columns: 'business_id', scope: 'business' },
+    { table: 'business_locations', columns: 'id', scope: 'business' },
+    { table: 'business_media', columns: 'id', scope: 'business' },
+    { table: 'business_menu_items', columns: 'id', scope: 'business' },
+    { table: 'business_reviews', columns: 'id', scope: 'business' },
+    { table: 'comment_likes', columns: 'comment_id', scope: 'global' },
+    { table: 'comment_thread_follows', columns: 'id', scope: 'global' },
+    { table: 'coupons', columns: 'id', scope: 'business' },
+    { table: 'reward_catalog', columns: 'id', scope: 'business' },
   ]
 
   const visibleChildTables = offerResult.data.length > 0 ? ['offers'] : []
+  const verifiedChildTables = ['offers']
   for (const spec of childSpecs) {
-    let sourceQuery = serviceClient.from(spec.table)
-      .select('id')
-      .eq('business_id', qaBusiness.id)
-    sourceQuery = spec.applyFilter(sourceQuery)
-    const { data: sourceRows, error: sourceError } = await sourceQuery.limit(501)
-    if (sourceError || !Array.isArray(sourceRows)) {
-      throw new Error('Could not inspect QA child data before public RLS verification.')
+    let publicQuery = publicClient.from(spec.table).select(spec.columns)
+    if (spec.scope === 'business') {
+      publicQuery = publicQuery.eq('business_id', qaBusiness.id)
     }
-    if (sourceRows.length > 500) {
-      throw new Error('QA child data exceeds the safe verification limit; inspect it before seeding.')
-    }
-    if (sourceRows.length === 0) continue
-
-    const { data: exposedRows, error: exposureError } = await publicClient
-      .from(spec.table)
-      .select('id')
-      .in('id', sourceRows.map((row) => row.id))
-      .limit(501)
+    const { data: exposedRows, error: exposureError } = await publicQuery.limit(1)
     if (exposureError || !Array.isArray(exposedRows)) {
-      throw new Error('Could not verify anonymous child-resource visibility.')
+      throw new Error('Could not verify anonymous visibility for child table: ' + spec.table)
     }
+
+    verifiedChildTables.push(spec.table)
     if (exposedRows.length > 0) visibleChildTables.push(spec.table)
   }
 
@@ -182,13 +173,12 @@ async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
           row.slug.toLowerCase().startsWith('eah-qa-test-'))),
     ),
     visibleChildTables,
+    verifiedChildTables,
   })
 
   return {
     probePrefix: qaBusiness.slug.startsWith('eah-qa-test-') ? 'eah-qa-test-' : 'qa-test-',
-    verifiedChildTables: childSpecs.map((spec) => spec.table).filter((table) =>
-      !visibleChildTables.includes(table),
-    ),
+    verifiedChildTables,
     verifiedPublishedOffers: probeOfferIds.length,
   }
 }
