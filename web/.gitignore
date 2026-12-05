@@ -31,3 +31,6 @@ public/swe-worker-*.js
 
 # Per-batch isolated QA credentials
 /.qa-test-credentials-*.local.json
+
+# Private pre-launch database backups (contain application data)
+/.eah-prelaunch-backups/
