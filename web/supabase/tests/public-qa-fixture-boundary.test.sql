@@ -83,7 +83,7 @@ SELECT results_eq(
   'anon: public contact methods linked to public businesses remain visible'
 );
 SELECT results_eq(
-  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$,
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
   ARRAY[0]::int[],
   'anon: SECURITY DEFINER discovery RPC excludes QA fixtures'
 );
@@ -99,12 +99,12 @@ SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SET LOCAL ROLE authenticated;
 
 SELECT results_eq(
-  $$SELECT count(slug)::int FROM public.businesses WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$,
+  $$SELECT count(slug)::int FROM public.businesses WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
   ARRAY[0]::int[],
   'authenticated without ownership: QA fixture businesses stay hidden'
 );
 SELECT results_eq(
-  $SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'public-rls-boundary-%'$,
+  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'public-rls-boundary-%'$$,
   ARRAY[0]::int[],
   'authenticated: direct table reads stay restricted to prevent owner_profile_id exposure'
 );
@@ -139,7 +139,7 @@ SELECT results_eq(
   'authenticated: public contact methods remain visible'
 );
 SELECT results_eq(
-  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$,
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
   ARRAY[0]::int[],
   'authenticated: SECURITY DEFINER discovery RPC excludes QA fixtures'
 );
