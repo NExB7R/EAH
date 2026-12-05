@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAdminAdvisorMessages, buildAdminAdvisorSnapshot } from './admin-diagnostics'
+import { buildAdminAdvisorMessages, buildAdminAdvisorSnapshot, sanitizeAdminIncident } from './admin-diagnostics'
 import type { HealthChecksResult } from '@/lib/data/health-checks'
 import type { HealthSummary } from '@/lib/data/health'
 
@@ -38,5 +38,38 @@ describe('admin diagnostics context', () => {
     expect(messages[0]?.content ?? '').toContain('لا تملك صلاحية تنفيذ')
     expect(messages[1]?.content ?? '').toContain('حلل الحالة')
     expect(messages.some((message) => message.role === 'tool')).toBe(false)
+  })
+})
+
+describe('admin incident sanitization', () => {
+  it('removes contact details, secrets, URLs and network addresses before model context', () => {
+    const incident = sanitizeAdminIncident({
+      severity: 'critical',
+      source: 'api',
+      message: 'Failed for test@example.invalid +201012345678 token=private-secret Bearer abc.def https://internal.example/path 10.0.0.8',
+      createdAt: '2026-12-05T12:00:00.000Z',
+      resolved: false,
+    })
+    const safe = JSON.stringify(incident)
+    expect(safe).not.toContain('test@example.invalid')
+    expect(safe).not.toContain('+201012345678')
+    expect(safe).not.toContain('private-secret')
+    expect(safe).not.toContain('abc.def')
+    expect(safe).not.toContain('https://internal.example')
+    expect(safe).not.toContain('10.0.0.8')
+    expect(incident.severity).toBe('critical')
+    expect(incident.source).toBe('api')
+  })
+
+  it('normalizes unexpected severity and source values', () => {
+    const incident = sanitizeAdminIncident({
+      severity: 'unexpected',
+      source: 'untrusted',
+      message: 'A safe diagnostic message',
+      createdAt: '2026-12-05T12:00:00.000Z',
+      resolved: true,
+    })
+    expect(incident.severity).toBe('medium')
+    expect(incident.source).toBe('unknown')
   })
 })

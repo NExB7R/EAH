@@ -399,3 +399,74 @@
   background: rgba(252, 165, 165, 0.9);
   font-variant-numeric: tabular-nums;
 }
+
+.analysisActions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.analyzeBtn {
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid rgba(199, 125, 255, 0.3);
+  border-radius: var(--radius-10);
+  background: rgba(168, 85, 247, 0.08);
+  color: var(--purple-light);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.analyzeBtn:hover:not(:disabled) {
+  border-color: rgba(199, 125, 255, 0.55);
+  background: rgba(168, 85, 247, 0.14);
+}
+
+.analyzeBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.analysisError {
+  margin: 8px 0 0;
+  color: #fca5a5;
+  font-size: 0.72rem;
+}
+
+.analysisPanel {
+  margin-top: 11px;
+  padding: 12px;
+  border: 1px solid rgba(199, 125, 255, 0.2);
+  border-radius: var(--radius-10);
+  background: rgba(10, 5, 20, 0.44);
+}
+
+.analysisPanel strong {
+  display: block;
+  color: var(--gold-light);
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.analysisPanel p {
+  margin: 6px 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.analysisPanel small {
+  color: var(--text-tertiary);
+  font-size: 0.65rem;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analyzeBtn {
+    transition: none;
+  }
+}

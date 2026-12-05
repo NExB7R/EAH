@@ -40,6 +40,9 @@ export default function ErrorRow({ error: e }: { error: SystemError }) {
   const [expanded, setExpanded] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [resolvedOptimistic, setResolvedOptimistic] = useState(!!e.resolved_at)
+  const [analysisLoading, setAnalysisLoading] = useState(false)
+  const [analysisReply, setAnalysisReply] = useState('')
+  const [analysisError, setAnalysisError] = useState('')
   const resolved = resolvedOptimistic
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, optimisticFlip: boolean) => {
@@ -54,6 +57,37 @@ export default function ErrorRow({ error: e }: { error: SystemError }) {
         setErr(res.error ?? 'فشل')
       }
     })
+  }
+
+  const handleAnalyze = async () => {
+    if (analysisLoading) return
+    setAnalysisLoading(true)
+    setAnalysisError('')
+    setAnalysisReply('')
+    try {
+      const response = await fetch('/api/admin/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          errorId: e.id,
+          question: 'اشرح هذه الحادثة، وميّز بين السبب المؤكد والاحتمالات، واقترح خطوات تحقق وإصلاح آمنة دون تغيير البيانات.',
+        }),
+        cache: 'no-store',
+      })
+      const payload = (await response.json().catch(() => null)) as
+        | { ok: true; reply: string }
+        | { ok: false; error: string }
+        | null
+      if (!response.ok || !payload?.ok) {
+        setAnalysisError(payload && !payload.ok ? payload.error : 'تعذر تحليل الحادثة')
+        return
+      }
+      setAnalysisReply(payload.reply)
+    } catch {
+      setAnalysisError('تعذر الاتصال بمساعد الإدارة')
+    } finally {
+      setAnalysisLoading(false)
+    }
   }
 
   const handleToggle = () => {
@@ -83,6 +117,26 @@ export default function ErrorRow({ error: e }: { error: SystemError }) {
         </button>
       </div>
       <div className={styles.errorMsg}>{e.message}</div>
+      {!resolved && (
+        <div className={styles.analysisActions}>
+          <button
+            type="button"
+            onClick={handleAnalyze}
+            disabled={analysisLoading}
+            className={styles.analyzeBtn}
+          >
+            {analysisLoading ? 'جاري تحليل الحادثة…' : 'تحليل وشرح الحل بالذكاء الاصطناعي'}
+          </button>
+        </div>
+      )}
+      {analysisError && <p className={styles.analysisError} role="alert">{analysisError}</p>}
+      {analysisReply && (
+        <section className={styles.analysisPanel} aria-live="polite">
+          <strong>تحليل مساعد الإدارة</strong>
+          <p>{analysisReply}</p>
+          <small>اقتراحات تشخيصية فقط؛ لم يتم تنفيذ أي تغيير.</small>
+        </section>
+      )}
       {err && (
         <div className={styles.rowError}>
           <AlertIcon size={12} /> {err}

@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
+import { createServiceClient } from '@/lib/supabase/service'
 import { strictLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
 import { hasPromptInjection } from '@/lib/ai/prompt-guard'
 import { chatCompletion } from '@/lib/ai/providers'
-import { buildAdminAdvisorMessages, buildAdminAdvisorSnapshot } from '@/lib/ai/admin-diagnostics'
+import { buildAdminAdvisorMessages, buildAdminAdvisorSnapshot, sanitizeAdminIncident } from '@/lib/ai/admin-diagnostics'
 import { runHealthChecks } from '@/lib/data/health-checks'
 import { getHealthSummary } from '@/lib/data/health'
 
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic'
 
 const requestSchema = z.object({
   question: z.string().trim().max(400).optional(),
+  errorId: z.string().uuid().optional(),
 }).strict()
 
 const responseHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
@@ -60,7 +62,35 @@ export async function POST(request: Request) {
   try {
     const [health, summary] = await Promise.all([runHealthChecks(), getHealthSummary()])
     const snapshot = buildAdminAdvisorSnapshot(health, summary)
-    const result = await chatCompletion(buildAdminAdvisorMessages(snapshot, question))
+    let incident
+    if (parsed.data.errorId) {
+      const service = createServiceClient()
+      const { data, error } = await service
+        .from('system_errors')
+        .select('severity, source, message, created_at, resolved_at')
+        .eq('id', parsed.data.errorId)
+        .maybeSingle()
+      if (error) {
+        return NextResponse.json(
+          { ok: false, error: 'تعذر قراءة الحادثة المطلوبة' },
+          { status: 503, headers: responseHeaders },
+        )
+      }
+      if (!data) {
+        return NextResponse.json(
+          { ok: false, error: 'الحادثة غير موجودة أو لم تعد متاحة' },
+          { status: 404, headers: responseHeaders },
+        )
+      }
+      incident = sanitizeAdminIncident({
+        severity: data.severity,
+        source: data.source,
+        message: data.message,
+        createdAt: data.created_at,
+        resolved: data.resolved_at !== null,
+      })
+    }
+    const result = await chatCompletion(buildAdminAdvisorMessages(snapshot, question, incident))
     const reply = result.choices[0]?.message.content?.trim()
     if (!reply) {
       return NextResponse.json({ ok: false, error: 'لم يصل تحليل صالح من المساعد' }, { status: 502, headers: responseHeaders })
