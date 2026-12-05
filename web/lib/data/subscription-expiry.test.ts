@@ -52,6 +52,21 @@ describe('getSubscriptionExpiryState', () => {
     ).toEqual({ isExpired: false, isPermanentBasic: false, daysLeft: 3 })
   })
 
+  it('fails closed when status and is_trial disagree', () => {
+    expect(
+      getSubscriptionExpiryState(
+        { status: 'active', isTrial: true, planCode: 'basic', expiresAt: null },
+        NOW,
+      ),
+    ).toEqual({ isExpired: true, isPermanentBasic: false, daysLeft: 0 })
+    expect(
+      getSubscriptionExpiryState(
+        { status: 'trial', isTrial: false, planCode: 'featured_monthly', expiresAt: '2026-12-08T12:00:00.000Z' },
+        NOW,
+      ),
+    ).toEqual({ isExpired: true, isPermanentBasic: false, daysLeft: 0 })
+  })
+
   it('does not treat pending requests or non-active rows as current entitlements', () => {
     expect(
       getSubscriptionExpiryState(
