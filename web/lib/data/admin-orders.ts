@@ -35,7 +35,7 @@ export type AdminOrdersStats = {
 
 export async function getAdminOrders(limit = 300): Promise<AdminOrder[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('order_requests')
     .select(
       `
@@ -48,8 +48,10 @@ export async function getAdminOrders(limit = 300): Promise<AdminOrder[]> {
     .order('created_at', { ascending: false })
     .limit(limit)
 
-  if (!data) return []
-
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر تحميل الطلبات الإدارية. حاول إعادة تحميل الصفحة.',
+  )
   return data.map((r) => {
     const biz = r.business as unknown as { name: string; slug: string } | null
     return {
@@ -137,15 +139,14 @@ export async function getAdminOrderFlowStats(): Promise<AdminOrderFlow> {
     ])
 
   const message = 'تعذر تحميل مؤشرات الطلبات. حاول إعادة تحميل الصفحة.'
-  const today = requireSuccessfulQuery(todayResult, message)
-  const pending = requireSuccessfulQuery(pendingResult, message)
-  const in_progress = requireSuccessfulQuery(inProgressResult, message)
-  const deliveredToday = requireSuccessfulQuery(deliveredTodayResult, message)
+  for (const result of [todayResult, pendingResult, inProgressResult, deliveredTodayResult]) {
+    requireSuccessfulQuery(result, message)
+  }
 
   return {
-    today: today ?? 0,
-    pending: pending ?? 0,
-    in_progress: in_progress ?? 0,
-    delivered_today: deliveredToday ?? 0,
+    today: todayResult.count ?? 0,
+    pending: pendingResult.count ?? 0,
+    in_progress: inProgressResult.count ?? 0,
+    delivered_today: deliveredTodayResult.count ?? 0,
   }
 }

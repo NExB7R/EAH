@@ -79,20 +79,24 @@ export async function getAdminStats(): Promise<AdminStats> {
   ])
 
   const message = 'تعذر تحميل مؤشرات لوحة الإدارة. حاول إعادة تحميل الصفحة.'
-  const totalBusinesses = requireSuccessfulQuery(totalBusinessesResult, message)
-  const pendingBusinesses = requireSuccessfulQuery(pendingBusinessesResult, message)
-  const publishedBusinesses = requireSuccessfulQuery(publishedBusinessesResult, message)
-  const totalUsers = requireSuccessfulQuery(totalUsersResult, message)
-  const totalOrders = requireSuccessfulQuery(totalOrdersResult, message)
-  const totalReviews = requireSuccessfulQuery(totalReviewsResult, message)
+  for (const result of [
+    totalBusinessesResult,
+    pendingBusinessesResult,
+    publishedBusinessesResult,
+    totalUsersResult,
+    totalOrdersResult,
+    totalReviewsResult,
+  ]) {
+    requireSuccessfulQuery(result, message)
+  }
 
   return {
-    totalBusinesses: totalBusinesses ?? 0,
-    pendingBusinesses: pendingBusinesses ?? 0,
-    publishedBusinesses: publishedBusinesses ?? 0,
-    totalUsers: totalUsers ?? 0,
-    totalOrders: totalOrders ?? 0,
-    totalReviews: totalReviews ?? 0,
+    totalBusinesses: totalBusinessesResult.count ?? 0,
+    pendingBusinesses: pendingBusinessesResult.count ?? 0,
+    publishedBusinesses: publishedBusinessesResult.count ?? 0,
+    totalUsers: totalUsersResult.count ?? 0,
+    totalOrders: totalOrdersResult.count ?? 0,
+    totalReviews: totalReviewsResult.count ?? 0,
   }
 }
 
@@ -178,16 +182,15 @@ export async function getAdminRecent(): Promise<AdminRecent> {
   ])
 
   const message = 'تعذر تحميل ملخص نشاط آخر 24 ساعة. حاول إعادة تحميل الصفحة.'
-  const newBusinesses = requireSuccessfulQuery(newBusinessesResult, message)
-  const newUsers = requireSuccessfulQuery(newUsersResult, message)
-  const newOrders = requireSuccessfulQuery(newOrdersResult, message)
-  const newReviews = requireSuccessfulQuery(newReviewsResult, message)
+  for (const result of [newBusinessesResult, newUsersResult, newOrdersResult, newReviewsResult]) {
+    requireSuccessfulQuery(result, message)
+  }
 
   return {
-    newBusinesses: newBusinesses ?? 0,
-    newUsers: newUsers ?? 0,
-    newOrders: newOrders ?? 0,
-    newReviews: newReviews ?? 0,
+    newBusinesses: newBusinessesResult.count ?? 0,
+    newUsers: newUsersResult.count ?? 0,
+    newOrders: newOrdersResult.count ?? 0,
+    newReviews: newReviewsResult.count ?? 0,
   }
 }
 
@@ -645,16 +648,20 @@ export const getAdminBadges = unstable_cache(
         .eq('status', 'pending'),
     ])
     const message = 'تعذر تحميل مهام المراجعة الإدارية. حاول إعادة تحميل الصفحة.'
-    const pendingBusinesses = requireSuccessfulQuery(pendingBusinessesResult, message)
-    const flaggedReviews = requireSuccessfulQuery(flaggedReviewsResult, message)
-    const openReports = requireSuccessfulQuery(openReportsResult, message)
-    const pendingSubscriptions = requireSuccessfulQuery(pendingSubscriptionsResult, message)
+    for (const result of [
+      pendingBusinessesResult,
+      flaggedReviewsResult,
+      openReportsResult,
+      pendingSubscriptionsResult,
+    ]) {
+      requireSuccessfulQuery(result, message)
+    }
 
     return {
-      pendingBusinesses: pendingBusinesses ?? 0,
-      flaggedReviews: flaggedReviews ?? 0,
-      openReports: openReports ?? 0,
-      pendingSubscriptions: pendingSubscriptions ?? 0,
+      pendingBusinesses: pendingBusinessesResult.count ?? 0,
+      flaggedReviews: flaggedReviewsResult.count ?? 0,
+      openReports: openReportsResult.count ?? 0,
+      pendingSubscriptions: pendingSubscriptionsResult.count ?? 0,
     }
   },
   ['admin-badges'],
