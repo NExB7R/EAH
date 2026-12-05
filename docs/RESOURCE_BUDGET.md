@@ -1,23 +1,41 @@
 # EAH — Resource Budget & Incident Policy
 
-## 1. حدود المنصات (Free Tier)
-- **GitHub Actions**: 2000 دقيقة/شهر. بيخلص بسبب: Push على كل فرع، PR+Push، E2E، Re-runs.
-- **Vercel**: 100GB bandwidth, 6000 build mins. بيخلص بسبب: Preview deploys لكل PR، Builds فاشلة متكررة.
-- **Supabase**: 500MB DB. بيخلص بسبب: Queries غير indexed، صور غير مضغوطة.
-- **Cloudinary**: 25GB. بيخلص بسبب: Transformations كتيرة.
+**آخر مراجعة:** 5 ديسمبر 2026  
+**قاعدة الإنفاق:** لا ترقية، أو شراء رصيد، أو Auto-recharge، أو مورد مدفوع، أو نشر Production دون طلب صريح من المالك.
 
-## 2. قواعد إجبارية
-- `concurrency` في كل workflow (إلغاء الـ runs القديمة).
-- `paths-ignore` للملفات اللي مش محتاجة build (`docs/**`, `*.md`).
-- E2E على `main` فقط. مفيش Matrix builds إلا لو ضروري.
+## 1. حدود الاستضافة الحالية
+
+| المورد | الوضع المعتمد | الاستهلاك والقيود | إجراء EAH |
+|---|---|---|---|
+| **Netlify Free** | استضافة مؤقتة خاصة لفرع `main` فقط؛ لا Production ولا Deploy Preview | 300 credit شهريًا كحد أقصى. Branch Deploys وDeploy Previews: صفر رصيد نشر، لكن compute = 10 credits لكل GB-hour، وbandwidth = 20 credits لكل GB، وweb requests = 2 credits لكل 10,000 طلب. عند نفاد الرصيد تتوقف المشاريع على الفريق؛ الخطة المجانية لا تسمح بتجاوز الحد برسوم إضافية. | مراقبة الرصيد والاستهلاك قبل كل دفعة اختبار. أوقف الاختبار قبل الاقتراب من الحد. لا تشترِ رصيدًا ولا ترقي الخطة. اجعل المشروع Private. |
+| **Vercel Hobby** | احتياطي قائم؛ Git deployments معطلة لكل الفروع في `web/vercel.json` | لا نعتمد على أرقام ثابتة للحصص؛ تحقق من Usage/Billing داخل الحساب عند المراجعة. | لا Preview ولا Production تلقائي. أي Deployment يدوي يحتاج طلبًا صريحًا من المالك. موعد 16 ديسمبر مراجعة فقط. |
+| **GitHub Actions** | فحوص الجودة على المستودع | الحصص والحدود تتغير حسب نوع الحساب والاستخدام؛ لا تستخدم أرقامًا محفوظة قديمة كضمان. | أبقِ concurrency وpaths filters، وقلل إعادة التشغيل غير الضرورية. راجع Usage قبل إضافة workflows مكلفة. |
+| **Supabase** | مشروع EAH الحالي مستمر دون نقل | الحصص والفوترة تعتمد على الخطة الحالية؛ لا تفترض أن الاستضافة الجديدة تنقل أو تعزل قاعدة البيانات. | لا migrations أو Seed/Cleanup أو تغيير RLS ضمن مهمة الاستضافة. |
+| **Cloudinary / AI providers** | التكاملات الحالية محفوظة | لكل مورد ميزانية وحدود مستقلة عن Netlify وVercel. | لا تغيّر المفاتيح أو المزودين، ولا تستخدم خدمات Netlify AI/Database/Blobs أو خدمات مدفوعة جديدة دون قرار منفصل. |
+
+## 2. قواعد منع النشر والإنفاق
+
+- **ممنوع Production افتراضيًا على كل مزود.** لا نشر عام أو promotion أو alias أو custom domain أو DNS إلا بطلب صريح من المالك.
+- Vercel Git auto-deploy معطل لجميع الفروع عبر `web/vercel.json`. لا تحذف هذا الحاجز ولا تعِد تفعيله.
+- Netlify يستخدم `netlify.toml`: `production` و`deploy-preview` contexts يتم تخطيهما، والهدف branch deploy خاص لفرع `main` فقط بعد إعداد الحساب يدويًا.
+- Branch deploy مجاني من ناحية deploy credits فقط؛ الوظائف الديناميكية ونقل البيانات والطلبات تظل تستهلك رصيدًا.
+- عند وصول Netlify إلى 70% من الحد الشهري، خفّض الاختبارات إلى الحد الأدنى؛ عند 85% أوقف كل الاختبارات الحية حتى دورة الرصيد التالية. هذه حدود تشغيلية داخلية وليست حدودًا من Netlify.
+- لا تستخدم Auto-recharge أو Free-to-Paid upgrade أو شراء credits. لا تضف مزودًا أو إضافة مدفوعة.
+- حافظ على Netlify project Private، ولا تضف دومينًا أو DNS. لا تعتبر Preview بيئة إنتاج أو دليل جاهزية إطلاق.
+- إعدادات Cron السبعة في `web/vercel.json` تخص Vercel فقط. لا تفترض أنها تعمل في Netlify branch deploy، ولا تنشئ Scheduler بديلًا أثناء الوضع المؤقت.
+- لا تضع secrets في Git أو المستندات أو المحادثات. متغيرات Netlify تُضاف من الواجهة فقط، وبأقل مجموعة مطلوبة وفي branch-deploy context وحده.
 
 ## 3. سجل الحوادث (Incident Log)
-| التاريخ | المنصة | الحادثة | التكلفة | الإجراء |
-|---|---|---|---|---|
-| 2026-11-06 | GitHub Actions | Billing failed: "recent account payments failed" | 2 runs فاشلين | تحويل الريبو لـ Public مؤقتًا + تنضيف التاريخ |
-| 2026-10-XX | Git History | VERCEL_OIDC_TOKEN in history | خطر أمني | SEC-02b: تم تنضيف التاريخ بـ filter-repo |
 
-## 4. تذكير: الرجوع لـ Private
-- **التاريخ:** 2026-12-01 (أول الشهر).
-- **السبب:** تجديد دقائق GitHub Actions المجانية (2000 دقيقة).
-- **الإجراء:** تغيير الرؤية من Public إلى Private من إعدادات الريبو.
+| التاريخ | المنصة | الحادثة | التكلفة / الأثر | الإجراء |
+|---|---|---|---|---|
+| 2026-11-06 | GitHub Actions | Billing failed: "recent account payments failed" | تشغيلان فاشلان | مراجعة نوع المستودع وحصص CI؛ لا تغيّر الخصوصية أو الفوترة دون قرار المالك. |
+| 2026-10-XX | Git History | VERCEL_OIDC_TOKEN in history | خطر أمني تاريخي | SEC-02b: تنظيف التاريخ سابقًا بـfilter-repo؛ لا تعِد كتابة التاريخ الآن. |
+| 2026-12-05 | Vercel | المالك طلب تعطيل النشر التلقائي وعدم إنشاء Production بعد العودة | تجنب استهلاك الحصص ونشر غير مصرح | `git.deploymentEnabled=false` في `web/vercel.json`; لم يُنشأ Deployment جديد في فحص ما بعد التغيير. |
+| 2026-12-05 | Netlify | تجهيز استضافة مؤقتة خاصة | إعداد فقط؛ لا موقع متصل أو Deployment بعد | `netlify.toml` يحدد `web` ويمنع production/deploy-preview contexts. انتظار ربط المالك للحساب واختبار branch deploy. |
+
+## 4. نقطة مراجعة العودة إلى Vercel
+
+- **التاريخ:** 16 ديسمبر 2026 — الساعة 10:00 صباحًا بتوقيت القاهرة.
+- **المطلوب:** مراجعة حالة الحساب والحصص، ومقارنة Netlify وVercel، وتجهيز خطة عودة أو استمرار.
+- **الممنوع:** لا تنفذ عودة أو نشرًا أو DNS أو تغيير إعدادات في الموعد تلقائيًا. يلزم طلب صريح منفصل من المالك.
