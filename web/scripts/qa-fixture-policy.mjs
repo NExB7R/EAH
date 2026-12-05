@@ -13,7 +13,7 @@ export const QA_FIXTURE_TABLES = Object.freeze([
   'business_subscriptions', 'merchant_order_settings', 'offers', 'business_menu_items',
   'order_requests', 'business_reviews', 'business_comments', 'comment_likes',
   'comment_thread_follows', 'favorites', 'business_follows', 'notifications',
-  'audit_logs', 'points_log', 'referrals', 'customer_order_stats', 'user_preferences',
+  'audit_logs', 'points_log', 'referrals', 'customer_order_stats', 'order_counters', 'user_preferences',
   'business_activities', 'page_view_events', 'business_insights',
   'business_change_requests', 'moderation_queue', 'area_requests', 'reports',
   'merchant_applications', 'verification_requests', 'customer_locations', 'chats',
@@ -181,6 +181,56 @@ export function orderFixtureRecordsForCleanup(records) {
   return records.map(validateFixtureRecord).sort((a, b) =>
     a.sequence_no === b.sequence_no ? String(b.id || '').localeCompare(String(a.id || '')) : b.sequence_no - a.sequence_no)
 }
+export function classifyOrderCounterCleanup(current, recordKey) {
+  if (!current) return { action: 'missing' }
+  if (
+    !recordKey ||
+    typeof recordKey !== 'object' ||
+    typeof recordKey.year_month !== 'string' ||
+    !/^\\d{4}$/.test(recordKey.year_month) ||
+    !Number.isInteger(recordKey.expected_last_seq) ||
+    recordKey.expected_last_seq < 1 ||
+    typeof recordKey.previous_state !== 'string'
+  ) {
+    throw new Error('Order counter fixture snapshot is invalid.')
+  }
+
+  let previous
+  try {
+    previous = JSON.parse(recordKey.previous_state)
+  } catch {
+    throw new Error('Order counter previous state is not valid JSON.')
+  }
+  if (
+    previous !== null &&
+    (!previous ||
+      typeof previous !== 'object' ||
+      !Number.isInteger(previous.last_seq) ||
+      previous.last_seq < 0 ||
+      typeof previous.updated_at !== 'string')
+  ) {
+    throw new Error('Order counter previous state is invalid.')
+  }
+
+  if (current.year_month !== recordKey.year_month || !Number.isInteger(current.last_seq)) {
+    throw new Error('Current order counter does not match the recorded fixture month.')
+  }
+  if (current.last_seq > recordKey.expected_last_seq) {
+    return { action: 'retain', reason: 'counter_advanced_after_fixture' }
+  }
+  if (current.last_seq < recordKey.expected_last_seq) {
+    throw new Error('Order counter is lower than the fixture sequence; refusing an unsafe restore.')
+  }
+
+  const previousSequence = previous?.last_seq ?? 0
+  if (recordKey.expected_last_seq !== previousSequence + 1) {
+    return { action: 'retain', reason: 'another_order_preceded_fixture' }
+  }
+  return previous
+    ? { action: 'restore', previous }
+    : { action: 'delete' }
+}
+
 export function getBatchCleanupConfirmation(batchCode) {
   if (!/^[a-f0-9]{8}$/.test(batchCode)) throw new Error('Invalid QA batch code.')
   return 'CLEAN-EAH-QA-BATCH-' + batchCode
