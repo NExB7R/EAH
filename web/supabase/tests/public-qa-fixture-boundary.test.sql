@@ -3,7 +3,7 @@
 -- Approved target: dedicated QA or owner-approved same-project EAH pre-launch mode. This test rolls back all sentinels.
 BEGIN;
 
-SELECT plan(83);
+SELECT plan(84);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -158,6 +158,13 @@ SELECT is(has_function_privilege('service_role', 'public.expire_standings()', 'E
 SELECT is(has_function_privilege('anon', 'public.check_trigger_status(text, text)', 'EXECUTE'), false, 'anon cannot inspect arbitrary trigger metadata');
 SELECT is(has_function_privilege('authenticated', 'public.check_trigger_status(text, text)', 'EXECUTE'), false, 'browser sessions cannot inspect arbitrary trigger metadata');
 SELECT is(has_function_privilege('service_role', 'public.check_trigger_status(text, text)', 'EXECUTE'), true, 'server health checks retain trigger metadata access');
+
+SELECT ok(
+  (SELECT proconfig @> ARRAY['search_path=pg_catalog, public']
+   FROM pg_proc
+   WHERE oid = 'public.check_trigger_status(text, text)'::regprocedure),
+  'trigger status RPC uses a fixed search_path'
+);
 
 SELECT is(has_function_privilege('anon', 'public.handle_trust_event_autopilot()', 'EXECUTE'), false, 'anon cannot directly execute the trust autopilot trigger');
 SELECT is(has_function_privilege('authenticated', 'public.handle_trust_event_autopilot()', 'EXECUTE'), false, 'browser sessions cannot directly execute the trust autopilot trigger');
