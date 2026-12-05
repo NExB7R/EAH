@@ -28,6 +28,19 @@
 - فشل سابق في TypeScript لاستيراد `qa-fixture-policy.mjs` عولج بإضافة `web/scripts/qa-fixture-policy.d.mts`. تشغيل لاحق اجتاز TypeScript وESLint وPrettier للملفات المعدلة وStylelint وWebpack Build، لكنه فشل في QA fixture tests بسبب استيراد `loadEnvConfig` من `@next/env` بصيغة ESM. أُصلح التحميل في Backup/Seeder/Cleanup باستخدام `createRequire`، وأضيفت تغطية لآثار `order_counters`. أحدث كود SHA هو `ca156b44d43d2a1283ad46b44b458a399c78ffdb`: Quality Gate [47557163758](https://github.com/NExB7R/EAH/actions/runs/47557163758) وCodeQL [47557163703](https://github.com/NExB7R/EAH/actions/runs/47557163703) كانا قيد التشغيل آخر مرة؛ Invariants [47557163769](https://github.com/NExB7R/EAH/actions/runs/47557163769) وContext Map [47557163747](https://github.com/NExB7R/EAH/actions/runs/47557163747) نجحا. لا تعتبر Quality Gate أو CodeQL Passed قبل نتيجة نهائية.
 - المرجع التشغيلي للأوامر والمتغيرات هو `docs/qa/README.md`، وحالة البيئة والبوابات في `docs/TEST_ENVIRONMENT.md`.
 
+
+---
+
+## حاجز RPC العام قبل أول Seed — 2026-12-05
+
+- القراءة الحية لتعريف `public.search_businesses` في EAH أثبتت أن RPC كانت تبحث في كل الأنشطة المنشورة دون استثناء `qa-test-*` أو `eah-qa-test-*`. فلاتر Next.js لا تمنع الاستدعاء المباشر لهذه RPC.
+- لا تُنشأ أنشطة QA منشورة قبل تطبيق migrations الثلاثة بالترتيب: `2026-12-02-public-business-qa-boundary.sql` ثم `2026-12-02-public-child-qa-boundary.sql` ثم `2026-12-02-public-search-definer-hardening.sql`.
+- Migration البحث صُححت لتستخدم في `reply_to_review` عمودي `notifications.notification_type/deep_link` وقيمة `review_reply`؛ اختبار pgTAP يراجع هذه الأعمدة.
+- اختبار pgTAP الحالي يحتوي 85 assertion، بما فيها البادئتان القديمة والجديدة في قراءة النشاط وRPC البحث. لا تطبق Registry ولا Seed قبل نجاحه كاملًا.
+- Seeder preflight يستخدم publishable/anon key للقراءة فقط، ويتطلب أن يعيد `is_public_non_qa_business` false لعينة منشورة تاريخية، وألا تظهر العينة في REST أو `search_businesses`، وألا تظهر عروضها المنشورة أو مواردها العامة التابعة. أي فشل يوقفه قبل تسجيل batch أو إنشاء حسابات.
+- آخر تغيير كودي في طبقة الاختبار العامة هو تصحيح pgTAP dollar quoting في commit `be24ba9ca57d7cf38f7385d1927850c0574b0d34`. لا تعتبر نتيجة CI نهائية قبل فحصها على هذا التغيير/أحدث SHA.
+- لم تُطبق أي migration أو Registry أو بيانات Seed على قاعدة EAH حتى الآن. يلزم Backup خاص أولًا.
+
 ---
 
 ## الحالة الحالية المؤكدة — 2026-12-02
