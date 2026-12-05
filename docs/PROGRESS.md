@@ -376,7 +376,7 @@
 1. فحص بصري جديد على 390px و320px وDesktop بعد مزامنة `main` وتشغيل المعاينة المحلية؛ لم أتمكن من فتح متصفح المستخدم المحلي.
 2. اختبار المتصفح للصفحة الرئيسية وصور الإعلانات/العروض وحالات فشل الصورة، والتأكد من اختفاء تحذير الارتفاع الصفري.
 3. اختبار دورة إنشاء النشاط (بدون مالك/مالك اختياري/صور/مسودة/نشر/بحث/صفحة عامة) على QA معزولة فقط؛ لم تُنفذ لعدم وجود قاعدة QA مستقلة.
-4. تشغيل 85 assertion لـpgTAP واختبارات `can_interact` على QA مستقلة، ثم تطبيق hardening بعد نجاحها فقط؛ المخاطر DB ما زالت قائمة في EAH.
+4. على مشروع EAH الحالي قبل الإطلاق: أنشئ Backup خاصًا ومتحققًا أولًا، ثم طبّق migrations الأربع بالترتيب الموثق، وثبّت pgTAP، وشغّل 9 assertions في `can-interact-scope.test.sql` و85 في `public-qa-fixture-boundary.test.sql` (الإجمالي 94). لا تثبّت Registry ولا تنفذ Seed/Cleanup قبل نجاح الاختبارين؛ لم تُطبق migrations على EAH بعد.
 5. مراجعة 14/69 SECURITY DEFINER و5 mutable search_path و149 multiple permissive policies و4 auth initplan findings؛ لا تغييرات bulk قبل التحقق.
 6. مراجعة Leaked Password Protection وإعداد Auth، وبقايا مسميات الأدوار وService Worker وLighthouse قبل الإطلاق.
 
