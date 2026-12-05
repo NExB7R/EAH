@@ -13,6 +13,8 @@ import PlanCard from '@/components/plan-card'
 import { getSubscriptionPlans } from '@/lib/data/subscriptions'
 import { getUserSession } from '@/lib/data/user'
 import { getMyBusiness } from '@/lib/data/merchant'
+import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
+import { getSellerTrialDisplayDays, SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
 import styles from './pricing.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -24,13 +26,22 @@ export const metadata: Metadata = {
 
 export default async function PricingPage() {
   const session = await getUserSession()
-  const [plans, business] = await Promise.all([
+  const [plans, business, trialRuntimeReady] = await Promise.all([
     getSubscriptionPlans(),
     session ? getMyBusiness(session.userId) : Promise.resolve(null),
+    isAtomicSubscriptionRuntimeReady(),
   ])
 
   const isMerchant = !!business
-  const sellerTrialDays = plans.find((plan) => plan.code === 'featured_monthly')?.trial_days ?? 0
+  const trialPlan = plans.find((plan) => plan.code === SELLER_TRIAL_PLAN_CODE)
+  const basicFeatureKeys = new Set(plans.find((plan) => plan.code === 'basic')?.features ?? [])
+  const sellerTrialDays = getSellerTrialDisplayDays(
+    trialRuntimeReady,
+    trialPlan
+      ? { isActive: true, priceEgp: trialPlan.price_egp, trialDays: trialPlan.trial_days }
+      : null,
+    Boolean(trialPlan?.features.some((feature) => !basicFeatureKeys.has(feature))),
+  )
   const planCtaHref = isMerchant
     ? '/merchant/subscription'
     : session

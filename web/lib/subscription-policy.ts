@@ -52,3 +52,31 @@ export function canStartSellerTrial(input: SellerTrialEligibilityInput): boolean
   const price = Number(planPriceEgp)
   return Number.isFinite(price) && price === 0
 }
+
+export type SellerTrialDisplayPlan = {
+  isActive: boolean
+  priceEgp: number | string | null
+  trialDays: number
+}
+
+/** Public pricing must not advertise a trial before its atomic DB runtime is ready. */
+export function getSellerTrialDisplayDays(
+  runtimeReady: boolean,
+  plan: SellerTrialDisplayPlan | null,
+  hasIncrementalFeatures: boolean,
+): number {
+  if (!runtimeReady || !plan || !plan.isActive || !hasIncrementalFeatures) return 0
+
+  const price = Number(plan.priceEgp)
+  if (
+    !Number.isFinite(price) ||
+    price <= 0 ||
+    !Number.isInteger(plan.trialDays) ||
+    plan.trialDays < 1 ||
+    plan.trialDays > 365
+  ) {
+    return 0
+  }
+
+  return plan.trialDays
+}

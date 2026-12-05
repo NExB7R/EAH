@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canStartSellerTrial, isMissingSellerTrialRpc } from './subscription-policy'
+import { canStartSellerTrial, getSellerTrialDisplayDays, isMissingSellerTrialRpc } from './subscription-policy'
 
 const eligible = {
   isPublished: true,
@@ -80,5 +80,28 @@ describe('isMissingSellerTrialRpc', () => {
     expect(isMissingSellerTrialRpc({ code: '57014', message: 'statement timeout' })).toBe(false)
     expect(isMissingSellerTrialRpc({ code: 'PGRST204', message: 'schema cache miss for another function' })).toBe(false)
     expect(isMissingSellerTrialRpc({ message: 'network connection failed' })).toBe(false)
+  })
+})
+
+
+describe('getSellerTrialDisplayDays', () => {
+  const plan = {
+    isActive: true,
+    priceEgp: '150.00',
+    trialDays: 30,
+  }
+
+  it('advertises the persisted duration only when the atomic runtime and incremental features are ready', () => {
+    expect(getSellerTrialDisplayDays(true, plan, true)).toBe(30)
+    expect(getSellerTrialDisplayDays(false, plan, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, plan, false)).toBe(0)
+  })
+
+  it('fails closed for inactive, free, or invalid trial plans', () => {
+    expect(getSellerTrialDisplayDays(true, { ...plan, isActive: false }, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, { ...plan, priceEgp: 0 }, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, { ...plan, trialDays: 0 }, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, { ...plan, trialDays: 366 }, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, null, true)).toBe(0)
   })
 })
