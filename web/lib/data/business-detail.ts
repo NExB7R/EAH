@@ -106,8 +106,6 @@ export type Review = {
   created_at: string
   merchant_reply: string | null
   merchant_reply_at: string | null
-  review_quality_score: number
-  is_verified_transaction: boolean
   reviewer: {
     display_name: string
     avatar_url: string | null
@@ -388,7 +386,7 @@ export const getBuexport const getBusinessReviews = unstable_cache(
     const result = await supabase
       .from('business_reviews')
       .select(
-        'id, user_id, dimensions, comment, status, created_at, merchant_reply, merchant_reply_at, review_quality_score, is_verified_transaction',
+        'id, user_id, dimensions, comment, status, created_at, merchant_reply, merchant_reply_at',
       )
       .eq('business_id', businessId)
       .eq('status', 'approved')
@@ -406,7 +404,7 @@ export const getBuexport const getBusinessReviews = unstable_cache(
     const { data: profiles, error: profilesError } = reviewerIds.length
       ? await service
           .from('profiles')
-          .select('id, display_name, alias, display_name_mode, avatar_url')
+          .select('id, display_name, alias, display_name_mode, avatar_url, hide_avatar')
           .in('id', reviewerIds)
       : { data: [], error: null }
 
@@ -422,6 +420,7 @@ export const getBuexport const getBusinessReviews = unstable_cache(
           alias: profile.alias,
           display_name_mode: profile.display_name_mode,
           avatar_url: profile.avatar_url,
+          hide_avatar: profile.hide_avatar,
         }),
       ]),
     )

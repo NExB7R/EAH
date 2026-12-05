@@ -3,6 +3,7 @@ export type PublicReviewerProfile = {
   alias: string | null
   display_name_mode: string | null
   avatar_url: string | null
+  hide_avatar: boolean | null
 }
 
 export type PublicReviewer = {
@@ -23,6 +24,7 @@ export function toPublicReviewer(profile: PublicReviewerProfile | null | undefin
 
   const displayName = profile.display_name?.trim() || ANONYMOUS_REVIEWER_NAME
   const alias = profile.alias?.trim() || null
+  const avatarUrl = profile.hide_avatar ? null : profile.avatar_url
 
   if (profile.display_name_mode === 'anonymous') {
     return { display_name: ANONYMOUS_REVIEWER_NAME, avatar_url: null }
@@ -31,7 +33,7 @@ export function toPublicReviewer(profile: PublicReviewerProfile | null | undefin
   if (profile.display_name_mode === 'alias') {
     return {
       display_name: alias ?? ANONYMOUS_REVIEWER_NAME,
-      avatar_url: profile.avatar_url,
+      avatar_url: avatarUrl,
     }
   }
 

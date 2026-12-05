@@ -7,6 +7,7 @@ describe('toPublicReviewer', () => {
     alias: 'البرنس',
     display_name_mode: 'real',
     avatar_url: 'https://example.test/avatar.webp',
+    hide_avatar: false,
   }
 
   it('uses the real display name by default', () => {
@@ -41,6 +42,22 @@ describe('toPublicReviewer', () => {
     expect(toPublicReviewer({ ...profile, alias: null, display_name_mode: 'alias' })).toEqual({
       display_name: 'مستخدم EAH',
       avatar_url: 'https://example.test/avatar.webp',
+    })
+  })
+
+  it('hides the avatar when the account privacy flag is enabled', () => {
+    expect(toPublicReviewer({ ...profile, hide_avatar: true })).toEqual({
+      display_name: 'أحمد محمد',
+      avatar_url: null,
+    })
+  })
+
+  it('keeps the real-name choice but suppresses the avatar when only hide_avatar is enabled', () => {
+    expect(
+      toPublicReviewer({ ...profile, display_name_mode: 'both', hide_avatar: true }),
+    ).toEqual({
+      display_name: 'أحمد محمد (البرنس)',
+      avatar_url: null,
     })
   })
 
