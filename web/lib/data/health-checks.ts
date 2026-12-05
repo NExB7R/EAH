@@ -1,5 +1,6 @@
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
+import { getBusinessIdsMissingPrimaryBranch } from './health-check-utils'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — System Health Checks (2026-11-09)
@@ -14,6 +15,7 @@ export type HealthCheck = {
   status: CheckStatus
   message: string
   details?: string
+  fixable?: boolean
 }
 
 export type HealthChecksResult = {
@@ -94,125 +96,188 @@ export async function runHealthChecks(): Promise<HealthChecksResult> {
 
   // ─── 2. الجداول الحرجة ───
   const missingTables: string[] = []
+  const unreadableTables: string[] = []
   for (const table of CRITICAL_TABLES) {
     try {
       const { error } = await svc.from(table).select('*', { count: 'exact', head: true }).limit(1)
-      if (error && error.code === 'PGRST205') {
-        missingTables.push(table)
+      if (error) {
+        if (error.code === 'PGRST205') missingTables.push(table)
+        else unreadableTables.push(table)
       }
     } catch {
-      missingTables.push(table)
+      unreadableTables.push(table)
     }
   }
   checks.push({
     id: 'critical-tables',
     label: `الجداول الحرجة (${CRITICAL_TABLES.length})`,
-    status: missingTables.length === 0 ? 'ok' : 'error',
-    message: missingTables.length === 0 ? 'كل الجداول موجودة' : `${missingTables.length} جدول مفقود`,
-    details: missingTables.length > 0 ? `مفقود: ${missingTables.join(', ')}` : undefined,
+    status: missingTables.length > 0 ? 'error' : unreadableTables.length > 0 ? 'warning' : 'ok',
+    message:
+      missingTables.length > 0
+        ? `${missingTables.length} جدول غير موجود`
+        : unreadableTables.length > 0
+          ? `تعذر التحقق من ${unreadableTables.length} جدول`
+          : 'كل الجداول الحرجة متاحة',
+    details:
+      missingTables.length > 0 || unreadableTables.length > 0
+        ? [
+            ...(missingTables.length > 0 ? [`مفقود: ${missingTables.join(', ')}`] : []),
+            ...(unreadableTables.length > 0 ? [`تعذر قراءته: ${unreadableTables.join(', ')}`] : []),
+          ].join(' | ')
+        : undefined,
   })
 
   // ─── 3. الـ Triggers الحرجة ───
   const disabledTriggers: string[] = []
+  const unverifiableTriggers: string[] = []
   try {
-    for (const trig of CRITICAL_TRIGGERS) {
+    for (const trigger of CRITICAL_TRIGGERS) {
       const { data, error } = await svc.rpc('check_trigger_status' as never, {
-        p_table: trig.table,
-        p_trigger: trig.name,
+        p_table: trigger.table,
+        p_trigger: trigger.name,
       } as never)
-      if (error) {
-        // RPC مش موجود — نتخطى الفحص بهدوء
-        break
+      const result = data as { exists?: unknown; enabled?: unknown } | null
+      if (
+        error ||
+        !result ||
+        typeof result.exists !== 'boolean' ||
+        typeof result.enabled !== 'boolean'
+      ) {
+        unverifiableTriggers.push(`${trigger.table}.${trigger.name}`)
+        continue
       }
-      if (data && typeof data === 'object' && 'enabled' in data && !(data as { enabled: boolean }).enabled) {
-        disabledTriggers.push(`${trig.table}.${trig.name}`)
-      }
+      if (!result.exists || !result.enabled) disabledTriggers.push(`${trigger.table}.${trigger.name}`)
     }
-    checks.push({
-      id: 'critical-triggers',
-      label: `الـ Triggers الحرجة (${CRITICAL_TRIGGERS.length})`,
-      status: disabledTriggers.length === 0 ? 'ok' : 'warning',
-      message:
-        disabledTriggers.length === 0 ? 'كل الـ triggers مفعلة' : `${disabledTriggers.length} trigger معطل`,
-      details: disabledTriggers.length > 0 ? `معطل: ${disabledTriggers.join(', ')}` : undefined,
-    })
   } catch {
-    checks.push({
-      id: 'critical-triggers',
-      label: `الـ Triggers الحرجة (${CRITICAL_TRIGGERS.length})`,
-      status: 'warning',
-      message: 'تعذر فحص الـ triggers (RPC غير متاح)',
-    })
+    unverifiableTriggers.push('تعذر الاتصال بفحص triggers')
   }
 
+  checks.push({
+    id: 'critical-triggers',
+    label: `الـ Triggers الحرجة (${CRITICAL_TRIGGERS.length})`,
+    status: unverifiableTriggers.length > 0 || disabledTriggers.length > 0 ? 'warning' : 'ok',
+    message:
+      unverifiableTriggers.length > 0
+        ? `تعذر التحقق من ${unverifiableTriggers.length} trigger`
+        : disabledTriggers.length > 0
+          ? `${disabledTriggers.length} trigger معطل أو غير موجود`
+          : 'كل الـ triggers الحرجة موجودة ومفعلة',
+    details:
+      unverifiableTriggers.length > 0 || disabledTriggers.length > 0
+        ? [
+            ...(unverifiableTriggers.length > 0 ? [`غير متحقق: ${unverifiableTriggers.join(', ')}`] : []),
+            ...(disabledTriggers.length > 0 ? [`معطل/غير موجود: ${disabledTriggers.join(', ')}`] : []),
+          ].join(' | ')
+        : undefined,
+  })
+
   // ─── 4. Data Integrity ───
-  // 4a. Branches بدون Business (orphans)
+  // 4a. Branches without a business
   try {
-    const { count: orphanBranches } = await svc
+    const { count: orphanBranches, error } = await svc
       .from('business_branches')
       .select('*', { count: 'exact', head: true })
       .is('business_id', null)
     checks.push({
       id: 'orphan-branches',
       label: 'فروع بدون نشاط (orphans)',
-      status: (orphanBranches ?? 0) === 0 ? 'ok' : 'warning',
-      message: (orphanBranches ?? 0) === 0 ? 'مفيش orphans' : `${orphanBranches} فرع يتيم`,
+      status: error || orphanBranches === null ? 'warning' : orphanBranches === 0 ? 'ok' : 'warning',
+      message: error || orphanBranches === null
+        ? 'تعذر التحقق من الفروع اليتيمة'
+        : orphanBranches === 0 ? 'لا توجد فروع بدون نشاط' : `${orphanBranches} فرع بدون نشاط`,
+      fixable: !error && orphanBranches !== null && orphanBranches > 0,
     })
   } catch {
     checks.push({
       id: 'orphan-branches',
       label: 'فروع بدون نشاط (orphans)',
       status: 'warning',
-      message: 'تعذر الفحص',
+      message: 'تعذر التحقق من الفروع اليتيمة',
+      fixable: false,
     })
   }
 
-  // 4b. Businesses published بدون primary branch
+  // 4b. Published operational businesses without a primary branch.
   try {
-    const { data: businesses } = await svc
+    const { data: businesses, error: businessError, count: businessCount } = await svc
       .from('businesses')
-      .select('id')
+      .select('id, slug', { count: 'exact' })
       .eq('is_published', true)
+      .not('slug', 'ilike', 'demo-%')
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
       .limit(500)
 
-    if (businesses && businesses.length > 0) {
-      const ids = businesses.map((b) => b.id)
-      const { data: branches } = await svc
+    if (businessError || businessCount === null) {
+      checks.push({
+        id: 'published-without-branch',
+        label: 'أنشطة منشورة بدون فرع أساسي',
+        status: 'warning',
+        message: 'تعذر التحقق من الفروع الأساسية',
+        fixable: false,
+      })
+    } else if (businessCount > (businesses ?? []).length) {
+      checks.push({
+        id: 'published-without-branch',
+        label: 'أنشطة منشورة بدون فرع أساسي',
+        status: 'warning',
+        message: 'عدد الأنشطة يتجاوز حد الفحص الآمن؛ النتيجة جزئية وليست تأكيدًا للسلامة',
+        fixable: false,
+      })
+    } else if (!businesses?.length) {
+      checks.push({
+        id: 'published-without-branch',
+        label: 'أنشطة منشورة بدون فرع أساسي',
+        status: 'ok',
+        message: 'لا توجد أنشطة منشورة غير تجريبية',
+        fixable: false,
+      })
+    } else {
+      const ids = businesses.map((business) => business.id)
+      const { data: branches, error: branchError } = await svc
         .from('business_branches')
         .select('business_id')
         .in('business_id', ids)
         .eq('is_primary', true)
 
-      const businessIdsWithBranch = new Set((branches ?? []).map((b) => b.business_id))
-      const missing = ids.filter((id) => !businessIdsWithBranch.has(id))
-
-      checks.push({
-        id: 'published-without-branch',
-        label: 'أنشطة منشورة بدون فرع أساسي',
-        status: missing.length === 0 ? 'ok' : 'warning',
-        message: missing.length === 0 ? 'كل الأنشطة عندها فرع' : `${missing.length} نشاط بدون فرع`,
-      })
-    } else {
-      checks.push({
-        id: 'published-without-branch',
-        label: 'أنشطة منشورة بدون فرع أساسي',
-        status: 'ok',
-        message: 'مفيش أنشطة منشورة',
-      })
+      if (branchError) {
+        checks.push({
+          id: 'published-without-branch',
+          label: 'أنشطة منشورة بدون فرع أساسي',
+          status: 'warning',
+          message: 'تعذر التحقق من الفروع الأساسية',
+          fixable: false,
+        })
+      } else {
+        const missing = getBusinessIdsMissingPrimaryBranch(
+          businesses,
+          (branches ?? []).map((branch) => branch.business_id),
+        )
+        checks.push({
+          id: 'published-without-branch',
+          label: 'أنشطة منشورة بدون فرع أساسي',
+          status: missing.length === 0 ? 'ok' : 'warning',
+          message: missing.length === 0
+            ? 'كل الأنشطة المنشورة غير التجريبية لديها فرع أساسي'
+            : `${missing.length} نشاط منشور بدون فرع أساسي`,
+          fixable: missing.length > 0,
+        })
+      }
     }
   } catch {
     checks.push({
       id: 'published-without-branch',
       label: 'أنشطة منشورة بدون فرع أساسي',
       status: 'warning',
-      message: 'تعذر الفحص',
+      message: 'تعذر التحقق من الفروع الأساسية',
+      fixable: false,
     })
   }
 
-  // 4c. Orders عالقة (sent/seen لأكتر من 24 ساعة)
+  // 4c. Orders waiting for a response for more than 24 hours.
   try {
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
-    const { count: staleOrders } = await svc
+    const { count: staleOrders, error } = await svc
       .from('order_requests')
       .select('*', { count: 'exact', head: true })
       .in('status', ['sent', 'seen'])
@@ -220,41 +285,53 @@ export async function runHealthChecks(): Promise<HealthChecksResult> {
     checks.push({
       id: 'stale-orders',
       label: 'طلبات عالقة (>24 ساعة)',
-      status: (staleOrders ?? 0) === 0 ? 'ok' : 'warning',
-      message:
-        (staleOrders ?? 0) === 0 ? 'مفيش طلبات عالقة' : `${staleOrders} طلب معلق لأكتر من 24 ساعة`,
+      status: error || staleOrders === null ? 'warning' : staleOrders === 0 ? 'ok' : 'warning',
+      message: error || staleOrders === null
+        ? 'تعذر التحقق من الطلبات المعلقة'
+        : staleOrders === 0 ? 'لا توجد طلبات معلقة لأكثر من 24 ساعة' : `${staleOrders} طلب معلق لأكثر من 24 ساعة`,
+      fixable: !error && staleOrders !== null && staleOrders > 0,
     })
   } catch {
     checks.push({
       id: 'stale-orders',
       label: 'طلبات عالقة (>24 ساعة)',
       status: 'warning',
-      message: 'تعذر الفحص',
+      message: 'تعذر التحقق من الطلبات المعلقة',
+      fixable: false,
     })
   }
 
-  // ─── 5. Counts (معلوماتية) ───
+  // ─── 5. Counts (informational) ───
   try {
-    const [biz, orders, reviews] = await Promise.all([
-      svc.from('businesses').select('*', { count: 'exact', head: true }).eq('is_published', true),
+    const [businessesResult, ordersResult, reviewsResult] = await Promise.all([
+      svc.from('businesses')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_published', true)
+        .not('slug', 'ilike', 'demo-%')
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%'),
       svc.from('order_requests').select('*', { count: 'exact', head: true }),
       svc.from('business_reviews').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
     ])
+    const queryFailed = Boolean(businessesResult.error || ordersResult.error || reviewsResult.error)
+    const completeCounts =
+      businessesResult.count !== null && ordersResult.count !== null && reviewsResult.count !== null
     checks.push({
       id: 'counts',
       label: 'إحصائيات سريعة',
-      status: 'ok',
-      message: `أنشطة منشورة: ${biz.count ?? 0} | طلبات: ${orders.count ?? 0} | تقييمات: ${reviews.count ?? 0}`,
+      status: queryFailed || !completeCounts ? 'warning' : 'ok',
+      message: queryFailed || !completeCounts
+        ? 'تعذر التحقق من بعض الإحصائيات'
+        : `أنشطة منشورة غير تجريبية: ${businessesResult.count} | طلبات: ${ordersResult.count} | تقييمات معتمدة: ${reviewsResult.count}`,
     })
   } catch {
     checks.push({
       id: 'counts',
       label: 'إحصائيات سريعة',
       status: 'warning',
-      message: 'تعذر جلب الإحصائيات',
+      message: 'تعذر التحقق من الإحصائيات',
     })
   }
-
 
   // ─── 6. Standing System ───
   try {

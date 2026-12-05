@@ -3,6 +3,7 @@
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
 import { logAudit } from '@/lib/logging/audit'
+import { getBusinessIdsMissingPrimaryBranch } from './health-check-utils'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Health Check Auto-Fixes (2026-11-09)
@@ -20,42 +21,65 @@ export async function fixHealthIssue(checkId: string): Promise<FixResult> {
   try {
     switch (checkId) {
       case 'published-without-branch': {
-        // إنشاء فرع أساسي لكل نشاط منشور (bidirectional)
-        const { data: businesses } = await svc
+        // Never repair historical QA/demo activities in the connected project.
+        const { data: businesses, error: businessesError, count: businessCount } = await svc
           .from('businesses')
-          .select('id, name, area, city, address_text, working_hours')
+          .select('id, slug, name, area, city, address_text, working_hours', { count: 'exact' })
           .eq('is_published', true)
+          .not('slug', 'ilike', 'demo-%')
+          .not('slug', 'ilike', 'qa-test-%')
+          .not('slug', 'ilike', 'eah-qa-test-%')
+          .limit(500)
 
-        if (!businesses || businesses.length === 0) {
-          return { ok: true, message: 'مفيش أنشطة محتاجة إصلاح', affected: 0 }
+        if (businessesError || businessCount === null) {
+          return { ok: false, error: 'تعذر قراءة الأنشطة المنشورة قبل الإصلاح. لم يتم تغيير أي بيانات.' }
         }
 
-        const ids = businesses.map((b) => b.id)
-        const { data: existing } = await svc
+        const operationalBusinesses = businesses ?? []
+        if (businessCount > operationalBusinesses.length) {
+          return {
+            ok: false,
+            error: 'عدد الأنشطة يتجاوز حد الدفعة الآمنة (500). لم يتم تنفيذ إصلاح جزئي؛ راجع الحالة وقسّم الإصلاح.',
+          }
+        }
+
+        if (operationalBusinesses.length === 0) {
+          return { ok: true, message: 'لا توجد أنشطة منشورة غير تجريبية تحتاج إصلاحًا', affected: 0 }
+        }
+
+        const ids = operationalBusinesses.map((business) => business.id)
+        const { data: existing, error: branchesError } = await svc
           .from('business_branches')
           .select('business_id')
           .in('business_id', ids)
           .eq('is_primary', true)
 
-        const hasPrimary = new Set((existing ?? []).map((e) => e.business_id))
-        const needBranch = businesses.filter((b) => !hasPrimary.has(b.id))
-
-        if (needBranch.length === 0) {
-          return { ok: true, message: 'كل الأنشطة عندها فرع أساسي', affected: 0 }
+        if (branchesError) {
+          return { ok: false, error: 'تعذر قراءة الفروع الأساسية الحالية. لم يتم تغيير أي بيانات.' }
         }
 
-        const rows = needBranch.map((b) => ({
-          business_id: b.id,
-          name: b.name,
-          area: b.area || b.city || 'شبين القناطر',
-          address_text: b.address_text || null,
+        const primaryBusinessIds = (existing ?? []).map((branch) => branch.business_id)
+        const missingIds = new Set(
+          getBusinessIdsMissingPrimaryBranch(operationalBusinesses, primaryBusinessIds),
+        )
+        const needBranch = operationalBusinesses.filter((business) => missingIds.has(business.id))
+
+        if (needBranch.length === 0) {
+          return { ok: true, message: 'كل الأنشطة المنشورة غير التجريبية لديها فرع أساسي', affected: 0 }
+        }
+
+        const rows = needBranch.map((business) => ({
+          business_id: business.id,
+          name: business.name,
+          area: business.area || business.city || 'شبين القناطر',
+          address_text: business.address_text || null,
           is_primary: true,
           is_active: true,
-          working_hours: (b.working_hours as Record<string, unknown>) || {},
+          working_hours: (business.working_hours as Record<string, unknown>) || {},
         }))
 
-        const { error } = await svc.from('business_branches').insert(rows)
-        if (error) return { ok: false, error: `فشل الإصلاح: ${error.message}` }
+        const { error: insertError } = await svc.from('business_branches').insert(rows)
+        if (insertError) return { ok: false, error: 'تعذر إنشاء الفروع الأساسية. راجع صحة النظام.' }
 
         await logAudit(ctx.supabase, {
           actorUserId: ctx.userId,
@@ -66,7 +90,7 @@ export async function fixHealthIssue(checkId: string): Promise<FixResult> {
 
         return {
           ok: true,
-          message: `تم إضافة ${rows.length} فرع أساسي`,
+          message: 'تم إنشاء ' + rows.length + ' فرع أساسي للأنشطة غير التجريبية',
           affected: rows.length,
         }
       }

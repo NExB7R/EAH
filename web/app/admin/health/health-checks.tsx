@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import styles from './health-checks.module.css'
 import type { HealthChecksResult, CheckStatus } from '@/lib/data/health-checks'
+import { canOfferHealthRepair } from '@/lib/data/health-check-utils'
 
 const STATUS_ICON: Record<CheckStatus, string> = {
   ok: '✅',
@@ -11,9 +12,8 @@ const STATUS_ICON: Record<CheckStatus, string> = {
 }
 
 
-const FIXABLE_CHECKS = new Set(['published-without-branch', 'orphan-branches', 'stale-orders'])
 const FIX_DETAILS: Record<string, string> = {
-  'published-without-branch': 'سيُنشئ فرعًا أساسيًا للأنشطة المنشورة التي لا تملك فرعًا أساسيًا.',
+  'published-without-branch': 'سيُنشئ فرعًا أساسيًا للأنشطة المنشورة غير التجريبية التي لا تملك فرعًا أساسيًا.',
   'orphan-branches': 'سيحذف سجلات الفروع التي لا ترتبط بأي نشاط. راجع البيانات قبل التأكيد.',
   'stale-orders': 'سيُنهي الطلبات المرسلة أو المشاهدة التي مر عليها أكثر من 24 ساعة.',
 }
@@ -54,7 +54,7 @@ export default function HealthChecks({ initialResult }: { initialResult: HealthC
       const res = await fetch('/api/admin/health-checks/fix', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkId }),
+        body: JSON.stringify({ checkId, confirmation: true }),
         cache: 'no-store',
       })
       const data = (await res.json()) as { ok: boolean; message?: string; error?: string }
@@ -132,7 +132,7 @@ export default function HealthChecks({ initialResult }: { initialResult: HealthC
                   </div>
                   <p className={styles.message}>{check.message}</p>
                   {check.details && <p className={styles.details}>{check.details}</p>}
-                  {FIXABLE_CHECKS.has(check.id) && check.status !== 'ok' && (
+                  {canOfferHealthRepair(check) && (
                     confirming === check.id ? (
                       <div className={styles.confirmBox} role="group" aria-label="تأكيد إصلاح المشكلة">
                         <p>{FIX_DETAILS[check.id]}</p>

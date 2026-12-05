@@ -2,13 +2,15 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
 import { fixHealthIssue } from '@/lib/data/health-fixes'
+import { runHealthChecks } from '@/lib/data/health-checks'
+import { canOfferHealthRepair } from '@/lib/data/health-check-utils'
 import { strictLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
 import { logError } from '@/lib/logging/errors'
 
 export const dynamic = 'force-dynamic'
 
 const FIXABLE = ['published-without-branch', 'orphan-branches', 'stale-orders'] as const
-const requestSchema = z.object({ checkId: z.enum(FIXABLE) }).strict()
+const requestSchema = z.object({ checkId: z.enum(FIXABLE), confirmation: z.literal(true) }).strict()
 const responseHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
 export async function POST(request: Request) {
@@ -47,6 +49,16 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Re-check on the server immediately before any mutation; a stale client result is not authorization.
+    const diagnostics = await runHealthChecks()
+    const confirmedCheck = diagnostics.checks.find((check) => check.id === parsed.data.checkId)
+    if (!confirmedCheck || !canOfferHealthRepair(confirmedCheck)) {
+      return NextResponse.json(
+        { ok: false, error: 'لم تعد المشكلة مؤكدة أو تعذر التحقق منها. أعد الفحص قبل أي إجراء.' },
+        { status: 409, headers: responseHeaders },
+      )
+    }
+
     const result = await fixHealthIssue(parsed.data.checkId)
     if (!result.ok) {
       await logError({
