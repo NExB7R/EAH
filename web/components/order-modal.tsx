@@ -167,21 +167,21 @@ export default function OrderModal({
         proof?: string
         error?: string
       }
-      if (!res.ok || !data.ok || !data.url || !data.proof) {
+      const uploadedUrl = typeof data.url === 'string' ? data.url : null
+      const attachmentProof = typeof data.proof === 'string' ? data.proof : null
+      if (!res.ok || !data.ok || !uploadedUrl || !attachmentProof) {
         setMsg(data.error ?? 'فشل الرفع')
         return
       }
-      setAttachments((prev) => [
-        ...prev,
-        {
-          type: kind,
-          url: data.url!,
-          size: data.size ?? file.size,
-          mime: data.mime ?? file.type,
-          duration_sec: data.duration_sec,
-          proof: data.proof,
-        },
-      ])
+      const uploadedAttachment: Attachment = {
+        type: kind,
+        url: uploadedUrl,
+        size: data.size ?? file.size,
+        mime: data.mime ?? file.type,
+        duration_sec: data.duration_sec,
+        proof: attachmentProof,
+      }
+      setAttachments((prev) => [...prev, uploadedAttachment])
     } catch {
       setMsg('فشل الاتصال')
     } finally {
