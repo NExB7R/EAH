@@ -66,7 +66,7 @@ export EAH_QA_TARGET_MODE="same-project-prelaunch"
 export EAH_PRELAUNCH_CONFIRMATION="I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB"
 export EAH_PRELAUNCH_BACKUP_MANIFEST="/absolute/path/to/manifest.json"
 export EAH_QA_SERVICE_ROLE_KEY="<the-current-EAH-service-role-key>"
-export NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+: "${NEXT_PUBLIC_SUPABASE_ANON_KEY:?Set the current EAH anon key in the local environment}"
 export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 ```
 
