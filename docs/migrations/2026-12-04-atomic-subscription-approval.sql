@@ -39,6 +39,11 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
+  IF p_is_trial THEN
+    RAISE EXCEPTION 'trial_requires_dedicated_rpc'
+      USING ERRCODE = '22023';
+  END IF;
+
   SELECT s.business_id
     INTO v_business_id
   FROM public.business_subscriptions AS s
