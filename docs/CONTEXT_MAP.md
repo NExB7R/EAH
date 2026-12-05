@@ -354,7 +354,7 @@
 | `order-attachment-security.ts` | isValidOrderAttachmentUrl, createOrderAttachmentProof, verifyOrderAttachmentProof | — |
 | `order-attachment-utils.ts` | detectOrderVoiceFormat | Validate the declared audio type against the actual container signature. |
 | `phone-validation.ts` | isEgyptianMobileNumber | Validate an Egyptian mobile number stored in local 01xxxxxxxxx form. |
-| `plan-entitlements.ts` | hasActivePaidPlanFeature, hasBusinessInsightAccess | Pure eligibility rule shared by public placement and admin controls. |
+| `plan-entitlements.ts` | hasActivePaidPlanFeature, hasBusinessInsightAccess | — |
 | `profile/crop-image.ts` | cropImageToBlob, readFileAsDataURL | EAH — Client-side crop helper (Canvas, no dependencies) |
 | `profile/role-theme.ts` | ROLE_THEME, BADGE_META | EAH — Role theme + badges (shared across all profile pages) |
 | `push/client.ts` | isPushSupported, getPushStatus, subscribeToPush, unsubscribeFromPush | EAH — Push Notifications (Client) |
