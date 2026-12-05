@@ -67,6 +67,28 @@ test('uses only an explicitly fictional reserved WhatsApp test destination', () 
   assert.match(destinations[0], /^\+1202555010[1-9]$/)
 })
 
+test('creates active, draft and expired offer states with explicit dates', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  assert.deepEqual(plan.offers.map((offer) => [offer.key, offer.published, offer.startOffsetDays, offer.endOffsetDays]), [
+    ['offer-active', true, -1, 7],
+    ['offer-draft', false, 1, 10],
+    ['offer-expired', true, -30, -1],
+  ])
+  assert.ok(plan.offers.every((offer) => offer.businessKey === 'merchant-owner-public'))
+})
+
+test('creates a root comment, a merchant reply, thread follows and a third-party like', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  const root = plan.comments.find((comment) => comment.key === 'comment-root')
+  const reply = plan.comments.find((comment) => comment.key === 'comment-reply')
+  assert.equal(root?.parentKey, null)
+  assert.equal(root?.authorKey, 'customer')
+  assert.equal(reply?.parentKey, 'comment-root')
+  assert.equal(reply?.authorKey, 'merchant_owner')
+  assert.equal(plan.commentThreadFollows.length, 2)
+  assert.equal(plan.commentLikes[0]?.userKey, 'merchant_outsider')
+})
+
 test('rejects missing account IDs and invalid batch codes before fixture writes', () => {
   assert.throws(() => buildQaFixturePlan('a1b2c3d4', { ...accountIds, merchant_owner: '' }), /Missing QA account id/)
   assert.throws(() => buildQaFixturePlan('invalid', accountIds), /Invalid QA batch code/)

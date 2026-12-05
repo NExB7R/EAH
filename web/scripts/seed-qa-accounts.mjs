@@ -37,8 +37,8 @@ async function registerBatch(supabase, id, code) {
     batch_code: code,
     status: 'seeding',
     summary: {
-      fixture_version: 2,
-      coverage: ['three-roles', 'two-merchants', 'ownerless-draft', 'ownerless-public', 'branches', 'order-availability'],
+      fixture_version: 3,
+      coverage: ['three-roles', 'two-merchants', 'ownerless-draft', 'ownerless-public', 'branches', 'order-availability', 'offer-states', 'comment-thread'],
     },
   })
   if (error) throw new Error('Could not register the QA fixture batch.')
@@ -191,6 +191,84 @@ async function createOrderSettings(supabase, registry, businessId, item) {
   }
 }
 
+function dateOffset(days) {
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()
+}
+
+async function createOffer(supabase, registry, businessId, item) {
+  const { data, error } = await supabase.from('offers').insert({
+    business_id: businessId,
+    title: item.title,
+    description: item.description,
+    price: item.price,
+    image_url: null,
+    teaser_image_url: null,
+    starts_at: dateOffset(item.startOffsetDays),
+    ends_at: dateOffset(item.endOffsetDays),
+    is_published: item.published,
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA offer ' + item.key)
+  try {
+    await registry.add('offers', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('offers').delete().eq('id', data.id)
+    throw failure
+  }
+  return { id: data.id, key: item.key, businessId }
+}
+
+async function createComment(supabase, registry, businessId, userId, parentId, item) {
+  const { data, error } = await supabase.from('business_comments').insert({
+    business_id: businessId,
+    user_id: userId,
+    parent_id: parentId,
+    content: item.content,
+    status: 'approved',
+    image_urls: [],
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA comment ' + item.key)
+  try {
+    await registry.add('business_comments', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('business_comments').delete().eq('id', data.id)
+    throw failure
+  }
+  return { id: data.id, key: item.key, businessId, parentId }
+}
+
+async function createCommentThreadFollow(supabase, registry, businessId, rootCommentId, userId, item) {
+  const { data, error } = await supabase.from('comment_thread_follows').insert({
+    user_id: userId,
+    root_comment_id: rootCommentId,
+    business_id: businessId,
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA thread follow ' + item.key)
+  try {
+    await registry.add('comment_thread_follows', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('comment_thread_follows').delete().eq('id', data.id)
+    throw failure
+  }
+}
+
+async function createCommentLike(supabase, registry, commentId, userId, item) {
+  const { error } = await supabase.from('comment_likes').insert({
+    comment_id: commentId,
+    user_id: userId,
+  })
+  if (error) throw new Error('Could not create QA comment like ' + item.key)
+  try {
+    await registry.add('comment_likes', item.key, {
+      comment_id: commentId,
+      user_id: userId,
+    })
+  } catch (failure) {
+    await supabase.from('comment_likes').delete()
+      .eq('comment_id', commentId).eq('user_id', userId)
+    throw failure
+  }
+}
+
 async function setBatchStatus(supabase, batchId, status, summary) {
   const { error } = await supabase.from('eah_qa_fixture_batches').update({
     status,
@@ -223,6 +301,7 @@ async function main() {
       accounts.push(await createAccount(supabase, registry, batchCode, definition))
     }
     const accountIds = Object.fromEntries(accounts.map((account) => [account.key, account.userId]))
+    const userIds = new Map(accounts.map((account) => [account.key, account.userId]))
     const plan = buildQaFixturePlan(batchCode, accountIds)
 
     const activities = []
@@ -246,6 +325,42 @@ async function main() {
       await createOrderSettings(supabase, registry, businessId, definition)
     }
 
+    const offers = []
+    for (const definition of plan.offers) {
+      const businessId = activityIds.get(definition.businessKey)
+      if (!businessId) throw new Error('Missing QA activity for offer ' + definition.key)
+      offers.push(await createOffer(supabase, registry, businessId, definition))
+    }
+
+    const comments = []
+    const commentIds = new Map()
+    for (const definition of plan.comments) {
+      const businessId = activityIds.get(definition.businessKey)
+      const userId = userIds.get(definition.authorKey)
+      if (!businessId || !userId) throw new Error('Missing QA parent activity or author for comment ' + definition.key)
+      const parentId = definition.parentKey ? commentIds.get(definition.parentKey) ?? null : null
+      if (definition.parentKey && !parentId) throw new Error('Missing QA parent comment for ' + definition.key)
+      const comment = await createComment(supabase, registry, businessId, userId, parentId, definition)
+      comments.push(comment)
+      commentIds.set(definition.key, comment.id)
+    }
+
+    const rootCommentId = commentIds.get('comment-root')
+    const commentBusinessId = activityIds.get('merchant-owner-public')
+    if (!rootCommentId || !commentBusinessId) throw new Error('The QA root comment fixture is incomplete.')
+
+    for (const definition of plan.commentThreadFollows) {
+      const userId = userIds.get(definition.userKey)
+      if (!userId) throw new Error('Missing QA user for thread follow ' + definition.key)
+      await createCommentThreadFollow(supabase, registry, commentBusinessId, rootCommentId, userId, definition)
+    }
+
+    for (const definition of plan.commentLikes) {
+      const userId = userIds.get(definition.userKey)
+      if (!userId) throw new Error('Missing QA user for comment like ' + definition.key)
+      await createCommentLike(supabase, registry, rootCommentId, userId, definition)
+    }
+
     const credentialsPath = resolve(webDirectory, '.qa-test-credentials-' + batchCode + '.local.json')
     const credentials = {
       warning: 'Temporary isolated QA credentials. Never commit or use them for real activity.',
@@ -255,15 +370,19 @@ async function main() {
       accounts,
       activities,
       branches,
+      offers,
+      comments,
     }
     writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
     chmodSync(credentialsPath, 0o600)
 
     await setBatchStatus(supabase, batchId, 'ready', {
-      fixture_version: 2,
+      fixture_version: 3,
       account_count: accounts.length,
       activity_count: activities.length,
       branch_count: branches.length,
+      offer_count: offers.length,
+      comment_count: comments.length,
       registered_record_count: registry.count,
       coverage: [
         'three-roles',
@@ -276,18 +395,22 @@ async function main() {
         'inactive-branch',
         'order-enabled-and-disabled',
         'reserved-test-whatsapp-destination',
+        'active-draft-expired-offer-states',
+        'root-comment-and-merchant-reply',
+        'comment-like-and-thread-follow',
       ],
     })
 
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
-    console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities and ' + branches.length + ' branches.')
+    console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
+      branches.length + ' branches, ' + offers.length + ' offers and ' + comments.length + ' comments.')
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')
     console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)
   } catch (failure) {
     try {
       await setBatchStatus(supabase, batchId, 'cleanup_failed', {
-        fixture_version: 2,
+        fixture_version: 3,
         seeding_failed: true,
         registered_record_count: registry.count,
         next_step: 'Review and clean batch ' + batchCode + ' after inspecting the isolated QA registry.',

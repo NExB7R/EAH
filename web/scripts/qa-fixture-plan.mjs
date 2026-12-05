@@ -80,5 +80,72 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       autoAccept: false,
     }))
 
-  return { businesses, branches, orderSettings }
+  const offers = [
+    {
+      key: 'offer-active',
+      businessKey: 'merchant-owner-public',
+      title: 'عرض اختبار EAH — منشور وساري',
+      description: 'عرض اصطناعي لاختبار بطاقة العرض وتاريخ الصلاحية.',
+      price: 75,
+      startOffsetDays: -1,
+      endOffsetDays: 7,
+      published: true,
+    },
+    {
+      key: 'offer-draft',
+      businessKey: 'merchant-owner-public',
+      title: 'عرض اختبار EAH — مسودة',
+      description: 'عرض اصطناعي غير منشور لاختبار حالة المسودة.',
+      price: 50,
+      startOffsetDays: 1,
+      endOffsetDays: 10,
+      published: false,
+    },
+    {
+      key: 'offer-expired',
+      businessKey: 'merchant-owner-public',
+      title: 'عرض اختبار EAH — منتهي',
+      description: 'عرض اصطناعي منتهي لاختبار عدم ظهوره كعرض ساري.',
+      price: 40,
+      startOffsetDays: -30,
+      endOffsetDays: -1,
+      published: true,
+    },
+  ]
+
+  const comments = [
+    {
+      key: 'comment-root',
+      businessKey: 'merchant-owner-public',
+      authorKey: 'customer',
+      parentKey: null,
+      content: 'تعليق تجريبي رئيسي لاختبار ظهور النقاش وترتيب الردود.',
+    },
+    {
+      key: 'comment-reply',
+      businessKey: 'merchant-owner-public',
+      authorKey: 'merchant_owner',
+      parentKey: 'comment-root',
+      content: 'رد تجريبي من البايع لاختبار الرد على تعليق المشتري.',
+    },
+  ]
+
+  const commentThreadFollows = [
+    { key: 'thread-follow-customer', commentKey: 'comment-root', userKey: 'customer' },
+    { key: 'thread-follow-merchant', commentKey: 'comment-root', userKey: 'merchant_owner' },
+  ]
+
+  const commentLikes = [
+    { key: 'comment-like-outsider', commentKey: 'comment-root', userKey: 'merchant_outsider' },
+  ]
+
+  return {
+    businesses,
+    branches,
+    orderSettings,
+    offers,
+    comments,
+    commentThreadFollows,
+    commentLikes,
+  }
 }
