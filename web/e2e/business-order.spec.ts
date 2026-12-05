@@ -1,9 +1,15 @@
-import { test, expect } from './fixtures'
+import { test, expect, qaFixtureCredentials } from './fixtures'
 
 test.describe('Published business discovery (isolated QA data)', () => {
   test('search finds the published QA activity and never returns the QA draft', async ({ page }) => {
-    const publishedSlug = process.env.EAH_E2E_PUBLISHED_BUSINESS_SLUG?.trim()
-    const draftName = process.env.EAH_E2E_DRAFT_BUSINESS_NAME?.trim()
+    const publishedSlug =
+      process.env.EAH_E2E_PUBLISHED_BUSINESS_SLUG?.trim() ||
+      qaFixtureCredentials?.e2e.publishedBusinessSlug?.trim() ||
+      ''
+    const draftName =
+      process.env.EAH_E2E_DRAFT_BUSINESS_NAME?.trim() ||
+      qaFixtureCredentials?.e2e.draftBusinessName?.trim() ||
+      ''
 
     if (!publishedSlug || !/^eah-e2e-public-[a-z0-9-]+$/.test(publishedSlug)) {
       throw new Error('Set EAH_E2E_PUBLISHED_BUSINESS_SLUG to a published E2E activity slug in the isolated QA database.')
