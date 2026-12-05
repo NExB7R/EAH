@@ -51,7 +51,8 @@ export default async function AdminBusinessDetailPage({ params, searchParams }: 
     trialPlan.price_egp > 0 &&
     Number.isInteger(trialPlan.trial_days) &&
     trialPlan.trial_days >= 1 &&
-    trialPlan.trial_days <= 365
+    trialPlan.trial_days <= 365 &&
+    trialPlan.features.includes('offers_gallery')
       ? trialPlan.trial_days
       : 0
   const trialFeatureLabels = (trialPlan?.features ?? []).map((feature) => FEATURE_LABEL[feature])
