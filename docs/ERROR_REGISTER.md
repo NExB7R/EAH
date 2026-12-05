@@ -867,3 +867,15 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 - commit `e9cb196fbef6b16e04964a99f98c613598e11f80` يجعل التنبيه الدوري يوضح معنى الفحص والخطوة الآمنة المناسبة لكل مجال معروف، ويجعل إشعار الخطأ العالي/الحرج يشير إلى تحليل الحادثة بالذكاء الاصطناعي. الإرشادات ثابتة وآمنة، ولا تقتبس نص الخطأ الخام.
 - نجحت Quality Gate [47548933624](https://github.com/NExB7R/EAH/actions/runs/47548933624)، CodeQL [47548933674](https://github.com/NExB7R/EAH/actions/runs/47548933674)، Invariants [47548933762](https://github.com/NExB7R/EAH/actions/runs/47548933762)، وContext Map [47548933670](https://github.com/NExB7R/EAH/actions/runs/47548933670). RLS pgTAP والمigrations وRLS Audit كانت `skipped` لغياب QA مستقلة، لا ناجحة.
 - إعداد Cron موجود ويستخدم CRON_SECRET الإنتاجي الذي تم التحقق من وجوده دون كشف قيمته؛ لكنه لم يصبح نشطًا لأن Vercel لم ينشئ نشرًا للـSHA الجديد. أحدث Production Deployment ظاهر بقي على SHA `62e152d3a1d834416a4a307a279a9403298fb18f` بتاريخ `2026-11-14T22:02:13Z`.
+
+
+## تحديث قرار المالك — 2026-12-05
+
+| المعرّف | الحالة | التفسير والحواجز |
+|---|---|---|
+| QA-SAME-PROJECT-PRELAUNCH | **OWNER APPROVED — GUARDED; NO LIVE SEED YET** | لا حاجة لقاعدة مستقلة قبل الإطلاق. يستخدم مشروع EAH الحالي فقط مع backup guard وconfirmation وRegistry. القراءة الأخيرة: 50 نشاطًا تاريخيًا qa-test-، 10 عروض، 3 اشتراكات، 24 سجل ثقة، دور أدمن واحد؛ Registry غير مركب. لا تُلمس السجلات القديمة. |
+| QA-EXISTING-ADMIN-IDENTITY | **CODE + UNIT TEST ADDED** | Seeder يطابق هاتف الأدمن المحلي مع profile.phone / phone_e164 وبريد Auth وRPC is_phone_registered، ويتوقف قبل تسجيل أي دفعة إذا لم يطابق الحساب الوحيد. لا ينشئ أدمنًا ثانيًا ولا يخزن كلمة مروره. |
+| QA-LOCAL-BACKUP-SECRETS | **GITIGNORE HARDENED** | ملفات qa-test-credentials-*.local.json ومجلد web/.eah-prelaunch-backups مستثناة من Git. |
+| VERCEL-TRIAL-RESUME-2026-12-15 | **DEFERRED BY OWNER** | المالك أكد العودة المتوقعة 15 ديسمبر 2026 بعد انتهاء التجربة/الحد المجاني. لا تغييرات في الخطة أو الفوترة أو محاولات التفاف؛ إعادة فحص بعد التاريخ. |
+
+لم يتم تركيب Registry أو تشغيل Seed/Cleanup أو تطبيق migrations أو كتابة أي بيانات إلى Supabase في هذه المراجعة.
