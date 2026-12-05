@@ -10,20 +10,24 @@ concurrency:
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'LICENSE'
-      - '.gitignore'
-      - 'web/scripts/ignore-vercel-build.sh'
+    paths:
+      - '**'
+      - '!docs/**'
+      - 'docs/**/*.sql'
+      - '!**/*.md'
+      - '!LICENSE'
+      - '!.gitignore'
+      - '!web/scripts/ignore-vercel-build.sh'
   pull_request:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'LICENSE'
-      - '.gitignore'
-      - 'web/scripts/ignore-vercel-build.sh'
+    paths:
+      - '**'
+      - '!docs/**'
+      - 'docs/**/*.sql'
+      - '!**/*.md'
+      - '!LICENSE'
+      - '!.gitignore'
+      - '!web/scripts/ignore-vercel-build.sh'
   workflow_dispatch:
 
 jobs:
