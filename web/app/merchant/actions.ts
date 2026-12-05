@@ -329,8 +329,6 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
 
   // 6. أنشئ اشتراك أساسي مجاني (بدون تجربة — مجاني للأبد)
   const startsAt = new Date()
-  const expiresAt = new Date()
-  expiresAt.setDate(expiresAt.getDate() + (basicPlan.duration_days ?? 3650))
 
   const { error: subscriptionError } = await privileged.from('business_subscriptions').insert({
     business_id: businessId,
@@ -338,7 +336,7 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
     status: 'active',
     is_trial: false,
     starts_at: startsAt.toISOString(),
-    expires_at: expiresAt.toISOString(),
+    expires_at: null,
   })
 
   if (subscriptionError) {
