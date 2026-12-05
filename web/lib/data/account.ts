@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { requireSuccessfulQuery } from './query-result'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { Business } from './businesses'
+import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
+import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Account Data Fetchers
@@ -44,7 +46,7 @@ export type OrderItem = {
   payment_method: string | null
   delivery_address: string | null
   secondary_phone: string | null
-  attachments: unknown[] | null
+  attachments: OrderAttachmentPreview[]
   business: { slug: string; name: string; area: string | null } | null
 }
 
@@ -248,6 +250,7 @@ export async function getOrders(userId: string): Promise<OrderItem[]> {
 
   return data.map((row) => ({
     ...row,
+    attachments: toOrderAttachmentPreviews(row.attachments),
     business: businessMap.get(row.business_id) ?? null,
   })) as unknown as OrderItem[]
 }
