@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { UserIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -98,8 +99,9 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
   const userIds = visibleUsers.map((user) => user.id)
   if (userIds.length === 0) return []
 
+  const adminProfiles = await createAdminServiceClient()
   const [badgeProfilesResult, activeAdsResult, ownedBusinessesResult] = await Promise.all([
-    supabase.from('profiles').select('id, verified_at, premium_until').in('id', userIds),
+    adminProfiles.from('profiles').select('id, verified_at, premium_until').in('id', userIds),
     supabase
       .from('ads')
       .select('owner_profile_id, starts_at, ends_at, slot:ad_slots(base_price_egp)')

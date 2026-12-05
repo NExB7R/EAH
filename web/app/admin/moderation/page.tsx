@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { CheckCircleIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -17,13 +17,12 @@ export const dynamic = 'force-dynamic'
 type SearchParams = { tab?: string; filter?: string; q?: string }
 
 async function getReviews(): Promise<ModerationReview[]> {
-  const supabase = await createClient()
+  const supabase = await createAdminServiceClient()
   const result = await supabase
     .from('business_reviews')
     .select(
       `
-      id, comment, taste, value_for_money, speed, experience, status, created_at, flagged_reason,
-      user:profiles(display_name),
+      id, user_id, comment, taste, value_for_money, speed, experience, status, created_at, flagged_reason,
       business:businesses(name, slug)
     `,
     )
@@ -36,11 +35,15 @@ async function getReviews(): Promise<ModerationReview[]> {
       result,
       'تعذر تحميل التقييمات التي تحتاج مراجعة. حاول إعادة تحميل الصفحة.',
     ) ?? []
+  const reviewerIds = [...new Set(data.map((review) => review.user_id).filter(Boolean))]
+  const { data: profiles } = reviewerIds.length
+    ? await supabase.from('profiles').select('id, display_name').in('id', reviewerIds)
+    : { data: [] as { id: string; display_name: string | null }[] }
+  const reviewerNames = new Map((profiles ?? []).map((profile) => [profile.id, profile.display_name]))
+
   return data.map((r) => {
-    const u = r.user as unknown as { display_name: string }[] | { display_name: string } | null
     const b = r.business as unknown as
       { name: string; slug: string }[] | { name: string; slug: string } | null
-    const user = Array.isArray(u) ? (u[0] ?? null) : u
     const biz = Array.isArray(b) ? (b[0] ?? null) : b
     const parts = [r.taste, r.value_for_money, r.speed, r.experience].filter(
       (v): v is number => typeof v === 'number' && v > 0,
@@ -55,7 +58,7 @@ async function getReviews(): Promise<ModerationReview[]> {
       status: r.status,
       created_at: r.created_at,
       flagged_reason: r.flagged_reason,
-      user_name: user?.display_name ?? null,
+      user_name: reviewerNames.get(r.user_id) ?? null,
       business_name: biz?.name ?? null,
       business_slug: biz?.slug ?? null,
     }

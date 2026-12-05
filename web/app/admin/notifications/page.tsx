@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { BellIcon, BroadcastIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -47,8 +48,9 @@ async function getBroadcastHistory(): Promise<HistoryItem[]> {
   const actorIds = Array.from(
     new Set(data.map((l) => l.actor_user_id).filter((x): x is string => !!x)),
   )
+  const adminProfiles = await createAdminServiceClient()
   const { data: profiles } = actorIds.length
-    ? await supabase.from('profiles').select('id, display_name').in('id', actorIds)
+    ? await adminProfiles.from('profiles').select('id, display_name').in('id', actorIds)
     : { data: [] as { id: string; display_name: string }[] }
   const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name]))
 

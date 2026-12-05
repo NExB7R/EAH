@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/auth/admin'
+import { createServiceClient } from '@/lib/supabase/service'
 import { checkRateLimit, exportLimiter, getClientIp } from '@/lib/rate-limit'
 import { buildCsv, csvResponse, type CsvColumn } from '@/lib/utils/csv'
 
@@ -358,8 +359,9 @@ export async function GET(req: NextRequest) {
     const userIds = Array.from(
       new Set((data ?? []).map((l) => l.actor_user_id).filter((x): x is string => !!x)),
     )
+    const adminProfiles = createServiceClient()
     const { data: profiles } = userIds.length
-      ? await supabase.from('profiles').select('id, display_name').in('id', userIds)
+      ? await adminProfiles.from('profiles').select('id, display_name').in('id', userIds)
       : { data: [] }
     const namesMap = new Map((profiles ?? []).map((p) => [p.id, p.display_name]))
 
