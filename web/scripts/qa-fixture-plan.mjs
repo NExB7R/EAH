@@ -47,7 +47,6 @@ export function parseTrialRpcResult(value) {
 }
 
 export const QA_ACCOUNT_DEFINITIONS = Object.freeze([
-  { key: 'super_admin', role: 'super_admin', name: 'أدمن اختبار EAH' },
   { key: 'customer', role: 'customer', name: 'مشتري اختبار EAH' },
   { key: 'merchant_owner', role: 'merchant', name: 'بايع اختبار EAH — مالك' },
   { key: 'merchant_outsider', role: 'merchant', name: 'بايع اختبار EAH — غير مالك' },
@@ -347,7 +346,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       type: 'follow_new',
       title: 'متابع جديد — إشعار تجريبي',
       body: 'مشتري اختبار تابع نشاطك التجريبي.',
-      deepLink: '/businesses/eah-e2e-public-' + batchCode + '-merchant-owner-public',
+      deepLink: '/businesses/eah-qa-test-' + batchCode + '-merchant-owner-public',
       readAt: null,
     },
     {
