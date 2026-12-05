@@ -316,8 +316,7 @@ SET search_path = pg_catalog, public
 AS $function$
 DECLARE
   v_basic_plan_id uuid;
-  v_basic_duration integer;
-  v_business_id uuid;
+   v_business_id uuid;
   v_old record;
   v_new_subscription_id uuid;
   v_expired jsonb := '[]'::jsonb;
@@ -333,15 +332,15 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
-  SELECT plan.id, plan.duration_days
-    INTO v_basic_plan_id, v_basic_duration
+  SELECT plan.id
+    INTO v_basic_plan_id
   FROM public.subscription_plans AS plan
   WHERE plan.code = 'basic'
     AND plan.is_active IS TRUE
     AND plan.price_egp = 0
   LIMIT 1;
 
-  IF v_basic_plan_id IS NULL OR v_basic_duration IS NULL OR v_basic_duration < 1 THEN
+  IF v_basic_plan_id IS NULL THEN
     RAISE EXCEPTION 'active_basic_plan_missing'
       USING ERRCODE = 'P0001';
   END IF;
@@ -415,7 +414,7 @@ BEGIN
       'active',
       false,
       p_now,
-      p_now + (v_basic_duration * INTERVAL '1 day')
+      NULL
     )
     RETURNING id INTO v_new_subscription_id;
 
@@ -485,6 +484,18 @@ SET features = features - 'basic_stats',
     updated_at = pg_catalog.clock_timestamp()
 WHERE code <> 'basic'
   AND features ? 'basic_stats';
+
+-- Basic is a permanent entitlement, not a ten-year expiring subscription.
+-- Convert existing rows that are explicitly linked to the Basic plan only.
+UPDATE public.business_subscriptions AS subscription
+SET expires_at = NULL,
+    updated_at = pg_catalog.clock_timestamp()
+FROM public.subscription_plans AS plan
+WHERE subscription.plan_id = plan.id
+  AND plan.code = 'basic'
+  AND subscription.status = 'active'
+  AND subscription.is_trial IS FALSE
+  AND subscription.expires_at IS NOT NULL;
 
 -- Verification is an admin-reviewed business state, never a paid feature.
 UPDATE public.subscription_plans
