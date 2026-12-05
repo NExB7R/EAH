@@ -44,7 +44,7 @@ export function verifyPrelaunchBackupManifest({
   }
   const backupDirectory = dirname(fullManifestPath)
   const directoryStat = lstatSync(backupDirectory)
-  if ((directoryStat.mode & 0o077) !== 0) {
+  if (!directoryStat.isDirectory() || (directoryStat.mode & 0o077) !== 0) {
     throw new Error('The backup directory must be private (0700).')
   }
 
