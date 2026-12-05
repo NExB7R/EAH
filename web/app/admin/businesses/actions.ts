@@ -40,12 +40,15 @@ export async function approveBusiness(businessId: string): Promise<Result> {
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات النشاط غير متاحة مؤقتًا — حاول تاني' }
 
-  const { data: biz } = await admin
+  const { data: biz, error: businessLookupError } = await admin
     .from('businesses')
     .select('id, name, owner_profile_id, slug, business_type_status')
     .eq('id', businessId)
     .maybeSingle()
 
+  if (businessLookupError) {
+    return { ok: false, error: 'تعذر تحميل النشاط قبل الموافقة؛ لم يتم تغيير حالته. حاول مرة أخرى.' }
+  }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
   const { data: updated, error } = await admin
     .from('businesses')
@@ -119,12 +122,15 @@ export async function rejectBusiness(businessId: string, formData: FormData): Pr
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات النشاط غير متاحة مؤقتًا — حاول تاني' }
 
-  const { data: biz } = await admin
+  const { data: biz, error: businessLookupError } = await admin
     .from('businesses')
     .select('id, name, owner_profile_id, slug')
     .eq('id', businessId)
     .maybeSingle()
 
+  if (businessLookupError) {
+    return { ok: false, error: 'تعذر تحميل النشاط قبل تسجيل قرار الرفض. لم تتغير حالته؛ حاول مرة أخرى.' }
+  }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
 
   const { data: updated, error } = await admin
@@ -218,11 +224,14 @@ export async function republishBusiness(businessId: string): Promise<Result> {
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات النشاط غير متاحة مؤقتًا — حاول تاني' }
 
-  const { data: biz } = await admin
+  const { data: biz, error: businessLookupError } = await admin
     .from('businesses')
     .select('id')
     .eq('id', businessId)
     .maybeSingle()
+  if (businessLookupError) {
+    return { ok: false, error: 'تعذر تحميل النشاط قبل إعادة النشر؛ لم تتغير حالته. حاول مرة أخرى.' }
+  }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
   const { data: republished, error } = await admin
     .from('businesses')
@@ -261,11 +270,14 @@ export async function deleteBusiness(businessId: string): Promise<Result> {
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات النشاط غير متاحة مؤقتًا — حاول تاني' }
 
-  const { data: biz } = await admin
+  const { data: biz, error: businessLookupError } = await admin
     .from('businesses')
     .select('name')
     .eq('id', businessId)
     .maybeSingle()
+  if (businessLookupError) {
+    return { ok: false, error: 'تعذر تحميل بيانات النشاط قبل الحذف؛ لم يتم حذفه. حاول مرة أخرى.' }
+  }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
 
   const { data: deleted, error } = await admin
@@ -1124,12 +1136,15 @@ export async function unlinkBusinessOwner(businessId: string): Promise<Result> {
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات النشاط غير متاحة مؤقتًا — حاول تاني' }
 
-  const { data: biz } = await admin
+  const { data: biz, error: businessLookupError } = await admin
     .from('businesses')
     .select('id, name, slug, owner_profile_id')
     .eq('id', businessId)
     .maybeSingle()
 
+  if (businessLookupError) {
+    return { ok: false, error: 'تعذر تحميل بيانات النشاط قبل فك ارتباط البايع. لم يتغير الربط؛ حاول مرة أخرى.' }
+  }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
 
   if (!biz.owner_profile_id) return { ok: false, error: 'النشاط غير مرتبط بحساب بايع' }
