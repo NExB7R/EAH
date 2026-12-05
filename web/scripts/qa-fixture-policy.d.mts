@@ -19,7 +19,7 @@ export declare function buildFixtureSlug(batchCode: string, suffix: string): str
 export declare function classifyOrderCounterCleanup(
   current: { year_month: string; last_seq: number } | null,
   recordKey: { year_month: string; expected_last_seq: number; previous_state: string },
-): { action: 'missing' | 'delete' | 'restore' | 'retain'; reason?: string; previous?: { last_seq: number; updated_at: string } }
+): { action: 'missing' | 'retain'; reason?: 'counter_advanced_after_fixture' | 'monthly_sequence_is_monotonic' }
 
 export declare function assertQaFixturesHiddenFromPublic(options: {
   businessVisible: boolean
