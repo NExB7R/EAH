@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import type { MerchantOrderSettings } from './orders'
+import { requireSuccessfulQuery } from './query-result'
 
 // ═══════════════════════════════════════════════════════════════════
 // EAH — Orders Settings: data access
@@ -9,14 +10,18 @@ export async function getMerchantOrderSettings(
   businessId: string,
 ): Promise<MerchantOrderSettings | null> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('merchant_order_settings')
     .select(
       'business_id, orders_enabled, deadline_minutes, delivery_eta_minutes, offline_mode, offline_until, auto_accept, missed_count_today, missed_count_week, last_missed_at, suspended_until, suspension_reason',
     )
     .eq('business_id', businessId)
     .maybeSingle()
-  return (data as MerchantOrderSettings | null) ?? null
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر تحميل إعدادات استقبال الطلبات. حاول إعادة تحميل الصفحة.',
+  )
+  return data as MerchantOrderSettings | null
 }
 
 export async function getOrderSettingsForAdmin(
