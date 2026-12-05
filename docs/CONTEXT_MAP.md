@@ -174,7 +174,7 @@
 | `header-weather.tsx` | HeaderWeather | موقع شبين القناطر — fallback لو المستخدم رافض geolocation |
 | `home-hero.tsx` | HomeHero | — |
 | `home-search-form.tsx` | HomeSearchForm | link للفلتر: /explore + نفس البحث + يفتح الفلاتر تلقائياً |
-| `install-prompt.tsx` | InstallPrompt | EAH — Install Prompt (2026) |
+| `install-prompt.tsx` | InstallPrompt | — |
 | `legal-page.tsx` | LegalPage | EAH — Legal Page (موحّد للشروط + الخصوصية + الكوكيز) |
 | `live-stats-bar.tsx` | LiveStatsBar | EAH — Live Stats Bar (Footer Counters) |
 | `load-more.tsx` | LoadMoreGrid | EAH — Load More Grid (client only) |
