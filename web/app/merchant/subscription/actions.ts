@@ -180,7 +180,7 @@ export async function startFreeTrial(): Promise<Result> {
 
   const { data: trialPlan, error: trialPlanError } = await supabase
     .from('subscription_plans')
-    .select('id, price_egp, trial_days, is_active')
+    .select('price_egp, trial_days, is_active')
     .eq('code', SELLER_TRIAL_PLAN_CODE)
     .eq('is_active', true)
     .maybeSingle()
