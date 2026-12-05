@@ -88,7 +88,7 @@ export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/public-qa-fixture-boundary.test.sql
 ```
 
-يتحقق الاختبار من أن `anon` لا يرى أيًا من بادئتي QA، وأن الجلسة المسجلة لا تقرأ جدول الأنشطة العام مباشرة، وأن العروض والموارد التابعة والـRPC العامة لا تكشف QA وتظل السجلات العامة الحقيقية متاحة. الاختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته. يجب أن تنجح كل assertions الـ83؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
+يتحقق الاختبار من أن `anon` لا يرى أيًا من بادئتي QA، وأن الجلسة المسجلة لا تقرأ جدول الأنشطة العام مباشرة، وأن العروض والموارد التابعة والـRPC العامة لا تكشف QA وتظل السجلات العامة الحقيقية متاحة. الاختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته. يجب أن تنجح كل assertions الـ85؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
 
 بعد نجاح RLS tests فقط، افتح SQL Editor في مشروع EAH الصحيح ونفذ الملف الإضافي `docs/qa/fixture-registry.sql` مرة واحدة. ينشئ جدولي Registry مع RLS، ويسحب صلاحيات `PUBLIC/anon/authenticated` ويمنح `service_role` فقط. لا ينشئ حسابات أو أنشطة ولا يحذف بيانات قائمة. تحقق من ظهور:
 `public.eah_qa_fixture_batches` و`public.eah_qa_fixture_records`.
