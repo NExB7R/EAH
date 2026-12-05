@@ -93,7 +93,7 @@ export async function flushQueue(): Promise<{ flushed: number; failed: number; d
         if (next.attempts >= 5) {
           if (action.id) await idbDelete(STORES.pending, action.id)
         } else {
-          await idbSet(STORES.pending, next)
+          await idbSetStrict(STORES.pending, next)
         }
         failed++
       }
