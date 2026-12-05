@@ -84,9 +84,10 @@ export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 
 هذه migrations تخفي الأنشطة المنشورة ذات البادئتين `qa-test-*` و`eah-qa-test-*` من REST العام، وتطبق حد الأب على العروض والفروع والمواقع والوسائط وطرق التواصل وبقية الموارد التابعة، وتقوي صلاحيات RPC الحساسة. **القراءة المباشرة لجدول `businesses` عبر جلسة authenticated غير المالك أو الأدمن ستظل مقيدة** لحماية `owner_profile_id`; اكتشاف الأنشطة العامة للمشتري المسجل يتم عبر `search_businesses` وطبقة القراءة الخادمية، وليس عبر استعلام جدول خام من المتصفح.
 
-بعد migrations، شغّل اختبار pgTAP كاملًا من جذر المشروع باستخدام اتصال PostgreSQL المحلي:
+فحص Supabase المباشر وجد أن امتداد `pgtap` متاح بالإصدار `1.3.3` لكنه غير مثبّت حاليًا. بعد Backup وتطبيق migrations، ثبّت الامتداد مرة واحدة في قاعدة EAH ثم شغّل الاختبار من جذر المشروع:
 
 ```bash
+psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pgtap;'
 pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/public-qa-fixture-boundary.test.sql
 ```
 
