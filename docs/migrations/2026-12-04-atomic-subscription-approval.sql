@@ -486,6 +486,12 @@ SET features = features - 'basic_stats',
 WHERE code <> 'basic'
   AND features ? 'basic_stats';
 
+-- Verification is an admin-reviewed business state, never a paid feature.
+UPDATE public.subscription_plans
+SET features = features - 'verified_badge',
+    updated_at = pg_catalog.clock_timestamp()
+WHERE features ? 'verified_badge';
+
 -- The application exposes seller/admin trial controls only after this complete
 -- migration has installed the guarded RPCs and their service-role-only grants.
 INSERT INTO public.app_settings (key, value, updated_at)
