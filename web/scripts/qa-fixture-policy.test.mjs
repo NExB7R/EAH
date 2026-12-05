@@ -186,13 +186,13 @@ test('rejects a backup URL that does not identify a Supabase project', () => {
   assert.throws(() => getProjectRefFromDatabaseUrl('https://example.com'), /postgres or postgresql/)
 })
 
-test('removes a fixture-only monthly order counter and restores an existing counter snapshot', () => {
+test('keeps monthly order counters monotonic after fixture cleanup', () => {
   assert.deepEqual(
     classifyOrderCounterCleanup(
       { year_month: '2612', last_seq: 1 },
       { year_month: '2612', expected_last_seq: 1, previous_state: 'null' },
     ),
-    { action: 'delete' },
+    { action: 'retain', reason: 'monthly_sequence_is_monotonic' },
   )
   assert.deepEqual(
     classifyOrderCounterCleanup(
@@ -203,11 +203,11 @@ test('removes a fixture-only monthly order counter and restores an existing coun
         previous_state: JSON.stringify({ last_seq: 7, updated_at: '2026-12-05T12:00:00.000Z' }),
       },
     ),
-    { action: 'restore', previous: { last_seq: 7, updated_at: '2026-12-05T12:00:00.000Z' } },
+    { action: 'retain', reason: 'monthly_sequence_is_monotonic' },
   )
 })
 
-test('retains a monthly counter when another order may have consumed it', () => {
+test('retains a monthly counter when another order consumed a later number', () => {
   assert.deepEqual(
     classifyOrderCounterCleanup(
       { year_month: '2612', last_seq: 2 },
@@ -215,18 +215,8 @@ test('retains a monthly counter when another order may have consumed it', () => 
     ),
     { action: 'retain', reason: 'counter_advanced_after_fixture' },
   )
-  assert.deepEqual(
-    classifyOrderCounterCleanup(
-      { year_month: '2612', last_seq: 9 },
-      {
-        year_month: '2612',
-        expected_last_seq: 9,
-        previous_state: JSON.stringify({ last_seq: 7, updated_at: '2026-12-05T12:00:00.000Z' }),
-      },
-    ),
-    { action: 'retain', reason: 'another_order_preceded_fixture' },
-  )
 })
+
 
 test('rejects unsafe order counter snapshots and never lowers a concurrent counter', () => {
   assert.throws(
