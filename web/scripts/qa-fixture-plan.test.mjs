@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildQaFixturePlan, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaFixturePlan, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const accountIds = {
   super_admin: 'admin-id',
@@ -134,6 +134,7 @@ test('covers active, disabled and future-scheduled home announcements', () => {
 test('covers admin, buyer and merchant in-app notifications with read and unread states', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   assert.deepEqual(plan.notifications.map((item) => [item.key, item.userKey, item.type, item.readAt === null]), [
+    ['notification-merchant-follow', 'merchant_owner', 'follow_new', true],
     ['notification-admin-system', 'super_admin', 'admin', true],
     ['notification-buyer-announcement', 'customer', 'announcement', true],
     ['notification-buyer-read-order', 'customer', 'order_status', false],
@@ -157,4 +158,35 @@ test('creates a root comment, a merchant reply, thread follows and a third-party
 test('rejects missing account IDs and invalid batch codes before fixture writes', () => {
   assert.throws(() => buildQaFixturePlan('a1b2c3d4', { ...accountIds, merchant_owner: '' }), /Missing QA account id/)
   assert.throws(() => buildQaFixturePlan('invalid', accountIds), /Invalid QA batch code/)
+})
+
+test('allows only the existing active paid featured_monthly plan with offers_gallery for trials', () => {
+  const eligible = {
+    code: 'featured_monthly',
+    is_active: true,
+    price_egp: 150,
+    features: ['basic_listing', 'offers_gallery'],
+  }
+  assert.equal(getTrialPlanSkipReason(eligible), null)
+  assert.equal(getTrialPlanSkipReason(null), 'plan_missing')
+  assert.equal(getTrialPlanSkipReason({ ...eligible, is_active: false }), 'plan_inactive')
+  assert.equal(getTrialPlanSkipReason({ ...eligible, price_egp: 0 }), 'plan_not_paid')
+  assert.equal(getTrialPlanSkipReason({ ...eligible, features: ['basic_listing'] }), 'offers_feature_missing')
+  assert.equal(getTrialPlanSkipReason({ ...eligible, code: 'basic' }), 'wrong_plan')
+})
+
+test('accepts only a successful trial RPC response with a subscription id', () => {
+  assert.deepEqual(parseTrialRpcResult({
+    ok: true,
+    subscription_id: '11111111-1111-4111-8111-111111111111',
+    expires_at: '2027-01-04T12:00:00.000Z',
+    days: 30,
+  }), {
+    ok: true,
+    subscriptionId: '11111111-1111-4111-8111-111111111111',
+    expiresAt: '2027-01-04T12:00:00.000Z',
+    days: 30,
+  })
+  assert.deepEqual(parseTrialRpcResult({ ok: false }), { ok: false, reason: 'rpc_rejected' })
+  assert.deepEqual(parseTrialRpcResult(null), { ok: false, reason: 'invalid_response' })
 })

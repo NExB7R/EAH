@@ -1,5 +1,29 @@
 import { buildFixtureSlug } from './qa-fixture-policy.mjs'
 
+export function getTrialPlanSkipReason(plan) {
+  if (!plan) return 'plan_missing'
+  if (plan.code !== 'featured_monthly') return 'wrong_plan'
+  if (plan.is_active !== true) return 'plan_inactive'
+  if (!Number.isFinite(Number(plan.price_egp)) || Number(plan.price_egp) <= 0) return 'plan_not_paid'
+  if (!Array.isArray(plan.features) || !plan.features.includes('offers_gallery')) return 'offers_feature_missing'
+  return null
+}
+
+export function parseTrialRpcResult(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { ok: false, reason: 'invalid_response' }
+  }
+  if (value.ok !== true || typeof value.subscription_id !== 'string' || !value.subscription_id.trim()) {
+    return { ok: false, reason: 'rpc_rejected' }
+  }
+  return {
+    ok: true,
+    subscriptionId: value.subscription_id,
+    expiresAt: typeof value.expires_at === 'string' ? value.expires_at : null,
+    days: Number.isInteger(value.days) && value.days > 0 ? value.days : null,
+  }
+}
+
 export const QA_ACCOUNT_DEFINITIONS = Object.freeze([
   { key: 'super_admin', role: 'super_admin', name: 'أدمن اختبار EAH' },
   { key: 'customer', role: 'customer', name: 'مشتري اختبار EAH' },

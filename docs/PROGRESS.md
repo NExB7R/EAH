@@ -2032,3 +2032,12 @@
 - Trigger refresh_user_impact يعيد حساب impact_score/impact_level/last_activity_at عند INSERT/DELETE. لأن الحسابات Fixtures فقط، ستُحذف هذه الحسابات بعد إزالة التفاعلات؛ لا تُنشأ points_log أو trust_badges أو أي مكافآت من Seeder.
 - أضيف إشعار follow_new تجريبي للبايع المالك، كصف notifications داخل التطبيق فقط، بلا Push. لم يتم اختبار الإضافة/الإزالة عبر جلسة التطبيق أو حدود المعدل بعد.
 - لم تُكتب أية بيانات على Supabase؛ يحتاج التشغيل إلى قاعدة QA مستقلة.
+
+## توسيع حزمة QA لتجربة الاشتراك المجانية الحالية — 2026-12-05
+
+- أضيفت أهلية اختيارية لخطة التجربة: يجب وجود featured_monthly نشطة، سعرها أكبر من صفر، وتحتوي offers_gallery. لا تُنشأ أو تُعدّل أي باقة، ولا تُنشأ خطة مدفوعة بديلة.
+- عند توافر الخطة، يستدعي Seeder RPC start_business_trial الموجود في migration 2026-12-04-atomic-subscription-approval.sql لمدة 30 يومًا على نشاط البايع التجريبي، باستخدام هوية الأدمن لأن النشاط أنشأه الأدمن.
+- RPC نفسه يتحقق من دور الفاعل، وtrial_used، وعدم وجود طلب اشتراك معلق، ورفض استبدال اشتراك مدفوع قائم، وينشئ trial subscription وaudit log داخل transaction واحدة.
+- يسجل Seeder صف business_subscriptions وصف audit_logs الناتجين عن الـRPC. إذا لم تتوفر الخطة أو RPC أو رفض RPC الطلب، يتم تخطي التجربة مع سبب محفوظ في batch summary. عند نجاح RPC وفشل تسجيل أثر، يجرب Seeder تعويضًا يحذف audit/subscription ويعيد trial_used=false؛ وإذا فشل التعويض تتوقف الدفعة وتبقى cleanup_failed.
+- أضيفت اختبارات أهلية خطة التجربة وقراءة استجابة RPC، وتم تصحيح اختبار إشعارات الأدوار ليشمل follow_new الإضافي.
+- لا تجربة حيّة أو تعديل DB حتى الآن؛ QA database معزولة لم تُعتمد بعد. لا مدفوعات أو فواتير أو طلبات paid plans مزيفة.

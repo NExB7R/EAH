@@ -5,7 +5,7 @@ import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertQaProjectTarget } from './qa-fixture-policy.mjs'
-import { buildQaFixturePlan, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
+import { buildQaFixturePlan, getTrialPlanSkipReason, parseTrialRpcResult, QA_ACCOUNT_DEFINITIONS } from './qa-fixture-plan.mjs'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const marker = '[EAH QA FIXTURE — ISOLATED NONPRODUCTION DATA]'
@@ -367,6 +367,76 @@ async function createNotificationRecord(supabase, registry, userId, item) {
   return { id: data.id, key: item.key, userId, type: item.type, readAt: item.readAt }
 }
 
+async function rollbackTrialFixture(supabase, businessId, subscriptionId, auditId, adminUserId) {
+  const auditDelete = auditId
+    ? await supabase.from('audit_logs').delete().eq('id', auditId)
+    : await supabase.from('audit_logs').delete()
+        .eq('actor_user_id', adminUserId)
+        .eq('action', 'trial.start')
+        .eq('entity_type', 'business_subscription')
+        .eq('entity_id', subscriptionId)
+  const subscriptionDelete = await supabase.from('business_subscriptions')
+    .delete().eq('id', subscriptionId)
+  const businessReset = await supabase.from('businesses')
+    .update({ trial_used: false }).eq('id', businessId)
+  if (auditDelete.error || subscriptionDelete.error || businessReset.error) {
+    throw new Error('Trial fixture rollback was incomplete; keep the batch cleanup_failed for manual review.')
+  }
+}
+
+async function createOptionalTrialSubscription(supabase, registry, businessId, adminUserId) {
+  const { data: plan, error: planError } = await supabase.from('subscription_plans')
+    .select('id, code, is_active, price_egp, features')
+    .eq('code', 'featured_monthly')
+    .maybeSingle()
+  if (planError) return { status: 'skipped', reason: 'plan_lookup_failed' }
+
+  const skipReason = getTrialPlanSkipReason(plan)
+  if (skipReason) return { status: 'skipped', reason: skipReason }
+
+  const { data, error } = await supabase.rpc('start_business_trial', {
+    p_business_id: businessId,
+    p_days: 30,
+    p_actor_user_id: adminUserId,
+  })
+  if (error) return { status: 'skipped', reason: 'trial_rpc_unavailable_or_rejected' }
+
+  const trial = parseTrialRpcResult(data)
+  if (!trial.ok) return { status: 'skipped', reason: trial.reason }
+
+  const { data: audit, error: auditLookupError } = await supabase.from('audit_logs')
+    .select('id')
+    .eq('actor_user_id', adminUserId)
+    .eq('action', 'trial.start')
+    .eq('entity_type', 'business_subscription')
+    .eq('entity_id', trial.subscriptionId)
+    .maybeSingle()
+
+  if (auditLookupError || !audit?.id) {
+    await rollbackTrialFixture(supabase, businessId, trial.subscriptionId, null, adminUserId)
+    throw new Error('The successful trial RPC did not expose its required audit record.')
+  }
+
+  try {
+    await registry.add('audit_logs', 'audit-trial-start', { id: audit.id })
+    await registry.add('business_subscriptions', 'subscription-trial-featured', { id: trial.subscriptionId })
+  } catch (failure) {
+    await rollbackTrialFixture(supabase, businessId, trial.subscriptionId, audit.id, adminUserId)
+    throw failure
+  }
+
+  return {
+    status: 'created',
+    reason: null,
+    subscriptionId: trial.subscriptionId,
+    auditId: audit.id,
+    planCode: plan.code,
+    hasOffersGallery: plan.features.includes('offers_gallery'),
+    expiresAt: trial.expiresAt,
+    days: trial.days ?? 30,
+  }
+}
+
 async function createOrderRequest(supabase, registry, businessId, customerId, item) {
   const { data: existingStats, error: existingStatsError } = await supabase
     .from('customer_order_stats')
@@ -493,6 +563,11 @@ async function main() {
       await createOrderSettings(supabase, registry, businessId, definition)
     }
 
+    const ownerBusinessId = activityIds.get('merchant-owner-public')
+    const adminUserId = userIds.get('super_admin')
+    if (!ownerBusinessId || !adminUserId) throw new Error('Missing QA owner activity or admin actor for optional trial.')
+    const trial = await createOptionalTrialSubscription(supabase, registry, ownerBusinessId, adminUserId)
+
     const orders = []
     for (const definition of plan.orders) {
       const businessId = activityIds.get(definition.businessKey)
@@ -593,6 +668,7 @@ async function main() {
       notifications,
       announcements,
       businessActivities,
+      trial,
     }
     writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
     chmodSync(credentialsPath, 0o600)
@@ -610,6 +686,8 @@ async function main() {
       notification_count: notifications.length,
       announcement_count: announcements.length,
       engagement_count: businessActivities.length,
+      trial_status: trial.status,
+      trial_skip_reason: trial.reason,
       registered_record_count: registry.count,
       coverage: [
         'three-roles',
@@ -627,6 +705,7 @@ async function main() {
         'admin-buyer-merchant-in-app-notification-states',
         'active-inactive-scheduled-home-announcements',
         'buyer-favorites-and-follows-in-business-activities',
+        'optional-featured-monthly-free-trial-via-existing-secure-rpc',
         'static-local-logo-cover-gallery-menu-assets',
         'active-draft-expired-offer-states',
         'root-comment-and-merchant-reply',
@@ -637,6 +716,7 @@ async function main() {
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
       branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements and ' + businessActivities.length + ' favorite/follow interactions.')
+    console.log('Trial fixture: ' + trial.status + (trial.reason ? ' (' + trial.reason + ')' : ' — ' + trial.days + ' days of ' + trial.planCode + '.'))
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')
     console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)
