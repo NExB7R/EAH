@@ -89,29 +89,26 @@ TODO: ربط getHistory() في ExploreSearch component (غير مربوط حال
 
 ## Phone Search (بحث بالرقم)
 
-الملفات (بعد v6):
-- lib/types/phone-search.ts — النوع المشترك
-- lib/actions/phone-search.ts — Server Action
-- components/explore/phone-result-card.tsx — بطاقة النتيجة
-- Migration: docs/migrations/2026-11-11-phone-search-v6-part{1,2}.sql
-- **حُذف**: app/admin/search/phone/ + lib/data/phone-search.ts (مهجور)
+الملفات الحالية:
+- `web/lib/types/phone-search.ts` — مخطط Zod لحقول النتيجة المسموح بها.
+- `web/lib/actions/phone-search.ts` — يتحقق من جلسة حساب مسجل ويستدعي RPC من الخادم باستخدام Service Role ومعرف المستخدم من الجلسة.
+- `web/components/explore/phone-result-card.tsx` — يعرض الهوية المسموح بها وبيانات النشاط العامة.
+- Migration المقترحة: `docs/migrations/2026-12-05-phone-search-server-only-privacy.sql`.
 
-**الاستخدام:** مدمج في /explore تلقائيًا عند 11 رقم
+**الحالة:** كود الخادم وMigration موجودان في Git، لكن الـRPC القديمة هي النشطة حاليًا في قاعدة Supabase. لا تنشر كود الخادم الجديد قبل موافقة المالك وتطبيق Migration واختبارها في نافذة واحدة.
 
-RPC: search_customer_by_phone(p_phone text) — role-aware:
-- الأدمن (super_admin): مسار SQL الحالي يرجع بيانات كاملة، ومنها الهاتف، قبل تطبيق phone_lookup_mode على المستخدم العادي.
-- العميل (`customer`) أو التاجر (`merchant`) المسجل: يخضع لإعداد phone_lookup_mode:
-  - full: الاسم حسب display_name_mode، الصورة حسب hide_avatar، النبذة، الدور، بيانات المصداقية، وعدّادات التعليقات/التقييمات حسب hide_comments وhide_reviews.
-  - trust_only: بيانات المصداقية والتحقق فقط، من غير هوية.
-  - anonymous: يخفي الهوية ويعرض أقل قدر من بيانات الحساب والنشاط المرتبط.
-- Rate limit داخل RPC: 10/ساعة و30/24 ساعة للحساب العادي؛ الأدمن مستثنى.
+العقد المقترح بعد الاعتماد:
+- `search_customer_by_phone(p_phone text, p_searcher_id uuid)` — التنفيذ لـ`service_role` فقط. الخادم يحدد `p_searcher_id` من الجلسة الموثقة؛ لا يقبل معرف الباحث من المتصفح.
+- `full`: الاسم والصورة والنبذة وفق إعدادات العرض. لا يعيد درجات المشاركة أو عدادات التعليقات/التقييمات الشخصية أو معرف الحساب الداخلي.
+- `trust_only`: النشاط العام المرتبط بالرقم فقط، دون هوية شخصية أو درجة.
+- `anonymous`: يخفي الملف الشخصي وارتباطه بالنشاط.
+- الأدمن يحتفظ برؤية حقول الهوية الأساسية، دون درجات المشاركة أو المعرف الداخلي أو العدادات الشخصية.
+- تقييم النشاط العام يظل منفصلًا عن سمعة المشتري الشخصية.
 
-Privacy: profiles.phone_lookup_mode (full / trust_only / anonymous).
-Audit: phone_search_log (searcher_id, searched_phone_hash, found).
+**قرار منتج مطلوب:** معنى `trust_only` المقترح (عرض النشاط العام فقط) لم يُعتمد بعد. يبقى تعارض السياسة P1 مفتوحًا حتى يقر المالك هذا المعنى أو يحدد بديلًا.
 
-ملاحظة أمنية قبل الإطلاق:
-- سجل البحث يخزن md5 للرقم من غير salt؛ ده لا يُعتبر إخفاءً آمنًا لأن نطاق أرقام الهاتف محدود ويمكن تخمينه. يلزم استبداله ببصمة HMAC بمفتاح سري محفوظ في قاعدة البيانات قبل الاعتماد على السجل كبيانات مجهولة.
-- تعليق Migration v6 يقول إن الأدمن يتبع إعداد الخصوصية، لكن مسار الأدمن في جسم الدالة يرجع بيانات كاملة قبل فحص phone_lookup_mode. القرار ده متعارض ويحتاج حسمًا واختبارًا واضحًا قبل الإطلاق.
+مخاطرة مستقلة:
+- `phone_search_log` لا يزال يخزن MD5 غير مملح للرقم. يلزم HMAC بمفتاح سري قبل وصف هذا السجل بأنه مجهول الهوية بأمان.
 
 ---
 

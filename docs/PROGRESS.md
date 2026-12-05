@@ -2248,3 +2248,14 @@
 - **الجدولة:** إعداد Cron الحالي محفوظ في `web/vercel.json`؛ لا نفترض تشغيل أي Cron على Netlify branch preview. لا تضف Scheduler آخر في الوضع المؤقت.
 - **المورد والامتثال:** سُجلت حدود Netlify Free (300 credits شهريًا؛ branch deployment لا يستهلك deploy credits بينما compute/bandwidth/requests تستهلك) في `docs/RESOURCE_BUDGET.md`. أُضيف Netlify إلى سجل الموردين باعتباره مؤقتًا وغير مكتمل المراجعة؛ لا بيانات عميل حقيقية أو إطلاق عام قبل استكمال DPA/subprocessors ومناطق المعالجة.
 - **التحقق:** تم فحص إعدادات Vercel من API ولم يظهر Deployment جديد بعد قفل Git. لم يجرِ Netlify live build أو runtime test أو deployment؛ هذه النقاط `BLOCKED — OWNER CONNECTION REQUIRED`، وليست نجاحًا.
+
+
+---
+
+## بحث الهاتف — كود مقترح بانتظار اعتماد السياسة — 2026-12-05
+
+- كود Server Action يقرأ هوية الباحث من جلسة الخادم ويستعمل Service Role داخليًا، ومخطط Zod يحذف أي حقل خارج عقد النتيجة المسموح.
+- Migration مقترحة لتغيير توقيع RPC إلى search_customer_by_phone(text, uuid) وقصر EXECUTE على service_role، مع pgTAP من 9 assertions. التوقيع القديم ما زال النشط في قاعدة Supabase لأن Migration لم تطبق.
+- أضيف اختبار Zod مخططًا لإثبات حذف trust_score/trust_tier/المعرفات/العدادات الشخصية مع الإبقاء على تجميعات النشاط العامة.
+- معنى trust_only (النشاط العام فقط) يحتاج اعتماد المالك؛ لا نعتبر تعارض سياسة السمعة مغلقًا قبل ذلك.
+- لا Migration ولا نشر ولا اختبار DB فعلي في هذه الجولة؛ بصمة MD5 في سجل الهاتف تبقى مخاطرة مستقلة مفتوحة.

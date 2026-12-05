@@ -82,6 +82,7 @@ export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 2. `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
 3. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
 4. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
+5. `docs/migrations/2026-12-05-phone-search-server-only-privacy.sql` — مقترحة فقط لتقييد RPC الهاتف بالخادم وإزالة درجات السمعة/العدادات الشخصية. تتطلب موافقة المالك على عقد البحث قبل التطبيق.
 
 هذه migrations تخفي الأنشطة المنشورة ذات البادئتين `qa-test-*` و`eah-qa-test-*` من REST العام، وتطبق حد الأب على العروض والفروع والمواقع والوسائط وطرق التواصل وبقية الموارد التابعة، وتقوي صلاحيات RPC الحساسة. **القراءة المباشرة لجدول `businesses` عبر جلسة authenticated غير المالك أو الأدمن ستظل مقيدة** لحماية `owner_profile_id`; اكتشاف الأنشطة العامة للمشتري المسجل يتم عبر `search_businesses` وطبقة القراءة الخادمية، وليس عبر استعلام جدول خام من المتصفح.
 
@@ -89,10 +90,10 @@ export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 
 ```bash
 psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;'
-pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/can-interact-scope.test.sql web/supabase/tests/public-qa-fixture-boundary.test.sql
+pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/can-interact-scope.test.sql web/supabase/tests/public-qa-fixture-boundary.test.sql web/supabase/tests/phone-search-privacy.test.sql
 ```
 
-اختبار `can-interact-scope.test.sql` يحتوي 9 assertions ويغلق فحص standing لمستخدم آخر؛ واختبار `public-qa-fixture-boundary.test.sql` يحتوي 85 assertion تغطي أن `anon` لا يرى أيًا من بادئتي QA، وأن الجلسة المسجلة لا تقرأ جدول الأنشطة العام مباشرة، وأن العروض والموارد التابعة والـRPC العامة لا تكشف QA وتظل السجلات العامة الحقيقية متاحة. كل اختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته؛ الإجمالي 94 assertion. يجب أن تنجح كلها؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
+اختبار `can-interact-scope.test.sql` يحتوي 9 assertions ويغلق فحص standing لمستخدم آخر؛ واختبار `public-qa-fixture-boundary.test.sql` يحتوي 85 assertion تغطي أن `anon` لا يرى أيًا من بادئتي QA، وأن الجلسة المسجلة لا تقرأ جدول الأنشطة العام مباشرة، وأن العروض والموارد التابعة والـRPC العامة لا تكشف QA وتظل السجلات العامة الحقيقية متاحة. كل اختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته؛ الإجمالي 94 assertion لاختبارات standing وpublic RLS، إضافة إلى 9 assertions لخصوصية بحث الهاتف (103 إجمالًا). يجب أن تنجح كلها؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
 
 بعد نجاح RLS tests فقط، افتح SQL Editor في مشروع EAH الصحيح ونفذ الملف الإضافي `docs/qa/fixture-registry.sql` مرة واحدة. ينشئ جدولي Registry مع RLS، ويسحب صلاحيات `PUBLIC/anon/authenticated` ويمنح `service_role` فقط. لا ينشئ حسابات أو أنشطة ولا يحذف بيانات قائمة. تحقق من ظهور:
 `public.eah_qa_fixture_batches` و`public.eah_qa_fixture_records`.
