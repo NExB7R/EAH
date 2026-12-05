@@ -32,7 +32,7 @@ export function buildAdminAdvisorSnapshot(
       .slice(0, 12)
       .map((check) => ({
         name: check.label.slice(0, 80),
-        status: check.status,
+        status: check.status === 'error' ? 'error' : 'warning',
         message: check.message.slice(0, 180),
       })),
   }

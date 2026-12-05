@@ -72,28 +72,6 @@ export default function HealthChecks({ initialResult }: { initialResult: HealthC
     }
   }
 
-  const handleFix = async (checkId: string) => {
-    setFixing(checkId)
-    try {
-      const res = await fetch('/api/admin/health-checks/fix', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkId }),
-      })
-      const data = (await res.json()) as { ok: boolean; message?: string; error?: string }
-      if (data.ok) {
-        // إعادة الفحص بعد الإصلاح
-        runChecks()
-      } else {
-        alert(data.error ?? 'فشل الإصلاح')
-      }
-    } catch {
-      alert('فشل الاتصال')
-    } finally {
-      setFixing(null)
-    }
-  }
-
   return (
     <section className={styles.section}>
       <div className={styles.header}>
