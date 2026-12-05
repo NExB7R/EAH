@@ -39,7 +39,9 @@ Use Netlify Free only as a temporary private QA runtime while EAH remains pre-la
 ## Build incident — 2026-12-05
 - The owner pressed `Start building`; Netlify created Version 0 from `main`, in `production` context.
 - Dependency installation and Next.js/Webpack compilation succeeded. The build failed during TypeScript validation with an unbound `growth` identifier in the analytics page and an incorrect assumption about the Supabase nested plan relation shape.
-- The latest source on `main` binds `growth` in the Promise.all result and has since refactored growth metrics to handle paginated, non-QA business IDs and array/scalar relation types. The fixes are source-level only until a fresh typecheck/build succeeds.
+- GitHub Quality Gate run `47572385617` passed on the code commit containing the current source and environment-key changes: TypeScript, Webpack Build, ESLint, Prettier, Stylelint, QA fixture safety tests, unit tests, production dependency audit, Knip, and jscpd all succeeded. CodeQL `47572385537`, Invariants `47572385577`, and Context Map `47572385559` also passed.
+- The RLS job in that Quality Gate was **skipped**, because no dedicated non-production Supabase database was configured. This is not an RLS pass; no migrations or database writes were run.
+- The Netlify Branch Deploy has not yet been run on the current code. Source CI success does not authorize Publish or Production release.
 - The detailed record is in [NETLIFY_BUILD_INCIDENT_2026-12-05.md](./NETLIFY_BUILD_INCIDENT_2026-12-05.md).
 - No successful deploy or Publish action is evidenced. The site still showed `Not published yet`.
 - The supplied build log does not establish actual credit consumption; review Usage/Activity before and after the next deliberate QA build.
