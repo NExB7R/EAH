@@ -19,7 +19,7 @@ export async function isAtomicSubscriptionRuntimeReady(): Promise<boolean> {
     if (error || !data?.value || typeof data.value !== 'object') return false
 
     const value = data.value as Record<string, unknown>
-    return value.enabled === true && Number(value.atomic_rpc_version) === 2
+    return value.enabled === true && Number(value.atomic_rpc_version) === 3
   } catch {
     return false
   }
