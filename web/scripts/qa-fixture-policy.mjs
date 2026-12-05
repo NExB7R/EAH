@@ -260,9 +260,13 @@ export function getBatchCleanupConfirmation(batchCode) {
 
 export function assertQaFixturesHiddenFromPublic({
   businessVisible,
+  parentHelperExposesQa,
   discoveryExposesQa,
   visibleChildTables = [],
 }) {
+  if (parentHelperExposesQa !== false) {
+    throw new Error('The public parent-visibility helper does not hide the QA business.')
+  }
   if (businessVisible) {
     throw new Error('Public RLS exposes a published QA business through direct table access.')
   }
