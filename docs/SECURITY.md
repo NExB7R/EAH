@@ -81,6 +81,14 @@
 - الإصلاح موجود في Git: `2026-12-02-public-business-qa-boundary.sql` تقصر القراءة المباشرة إلى anon وتضيف استثناء QA، وتُبقي سياسات owner/admin؛ و`2026-12-02-public-search-definer-hardening.sql` تضيق RPC البحث؛ و`2026-12-02-public-child-qa-boundary.sql` تحمي العروض والموارد التابعة. اختبار pgTAP `public-qa-fixture-boundary.test.sql` يحتوي 85 assertion ويغطي هذه الحدود.
 - الحالة: **P1 — LIVE DB EXPOSED — THREE MIGRATIONS IN GIT, NOT APPLIED**. لا DDL/DML أو تغيير grants/سياسات نفذ على Supabase الحي.
 
+### قراءة ملفات حسابات الآخرين عبر PostgREST — 2026-12-05
+
+- **سياسة حيّة واسعة:** profiles_authenticated_read PERMISSIVE وتستخدم USING (true) لجميع authenticated. لا يوجد تقييد على id = auth.uid() أو وضع ملف عام.
+- Column Grants تحجب الهاتف/phone_e164، العنوان الدقيق والإحداثيات، وحقول الحظر/سبب الحظر/standing. لكنها تسمح بقراءة الاسم، bio، gender، avatar_url، default_area، display_name_mode/alias، hide flags، premium metadata، phone_verified_at، trust_score/tier، legend_points، streaks، successful_orders وبعض مفاتيح الإطار/الصورة عبر كل الصفوف.
+- هذا يجعل إخفاء الصورة/التعليقات/التقييمات إعدادات لا تفرضها سياسة الصف نفسها؛ مثال واضح: avatar_url قابل للقراءة حتى إذا hide_avatar=true. مسار التقييمات الحالي يجلب reviewer:profiles(display_name, avatar_url) ولا يظهر أنه يطبق hide_avatar في الـjoin.
+- يوجد **ملف واحد فقط** حاليًا في Supabase، لذا لا توجد بيانات حساب ثانٍ حاليًا ليُثبت كشفها. لكن صلاحية القراءة واسعة لكل صف مستقبلي وتحتاج إغلاقًا قبل فتح التسجيل العام.
+- سُجلت النتيجة LIVE-PROFILES-AUTH-DIRECTORY-01 (P1). لا تعديل على grants أو RLS تم؛ يلزم تحديد عقد profile directory ثم إزالة القراءة الواسعة واستخدام projection خادمي محدود يحترم إعدادات الخصوصية واختبارها.
+
 ### نتائج التحقق المباشر من Supabase
 
 - Advisor يعرض **14** دالة `SECURITY DEFINER` متاحة لـ`anon` و**69** متاحة لـ`authenticated`. هذه تحذيرات صلاحيات يجب فرز كل دالة فيها بحسب جسمها والغرض منها؛ ليست 83 ثغرة مثبتة.
