@@ -343,7 +343,7 @@
 | `notifications/admin-health-alerts.ts` | buildAdminHealthAlert | — |
 | `notifications/server.ts` | createNotification, createBulkNotifications | EAH — Notifications (Server helper موحّد) |
 | `offline/businesses.ts` | cacheBusinessDetail, getCachedBusiness, getAllCachedSlugs | EAH — Offline Businesses Cache |
-| `offline/db.ts` | STORES, openDB, idbGet, idbSet, idbDelete, … | EAH — Offline DB (IndexedDB wrapper) |
+| `offline/db.ts` | STORES, openDB, idbGet, idbSet, idbSetStrict, … | EAH — Offline DB (IndexedDB wrapper) |
 | `offline/mutations.ts` | offlineOrQueue | EAH — Offline-aware Mutations |
 | `offline/queue.ts` | enqueue, getPending, clearPending, flushQueue, registerBackgroundSync | EAH — Pending Actions Queue (Offline → Sync) |
 | `offline/service-worker-policy.ts` | shouldUseNetworkOnly, isCacheablePublicImageUrl, resolveSafeNotificationUrl | — |
