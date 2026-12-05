@@ -14,6 +14,8 @@ import {
 } from '@/components/icons'
 import { adminCancelOrder, adminExtendEta } from './actions'
 import styles from './orders.module.css'
+import OrderAttachments from '@/components/order-attachments'
+import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 type Order = {
   id: string
@@ -26,6 +28,7 @@ type Order = {
   created_at: string
   expected_delivery_at: string | null
   payment_method: string | null
+  attachments: OrderAttachmentPreview[]
   business_name: string
   business_slug: string
   business_id: string
@@ -150,6 +153,8 @@ export default function AdminOrderCard({ order }: { order: Order }) {
 
         {order.items && <p className={styles.items}>{order.items}</p>}
         {order.notes && <p className={styles.notes}>📝 {order.notes}</p>}
+
+        <OrderAttachments orderId={order.id} attachments={order.attachments} />
 
         <div className={styles.metaRow}>
           {etaLabel && !isFinal && (
