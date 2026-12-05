@@ -138,7 +138,6 @@ export async function getAccountStats(userId: string): Promise<AccountStats> {
     favoritesResult,
     followsResult,
     ordersResult,
-    pointsResult,
     unreadNotifsResult,
   ]) {
     requireSuccessfulQuery(result, message)
