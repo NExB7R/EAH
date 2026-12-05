@@ -113,7 +113,7 @@ The quality workflow must prove TypeScript, ESLint, Prettier, Stylelint, webpack
 
 For each change, inspect the exact commit's GitHub Actions. A check that failed before a runner starts is an infrastructure failure; a failing test, lint, audit or build after runner assignment is a code/dependency failure.
 
-Hosting deployments are separate from GitHub CI. The owner-confirmed default is no Production deployment on any provider. Vercel Git auto-deployment is disabled in `web/vercel.json`; do not re-enable it. A green CI run is not equivalent to launch approval.
+Hosting deployments are separate from GitHub CI. The owner-confirmed default is no Production deployment on any provider. Vercel Git auto-deployment is disabled in `web/vercel.json` (`git.deploymentEnabled=false` and `github.enabled=false`, the latter retained as a Deploy Hook guard); do not re-enable either. A green CI run is not equivalent to launch approval.
 
 ### Temporary hosting mode — Netlify private branch deploy only
 
@@ -131,7 +131,7 @@ Hosting deployments are separate from GitHub CI. The owner-confirmed default is 
 
 ### Production release authorization
 
-No Netlify or Vercel Production build, promotion, alias, custom domain, DNS change, or public release is allowed by default. `git.deploymentEnabled = false` keeps Vercel Git deployments off. `netlify.toml` skips Netlify Production and Deploy Preview contexts. Only a new explicit owner instruction to publish publicly can authorize removing the relevant release guard and performing a Production release. The 16 December 2026 reminder is review-only and grants no deployment permission.
+No Netlify or Vercel Production build, promotion, alias, custom domain, DNS change, or public release is allowed by default. `git.deploymentEnabled = false` blocks Vercel Git deployments, while `github.enabled = false` is retained to block GitHub Deploy Hooks. `netlify.toml` skips Netlify Production and Deploy Preview contexts. Only a new explicit owner instruction to publish publicly can authorize removing the relevant release guard and performing a Production release. The 16 December 2026 reminder is review-only and grants no deployment permission.
 
 ## 8. Safe update and release workflow
 
