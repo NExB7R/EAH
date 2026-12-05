@@ -78,7 +78,7 @@ export default async function MerchantSubscriptionPage() {
       Number.isInteger(plan.trial_days) &&
       plan.trial_days > 0 &&
       plan.trial_days <= 365 &&
-      plan.features.length > 0,
+      plan.features.includes('offers_gallery'),
   )
   const basicFeatures = new Set(plans.find((plan) => plan.code === 'basic')?.features ?? [])
   const sellerTrialFeatureLabels = sellerTrialPlan
