@@ -45,6 +45,9 @@ function runDump(databaseUrl, args, outputPath) {
     const safe = raw.replaceAll(databaseUrl, '[REDACTED]').slice(-1800)
     throw new Error('Supabase database dump failed: ' + safe)
   }
+  // Supabase CLI may create files using the caller's umask. Enforce private
+  // permissions before reading or hashing any database export.
+  chmodSync(outputPath, 0o600)
 }
 
 function describeFile(filePath, name) {
@@ -72,7 +75,10 @@ export async function createPrelaunchBackup({
   }
 
   const backupDirectory = resolve(outputDirectory)
-  mkdirSync(backupDirectory, { recursive: true, mode: 0o700 })
+  mkdirSync(dirname(backupDirectory), { recursive: true, mode: 0o700 })
+  // Never reuse an old directory: an existing file or symlink must not be
+  // overwritten by pg_dump.
+  mkdirSync(backupDirectory, { mode: 0o700 })
   chmodSync(backupDirectory, 0o700)
   const directoryStat = lstatSync(backupDirectory)
   if (!directoryStat.isDirectory() || (directoryStat.mode & 0o077) !== 0) {
