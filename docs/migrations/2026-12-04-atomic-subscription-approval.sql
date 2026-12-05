@@ -201,7 +201,7 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'error', 'عندك طلب اشتراك قيد المراجعة بالفعل');
   END IF;
 
-  SELECT s.id, s.status, s.is_trial, p.price_egp
+  SELECT s.id, s.status, s.is_trial, p.code AS plan_code, p.price_egp
     INTO v_current
   FROM public.business_subscriptions AS s
   LEFT JOIN public.subscription_plans AS p ON p.id = s.plan_id
@@ -216,8 +216,12 @@ BEGIN
       RETURN jsonb_build_object('ok', false, 'error', 'فيه تجربة مجانية نشطة بالفعل');
     END IF;
 
-    IF v_current.price_egp IS NULL OR v_current.price_egp > 0 THEN
-      RETURN jsonb_build_object('ok', false, 'error', 'لديك اشتراك مدفوع نشط؛ لا يمكن استبداله بتجربة مجانية');
+    IF v_current.plan_code IS DISTINCT FROM 'basic'
+       OR v_current.price_egp IS DISTINCT FROM 0 THEN
+      RETURN jsonb_build_object(
+        'ok', false,
+        'error', 'يمكن بدء التجربة من الباقة الأساسية فقط؛ لا يمكن استبدال خطة أخرى.'
+      );
     END IF;
   END IF;
 
