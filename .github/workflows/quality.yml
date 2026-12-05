@@ -274,6 +274,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || 'placeholder-service-key' }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA' }}
 
+      - name: QA fixture safety tests
+        run: npm run qa:test
+
       - name: Unit Tests
         run: npx vitest run --reporter=dot
 

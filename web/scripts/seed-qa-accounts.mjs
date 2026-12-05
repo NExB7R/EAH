@@ -1,256 +1,183 @@
 import { createClient } from '@supabase/supabase-js'
 import { loadEnvConfig } from '@next/env'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { chmodSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { assertQaProjectTarget, buildFixtureSlug } from './qa-fixture-policy.mjs'
+const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const marker = '[EAH QA FIXTURE — ISOLATED NONPRODUCTION DATA]'
 
-const scriptDirectory = dirname(fileURLToPath(import.meta.url))
-loadEnvConfig(resolve(scriptDirectory, '..'))
-const credentialsPath = resolve(scriptDirectory, '../.qa-test-credentials.local.json')
-const enabled = process.env.EAH_ALLOW_QA_ACCOUNT_SEED === 'yes'
-const supabaseUrl = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_KEY
-const allowedProjectRef = process.env.EAH_QA_ALLOWED_PROJECT_REF?.trim()
-
-if (!enabled) {
-  throw new Error(
-    'Refusing to create QA accounts. Set EAH_ALLOW_QA_ACCOUNT_SEED=yes explicitly after reviewing this script.',
-  )
+function requireQaEnvironment() {
+  const supabaseUrl = process.env.EAH_QA_SUPABASE_URL
+  const serviceRoleKey = process.env.EAH_QA_SERVICE_ROLE_KEY
+  const allowedProjectRef = process.env.EAH_QA_ALLOWED_PROJECT_REF
+  const appSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!appSupabaseUrl) throw new Error('Set NEXT_PUBLIC_SUPABASE_URL to the same dedicated QA project before seeding.')
+  assertQaProjectTarget({ supabaseUrl, allowedProjectRef, appSupabaseUrl })
+  if (!serviceRoleKey) throw new Error('Set EAH_QA_SERVICE_ROLE_KEY; generic service keys are not accepted.')
+  return { supabaseUrl, serviceRoleKey }
 }
-if (!supabaseUrl || !serviceRoleKey) {
-  throw new Error(
-    'Missing SUPABASE_URL/NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY. Load the project .env.local first.',
-  )
-}
-
-let targetProjectRef
-try {
-  const targetUrl = new URL(supabaseUrl)
-  if (targetUrl.protocol !== 'https:') throw new Error('HTTPS required')
-  targetProjectRef = targetUrl.hostname.split('.')[0]
-} catch {
-  throw new Error('QA seeding requires a valid HTTPS Supabase project URL.')
-}
-
-if (targetProjectRef === 'npmpiivmdksdirrumbmt') {
-  throw new Error('Refusing to seed QA accounts or activities into the EAH production project.')
-}
-if (!allowedProjectRef || allowedProjectRef !== targetProjectRef) {
-  throw new Error(
-    `Refusing to seed an unapproved project. Set EAH_QA_ALLOWED_PROJECT_REF=${targetProjectRef} only after confirming this is the dedicated non-production test project.`,
-  )
-}
-
-const supabase = createClient(supabaseUrl, serviceRoleKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
-})
-
-const qaAccounts = [
-  {
-    email: 'eah.qa.admin@example.com',
-    role: 'super_admin',
-    displayName: 'أدمن اختبار EAH',
-  },
-  {
-    email: 'eah.qa.buyer@example.com',
-    role: 'customer',
-    displayName: 'مشتري اختبار EAH',
-  },
-  {
-    email: 'eah.qa.seller@example.com',
-    role: 'merchant',
-    displayName: 'بايع اختبار EAH',
-  },
-]
-
-function makePassword() {
-  return randomBytes(24).toString('base64url')
-}
-
-async function findExistingUser(email) {
-  let page = 1
-  while (page <= 10) {
-    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 1000 })
-    if (error) throw new Error(`Could not list Auth users: ${error.message}`)
-    const match = data.users.find((user) => user.email?.toLowerCase() === email.toLowerCase())
-    if (match) return match
-    if (data.users.length < 1000) return null
-    page += 1
+async function ensureRegistry(supabase) {
+  const checks = await Promise.all([
+    supabase.from('eah_qa_fixture_batches').select('id', { count: 'exact', head: true }),
+    supabase.from('eah_qa_fixture_records').select('id', { count: 'exact', head: true }),
+  ])
+  if (checks.some((result) => result.error)) {
+    throw new Error('The complete QA fixture registry is missing. Install docs/qa/fixture-registry.sql on the dedicated QA project only.')
   }
-  throw new Error('Stopped after 10 Auth pages; refusing to create duplicates without a full email check.')
 }
-
-async function ensureQaAccount(account) {
-  const existing = await findExistingUser(account.email)
-  const password = makePassword()
-  const metadata = {
-    ...(existing?.user_metadata ?? {}),
-    full_name: account.displayName,
-    display_name: account.displayName,
-    eah_qa_account: true,
-    eah_qa_role: account.role,
-  }
-
-  let user
-  if (existing) {
-    if (existing.user_metadata?.eah_qa_account !== true) {
-      throw new Error(
-        `Refusing to modify existing non-QA account ${account.email}. Choose a different reserved test email.`,
-      )
-    }
-    const { data, error } = await supabase.auth.admin.updateUserById(existing.id, {
-      password,
-      email_confirm: true,
-      user_metadata: metadata,
+async function registerBatch(supabase, id, code) {
+  const { error } = await supabase.from('eah_qa_fixture_batches').insert({
+    id, batch_code: code, status: 'seeding',
+    summary: { fixture_version: 1, coverage: ['roles', 'ownerless-admin-draft', 'seller-public-activity', 'seller-order-settings'] },
+  })
+  if (error) throw new Error('Could not register the QA fixture batch.')
+}
+function makeRegistrar(supabase, batchId) {
+  let sequence = 0
+  return async (table, key, recordKey) => {
+    const { error } = await supabase.from('eah_qa_fixture_records').insert({
+      batch_id: batchId, sequence_no: ++sequence,
+      fixture_key: key, table_name: table, record_key: recordKey,
     })
-    if (error || !data.user) throw new Error(`Could not reset QA password: ${error?.message ?? 'no user returned'}`)
-    user = data.user
-  } else {
-    const { data, error } = await supabase.auth.admin.createUser({
-      email: account.email,
-      password,
-      email_confirm: true,
-      user_metadata: metadata,
-    })
-    if (error || !data.user) throw new Error(`Could not create QA account: ${error?.message ?? 'no user returned'}`)
-    user = data.user
-  }
-
-  const { data: profile, error: profileLookupError } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('id', user.id)
-    .maybeSingle()
-  if (profileLookupError) throw new Error(`Could not verify QA profile: ${profileLookupError.message}`)
-  if (!profile) {
-    const { error } = await supabase.from('profiles').insert({
-      id: user.id,
-      display_name: account.displayName,
-    })
-    if (error) throw new Error(`Could not create QA profile: ${error.message}`)
-  } else {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ display_name: account.displayName })
-      .eq('id', user.id)
-    if (error) throw new Error(`Could not update QA display name: ${error.message}`)
-  }
-
-  const { error: roleError } = await supabase
-    .from('user_roles')
-    .upsert({ user_id: user.id, role: account.role }, { onConflict: 'user_id' })
-  if (roleError) throw new Error(`Could not assign the QA role: ${roleError.message}`)
-
-  return {
-    email: account.email,
-    password,
-    role: account.role,
-    userId: user.id,
-    displayName: account.displayName,
+    if (error) throw new Error('Could not register fixture ' + key + '; no further fixture writes are allowed.')
   }
 }
-
-async function linkSellerQaActivity(sellerId) {
-  const qaSlug = 'eah-qa-test-multi-contact-20261030'
-  const qaMarker = '[EAH QA FIXTURE — NONPRODUCTION ONLY]'
-  let { data: business, error: lookupError } = await supabase
-    .from('businesses')
-    .select('id, owner_profile_id, description, source')
-    .eq('slug', qaSlug)
-    .maybeSingle()
-  if (lookupError) {
-    throw new Error(`Could not inspect the QA seller activity: ${lookupError.message}`)
-  }
-  if (!business) {
-    const { data: created, error: createError } = await supabase
-      .from('businesses')
-      .insert({
-        name: 'نشاط اختبار EAH',
-        slug: qaSlug,
-        business_type: 'misc',
-        custom_business_type: 'نشاط اختبار',
-        business_type_status: 'approved',
-        source: 'admin',
-        description: qaMarker,
-        is_open: true,
-        is_published: false,
-      })
-      .select('id, owner_profile_id, description, source')
-      .single()
-    if (createError || !created) {
-      throw new Error(`Could not create the isolated QA activity: ${createError?.message ?? 'no row returned'}`)
-    }
-    business = created
-  }
-  if (business.description !== qaMarker || business.source !== 'admin') {
-    throw new Error('Refusing to link a seller to a business that is not the isolated QA fixture.')
-  }
-  if (business.owner_profile_id && business.owner_profile_id !== sellerId) {
-    const { data: existingOwner, error } = await supabase.auth.admin.getUserById(business.owner_profile_id)
-    if (error || existingOwner.user?.user_metadata?.eah_qa_account !== true) {
-      throw new Error('Refusing to replace a non-QA owner on the QA activity.')
-    }
-  }
-
-  const { error: settingsError } = await supabase.from('merchant_order_settings').upsert(
-    {
-      business_id: business.id,
-      orders_enabled: true,
-      deadline_minutes: 10,
-      delivery_eta_minutes: 30,
-      offline_mode: false,
-      offline_until: null,
-      auto_accept: false,
-      suspended_until: null,
-      suspension_reason: null,
+async function createAccount(supabase, register, batchCode, definition) {
+  const email = 'eah.qa.' + definition.role + '+' + batchCode + '@example.com'
+  const password = randomBytes(24).toString('base64url')
+  const { data, error } = await supabase.auth.admin.createUser({
+    email, password, email_confirm: true,
+    user_metadata: {
+      full_name: definition.name, display_name: definition.name,
+      eah_qa_account: true, eah_qa_role: definition.role, eah_qa_batch_code: batchCode,
     },
-    { onConflict: 'business_id' },
-  )
-  if (settingsError) {
-    throw new Error(`Could not prepare isolated QA order settings: ${settingsError.message}`)
+  })
+  if (error || !data.user) throw new Error('Could not create isolated QA account: ' + definition.role)
+  const user = data.user
+  try { await register('auth.users', 'account:' + definition.role, { id: user.id }) }
+  catch (failure) {
+    await supabase.auth.admin.deleteUser(user.id)
+    throw failure
   }
-
-  const { data: updated, error: updateError } = await supabase
-    .from('businesses')
-    .update({
-      owner_profile_id: sellerId,
-      accepts_orders: true,
-      accepts_whatsapp_orders: false,
-    })
-    .eq('id', business.id)
-    .select('id')
-    .maybeSingle()
-  if (updateError || !updated) {
-    await supabase
-      .from('merchant_order_settings')
-      .update({ orders_enabled: false })
-      .eq('business_id', business.id)
-    throw new Error(`Could not link seller to QA activity: ${updateError?.message ?? 'no row updated'}`)
+  const { data: profile, error: profileReadError } = await supabase.from('profiles')
+    .select('id').eq('id', user.id).maybeSingle()
+  if (profileReadError) throw new Error('Could not inspect QA profile for ' + definition.role)
+  const profileWrite = profile
+    ? supabase.from('profiles').update({ display_name: definition.name }).eq('id', user.id)
+    : supabase.from('profiles').insert({ id: user.id, display_name: definition.name })
+  const { error: profileError } = await profileWrite
+  if (profileError) throw new Error('Could not prepare QA profile for ' + definition.role)
+  try { await register('profiles', 'profile:' + definition.role, { id: user.id }) }
+  catch (failure) {
+    await supabase.from('profiles').delete().eq('id', user.id)
+    throw failure
+  }
+  const { error: roleError } = await supabase.from('user_roles')
+    .upsert({ user_id: user.id, role: definition.role }, { onConflict: 'user_id' })
+  if (roleError) throw new Error('Could not assign QA role ' + definition.role)
+  try { await register('user_roles', 'role:' + definition.role, { user_id: user.id }) }
+  catch (failure) {
+    await supabase.from('user_roles').delete().eq('user_id', user.id)
+    throw failure
+  }
+  return { email, password, role: definition.role, userId: user.id, displayName: definition.name }
+}
+async function createBusiness(supabase, register, batchCode, item) {
+  const slug = buildFixtureSlug(batchCode, item.suffix, item.published)
+  const { data, error } = await supabase.from('businesses').insert({
+    name: item.name, slug, business_type: 'misc', custom_business_type: 'نشاط اختبار',
+    business_type_status: 'approved', source: 'admin',
+    description: marker + ' ' + batchCode + ' — ' + item.name,
+    owner_profile_id: item.ownerId, is_open: true, is_published: item.published,
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA activity ' + item.suffix)
+  try { await register('businesses', 'business:' + item.suffix, { id: data.id }) }
+  catch (failure) {
+    await supabase.from('businesses').delete().eq('id', data.id)
+    throw failure
+  }
+  return { id: data.id, slug }
+}
+async function createOrderSettings(supabase, register, businessId) {
+  const { error } = await supabase.from('merchant_order_settings').upsert({
+    business_id: businessId, orders_enabled: true, deadline_minutes: 10,
+    delivery_eta_minutes: 30, offline_mode: false, offline_until: null,
+    auto_accept: false, suspended_until: null, suspension_reason: null,
+  }, { onConflict: 'business_id' })
+  if (error) throw new Error('Could not prepare merchant order settings.')
+  try { await register('merchant_order_settings', 'merchant:order-settings', { business_id: businessId }) }
+  catch (failure) {
+    await supabase.from('merchant_order_settings').delete().eq('business_id', businessId)
+    throw failure
   }
 }
-
+async function setBatchStatus(supabase, batchId, status, summary) {
+  const { error } = await supabase.from('eah_qa_fixture_batches').update({
+    status, summary, updated_at: new Date().toISOString(),
+  }).eq('id', batchId)
+  if (error) throw new Error('Could not update fixture batch status.')
+}
 async function main() {
-  const accounts = []
-  for (const account of qaAccounts) accounts.push(await ensureQaAccount(account))
-  const seller = accounts.find((account) => account.role === 'merchant')
-  if (!seller) throw new Error('Seller QA account was not created.')
-  await linkSellerQaActivity(seller.userId)
-
-  const credentials = {
-    warning: 'Temporary QA credentials only. Never commit this file or use these accounts for real activity.',
-    generatedAt: new Date().toISOString(),
-    app: process.env.NEXT_PUBLIC_APP_URL ?? 'https://eah-sq.vercel.app',
-    accounts,
-    linkedSellerActivitySlug: 'eah-qa-test-multi-contact-20261030',
+  loadEnvConfig(webDirectory)
+  if (process.env.EAH_ALLOW_QA_ACCOUNT_SEED !== 'yes') {
+    throw new Error('Seeding is disabled. Set EAH_ALLOW_QA_ACCOUNT_SEED=yes only for an approved isolated QA project.')
   }
-  writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
-  chmodSync(credentialsPath, 0o600)
-  console.log(`QA buyer and seller accounts are ready. Credentials were written locally to: ${credentialsPath}`)
-  console.log('The seller is linked only to the clearly labeled QA activity; online ordering is enabled for the QA activity, while WhatsApp contacts remain available without enabling WhatsApp orders.')
+  const { supabaseUrl, serviceRoleKey } = requireQaEnvironment()
+  const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } })
+  await ensureRegistry(supabase)
+  const batchId = randomUUID()
+  const batchCode = randomBytes(4).toString('hex')
+  await registerBatch(supabase, batchId, batchCode)
+  const register = makeRegistrar(supabase, batchId)
+  try {
+    const accounts = []
+    const definitions = [
+      { role: 'super_admin', name: 'أدمن اختبار EAH' },
+      { role: 'customer', name: 'مشتري اختبار EAH' },
+      { role: 'merchant', name: 'بايع اختبار EAH' },
+    ]
+    for (const definition of definitions) accounts.push(await createAccount(supabase, register, batchCode, definition))
+    const seller = accounts.find((account) => account.role === 'merchant')
+    if (!accounts.some((account) => account.role === 'super_admin') || !seller) throw new Error('Required QA roles are incomplete.')
+    const draft = await createBusiness(supabase, register, batchCode, {
+      suffix: 'admin-ownerless-draft', name: 'نشاط أدمن تجريبي — مسودة بلا مالك',
+      ownerId: null, published: false,
+    })
+    const published = await createBusiness(supabase, register, batchCode, {
+      suffix: 'seller-published', name: 'نشاط بايع تجريبي — منشور',
+      ownerId: seller.userId, published: true,
+    })
+    await createOrderSettings(supabase, register, published.id)
+    const credentialsPath = resolve(webDirectory, '.qa-test-credentials-' + batchCode + '.local.json')
+    const credentials = {
+      warning: 'Temporary isolated QA credentials. Never commit or use them for real activity.',
+      generatedAt: new Date().toISOString(), batchCode, batchId, accounts,
+      activities: [draft, published],
+    }
+    writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
+    chmodSync(credentialsPath, 0o600)
+    await setBatchStatus(supabase, batchId, 'ready', {
+      fixture_version: 1, account_count: accounts.length, activity_count: 2,
+      registered_record_count: 12,
+      coverage: ['registered-roles', 'ownerless-admin-draft', 'published-seller-activity', 'merchant-order-settings'],
+    })
+    console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
+    console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
+    console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)
+  } catch (failure) {
+    try {
+      await setBatchStatus(supabase, batchId, 'cleanup_failed', {
+        fixture_version: 1, seeding_failed: true,
+        next_step: 'Review and clean batch ' + batchCode + ' after inspecting the isolated QA registry.',
+      })
+    } catch { /* preserve the original failure; the batch remains visible as seeding */ }
+    console.error('QA batch ' + batchCode + ' is partial and must be reviewed/cleaned before another seed run.')
+    throw failure
+  }
 }
-
 main().catch((error) => {
-  console.error('[qa-seed] Failed safely:', error instanceof Error ? error.message : String(error))
+  console.error('[qa-seed] Stopped safely:', error instanceof Error ? error.message : 'Unknown error')
   process.exitCode = 1
 })

@@ -28,3 +28,6 @@ public/swe-worker-*.js
 .env.local
 .env.*.local
 
+
+# Per-batch isolated QA credentials
+/.qa-test-credentials-*.local.json
