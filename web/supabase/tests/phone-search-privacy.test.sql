@@ -1,0 +1,61 @@
+-- Phone lookup must remain server-only and follow the approved reputation policy.
+BEGIN;
+
+SELECT plan(9);
+
+SELECT ok(
+  to_regprocedure('public.search_customer_by_phone(text, uuid)') IS NOT NULL,
+  'server-only phone search signature exists'
+);
+
+SELECT ok(
+  to_regprocedure('public.search_customer_by_phone(text)') IS NULL,
+  'legacy authenticated phone search signature is removed'
+);
+
+SELECT is(
+  has_function_privilege('anon', 'public.search_customer_by_phone(text, uuid)', 'EXECUTE'),
+  false,
+  'anonymous clients cannot execute phone search'
+);
+
+SELECT is(
+  has_function_privilege('authenticated', 'public.search_customer_by_phone(text, uuid)', 'EXECUTE'),
+  false,
+  'authenticated clients cannot bypass the server action for phone search'
+);
+
+SELECT is(
+  has_function_privilege('service_role', 'public.search_customer_by_phone(text, uuid)', 'EXECUTE'),
+  true,
+  'the trusted server role retains phone search execution'
+);
+
+SELECT ok(
+  position($needle$'trust_score'$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) = 0
+    AND position($needle$'trust_tier'$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) = 0,
+  'phone search never returns internal participation scores or tiers'
+);
+
+SELECT ok(
+  position($needle$'comment_count'$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) = 0
+    AND position($needle$'rating_count', v_rating_count$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) = 0,
+  'phone search never returns personal comment or review counts'
+);
+
+SELECT ok(
+  position($needle$'id', v_target.id$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) = 0
+    AND position($needle$'target_role'$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) = 0,
+  'phone search never exposes internal profile IDs or account roles'
+);
+
+SELECT ok(
+  position($needle$v_mode = 'anonymous'$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) > 0
+    AND position($needle$v_mode = 'trust_only'$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) > 0
+    AND position($needle$display_name_mode$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) > 0
+    AND position($needle$hide_avatar$needle$ IN pg_get_functiondef('public.search_customer_by_phone(text, uuid)'::regprocedure)) > 0,
+  'phone search enforces anonymous, activity-only and full identity privacy modes'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
