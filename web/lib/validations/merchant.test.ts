@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AREAS } from '@/lib/data/areas'
+import { AREAS } from '@/lib/data/area-list'
 import { applySchema } from './merchant'
 
 const validApplication = {
