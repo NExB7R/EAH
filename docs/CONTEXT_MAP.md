@@ -322,7 +322,7 @@
 | `data/site-settings.ts` | SITE_SETTINGS_DEFAULTS, getSiteSettingsForAdmin, getPublicContactSettings | — |
 | `data/standing-events.ts` | buildStandingEventsResult | — |
 | `data/subscription-runtime.ts` | isAtomicSubscriptionRuntimeReady | A database migration writes this marker only after installing the atomic |
-| `data/subscriptions.ts` | getSubscriptionPlans, getAdSlots, FEATURE_LABEL | EAH — Subscriptions Data |
+| `data/subscriptions.ts` | normalizePlanFeatures, getSubscriptionPlans, getAdSlots, FEATURE_LABEL | EAH — Subscriptions Data |
 | `data/suggest.ts` | getSuggestedBusinesses | EAH — Suggested Businesses (Recommendation) |
 | `data/two-factor.ts` | getTwoFactorState | — |
 | `data/user.ts` | getUserSession | EAH — User Session Fetcher (Combined Query) |
