@@ -801,7 +801,7 @@ export async function adminStartTrial(businessId: string, days = 30): Promise<Re
       userId: biz.owner_profile_id,
       type: 'admin',
       title: '🎉 بدأنا لك تجربة مجانية',
-      body: `${days} يوم على الباقة المميزة — استفد من كل المزايا`,
+      body: `بدأت تجربة باقة مميز لمدة ${days} يومًا. المزايا الفعلية موضحة في صفحة الاشتراك.`,
       deepLink: '/merchant/subscription',
     })
   }
