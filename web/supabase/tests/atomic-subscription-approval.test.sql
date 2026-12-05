@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(36);
+SELECT plan(37);
 
 SELECT has_function(
   'public',
@@ -235,6 +235,15 @@ SELECT ok(
       AND features ? 'basic_stats'
   ),
   'basic_stats is not presented as a paid-only feature'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM public.subscription_plans
+    WHERE features ? 'verified_badge'
+  ),
+  'verification is not granted by any subscription plan'
 );
 
 SELECT * FROM finish();
