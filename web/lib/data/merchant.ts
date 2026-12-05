@@ -61,7 +61,7 @@ export type MerchantSubscription = {
     plan_name_ar: string
     price_egp: number
   } | null
-  /** التجربة متاحة لو النشاط لسه مستخدمهاش + النشاط بتاع التاجر مش admin */
+  /** التجربة متاحة مرة واحدة للنشاط المنشور المرتبط ببايع مؤهل. */
   trial_available?: boolean
 }
 
