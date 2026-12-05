@@ -2,7 +2,7 @@
 
 | المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
 |---|---|---|---|
-| NETLIFY-QA-INITIAL-BUILD-TS-01 | SOURCE CORRECTIONS IN MAIN — TYPECHECK + PRIVATE QA BUILD PENDING | أول Build على Netlify من `main` وفي سياق `production` ثبّت الحزم وجمع Next.js/Webpack بنجاح، ثم فشل TypeScript: صفحة `app/admin/analytics/page.tsx` استخدمت `growth` دون ربط نتيجة Promise.all، و`lib/data/growth-metrics.ts` افترضت أن علاقة الخطة كائن مفرد رغم إمكانية رجوعها كمصفوفة. لا دليل على نجاح Deploy أو Publish. | تم ربط `growth` في الصفحة، ثم أعيدت هندسة growth metrics لتقسيم الأنشطة غير QA إلى صفحات محدودة ومعالجة العلاقات scalar/array. هذه تصحيحات في الكود فقط؛ لا يوجد typecheck/build ناجح يثبتها حتى الآن. `netlify-qa` لم يُزامن عمدًا مع آخر main حتى اكتمال إعداد الأسرار وتعطيل PR previews؛ لا تعاود Build قبل استيفاء الشروط في `docs/operations/HOSTING_POLICY.md` و`docs/operations/NETLIFY_QA_ENVIRONMENT.md`. |
+| NETLIFY-QA-INITIAL-BUILD-TS-01 | GITHUB QUALITY GATE PASSED — NETLIFY PRIVATE BRANCH QA PENDING; RLS JOB SKIPPED | أول Build على Netlify من `main` وفي سياق `production` ثبّت الحزم وجمع Next.js/Webpack بنجاح، ثم فشل TypeScript: صفحة التحليلات استخدمت `growth` دون ربط نتيجة Promise.all، وعلاقة Supabase المتداخلة عوملت كأنها كائن مفرد فقط. | تم إصلاح binding وإعادة هندسة النمو للتعامل مع صفحات الأنشطة وعلاقات scalar/array. Quality Gate `47572385617` نجح في TypeScript وWebpack Build وبقية خطوات الكود، ونجحت CodeQL/Invariants/Context Map. مهمة RLS تخطّت لعدم وجود قاعدة غير إنتاجية مخصصة؛ لا تُحسب Pass. لا يوجد Netlify Branch Deploy ناجح حتى الآن. `netlify-qa` لم يُزامن عمدًا حتى تعطيل PR previews وإعداد الأسرار؛ استكمل الشروط في `docs/operations/HOSTING_POLICY.md` و`docs/operations/NETLIFY_QA_ENVIRONMENT.md` قبل أي Build. |
 
 ## نزاهة إنشاء الطلب — 2026-12-05
 
