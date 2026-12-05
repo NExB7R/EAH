@@ -35,8 +35,8 @@ describe('admin diagnostics context', () => {
     const summary: HealthSummary = { last24h: 0, last7d: 0, unresolved: 0, critical24h: 0, topPaths: [] }
     const messages = buildAdminAdvisorMessages(buildAdminAdvisorSnapshot(health, summary), 'حلل الحالة')
     expect(messages).toHaveLength(2)
-    expect(messages[0].content).toContain('لا تملك صلاحية تنفيذ')
-    expect(messages[1].content).toContain('حلل الحالة')
+    expect(messages[0]?.content ?? '').toContain('لا تملك صلاحية تنفيذ')
+    expect(messages[1]?.content ?? '').toContain('حلل الحالة')
     expect(messages.some((message) => message.role === 'tool')).toBe(false)
   })
 })

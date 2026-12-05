@@ -28,7 +28,7 @@ export function buildAdminAdvisorSnapshot(
       critical24h: summary.critical24h,
     },
     findings: health.checks
-      .filter((check) => check.status !== 'ok')
+      .filter((check) => check.status === 'warning' || check.status === 'error')
       .slice(0, 12)
       .map((check) => ({
         name: check.label.slice(0, 80),
