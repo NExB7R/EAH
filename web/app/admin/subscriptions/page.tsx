@@ -16,7 +16,7 @@ type Row = {
   starts_at: string | null
   expires_at: string | null
   is_expired: boolean
-  plan: { name_ar: string; price_egp: number; duration_days: number; trial_days: number } | null
+  plan: { name_ar: string; price_egp: number; duration_days: number } | null
   business: { name: string; slug: string } | null
 }
 
@@ -27,7 +27,7 @@ async function getSubscriptions(): Promise<Row[]> {
     .select(
       `
       id, status, is_trial, starts_at, expires_at,
-      plan:subscription_plans(name_ar, price_egp, duration_days, trial_days),
+      plan:subscription_plans(name_ar, price_egp, duration_days),
       business:businesses(name, slug)
     `,
     )
