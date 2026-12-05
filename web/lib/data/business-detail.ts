@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createPublicClient } from '@/lib/supabase/public'
 import { createServiceClient } from '@/lib/supabase/service'
+import { requireSuccessfulQuery } from './query-result'
 import { isBusinessOpen, isOpenNow, type Business, type WorkingHours } from './businesses'
 import { getWhatsAppDestinationBusinessIds } from './contact-availability'
 import { getInAppOrderAvailableBusinessIds } from './in-app-order-availability'
@@ -155,7 +156,7 @@ export type BusinessDetail = {
  */
 export async function isBusinessOwner(businessId: string, userId: string): Promise<boolean> {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  const result = await supabase
     .from('businesses')
     .select('id')
     .eq('id', businessId)
@@ -164,7 +165,10 @@ export async function isBusinessOwner(businessId: string, userId: string): Promi
     .limit(1)
     .maybeSingle()
 
-  if (error) return false
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر التحقق من ارتباط النشاط بحسابك. حاول إعادة تحميل الصفحة.',
+  )
   return !!data
 }
 
@@ -200,7 +204,11 @@ export const getBusinessDetail = unstable_cache(
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
     }
-    const { data: biz } = await businessQuery.maybeSingle()
+    const businessResult = await businessQuery.maybeSingle()
+    const biz = requireSuccessfulQuery(
+      businessResult,
+      'تعذر تحميل تفاصيل النشاط. حاول إعادة تحميل الصفحة.',
+    )
 
     if (!biz) return null
 
@@ -298,16 +306,33 @@ export const getBusinessDetail = unstable_cache(
         .order('sort_order', { ascending: true }),
     ])
 
-    const contacts = filterPublicContactMethods(
-      (contactsRes.data ?? []) as { method_type: string; value: string; is_primary: boolean }[],
+    const contactsResult = requireSuccessfulQuery(
+      contactsRes,
+      'تعذر تحميل وسائل التواصل الخاصة بالنشاط. حاول إعادة تحميل الصفحة.',
     )
-    const media = (mediaRes.data ?? []) as MediaItem[]
+    const mediaResult = requireSuccessfulQuery(
+      mediaRes,
+      'تعذر تحميل صور النشاط. حاول إعادة تحميل الصفحة.',
+    )
+    const branchesResult = requireSuccessfulQuery(
+      branchesRes,
+      'تعذر تحميل فروع النشاط. حاول إعادة تحميل الصفحة.',
+    )
+    const contactOptionsResult = requireSuccessfulQuery(
+      contactOptionsRes,
+      'تعذر تحميل خيارات التواصل والطلبات. حاول إعادة تحميل الصفحة.',
+    )
+
+    const contacts = filterPublicContactMethods(
+      (contactsResult ?? []) as { method_type: string; value: string; is_primary: boolean }[],
+    )
+    const media = (mediaResult ?? []) as MediaItem[]
     type RawBranch = Branch & {
       phone: string | null
       whatsapp: string | null
       sort_order: number | null
     }
-    const rawBranches = (branchesRes.data ?? []) as unknown as RawBranch[]
+    const rawBranches = (branchesResult ?? []) as unknown as RawBranch[]
     // Only the non-sensitive branch fields may be serialized to the browser.
     const branches: Branch[] = rawBranches.map((branch) => ({
       id: branch.id,
@@ -327,7 +352,7 @@ export const getBusinessDetail = unstable_cache(
       is_primary: boolean
       sort_order: number | null
     }
-    const rawContactOptions = (contactOptionsRes.data ?? []) as unknown as RawContactOption[]
+    const rawContactOptions = (contactOptionsResult ?? []) as unknown as RawContactOption[]
     const contactOptions = buildContactOptions(rawBranches, rawContactOptions)
 
     const logo = media.find((m) => m.media_type === 'logo') ?? null
@@ -360,7 +385,7 @@ export const getBusinessDetail = unstable_cache(
 export const getBusinessReviews = unstable_cache(
   async (businessId: string, limit = 50): Promise<Review[]> => {
     const supabase = createPublicClient()
-    const { data } = await supabase
+    const result = await supabase
       .from('business_reviews')
       .select(
         `
@@ -374,7 +399,10 @@ export const getBusinessReviews = unstable_cache(
       .order('created_at', { ascending: false })
       .limit(limit)
 
-    return (data ?? []) as unknown as Review[]
+    return (requireSuccessfulQuery(
+      result,
+      'تعذر تحميل تقييمات النشاط. حاول إعادة تحميل الصفحة.',
+    ) ?? []) as unknown as Review[]
   },
   ['business-reviews-v1'],
   { revalidate: 120, tags: ['reviews'] },
@@ -432,7 +460,7 @@ export async function hasDeliveredOrderForReview(
   userId: string,
 ): Promise<boolean> {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  const result = await supabase
     .from('order_requests')
     .select('id')
     .eq('business_id', businessId)
@@ -441,19 +469,26 @@ export async function hasDeliveredOrderForReview(
     .limit(1)
     .maybeSingle()
 
-  return !error && !!data
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر التحقق من أهلية إضافة تقييم. حاول إعادة تحميل الصفحة.',
+  )
+  return !!data
 }
 
 // ─── فحص هل المستخدم قيّم قبل كده ───
 export async function getUserReview(businessId: string, userId: string) {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('business_reviews')
     .select('id, status')
     .eq('business_id', businessId)
     .eq('user_id', userId)
     .maybeSingle()
-  return data as { id: string; status: string } | null
+  return requireSuccessfulQuery(
+    result,
+    'تعذر التحقق من تقييمك السابق. حاول إعادة تحميل الصفحة.',
+  ) as { id: string; status: string } | null
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -463,7 +498,7 @@ export async function getUserReview(businessId: string, userId: string) {
 export const getSimilarBusinesses = unstable_cache(
   async (businessId: string, businessType: string, limit = 8): Promise<Business[]> => {
     const supabase = createServiceClient()
-    const { data } = await supabase
+    const result = await supabase
       .from('businesses')
       .select(
         `
@@ -490,6 +525,11 @@ export const getSimilarBusinesses = unstable_cache(
       .order('successful_orders', { ascending: false })
       .limit(limit)
 
+    const data =
+      requireSuccessfulQuery(
+        result,
+        'تعذر تحميل الأنشطة المشابهة. حاول إعادة تحميل الصفحة.',
+      ) ?? []
     return await normalizeBusinessRows(data, supabase)
   },
   ['business-similar-v5'],
@@ -517,14 +557,17 @@ export async function getUserActivity(
   type: 'follow' | 'favorite',
 ): Promise<boolean> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('business_activities')
     .select('id')
     .eq('business_id', businessId)
     .eq('user_id', userId)
     .eq('activity_type', type)
     .maybeSingle()
-  return !!data
+  return !!requireSuccessfulQuery(
+    result,
+    'تعذر تحميل حالة المفضلة والمتابعة. حاول إعادة تحميل الصفحة.',
+  )
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -548,7 +591,7 @@ export async function getBusinessOffers(
   const supabase = createPublicClient()
   const now = new Date().toISOString()
 
-  const { data, error } = await supabase
+  const result = await supabase
     .from('offers')
     .select('id, title, description, price, image_url, teaser_image_url, ends_at')
     .eq('business_id', businessId)
@@ -558,6 +601,8 @@ export async function getBusinessOffers(
     .order('created_at', { ascending: false })
     .limit(limit)
 
-  if (error) return []
-  return (data ?? []) as BusinessOfferSimple[]
+  return (requireSuccessfulQuery(
+    result,
+    'تعذر تحميل عروض النشاط. حاول إعادة تحميل الصفحة.',
+  ) ?? []) as BusinessOfferSimple[]
 }
