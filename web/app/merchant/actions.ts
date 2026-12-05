@@ -181,7 +181,7 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
   // application could return success without the subscription it promises.
   const { data: basicPlan, error: basicPlanError } = await supabase
     .from('subscription_plans')
-    .select('id, duration_days')
+    .select('id')
     .eq('code', 'basic')
     .maybeSingle()
 
