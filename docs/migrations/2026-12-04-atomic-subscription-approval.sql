@@ -226,6 +226,8 @@ BEGIN
   FROM public.subscription_plans AS p
   WHERE p.code = 'featured_monthly'
     AND p.is_active = true
+    AND p.price_egp > 0
+    AND p.features @> '["offers_gallery"]'::jsonb
   LIMIT 1;
 
   IF v_plan_id IS NULL
