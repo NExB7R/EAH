@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(35);
+SELECT plan(36);
 
 SELECT has_function(
   'public',
@@ -115,6 +115,11 @@ SELECT ok(
     AND position('trial_used' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
     AND position('price_egp > 0' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
   'trial activation verifies owner, one-time use, and rejects replacing a paid plan'
+);
+
+SELECT ok(
+  position('p.features @> ''["offers_gallery"]''::jsonb' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
+  'the dedicated trial plan must be paid, active, and include the actual offers feature'
 );
 
 SELECT ok(
