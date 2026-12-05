@@ -1,5 +1,18 @@
 import { buildFixtureSlug } from './qa-fixture-policy.mjs'
 
+
+export function buildQaAuthIdentity(phone) {
+  if (typeof phone !== 'string' || !/^01[0125][0-9]{8}$/.test(phone)) {
+    throw new Error('QA login phone must be a valid-format Egyptian mobile number.')
+  }
+  const phoneE164 = '+20' + phone.slice(1)
+  return {
+    phone,
+    phoneE164,
+    email: phoneE164 + '@auth.eah.invalid',
+  }
+}
+
 export function getBasicPlanSkipReason(plan) {
   if (!plan) return 'plan_missing'
   if (plan.code !== 'basic') return 'wrong_plan'
