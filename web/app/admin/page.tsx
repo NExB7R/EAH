@@ -20,6 +20,7 @@ import { getUserSession } from '@/lib/data/user'
 import StatCard from '@/components/dashboard/stat-card'
 import Panel from '@/components/dashboard/panel'
 import ActivityFeed from '@/components/admin/activity-feed'
+import AdminAdvisor from '@/components/admin/admin-advisor'
 import styles from './page.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -215,6 +216,8 @@ export default async function AdminDashboard() {
           </div>
         )}
       </section>
+
+      <AdminAdvisor />
 
       <section aria-labelledby="admin-overview-title">
         <header className={styles.sectionHeader}>
