@@ -22,3 +22,8 @@
 # Only explicitly enabled non-production branch deploys can build.
 [context.branch-deploy]
   command = "npm run build"
+
+# main is the single application source and the private QA branch deploy.
+# Keep the canonical origin aligned with Netlify's stable branch-deploy URL.
+[context.main.environment]
+  NEXT_PUBLIC_SITE_URL = "https://main--eah-app.netlify.app"
