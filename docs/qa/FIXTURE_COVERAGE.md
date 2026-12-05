@@ -58,7 +58,7 @@
 | Seed | تسجيل كل fixture وside effect؛ لا تحديث/حذف لأي حساب أو نشاط قائم |
 | Playwright | localhost فقط، `DEMO_BYPASS_QA_FILTER=true` في بيئة development، وحساب الأدمن الحالي من env محلي |
 | Cleanup | Dry-run، مراجعة batch، عبارة تأكيد محددة، سجل Registry retained |
-| Verification | صفر صفوف للدفعة بعد التنظيف؛ سجل الدفعة بحالة `cleaned`؛ بيانات QA التاريخية خارج النطاق |
+| Verification | لا تبقى سجلات التطبيق التابعة للدفعة؛ تبقى سجلات Registry كأثر تدقيق، وتبقى زيادة `order_counters` المستهلكة عمدًا؛ سجل الدفعة بحالة `cleaned`؛ بيانات QA التاريخية خارج النطاق |
 
 ## غير مغطى كرحلات كاملة
 
