@@ -803,7 +803,7 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
 
   const { data: trialPlan, error: planError } = await admin
     .from('subscription_plans')
-    .select('trial_days, price_egp, is_active')
+    .select('trial_days, price_egp, is_active, features')
     .eq('code', SELLER_TRIAL_PLAN_CODE)
     .eq('is_active', true)
     .maybeSingle()
@@ -818,6 +818,8 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
     !trialPlan.is_active ||
     !Number.isFinite(trialPrice) ||
     trialPrice <= 0 ||
+    !Array.isArray(trialPlan.features) ||
+    !trialPlan.features.includes('offers_gallery') ||
     !Number.isInteger(trialDays) ||
     trialDays < 1 ||
     trialDays > 365
