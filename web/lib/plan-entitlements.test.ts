@@ -114,14 +114,28 @@ describe('paid subscription feature eligibility', () => {
     ).toBe(false)
   })
 
-  it('supports open-ended active subscriptions when the date columns are null', () => {
+  it('rejects missing start or expiry dates on paid and trial entitlements', () => {
     expect(
       hasActivePaidPlanFeature(
         subscription({ starts_at: null, expires_at: null }),
         'featured_home',
         NOW,
       ),
-    ).toBe(true)
+    ).toBe(false)
+    expect(
+      hasActivePaidPlanFeature(
+        subscription({ starts_at: '2026-11-01T00:00:00.000Z', expires_at: null }),
+        'featured_home',
+        NOW,
+      ),
+    ).toBe(false)
+    expect(
+      hasActivePaidPlanFeature(
+        subscription({ status: 'trial', is_trial: true, starts_at: null }),
+        'featured_home',
+        NOW,
+      ),
+    ).toBe(false)
   })
 })
 
@@ -250,14 +264,21 @@ describe('business insight access', () => {
     expect(hasBusinessInsightAccess(null, false, INSIGHT_NOW)).toBe(false)
   })
 
-  it('supports open-ended dates and preserves the explicit admin override', () => {
+  it('rejects missing paid date bounds and preserves the explicit admin override', () => {
     expect(
       hasBusinessInsightAccess(
         insightSubscription({ starts_at: null, expires_at: null }),
         false,
         INSIGHT_NOW,
       ),
-    ).toBe(true)
+    ).toBe(false)
+    expect(
+      hasBusinessInsightAccess(
+        insightSubscription({ expires_at: null }),
+        false,
+        INSIGHT_NOW,
+      ),
+    ).toBe(false)
     expect(hasBusinessInsightAccess(null, true, INSIGHT_NOW)).toBe(true)
   })
 })
