@@ -2367,3 +2367,12 @@
 - أضيف اختبار Zod مخططًا لإثبات حذف trust_score/trust_tier/المعرفات/العدادات الشخصية مع الإبقاء على تجميعات النشاط العامة.
 - معنى trust_only (النشاط العام فقط) يحتاج اعتماد المالك؛ لا نعتبر تعارض سياسة السمعة مغلقًا قبل ذلك.
 - لا Migration ولا نشر ولا اختبار DB فعلي في هذه الجولة؛ بصمة MD5 في سجل الهاتف تبقى مخاطرة مستقلة مفتوحة.
+
+## Live Supabase and local backup status — 2026-12-06
+
+- **Repository sync:** local `main` was fast-forwarded from `d438ffba` to `96febd82`; working tree was clean. The root `netlify.toml` is now present and correctly sets base `web`, `npm run build`, publish `.next`, and Node 22.
+- **Netlify:** the existing `eah-app` site was identified via the Netlify API. Production remains `netlify-prod-lock`; allowed branches remain `netlify-prod-lock` and `netlify-qa`. The environment inventory query returned no configured variables. `main` has not been enabled as a branch deploy. No Build or Publish was triggered.
+- **Supabase direct inspection:** project `npmpiivmdksdirrumbmt` is `ACTIVE_HEALTHY`; no Supabase development branches exist. Latest applied migration is `20261106043104`; newer November 20–December 5 migrations remain unapplied. All listed public tables have RLS enabled, but broad policies remain on profiles, published businesses, several engagement tables, and nullable customer ownership on order-request INSERT. See `docs/TEST_ENVIRONMENT.md` for exact policy names.
+- **Advisor snapshot:** no critical-severity security findings were returned; warnings remain (14 anon-executable and 69 authenticated-executable SECURITY DEFINER functions, leaked-password protection disabled). Performance warnings include 149 multiple-permissive-policy findings and 4 RLS init-plan findings. These require targeted review, not blanket privilege revocation.
+- **Backup blocker:** local Session Pooler DNS resolved but TCP port 5432 timed out; Docker is absent; temporary Supabase CLI v2 execution crashed with `Illegal instruction`. No backup or manifest exists. Supabase Free has no automatic daily backups; the CLI logical dump remains a gate before database mutations.
+- **Safety:** Supabase connector checks were read-only. No live SQL changes, migrations, pgTAP installation, registry, seed, cleanup, Auth/Storage operations, or public deployment occurred.
