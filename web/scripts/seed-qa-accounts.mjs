@@ -195,6 +195,26 @@ function dateOffset(days) {
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()
 }
 
+async function createBusinessContact(supabase, registry, businessId, item) {
+  const { data, error } = await supabase.from('business_contact_methods').insert({
+    business_id: businessId,
+    method_type: item.methodType,
+    value: item.value,
+    label: item.label,
+    is_primary: item.isPrimary,
+    is_public: item.isPublic,
+    sort_order: item.sortOrder,
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA contact method ' + item.key)
+  try {
+    await registry.add('business_contact_methods', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('business_contact_methods').delete().eq('id', data.id)
+    throw failure
+  }
+  return { id: data.id, key: item.key, businessId, methodType: item.methodType, isPublic: item.isPublic }
+}
+
 async function createBusinessMedia(supabase, registry, businessId, item) {
   const { data, error } = await supabase.from('business_media').insert({
     business_id: businessId,
@@ -344,6 +364,13 @@ async function main() {
       await createOrderSettings(supabase, registry, businessId, definition)
     }
 
+    const contacts = []
+    for (const definition of plan.contacts) {
+      const businessId = activityIds.get(definition.businessKey)
+      if (!businessId) throw new Error('Missing QA activity for contact ' + definition.key)
+      contacts.push(await createBusinessContact(supabase, registry, businessId, definition))
+    }
+
     const media = []
     for (const definition of plan.media) {
       const businessId = activityIds.get(definition.businessKey)
@@ -399,6 +426,7 @@ async function main() {
       offers,
       comments,
       media,
+      contacts,
     }
     writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
     chmodSync(credentialsPath, 0o600)
@@ -411,6 +439,7 @@ async function main() {
       offer_count: offers.length,
       comment_count: comments.length,
       media_count: media.length,
+      contact_method_count: contacts.length,
       registered_record_count: registry.count,
       coverage: [
         'three-roles',
@@ -423,6 +452,7 @@ async function main() {
         'inactive-branch',
         'order-enabled-and-disabled',
         'reserved-test-whatsapp-destination',
+        'public-example-invalid-social-contact-links',
         'static-local-logo-cover-gallery-menu-assets',
         'active-draft-expired-offer-states',
         'root-comment-and-merchant-reply',
@@ -432,7 +462,7 @@ async function main() {
 
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
-      branches.length + ' branches, ' + media.length + ' media links, ' + offers.length + ' offers and ' + comments.length + ' comments.')
+      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers and ' + comments.length + ' comments.')
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')
     console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)

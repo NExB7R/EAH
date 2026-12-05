@@ -76,6 +76,17 @@ test('covers published local-only logo, cover, gallery and menu assets without r
   assert.ok(plan.media.every((item) => item.altText && item.altText.includes('تجريب')))
 })
 
+test('publishes only fictional example.invalid website and social URLs for the detail page', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  assert.deepEqual(plan.contacts.map((contact) => [contact.methodType, contact.isPublic]), [
+    ['website', true],
+    ['facebook', true],
+    ['instagram', true],
+  ])
+  assert.ok(plan.contacts.every((contact) => new URL(contact.value).hostname === 'example.invalid'))
+  assert.ok(plan.contacts.every((contact) => contact.value.includes('a1b2c3d4')))
+})
+
 test('creates active, draft and expired offer states with explicit dates', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   assert.deepEqual(plan.offers.map((offer) => [offer.key, offer.published, offer.startOffsetDays, offer.endOffsetDays]), [

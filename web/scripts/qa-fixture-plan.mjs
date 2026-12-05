@@ -80,6 +80,39 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       autoAccept: false,
     }))
 
+  const contacts = [
+    {
+      key: 'contact-website',
+      businessKey: 'merchant-owner-public',
+      methodType: 'website',
+      value: 'https://example.invalid/eah/' + batchCode + '/website',
+      label: 'موقع تجريبي — غير متصل بخدمة حقيقية',
+      isPrimary: true,
+      isPublic: true,
+      sortOrder: 0,
+    },
+    {
+      key: 'contact-facebook',
+      businessKey: 'merchant-owner-public',
+      methodType: 'facebook',
+      value: 'https://example.invalid/eah/' + batchCode + '/facebook',
+      label: 'صفحة تجريبية — غير متصلة بخدمة حقيقية',
+      isPrimary: false,
+      isPublic: true,
+      sortOrder: 1,
+    },
+    {
+      key: 'contact-instagram',
+      businessKey: 'merchant-owner-public',
+      methodType: 'instagram',
+      value: 'https://example.invalid/eah/' + batchCode + '/instagram',
+      label: 'حساب تجريبي — غير متصل بخدمة حقيقية',
+      isPrimary: false,
+      isPublic: true,
+      sortOrder: 2,
+    },
+  ]
+
   const offers = [
     {
       key: 'offer-active',
@@ -156,5 +189,6 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     commentThreadFollows,
     commentLikes,
     media,
+    contacts,
   }
 }
