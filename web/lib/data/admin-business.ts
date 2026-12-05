@@ -1,5 +1,6 @@
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
+import { requireSuccessfulQuery } from './query-result'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Business Detail (Service Role — bypass RLS)
@@ -103,13 +104,18 @@ export async function getBusinessById(id: string): Promise<AdminBusiness | null>
   // B2 exception (ERROR_REGISTER §6): 32+ columns required across
   // form/hooks (incl. working_hours cast in business-form-hooks.ts).
   // Retaining select('*') to prevent breakage when new columns are added.
-  const { data: biz } = await supabase.from('businesses').select('*').eq('id', id).maybeSingle()
+  const businessResult = await supabase.from('businesses').select('*').eq('id', id).maybeSingle()
+  const biz = requireSuccessfulQuery(
+    businessResult,
+    'تعذر تحميل بيانات النشاط. حاول إعادة تحميل الصفحة.',
+  )
 
   if (!biz) return null
 
   const b = biz as Record<string, unknown>
 
-  const [ownerRes, contactsRes, branchesRes, mediaRes, locationRes, offersRes] = await Promise.all([
+  const [ownerResult, contactsResult, branchesResult, mediaResult, locationResult, offersResult] =
+    await Promise.all([
     b.owner_profile_id
       ? supabase
           .from('profiles')
@@ -149,6 +155,36 @@ export async function getBusinessById(id: string): Promise<AdminBusiness | null>
       .eq('business_id', id)
       .order('created_at', { ascending: false }),
   ])
+
+  const owner = requireSuccessfulQuery(
+    ownerResult,
+    'تعذر تحميل بيانات البايع المرتبط. حاول إعادة تحميل الصفحة.',
+  )
+  const contacts =
+    requireSuccessfulQuery(
+      contactsResult,
+      'تعذر تحميل أرقام ووسائل التواصل. حاول إعادة تحميل الصفحة.',
+    ) ?? []
+  const branches =
+    requireSuccessfulQuery(
+      branchesResult,
+      'تعذر تحميل فروع النشاط. حاول إعادة تحميل الصفحة.',
+    ) ?? []
+  const media =
+    requireSuccessfulQuery(
+      mediaResult,
+      'تعذر تحميل صور النشاط. حاول إعادة تحميل الصفحة.',
+    ) ?? []
+  const locations =
+    requireSuccessfulQuery(
+      locationResult,
+      'تعذر تحميل موقع النشاط. حاول إعادة تحميل الصفحة.',
+    ) ?? []
+  const offers =
+    requireSuccessfulQuery(
+      offersResult,
+      'تعذر تحميل عروض النشاط. حاول إعادة تحميل الصفحة.',
+    ) ?? []
 
   return {
     id: b.id as string,
@@ -195,19 +231,19 @@ export async function getBusinessById(id: string): Promise<AdminBusiness | null>
     rejected_at: (b.rejected_at as string | null) ?? null,
     created_at: b.created_at as string,
     updated_at: b.updated_at as string,
-    owner: ownerRes.data
+    owner: owner
       ? {
-          id: ownerRes.data.id,
-          display_name: ownerRes.data.display_name,
-          phone: ownerRes.data.phone,
+          id: owner.id,
+          display_name: owner.display_name,
+          phone: owner.phone,
         }
       : null,
-    contacts: (contactsRes.data ?? []) as AdminBusiness['contacts'],
-    branches: (branchesRes.data ?? []) as AdminBusiness['branches'],
-    media: (mediaRes.data ?? []) as AdminBusiness['media'],
-    offers: (offersRes.data ?? []) as AdminBusiness['offers'],
+    contacts: contacts as AdminBusiness['contacts'],
+    branches: branches as AdminBusiness['branches'],
+    media: media as AdminBusiness['media'],
+    offers: offers as AdminBusiness['offers'],
     location: (() => {
-      const loc = (locationRes.data ?? [])[0] as { latitude: number; longitude: number } | undefined
+      const loc = locations[0] as { latitude: number; longitude: number } | undefined
       if (loc && Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude)) {
         return { lat: loc.latitude, lng: loc.longitude }
       }
@@ -225,13 +261,25 @@ export type BusinessOwnerOption = {
   role: 'customer' | 'merchant'
 }
 
-export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerOption[]> {
+export type BusinessOwnerCandidatesResult = {
+  owners: BusinessOwnerOption[]
+  error: string | null
+}
+
+export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerCandidatesResult> {
   // This query returns profile names and phone numbers; authorize immediately
   // before constructing the service-role client.
   const access = await requireAdmin()
-  if (!access.ok) return []
+  if (!access.ok) {
+    return { owners: [], error: 'تعذر التحقق من صلاحية تحميل حسابات الربط. أعد تحميل الصفحة.' }
+  }
 
-  const supabase = createServiceClient()
+  let supabase: ReturnType<typeof createServiceClient>
+  try {
+    supabase = createServiceClient()
+  } catch {
+    return { owners: [], error: 'قائمة حسابات الربط غير متاحة مؤقتًا. تقدر تنشئ النشاط بدون مالك وتحاول الربط لاحقًا.' }
+  }
 
   // user_roles.user_id references auth.users, not profiles directly. Avoid a
   // PostgREST embedded join here: the schema cache has no user_roles -> profiles
@@ -244,13 +292,16 @@ export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerOption[
 
   if (roleError) {
     console.error('[admin-business] failed to load owner roles:', roleError.message)
-    return []
+    return {
+      owners: [],
+      error: 'تعذر تحميل حسابات المشتري والبايع للربط. تقدر تكمل بدون مالك أو تعيد المحاولة.',
+    }
   }
 
   type RoleRow = { user_id: string; role: 'customer' | 'merchant' }
   const roleRows = (roleData ?? []) as RoleRow[]
   const userIds = [...new Set(roleRows.map((row) => row.user_id).filter(Boolean))]
-  if (userIds.length === 0) return []
+  if (userIds.length === 0) return { owners: [], error: null }
 
   // The merchant workspace and merchant application currently support one
   // linked business per account. Do not offer accounts that already own one.
@@ -264,7 +315,10 @@ export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerOption[
       '[admin-business] failed to check existing business links:',
       linkedOwnersError.message,
     )
-    return []
+    return {
+      owners: [],
+      error: 'تعذر التحقق من الحسابات المرتبطة بأنشطة أخرى. تقدر تكمل بدون مالك أو تعيد المحاولة.',
+    }
   }
 
   const linkedOwnerIds = new Set(
@@ -274,7 +328,7 @@ export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerOption[
   )
   const availableRoleRows = roleRows.filter((row) => !linkedOwnerIds.has(row.user_id))
   const availableUserIds = [...new Set(availableRoleRows.map((row) => row.user_id))]
-  if (availableUserIds.length === 0) return []
+  if (availableUserIds.length === 0) return { owners: [], error: null }
 
   const { data: profileData, error: profileError } = await supabase
     .from('profiles')
@@ -283,12 +337,15 @@ export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerOption[
 
   if (profileError) {
     console.error('[admin-business] failed to load owner profiles:', profileError.message)
-    return []
+    return {
+      owners: [],
+      error: 'تعذر تحميل أسماء وبيانات الحسابات المتاحة. تقدر تكمل بدون مالك أو تعيد المحاولة.',
+    }
   }
 
   const profilesById = new Map((profileData ?? []).map((profile) => [profile.id, profile]))
 
-  return availableRoleRows.flatMap((row) => {
+  const owners = availableRoleRows.flatMap((row) => {
     const profile = profilesById.get(row.user_id)
     return profile
       ? [
@@ -301,4 +358,5 @@ export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerOption[
         ]
       : []
   })
+  return { owners, error: null }
 }
