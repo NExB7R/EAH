@@ -1,3 +1,14 @@
+## إعادة التحقق من Trigger التجربة القديم على قاعدة EAH — 2026-12-05
+
+- فحص SELECT مباشر أكد أن `businesses_grant_trial` يعمل بعد INSERT أو UPDATE لمالك النشاط ويستدعي `grant_trial_on_owner()`.
+- الدالة الحية `SECURITY DEFINER` و`search_path=public`، تقرأ مدة من `platform_settings.trial_days`، وتختار أول خطة نشطة حسب `display_order`، ثم تنشئ سجل `trial` تلقائيًا عند ربط المالك. هذا لا يطابق نموذج التجربة الجديد الذي يبدأ بضغط البايع ويقرأ `subscription_plans.trial_days` ويتطلب الخطة `featured_monthly`.
+- علامة `app_settings.subscription_trial_runtime` غير موجودة؛ والدالتان الذريتان `expire_business_subscriptions` و`admin_approve_subscription_atomically` غير موجودتين في الكتالوج الحي. `start_business_trial` الموجودة ما زالت النسخة القديمة بـ`search_path=public`.
+- قراءة تجميعية أخرى وجدت 3 اشتراكات بحالة active مع `plan_id IS NULL`: اثنان `is_trial=false` وواحد `is_trial=true`. لم تُقرأ بيانات أصحابها ولم تتغير أي سجلات.
+- **P0 قبل Seeder أو تشغيل رحلة ربط المالك:** يجب مراجعة trigger والدالة القديمة ومصالحة سجل migrations ثم اختبار إزالة/استبدال المسار على QA فقط. لا تحذف أو تُصلح الاشتراكات الثلاثة بالتخمين، ولا تكتب علامة Runtime يدويًا.
+- جميع الاستعلامات في هذه المراجعة SELECT فقط؛ لا DDL أو DML أو Deploy.
+
+---
+
 ## إيقاف بذر QA عند منح تجربة تلقائية — 2026-12-05
 
 - القراءة الحية تؤكد أن ربط مالك نشاط يطلق Trigger `businesses_grant_trial` الذي يستدعي `grant_trial_on_owner()` ويمنح تجربة تلقائية؛ وجدنا سجل تجربة واحدًا لنشاط بلا مالك حاليًا، `trial_used=false`، و`plan_id=NULL`، وينتهي 27 ديسمبر 2026.
