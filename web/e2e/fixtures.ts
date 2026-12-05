@@ -1,14 +1,15 @@
 import { readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { request as playwrightRequest, test as base, expect, type Page } from '@playwright/test'
+import { assertQaProjectTarget } from '../scripts/qa-fixture-policy.mjs'
 
 export type QaAccountKey = 'super_admin' | 'customer' | 'merchant_owner' | 'merchant_outsider'
 
 type QaAccountCredential = {
-  key: QaAccountKey
+  key: Exclude<QaAccountKey, 'super_admin'>
   phone: string
   password: string
-  role: 'super_admin' | 'customer' | 'merchant'
+  role: 'customer' | 'merchant'
 }
 
 type QaFixtureCredentials = {
@@ -50,8 +51,7 @@ function loadQaFixtureCredentials(): QaFixtureCredentials | null {
     throw new Error('The local QA credentials do not match the requested fixture batch.')
   }
 
-  const requiredAccounts: QaAccountKey[] = [
-    'super_admin',
+  const requiredAccounts: Exclude<QaAccountKey, 'super_admin'>[] = [
     'customer',
     'merchant_owner',
     'merchant_outsider',
@@ -75,13 +75,19 @@ export const qaFixtureCredentials = loadQaFixtureCredentials()
 
 export async function signInQaAccount(page: Page, key: QaAccountKey): Promise<void> {
   const account = qaFixtureCredentials?.accounts.find((item) => item.key === key)
-  if (!account) {
-    throw new Error('Set EAH_E2E_BATCH_CODE to a ready QA fixture batch before testing role access.')
+  const phone = key === 'super_admin' ? process.env.EAH_E2E_ADMIN_PHONE?.trim() : account?.phone
+  const password = key === 'super_admin' ? process.env.EAH_E2E_ADMIN_PASSWORD : account?.password
+  if (!phone || !password) {
+    throw new Error(
+      key === 'super_admin'
+        ? 'Set EAH_E2E_ADMIN_PHONE and EAH_E2E_ADMIN_PASSWORD locally for the existing platform administrator; the seeder never creates or resets this account.'
+        : 'Set EAH_E2E_BATCH_CODE to a ready QA fixture batch before testing role access.',
+    )
   }
 
   await page.goto('/auth', { waitUntil: 'domcontentloaded' })
-  await page.getByLabel('رقم الموبايل').fill(account.phone)
-  await page.getByLabel('كلمة السر').fill(account.password)
+  await page.getByLabel('رقم الموبايل').fill(phone)
+  await page.getByLabel('كلمة السر').fill(password)
   await page.getByRole('button', { name: 'دخول', exact: true }).click()
   await page.waitForURL((url) => url.pathname !== '/auth', { timeout: 20_000 })
 }
@@ -94,7 +100,6 @@ const trustedHeaders: Record<string, string> = trustedToken
   ? { 'x-vercel-trusted-oidc-idp-token': trustedToken }
   : {}
 
-const productionProjectRef = 'npmpiivmdksdirrumbmt'
 const allowedProjectRef = process.env.EAH_QA_ALLOWED_PROJECT_REF?.trim()
 const configuredSupabaseUrls = [
   process.env.SUPABASE_URL,
@@ -102,34 +107,23 @@ const configuredSupabaseUrls = [
 ].filter((value): value is string => Boolean(value?.trim()))
 
 if (!['localhost', '127.0.0.1'].includes(target.hostname)) {
-  throw new Error('EAH E2E refuses remote targets. Run the app locally against the isolated QA database.')
+  throw new Error('EAH E2E refuses remote targets. Run the app on localhost against the explicitly approved EAH pre-launch or QA database.')
 }
 if (process.env.EAH_E2E_ALLOW_NONPROD !== 'yes') {
-  throw new Error('Set EAH_E2E_ALLOW_NONPROD=yes only after confirming the isolated QA environment.')
+  throw new Error('Set EAH_E2E_ALLOW_NONPROD=yes only after confirming the target project and its backup.')
 }
 if (!configuredSupabaseUrls.length || !allowedProjectRef) {
   throw new Error('EAH E2E requires a Supabase URL and EAH_QA_ALLOWED_PROJECT_REF.')
 }
 
-const configuredProjectRefs = configuredSupabaseUrls.map((configuredUrl) => {
-  try {
-    const supabaseUrl = new URL(configuredUrl)
-    if (supabaseUrl.protocol !== 'https:') throw new Error('HTTPS required')
-    return supabaseUrl.hostname.split('.')[0] ?? ''
-  } catch {
-    throw new Error('EAH E2E requires valid HTTPS Supabase project URLs.')
-  }
-})
-
-if (
-  configuredProjectRefs.some(
-    (projectRef) =>
-      !projectRef ||
-      projectRef === productionProjectRef ||
-      projectRef !== allowedProjectRef,
-  )
-) {
-  throw new Error('EAH E2E blocked: every configured Supabase URL must match the approved non-production project ref.')
+for (const configuredUrl of configuredSupabaseUrls) {
+  assertQaProjectTarget({
+    supabaseUrl: configuredUrl,
+    allowedProjectRef,
+    targetMode: process.env.EAH_QA_TARGET_MODE,
+    prelaunchConfirmation: process.env.EAH_PRELAUNCH_CONFIRMATION,
+    backupManifestPath: process.env.EAH_PRELAUNCH_BACKUP_MANIFEST,
+  })
 }
 
 export const test = base.extend({
