@@ -827,7 +827,7 @@ async function createOptionalTrialSubscription(supabase, registry, businessId, a
   }
 
   const { data: plan, error: planError } = await supabase.from('subscription_plans')
-    .select('id, code, is_active, price_egp, features')
+    .select('id, code, is_active, price_egp, trial_days, features')
     .eq('code', 'featured_monthly')
     .maybeSingle()
   if (planError) return { status: 'skipped', reason: 'plan_lookup_failed' }
@@ -837,7 +837,7 @@ async function createOptionalTrialSubscription(supabase, registry, businessId, a
 
   const { data, error } = await supabase.rpc('start_business_trial', {
     p_business_id: businessId,
-    p_days: 30,
+    p_days: plan.trial_days,
     p_actor_user_id: adminUserId,
   })
   if (error) return { status: 'skipped', reason: 'trial_rpc_unavailable_or_rejected' }
@@ -874,7 +874,7 @@ async function createOptionalTrialSubscription(supabase, registry, businessId, a
     planCode: plan.code,
     hasOffersGallery: plan.features.includes('offers_gallery'),
     expiresAt: trial.expiresAt,
-    days: trial.days ?? 30,
+    days: trial.days ?? plan.trial_days,
   }
 }
 
