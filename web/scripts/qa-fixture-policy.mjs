@@ -241,20 +241,16 @@ export function classifyOrderCounterCleanup(current, recordKey) {
   if (current.year_month !== recordKey.year_month || !Number.isInteger(current.last_seq)) {
     throw new Error('Current order counter does not match the recorded fixture month.')
   }
+  if (current.last_seq < recordKey.expected_last_seq) {
+    throw new Error('Order counter is lower than the fixture sequence; refusing an unsafe cleanup.')
+  }
   if (current.last_seq > recordKey.expected_last_seq) {
     return { action: 'retain', reason: 'counter_advanced_after_fixture' }
   }
-  if (current.last_seq < recordKey.expected_last_seq) {
-    throw new Error('Order counter is lower than the fixture sequence; refusing an unsafe restore.')
-  }
 
-  const previousSequence = previous?.last_seq ?? 0
-  if (recordKey.expected_last_seq !== previousSequence + 1) {
-    return { action: 'retain', reason: 'another_order_preceded_fixture' }
-  }
-  return previous
-    ? { action: 'restore', previous }
-    : { action: 'delete' }
+  // Monthly order numbers are monotonic. Never decrement or delete this shared
+  // counter: a request could arrive immediately after cleanup and reuse the number.
+  return { action: 'retain', reason: 'monthly_sequence_is_monotonic' }
 }
 
 export function getBatchCleanupConfirmation(batchCode) {
