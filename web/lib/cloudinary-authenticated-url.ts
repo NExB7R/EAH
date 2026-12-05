@@ -24,14 +24,7 @@ export function signCloudinaryDeliveryPath(path: string, apiSecret: string): str
     throw new Error('Invalid Cloudinary delivery signature input')
   }
 
-  return crypto
-    .createHash('sha1')
-    .update(path + apiSecret)
-    .digest('base64')
-    .replace(/=/g, '')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .slice(0, 8)
+  return crypto.createHash('sha1').update(path + apiSecret).digest('base64url').slice(0, 8)
 }
 
 function safeSegment(value: string): boolean {
