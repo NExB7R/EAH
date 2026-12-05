@@ -603,47 +603,16 @@ async function createOptionalTrialSubscription(supabase, registry, businessId, a
   }
 }
 
-async function restoreOrderCounterSnapshot(supabase, recordKey) {
-  const { data: current, error: readError } = await supabase
+async function retainMonotonicOrderCounter(supabase, recordKey) {
+  const { data: current, error } = await supabase
     .from('order_counters')
     .select('year_month, last_seq')
     .eq('year_month', recordKey.year_month)
     .maybeSingle()
-  if (readError) throw new Error('Could not inspect the QA order counter snapshot.')
-
+  if (error) throw new Error('Could not inspect the monthly order counter.')
   const decision = classifyOrderCounterCleanup(current, recordKey)
   if (decision.action === 'missing' || decision.action === 'retain') return decision
-
-  if (decision.action === 'delete') {
-    const { count, error } = await supabase.from('order_counters')
-      .delete({ count: 'exact' })
-      .eq('year_month', recordKey.year_month)
-      .eq('last_seq', recordKey.expected_last_seq)
-    if (error) throw new Error('Could not restore the fixture-only monthly order counter.')
-    if (count === 1) return { action: 'deleted' }
-  } else if (decision.action === 'restore') {
-    const { count, error } = await supabase.from('order_counters')
-      .update({
-        last_seq: decision.previous.last_seq,
-        updated_at: decision.previous.updated_at,
-      }, { count: 'exact' })
-      .eq('year_month', recordKey.year_month)
-      .eq('last_seq', recordKey.expected_last_seq)
-    if (error) throw new Error('Could not restore the previous monthly order counter value.')
-    if (count === 1) return { action: 'restored' }
-  }
-
-  // A real order may have incremented the counter between the read and the conditional write.
-  // Never lower or delete a counter that has advanced since the QA order was inserted.
-  const { data: afterRace, error: raceError } = await supabase
-    .from('order_counters')
-    .select('year_month, last_seq')
-    .eq('year_month', recordKey.year_month)
-    .maybeSingle()
-  if (raceError) throw new Error('Could not verify the monthly order counter after rollback.')
-  const retryDecision = classifyOrderCounterCleanup(afterRace, recordKey)
-  if (retryDecision.action === 'missing' || retryDecision.action === 'retain') return retryDecision
-  throw new Error('The monthly order counter changed during rollback; manual review is required.')
+  throw new Error('Unexpected order counter cleanup decision; manual review is required.')
 }
 
 async function createOrderRequest(supabase, registry, businessId, customerId, item) {
@@ -700,7 +669,7 @@ async function createOrderRequest(supabase, registry, businessId, customerId, it
     const candidateSequence = Number(data.monthly_seq)
     if (candidateMonth && Number.isInteger(candidateSequence) && candidateSequence > 0) {
       try {
-        await restoreOrderCounterSnapshot(supabase, {
+        await retainMonotonicOrderCounter(supabase, {
           year_month: candidateMonth,
           expected_last_seq: candidateSequence,
           previous_state: JSON.stringify(previousCounters.get(candidateMonth) ?? null),
@@ -732,12 +701,12 @@ async function createOrderRequest(supabase, registry, businessId, customerId, it
     await supabase.from('customer_order_stats').delete().eq('profile_id', customerId)
     await supabase.from('order_requests').delete().eq('id', data.id)
     try {
-      const rollback = await restoreOrderCounterSnapshot(supabase, orderCounterRecordKey)
+      const rollback = await retainMonotonicOrderCounter(supabase, orderCounterRecordKey)
       if (rollback.action === 'retain') {
         console.error('The monthly counter was retained because another order advanced it; never lower a counter used by a real order.')
       }
     } catch {
-      console.error('The QA order counter rollback needs manual review; keep the partial batch registered.')
+      console.error('The QA order counter could not be verified; keep the partial batch registered for manual review.')
     }
     throw failure
   }
