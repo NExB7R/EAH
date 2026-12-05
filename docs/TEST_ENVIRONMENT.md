@@ -36,6 +36,7 @@
 - `EAH_QA_SUPABASE_URL`: عنوان Supabase للهدف الحالي.
 - `EAH_QA_ALLOWED_PROJECT_REF=npmpiivmdksdirrumbmt`.
 - `EAH_QA_SERVICE_ROLE_KEY`: مفتاح Service Role محلي؛ لا تحفظه في Git ولا تشاركه.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: مفتاح عام للقراءة فقط يستخدمه Seeder لاختبار anon boundary قبل الكتابة.
 - `NEXT_PUBLIC_SUPABASE_URL`: يجب أن يطابق الهدف نفسه.
 - `EAH_QA_TARGET_MODE=same-project-prelaunch`.
 - `EAH_PRELAUNCH_CONFIRMATION=I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB`.
@@ -46,6 +47,20 @@
 - `EAH_E2E_ADMIN_PHONE` و`EAH_E2E_ADMIN_PASSWORD`: بيانات دخول الأدمن الحالي للاختبار المحلي فقط؛ لا تخزن في Git أو ملف بيانات الاعتماد.
 
 التفاصيل والأوامر خطوة بخطوة في `docs/qa/README.md`.
+
+## بوابة تسرب البيانات العامة — اكتشاف 2026-12-05
+
+القراءة المباشرة لتعريف `public.search_businesses` في قاعدة EAH الحالية أثبتت أنه يرجع الأنشطة المنشورة دون استثناء `qa-test-*` أو `eah-qa-test-*`. بعض مسارات التطبيق كانت تخفي هذه البادئات في طبقة Next.js، لكن RPC مباشرة ظلت غير محمية. لذلك لا يجوز إنشاء أي Fixture منشور قبل تطبيق migrations الثلاثة التالية على نفس EAH بعد Backup:
+
+1. `docs/migrations/2026-12-02-public-business-qa-boundary.sql` — ينشئ `is_public_non_qa_business` ويضبط سياسة قراءة النشاط الأب والعروض والوسائط وطرق التواصل العامة
+2. `docs/migrations/2026-12-02-public-child-qa-boundary.sql` — يضبط سياسات الفروع والمواقع والتعليقات والتقييمات والتفاعلات والبيانات التابعة
+3. `docs/migrations/2026-12-02-public-search-definer-hardening.sql` — يحدّث RPC البحث ويقوي صلاحيات ومسارات SECURITY DEFINER
+
+بعدها شغّل `web/supabase/tests/public-qa-fixture-boundary.test.sql` باستخدام Supabase CLI أو pgTAP. الاختبار الحالي يحتوي 85 assertion، ويغطي البادئتين القديم والجديد، ورفض القراءة المباشرة لحساب authenticated من غير مالك، وإبقاء السجلات العامة الحقيقية ظاهرة، وحواجز RPC وحقول إشعار الرد على التقييم. جميع Sentinels تُنشأ في Transaction وتنتهي بـROLLBACK. لا تثبت Registry ولا تبدأ Seeder إذا فشل assertion واحد.
+
+بعد تركيب Registry، يكرر Seeder فحصًا حيًا عبر مفتاح anon/publishable: يجب أن ترجع دالة `is_public_non_qa_business` قيمة false لعينة QA تاريخية، ولا يظهر النشاط في REST، ولا يرجع RPC البحث صفًا يحمل أي بادئة QA، ولا تظهر العروض والموارد العامة التابعة. هذا الفحص للقراءة فقط ويحدث قبل تسجيل batch أو إنشاء حساب. لا يثبت هذا وحده كل جوانب RLS؛ pgTAP هو بوابة قاعدة البيانات، وفحص Seeder هو حاجز إضافي يمنع الخطأ التشغيلي.
+
+**الحالة وقت المراجعة:** هذه migrations ما زالت في Git فقط ولم تُطبق على EAH. لا Backup حي ولا Registry ولا Seed batch. لا تعتبر حد البحث العام أو حد الموارد التابعة مفعّلًا حتى تطبيق SQL وتشغيل الاختبار على قاعدة المشروع نفسها.
 
 ## سيناريوهات التحقق
 
