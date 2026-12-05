@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(39);
+SELECT plan(38);
 
 SELECT has_function(
   'public',
