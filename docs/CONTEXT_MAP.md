@@ -236,7 +236,7 @@
 | File | Exports | Purpose |
 |------|---------|---------|
 | `a11y/focus-trap.ts` | getFocusWrapTarget | — |
-| `actions/phone-search.ts` | searchCustomerByPhoneAction | — |
+| `actions/phone-search.ts` | searchCustomerByPhoneAction | The searcher ID comes only from the verified server session. |
 | `actions/privacy.ts` | updateMyPrivacySettings | — |
 | `actions/two-factor.ts` | setupTwoFactor, verifyTwoFactor, disableTwoFactor | 1. Setup — توليد secret + QR (لم يُفعّل بعد) |
 | `ads/placements.ts` | getAdSlotPlacement | — |
@@ -370,7 +370,7 @@
 | `supabase/server.ts` | createClient | عميل السيرفر مع cookies (auth-aware) |
 | `supabase/service.ts` | createServiceClient | عميل service-role — bypass RLS |
 | `trust.ts` | TRUST_MIN, TRUST_MAX, TRUST_DEFAULT, TRUST_TIERS, TRUST_TIER_ORDER, … | EAH — Participation Points (2026-10-06). This is gamification, not reliability. |
-| `types/phone-search.ts` | — | EAH — Phone Search Result Type (shared between server + client) |
+| `types/phone-search.ts` | phoneSearchResultSchema | EAH — Phone Search Result Type (shared between server + client) |
 | `types/privacy.ts` | — | EAH — Privacy Settings Types (shared server + client) |
 | `utils/business-cta.ts` | shouldRenderFixedBusinessCta | Keep the page's reserved bottom space in sync with FixedCta's render conditions. |
 | `utils/csv.ts` | buildCsv, csvResponse | EAH — CSV Builder (UTF-8 with BOM for Arabic in Excel) |
