@@ -256,7 +256,8 @@ test('queries public child resources only through their QA business/comment fore
   })
 })
 
-test('tracks every public child resource in the pre-seed RLS boundary probe', () => {
+test('tracks every public child resource and requires an exact FK visibility scope', () => {
+  assert.deepEqual(Object.keys(QA_PUBLIC_CHILD_VISIBILITY_SCOPES).sort(), QA_PUBLIC_CHILD_TABLES.filter((table) => table !== 'offers').sort())
   assert.deepEqual([...QA_PUBLIC_CHILD_TABLES], [
     'business_activities',
     'business_branches',
