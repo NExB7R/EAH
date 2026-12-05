@@ -138,7 +138,7 @@ BEGIN
 
   v_is_admin := COALESCE(private.is_admin(p_actor_user_id), false);
 
-  SELECT b.id, b.name, b.owner_profile_id, b.trial_used, b.source
+  SELECT b.id, b.name, b.owner_profile_id, b.trial_used
     INTO v_business
   FROM public.businesses AS b
   WHERE b.id = p_business_id
@@ -150,7 +150,6 @@ BEGIN
 
   IF NOT v_is_admin AND (
     v_business.owner_profile_id IS DISTINCT FROM p_actor_user_id
-    OR v_business.source IS DISTINCT FROM 'merchant'
     OR NOT EXISTS (
       SELECT 1
       FROM public.user_roles AS ur
