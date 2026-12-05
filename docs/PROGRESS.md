@@ -1,3 +1,17 @@
+## إعداد استضافة QA مؤقتة على Netlify — 2026-12-05
+
+- أنشئ موقع `eah-app` على خطة Free، والرابط المؤقت `eah-app.netlify.app`. إعداد الخصوصية الظاهر: `Private · only you`، وصلاحيات الفريق `Only you`. آخر لوحة Usage ظاهرة سجلت 0/300 credits.
+- إعدادات Previews: `netlify-prod-lock` هو Production branch، وBranch previews مقتصرة على `netlify-qa` فقط، والمعاينات Private. خيار Pull Request previews ما زال ظاهرًا على `Every pull request` ويجب تعطيله.
+- المالك أكد تفعيل `Lock production deploys to Git`. ملخص Manage ما زال يعرض `auto publishing on` والموقع `Not published yet`; لذلك فرع Production الخامل `netlify-prod-lock` لا يستقبل commits، ولا يتم الضغط على Publish.
+- أول محاولة Build شغّلت من `main` بسياق `production`: npm install وNext/Webpack compilation نجحا، ثم فشل TypeScript بسبب binding مفقود لـ`growth` وcast غير صحيح لعلاقة Supabase. تم توثيق التفاصيل في `docs/operations/NETLIFY_BUILD_INCIDENT_2026-12-05.md`.
+- كود `main` الحالي يحتوي تصحيح binding للـgrowth، ثم تحسينًا لاحقًا للقياس والـbounded pagination وتطبيع علاقة plan. لا يوجد حتى الآن TypeScript/Netlify build ناجح يؤكد التصحيح.
+- تم تحديث `web/.env.example` إلى `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` الحالي، وأصبح موقع Turnstile العام قابلًا للضبط عبر `NEXT_PUBLIC_TURNSTILE_SITE_KEY` مع fallback متوافق.
+- دليل المتغيرات الآمنة: `docs/operations/NETLIFY_QA_ENVIRONMENT.md`. لا توجد Runtime variables مضبوطة في Netlify عند آخر مراجعة. لا تضف مفاتيح Seeder/Backup/E2E أو بيانات دخول الأدمن إلى Netlify.
+- فرع `netlify-qa` لم يُزامن مع آخر `main` عمدًا؛ دفع تحديث إليه قد يشغّل Branch Deploy تلقائيًا. لا تزامنه قبل تعطيل Pull Request previews وإدخال متغيرات البيئة ومراجعة Usage.
+- لا تغيير على Supabase، ولا migrations أو seed/cleanup، ولا تغيير DNS أو نشر Production. المراجعة في 16 ديسمبر لا تعني إذنًا بالنشر.
+
+---
+
 ## سياسة قراءة ملفات الحسابات — 2026-12-05
 
 - سياسة Supabase الحية profiles_authenticated_read ما زالت تسمح لكل حساب مسجل بقراءة كل صفوف profiles، مع أعمدة محددة تشمل الصورة والاسم والمنطقة ومؤشرات الثقة والـPremium وإعدادات الخصوصية. الهاتف والعنوان التفصيلي والإحداثيات وحقول الحظر محجوبة بـColumn Grants.
