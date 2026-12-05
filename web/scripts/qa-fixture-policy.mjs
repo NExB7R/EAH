@@ -172,7 +172,7 @@ export function validateFixtureRecord(record) {
     if (
       entries.length !== 3 ||
       typeof key.year_month !== 'string' ||
-      !/^\\d{4}$/.test(key.year_month) ||
+      !/^\d{4}$/.test(key.year_month) ||
       !Number.isInteger(key.expected_last_seq) ||
       key.expected_last_seq < 1 ||
       typeof key.previous_state !== 'string'
@@ -213,7 +213,7 @@ export function classifyOrderCounterCleanup(current, recordKey) {
     !recordKey ||
     typeof recordKey !== 'object' ||
     typeof recordKey.year_month !== 'string' ||
-    !/^\\d{4}$/.test(recordKey.year_month) ||
+    !/^\d{4}$/.test(recordKey.year_month) ||
     !Number.isInteger(recordKey.expected_last_seq) ||
     recordKey.expected_last_seq < 1 ||
     typeof recordKey.previous_state !== 'string'
