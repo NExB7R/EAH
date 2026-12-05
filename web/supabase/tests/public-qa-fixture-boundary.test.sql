@@ -83,7 +83,7 @@ SELECT results_eq(
   'anon: public contact methods linked to public businesses remain visible'
 );
 SELECT results_eq(
-  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE slug LIKE 'qa-test-rls-boundary-%'$$,
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$,
   ARRAY[0]::int[],
   'anon: SECURITY DEFINER discovery RPC excludes QA fixtures'
 );
@@ -99,7 +99,7 @@ SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SET LOCAL ROLE authenticated;
 
 SELECT results_eq(
-  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'qa-test-rls-boundary-%'$$,
+  $$SELECT count(slug)::int FROM public.businesses WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$,
   ARRAY[0]::int[],
   'authenticated without ownership: QA fixture businesses stay hidden'
 );
@@ -139,7 +139,7 @@ SELECT results_eq(
   'authenticated: public contact methods remain visible'
 );
 SELECT results_eq(
-  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE slug LIKE 'qa-test-rls-boundary-%'$$,
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$,
   ARRAY[0]::int[],
   'authenticated: SECURITY DEFINER discovery RPC excludes QA fixtures'
 );
@@ -558,6 +558,10 @@ SELECT ok(
   AND position($guard$merchant_reply IS NULL$guard$ IN
     pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
   AND position($guard$r.status = 'approved'$guard$ IN
+    pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
+  AND position($guard$notification_type$guard$ IN
+    pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
+  AND position($guard$deep_link$guard$ IN
     pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0,
   'review reply RPC requires an approved review on a published non-QA activity'
 );
