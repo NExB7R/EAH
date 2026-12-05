@@ -62,7 +62,8 @@ CREATE TABLE IF NOT EXISTS public.eah_qa_fixture_records (
     'order_reactions',
     'promo_posts',
     'business_features',
-    'storage_object'
+    'storage_object',
+    'order_counters'
   )),
   record_key jsonb NOT NULL CHECK (jsonb_typeof(record_key) = 'object'),
   created_at timestamptz NOT NULL DEFAULT now(),
