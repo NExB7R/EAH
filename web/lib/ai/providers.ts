@@ -1,8 +1,8 @@
 import 'server-only'
 
 // ═══════════════════════════════════════════════════════════
-// EAH — AI Provider Router (Approved Provider Allow-list)
-//   • مزودان معتمدان في الكود: Groq وCerebras
+// EAH — AI Provider Router (Technical Allow-list; Supplier Review Pending)
+//   • مزودان مسموحان تقنيًا في الكود: Groq وCerebras؛ المراجعة السياسية/التعاقدية لم تكتمل
 //   • لا يوجد توجيه إلى Google أو وسيط يختار المزود النهائي تلقائيًا
 //   • تتبع الأعطال + cooldown ذكي
 // ═══════════════════════════════════════════════════════════

@@ -5,7 +5,7 @@ import { join } from 'path'
 describe('AI provider allow-list', () => {
   const src = readFileSync(join(__dirname, 'providers.ts'), 'utf-8')
 
-  it('uses only the two approved direct providers', () => {
+  it('uses only the two technically permitted direct providers', () => {
     const matches = src.match(/providers\.push\(/g) ?? []
     expect(matches).toHaveLength(2)
     expect(src).toContain('https://api.groq.com/openai/v1/chat/completions')
