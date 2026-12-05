@@ -215,7 +215,7 @@ export async function startFreeTrial(): Promise<Result> {
       userId: user.id,
       type: 'admin',
       title: '🎉 بدأت تجربتك المجانية',
-      body: 'عندك 30 يوم على الباقة المميزة — استفد من كل المزايا',
+      body: `بدأت تجربة باقة مميز لمدة ${SELLER_TRIAL_DAYS} يومًا. تشمل الشارة والعروض وأهلية الترند والإحصائيات الأساسية والرد على التقييمات.`,
       deepLink: '/merchant/subscription',
     })
   } catch (notificationError) {
