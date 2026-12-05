@@ -14,6 +14,23 @@
 - لا تخلط دفعات مختلفة ولا تضع بيانات QA بجانب حسابات أو أنشطة حقيقية.
 - سجلات QA القديمة في الإنتاج ليست جزءًا من Registry الجديد.
 
+## دخول حسابات الاختبار وتشغيل رحلات الأدوار
+
+ينشئ الـSeeder هوية الدخول بنفس عقد EAH الفعلي: رقم محمول مصري بصيغة `01xxxxxxxxx` يتحول إلى بريد داخلي `+20...@auth.eah.invalid`. الرقم يُختار عشوائيًا ثم يُفحص عبر RPC `is_phone_registered` بصلاحية `service_role` قبل إنشاء المستخدم. لا يُرسل SMS أو بريد، ولا تستخدم هذه الحسابات للتواصل مع أشخاص حقيقيين.
+
+ملف `.qa-test-credentials-<batchCode>.local.json` بصلاحية `0600` يحفظ `phone` و`password` لكل حساب، بالإضافة إلى أسماء الأنشطة المنشورة والمسودة وبيانات رحلات E2E. لا تنسخ الملف إلى Git أو تشارك محتواه في المحادثات.
+
+بعد التأكد من أن خادم التطبيق المحلي يشير إلى مشروع QA نفسه وأن الحارس يطابق Project Ref، شغّل من مجلد `web`:
+
+```bash
+export EAH_E2E_ALLOW_NONPROD=yes
+export EAH_QA_ALLOWED_PROJECT_REF=<qa-project-ref>
+export EAH_E2E_BATCH_CODE=<batch-code>
+npm run test:e2e
+```
+
+يقرأ Playwright الحسابات والنشاط المنشور والمسودة تلقائيًا من ملف الدفعة. يمكن استخدام `EAH_E2E_PUBLISHED_BUSINESS_SLUG` و`EAH_E2E_DRAFT_BUSINESS_NAME` كبديل يدوي عند الحاجة. التشغيل يظل محصورًا في خادم محلي وقاعدة QA المطابقة؛ أي عنوان بعيد أو Project Ref إنتاجي مرفوض.
+
 ## المكونات الحالية
 
 1. fixture-registry.sql ينشئ سجل الدفعات eah_qa_fixture_batches وسجل العناصر eah_qa_fixture_records؛ الوصول محصور في service_role.
