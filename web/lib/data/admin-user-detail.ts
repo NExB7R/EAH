@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { requireSuccessfulQuery } from './query-result'
 import { buildViolationStats, type ViolationStats } from './violation-stats'
 import { buildStandingEventsResult, type StandingEventsResult } from './standing-events'
@@ -48,8 +49,9 @@ export type UserDetail = {
 
 export async function getAdminUserDetail(userId: string): Promise<UserDetail | null> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
 
-  const profileResult = await supabase
+  const profileResult = await adminProfiles
     .from('profiles')
     .select(
       'id, display_name, avatar_url, phone, phone_verified_at, trust_score, trust_tier, created_at, banned_until, ban_reason, is_premium, premium_until, verified_at, bio, standing, standing_reason, standing_expires_at',
