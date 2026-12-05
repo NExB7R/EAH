@@ -364,7 +364,7 @@
 1. فحص بصري جديد على 390px و320px وDesktop بعد مزامنة `main` وتشغيل المعاينة المحلية؛ لم أتمكن من فتح متصفح المستخدم المحلي.
 2. اختبار المتصفح للصفحة الرئيسية وصور الإعلانات/العروض وحالات فشل الصورة، والتأكد من اختفاء تحذير الارتفاع الصفري.
 3. اختبار دورة إنشاء النشاط (بدون مالك/مالك اختياري/صور/مسودة/نشر/بحث/صفحة عامة) على QA معزولة فقط؛ لم تُنفذ لعدم وجود قاعدة QA مستقلة.
-4. تشغيل 83 assertion لـpgTAP واختبارات `can_interact` على QA مستقلة، ثم تطبيق hardening بعد نجاحها فقط؛ المخاطر DB ما زالت قائمة في EAH.
+4. تشغيل 85 assertion لـpgTAP واختبارات `can_interact` على QA مستقلة، ثم تطبيق hardening بعد نجاحها فقط؛ المخاطر DB ما زالت قائمة في EAH.
 5. مراجعة 14/69 SECURITY DEFINER و5 mutable search_path و149 multiple permissive policies و4 auth initplan findings؛ لا تغييرات bulk قبل التحقق.
 6. مراجعة Leaked Password Protection وإعداد Auth، وبقايا مسميات الأدوار وService Worker وLighthouse قبل الإطلاق.
 
@@ -2159,5 +2159,5 @@
 - تمت مراجعة أن قائمة الاستكشاف وتفاصيل النشاط والطلب تقرأ من الطبقة الخادمية/الخدمة، وبحث المشتري يستخدم RPC؛ كما أن صفحات البايع تقرأ بيانات أنشطته حسب الملكية. لذلك تقييد القراءة المباشرة لجدول `businesses` على anon مع إبقاء RPC العامة وقراءة المالك/الأدمن هو المقصود لحماية owner_profile_id.
 - عُدّل pgTAP ليتوقع رفض القراءة المباشرة للجدول من authenticated ويستمر في توقع ظهور السجل العام عبر `search_businesses`. كما أضيف sentinel للبادئة الجديدة `eah-qa-test-*` بجانب القديمة `qa-test-*`.
 - أضيف فحص RLS للقراءة فقط داخل Seeder: يرفض البذر ما لم تختفِ عينة QA القديمة من anon REST وRPC البحث ومواردها التابعة. لا ينشئ أو يعدل بيانات.
-- الملفات الثلاثة المطلوبة قبل Registry/Seed: public-business boundary، public-child boundary، public search/SECURITY DEFINER hardening. اختبار pgTAP ذو 83 assertion يجب أن ينجح قبل تثبيت Registry.
+- الملفات الثلاثة المطلوبة قبل Registry/Seed: public-business boundary، public-child boundary، public search/SECURITY DEFINER hardening. اختبار pgTAP ذو 85 assertion يجب أن ينجح قبل تثبيت Registry.
 - لم تطبق أي migration أو Registry على قاعدة EAH في هذه الجلسة؛ يلزم Backup خاص حديث وتطبيق SQL بعد مراجعة المالك.
