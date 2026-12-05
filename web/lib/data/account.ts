@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { requireSuccessfulQuery } from './query-result'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { Business } from './businesses'
 
@@ -103,11 +104,11 @@ export async function getAccountStats(userId: string): Promise<AccountStats> {
   const supabase = await createClient()
 
   const [
-    { count: favoritesCount },
-    { count: followsCount },
-    { count: ordersCount },
-    { data: pointsRow },
-    { count: unreadNotifs },
+    favoritesResult,
+    followsResult,
+    ordersResult,
+    pointsResult,
+    unreadNotifsResult,
   ] = await Promise.all([
     supabase.from('favorites').select('*', { count: 'exact', head: true }).eq('user_id', userId),
     supabase
@@ -133,12 +134,25 @@ export async function getAccountStats(userId: string): Promise<AccountStats> {
       .not('notification_type', 'in', '("system","admin","announcement")'),
   ])
 
+  const message = 'تعذر تحميل ملخص حسابك. حاول إعادة تحميل الصفحة.'
+  for (const result of [
+    favoritesResult,
+    followsResult,
+    ordersResult,
+    pointsResult,
+    unreadNotifsResult,
+  ]) {
+    requireSuccessfulQuery(result, message)
+  }
+
+  const pointsRow = requireSuccessfulQuery(pointsResult, message)
+
   return {
-    favoritesCount: favoritesCount ?? 0,
-    followsCount: followsCount ?? 0,
-    ordersCount: ordersCount ?? 0,
+    favoritesCount: favoritesResult.count ?? 0,
+    followsCount: followsResult.count ?? 0,
+    ordersCount: ordersResult.count ?? 0,
     pointsBalance: pointsRow?.balance_after ?? 0,
-    unreadNotifs: unreadNotifs ?? 0,
+    unreadNotifs: unreadNotifsResult.count ?? 0,
   }
 }
 

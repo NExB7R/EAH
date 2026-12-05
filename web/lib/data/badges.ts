@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { requireSuccessfulQuery } from './query-result'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Badges Data
@@ -37,7 +38,7 @@ export async function getBadgeCatalogWithStatus(userId: string): Promise<BadgeCa
 
   const supabase = createServiceClient()
 
-  const [{ data: catalog }, { data: earned }] = await Promise.all([
+  const [catalogResult, earnedResult] = await Promise.all([
     supabase
       .from('badge_catalog')
       .select('key, label, description, icon, category, display_order')
@@ -48,13 +49,23 @@ export async function getBadgeCatalogWithStatus(userId: string): Promise<BadgeCa
       .eq('entity_type', 'user')
       .eq('entity_id', userId),
   ])
+  const catalog =
+    requireSuccessfulQuery(
+      catalogResult,
+      'تعذر تحميل قائمة الشارات. حاول إعادة تحميل الصفحة.',
+    ) ?? []
+  const earned =
+    requireSuccessfulQuery(
+      earnedResult,
+      'تعذر تحميل شارات حسابك. حاول إعادة تحميل الصفحة.',
+    ) ?? []
 
   const earnedMap = new Map<string, string>()
-  for (const e of earned ?? []) {
+  for (const e of earned) {
     earnedMap.set(e.badge_key, e.earned_at)
   }
 
-  return (catalog ?? []).map((c) => ({
+  return catalog.map((c) => ({
     key: c.key,
     label: c.label,
     description: c.description,
