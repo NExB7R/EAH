@@ -1,42 +1,39 @@
 // EAH — Phone Search Result Type (shared between server + client)
+import { z } from 'zod'
+
 export type PhoneLookupMode = 'full' | 'trust_only' | 'anonymous'
 
-export type LinkedBusiness = {
-  id: string
-  name: string
-  slug: string
-  type: string
-  is_verified: boolean
-  rating_avg: number
-  rating_count: number
-  is_open: boolean
-  area: string | null
-}
+const linkedBusinessSchema = z.object({
+  name: z.string(),
+  slug: z.string(),
+  type: z.string(),
+  is_verified: z.boolean(),
+  rating_avg: z.number().finite().nullable(),
+  rating_count: z.number().int().nonnegative(),
+  is_open: z.boolean(),
+  area: z.string().nullable(),
+})
 
-export type PhoneSearchResult =
-  | { ok: false; error: string; detail?: string; hint?: string }
-  | { ok: true; found: false; reason?: string; error?: string }
-  | {
-      ok: true
-      found: true
-      viewer: 'admin' | 'user'
-      privacy_mode?: PhoneLookupMode
-      // identity (admin / full)
-      id?: string
-      display_name?: string
-      avatar_url?: string | null
-      phone?: string
-      bio?: string | null
-      role?: 'super_admin' | 'merchant' | 'customer' | null
-      member_since?: string
-      // trust (admin / full / trust_only)
-      trust_score?: number
-      trust_tier?: string
-      is_verified?: boolean
-      is_premium?: boolean
-      // counts (admin / full)
-      comment_count?: number
-      rating_avg?: number
-      rating_count?: number
-      business?: LinkedBusiness | null
-    }
+export const phoneSearchResultSchema = z.union([
+  z.object({ ok: z.literal(false), error: z.string() }),
+  z.object({
+    ok: z.literal(true),
+    found: z.literal(false),
+    reason: z.string().optional(),
+    error: z.string().optional(),
+  }),
+  z.object({
+    ok: z.literal(true),
+    found: z.literal(true),
+    viewer: z.enum(['admin', 'user']),
+    privacy_mode: z.enum(['full', 'trust_only', 'anonymous']).optional(),
+    display_name: z.string().nullable().optional(),
+    avatar_url: z.string().nullable().optional(),
+    phone: z.string().nullable().optional(),
+    bio: z.string().nullable().optional(),
+    business: linkedBusinessSchema.nullable().optional(),
+  }),
+])
+
+export type PhoneSearchResult = z.infer<typeof phoneSearchResultSchema>
+export type LinkedBusiness = z.infer<typeof linkedBusinessSchema>
