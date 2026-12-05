@@ -4,6 +4,7 @@ import EmptyState from '@/components/empty-state'
 import { SparklesIcon } from '@/components/icons'
 import BusinessTypesList from './business-types-list'
 import styles from './business-types.module.css'
+import { requireSuccessfulQuery } from '@/lib/data/query-result'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,13 +24,16 @@ export type PendingType = {
 
 async function getPendingTypes(): Promise<PendingType[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('businesses')
     .select('id, name, slug, custom_business_type, area, created_at')
     .eq('business_type_status', 'pending')
     .order('created_at', { ascending: false })
 
-  return (data ?? []) as PendingType[]
+  return requireSuccessfulQuery(
+    result,
+    'تعذر تحميل أنواع الأنشطة المقترحة. حاول إعادة تحميل الصفحة.',
+  ) as PendingType[]
 }
 
 export default async function BusinessTypesPage() {

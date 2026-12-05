@@ -10,6 +10,7 @@ import FraudView from './fraud-view'
 import ReportList from '../reports/report-list'
 import type { ModerationReview } from './types'
 import styles from './moderation.module.css'
+import { requireSuccessfulQuery } from '@/lib/data/query-result'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +18,7 @@ type SearchParams = { tab?: string; filter?: string; q?: string }
 
 async function getReviews(): Promise<ModerationReview[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('business_reviews')
     .select(
       `
@@ -30,8 +31,10 @@ async function getReviews(): Promise<ModerationReview[]> {
     .order('created_at', { ascending: false })
     .limit(100)
 
-  if (!data) return []
-
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر تحميل التقييمات التي تحتاج مراجعة. حاول إعادة تحميل الصفحة.',
+  )
   return data.map((r) => {
     const u = r.user as unknown as { display_name: string }[] | { display_name: string } | null
     const b = r.business as unknown as

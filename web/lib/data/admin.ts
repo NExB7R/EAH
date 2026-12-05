@@ -269,29 +269,38 @@ export type AudienceCount = {
 export async function getAudienceCounts(): Promise<AudienceCount[]> {
   const supabase = await createClient()
 
-  const [
-    { count: all },
-    { count: customers },
-    { count: merchants },
-    { count: verified },
-    { count: premium },
-  ] = await Promise.all([
-    supabase.from('profiles').select('*', { count: 'exact', head: true }),
-    supabase.from('user_roles').select('*', { count: 'exact', head: true }).eq('role', 'customer'),
-    supabase.from('user_roles').select('*', { count: 'exact', head: true }).eq('role', 'merchant'),
-    supabase
-      .from('profiles')
-      .select('*', { count: 'exact', head: true })
-      .not('phone_verified_at', 'is', null),
-    supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('is_premium', true),
-  ])
+  const [allResult, customersResult, merchantsResult, verifiedResult, premiumResult] =
+    await Promise.all([
+      supabase.from('profiles').select('*', { count: 'exact', head: true }),
+      supabase
+        .from('user_roles')
+        .select('*', { count: 'exact', head: true })
+        .eq('role', 'customer'),
+      supabase
+        .from('user_roles')
+        .select('*', { count: 'exact', head: true })
+        .eq('role', 'merchant'),
+      supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true })
+        .not('phone_verified_at', 'is', null),
+      supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_premium', true),
+    ])
+
+  const message = 'تعذر تحميل أعداد فئات المستخدمين. حاول إعادة تحميل الصفحة.'
+  for (const result of [allResult, customersResult, merchantsResult, verifiedResult, premiumResult]) {
+    requireSuccessfulQuery(result, message)
+  }
 
   return [
-    { type: 'all', label: 'كل المستخدمين', count: all ?? 0 },
-    { type: 'customers', label: 'المشترين', count: customers ?? 0 },
-    { type: 'merchants', label: 'البايعين', count: merchants ?? 0 },
-    { type: 'verified', label: 'الموثقين', count: verified ?? 0 },
-    { type: 'premium', label: 'المميزين', count: premium ?? 0 },
+    { type: 'all', label: 'كل المستخدمين', count: allResult.count ?? 0 },
+    { type: 'customers', label: 'المشترين', count: customersResult.count ?? 0 },
+    { type: 'merchants', label: 'البايعين', count: merchantsResult.count ?? 0 },
+    { type: 'verified', label: 'الموثقين', count: verifiedResult.count ?? 0 },
+    { type: 'premium', label: 'المميزين', count: premiumResult.count ?? 0 },
   ]
 }
 
@@ -300,16 +309,24 @@ export async function getUserIdsForAudience(type: AudienceType): Promise<string[
 
   if (type === 'customers' || type === 'merchants') {
     const role = type === 'customers' ? 'customer' : 'merchant'
-    const { data } = await supabase.from('user_roles').select('user_id').eq('role', role)
-    return (data ?? []).map((r) => r.user_id as string)
+    const result = await supabase.from('user_roles').select('user_id').eq('role', role)
+    const data = requireSuccessfulQuery(
+      result,
+      'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
+    )
+    return data.map((r) => r.user_id as string)
   }
 
   let q = supabase.from('profiles').select('id')
   if (type === 'verified') q = q.not('phone_verified_at', 'is', null)
   if (type === 'premium') q = q.eq('is_premium', true)
 
-  const { data } = await q
-  return (data ?? []).map((r) => r.id)
+  const result = await q
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
+  )
+  return data.map((r) => r.id)
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -594,14 +611,22 @@ export async function getReports(status: string = 'open'): Promise<ReportRow[]> 
   if (status === 'open') q = q.in('status', ['pending', 'reviewing'])
   else if (status !== 'all') q = q.eq('status', status)
 
-  const { data: reports } = await q
-  if (!reports || reports.length === 0) return []
+  const reportsResult = await q
+  const reports = requireSuccessfulQuery(
+    reportsResult,
+    'تعذر تحميل البلاغات. حاول إعادة تحميل الصفحة.',
+  )
+  if (reports.length === 0) return []
 
   const reporterIds = [...new Set(reports.map((r) => r.reporter_id))]
-  const { data: profiles } = await supabase
+  const profilesResult = await supabase
     .from('profiles')
     .select('id, display_name')
     .in('id', reporterIds)
+  const profiles = requireSuccessfulQuery(
+    profilesResult,
+    'تعذر تحميل بيانات أصحاب البلاغات. حاول إعادة تحميل الصفحة.',
+  )
 
   const namesMap = new Map((profiles ?? []).map((p) => [p.id, p.display_name]))
 

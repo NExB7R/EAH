@@ -6,6 +6,7 @@ import EmptyState from '@/components/empty-state'
 import UsersList from './users-list'
 import ExportButton from '@/components/ui/export-button'
 import type { AdminUser, UserFilter } from './types'
+import { requireSuccessfulQuery } from '@/lib/data/query-result'
 import styles from './users.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -27,17 +28,25 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
   const supabase = await createClient()
 
   // 1) profiles عبر RPC (للأدمن)
-  const { data: profiles } = await supabase.rpc('admin_get_profiles')
-  if (!profiles) return []
+  const profilesResult = await supabase.rpc('admin_get_profiles')
+  const profiles = requireSuccessfulQuery(
+    profilesResult,
+    'تعذر تحميل حسابات المستخدمين. حاول إعادة تحميل الصفحة.',
+  )
+  if (profiles.length === 0) return []
 
   // 2) الأدوار
-  const { data: roles } = await supabase
+  const rolesResult = await supabase
     .from('user_roles')
     .select('user_id, role')
     .in(
       'user_id',
       profiles.map((p: { id: string }) => p.id),
     )
+  const roles = requireSuccessfulQuery(
+    rolesResult,
+    'تعذر تحميل أدوار المستخدمين. حاول إعادة تحميل الصفحة.',
+  )
 
   const rolesMap = new Map<string, string>()
   for (const r of roles ?? []) {
@@ -89,17 +98,32 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
   const userIds = visibleUsers.map((user) => user.id)
   if (userIds.length === 0) return []
 
-  const [{ data: badgeProfiles }, { data: activeAds }, { data: ownedBusinesses }] =
-    await Promise.all([
-      supabase.from('profiles').select('id, verified_at, premium_until').in('id', userIds),
-      supabase
-        .from('ads')
-        .select('owner_profile_id, starts_at, ends_at, slot:ad_slots(base_price_egp)')
-        .in('owner_profile_id', userIds)
-        .eq('status', 'active')
-        .limit(1000),
-      supabase.from('businesses').select('id, owner_profile_id').in('owner_profile_id', userIds).limit(500),
-    ])
+  const [badgeProfilesResult, activeAdsResult, ownedBusinessesResult] = await Promise.all([
+    supabase.from('profiles').select('id, verified_at, premium_until').in('id', userIds),
+    supabase
+      .from('ads')
+      .select('owner_profile_id, starts_at, ends_at, slot:ad_slots(base_price_egp)')
+      .in('owner_profile_id', userIds)
+      .eq('status', 'active')
+      .limit(1000),
+    supabase
+      .from('businesses')
+      .select('id, owner_profile_id')
+      .in('owner_profile_id', userIds)
+      .limit(500),
+  ])
+  const badgeProfiles = requireSuccessfulQuery(
+    badgeProfilesResult,
+    'تعذر تحميل بيانات توثيق وعضوية المستخدمين. حاول إعادة تحميل الصفحة.',
+  )
+  const activeAds = requireSuccessfulQuery(
+    activeAdsResult,
+    'تعذر تحميل بيانات الإعلانات المدفوعة. حاول إعادة تحميل الصفحة.',
+  )
+  const ownedBusinesses = requireSuccessfulQuery(
+    ownedBusinessesResult,
+    'تعذر تحميل ارتباطات الأنشطة بالمستخدمين. حاول إعادة تحميل الصفحة.',
+  )
 
   const badgeProfileMap = new Map(
     (badgeProfiles ?? []).map((profile) => [
@@ -114,15 +138,18 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
     (ownedBusinesses ?? []).map((business) => [business.id as string, business.owner_profile_id as string]),
   )
   const businessIds = Array.from(businessOwners.keys())
-  const { data: activeSubscriptions } = businessIds.length
-    ? await supabase
-        .from('business_subscriptions')
-        .select('business_id, starts_at, expires_at, plan:subscription_plans(price_egp)')
-        .in('business_id', businessIds)
-        .eq('status', 'active')
-        .eq('is_trial', false)
-        .limit(1000)
-    : { data: [] }
+  const activeSubscriptions = businessIds.length
+    ? requireSuccessfulQuery(
+        await supabase
+          .from('business_subscriptions')
+          .select('business_id, starts_at, expires_at, plan:subscription_plans(price_egp)')
+          .in('business_id', businessIds)
+          .eq('status', 'active')
+          .eq('is_trial', false)
+          .limit(1000),
+        'تعذر تحميل اشتراكات الأنشطة. حاول إعادة تحميل الصفحة.',
+      )
+    : []
 
   const nowMs = Date.now()
   const isActiveRange = (startsAt: string | null, endsAt: string | null) => {

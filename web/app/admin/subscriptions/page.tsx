@@ -5,6 +5,7 @@ import EmptyState from '@/components/empty-state'
 import SubscriptionRow from './subscription-row'
 import SubscriptionFilters from './subscription-filters'
 import styles from './subscriptions.module.css'
+import { requireSuccessfulQuery } from '@/lib/data/query-result'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,7 @@ type Row = {
 
 async function getSubscriptions(): Promise<Row[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('business_subscriptions')
     .select(
       `
@@ -33,8 +34,12 @@ async function getSubscriptions(): Promise<Row[]> {
     .order('created_at', { ascending: false })
     .limit(200)
 
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر تحميل الاشتراكات. حاول إعادة تحميل الصفحة.',
+  )
   const nowMs = Date.now()
-  return ((data ?? []) as unknown as Omit<Row, 'is_expired'>[]).map((row) => {
+  return (data as unknown as Omit<Row, 'is_expired'>[]).map((row) => {
     const expiresAt = row.expires_at ? new Date(row.expires_at).getTime() : null
     const is_expired =
       (row.status === 'active' || row.status === 'trial') &&
