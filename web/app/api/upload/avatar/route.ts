@@ -126,6 +126,7 @@ export async function DELETE() {
   revalidatePath('/account/edit')
   revalidatePath('/admin/profile')
   revalidatePath('/', 'layout')
+  revalidateTag('reviews', 'default')
   await logUserEvent({
     userId: user.id,
     action: 'profile.avatar_delete',
