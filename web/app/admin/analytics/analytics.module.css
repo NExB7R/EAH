@@ -546,3 +546,151 @@
     transition: none;
   }
 }
+
+
+.growthSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(20, 14, 34, 0.68), rgba(10, 7, 20, 0.88));
+}
+
+.growthHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--purple-line);
+}
+
+.growthTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.growthDescription {
+  margin: 5px 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.growthPeriod {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--purple-line);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.growthGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.growthCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px;
+  border: 1px solid var(--purple-2-12);
+  border-radius: var(--radius-md);
+  background: rgba(10, 7, 20, 0.42);
+}
+
+.growthValue {
+  color: var(--purple-light);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.growthValueGold {
+  color: var(--gold-light);
+}
+
+.growthValueTeal {
+  color: var(--teal);
+}
+
+.growthLabel {
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.growthHint {
+  color: var(--text-tertiary);
+  font-size: 0.66rem;
+  line-height: 1.6;
+}
+
+.growthNotes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--purple-2-12);
+}
+
+.growthNote {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  line-height: 1.75;
+}
+
+.growthNote strong {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .growthNotes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .growthSection {
+    padding: 13px;
+  }
+
+  .growthHead {
+    flex-direction: column;
+  }
+
+  .growthGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .growthCard {
+    padding: 11px;
+  }
+
+  .growthValue {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .growthCard {
+    transition: none;
+  }
+}
