@@ -9,6 +9,7 @@ import {
   getDailyViews,
   getPeriodDelta,
 } from '@/lib/data/admin'
+import { getGrowthMetrics } from '@/lib/data/growth-metrics'
 import AnalyticsTabs from './analytics-tabs'
 import ViewChart from './view-chart'
 import styles from './analytics.module.css'
@@ -44,6 +45,7 @@ export default async function AdminAnalyticsPage({
     getTopBusinesses(days, 8),
     getReferrers(days, 6),
     getDevices(days),
+    getGrowthMetrics(days),
   ])
 
   const totalDevices = devices.reduce((s, d) => s + d.count, 0) || 1
@@ -57,6 +59,99 @@ export default async function AdminAnalyticsPage({
       />
 
       <AnalyticsTabs />
+
+      {/* ─── Real acquisition and monetization signals ─── */}
+      <section className={styles.growthSection} aria-labelledby="growth-signals-title">
+        <header className={styles.growthHead}>
+          <div>
+            <h2 id="growth-signals-title" className={styles.growthTitle}>مؤشرات النمو والتفعيل</h2>
+            <p className={styles.growthDescription}>
+              أحداث فعلية من قاعدة البيانات — وليست توقعات أو أرقامًا تسويقية
+            </p>
+          </div>
+          <span className={styles.growthPeriod}>آخر {growth.periodDays} يوم</span>
+        </header>
+
+        <div className={styles.growthGrid}>
+          <GrowthMetric
+            label="أنشطة جديدة"
+            value={fmt(growth.supply.newBusinesses)}
+            hint="سجلات أنشطة غير QA أُنشئت خلال الفترة"
+          />
+          <GrowthMetric
+            label="نسبة نشر الأنشطة الجديدة"
+            value={growth.supply.publishedShare === null ? '—' : `${growth.supply.publishedShare}%`}
+            hint={`${fmt(growth.supply.newPublishedBusinesses)} من ${fmt(growth.supply.newBusinesses)} نشاطًا جديدًا منشور حاليًا`}
+            tone="gold"
+          />
+          <GrowthMetric
+            label="أنشطة منشورة حاليًا"
+            value={fmt(growth.supply.publishedBusinessesNow)}
+            hint="المتاح منها للظهور العام، باستبعاد أنشطة QA"
+            tone="gold"
+          />
+          <GrowthMetric
+            label="أنشطة منشورة ومرتبطة ببايع"
+            value={fmt(growth.supply.ownedPublishedBusinessesNow)}
+            hint="قاعدة العرض القابلة للإدارة والتفعيل"
+          />
+          <GrowthMetric
+            label="حسابات بايع جديدة"
+            value={fmt(growth.supply.newMerchants)}
+            hint="أدوار بايع أُنشئت خلال الفترة"
+          />
+          <GrowthMetric
+            label="حسابات مشتري جديدة"
+            value={fmt(growth.supply.newCustomers)}
+            hint="أدوار مشتري أُنشئت خلال الفترة"
+          />
+          <GrowthMetric
+            label="عمليات كشف التواصل"
+            value={fmt(growth.demand.contactReveals)}
+            hint="عمليات اتصال/واتساب سُجلت فعليًا"
+            tone="teal"
+          />
+          <GrowthMetric
+            label="طلبات جديدة"
+            value={fmt(growth.demand.orders)}
+            hint="سجلات طلبات أُنشئت خلال الفترة"
+            tone="teal"
+          />
+          <GrowthMetric
+            label="تقييمات جديدة"
+            value={fmt(growth.demand.reviews)}
+            hint="تقييمات أُنشئت خلال الفترة"
+          />
+          <GrowthMetric
+            label="بدايات التجربة"
+            value={growth.monetization.trialStarts === null ? 'موقوفة' : fmt(growth.monetization.trialStarts)}
+            hint={
+              growth.monetization.trialRuntimeReady
+                ? 'تجارب باقة مميز التي بدأت في الفترة'
+                : 'تنتظر تجهيز مسار الاشتراكات الذري على قاعدة البيانات'
+            }
+            tone="gold"
+          />
+          <GrowthMetric
+            label="اعتمادات باقات مدفوعة"
+            value={fmt(growth.monetization.paidPlanApprovals)}
+            hint="اعتمادات غير تجريبية؛ لا تعني أن التحصيل المالي مسجل"
+            tone="gold"
+          />
+        </div>
+
+        <div className={styles.growthNotes}>
+          <p className={styles.growthNote}>
+            **قياس الزيارات:** تتبع مشاهدات صفحات الأنشطة غير موصول بعد بمصدر أحداث موثوق؛ لن نعرض صفرًا مضللًا أو نحسب معدل تحويل الزيارة إلى تواصل قبل توصيله.
+          </p>
+          <p className={styles.growthNote}>
+            **الإعلانات:** عرض الإعلانات الحالي لا يثبت مرات الظهور أو النقرات؛ دورة الحملات والقياس الآمن ما زالت غير مكتملة.
+          </p>
+          <p className={styles.growthNote}>
+            **الإيراد:** لا يوجد تحصيل إلكتروني/سجل مدفوعات موصول. موافقة الأدمن على الباقة ليست رقم إيراد، لذلك لن نحسب قيمة مالية غير مثبتة.
+          </p>
+        </div>
+      </section>
 
       {/* ─── Stats ─── */}
       <section className={styles.statsGrid}>
@@ -237,6 +332,26 @@ export default async function AdminAnalyticsPage({
         </section>
       </div>
     </div>
+  )
+}
+
+type GrowthMetricProps = {
+  label: string
+  value: string
+  hint: string
+  tone?: 'purple' | 'gold' | 'teal'
+}
+
+function GrowthMetric({ label, value, hint, tone = 'purple' }: GrowthMetricProps) {
+  const toneClass =
+    tone === 'gold' ? styles.growthValueGold : tone === 'teal' ? styles.growthValueTeal : ''
+
+  return (
+    <article className={styles.growthCard}>
+      <span className={`${styles.growthValue} ${toneClass}`}>{value}</span>
+      <strong className={styles.growthLabel}>{label}</strong>
+      <span className={styles.growthHint}>{hint}</span>
+    </article>
   )
 }
 
