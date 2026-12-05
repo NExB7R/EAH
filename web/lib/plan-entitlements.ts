@@ -31,11 +31,18 @@ function isWithinSubscriptionWindow(
   expiresAt: string | null,
   nowMs: number,
 ): boolean {
-  const start = startsAt === null ? null : new Date(startsAt).getTime()
-  const end = expiresAt === null ? null : new Date(expiresAt).getTime()
-  const hasStarted = start === null || (Number.isFinite(start) && start <= nowMs)
-  const hasNotExpired = end === null || (Number.isFinite(end) && end > nowMs)
-  return hasStarted && hasNotExpired
+  if (
+    typeof startsAt !== 'string' ||
+    !startsAt.trim() ||
+    typeof expiresAt !== 'string' ||
+    !expiresAt.trim()
+  ) {
+    return false
+  }
+
+  const start = Date.parse(startsAt)
+  const end = Date.parse(expiresAt)
+  return Number.isFinite(start) && start <= nowMs && Number.isFinite(end) && end > nowMs
 }
 
 /**
