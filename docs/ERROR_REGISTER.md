@@ -940,7 +940,7 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
-| SELLER-TRIAL-LEGACY-RPC-GATE | FAIL-CLOSED IN CODE — MIGRATION NOT APPLIED | القراءة المباشرة لقاعدة EAH وجدت `public.start_business_trial(uuid, integer, uuid)` بنسخة قديمة تستخدم `SECURITY DEFINER` و`search_path=public` ولا تحتوي تحقق المالك/الدور والقفل الذري ومنع استبدال اشتراك مدفوع. لم تظهر دوال `expire_business_subscriptions` أو `admin_approve_subscription_atomically` في كتالوج الدوال، ولم يوجد صف `app_settings.subscription_trial_runtime`. أضيف `isAtomicSubscriptionRuntimeReady()` ويشترط الرمز `atomic_rpc_version=2` لإظهار زر البايع أو تنفيذ منح الأدمن. أضيفت كتابة العلامة في نهاية migration الذرية واختبارا pgTAP لها. لا يوجد تشغيل لأي تجربة أو تحديث قاعدة بيانات في هذه الدفعة؛ مصالحة سجل migrations واختبار الترحيل يسبقان التفعيل. |
+| SELLER-TRIAL-LEGACY-RPC-GATE | FAIL-CLOSED IN CODE — MIGRATION NOT APPLIED | القراءة المباشرة لقاعدة EAH وجدت `public.start_business_trial(uuid, integer, uuid)` بنسخة قديمة تستخدم `SECURITY DEFINER` و`search_path=public` ولا تحتوي تحقق المالك/الدور والقفل الذري ومنع استبدال اشتراك مدفوع. لم تظهر دوال `expire_business_subscriptions` أو `admin_approve_subscription_atomically` في كتالوج الدوال، ولم يوجد صف `app_settings.subscription_trial_runtime`. أضيف `isAtomicSubscriptionRuntimeReady()` ويشترط الرمز `atomic_rpc_version=3` لإظهار زر البايع أو تنفيذ منح الأدمن. أضيفت كتابة العلامة في نهاية migration الذرية واختبارا pgTAP لها. لا يوجد تشغيل لأي تجربة أو تحديث قاعدة بيانات في هذه الدفعة؛ مصالحة سجل migrations واختبار الترحيل يسبقان التفعيل. |
 
 
 ## بوابة اعتماد تجربة الأدمن — 2026-12-05
@@ -954,7 +954,7 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
-| QA-TRIAL-SEED-ATOMIC-MARKER | FIXED IN CODE — CI REQUIRED | أداة QA كانت تعتبر وجود RPC القديمة كافيًا لتجربة fixture، رغم أن الدالة القديمة قد تبقى موجودة بعد انتهاء صلاحية مسارها الآمن. أصبح Seeder يفحص marker atomic version 2 من app_settings قبل استدعائها، ويتخطى fixture التجربة إن غابت حتى لو كانت الدالة القديمة موجودة. أضيف اختبار helper وتحديث Runbook. لا كتابة على قاعدة Supabase. |
+| QA-TRIAL-SEED-ATOMIC-MARKER | FIXED IN CODE — CI REQUIRED | أداة QA كانت تعتبر وجود RPC القديمة كافيًا لتجربة fixture، رغم أن الدالة القديمة قد تبقى موجودة بعد انتهاء صلاحية مسارها الآمن. أصبح Seeder يفحص marker atomic version 3 من app_settings قبل استدعائها، ويتخطى fixture التجربة إن غابت حتى لو كانت الدالة القديمة موجودة. أضيف اختبار helper وتحديث Runbook. لا كتابة على قاعدة Supabase. |
 
 
 ## إيقاف fallback غير الذري لانتهاء الاشتراكات — 2026-12-05
