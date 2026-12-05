@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { getProjectRefFromDatabaseUrl } from './backup-prelaunch.mjs'
 import { join } from 'node:path'
 import {
   assertQaProjectTarget,
@@ -166,4 +167,20 @@ test('all public and private QA activities use the same excluded batch-scoped pr
 
 test('defines the exact all-batches cleanup confirmation', () => {
   assert.equal(QA_CLEANUP_CONFIRMATION, 'REMOVE-ALL-EAH-QA-FIXTURES')
+})
+
+test('recognizes the EAH project ref in direct and session-pooler database URLs', () => {
+  assert.equal(
+    getProjectRefFromDatabaseUrl('postgresql://postgres:secret@db.' + EAH_PRODUCTION_PROJECT_REF + '.supabase.co:5432/postgres'),
+    EAH_PRODUCTION_PROJECT_REF,
+  )
+  assert.equal(
+    getProjectRefFromDatabaseUrl('postgresql://postgres.' + EAH_PRODUCTION_PROJECT_REF + ':secret@aws-0-eu-central-1.pooler.supabase.com:5432/postgres'),
+    EAH_PRODUCTION_PROJECT_REF,
+  )
+})
+
+test('rejects a backup URL that does not identify a Supabase project', () => {
+  assert.throws(() => getProjectRefFromDatabaseUrl('postgresql://postgres:secret@db.example.com:5432/postgres'), /Could not identify/)
+  assert.throws(() => getProjectRefFromDatabaseUrl('https://example.com'), /postgres or postgresql/)
 })
