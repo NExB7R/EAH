@@ -233,7 +233,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (160)
+## Lib (162)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -258,6 +258,7 @@
 | `ai/whisper.ts` | transcribeAudio | EAH — Groq Whisper Client |
 | `app-texts.ts` | DEFAULT_TEXTS, TEXT_META | EAH — App Texts (Shared Client + Server) |
 | `audit/user-event.ts` | logUserEvent | لا نكسر العملية لو التسجيل فشل |
+| `auth/admin-service.ts` | createAdminServiceClient | Return a Service Role client only after validating the current request's |
 | `auth/admin.ts` | requireAdmin | EAH — Admin Authorization |
 | `auth/cron.ts` | verifyCron | EAH — Cron auth (fail-closed) |
 | `auth/ip.ts` | getHashedIp | EAH — IP Hashing (privacy-preserving) |
@@ -360,6 +361,7 @@
 | `phone-validation.ts` | isEgyptianMobileNumber | Validate an Egyptian mobile number stored in local 01xxxxxxxxx form. |
 | `plan-entitlements.ts` | hasActivePaidPlanFeature, hasBusinessInsightAccess | — |
 | `profile/crop-image.ts` | cropImageToBlob, readFileAsDataURL | EAH — Client-side crop helper (Canvas, no dependencies) |
+| `profile/public-reviewer.ts` | toPublicReviewer | Apply the account-wide display-name choice before a profile is joined to a |
 | `profile/role-theme.ts` | ROLE_THEME, BADGE_META | EAH — Role theme + badges (shared across all profile pages) |
 | `push/client.ts` | isPushSupported, getPushStatus, subscribeToPush, unsubscribeFromPush | EAH — Push Notifications (Client) |
 | `push/server.ts` | sendPushToUser, sendPushToUsers | EAH — Push Notifications (Server) |
