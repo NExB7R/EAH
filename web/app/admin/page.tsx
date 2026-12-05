@@ -129,6 +129,7 @@ export default async function AdminDashboard() {
     },
   ]
   const alerts = allAlerts.filter((alert) => alert.count > 0)
+  const alertCount = alerts.reduce((total, alert) => total + alert.count, 0)
 
   const today = new Intl.DateTimeFormat('ar-EG', {
     weekday: 'long',
@@ -173,7 +174,7 @@ export default async function AdminDashboard() {
             <p className={styles.sectionDesc}>المهام التي تنتظر مراجعة أو قرارًا إداريًا</p>
           </div>
           <span className={styles.sectionCount}>
-            {formatNumber(alerts.length)} {alerts.length === 1 ? 'مهمة' : 'مهام'}
+            {formatNumber(alertCount)} {alertCount === 1 ? 'مهمة' : 'مهام'}
           </span>
         </header>
 
