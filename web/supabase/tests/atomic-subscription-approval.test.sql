@@ -1,7 +1,7 @@
 -- Structural regression tests for atomic subscription approval.
 -- Run only after applying the paired migration to an isolated QA database.
 BEGIN;
-SELECT plan(27);
+SELECT plan(28);
 
 SELECT has_function(
   'public',
@@ -116,6 +116,11 @@ SELECT ok(
   position('v_business.owner_profile_id IS DISTINCT FROM p_actor_user_id' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0
     AND position('v_business.source IS DISTINCT FROM ''merchant''' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) = 0,
   'a linked merchant owner can start a trial regardless of who created the listing'
+);
+
+SELECT ok(
+  position('v_business.owner_profile_id IS NULL' IN pg_get_functiondef('public.start_business_trial(uuid, integer, uuid)'::regprocedure)) > 0,
+  'no trial can be granted while the activity has no linked owner, including admin grants'
 );
 
 
