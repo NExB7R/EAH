@@ -11,6 +11,7 @@ import {
 import { getUserSession } from '@/lib/data/user'
 import { getMyBusiness, getMySubscription } from '@/lib/data/merchant'
 import { getSubscriptionPlans, FEATURE_LABEL } from '@/lib/data/subscriptions'
+import { getSubscriptionExpiryState } from '@/lib/data/subscription-expiry'
 import type { PlanFeatureKey } from '@/lib/data/subscriptions'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -51,23 +52,18 @@ export default async function MerchantSubscriptionPage() {
   ])
 
   const isPending = subscription?.status === 'pending'
-  const expiresAt =
-    subscription && !isPending && subscription.expires_at
-      ? new Date(subscription.expires_at)
-      : null
   // eslint-disable-next-line react-hooks/purity -- server component, runs per request
   const nowMs = Date.now()
-  const expiryMs = expiresAt?.getTime() ?? null
-  const hasInvalidExpiry = !!subscription?.expires_at && !isPending && expiryMs !== null && !Number.isFinite(expiryMs)
-  const isExpired =
-    !isPending &&
-    (subscription?.status === 'active' || subscription?.status === 'trial') &&
-    (hasInvalidExpiry || (expiryMs !== null && expiryMs <= nowMs))
+  const expiryState = getSubscriptionExpiryState(
+    {
+      status: subscription?.status ?? 'none',
+      planCode: subscription?.plan?.code ?? null,
+      expiresAt: subscription?.expires_at ?? null,
+    },
+    nowMs,
+  )
+  const { isExpired, isPermanentBasic, daysLeft } = expiryState
   const currentCode = isExpired ? 'basic' : (subscription?.plan?.code ?? 'basic')
-  const daysLeft =
-    expiryMs !== null && Number.isFinite(expiryMs)
-      ? Math.max(0, Math.ceil((expiryMs - nowMs) / (24 * 60 * 60 * 1000)))
-      : 0
 
   const isTrial = !isExpired && (subscription?.is_trial || subscription?.status === 'trial')
   const isBasic = isExpired || currentCode === 'basic'
@@ -134,10 +130,17 @@ export default async function MerchantSubscriptionPage() {
                         تجربة مجانية
                       </span>
                     )}
-                    <span className={`${styles.chip} ${daysLeft < 7 ? styles.chipWarn : ''}`}>
-                      <AlertIcon size={11} />
-                      باقي {daysLeft} يوم
-                    </span>
+                    {isPermanentBasic ? (
+                      <span className={styles.chip}>
+                        <CheckCircleIcon size={11} />
+                        الباقة الأساسية مجانية ودائمة
+                      </span>
+                    ) : (
+                      <span className={`${styles.chip} ${(daysLeft ?? 0) < 7 ? styles.chipWarn : ''}`}>
+                        <AlertIcon size={11} />
+                        باقي {daysLeft ?? 0} يوم
+                      </span>
+                    )}
                   </>
                 )}
               </div>
@@ -227,7 +230,9 @@ export default async function MerchantSubscriptionPage() {
 
                 <div className={styles.planPrice}>
                   {isFree ? (
-                    <span className={styles.freeText}>مجاناً</span>
+                    <span className={styles.freeText}>
+                      {plan.code === 'basic' ? 'مجاناً — دائم' : 'مجاناً'}
+                    </span>
                   ) : (
                     <>
                       <span className={styles.price}>{plan.price_egp}</span>
