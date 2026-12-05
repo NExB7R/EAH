@@ -148,6 +148,10 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'error', 'النشاط مش موجود');
   END IF;
 
+  IF v_business.owner_profile_id IS NULL THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'اربط النشاط ببايع قبل بدء التجربة');
+  END IF;
+
   IF NOT v_is_admin AND (
     v_business.owner_profile_id IS DISTINCT FROM p_actor_user_id
     OR NOT EXISTS (
