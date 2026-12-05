@@ -405,6 +405,7 @@ jobs:
             docs/migrations/2026-12-02-public-child-qa-boundary.sql \
             docs/migrations/2026-12-02-public-search-definer-hardening.sql \
             docs/migrations/2026-12-04-atomic-subscription-approval.sql \
+            docs/migrations/2026-12-05-profiles-self-only-read.sql \
             docs/migrations/2026-11-11-phone-search.sql \
             docs/migrations/2026-11-11-phone-search-v2.sql \
             docs/migrations/2026-11-11-phone-search-v3-fix.sql \
@@ -422,7 +423,7 @@ jobs:
 
       - name: Run RLS and admin policy regression tests
         if: steps.database_guard.outputs.database_available == 'true'
-        run: supabase test db supabase/tests/rls.test.sql supabase/tests/reputation-policy.test.sql supabase/tests/phone-search-privacy.test.sql supabase/tests/admin-policy-alignment.test.sql supabase/tests/legacy-ads-rls.test.sql supabase/tests/registered-interaction-auth.test.sql supabase/tests/comment-parent-integrity.test.sql supabase/tests/business-branch-primary.test.sql supabase/tests/business-owner-single-activity.test.sql supabase/tests/business-media-sync.test.sql supabase/tests/function-search-path.test.sql supabase/tests/can-interact-scope.test.sql supabase/tests/public-qa-fixture-boundary.test.sql supabase/tests/atomic-subscription-approval.test.sql --db-url "$SUPABASE_DB_URL"
+        run: supabase test db supabase/tests/rls.test.sql supabase/tests/reputation-policy.test.sql supabase/tests/phone-search-privacy.test.sql supabase/tests/admin-policy-alignment.test.sql supabase/tests/legacy-ads-rls.test.sql supabase/tests/registered-interaction-auth.test.sql supabase/tests/comment-parent-integrity.test.sql supabase/tests/business-branch-primary.test.sql supabase/tests/business-owner-single-activity.test.sql supabase/tests/business-media-sync.test.sql supabase/tests/function-search-path.test.sql supabase/tests/can-interact-scope.test.sql supabase/tests/public-qa-fixture-boundary.test.sql supabase/tests/atomic-subscription-approval.test.sql supabase/tests/profiles-self-only-read.test.sql --db-url "$SUPABASE_DB_URL"
 
       - name: RLS Audit (comprehensive)
         if: steps.database_guard.outputs.database_available == 'true'
