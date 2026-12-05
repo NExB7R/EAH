@@ -63,9 +63,18 @@ export type SellerTrialDisplayPlan = {
 export function getSellerTrialDisplayDays(
   runtimeReady: boolean,
   plan: SellerTrialDisplayPlan | null,
+  hasOffersGallery: boolean,
   hasIncrementalFeatures: boolean,
 ): number {
-  if (!runtimeReady || !plan || !plan.isActive || !hasIncrementalFeatures) return 0
+  if (
+    !runtimeReady ||
+    !plan ||
+    !plan.isActive ||
+    !hasOffersGallery ||
+    !hasIncrementalFeatures
+  ) {
+    return 0
+  }
 
   const price = Number(plan.priceEgp)
   if (

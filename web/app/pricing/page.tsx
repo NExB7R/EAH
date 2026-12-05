@@ -40,6 +40,7 @@ export default async function PricingPage() {
     trialPlan
       ? { isActive: true, priceEgp: trialPlan.price_egp, trialDays: trialPlan.trial_days }
       : null,
+    Boolean(trialPlan?.features.includes('offers_gallery')),
     Boolean(trialPlan?.features.some((feature) => !basicFeatureKeys.has(feature))),
   )
   const planCtaHref = isMerchant

@@ -92,16 +92,17 @@ describe('getSellerTrialDisplayDays', () => {
   }
 
   it('advertises the persisted duration only when the atomic runtime and incremental features are ready', () => {
-    expect(getSellerTrialDisplayDays(true, plan, true)).toBe(30)
-    expect(getSellerTrialDisplayDays(false, plan, true)).toBe(0)
-    expect(getSellerTrialDisplayDays(true, plan, false)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, plan, true, true)).toBe(30)
+    expect(getSellerTrialDisplayDays(false, plan, true, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, plan, true, false)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, plan, false, true)).toBe(0)
   })
 
   it('fails closed for inactive, free, or invalid trial plans', () => {
-    expect(getSellerTrialDisplayDays(true, { ...plan, isActive: false }, true)).toBe(0)
-    expect(getSellerTrialDisplayDays(true, { ...plan, priceEgp: 0 }, true)).toBe(0)
-    expect(getSellerTrialDisplayDays(true, { ...plan, trialDays: 0 }, true)).toBe(0)
-    expect(getSellerTrialDisplayDays(true, { ...plan, trialDays: 366 }, true)).toBe(0)
-    expect(getSellerTrialDisplayDays(true, null, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, { ...plan, isActive: false }, true, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, { ...plan, priceEgp: 0 }, true, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, { ...plan, trialDays: 0 }, true, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, { ...plan, trialDays: 366 }, true, true)).toBe(0)
+    expect(getSellerTrialDisplayDays(true, null, true, true)).toBe(0)
   })
 })
