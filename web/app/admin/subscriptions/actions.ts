@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
 import { createNotification } from '@/lib/notifications/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Subscriptions Actions
@@ -72,6 +73,14 @@ export async function approveSubscription(id: string, formData: FormData): Promi
 
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
+  }
+
+  // Never activate a trial through the non-atomic compatibility path.
+  if (parsed.data.is_trial && !(await isAtomicSubscriptionRuntimeReady())) {
+    return {
+      ok: false,
+      error: 'اعتماد التجارب متوقف حتى تثبيت مسار الاشتراكات الذري الآمن؛ لم يتم تغيير أي باقة.',
+    }
   }
 
   const now = new Date()

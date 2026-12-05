@@ -940,3 +940,10 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 | المعرّف | الحالة | الدليل والإجراء |
 |---|---|---|
 | SELLER-TRIAL-LEGACY-RPC-GATE | FAIL-CLOSED IN CODE — MIGRATION NOT APPLIED | القراءة المباشرة لقاعدة EAH وجدت `public.start_business_trial(uuid, integer, uuid)` بنسخة قديمة تستخدم `SECURITY DEFINER` و`search_path=public` ولا تحتوي تحقق المالك/الدور والقفل الذري ومنع استبدال اشتراك مدفوع. لم تظهر دوال `expire_business_subscriptions` أو `admin_approve_subscription_atomically` في كتالوج الدوال، ولم يوجد صف `app_settings.subscription_trial_runtime`. أضيف `isAtomicSubscriptionRuntimeReady()` ويشترط الرمز `atomic_rpc_version=2` لإظهار زر البايع أو تنفيذ منح الأدمن. أضيفت كتابة العلامة في نهاية migration الذرية واختبارا pgTAP لها. لا يوجد تشغيل لأي تجربة أو تحديث قاعدة بيانات في هذه الدفعة؛ مصالحة سجل migrations واختبار الترحيل يسبقان التفعيل. |
+
+
+## بوابة اعتماد تجربة الأدمن — 2026-12-05
+
+| المعرّف | الحالة | الدليل والإجراء |
+|---|---|---|
+| ADMIN-TRIAL-ATOMIC-APPROVAL-GATE | FIXED IN CODE — CI REQUIRED | اعتماد طلب اشتراك كـTrial كان يستطيع الانتقال إلى fallback مباشر عند غياب RPC الذرية إذا لم توجد باقة نشطة. أصبح اعتماد التجربة يتطلب علامة الجاهزية التي يكتبها ترحيل الاشتراكات بعد تثبيت RPCs والصلاحيات؛ مسار الاعتماد المدفوع العادي يبقى منفصلًا. كما أُصلح تصنيف أخطاء RPC المفقود وأضيفت تغطية unit tests. لم يتغير Supabase ولم يُطبق الترحيل. |

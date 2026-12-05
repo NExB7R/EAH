@@ -9,13 +9,13 @@ export type SellerTrialRpcError = {
 
 /** Detect only the missing start_business_trial RPC / migration case. */
 export function isMissingSellerTrialRpc(error: SellerTrialRpcError): boolean {
-  const message = error.message ?? ''
-  return (
-    error.code === 'PGRST202' ||
-    error.code === '42883' ||
-    /start_business_trial[\\s\\S]{0,120}(?:not found|does not exist|schema cache)/i.test(message) ||
-    /(?:not found|does not exist|schema cache)[\\s\\S]{0,120}start_business_trial/i.test(message)
+  const message = (error.message ?? '').toLowerCase()
+  const namesTrialRpc = message.includes('start_business_trial')
+  const describesMissingRpc = ['not found', 'does not exist', 'schema cache'].some((marker) =>
+    message.includes(marker),
   )
+
+  return error.code === 'PGRST202' || error.code === '42883' || (namesTrialRpc && describesMissingRpc)
 }
 
 
