@@ -6,6 +6,7 @@ import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { isQaFixtureBusinessSlug } from './published-business-pool'
+import { requireSuccessfulQuery } from './query-result'
 
 export type CommentNode = {
   id: string
@@ -37,14 +38,19 @@ export async function getComments(businessId: string): Promise<CommentNode[]> {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { data, error } = await supabase
+  const result = await supabase
     .from('business_comments')
     .select(COMMENT_SELECT)
     .eq('business_id', businessId)
     .eq('status', 'approved')
     .order('created_at', { ascending: true })
 
-  if (error || !data) return []
+  const data =
+    requireSuccessfulQuery(
+      result,
+      'تعذر تحميل تعليقات النشاط. حاول إعادة تحميل الصفحة.',
+    ) ?? []
+  if (data.length === 0) return []
 
   const rows = data as unknown as {
     id: string
@@ -63,7 +69,7 @@ export async function getComments(businessId: string): Promise<CommentNode[]> {
   // liked_by_me
   let likedIds = new Set<string>()
   if (user && rows.length > 0) {
-    const { data: likes } = await supabase
+    const likesResult = await supabase
       .from('comment_likes')
       .select('comment_id')
       .eq('user_id', user.id)
@@ -71,7 +77,12 @@ export async function getComments(businessId: string): Promise<CommentNode[]> {
         'comment_id',
         rows.map((r) => r.id),
       )
-    likedIds = new Set((likes ?? []).map((l) => (l as { comment_id: string }).comment_id))
+    const likes =
+      requireSuccessfulQuery(
+        likesResult,
+        'تعذر تحميل حالة تفاعلك مع التعليقات. حاول إعادة تحميل الصفحة.',
+      ) ?? []
+    likedIds = new Set(likes.map((l) => (l as { comment_id: string }).comment_id))
   }
 
   // build tree
@@ -182,10 +193,15 @@ export async function getThreadFollowers(rootCommentId: string): Promise<string[
 // ─── كل الـ root comments اللي المستخدم متابعها (لنشاط معين) ───
 export async function getMyFollowingRootIds(businessId: string, userId: string): Promise<string[]> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const result = await supabase
     .from('comment_thread_follows')
     .select('root_comment_id')
     .eq('user_id', userId)
     .eq('business_id', businessId)
-  return (data ?? []).map((r) => (r as { root_comment_id: string }).root_comment_id)
+  const data =
+    requireSuccessfulQuery(
+      result,
+      'تعذر تحميل متابعاتك للتعليقات. حاول إعادة تحميل الصفحة.',
+    ) ?? []
+  return data.map((r) => (r as { root_comment_id: string }).root_comment_id)
 }
