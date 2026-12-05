@@ -98,9 +98,9 @@ SELECT results_eq(
   'authenticated without ownership: QA fixture businesses stay hidden'
 );
 SELECT results_eq(
-  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'public-rls-boundary-%'$$,
-  ARRAY[1]::int[],
-  'authenticated: public businesses remain visible'
+  $SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'public-rls-boundary-%'$,
+  ARRAY[0]::int[],
+  'authenticated: direct table reads stay restricted to prevent owner_profile_id exposure'
 );
 SELECT results_eq(
   $$SELECT count(title)::int FROM public.offers WHERE title LIKE 'QA RLS boundary sentinel %'$$,
