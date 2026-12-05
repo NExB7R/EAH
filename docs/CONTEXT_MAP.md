@@ -9,7 +9,7 @@
 
 ---
 
-## Routes (113)
+## Routes (114)
 
 | Route | File |
 |-------|------|
@@ -79,6 +79,7 @@
 | `/api/merchant/orders/export` | `app/api/merchant/orders/export/route.ts` |
 | `/api/merchant/upload-business-image` | `app/api/merchant/upload-business-image/route.ts` |
 | `/api/offline/flush` | `app/api/offline/flush/route.ts` |
+| `/api/orders/[orderId]/attachments/[index]` | `app/api/orders/[orderId]/attachments/[index]/route.ts` |
 | `/api/orders/upload` | `app/api/orders/upload/route.ts` |
 | `/api/push/subscribe` | `app/api/push/subscribe/route.ts` |
 | `/api/push/unsubscribe` | `app/api/push/unsubscribe/route.ts` |
