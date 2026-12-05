@@ -10,6 +10,7 @@ The Netlify project currently shows:
 - Project/previews visibility: Private (owner-only).
 - Netlify plan/usage screen: Free, 0 of 300 credits used at last observation.
 - No runtime environment variables configured at last observation.
+- GitHub Quality Gate run `47572385617` passed TypeScript and Webpack Build on the current code snapshot; CodeQL, Invariants, and Context Map also passed. RLS tests were skipped because no dedicated non-production database was available. A Netlify Branch Deploy remains pending.
 - Production branch: `netlify-prod-lock`.
 - Allowed branch preview: `netlify-qa` only.
 - Pull Request previews still appeared enabled in the last screenshot; disable them before any build.
