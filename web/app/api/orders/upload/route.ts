@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
   const mime = file.type
   if (kind === 'image') {
     if (!ALLOWED_IMAGE.includes(mime)) return errorResponse('صيغة الصورة غير مدعومة', 415)
-    const uploaded = await uploadImage(file, 'eah/orders', MAX_SIZE)
+    const uploaded = await uploadImage(file, 'eah/orders', MAX_SIZE, 'authenticated')
     if (!uploaded.ok) return errorResponse(uploaded.error, 415)
 
     try {
@@ -67,14 +67,14 @@ export async function POST(req: NextRequest) {
         userId: user.id,
         url: uploaded.url,
         size: file.size,
-        mime,
+        mime: uploaded.mimeType,
         kind: 'image',
       })
       return NextResponse.json({
         ok: true,
         url: uploaded.url,
         size: file.size,
-        mime,
+        mime: uploaded.mimeType,
         kind,
         proof,
       })
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
       userId: user.id,
       url: uploaded.url,
       size: file.size,
-      mime,
+      mime: uploaded.mimeType,
       kind: 'voice',
       durationSec: uploaded.durationSeconds,
     })
@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
       ok: true,
       url: uploaded.url,
       size: file.size,
-      mime,
+      mime: uploaded.mimeType,
       kind,
       duration_sec: uploaded.durationSeconds,
       proof,

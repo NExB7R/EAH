@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { isAuthenticatedOrderAssetUrl } from '@/lib/cloudinary-authenticated-url'
 
 export type OrderAttachmentKind = 'image' | 'voice'
 
@@ -41,35 +42,11 @@ function getSigningSecret(): string | null {
   return process.env.CLOUDINARY_API_SECRET?.trim() || null
 }
 
-function isExpectedCloudinaryAsset(urlValue: string, kind: OrderAttachmentKind): boolean {
+export function isValidOrderAttachmentUrl(urlValue: string, kind: OrderAttachmentKind): boolean {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim()
-  if (!cloudName) return false
-
-  try {
-    const url = new URL(urlValue)
-    if (
-      url.protocol !== 'https:' ||
-      url.hostname !== 'res.cloudinary.com' ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    ) {
-      return false
-    }
-
-    const parts = url.pathname.split('/').filter(Boolean)
-    const resourceType = kind === 'voice' ? 'video' : 'image'
-    if (parts[0] !== cloudName || parts[1] !== resourceType || parts[2] !== 'upload') {
-      return false
-    }
-
-    const assetParts = parts.slice(3)
-    if (assetParts[0] && /^v\d+$/.test(assetParts[0])) assetParts.shift()
-    return assetParts[0] === 'eah' && assetParts[1] === 'orders'
-  } catch {
-    return false
-  }
+  const apiSecret = getSigningSecret()
+  return !!cloudName && !!apiSecret &&
+    isAuthenticatedOrderAssetUrl(urlValue, kind, cloudName, apiSecret)
 }
 
 function isValidInput(input: OrderAttachmentProofInput): boolean {
@@ -78,7 +55,7 @@ function isValidInput(input: OrderAttachmentProofInput): boolean {
     !Number.isSafeInteger(input.size) ||
     input.size <= 0 ||
     input.size > MAX_ATTACHMENT_BYTES ||
-    !isExpectedCloudinaryAsset(input.url, input.kind)
+    !isValidOrderAttachmentUrl(input.url, input.kind)
   ) {
     return false
   }

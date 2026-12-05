@@ -5,12 +5,13 @@ import { Buffer } from 'node:buffer'
 import { request as httpsRequest } from 'node:https'
 import { isIP } from 'node:net'
 import { detectOrderVoiceFormat } from '@/lib/order-attachment-utils'
+import { createAuthenticatedOrderAssetUrl, parseAuthenticatedOrderAssetUrl } from '@/lib/cloudinary-authenticated-url'
 
 const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME
 const API_KEY = process.env.CLOUDINARY_API_KEY
 const API_SECRET = process.env.CLOUDINARY_API_SECRET
 
-export type UploadResult = { ok: true; url: string } | { ok: false; error: string }
+export type UploadResult = { ok: true; url: string; mimeType: string } | { ok: false; error: string }
 
 function sign(params: Record<string, string | number>, secret: string): string {
   const sorted = Object.keys(params)
@@ -27,6 +28,7 @@ export async function uploadImage(
   file: File,
   folder: string,
   maxSizeBytes = 5 * 1024 * 1024,
+  deliveryType: 'upload' | 'authenticated' = 'upload',
 ): Promise<UploadResult> {
   if (!CLOUD_NAME || !API_KEY || !API_SECRET) {
     return { ok: false, error: 'Cloudinary مش مضبوط' }
@@ -66,22 +68,52 @@ export async function uploadImage(
   formData.append('signature', signature)
 
   try {
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/${deliveryType}`, {
       method: 'POST',
       body: formData,
+      signal: AbortSignal.timeout(20_000),
     })
-    const data = (await res.json()) as { secure_url?: string; error?: { message: string } }
-    if (!res.ok || !data.secure_url) {
+    const data = (await res.json()) as {
+      secure_url?: string
+      public_id?: string
+      version?: number
+      format?: string
+      error?: { message?: string }
+    }
+    if (
+      !res.ok ||
+      !data.secure_url ||
+      (deliveryType === 'authenticated' &&
+        (!data.public_id || !Number.isSafeInteger(data.version) || !data.format))
+    ) {
       return { ok: false, error: data.error?.message ?? 'فشل الرفع' }
     }
-    return { ok: true, url: data.secure_url }
+
+    let url = data.secure_url
+    if (deliveryType === 'authenticated') {
+      try {
+        url = createAuthenticatedOrderAssetUrl({
+          cloudName: CLOUD_NAME,
+          resourceType: 'image',
+          publicId: data.public_id!,
+          version: data.version!,
+          format: data.format!,
+          apiSecret: API_SECRET,
+        })
+      } catch {
+        console.error('[order-upload] authenticated image URL signing failed')
+        return { ok: false, error: 'تعذر تأمين رابط الصورة الخاصة' }
+      }
+    }
+
+    return { ok: true, url, mimeType: detectedType.mimeType }
   } catch {
     return { ok: false, error: 'فشل الاتصال بـ Cloudinary' }
   }
 }
 
 export type OrderVoiceUploadResult =
-  | { ok: true; url: string; durationSeconds: number }
+  | { ok: true; url: string; durationSeconds: number; mimeType: string }
   | { ok: false; error: string }
 
 async function destroyCloudinaryVideo(publicId: string): Promise<boolean> {
@@ -94,6 +126,8 @@ async function destroyCloudinaryVideo(publicId: string): Promise<boolean> {
     timestamp: String(timestamp),
     signature,
     api_key: API_KEY,
+    type: 'authenticated',
+    invalidate: 'true',
   })
 
   try {
@@ -155,7 +189,7 @@ export async function uploadOrderVoice(
   formData.append('signature', signature)
 
   try {
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`, {
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/authenticated`, {
       method: 'POST',
       body: formData,
       signal: AbortSignal.timeout(20_000),
@@ -163,10 +197,18 @@ export async function uploadOrderVoice(
     const data = (await response.json()) as {
       secure_url?: string
       public_id?: string
+      version?: number
+      format?: string
       duration?: number
     }
 
-    if (!response.ok || !data.secure_url || !data.public_id) {
+    if (
+      !response.ok ||
+      !data.secure_url ||
+      !data.public_id ||
+      !Number.isSafeInteger(data.version) ||
+      !data.format
+    ) {
       return { ok: false, error: 'فشل رفع الملف الصوتي؛ حاول مرة أخرى' }
     }
 
@@ -190,7 +232,23 @@ export async function uploadOrderVoice(
       }
     }
 
-    return { ok: true, url: data.secure_url, durationSeconds: duration }
+    let url: string
+    try {
+      url = createAuthenticatedOrderAssetUrl({
+        cloudName: CLOUD_NAME,
+        resourceType: 'video',
+        publicId: data.public_id,
+        version: data.version!,
+        format: data.format!,
+        apiSecret: API_SECRET,
+      })
+    } catch {
+      const removed = await destroyCloudinaryVideo(data.public_id)
+      if (!removed) console.error('[order-upload] rejected voice asset cleanup failed')
+      return { ok: false, error: 'تعذر تأمين رابط الملف الصوتي الخاص' }
+    }
+
+    return { ok: true, url, durationSeconds: duration, mimeType: detected.mimeType }
   } catch {
     return { ok: false, error: 'فشل الاتصال بخدمة رفع الملفات' }
   }
