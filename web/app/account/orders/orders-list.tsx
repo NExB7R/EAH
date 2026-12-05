@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { MapPinIcon, ClockIcon, SearchIcon, CloseIcon, StoreIcon } from '@/components/icons'
 import FeedbackForm from './feedback-form'
 import styles from './orders.module.css'
+import OrderAttachments from '@/components/order-attachments'
+import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 // ═══════════════════════════════════════════════════════════════════
 // Customer Orders List — mobile-first with filters + search
@@ -27,6 +29,7 @@ type Order = {
   feedback_issue_type: string | null
   feedback_due_at: string | null
   expected_delivery_at: string | null
+  attachments: OrderAttachmentPreview[]
 }
 
 type Props = { orders: Order[] }
@@ -185,6 +188,8 @@ export default function OrdersList({ orders }: Props) {
                     )}
                   </Link>
                 )}
+
+                <OrderAttachments orderId={order.id} attachments={order.attachments} />
 
                 {order.status === 'accepted' && order.expected_delivery_at && (
                   <div className={styles.etaBadge}>
