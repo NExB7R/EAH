@@ -4,7 +4,7 @@ import { idbGetAll, idbSet, idbDelete, STORES } from './db'
 // EAH — Pending Actions Queue (Offline → Sync)
 // ═══════════════════════════════════════════════════════════
 
-export type PendingType = 'review' | 'comment' | 'favorite' | 'follow' | 'like' | 'report'
+export type PendingType = 'favorite' | 'follow' | 'like'
 
 export type PendingAction = {
   id?: number

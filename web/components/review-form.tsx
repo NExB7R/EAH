@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react'
 import { StarIcon, CloseIcon } from './icons'
 import { submitReview } from '@/app/reviews/actions'
-import { offlineOrQueue } from '@/lib/offline/mutations'
 import { getReviewDimensions, type Dimension } from '@/lib/review-dimensions'
 import type { BusinessType } from '@/lib/data/businesses'
 import styles from './review-form.module.css'
@@ -53,7 +52,6 @@ export default function ReviewForm({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
-  const [queued, setQueued] = useState(false)
 
   const setRating = (key: string, v: number) =>
     setRatings((r) => ({ ...r, [key]: v === r[key] ? 0 : v }))
@@ -73,33 +71,26 @@ export default function ReviewForm({
       return
     }
 
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setError('إرسال التقييم يحتاج اتصالًا بالإنترنت. بياناتك ما زالت في النموذج؛ جرّب بعد عودة الاتصال.')
+      return
+    }
+
     setLoading(true)
 
     const fd = new FormData()
     fd.set('dimensions', JSON.stringify(cleaned))
     fd.set('comment', comment)
 
-    const dimensionsObj: Record<string, number> = {}
-    for (const d of dimensions) {
-      const v = ratings[d.key]
-      if (v && v > 0) dimensionsObj[d.key] = v
-    }
-
     try {
-      const res = await offlineOrQueue(() => submitReview(businessId, slug, fd), 'review', {
-        businessId,
-        slug,
-        dimensions: dimensionsObj,
-        comment,
-      })
+      const res = await submitReview(businessId, slug, fd)
       if (!res.ok) {
         setError(res.error)
         return
       }
-      setQueued(res.queued)
       setDone(true)
     } catch {
-      setError('تعذر إرسال التقييم أو حفظه على الجهاز. جرّب مرة أخرى.')
+      setError('تعذر إرسال التقييم. جرّب مرة أخرى.')
     } finally {
       setLoading(false)
     }
@@ -110,12 +101,8 @@ export default function ReviewForm({
       <div className={styles.wrap}>
         <div className={styles.success}>
           <StarIcon size={44} className={styles.successIcon} />
-          <h3>{queued ? 'التقييم محفوظ على جهازك' : 'شكراً لتقييمك!'}</h3>
-          <p>
-            {queued
-              ? 'سيتم إرساله تلقائيًا عند عودة الاتصال، وبعدها يدخل مراجعة الإدارة.'
-              : 'تقييمك هيظهر بعد المراجعة'}
-          </p>
+          <h3>شكراً لتقييمك!</h3>
+          <p>تقييمك هيظهر بعد المراجعة</p>
           <button type="button" onClick={onClose} className={styles.closeBtn}>
             تمام
           </button>

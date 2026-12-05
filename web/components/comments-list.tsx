@@ -5,7 +5,6 @@ import Image from 'next/image'
 import CommentItem from './comment-item'
 import { MessageCircleIcon, ImageIcon, CloseIcon } from './icons'
 import { createComment } from '@/app/comments/actions'
-import { offlineOrQueue } from '@/lib/offline/mutations'
 import type { CommentNode } from '@/lib/data/comments'
 import styles from './comments-list.module.css'
 
@@ -82,19 +81,17 @@ export default function CommentsList({
     setError(null)
     setNotice(null)
     if (!text.trim()) return
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setError('إرسال التعليق يحتاج اتصالًا بالإنترنت. النص والصور ما زالت في النموذج؛ جرّب بعد عودة الاتصال.')
+      return
+    }
     startTransition(async () => {
       const fd = new FormData()
       fd.set('content', text)
       fd.set('image_urls', JSON.stringify(images))
 
       try {
-        const res = await offlineOrQueue(() => createComment(businessId, slug, fd), 'comment', {
-          businessId,
-          slug,
-          content: text,
-          parentId: null,
-          imageUrls: images,
-        })
+        const res = await createComment(businessId, slug, fd)
         if (!res.ok) {
           setError(res.error)
           return
@@ -102,13 +99,9 @@ export default function CommentsList({
 
         setText('')
         setImages([])
-        setNotice(
-          res.queued
-            ? 'التعليق وصوره محفوظين على جهازك وسيتم إرسالهم عند عودة الاتصال.'
-            : 'تم إرسال تعليقك بنجاح.',
-        )
+        setNotice('تم إرسال تعليقك بنجاح.')
       } catch {
-        setError('تعذر إرسال التعليق أو حفظه على الجهاز. جرّب مرة أخرى.')
+        setError('تعذر إرسال التعليق. جرّب مرة أخرى.')
       }
     })
   }

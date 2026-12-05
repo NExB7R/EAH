@@ -6,6 +6,12 @@ import { useOnlineStatus } from '@/lib/hooks/use-online-status'
 import { getPending, flushQueue } from '@/lib/offline/queue'
 import styles from './offline-badge.module.css'
 
+function getDiscardedNotice(count: number): string {
+  return count === 1
+    ? 'تم استبعاد عملية من المزامنة لأنها لم تعد قابلة للتنفيذ. راجع الصفحة المرتبطة وحاول مرة أخرى عند الحاجة.'
+    : `تم استبعاد ${count} عمليات من المزامنة لأنها لم تعد قابلة للتنفيذ. راجع الصفحات المرتبطة وحاول مرة أخرى عند الحاجة.`
+}
+
 // ═══════════════════════════════════════════════════════════
 // EAH — Offline Badge
 // شريط برتقالي لما النت يقطع + عدّاد المعلقات
@@ -25,11 +31,7 @@ export default function OfflineBadge() {
     const onDiscarded = (event: Event) => {
       const detail = (event as CustomEvent<{ count?: number }>).detail
       const count = Math.max(1, Number(detail?.count) || 1)
-      setNotice(
-        count === 1
-          ? 'اتشال تقييم من المزامنة لأنه لا يوجد طلب مكتمل مرتبط به. تقدر تعيد التقييم بعد اكتمال الطلب.'
-          : `اتشال ${count} تقييمات من المزامنة لعدم وجود طلب مكتمل مرتبط بها. تقدر تعيد التقييم بعد اكتمال الطلب.`,
-      )
+      setNotice(getDiscardedNotice(count))
     }
     void check()
     const t = setInterval(check, 5000)
@@ -49,7 +51,7 @@ export default function OfflineBadge() {
     const p = await getPending()
     setPending(p.length)
     if (res.discarded > 0) {
-      setNotice('اتشال تقييم من المزامنة لأنه لا يوجد طلب مكتمل مرتبط به. تقدر تعيد التقييم بعد اكتمال الطلب.')
+      setNotice(getDiscardedNotice(res.discarded))
     } else {
       setNotice(null)
     }
