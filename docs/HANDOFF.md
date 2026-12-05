@@ -21,7 +21,7 @@
 - تم تجهيز مسار `same-project-prelaunch` بحارس يطلب Project Ref مطابقًا، وعبارة تأكيد صريحة، وملف Backup محلي حديثًا (7 أيام كحد أقصى) بصلاحيات خاصة وبصمات SHA-256 متطابقة.
 - تمت إضافة `web/scripts/backup-prelaunch.mjs` وأمر `npm run qa:backup:prelaunch`. Backup يشمل roles/schema/app data ولا يشمل Supabase-managed Auth/Storage؛ لا تعتبره نسخة PITR أو استعادة كاملة.
 - سجل Fixtures في `docs/qa/fixture-registry.sql` لم يُثبت على EAH بعد. **يجب إنشاء Backup أولًا ثم تثبيت الملف والتحقق من الجدولين وRLS وservice_role grants.**
-- Seeder بعد التعديل ينشئ ثلاثة حسابات QA فقط (مشتري وبايعين). يقرأ الأدمن الحالي ويتحقق منه كفاعل، دون إنشاء أو تعديل أو إعادة تعيين كلمة مروره أو دوره أو إدخاله في ملف بيانات الاعتماد.
+- Seeder بعد التعديل ينشئ ثلاثة حسابات QA فقط (مشتري وبايعين). يطلب هاتف الأدمن المحلي ويتحقق من وجود `super_admin` واحد، ثم يطابق الهاتف مع Profile وAuth و`is_phone_registered`. يستخدمه كفاعل دون إنشاء أو تعديل أو إعادة تعيين كلمة مروره أو دوره أو إدخاله في ملف بيانات الاعتماد.
 - جميع الأنشطة التجريبية، المنشورة والمسودات، تستخدم `eah-qa-test-<batch>-*` ولا تظهر خارج خادم development المحلي مع `DEMO_BYPASS_QA_FILTER=true`. لا يوجد استثناء `eah-e2e-public` على EAH.
 - يسجل Seeder آثار الـtriggers التي تم جردها: إشعارات الترحيب لحسابات QA، اشتراكات المالك، `customer_order_stats`، و`order_counters` مع تراجع شرطي آمن. سجلات إعلانات QA كلها غير نشطة، ولا يُرسل إشعار إلى صندوق الأدمن الحقيقي. كل ذلك ينتظر اختبارًا حيًا بعد تثبيت Registry.
 - لم تُكتب أو تُحذف أو تُعدّل أي بيانات أو schema أو RLS في Supabase خلال هذه الدفعة؛ Backup لم يُنفّذ بعد لأن Connection String لا يُشارك في الشات. لم يحدث أي Deploy إلى Vercel.
