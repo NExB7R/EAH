@@ -1,3 +1,4 @@
+import 'server-only'
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
 import { getBusinessIdsMissingPrimaryBranch } from './health-check-utils'
@@ -51,26 +52,7 @@ const CRITICAL_TRIGGERS = [
   { table: 'auth.users', name: 'on_auth_user_created' },
 ] as const
 
-export async function runHealthChecks(): Promise<HealthChecksResult> {
-  const access = await requireAdmin()
-  if (!access.ok) {
-    return {
-      timestamp: new Date().toISOString(),
-      totalChecks: 0,
-      okCount: 0,
-      warnCount: 0,
-      errCount: 1,
-      checks: [
-        {
-          id: 'auth',
-          label: 'صلاحيات الأدمن',
-          status: 'error',
-          message: 'غير مصرح',
-        },
-      ],
-    }
-  }
-
+async function collectHealthChecks(): Promise<HealthChecksResult> {
   const checks: HealthCheck[] = []
   const svc = createServiceClient()
 
@@ -521,4 +503,23 @@ export async function runHealthChecks(): Promise<HealthChecksResult> {
     errCount,
     checks,
   }
+}
+
+export async function runHealthChecks(): Promise<HealthChecksResult> {
+  const access = await requireAdmin()
+  if (!access.ok) {
+    return {
+      timestamp: new Date().toISOString(),
+      totalChecks: 0,
+      okCount: 0,
+      warnCount: 0,
+      errCount: 1,
+      checks: [{ id: 'auth', label: 'صلاحيات الأدمن', status: 'error', message: 'غير مصرح' }],
+    }
+  }
+  return collectHealthChecks()
+}
+
+export async function runScheduledHealthChecks(): Promise<HealthChecksResult> {
+  return collectHealthChecks()
 }
