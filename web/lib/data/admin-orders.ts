@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { requireSuccessfulQuery } from './query-result'
 
 // ═══════════════════════════════════════════════════════════════════
 // Admin Orders — centralized view across businesses
@@ -114,30 +115,37 @@ export async function getAdminOrderFlowStats(): Promise<AdminOrderFlow> {
   todayStart.setHours(0, 0, 0, 0)
   const todayIso = todayStart.toISOString()
 
-  const [today, pending, in_progress, deliveredToday] = await Promise.all([
-    supabase
-      .from('order_requests')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', todayIso),
-    supabase
-      .from('order_requests')
-      .select('id', { count: 'exact', head: true })
-      .in('status', ['sent', 'seen']),
-    supabase
-      .from('order_requests')
-      .select('id', { count: 'exact', head: true })
-      .in('status', ['accepted', 'preparing', 'on_way']),
-    supabase
-      .from('order_requests')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'delivered')
-      .gte('delivered_at', todayIso),
-  ])
+  const [todayResult, pendingResult, inProgressResult, deliveredTodayResult] =
+    await Promise.all([
+      supabase
+        .from('order_requests')
+        .select('id', { count: 'exact', head: true })
+        .gte('created_at', todayIso),
+      supabase
+        .from('order_requests')
+        .select('id', { count: 'exact', head: true })
+        .in('status', ['sent', 'seen']),
+      supabase
+        .from('order_requests')
+        .select('id', { count: 'exact', head: true })
+        .in('status', ['accepted', 'preparing', 'on_way']),
+      supabase
+        .from('order_requests')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'delivered')
+        .gte('delivered_at', todayIso),
+    ])
+
+  const message = 'تعذر تحميل مؤشرات الطلبات. حاول إعادة تحميل الصفحة.'
+  const today = requireSuccessfulQuery(todayResult, message)
+  const pending = requireSuccessfulQuery(pendingResult, message)
+  const in_progress = requireSuccessfulQuery(inProgressResult, message)
+  const deliveredToday = requireSuccessfulQuery(deliveredTodayResult, message)
 
   return {
-    today: today.count ?? 0,
-    pending: pending.count ?? 0,
-    in_progress: in_progress.count ?? 0,
-    delivered_today: deliveredToday.count ?? 0,
+    today: today ?? 0,
+    pending: pending ?? 0,
+    in_progress: in_progress ?? 0,
+    delivered_today: deliveredToday ?? 0,
   }
 }

@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import 'server-only'
+import { requireSuccessfulQuery } from './query-result'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Data
@@ -55,12 +56,12 @@ export async function getAdminStats(): Promise<AdminStats> {
   const supabase = await createClient()
 
   const [
-    { count: totalBusinesses },
-    { count: pendingBusinesses },
-    { count: publishedBusinesses },
-    { count: totalUsers },
-    { count: totalOrders },
-    { count: totalReviews },
+    totalBusinessesResult,
+    pendingBusinessesResult,
+    publishedBusinessesResult,
+    totalUsersResult,
+    totalOrdersResult,
+    totalReviewsResult,
   ] = await Promise.all([
     supabase.from('businesses').select('*', { count: 'exact', head: true }),
     supabase
@@ -76,6 +77,14 @@ export async function getAdminStats(): Promise<AdminStats> {
     supabase.from('order_requests').select('*', { count: 'exact', head: true }),
     supabase.from('business_reviews').select('*', { count: 'exact', head: true }),
   ])
+
+  const message = 'تعذر تحميل مؤشرات لوحة الإدارة. حاول إعادة تحميل الصفحة.'
+  const totalBusinesses = requireSuccessfulQuery(totalBusinessesResult, message)
+  const pendingBusinesses = requireSuccessfulQuery(pendingBusinessesResult, message)
+  const publishedBusinesses = requireSuccessfulQuery(publishedBusinessesResult, message)
+  const totalUsers = requireSuccessfulQuery(totalUsersResult, message)
+  const totalOrders = requireSuccessfulQuery(totalOrdersResult, message)
+  const totalReviews = requireSuccessfulQuery(totalReviewsResult, message)
 
   return {
     totalBusinesses: totalBusinesses ?? 0,
@@ -148,10 +157,10 @@ export async function getAdminRecent(): Promise<AdminRecent> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
 
   const [
-    { count: newBusinesses },
-    { count: newUsers },
-    { count: newOrders },
-    { count: newReviews },
+    newBusinessesResult,
+    newUsersResult,
+    newOrdersResult,
+    newReviewsResult,
   ] = await Promise.all([
     supabase
       .from('businesses')
@@ -167,6 +176,12 @@ export async function getAdminRecent(): Promise<AdminRecent> {
       .select('*', { count: 'exact', head: true })
       .gte('created_at', since),
   ])
+
+  const message = 'تعذر تحميل ملخص نشاط آخر 24 ساعة. حاول إعادة تحميل الصفحة.'
+  const newBusinesses = requireSuccessfulQuery(newBusinessesResult, message)
+  const newUsers = requireSuccessfulQuery(newUsersResult, message)
+  const newOrders = requireSuccessfulQuery(newOrdersResult, message)
+  const newReviews = requireSuccessfulQuery(newReviewsResult, message)
 
   return {
     newBusinesses: newBusinesses ?? 0,
@@ -270,8 +285,8 @@ export async function getAudienceCounts(): Promise<AudienceCount[]> {
 
   return [
     { type: 'all', label: 'كل المستخدمين', count: all ?? 0 },
-    { type: 'customers', label: 'العملاء', count: customers ?? 0 },
-    { type: 'merchants', label: 'التجار', count: merchants ?? 0 },
+    { type: 'customers', label: 'المشترين', count: customers ?? 0 },
+    { type: 'merchants', label: 'البايعين', count: merchants ?? 0 },
     { type: 'verified', label: 'الموثقين', count: verified ?? 0 },
     { type: 'premium', label: 'المميزين', count: premium ?? 0 },
   ]
@@ -609,10 +624,10 @@ export const getAdminBadges = unstable_cache(
     const { createServiceClient } = await import('@/lib/supabase/service')
     const supabase = createServiceClient()
     const [
-      { count: pendingBusinesses },
-      { count: flaggedReviews },
-      { count: openReports },
-      { count: pendingSubscriptions },
+      pendingBusinessesResult,
+      flaggedReviewsResult,
+      openReportsResult,
+      pendingSubscriptionsResult,
     ] = await Promise.all([
       supabase
         .from('businesses')
@@ -629,6 +644,12 @@ export const getAdminBadges = unstable_cache(
         .select('*', { count: 'exact', head: true })
         .eq('status', 'pending'),
     ])
+    const message = 'تعذر تحميل مهام المراجعة الإدارية. حاول إعادة تحميل الصفحة.'
+    const pendingBusinesses = requireSuccessfulQuery(pendingBusinessesResult, message)
+    const flaggedReviews = requireSuccessfulQuery(flaggedReviewsResult, message)
+    const openReports = requireSuccessfulQuery(openReportsResult, message)
+    const pendingSubscriptions = requireSuccessfulQuery(pendingSubscriptionsResult, message)
+
     return {
       pendingBusinesses: pendingBusinesses ?? 0,
       flaggedReviews: flaggedReviews ?? 0,

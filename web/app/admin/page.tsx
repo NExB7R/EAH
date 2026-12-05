@@ -9,7 +9,6 @@ import {
   ClockIcon,
   ArrowLeftIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   BellIcon,
   AlertIcon,
 } from '@/components/icons'
@@ -35,27 +34,57 @@ type Alert = {
 }
 
 const QUICK_ACTIONS = [
-  { href: '/admin/businesses/new', label: 'إضافة نشاط', desc: 'أضف نشاط يدوي', Icon: StoreIcon },
+  { href: '/admin/businesses/new', label: 'إضافة نشاط', desc: 'أنشئ صفحة نشاط جديدة', Icon: StoreIcon },
   {
     href: '/admin/businesses?status=pending',
     label: 'مراجعة الأنشطة',
-    desc: 'قرارات معلقة',
+    desc: 'اعتماد أو استكمال البيانات',
     Icon: CheckCircleIcon,
   },
   {
+    href: '/admin/orders',
+    label: 'إدارة الطلبات',
+    desc: 'تابع حالة الطلبات',
+    Icon: FileTextIcon,
+  },
+  {
+    href: '/admin/users',
+    label: 'المستخدمون',
+    desc: 'الحسابات والأدوار والحالة',
+    Icon: UserIcon,
+  },
+  {
+    href: '/admin/moderation',
+    label: 'المراجعة والإشراف',
+    desc: 'التقييمات والبلاغات',
+    Icon: ShieldCheckIcon,
+  },
+  {
     href: '/admin/notifications',
-    label: 'إرسال إشعار',
-    desc: 'بث للمستخدمين',
+    label: 'مركز الإشعارات',
+    desc: 'رسائل المنصة وسجلها',
     Icon: BellIcon,
   },
-  { href: '/admin/studio', label: 'الاستوديو', desc: 'إدارة الميزات', Icon: SparklesIcon },
-  { href: '/admin/health', label: 'صحة النظام', desc: 'مراقبة الأخطاء', Icon: AlertIcon },
+  {
+    href: '/admin/health',
+    label: 'صحة النظام',
+    desc: 'المراقبة وجاهزية التشغيل',
+    Icon: AlertIcon,
+  },
 ]
 
+function formatNumber(value: number): string {
+  return value.toLocaleString('ar-EG')
+}
+
 export default async function AdminDashboard() {
-  // Lazy housekeeping (fire-and-forget — non-blocking for dashboard)
-  void expireStaleOrders().catch(() => {})
-  void autoDeliverDueOrders().catch(() => {})
+  // Keep order housekeeping on the established, idempotent order workflow.
+  void expireStaleOrders().catch((error: unknown) => {
+    console.error('[admin-dashboard] order expiry housekeeping failed', error)
+  })
+  void autoDeliverDueOrders().catch((error: unknown) => {
+    console.error('[admin-dashboard] order delivery housekeeping failed', error)
+  })
 
   const [stats, recent, badges, session, orderFlow] = await Promise.all([
     getAdminStats(),
@@ -99,73 +128,121 @@ export default async function AdminDashboard() {
       Icon: CrownGoldIcon,
     },
   ]
-  const alerts = allAlerts.filter((a) => a.count > 0)
+  const alerts = allAlerts.filter((alert) => alert.count > 0)
 
-  const today = new Date().toLocaleDateString('ar-EG', {
+  const today = new Intl.DateTimeFormat('ar-EG', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  })
+    timeZone: 'Africa/Cairo',
+  }).format(new Date())
 
   return (
     <div className={styles.wrap}>
-      {/* Welcome */}
-      <section className={styles.welcome}>
+      <section className={styles.welcome} aria-labelledby="admin-welcome-title">
         <div className={styles.welcomeText}>
-          <span className={styles.kicker}>مركز العمليات</span>
-          <h1 className={styles.welcomeTitle}>أهلاً، {session?.displayName || 'مدير المنصة'}</h1>
-          <p className={styles.welcomeSub}>{today}</p>
+          <span className={styles.kicker}>مركز قيادة المنصة</span>
+          <h1 id="admin-welcome-title" className={styles.welcomeTitle}>
+            أهلاً، {session?.displayName || 'مدير المنصة'}
+          </h1>
+          <p className={styles.welcomeSub}>
+            {today} · نظرة واضحة على الأنشطة والمستخدمين والطلبات
+          </p>
         </div>
-        <Link href="/admin/businesses/new" className={styles.primaryAction}>
-          <StoreIcon size={16} />
-          <span>إضافة نشاط</span>
-          <ArrowLeftIcon size={14} />
-        </Link>
+        <div className={styles.welcomeActions}>
+          <Link href="/admin/businesses/new" className={styles.primaryAction}>
+            <StoreIcon size={17} />
+            <span>إضافة نشاط</span>
+            <ArrowLeftIcon size={14} />
+          </Link>
+          <Link href="/admin/health" className={styles.secondaryAction}>
+            <ShieldCheckIcon size={16} />
+            <span>صحة النظام</span>
+          </Link>
+        </div>
       </section>
 
-      {/* Alerts */}
-      {alerts.length > 0 && (
-        <section>
-          <header className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>يحتاج انتباهك</h2>
-            <span className={styles.sectionHint}>{alerts.length} مهمة</span>
-          </header>
+      <section className={styles.prioritySection} aria-labelledby="admin-priority-title">
+        <header className={styles.sectionHeader}>
+          <div>
+            <span className={styles.sectionEyebrow}>مركز المتابعة</span>
+            <h2 id="admin-priority-title" className={styles.sectionTitle}>
+              يحتاج انتباهك
+            </h2>
+            <p className={styles.sectionDesc}>المهام التي تنتظر مراجعة أو قرارًا إداريًا</p>
+          </div>
+          <span className={styles.sectionCount}>
+            {formatNumber(alerts.length)} {alerts.length === 1 ? 'مهمة' : 'مهام'}
+          </span>
+        </header>
+
+        {alerts.length > 0 ? (
           <div className={styles.alertsGrid}>
             {alerts.map(({ key, count, label, href, tone, Icon }) => (
-              <Link key={key} href={href} className={`${styles.alert} ${styles[`alert_${tone}`]}`}>
-                <span className={styles.alertIcon}>
-                  <Icon size={18} />
+              <Link
+                key={key}
+                href={href}
+                className={[styles.alert, styles['alert_' + tone]].join(' ')}
+              >
+                <span className={styles.alertIcon} aria-hidden="true">
+                  <Icon size={19} />
                 </span>
-                <div className={styles.alertBody}>
-                  <strong>{count.toLocaleString('ar-EG')}</strong>
+                <span className={styles.alertBody}>
+                  <strong>{formatNumber(count)}</strong>
                   <span>{label}</span>
-                </div>
-                <ArrowLeftIcon size={14} className={styles.alertArrow} />
+                </span>
+                <ArrowLeftIcon size={15} className={styles.alertArrow} aria-hidden="true" />
               </Link>
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <div className={styles.allClear} role="status">
+            <span className={styles.allClearIcon} aria-hidden="true">
+              <CheckCircleIcon size={20} />
+            </span>
+            <div className={styles.allClearText}>
+              <strong>لا توجد مهام مراجعة معلّقة الآن</strong>
+              <span>
+                مؤشرات الأنشطة والتقييمات والبلاغات والاشتراكات لا تعرض عناصر بانتظار قرار.
+              </span>
+            </div>
+            <Link href="/admin/health" className={styles.allClearLink}>
+              متابعة النظام
+              <ArrowLeftIcon size={13} />
+            </Link>
+          </div>
+        )}
+      </section>
 
-      {/* KPIs */}
-      <section>
+      <section aria-labelledby="admin-overview-title">
         <header className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>مؤشرات المنصة</h2>
-          <span className={styles.sectionHint}>إجماليات حالية</span>
+          <div>
+            <span className={styles.sectionEyebrow}>صورة عامة</span>
+            <h2 id="admin-overview-title" className={styles.sectionTitle}>
+              مؤشرات المنصة
+            </h2>
+            <p className={styles.sectionDesc}>
+              إجماليات حالية، مع إظهار الإضافات خلال آخر 24 ساعة عند توفرها
+            </p>
+          </div>
+          <Link href="/admin/analytics" className={styles.sectionLink}>
+            التحليلات التفصيلية
+            <ArrowLeftIcon size={13} />
+          </Link>
         </header>
         <div className={styles.kpiGrid}>
           <StatCard
             icon={StoreIcon}
             label="كل الأنشطة"
             value={stats.totalBusinesses}
-            hint={recent.newBusinesses > 0 ? `+${recent.newBusinesses} اليوم` : undefined}
+            hint={recent.newBusinesses > 0 ? '+' + formatNumber(recent.newBusinesses) + ' خلال 24 ساعة' : undefined}
             href="/admin/businesses"
             tone="purple"
           />
           <StatCard
             icon={CheckCircleIcon}
-            label="منشور"
+            label="أنشطة منشورة"
             value={stats.publishedBusinesses}
             href="/admin/businesses?status=published"
             tone="teal"
@@ -174,54 +251,68 @@ export default async function AdminDashboard() {
             icon={UserIcon}
             label="المستخدمون"
             value={stats.totalUsers}
-            hint={recent.newUsers > 0 ? `+${recent.newUsers} اليوم` : undefined}
+            hint={recent.newUsers > 0 ? '+' + formatNumber(recent.newUsers) + ' خلال 24 ساعة' : undefined}
             href="/admin/users"
             tone="purple"
           />
           <StatCard
             icon={FileTextIcon}
-            label="الطلبات"
+            label="كل الطلبات"
             value={stats.totalOrders}
-            hint={recent.newOrders > 0 ? `+${recent.newOrders} اليوم` : undefined}
-            href="/admin/analytics"
+            hint={recent.newOrders > 0 ? '+' + formatNumber(recent.newOrders) + ' خلال 24 ساعة' : undefined}
+            href="/admin/orders"
             tone="gold"
+          />
+          <StatCard
+            icon={StarIcon}
+            label="التقييمات"
+            value={stats.totalReviews}
+            hint={recent.newReviews > 0 ? '+' + formatNumber(recent.newReviews) + ' خلال 24 ساعة' : undefined}
+            href="/admin/moderation"
+            tone="orange"
           />
         </div>
       </section>
 
-      {/* Order Flow */}
-      <section>
+      <section aria-labelledby="admin-orders-title">
         <header className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>تدفق الطلبات</h2>
-          <Link href="/admin/orders" className={styles.sectionHint}>
-            عرض الكل ←
+          <div>
+            <span className={styles.sectionEyebrow}>متابعة التشغيل</span>
+            <h2 id="admin-orders-title" className={styles.sectionTitle}>
+              تدفق الطلبات
+            </h2>
+            <p className={styles.sectionDesc}>حالة الطلبات الحالية وما تم استلامه وتسليمه اليوم</p>
+          </div>
+          <Link href="/admin/orders" className={styles.sectionLink}>
+            إدارة الطلبات
+            <ArrowLeftIcon size={13} />
           </Link>
         </header>
-        <div className={styles.kpiGrid}>
+        <div className={styles.orderGrid}>
           <StatCard
             icon={FileTextIcon}
-            label="طلبات النهاردة"
+            label="طلبات اليوم"
             value={orderFlow.today}
             href="/admin/orders"
             tone="purple"
           />
           <StatCard
             icon={AlertIcon}
-            label="معلقة"
+            label="بانتظار الرد"
             value={orderFlow.pending}
             href="/admin/orders"
             tone="orange"
           />
           <StatCard
             icon={ClockIcon}
-            label="نشطة"
+            label="قيد التنفيذ"
             value={orderFlow.in_progress}
             href="/admin/orders"
             tone="gold"
           />
           <StatCard
             icon={CheckCircleIcon}
-            label="اتسلّمت النهاردة"
+            label="تم تسليمها اليوم"
             value={orderFlow.delivered_today}
             href="/admin/orders"
             tone="teal"
@@ -229,25 +320,30 @@ export default async function AdminDashboard() {
         </div>
       </section>
 
-      {/* Two column: Activity + Quick Actions */}
       <div className={styles.twoCol}>
         <div className={styles.colMain}>
-          <ActivityFeed />
+          <Panel
+            title="آخر أحداث المنصة"
+            description="حركة الإدارة المسجّلة في سجل المنصة"
+            action={{ label: 'سجل التدقيق', href: '/admin/audit' }}
+          >
+            <ActivityFeed />
+          </Panel>
         </div>
         <aside className={styles.colSide}>
-          <Panel title="إجراءات سريعة">
+          <Panel title="وصول سريع" description="اختصارات للمهام الأكثر استخدامًا">
             <ul className={styles.quickList}>
               {QUICK_ACTIONS.map(({ href, label, desc, Icon }) => (
                 <li key={href}>
                   <Link href={href} className={styles.quickLink}>
-                    <span className={styles.quickIcon}>
-                      <Icon size={16} />
+                    <span className={styles.quickIcon} aria-hidden="true">
+                      <Icon size={17} />
                     </span>
-                    <div className={styles.quickText}>
+                    <span className={styles.quickText}>
                       <span className={styles.quickLabel}>{label}</span>
                       <span className={styles.quickDesc}>{desc}</span>
-                    </div>
-                    <ArrowLeftIcon size={12} className={styles.quickArrow} />
+                    </span>
+                    <ArrowLeftIcon size={13} className={styles.quickArrow} aria-hidden="true" />
                   </Link>
                 </li>
               ))}
