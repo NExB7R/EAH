@@ -104,7 +104,7 @@ export function analyzeBusiness(
   }
   if (metrics.avgResponseTimeMin !== null && metrics.avgResponseTimeMin <= 15)
     strengths.push(`سرعة رد ممتازة (${metrics.avgResponseTimeMin} دقيقة)`)
-  if (metrics.isVerified) strengths.push('نشاط موثّق — بيعزز ثقة العملاء')
+  if (metrics.isVerified) strengths.push('نشاط موثّق — بيعزز ثقة المشترين')
   if (metrics.mediaCount >= 5) strengths.push(`محتوى غني (${metrics.mediaCount} صورة)`)
   if (metrics.uniqueVisitors >= 30) strengths.push(`تفاعل جيد (${metrics.uniqueVisitors} زائر)`)
 

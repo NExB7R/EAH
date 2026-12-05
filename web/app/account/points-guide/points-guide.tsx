@@ -24,7 +24,7 @@ export default function PointsGuide() {
 
       <div className={`${styles.section} ${styles.dangerSection}`}>
         <h2 className={styles.title}>⚠️ إيه اللي بيقلل الثقة أو النقاط؟ (عشان نحمي المنصة)</h2>
-        <p className={styles.subtitle}>المنصة بتحمي التجار والعملاء من التلاعب والإساءة. أي مخالفة هتتخصم من نقاطك أو ثقتك.</p>
+        <p className={styles.subtitle}>المنصة بتحمي البايعين والمشترين من التلاعب والإساءة. أي مخالفة هتتخصم من نقاطك أو ثقتك.</p>
         <div className={styles.grid}>
           {penaltyEvents.map(([key, event]) => (
             <div key={key} className={`${styles.ruleCard} ${styles.dangerCard}`}>
