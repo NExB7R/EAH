@@ -41,13 +41,14 @@ export function getTrialPlanSkipReason(plan) {
   if (plan.code !== 'featured_monthly') return 'wrong_plan'
   if (plan.is_active !== true) return 'plan_inactive'
   if (!Number.isFinite(Number(plan.price_egp)) || Number(plan.price_egp) <= 0) return 'plan_not_paid'
+  if (!Number.isInteger(plan.trial_days) || plan.trial_days < 1 || plan.trial_days > 365) return 'invalid_trial_duration'
   if (!Array.isArray(plan.features) || !plan.features.includes('offers_gallery')) return 'offers_feature_missing'
   return null
 }
 
 export function isAtomicSubscriptionRuntimeMarkerReady(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
-  return value.enabled === true && Number(value.atomic_rpc_version) === 2
+  return value.enabled === true && Number(value.atomic_rpc_version) === 3
 }
 
 export function parseTrialRpcResult(value) {
