@@ -24,7 +24,12 @@ export function buildMerchantPrimaryBranch(input: MerchantPrimaryBranchInput) {
   }
 }
 
-export function buildMerchantPrimaryLocation(input: MerchantPrimaryBranchInput) {
+export type MerchantPrimaryLocationInput = Pick<
+  MerchantPrimaryBranchInput,
+  'businessId' | 'addressText' | 'latitude' | 'longitude'
+>
+
+export function buildMerchantPrimaryLocation(input: MerchantPrimaryLocationInput) {
   if (input.latitude === null || input.longitude === null) return null
 
   return {
