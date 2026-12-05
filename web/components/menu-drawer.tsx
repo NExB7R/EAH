@@ -125,6 +125,7 @@ const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin/business-types', label: 'أنواع الأنشطة', Icon: SparklesIcon },
   { href: '/admin/insights', label: 'تقارير الأنشطة', Icon: FileTextIcon },
   { href: '/admin/users', label: 'المستخدمون', Icon: UserIcon },
+  { href: '/admin/orders', label: 'إدارة الطلبات', Icon: FileTextIcon },
   { href: '/admin/subscriptions', label: 'الاشتراكات', Icon: CrownGoldIcon },
   { href: '/admin/ads', label: 'الإعلانات والحملات', Icon: TagIcon },
   { href: '/admin/announcements', label: 'إعلانات المنصة', Icon: BroadcastIcon },
@@ -281,6 +282,12 @@ const ADMIN_GROUPS: MenuGroupDefinition[] = [
     items: ADMIN_ITEMS.filter(({ href }) =>
       ['/admin/users', '/admin/subscriptions'].includes(href),
     ),
+  },
+  {
+    key: 'operations',
+    label: 'الطلبات والتشغيل',
+    Icon: FileTextIcon,
+    items: ADMIN_ITEMS.filter(({ href }) => href === '/admin/orders'),
   },
   {
     key: 'marketing',
