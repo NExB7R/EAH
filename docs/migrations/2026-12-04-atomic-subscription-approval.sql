@@ -316,7 +316,7 @@ SET search_path = pg_catalog, public
 AS $function$
 DECLARE
   v_basic_plan_id uuid;
-   v_business_id uuid;
+  v_business_id uuid;
   v_old record;
   v_new_subscription_id uuid;
   v_expired jsonb := '[]'::jsonb;
