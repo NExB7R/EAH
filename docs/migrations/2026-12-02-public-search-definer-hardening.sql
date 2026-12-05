@@ -1,5 +1,6 @@
 -- Public discovery RPC and SECURITY DEFINER execution hardening.
--- Apply after both 2026-12-02 public QA boundary migrations on isolated QA only.
+-- Apply after the parent and child boundary migrations, with a verified private backup and exact project confirmation.
+-- Accepted target: dedicated QA, or owner-approved same-project EAH pre-launch mode.
 BEGIN;
 -- The public SECURITY DEFINER search RPC must enforce the same boundary itself.
 CREATE OR REPLACE FUNCTION public.search_businesses(

@@ -9,26 +9,31 @@ DO $$
 DECLARE
   v_suffix text := replace(gen_random_uuid()::text, '-', '');
   v_qa_id uuid := gen_random_uuid();
+  v_eah_qa_id uuid := gen_random_uuid();
   v_public_id uuid := gen_random_uuid();
 BEGIN
   INSERT INTO public.businesses (id, name, slug, business_type, source, is_published)
   VALUES
     (v_qa_id, 'EAH RLS boundary sentinel QA ' || v_suffix, 'qa-test-rls-boundary-' || v_suffix, 'misc', 'admin', true),
+    (v_eah_qa_id, 'EAH RLS boundary sentinel QA ' || v_suffix, 'eah-qa-test-rls-boundary-' || v_suffix, 'misc', 'admin', true),
     (v_public_id, 'EAH RLS boundary sentinel public ' || v_suffix, 'public-rls-boundary-' || v_suffix, 'misc', 'admin', true);
 
   INSERT INTO public.offers (business_id, title, is_published)
   VALUES
     (v_qa_id, 'QA RLS boundary sentinel ' || v_suffix, true),
+    (v_eah_qa_id, 'QA RLS boundary sentinel ' || v_suffix, true),
     (v_public_id, 'Public RLS boundary sentinel ' || v_suffix, true);
 
   INSERT INTO public.business_media (business_id, media_type, storage_path, sort_order, is_published)
   VALUES
     (v_qa_id, 'gallery', 'qa-rls-boundary-sentinel/' || v_suffix || '.webp', 1, true),
+    (v_eah_qa_id, 'gallery', 'qa-rls-boundary-sentinel/eah-' || v_suffix || '.webp', 2, true),
     (v_public_id, 'gallery', 'public-rls-boundary-sentinel/' || v_suffix || '.webp', 1, true);
 
   INSERT INTO public.business_contact_methods (business_id, method_type, value, is_public)
   VALUES
     (v_qa_id, 'website', 'https://qa-rls-boundary.invalid/' || v_suffix, true),
+    (v_eah_qa_id, 'website', 'https://qa-rls-boundary.invalid/eah-' || v_suffix, true),
     (v_public_id, 'website', 'https://public-rls-boundary.invalid/' || v_suffix, true);
 END;
 $$;
@@ -37,7 +42,7 @@ $$;
 SET LOCAL ROLE anon;
 
 SELECT results_eq(
-  $$SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'qa-test-rls-boundary-%'$$,
+  $$SELECT count(slug)::int FROM public.businesses WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
   ARRAY[0]::int[],
   'anon: QA fixture businesses stay hidden'
 );

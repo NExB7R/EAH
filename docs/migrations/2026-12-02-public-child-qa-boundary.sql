@@ -1,5 +1,6 @@
 -- Public visibility boundary for activity-linked child resources.
--- Apply after 2026-12-02-public-business-qa-boundary.sql on isolated QA only.
+-- Apply after the parent boundary migration, with a verified private backup and exact project confirmation.
+-- Accepted target: dedicated QA, or owner-approved same-project EAH pre-launch mode.
 BEGIN;
 -- Apply the same parent-business visibility boundary to public child resources.
 -- Activity rows contain user IDs and personal follow/favorite behavior.

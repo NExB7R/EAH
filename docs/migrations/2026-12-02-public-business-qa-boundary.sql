@@ -1,5 +1,7 @@
 -- Public visibility boundary for parent activities, offers, media and contact methods.
--- Apply and verify on the isolated non-production QA database only.
+-- Apply only after a verified private backup and exact project confirmation.
+-- Accepted target: dedicated QA, or owner-approved same-project EAH pre-launch mode.
+-- Do not apply through CI to the EAH primary database.
 BEGIN;
 
 -- Boolean-only parent visibility helper. It reveals no owner or business columns
@@ -27,7 +29,9 @@ REVOKE ALL PRIVILEGES ON FUNCTION public.is_public_non_qa_business(uuid)
 GRANT EXECUTE ON FUNCTION public.is_public_non_qa_business(uuid)
   TO anon, authenticated;
 
--- Published QA-only activities must never be visible through public table access.
+-- Keep direct parent-table access anonymous-only: authenticated customers use the
+-- public search RPC and server-side public data layer; owners/admins retain scoped policies.
+-- This avoids exposing owner_profile_id through authenticated direct REST queries.
 DROP POLICY IF EXISTS businesses_public_select ON public.businesses;
 CREATE POLICY businesses_public_select
 ON public.businesses
