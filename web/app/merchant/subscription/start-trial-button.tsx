@@ -4,11 +4,16 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { GiftIcon, AlertIcon } from '@/components/icons'
 import { startFreeTrial } from './actions'
-import { SELLER_TRIAL_DAYS } from '@/lib/subscription-policy'
 import styles from './subscription.module.css'
 
 // زر بدء التجربة المجانية — مرة واحدة لكل نشاط
-export default function StartTrialButton({ businessName }: { businessName: string }) {
+type Props = {
+  businessName: string
+  trialDays: number
+  featureLabels: string[]
+}
+
+export default function StartTrialButton({ businessName, trialDays, featureLabels }: Props) {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
@@ -16,7 +21,7 @@ export default function StartTrialButton({ businessName }: { businessName: strin
   const handle = () => {
     if (
       !confirm(
-        `تبدأ تجربة مجانية لمدة ${SELLER_TRIAL_DAYS} يومًا على باقة مميز للنشاط "${businessName}"؟\n\nالتجربة مرة واحدة لكل نشاط، وتبدأ بعد نشره. لا توجد بطاقة دفع أو خصومات تلقائية.`,
+        `تبدأ تجربة مجانية لمدة ${trialDays} يومًا على باقة مميز للنشاط "${businessName}"؟\n\nالتجربة مرة واحدة لكل نشاط، وتبدأ بعد نشره. لا توجد بطاقة دفع أو خصومات تلقائية.`,
       )
     ) {
       return
@@ -40,10 +45,10 @@ export default function StartTrialButton({ businessName }: { businessName: strin
         </span>
         <div>
           <strong className={styles.trialCtaTitle}>
-            جرّب باقة مميز لمدة {SELLER_TRIAL_DAYS} يومًا مجانًا
+            جرّب باقة مميز لمدة {trialDays} يومًا مجانًا
           </strong>
           <p className={styles.trialCtaDesc}>
-            شارة مميز + العروض + أهلية الترند + إحصائيات أساسية + الرد على التقييمات. بدون بطاقة دفع أو خصم تلقائي.
+            المزايا المتاحة في التجربة: {featureLabels.join('، ')}. بدون بطاقة دفع أو خصم تلقائي.
           </p>
         </div>
       </div>
