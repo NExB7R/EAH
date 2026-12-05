@@ -239,3 +239,67 @@
   opacity: 0.6;
   cursor: wait;
 }
+
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid var(--gold-30);
+  border-radius: var(--radius-12);
+  background: var(--gold-06);
+}
+
+.confirmBox p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  line-height: 1.65;
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cancelBtn {
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--purple-2-20);
+  border-radius: var(--radius-10);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.73rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.cancelBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.actionError,
+.actionMessage {
+  margin: 10px 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-10);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.actionError {
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.07);
+  color: #ffb3b3;
+}
+
+.actionMessage {
+  border: 1px solid var(--teal-30);
+  background: var(--teal-06);
+  color: var(--teal-bright);
+}
