@@ -48,7 +48,7 @@ function normalizePlanFeatures(code: string, rawFeatures: unknown): PlanFeatureK
   const features = Array.isArray(rawFeatures)
     ? (rawFeatures.filter((feature): feature is PlanFeatureKey => typeof feature === 'string') as PlanFeatureKey[])
     : []
-  const normalized = features.filter((feature) => feature !== 'basic_stats')
+  const normalized: PlanFeatureKey[] = features.filter((feature) => feature !== 'basic_stats')
 
   if (code === 'basic') normalized.push('basic_stats')
   return [...new Set(normalized)]
