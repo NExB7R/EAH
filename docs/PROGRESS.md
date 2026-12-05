@@ -27,7 +27,7 @@
 - جرى فحص أسماء project-level environment variables في Vercel مع `decrypt=false` فقط، دون الوصول إلى قيم أي secret.
 - الموجود: `OPENROUTER_API_KEY` في Production وPreview وDevelopment. لم يظهر: `GEMINI_API_KEY` و`GROQ_API_KEY` و`CEREBRAS_API_KEY` و`OPENROUTER_MODEL` في جرد متغيرات المشروع. متغيرات الفريق المشتركة وبيئات المالك المحلية وGitHub Secrets لم تُفحص.
 - الكود لا يستخدم OpenRouter أو Gemini؛ ويسمح فقط بمزودين مباشرين Groq/Cerebras. لم يظهر مفتاح مزود مباشر في جرد متغيرات المشروع؛ متغيرات الفريق المشتركة وبيئات المالك المحلية وGitHub Actions secrets لم تُفحص، لذلك لا نؤكد توفر AI على الاستضافة قبل مراجعتها. إذا لم يوجد مفتاح مباشر، يضيف المالك واحدًا بعد اعتماد المورد.
-- يلزم حذف مفتاح OpenRouter من البيئات الثلاث وإلغاؤه عند المزود. حذف الكود وحده لا يلغي المفتاح. لم نتمكن من حذف متغير Vercel آليًا، ولم نحاول استبداله بقيمة فارغة أو إخفاءه.
+- [مستبدل بتوجيه المالك بتاريخ 2026-12-05] كانت الملاحظة التاريخية تطلب حذف مفتاح OpenRouter؛ لا تنفذها. التكامل استُعيد، والمفتاح يبقى كما هو حتى يصدر قرار انتقال محدد.
 - الجرد يخص project-level Vercel variables فقط؛ لم نتحقق من الملفات المحلية أو GitHub Actions secrets أو shared team variables. لا ترسل أي قيم سرية.
 - لم نضف مفتاحًا، ولم نُعد Gemini/OpenRouter، ولم تتغير إعدادات الاستضافة أو البيانات.
 
@@ -52,7 +52,7 @@
 - Quality Gate [47371884097](https://github.com/NExB7R/EAH/actions/runs/47371884097) وCodeQL [47371884145](https://github.com/NExB7R/EAH/actions/runs/47371884145) وInvariants [47371884102](https://github.com/NExB7R/EAH/actions/runs/47371884102) نجحت على SHA `c94031a876eda78fcad411855bedcfeba189a2a3`. شملت Quality Gate TypeScript وESLint وWebpack Build و49 ملف اختبار / 313 اختبارًا وStylelint وnpm audit للإنتاج (0 ثغرات) وKnip وjscpd. Context Map [47370609300](https://github.com/NExB7R/EAH/actions/runs/47370609300) نجح على SHA التطبيق `cb126f3dc74538baad6cd767e3fbab3e156f6a92` قبل تعديل workflow فقط.
 - أضيفت خطوة تشخيصية في CI تعرض تفاصيل شجرة الاعتمادات. ظهرت 11 حزمة انتقالية: حرجة `cross-spawn`، عالية `ws`، ومتوسطة `@typescript-eslint/eslint-plugin` و`@typescript-eslint/parser` و`@typescript-eslint/type-utils` و`@typescript-eslint/typescript-estree` و`@typescript-eslint/utils` و`fast-uri` و`minimatch` و`typescript-eslint` و`vite`. NPM أفاد بوجود إصلاح متاح لكلها؛ لم نطبق ترقية تلقائية أو نغير lockfile بعد. فحص الإنتاج فقط ما زال صفرًا.
 - RLS/pgTAP وmigrations وRLS Audit لم تُشغّل لغياب QA DB منفصلة؛ نجاح حارس CI لا يعني نجاح اختبارات قاعدة البيانات. فحص Prettier الشامل يظل معلوماتيًا مع 213 ملفًا من الديون القديمة.
-- إجراء مالك مطلوب: حذف `OPENROUTER_API_KEY` من Vercel Production وPreview وDevelopment وإلغاء المفتاح لدى OpenRouter. فُحصت أسماء المتغيرات فقط؛ `GEMINI_API_KEY` غير موجود في inventory الحالي ولم تُقرأ قيم سرية.
+- [تاريخي ومستبدل بتاريخ 2026-12-05] لم يعد حذف `OPENROUTER_API_KEY` مطلوبًا. التكامل عاد إلى الكود والمفتاح يظل موجودًا كما هو؛ لم تُقرأ أي قيمة سرية ولم تتغير إعدادات Vercel.
 - Cloudinary ما زال مستخدمًا للصور ويحتاج نقلًا آمنًا؛ GitHub تابع لـMicrosoft والانتقال إلى Codeberg مشروط برخصة يختارها المالك وCI بديل؛ Vercel يحتاج قرارًا؛ Chrome Push يمر عبر FCM؛ وOSM tile/CDN يحتاج تدقيقًا.
 - لم يحدث Deploy أو تعديل في Supabase أو Storage أو migrations أو بيانات الإنتاج أو إعدادات Vercel أو الأسرار. موانع الإطلاق تشمل QA DB وE2E والفحص البصري ومراجعة الاعتمادات الانتقالية والانتقالات الخارجية.
 

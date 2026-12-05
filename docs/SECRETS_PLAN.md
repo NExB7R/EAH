@@ -120,7 +120,7 @@
 
 - [ ] **🔴 Turnstile: Rotate Secret فوراً** ← 2026-10-08 exposure
 - [ ] Groq: امسح القديم → جديد
-- [ ] OPENROUTER_API_KEY: احذف متغير Vercel من Production وPreview وDevelopment وألغِ المفتاح لدى المزود (الكود لا يستخدمه الآن).
+- [مؤجل — لا تنفذ] OPENROUTER_API_KEY: التكامل مستعاد في الكود، والمتغير كان موجودًا في بيئات Vercel الثلاث في جرد 2026-12-05. لا تحذفه أو تلغه قبل قرار انتقال مستقل من المالك واجتياز اختبارات البديل.
 - [ ] Upstash: Rotate Token
 - [ ] Supabase: rotate service_role (بحذر شديد)
 - [ ] Cloudinary: rotate (لو مستخدم)
