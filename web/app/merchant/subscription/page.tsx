@@ -187,7 +187,7 @@ export default async function MerchantSubscriptionPage() {
       )}
 
       {/* Trial conversion reminder — no review or social post is required */}
-      {isTrial && daysLeft <= 15 && (
+      {isTrial && daysLeft !== null && daysLeft <= 15 && (
         <div className={styles.trialMsg}>
           <span className={styles.trialMsgIcon}>
             <SparklesIcon size={20} />
