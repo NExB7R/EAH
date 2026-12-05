@@ -65,6 +65,7 @@ export EAH_QA_TARGET_MODE="same-project-prelaunch"
 export EAH_PRELAUNCH_CONFIRMATION="I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB"
 export EAH_PRELAUNCH_BACKUP_MANIFEST="/absolute/path/to/manifest.json"
 export EAH_QA_SERVICE_ROLE_KEY="<the-current-EAH-service-role-key>"
+export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 ```
 
 - يجب أن يكون `NEXT_PUBLIC_SUPABASE_URL` هو EAH نفسه؛ فحص التطبيق وهدف Seeder يجب أن يتطابقا.
@@ -103,7 +104,7 @@ export EAH_E2E_ADMIN_PASSWORD="<your-existing-admin-password>"
 npm run test:e2e
 ```
 
-بيانات دخول الأدمن مطلوبة لاختبار لوحة الأدمن، وتبقى في البيئة المحلية فقط؛ لا يحفظها Seeder ولا ملف بيانات الاعتماد. اختبارات حسابات المشتري والبايع تقرأ بيانات الدفعة المحلية.
+بيانات دخول الأدمن مطلوبة لاختبار لوحة الأدمن، وتبقى في البيئة المحلية فقط؛ لا يحفظها Seeder ولا ملف بيانات الاعتماد. رقم الهاتف مطلوب قبل تشغيل Seeder للتحقق من هوية الأدمن الحالي، وكلمة المرور تُضاف محليًا قبل Playwright فقط. اختبارات حسابات المشتري والبايع تقرأ بيانات الدفعة المحلية.
 
 تأكد أن التطبيق يعمل على `localhost` وأن `DEMO_BYPASS_QA_FILTER=true` موجود عند تشغيل `next dev`. الحارس يرفض النشر البعيد، ويشترط التأكيد وBackup عندما يكون Project Ref هو EAH.
 
