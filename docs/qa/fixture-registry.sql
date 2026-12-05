@@ -1,5 +1,6 @@
 -- EAH QA fixture registry.
--- Install ONLY on a dedicated non-production Supabase project. Never apply to EAH production.
+-- Install on EAH pre-launch only AFTER creating and verifying the private local app-data backup and confirming Project Ref.
+-- A dedicated non-production Supabase project is also supported. Never run this file before reviewing the target.
 
 BEGIN;
 
@@ -81,7 +82,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.eah_qa_fixture_records TO service
 
 COMMIT;
 
--- Read-only verification on the isolated QA project:
+-- Read-only verification on the explicitly approved EAH pre-launch or non-production QA project:
 -- SELECT tablename, rowsecurity FROM pg_tables
 -- WHERE schemaname = 'public' AND tablename LIKE 'eah_qa_fixture_%'
 -- ORDER BY tablename;
