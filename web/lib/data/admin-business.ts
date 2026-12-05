@@ -122,7 +122,7 @@ export async function getBusinessById(id: string): Promise<AdminBusiness | null>
           .select('id, display_name, phone')
           .eq('id', b.owner_profile_id as string)
           .maybeSingle()
-      : Promise.resolve({ data: null }),
+      : Promise.resolve({ data: null, error: null }),
     supabase
       .from('business_contact_methods')
       .select('method_type, value, is_primary, sort_order')
