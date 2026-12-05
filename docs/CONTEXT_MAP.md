@@ -285,7 +285,7 @@
 | `data/audit.ts` | getUserAuditEvents | — |
 | `data/badges.ts` | getBadgeCatalogWithStatus, runBadgeChecks | EAH — Badges Data |
 | `data/business-completeness.ts` | computeBusinessCompleteness, getGradeLabel | EAH — Business Completeness (2026-11-09) |
-| `data/business-detail.ts` | computeIsOpenNow, isBusinessOwner, getBusinessDetail, getBuexport, computeReviewStats, … | EAH — Business Detail (Full Page Data) |
+| `data/business-detail.ts` | computeIsOpenNow, isBusinessOwner, getBusinessDetail, getBusinessReviews, computeReviewStats, … | EAH — Business Detail (Full Page Data) |
 | `data/business-owner-constraint.ts` | isBusinessOwnerUniqueConflict | Identifies the database-level one-business-per-owner constraint. |
 | `data/businesses.ts` | getPublishedBusinesses, getApprovedHomeCustomBusinessTypes, getPublishedBusinessCount, getFeaturedBusinesses, getNewBusinesses, … | EAH — Data Fetching Layer |
 | `data/comments.ts` | getComments, getRootCommentId, isFollowingThread, getThreadFollowers, getMyFollowingRootIds | EAH — Comments Data Layer |
