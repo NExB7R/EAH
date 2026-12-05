@@ -22,36 +22,47 @@ export type SubscriptionEntitlementSnapshot = {
   } | null
 }
 
-/** Pure eligibility rule shared by public placement and admin controls. */
+function isCurrentSubscription(status: string, isTrial: boolean): boolean {
+  return (status === 'active' && !isTrial) || (status === 'trial' && isTrial)
+}
+
+function isWithinSubscriptionWindow(
+  startsAt: string | null,
+  expiresAt: string | null,
+  nowMs: number,
+): boolean {
+  const start = startsAt === null ? null : new Date(startsAt).getTime()
+  const end = expiresAt === null ? null : new Date(expiresAt).getTime()
+  const hasStarted = start === null || (Number.isFinite(start) && start <= nowMs)
+  const hasNotExpired = end === null || (Number.isFinite(end) && end > nowMs)
+  return hasStarted && hasNotExpired
+}
+
+/**
+ * Shared feature entitlement for paid subscriptions and explicitly marked
+ * trials. A trial receives only the features recorded on its actual plan.
+ */
 export function hasActivePaidPlanFeature(
   subscription: SubscriptionEntitlementSnapshot | null,
   feature: PaidPlanFeature,
   nowMs = Date.now(),
 ): boolean {
-  if (!subscription) return false
+  if (!subscription || !isCurrentSubscription(subscription.status, subscription.is_trial)) {
+    return false
+  }
 
   const plan = subscription.plan
   const features = Array.isArray(plan?.features) ? plan.features : []
   const price = Number(plan?.price_egp ?? 0)
-  const startsAt = subscription.starts_at ? new Date(subscription.starts_at).getTime() : null
-  const expiresAt = subscription.expires_at ? new Date(subscription.expires_at).getTime() : null
-  const hasStarted =
-    startsAt === null || (Number.isFinite(startsAt) && startsAt <= nowMs)
-  const hasNotExpired =
-    expiresAt === null || (Number.isFinite(expiresAt) && expiresAt > nowMs)
 
   return (
-    subscription.status === 'active' &&
-    !subscription.is_trial &&
     plan?.is_active === true &&
     Number.isFinite(price) &&
     price > 0 &&
-    hasStarted &&
-    hasNotExpired &&
-    features.includes(feature)
+    features.includes(feature) &&
+    isWithinSubscriptionWindow(subscription.starts_at, subscription.expires_at, nowMs)
   )
 }
-
 
 export type BusinessInsightSubscription = {
   status: string
@@ -61,13 +72,14 @@ export type BusinessInsightSubscription = {
   plan: {
     price_egp: number | string | null
     features: unknown
+    is_active?: boolean
   } | null
 }
 
 /**
- * Business insight generation follows the persisted plan entitlement rather
- * than plan-code labels, which vary across the active monthly/term catalogue.
- * Only a paid, active, non-trial plan with full_stats may generate reports.
+ * Insight generation follows the persisted plan features. A trial may use
+ * advanced insights only when its actual trial plan explicitly includes
+ * full_stats; the current featured_monthly trial does not include that feature.
  */
 export function hasBusinessInsightAccess(
   subscription: BusinessInsightSubscription | null,
@@ -75,25 +87,21 @@ export function hasBusinessInsightAccess(
   nowMs = Date.now(),
 ): boolean {
   if (isAdmin) return true
-
-  if (!subscription || subscription.status !== 'active' || subscription.is_trial) {
+  if (!subscription || !isCurrentSubscription(subscription.status, subscription.is_trial)) {
     return false
   }
 
   const plan = subscription.plan
   const price = Number(plan?.price_egp ?? 0)
   const features = Array.isArray(plan?.features) ? plan.features : []
-  if (!Number.isFinite(price) || price <= 0 || !features.includes('full_stats')) {
+  if (
+    plan?.is_active === false ||
+    !Number.isFinite(price) ||
+    price <= 0 ||
+    !features.includes('full_stats')
+  ) {
     return false
   }
 
-  const startsAt =
-    subscription.starts_at === null ? null : new Date(subscription.starts_at).getTime()
-  const expiresAt =
-    subscription.expires_at === null ? null : new Date(subscription.expires_at).getTime()
-
-  const hasStarted = startsAt === null || (Number.isFinite(startsAt) && startsAt <= nowMs)
-  const hasNotExpired = expiresAt === null || (Number.isFinite(expiresAt) && expiresAt > nowMs)
-
-  return hasStarted && hasNotExpired
+  return isWithinSubscriptionWindow(subscription.starts_at, subscription.expires_at, nowMs)
 }
