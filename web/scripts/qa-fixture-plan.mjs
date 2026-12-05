@@ -199,6 +199,45 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     { key: 'media-outsider-logo', businessKey: 'merchant-outsider-public', mediaType: 'logo', storagePath: '/qa/eah-qa-pharmacy.svg', altText: 'شعار تجريبي — نشاط صيدلية', sortOrder: 0 },
   ]
 
+  const notifications = [
+    {
+      key: 'notification-admin-system',
+      userKey: 'super_admin',
+      type: 'admin',
+      title: 'إشعار إداري تجريبي',
+      body: 'رسالة داخلية لاختبار مركز إشعارات الأدمن.',
+      deepLink: '/admin',
+      readAt: null,
+    },
+    {
+      key: 'notification-buyer-announcement',
+      userKey: 'customer',
+      type: 'announcement',
+      title: 'إعلان تجريبي للمشتري',
+      body: 'إعلان اصطناعي لعرض حالة الإشعار غير المقروء.',
+      deepLink: '/announcements',
+      readAt: null,
+    },
+    {
+      key: 'notification-buyer-read-order',
+      userKey: 'customer',
+      type: 'order_status',
+      title: 'تحديث طلب تجريبي',
+      body: 'إشعار مقروء لاختبار حالة read_at.',
+      deepLink: '/account/orders',
+      readAt: '2026-12-05T08:00:00.000Z',
+    },
+    {
+      key: 'notification-merchant-order',
+      userKey: 'merchant_owner',
+      type: 'order_new',
+      title: 'طلب اختبار جديد',
+      body: 'طلب تجريبي بحالة مرسل — لا تتواصل مع المشتري.',
+      deepLink: '/merchant/orders',
+      readAt: null,
+    },
+  ]
+
   return {
     businesses,
     branches,
@@ -210,5 +249,6 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     media,
     contacts,
     orders,
+    notifications,
   }
 }

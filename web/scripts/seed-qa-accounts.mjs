@@ -308,6 +308,25 @@ async function createCommentLike(supabase, registry, commentId, userId, item) {
   }
 }
 
+async function createNotificationRecord(supabase, registry, userId, item) {
+  const { data, error } = await supabase.from('notifications').insert({
+    user_id: userId,
+    notification_type: item.type,
+    title: item.title,
+    body: item.body,
+    deep_link: item.deepLink,
+    read_at: item.readAt,
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA notification ' + item.key)
+  try {
+    await registry.add('notifications', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('notifications').delete().eq('id', data.id)
+    throw failure
+  }
+  return { id: data.id, key: item.key, userId, type: item.type, readAt: item.readAt }
+}
+
 async function createOrderRequest(supabase, registry, businessId, customerId, item) {
   const { data: existingStats, error: existingStatsError } = await supabase
     .from('customer_order_stats')
@@ -445,6 +464,13 @@ async function main() {
       await createOrderReaction(supabase, registry, order, order.customerId)
     }
 
+    const notifications = []
+    for (const definition of plan.notifications) {
+      const userId = userIds.get(definition.userKey)
+      if (!userId) throw new Error('Missing QA user for notification ' + definition.key)
+      notifications.push(await createNotificationRecord(supabase, registry, userId, definition))
+    }
+
     const contacts = []
     for (const definition of plan.contacts) {
       const businessId = activityIds.get(definition.businessKey)
@@ -509,6 +535,7 @@ async function main() {
       media,
       contacts,
       orders,
+      notifications,
     }
     writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
     chmodSync(credentialsPath, 0o600)
@@ -523,6 +550,7 @@ async function main() {
       media_count: media.length,
       contact_method_count: contacts.length,
       order_count: orders.length,
+      notification_count: notifications.length,
       registered_record_count: registry.count,
       coverage: [
         'three-roles',
@@ -537,6 +565,7 @@ async function main() {
         'reserved-test-whatsapp-destination',
         'public-example-invalid-social-contact-links',
         'buyer-sent-order-with-customer-stats-and-audit-reaction',
+        'admin-buyer-merchant-in-app-notification-states',
         'static-local-logo-cover-gallery-menu-assets',
         'active-draft-expired-offer-states',
         'root-comment-and-merchant-reply',
@@ -546,7 +575,7 @@ async function main() {
 
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
-      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders.')
+      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications.')
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')
     console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)

@@ -110,6 +110,17 @@ test('creates one sent order for the buyer on the order-enabled merchant activit
   assert.match(plan.orders[0].orderCode, /^E2E-A1B2C3D4-/)
 })
 
+test('covers admin, buyer and merchant in-app notifications with read and unread states', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  assert.deepEqual(plan.notifications.map((item) => [item.key, item.userKey, item.type, item.readAt === null]), [
+    ['notification-admin-system', 'super_admin', 'admin', true],
+    ['notification-buyer-announcement', 'customer', 'announcement', true],
+    ['notification-buyer-read-order', 'customer', 'order_status', false],
+    ['notification-merchant-order', 'merchant_owner', 'order_new', true],
+  ])
+  assert.ok(plan.notifications.every((item) => item.deepLink.startsWith('/')))
+})
+
 test('creates a root comment, a merchant reply, thread follows and a third-party like', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   const root = plan.comments.find((comment) => comment.key === 'comment-root')
