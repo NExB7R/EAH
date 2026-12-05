@@ -13,6 +13,7 @@ The Netlify project currently shows:
 - Production branch: `netlify-prod-lock`.
 - Allowed branch preview: `netlify-qa` only.
 - Pull Request previews still appeared enabled in the last screenshot; disable them before any build.
+- Owner confirmed `Lock production deploys to Git`; the Manage summary still displayed `auto publishing on` while the app remained `Not published yet`. Keep the Production branch inert and never push to it.
 
 ## Required for the core application runtime
 
@@ -65,7 +66,7 @@ Do not run Seeder, Cleanup, Playwright E2E, Supabase migrations, or cron schedul
 3. Create the variables above in Netlify, scoped only to `netlify-qa`; keep server-only keys secret and never prefix them with `NEXT_PUBLIC_`.
 4. For any feature whose provider isn't configured, keep that feature out of the QA scope rather than inserting placeholder credentials.
 5. Review Netlify usage/activity and the exact branch commit SHA.
-6. Only then synchronize the QA branch to the reviewed `main` commit and allow one deliberate private Branch Deploy build.
+6. Re-check the current `main` SHA and compare it with the last verified QA SHA (`f88533061d984bdb5d0fa1de77dadfc870a6af1a`). Only then synchronize the QA branch to the reviewed `main` commit and allow one deliberate private Branch Deploy build.
 7. Test read-only pages first. Before testing any DB-writing action, complete the existing same-project pre-launch Backup, migration, RLS/pgTAP, and fixture-registry gates described in `docs/TEST_ENVIRONMENT.md`. A private preview does not isolate or clone Supabase data.
 
 ## Build/publish guardrails
