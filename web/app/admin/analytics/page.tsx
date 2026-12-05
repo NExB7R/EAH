@@ -109,16 +109,6 @@ export default async function AdminAnalyticsPage({
             hint="قاعدة العرض القابلة للإدارة والتفعيل"
           />
           <GrowthMetric
-            label="حسابات بايع جديدة"
-            value={fmt(growth.supply.newMerchants)}
-            hint="أدوار بايع أُنشئت خلال الفترة"
-          />
-          <GrowthMetric
-            label="حسابات مشتري جديدة"
-            value={fmt(growth.supply.newCustomers)}
-            hint="أدوار مشتري أُنشئت خلال الفترة"
-          />
-          <GrowthMetric
             label="كشوف بيانات التواصل"
             value={fmt(growth.demand.contactReveals)}
             hint="مرات إظهار قناة هاتف/واتساب؛ لا تعني مكالمات مكتملة"
@@ -166,6 +156,9 @@ export default async function AdminAnalyticsPage({
           </p>
           <p className={styles.growthNote}>
             <strong>الإيراد:</strong> لا يوجد تحصيل إلكتروني/سجل مدفوعات موصول. موافقة الأدمن على الباقة ليست رقم إيراد، لذلك لن نحسب قيمة مالية غير مثبتة.
+          </p>
+          <p className={styles.growthNote}>
+            <strong>تسجيل الحسابات:</strong> لا نعرض أعداد حسابات البايع والمشتري حاليًا؛ لا توجد علامة موثوقة تفصل هويات QA عن الحسابات الحقيقية في مصدر الأدوار.
           </p>
         </div>
       </section>
