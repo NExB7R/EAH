@@ -40,7 +40,7 @@ export default function StartTrialButton({ businessName }: { businessName: strin
         </span>
         <div>
           <strong className={styles.trialCtaTitle}>
-            جرّب باقة مميز ${SELLER_TRIAL_DAYS} يومًا مجانًا
+            جرّب باقة مميز لمدة {SELLER_TRIAL_DAYS} يومًا مجانًا
           </strong>
           <p className={styles.trialCtaDesc}>
             شارة مميز + العروض + أهلية الترند + إحصائيات أساسية + الرد على التقييمات. بدون بطاقة دفع أو خصم تلقائي.
