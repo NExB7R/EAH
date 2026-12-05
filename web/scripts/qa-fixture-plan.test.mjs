@@ -20,9 +20,10 @@ test('builds synthetic credentials in the same phone-to-email format used by EAH
   assert.throws(() => buildQaAuthIdentity('010123'), /Egyptian mobile number/)
 })
 
-test('uses only three approved roles while providing two merchant identities', () => {
-  assert.deepEqual([...new Set(QA_ACCOUNT_DEFINITIONS.map((account) => account.role))].sort(), ['customer', 'merchant', 'super_admin'])
+test('creates only buyer and merchant fixtures; the existing sole admin is a separate actor', () => {
+  assert.deepEqual([...new Set(QA_ACCOUNT_DEFINITIONS.map((account) => account.role))].sort(), ['customer', 'merchant'])
   assert.equal(QA_ACCOUNT_DEFINITIONS.filter((account) => account.role === 'merchant').length, 2)
+  assert.equal(QA_ACCOUNT_DEFINITIONS.some((account) => account.key === 'super_admin'), false)
 })
 
 test('covers an admin ownerless draft and an ownerless published activity', () => {
@@ -34,7 +35,7 @@ test('covers an admin ownerless draft and an ownerless published activity', () =
   assert.match(draft?.slug || '', /^eah-qa-test-/)
   assert.equal(published?.ownerId, null)
   assert.equal(published?.published, true)
-  assert.match(published?.slug || '', /^eah-e2e-public-/)
+  assert.match(published?.slug || '', /^eah-qa-test-/)
 })
 
 test('separates two merchant-owned businesses for ownership-boundary scenarios', () => {
