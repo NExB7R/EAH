@@ -6,6 +6,7 @@ import SubscriptionRow from './subscription-row'
 import SubscriptionFilters from './subscription-filters'
 import styles from './subscriptions.module.css'
 import { requireSuccessfulQuery } from '@/lib/data/query-result'
+import { getSubscriptionExpiryState } from '@/lib/data/subscription-expiry'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,8 @@ type Row = {
   starts_at: string | null
   expires_at: string | null
   is_expired: boolean
-  plan: { name_ar: string; price_egp: number; duration_days: number } | null
+  is_permanent_basic: boolean
+  plan: { code: string; name_ar: string; price_egp: number; duration_days: number } | null
   business: { name: string; slug: string } | null
 }
 
@@ -27,7 +29,7 @@ async function getSubscriptions(): Promise<Row[]> {
     .select(
       `
       id, status, is_trial, starts_at, expires_at,
-      plan:subscription_plans(name_ar, price_egp, duration_days),
+      plan:subscription_plans(code, name_ar, price_egp, duration_days),
       business:businesses(name, slug)
     `,
     )
@@ -39,13 +41,21 @@ async function getSubscriptions(): Promise<Row[]> {
     'تعذر تحميل الاشتراكات. حاول إعادة تحميل الصفحة.',
   )
   const nowMs = Date.now()
-  return (data as unknown as Omit<Row, 'is_expired'>[]).map((row) => {
-    const expiresAt = row.expires_at ? new Date(row.expires_at).getTime() : null
-    const is_expired =
-      (row.status === 'active' || row.status === 'trial') &&
-      expiresAt !== null &&
-      (!Number.isFinite(expiresAt) || expiresAt <= nowMs)
-    return { ...row, is_expired }
+  return (data as unknown as Omit<Row, 'is_expired' | 'is_permanent_basic'>[]).map((row) => {
+    const expiryState = getSubscriptionExpiryState(
+      {
+        status: row.status,
+        isTrial: row.is_trial,
+        planCode: row.plan?.code ?? null,
+        expiresAt: row.expires_at,
+      },
+      nowMs,
+    )
+    return {
+      ...row,
+      is_expired: expiryState.isExpired,
+      is_permanent_basic: expiryState.isPermanentBasic,
+    }
   })
 }
 
