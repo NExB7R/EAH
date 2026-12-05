@@ -23,7 +23,7 @@
 5. بعد Backup فقط، تطبيق migration `2026-11-20-can-interact-scope-authenticated-user.sql` أولًا، ثم migrations حدود النشاط الأب والموارد التابعة وRPC البحث بالترتيب الموضح في `docs/qa/README.md`. ثبّت امتداد `pgtap` في schema `extensions` ثم اجتز اختبار `can-interact-scope.test.sql` (9 assertions) واختبار `public-qa-fixture-boundary.test.sql` (85 assertions)، بإجمالي 94 assertion. لا تثبيت Registry ولا Seed قبل نجاحهما.
 6. بعد نجاح pgTAP، تثبيت `docs/qa/fixture-registry.sql` والتحقق من وجود الجدولين وRLS وservice_role grants.
 7. لا يكتب Seeder إلا بيانات batch جديدة. لا يستخدم حساب الأدمن الحالي كFixture ولا يغير بياناته؛ يطابق هاتف الأدمن المحلي مع Profile وAuth وRPC قبل استعماله كفاعل.
-8. جميع أنشطة QA تستخدم `eah-qa-test-<batch>-...`، وتظهر في التطوير المحلي فقط مع `NODE_ENV=development` و`DEMO_BYPASS_QA_FILTER=true`. قبل أي كتابة، يختبر Seeder عبر anon/publishable key أن helper العام وREST وRPC البحث والعروض والموارد التابعة لا تكشف عينة QA تاريخية.
+8. جميع أنشطة QA تستخدم `eah-qa-test-<batch>-...`، وتظهر في التطوير المحلي فقط مع `NODE_ENV=development` و`DEMO_BYPASS_QA_FILTER=true`. قبل أي كتابة، يختبر Seeder عبر anon/publishable key أن helper العام وREST وRPC البحث والعروض والموارد التابعة لا تكشف عينة QA تاريخية. وبعد إنشاء الدفعة كاملة يعيد الفحص على كل نشاط جديد وعروضه وكل موارده التابعة قبل تحويل batch إلى `ready`؛ أي تسرب يحولها إلى `cleanup_failed`.
 9. التنظيف محصور بالـIDs المسجلة في Registry وبعبارة تأكيد خاصة بالدفعة؛ لا يمس سجلات QA التاريخية أو الأنشطة الحقيقية. زيادة `order_counters` تبقى محفوظة عمدًا ولا تُخفض أبدًا.
 
 ### حدود Backup
