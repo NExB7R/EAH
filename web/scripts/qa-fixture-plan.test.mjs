@@ -67,6 +67,15 @@ test('uses only an explicitly fictional reserved WhatsApp test destination', () 
   assert.match(destinations[0], /^\+1202555010[1-9]$/)
 })
 
+test('covers published local-only logo, cover, gallery and menu assets without remote image services', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  const ownerMedia = plan.media.filter((item) => item.businessKey === 'merchant-owner-public')
+  assert.deepEqual(ownerMedia.map((item) => item.mediaType), ['logo', 'cover', 'gallery', 'menu'])
+  assert.ok(plan.media.every((item) => item.storagePath.startsWith('/qa/')))
+  assert.ok(plan.media.some((item) => item.storagePath === '/qa/eah-qa-menu.svg'))
+  assert.ok(plan.media.every((item) => item.altText && item.altText.includes('تجريب')))
+})
+
 test('creates active, draft and expired offer states with explicit dates', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   assert.deepEqual(plan.offers.map((offer) => [offer.key, offer.published, offer.startOffsetDays, offer.endOffsetDays]), [

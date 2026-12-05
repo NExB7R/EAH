@@ -8,10 +8,10 @@ export const QA_ACCOUNT_DEFINITIONS = Object.freeze([
 ])
 
 export const QA_BUSINESS_DEFINITIONS = Object.freeze([
-  { key: 'admin-ownerless-draft', suffix: 'admin-ownerless-draft', name: 'نشاط أدمن تجريبي — مسودة بلا مالك', ownerKey: null, published: false, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
-  { key: 'admin-ownerless-public', suffix: 'admin-ownerless-public', name: 'نشاط أدمن تجريبي — منشور بلا مالك', ownerKey: null, published: true, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
-  { key: 'merchant-owner-public', suffix: 'merchant-owner-public', name: 'نشاط بايع تجريبي — مالك', ownerKey: 'merchant_owner', published: true, isOpen: true, acceptsOrders: true, whatsapp: '+12025550101', ordersEnabled: true },
-  { key: 'merchant-outsider-public', suffix: 'merchant-outsider-public', name: 'نشاط بايع تجريبي — حساب آخر', ownerKey: 'merchant_outsider', published: true, isOpen: false, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
+  { key: 'admin-ownerless-draft', suffix: 'admin-ownerless-draft', name: 'نشاط أدمن تجريبي — مسودة بلا مالك', businessType: 'misc', ownerKey: null, published: false, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
+  { key: 'admin-ownerless-public', suffix: 'admin-ownerless-public', name: 'نشاط أدمن تجريبي — منشور بلا مالك', businessType: 'misc', ownerKey: null, published: true, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
+  { key: 'merchant-owner-public', suffix: 'merchant-owner-public', name: 'نشاط بايع تجريبي — مالك', businessType: 'restaurant', ownerKey: 'merchant_owner', published: true, isOpen: true, acceptsOrders: true, whatsapp: '+12025550101', ordersEnabled: true },
+  { key: 'merchant-outsider-public', suffix: 'merchant-outsider-public', name: 'نشاط بايع تجريبي — حساب آخر', businessType: 'pharmacy', ownerKey: 'merchant_outsider', published: true, isOpen: false, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
 ])
 
 export function buildQaFixturePlan(batchCode, accountIds) {
@@ -139,6 +139,14 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     { key: 'comment-like-outsider', commentKey: 'comment-root', userKey: 'merchant_outsider' },
   ]
 
+  const media = [
+    { key: 'media-owner-logo', businessKey: 'merchant-owner-public', mediaType: 'logo', storagePath: '/qa/eah-qa-restaurant.svg', altText: 'شعار تجريبي — نشاط مطعم', sortOrder: 0 },
+    { key: 'media-owner-cover', businessKey: 'merchant-owner-public', mediaType: 'cover', storagePath: '/qa/eah-qa-delivery.svg', altText: 'غلاف تجريبي — نشاط مطعم', sortOrder: 0 },
+    { key: 'media-owner-gallery', businessKey: 'merchant-owner-public', mediaType: 'gallery', storagePath: '/qa/eah-qa-misc.svg', altText: 'صورة معرض تجريبية', sortOrder: 1 },
+    { key: 'media-owner-menu', businessKey: 'merchant-owner-public', mediaType: 'menu', storagePath: '/qa/eah-qa-menu.svg', altText: 'قائمة تجريبية — ليست قائمة بيع حقيقية', sortOrder: 1 },
+    { key: 'media-outsider-logo', businessKey: 'merchant-outsider-public', mediaType: 'logo', storagePath: '/qa/eah-qa-pharmacy.svg', altText: 'شعار تجريبي — نشاط صيدلية', sortOrder: 0 },
+  ]
+
   return {
     businesses,
     branches,
@@ -147,5 +155,6 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     comments,
     commentThreadFollows,
     commentLikes,
+    media,
   }
 }
