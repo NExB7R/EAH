@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { orderSchema, orderHasContent } from '@/lib/validations/order'
+import { verifyOrderAttachmentProof } from '@/lib/order-attachment-security'
 import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { canAcceptInAppOrders } from '@/lib/data/order-availability'
@@ -198,40 +199,72 @@ export async function submitOrder(
     mime?: string
   }
   const attachments: Attachment[] = []
+  let invalidAttachment = false
   if (d.attachments_json) {
     try {
-      const parsedAtt = JSON.parse(d.attachments_json)
+      const parsedAtt: unknown = JSON.parse(d.attachments_json)
       if (Array.isArray(parsedAtt)) {
-        for (const a of parsedAtt.slice(0, 5)) {
-          if (!a || typeof a !== 'object') continue
-          const obj = a as {
+        for (const candidate of parsedAtt.slice(0, 5)) {
+          if (!candidate || typeof candidate !== 'object') {
+            invalidAttachment = true
+            continue
+          }
+          const obj = candidate as {
             type?: unknown
             url?: unknown
             size?: unknown
             duration_sec?: unknown
             mime?: unknown
+            proof?: unknown
           }
           if (
-            (obj.type === 'image' || obj.type === 'voice') &&
-            typeof obj.url === 'string' &&
-            obj.url.startsWith('https://') &&
-            typeof obj.size === 'number' &&
-            obj.size > 0 &&
-            obj.size <= 5_000_000
+            (obj.type !== 'image' && obj.type !== 'voice') ||
+            typeof obj.url !== 'string' ||
+            !Number.isSafeInteger(obj.size) ||
+            typeof obj.size !== 'number' ||
+            typeof obj.mime !== 'string' ||
+            typeof obj.proof !== 'string'
           ) {
-            attachments.push({
-              type: obj.type,
-              url: obj.url,
-              size: obj.size,
-              duration_sec: typeof obj.duration_sec === 'number' ? obj.duration_sec : undefined,
-              mime: typeof obj.mime === 'string' ? obj.mime : undefined,
-            })
+            invalidAttachment = true
+            continue
           }
+
+          const proofInput = {
+            userId: user.id,
+            url: obj.url,
+            size: obj.size,
+            mime: obj.mime,
+            kind: obj.type,
+            ...(obj.type === 'voice' && typeof obj.duration_sec === 'number'
+              ? { durationSec: obj.duration_sec }
+              : {}),
+          } as const
+          if (!verifyOrderAttachmentProof(proofInput, obj.proof)) {
+            invalidAttachment = true
+            continue
+          }
+
+          attachments.push({
+            type: obj.type,
+            url: obj.url,
+            size: obj.size,
+            mime: obj.mime,
+            ...(obj.type === 'voice' ? { duration_sec: obj.duration_sec as number } : {}),
+          })
         }
+      } else {
+        invalidAttachment = true
       }
     } catch {
-      // ignore malformed
+      invalidAttachment = true
     }
+  }
+
+  if (invalidAttachment) {
+    return { ok: false, error: 'أحد المرفقات غير صالح أو انتهت صلاحيته؛ ارفعه مرة أخرى.' }
+  }
+  if ((d.items_summary ?? '').trim().length < 3 && attachments.length === 0) {
+    return { ok: false, error: 'ارفع مرفقًا صالحًا أو اكتب تفاصيل الطلب.' }
   }
 
   // ═══════════════════════════════════════════════════════════════════

@@ -4,6 +4,7 @@ import { lookup as dnsLookup } from 'node:dns/promises'
 import { Buffer } from 'node:buffer'
 import { request as httpsRequest } from 'node:https'
 import { isIP } from 'node:net'
+import { detectOrderVoiceFormat } from '@/lib/order-attachment-utils'
 
 const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME
 const API_KEY = process.env.CLOUDINARY_API_KEY
@@ -79,12 +80,128 @@ export async function uploadImage(
   }
 }
 
+export type OrderVoiceUploadResult =
+  | { ok: true; url: string; durationSeconds: number }
+  | { ok: false; error: string }
+
+async function destroyCloudinaryVideo(publicId: string): Promise<boolean> {
+  if (!CLOUD_NAME || !API_KEY || !API_SECRET) return false
+
+  const timestamp = Math.floor(Date.now() / 1000)
+  const signature = sign({ public_id: publicId, timestamp }, API_SECRET)
+  const body = new URLSearchParams({
+    public_id: publicId,
+    timestamp: String(timestamp),
+    signature,
+    api_key: API_KEY,
+  })
+
+  try {
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/destroy`, {
+      method: 'POST',
+      body,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(15_000),
+    })
+    if (!response.ok) return false
+    const data = (await response.json()) as { result?: string }
+    return data.result === 'ok' || data.result === 'not found'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Upload order voice through Cloudinary's signed API. The browser MIME type is
+ * checked against the actual container bytes, and Cloudinary's measured media
+ * duration is authoritative (never the client-supplied duration).
+ */
+export async function uploadOrderVoice(
+  file: File,
+  folder: string,
+  maxSizeBytes = 5 * 1024 * 1024,
+  maxDurationSeconds = 60,
+): Promise<OrderVoiceUploadResult> {
+  if (!CLOUD_NAME || !API_KEY || !API_SECRET) {
+    return { ok: false, error: 'رفع المرفقات الصوتية غير متاح مؤقتًا' }
+  }
+  if (file.size <= 0 || file.size > maxSizeBytes) {
+    return { ok: false, error: 'حجم الملف الصوتي غير صالح أو أكبر من المسموح' }
+  }
+
+  let bytes: Buffer
+  try {
+    bytes = Buffer.from(await file.arrayBuffer())
+  } catch {
+    return { ok: false, error: 'تعذر قراءة الملف الصوتي' }
+  }
+
+  const detected = detectOrderVoiceFormat(bytes, file.type)
+  if (!detected) {
+    return { ok: false, error: 'محتوى الملف لا يطابق صيغة صوت مدعومة' }
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000)
+  const signature = sign({ folder, timestamp }, API_SECRET)
+  const formData = new FormData()
+  formData.append(
+    'file',
+    new Blob([new Uint8Array(bytes)], { type: detected.mimeType }),
+    `voice.${detected.extension}`,
+  )
+  formData.append('api_key', API_KEY)
+  formData.append('timestamp', String(timestamp))
+  formData.append('folder', folder)
+  formData.append('signature', signature)
+
+  try {
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`, {
+      method: 'POST',
+      body: formData,
+      signal: AbortSignal.timeout(20_000),
+    })
+    const data = (await response.json()) as {
+      secure_url?: string
+      public_id?: string
+      duration?: number
+    }
+
+    if (!response.ok || !data.secure_url || !data.public_id) {
+      return { ok: false, error: 'فشل رفع الملف الصوتي؛ حاول مرة أخرى' }
+    }
+
+    const duration = data.duration
+    if (
+      typeof duration !== 'number' ||
+      !Number.isFinite(duration) ||
+      duration <= 0 ||
+      duration > maxDurationSeconds
+    ) {
+      const removed = await destroyCloudinaryVideo(data.public_id)
+      if (!removed) {
+        console.error('[order-upload] rejected voice asset cleanup failed')
+      }
+      return {
+        ok: false,
+        error:
+          typeof duration === 'number' && duration > maxDurationSeconds
+            ? 'مدة التسجيل الصوتي لا يجب أن تتجاوز 60 ثانية'
+            : 'تعذر التحقق من مدة التسجيل الصوتي',
+      }
+    }
+
+    return { ok: true, url: data.secure_url, durationSeconds: duration }
+  } catch {
+    return { ok: false, error: 'فشل الاتصال بخدمة رفع الملفات' }
+  }
+}
+
 const REMOTE_IMAGE_TIMEOUT_MS = 8_000
 const REMOTE_MAX_REDIRECTS = 3
 
 type RemoteImageType = {
-  mimeType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif'
-  extension: 'jpg' | 'png' | 'webp' | 'avif'
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif' | 'image/heic'
+  extension: 'jpg' | 'png' | 'webp' | 'avif' | 'heic'
 }
 type ResolvedAddress = { address: string; family: number }
 
@@ -227,6 +344,16 @@ function detectRemoteImageType(bytes: Buffer): RemoteImageType | null {
     bytes.toString('ascii', 8, 12) === 'WEBP'
   ) {
     return { mimeType: 'image/webp', extension: 'webp' }
+  }
+
+  if (
+    bytes.length >= 12 &&
+    bytes.toString('ascii', 4, 8) === 'ftyp' &&
+    ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1'].some((brand) =>
+      bytes.subarray(8, Math.min(bytes.length, 32)).includes(Buffer.from(brand)),
+    )
+  ) {
+    return { mimeType: 'image/heic', extension: 'heic' }
   }
 
   if (

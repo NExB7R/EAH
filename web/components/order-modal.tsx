@@ -24,6 +24,7 @@ type Attachment = {
   size: number
   duration_sec?: number
   mime?: string
+  proof: string
 }
 
 type Props = {
@@ -162,9 +163,11 @@ export default function OrderModal({
         url?: string
         size?: number
         mime?: string
+        duration_sec?: number
+        proof?: string
         error?: string
       }
-      if (!res.ok || !data.ok || !data.url) {
+      if (!res.ok || !data.ok || !data.url || !data.proof) {
         setMsg(data.error ?? 'فشل الرفع')
         return
       }
@@ -175,6 +178,8 @@ export default function OrderModal({
           url: data.url!,
           size: data.size ?? file.size,
           mime: data.mime ?? file.type,
+          duration_sec: data.duration_sec,
+          proof: data.proof,
         },
       ])
     } catch {

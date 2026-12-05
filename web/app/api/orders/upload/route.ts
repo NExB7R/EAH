@@ -1,48 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { uploadImage, uploadOrderVoice } from '@/lib/cloudinary'
+import { createOrderAttachmentProof } from '@/lib/order-attachment-security'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 
-// ═══════════════════════════════════════════════════════════════════
-// Customer order attachment upload
-// - image: max 5MB, image/*
-// - voice: max 5MB, audio/*, max 60s (client sends duration)
-// Uses Cloudinary (already configured for avatars/business images).
-// ═══════════════════════════════════════════════════════════════════
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 const MAX_SIZE = 5 * 1024 * 1024
+const MAX_BODY_SIZE = MAX_SIZE + 256 * 1024
 const ALLOWED_IMAGE = ['image/jpeg', 'image/png', 'image/webp', 'image/heic']
 const ALLOWED_AUDIO = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg', 'audio/m4a']
 
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
-const UPLOAD_PRESET = process.env.CLOUDINARY_UPLOAD_PRESET
-const API_KEY = process.env.CLOUDINARY_API_KEY
-const API_SECRET = process.env.CLOUDINARY_API_SECRET
-
-async function cloudinaryUpload(
-  file: File,
-  resourceType: 'image' | 'video',
-): Promise<{ url: string } | { error: string }> {
-  if (!CLOUD_NAME) return { error: 'Cloudinary مش مضبوط' }
-
-  const fd = new FormData()
-  fd.append('file', file)
-  fd.append('upload_preset', UPLOAD_PRESET ?? 'eah_unsigned')
-  fd.append('folder', 'eah/orders')
-
-  const url = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`
-  try {
-    const res = await fetch(url, { method: 'POST', body: fd })
-    const data = (await res.json()) as {
-      secure_url?: string
-      error?: { message?: string }
-    }
-    if (!res.ok || !data.secure_url) {
-      return { error: data.error?.message ?? 'فشل الرفع' }
-    }
-    return { url: data.secure_url }
-  } catch {
-    return { error: 'فشل الاتصال بـ Cloudinary' }
-  }
+function errorResponse(error: string, status: number, retryAfter?: number) {
+  return NextResponse.json(
+    { ok: false, error },
+    retryAfter ? { status, headers: { 'Retry-After': String(retryAfter) } } : { status },
+  )
 }
 
 export async function POST(req: NextRequest) {
@@ -50,49 +24,88 @@ export async function POST(req: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return NextResponse.json({ ok: false, error: 'لازم تسجل دخول' }, { status: 401 })
+  if (!user || user.is_anonymous) return errorResponse('لازم تسجل دخول', 401)
+
+  const contentLength = Number(req.headers.get('content-length') ?? '0')
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_SIZE) {
+    return errorResponse('حجم الطلب أكبر من المسموح', 413)
+  }
 
   const rl = await checkRateLimit(strictLimiter, `order-upload:${user.id}`, {
     failClosed: true,
   })
   if (!rl.ok) {
-    return NextResponse.json({ ok: false, error: rl.error }, { status: 429 })
+    const unavailable = rl.error.startsWith('تعذر')
+    return errorResponse(rl.error, unavailable ? 503 : 429, unavailable ? 60 : undefined)
   }
 
-  const formData = await req.formData()
+  let formData: FormData
+  try {
+    formData = await req.formData()
+  } catch {
+    return errorResponse('بيانات الملف غير صحيحة', 400)
+  }
+
   const file = formData.get('file')
-  const kind = String(formData.get('kind') ?? 'image')
-
-  if (!(file instanceof File)) {
-    return NextResponse.json({ ok: false, error: 'ملف مفقود' }, { status: 400 })
+  const kind = formData.get('kind')
+  if (!(file instanceof File)) return errorResponse('ملف مفقود', 400)
+  if (kind !== 'image' && kind !== 'voice') {
+    return errorResponse('نوع المرفق غير مدعوم', 415)
   }
-
-  if (file.size > MAX_SIZE) {
-    return NextResponse.json({ ok: false, error: 'الحجم كبير (5MB max)' }, { status: 413 })
+  if (file.size <= 0 || file.size > MAX_SIZE) {
+    return errorResponse('حجم الملف يجب أن يكون أكبر من صفر وأقل من 5MB', 413)
   }
 
   const mime = file.type
-  const isImage = kind === 'image' && ALLOWED_IMAGE.includes(mime)
-  const isVoice = kind === 'voice' && ALLOWED_AUDIO.includes(mime)
+  if (kind === 'image') {
+    if (!ALLOWED_IMAGE.includes(mime)) return errorResponse('صيغة الصورة غير مدعومة', 415)
+    const uploaded = await uploadImage(file, 'eah/orders', MAX_SIZE)
+    if (!uploaded.ok) return errorResponse(uploaded.error, 415)
 
-  if (!isImage && !isVoice) {
-    return NextResponse.json({ ok: false, error: 'نوع الملف مش مدعوم' }, { status: 415 })
+    try {
+      const proof = createOrderAttachmentProof({
+        userId: user.id,
+        url: uploaded.url,
+        size: file.size,
+        mime,
+        kind: 'image',
+      })
+      return NextResponse.json({
+        ok: true,
+        url: uploaded.url,
+        size: file.size,
+        mime,
+        kind,
+        proof,
+      })
+    } catch {
+      return errorResponse('تعذر اعتماد المرفق؛ أعد المحاولة', 503)
+    }
   }
 
-  // Voice → Cloudinary "video" resource type
-  const resourceType: 'image' | 'video' = isVoice ? 'video' : 'image'
-  const res = await cloudinaryUpload(file, resourceType)
+  if (!ALLOWED_AUDIO.includes(mime)) return errorResponse('صيغة الصوت غير مدعومة', 415)
+  const uploaded = await uploadOrderVoice(file, 'eah/orders', MAX_SIZE, 60)
+  if (!uploaded.ok) return errorResponse(uploaded.error, 415)
 
-  if ('error' in res) {
-    return NextResponse.json({ ok: false, error: res.error }, { status: 500 })
+  try {
+    const proof = createOrderAttachmentProof({
+      userId: user.id,
+      url: uploaded.url,
+      size: file.size,
+      mime,
+      kind: 'voice',
+      durationSec: uploaded.durationSeconds,
+    })
+    return NextResponse.json({
+      ok: true,
+      url: uploaded.url,
+      size: file.size,
+      mime,
+      kind,
+      duration_sec: uploaded.durationSeconds,
+      proof,
+    })
+  } catch {
+    return errorResponse('تعذر اعتماد المرفق؛ أعد المحاولة', 503)
   }
-
-  return NextResponse.json({
-    ok: true,
-    url: res.url,
-    size: file.size,
-    mime,
-    kind,
-    api_key_present: !!API_KEY && !!API_SECRET, // diagnostic only
-  })
 }

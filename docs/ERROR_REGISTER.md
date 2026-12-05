@@ -3,6 +3,7 @@
 ## استكمال هندسة اختبارات ما قبل الإطلاق — 2026-12-05
 
 | المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
+| ORDER-ATTACHMENT-TRUST-01 | FIXED IN CODE — CI VERIFICATION PENDING | مسار الرفع كان يعتمد على MIME المرسل من المتصفح ويستخدم Upload Preset غير موقّع، ولا يتحقق فعليًا من مدة الصوت. Server Action كان يقبل روابط HTTPS اعتباطية داخل المرفقات. | تم تحويل رفع الصور/الصوت إلى توقيع الخادم، وفحص بصمات الصور/الصوت، والتحقق من مدة الصوت بقياس Cloudinary بحد 60 ثانية، وإرفاق HMAC قصير العمر مرتبط بحساب الرافع والرابط والحجم والنوع، والتحقق منه قبل حفظ الطلب. يلزم نجاح CI واختبار E2E مع رفع صوت/صورة وحساب غير مالك وحساب آخر. |
 |---|---|---|---|
 | QA-SAME-PROJECT-PRELAUNCH-GUARD | CODE IMPLEMENTED — CI RUN 47557163758 IN PROGRESS AT LAST CHECK | تم تجهيز حارس لاستخدام Project Ref الحالي فقط عند مطابقة URL وProject Ref وURL التطبيق، مع وضع `same-project-prelaunch` وعبارة تأكيد ثابتة وmanifest لنسخة حديثة لا تتجاوز 7 أيام، وصلاحيات ملفات محلية خاصة وبصمات SHA-256. | لا تُشغّل أي Seed/Cleanup حتى إنشاء Backup محليًا وتثبيت Registry بعده. لا كتابة أو DDL نفذت على Supabase. |
 | QA-PRELAUNCH-BACKUP | CODE IMPLEMENTED — NOT RUN | أداة `npm run qa:backup:prelaunch` تنشئ roles/schema/data وmanifest. ملفات Auth وStorage المُدارة مستبعدة من Supabase CLI dump؛ هذه نسخة حماية لبيانات التطبيق وليست PITR أو استعادة كاملة. | تشغيل الأداة محليًا باستخدام `SUPABASE_DB_URL`، ومراجعة الملفات الخاصة والبصمات. لا تشارك Connection String أو المفاتيح. |
