@@ -83,7 +83,7 @@ test('blocks EAH if a verified backup is missing', () => {
 test('blocks EAH if a backup checksum is changed after manifest creation', () => {
   const backup = createBackupFixture()
   try {
-    writeFileSync(join(backup.directory, 'data.sql'), '-- changed after backup\n', { mode: 0o600 })
+    writeFileSync(join(backup.directory, 'data.sql'), '-- verified fixture backup: data.SQL\n', { mode: 0o600 })
     assert.throws(() => assertQaProjectTarget({
       supabaseUrl: eahUrl,
       allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
@@ -91,6 +91,23 @@ test('blocks EAH if a backup checksum is changed after manifest creation', () =>
       prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
       backupManifestPath: backup.manifestPath,
     }), /checksum does not match/)
+  } finally {
+    rmSync(backup.directory, { recursive: true, force: true })
+  }
+})
+
+
+test('blocks a backup file whose size no longer matches the manifest', () => {
+  const backup = createBackupFixture()
+  try {
+    writeFileSync(join(backup.directory, 'data.sql'), '-- shortened backup\n', { mode: 0o600 })
+    assert.throws(() => assertQaProjectTarget({
+      supabaseUrl: eahUrl,
+      allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
+      targetMode: EAH_PRELAUNCH_TARGET_MODE,
+      prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
+      backupManifestPath: backup.manifestPath,
+    }), /unexpected size/)
   } finally {
     rmSync(backup.directory, { recursive: true, force: true })
   }
