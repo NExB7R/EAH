@@ -2235,3 +2235,16 @@
 - وسّعنا فحص Seeder للقراءة المجهولة ليغطي 15 جدولًا تابعًا: الموارد المرتبطة بالنشاط، والتفاعلات الخاصة على مستوى المنصة، والعروض والوسائط والمحتوى.
 - أضيف شرط تغطية صريح: لا ينجح فحص ما قبل البذر إذا لم يستعلم عن كل جدول مطلوب، حتى لو كانت نتيجة جدول ما فارغة.
 - الكود ينتظر CI؛ migrations وحدود RLS في القاعدة لم تُطبق، ولا Registry أو Seed أو Cleanup. pgTAP بعد migrations يظل شرطًا مستقلًا ولا يستبدله فحص Seeder.
+
+---
+
+## 2026-12-05 — وضع الاستضافة المؤقتة وقفل النشر
+
+- **قرار المالك:** استخدام Netlify مؤقتًا حتى مراجعة 16 ديسمبر 2026، مع منع أي Production deployment على Netlify أو Vercel أو أي مزود إلا بطلب صريح من المالك. العودة إلى Vercel في 16 ديسمبر نقطة مراجعة وليست تصريح نشر.
+- **Vercel:** أُضيف `git.deploymentEnabled: false` في `web/vercel.json` لتعطيل Git deployments لكل الفروع، مع الاحتفاظ بإعدادات Cron السبعة كما هي. Commit: `2badd1a79c9f9259c2452df71953126653391ef6`. فحص سجل مشروع Vercel بعده لم يجد أي Deployment خلال نافذة التحقق؛ لا تغيير في Project settings أو الأسرار أو الدومينات أو الـdeployment السابق.
+- **Netlify:** أُنشئ `netlify.toml` في جذر المستودع مع `base = "web"`، وحاجز `ignore` لسياقي `production` و`deploy-preview`؛ الهدف هو branch deploy خاص لفرع `main` فقط. Commit إعداد الدليل: `2d21a1f95929fea03cf9974de5febb329055c2da`، وCommit حاجز السياقات: `5ed442d076225fe4ae93c1f74238eebff29a7080`.
+- **حالة التنفيذ:** لم يتم إنشاء/ربط موقع Netlify أو إدخال متغيرات بيئة أو تشغيل Build/Deploy؛ لا يوجد Netlify account connector متاح في هذه الجلسة. يحتاج المالك إلى ربط GitHub بـNetlify وإعداد الموقع Private، واختيار Production branch مختلف عن `main` وتفعيل branch deploy لـ`main` فقط. يجب التحقق من بناء Next.js وSSR وServer Actions والصلاحيات والرفع قبل اعتبار الاستضافة صالحة.
+- **البيانات والخدمات:** لا نقل أو تعديل لـSupabase، ولا migrations أو Seed/Cleanup أو Storage، ولا تغيير أسرار أو AI/Cloudinary. متغيرات Netlify — إن لزمت — توضع من واجهة Netlify في branch-deploy context فقط وبعد تحديد أسماء المتغيرات المطلوبة. لا تنسخ Production vars كاملة.
+- **الجدولة:** إعداد Cron الحالي محفوظ في `web/vercel.json`؛ لا نفترض تشغيل أي Cron على Netlify branch preview. لا تضف Scheduler آخر في الوضع المؤقت.
+- **المورد والامتثال:** سُجلت حدود Netlify Free (300 credits شهريًا؛ branch deployment لا يستهلك deploy credits بينما compute/bandwidth/requests تستهلك) في `docs/RESOURCE_BUDGET.md`. أُضيف Netlify إلى سجل الموردين باعتباره مؤقتًا وغير مكتمل المراجعة؛ لا بيانات عميل حقيقية أو إطلاق عام قبل استكمال DPA/subprocessors ومناطق المعالجة.
+- **التحقق:** تم فحص إعدادات Vercel من API ولم يظهر Deployment جديد بعد قفل Git. لم يجرِ Netlify live build أو runtime test أو deployment؛ هذه النقاط `BLOCKED — OWNER CONNECTION REQUIRED`، وليست نجاحًا.
