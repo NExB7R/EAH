@@ -17,6 +17,9 @@ function toHostname(value: string | undefined): string | null {
   }
 }
 
+// Netlify does not add noindex to Branch Deploys; keep non-production previews out of search indexes.
+const noIndexNetlifyPreview = process.env.NETLIFY === 'true' && process.env.CONTEXT !== 'production'
+
 const serverActionOrigins = [
   process.env.NEXT_PUBLIC_SITE_URL,
   process.env.VERCEL_PROJECT_PRODUCTION_URL,
@@ -76,6 +79,9 @@ const nextConfig: NextConfig = {
           },
           { key: 'Cross-Origin-Embedder-Policy', value: 'unsafe-none' },
           { key: 'Origin-Agent-Cluster', value: '?1' },
+          ...(noIndexNetlifyPreview
+            ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }]
+            : []),
         ],
       },
     ]
