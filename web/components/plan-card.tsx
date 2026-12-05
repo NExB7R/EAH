@@ -17,6 +17,7 @@ type Props = {
   plan: SubscriptionPlan
   ctaHref: string
   ctaLabel: string
+  trialAvailable?: boolean
 }
 
 function getDurationLabel(days: number): string {
@@ -36,7 +37,7 @@ function getDurationLabel(days: number): string {
   }
 }
 
-export default function PlanCard({ plan, ctaHref, ctaLabel }: Props) {
+export default function PlanCard({ plan, ctaHref, ctaLabel, trialAvailable = false }: Props) {
   const isFree = plan.price_egp === 0
   const hasFullStats = plan.features.includes('full_stats')
   const hasBusinessSupport = plan.features.includes('dedicated_support')
@@ -81,7 +82,8 @@ export default function PlanCard({ plan, ctaHref, ctaLabel }: Props) {
         </span>
       </div>
 
-      {plan.code === SELLER_TRIAL_PLAN_CODE &&
+      {trialAvailable &&
+        plan.code === SELLER_TRIAL_PLAN_CODE &&
         Number.isInteger(plan.trial_days) &&
         plan.trial_days > 0 &&
         plan.trial_days <= 365 &&
