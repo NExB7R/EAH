@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { lstatSync, readFileSync, statSync } from 'node:fs'
+import { lstatSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
 export const EAH_PRODUCTION_PROJECT_REF = 'npmpiivmdksdirrumbmt'
@@ -43,7 +43,7 @@ export function verifyPrelaunchBackupManifest({
     throw new Error('The backup manifest must be a regular file with private permissions (0600).')
   }
   const backupDirectory = dirname(fullManifestPath)
-  const directoryStat = statSync(backupDirectory)
+  const directoryStat = lstatSync(backupDirectory)
   if ((directoryStat.mode & 0o077) !== 0) {
     throw new Error('The backup directory must be private (0700).')
   }
