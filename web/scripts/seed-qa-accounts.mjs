@@ -308,6 +308,76 @@ async function createCommentLike(supabase, registry, commentId, userId, item) {
   }
 }
 
+async function createOrderRequest(supabase, registry, businessId, customerId, item) {
+  const { data: existingStats, error: existingStatsError } = await supabase
+    .from('customer_order_stats')
+    .select('profile_id')
+    .eq('profile_id', customerId)
+    .maybeSingle()
+  if (existingStatsError) throw new Error('Could not inspect QA customer order statistics.')
+  if (existingStats) throw new Error('Fresh QA customer already has order statistics; refusing to overwrite them.')
+
+  const now = Date.now()
+  const { data, error } = await supabase.from('order_requests').insert({
+    business_id: businessId,
+    customer_profile_id: customerId,
+    order_code: item.orderCode,
+    status: 'sent',
+    items: item.items,
+    notes: item.notes,
+    customer_name: item.customerName,
+    customer_phone: item.customerPhone,
+    customer_area: item.customerArea,
+    customer_address: item.customerAddress,
+    delivery_address: item.customerAddress,
+    secondary_phone: null,
+    payment_method: item.paymentMethod,
+    attachments: [],
+    deadline_at: new Date(now + item.deadlineMinutes * 60 * 1000).toISOString(),
+    expected_delivery_at: new Date(now + item.expectedDeliveryMinutes * 60 * 1000).toISOString(),
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create QA order ' + item.key)
+
+  try {
+    await registry.add('order_requests', item.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('customer_order_stats').delete().eq('profile_id', customerId)
+    await supabase.from('order_requests').delete().eq('id', data.id)
+    throw failure
+  }
+
+  try {
+    // The order trigger creates this aggregate row. Register its known primary key
+    // before verifying it so a failed verification never leaves an untracked row.
+    await registry.add('customer_order_stats', 'customer-order-stats:' + item.key, { profile_id: customerId })
+  } catch (failure) {
+    await supabase.from('customer_order_stats').delete().eq('profile_id', customerId)
+    throw failure
+  }
+  const { data: stats, error: statsError } = await supabase.from('customer_order_stats')
+    .select('profile_id').eq('profile_id', customerId).maybeSingle()
+  if (statsError || !stats) throw new Error('The order insert did not create the expected customer_order_stats row.')
+
+  return { id: data.id, key: item.key, orderCode: item.orderCode, customerId, businessId, status: 'sent' }
+}
+
+async function createOrderReaction(supabase, registry, order, customerId) {
+  const { data, error } = await supabase.from('order_reactions').insert({
+    order_id: order.id,
+    actor_type: 'customer',
+    actor_id: customerId,
+    action: 'created',
+    metadata: { order_code: order.orderCode, fixture: true },
+  }).select('id').single()
+  if (error || !data) throw new Error('Could not create the QA order audit reaction.')
+  try {
+    await registry.add('order_reactions', 'order-reaction:' + order.key, { id: data.id })
+  } catch (failure) {
+    await supabase.from('order_reactions').delete().eq('id', data.id)
+    throw failure
+  }
+}
+
 async function setBatchStatus(supabase, batchId, status, summary) {
   const { error } = await supabase.from('eah_qa_fixture_batches').update({
     status,
@@ -362,6 +432,17 @@ async function main() {
       const businessId = activityIds.get(definition.businessKey)
       if (!businessId) throw new Error('Missing QA activity for settings ' + definition.key)
       await createOrderSettings(supabase, registry, businessId, definition)
+    }
+
+    const orders = []
+    for (const definition of plan.orders) {
+      const businessId = activityIds.get(definition.businessKey)
+      const customerId = userIds.get(definition.customerKey)
+      if (!businessId || !customerId) throw new Error('Missing QA activity or customer for order ' + definition.key)
+      orders.push(await createOrderRequest(supabase, registry, businessId, customerId, definition))
+    }
+    for (const order of orders) {
+      await createOrderReaction(supabase, registry, order, order.customerId)
     }
 
     const contacts = []
@@ -427,6 +508,7 @@ async function main() {
       comments,
       media,
       contacts,
+      orders,
     }
     writeFileSync(credentialsPath, JSON.stringify(credentials, null, 2), { encoding: 'utf8', mode: 0o600 })
     chmodSync(credentialsPath, 0o600)
@@ -440,6 +522,7 @@ async function main() {
       comment_count: comments.length,
       media_count: media.length,
       contact_method_count: contacts.length,
+      order_count: orders.length,
       registered_record_count: registry.count,
       coverage: [
         'three-roles',
@@ -453,6 +536,7 @@ async function main() {
         'order-enabled-and-disabled',
         'reserved-test-whatsapp-destination',
         'public-example-invalid-social-contact-links',
+        'buyer-sent-order-with-customer-stats-and-audit-reaction',
         'static-local-logo-cover-gallery-menu-assets',
         'active-draft-expired-offer-states',
         'root-comment-and-merchant-reply',
@@ -462,7 +546,7 @@ async function main() {
 
     console.log('QA fixture batch ' + batchCode + ' is ready on the isolated QA project.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
-      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers and ' + comments.length + ' comments.')
+      branches.length + ' branches, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders.')
     console.log('Credentials saved locally with mode 0600: ' + credentialsPath)
     console.log('The WhatsApp destination is a fictional 202-555-01xx test number; no message is sent by the seeder.')
     console.log('Preview cleanup: npm run qa:fixtures -- cleanup --batch ' + batchCode)

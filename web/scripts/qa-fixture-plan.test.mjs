@@ -97,6 +97,19 @@ test('creates active, draft and expired offer states with explicit dates', () =>
   assert.ok(plan.offers.every((offer) => offer.businessKey === 'merchant-owner-public'))
 })
 
+test('creates one sent order for the buyer on the order-enabled merchant activity', () => {
+  const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
+  assert.equal(plan.orders.length, 1)
+  assert.equal(plan.orders[0].businessKey, 'merchant-owner-public')
+  assert.equal(plan.orders[0].customerKey, 'customer')
+  assert.equal(plan.orders[0].status, 'sent')
+  assert.equal(plan.orders[0].paymentMethod, 'cash')
+  assert.equal(plan.orders[0].deadlineMinutes, 60)
+  assert.equal(plan.orders[0].expectedDeliveryMinutes, 120)
+  assert.equal(plan.orders[0].customerPhone, '+12025550102')
+  assert.match(plan.orders[0].orderCode, /^E2E-A1B2C3D4-/)
+})
+
 test('creates a root comment, a merchant reply, thread follows and a third-party like', () => {
   const plan = buildQaFixturePlan('a1b2c3d4', accountIds)
   const root = plan.comments.find((comment) => comment.key === 'comment-root')

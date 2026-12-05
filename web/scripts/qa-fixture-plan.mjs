@@ -74,8 +74,8 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       key: 'order-settings:' + business.key,
       businessKey: business.key,
       enabled: business.ordersEnabled,
-      deadlineMinutes: 10,
-      deliveryEtaMinutes: 30,
+      deadlineMinutes: 60,
+      deliveryEtaMinutes: 120,
       offlineMode: false,
       autoAccept: false,
     }))
@@ -146,6 +146,25 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     },
   ]
 
+  const orders = [
+    {
+      key: 'order-customer-sent',
+      businessKey: 'merchant-owner-public',
+      customerKey: 'customer',
+      orderCode: 'E2E-' + batchCode.toUpperCase() + '-01',
+      customerName: 'مشتري اختبار EAH',
+      customerPhone: '+12025550102',
+      customerArea: 'شبين القناطر',
+      customerAddress: 'عنوان اختباري — لا تتعامل معه',
+      items: 'طلب اختباري — وجبة واحدة',
+      notes: 'بيانات اصطناعية للاختبار فقط. لا تنفذ الطلب ولا تتواصل مع أي شخص.',
+      paymentMethod: 'cash',
+      status: 'sent',
+      deadlineMinutes: 60,
+      expectedDeliveryMinutes: 120,
+    },
+  ]
+
   const comments = [
     {
       key: 'comment-root',
@@ -190,5 +209,6 @@ export function buildQaFixturePlan(batchCode, accountIds) {
     commentLikes,
     media,
     contacts,
+    orders,
   }
 }
