@@ -24,7 +24,7 @@ The Netlify project currently shows:
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | Existing EAH Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Current Supabase publishable/anon-compatible key consumed by the app |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret, server-only | Server-side service client; bypasses RLS, never expose to browser |
-| `NEXT_PUBLIC_SITE_URL` | Public | Set to `https://netlify-qa--eah-app.netlify.app`; used for canonical URLs and Server Actions origin allowlist |
+| `NEXT_PUBLIC_SITE_URL` | Public | Set to the exact private Branch Deploy URL shown by Netlify after `main` is selected; used for canonical URLs and the Server Actions origin allowlist |
 | `UPSTASH_REDIS_REST_URL` | Secret/config | Shared rate-limiting backend URL |
 | `UPSTASH_REDIS_REST_TOKEN` | Secret | Shared rate-limiting token |
 
@@ -68,7 +68,7 @@ Do not run Seeder, Cleanup, Playwright E2E, Supabase migrations, or cron schedul
 3. Create the variables above in Netlify, scoped only to the `main` branch-deploy context; keep server-only keys secret and never prefix them with `NEXT_PUBLIC_`.
 4. For any feature whose provider isn't configured, keep that feature out of the QA scope rather than inserting placeholder credentials.
 5. Review Netlify usage/activity and verify that Production branch remains `netlify-prod-lock`.
-6. Change the sole allowed Branch preview from `netlify-qa` to `main`. Do not merge the stale `netlify-qa` branch into `main`; `main` is the single source of truth. This branch change may trigger a preview build, so do it only after all environment variables are saved.
+6. Change the sole allowed Branch preview from `netlify-qa` to `main`. Do not merge the stale `netlify-qa` branch into `main`; `main` is the single source of truth. After Netlify displays the `main` preview URL, set `NEXT_PUBLIC_SITE_URL` to that exact URL and trigger the one deliberate preview build only after all environment variables are saved.
 7. Verify the branch preview URL and exact commit SHA. Test read-only pages first.
 8. Before testing any DB-writing action, complete the existing same-project pre-launch Backup, migration, RLS/pgTAP, and fixture-registry gates described in `docs/TEST_ENVIRONMENT.md`. A private preview does not isolate or clone Supabase data.
 
