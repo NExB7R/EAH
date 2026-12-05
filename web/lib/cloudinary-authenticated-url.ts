@@ -92,14 +92,16 @@ export function parseAuthenticatedOrderAssetUrl(
       assetSegments.length < 3 ||
       assetSegments[0] !== 'eah' ||
       assetSegments[1] !== 'orders' ||
-      assetSegments.some((segment) => !safeSegment(segment))
+      assetSegments.slice(0, -1).some((segment) => !safeSegment(segment))
     ) return null
 
     const filename = assetSegments[assetSegments.length - 1]!
     const extensionIndex = filename.lastIndexOf('.')
     if (extensionIndex <= 0) return null
+    const fileStem = filename.slice(0, extensionIndex)
+    if (!safeSegment(fileStem)) return null
     const format = filename.slice(extensionIndex + 1).toLowerCase()
-    const publicId = [...assetSegments.slice(0, -1), filename.slice(0, extensionIndex)].join('/')
+    const publicId = [...assetSegments.slice(0, -1), fileStem].join('/')
     const allowedFormats = resourceType === 'image' ? IMAGE_FORMATS : VOICE_FORMATS
     if (!allowedFormats.has(format)) return null
 
