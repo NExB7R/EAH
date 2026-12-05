@@ -2376,3 +2376,12 @@
 - **Advisor snapshot:** no critical-severity security findings were returned; warnings remain (14 anon-executable and 69 authenticated-executable SECURITY DEFINER functions, leaked-password protection disabled). Performance warnings include 149 multiple-permissive-policy findings and 4 RLS init-plan findings. These require targeted review, not blanket privilege revocation.
 - **Backup blocker:** local Session Pooler DNS resolved but TCP port 5432 timed out; Docker is absent; temporary Supabase CLI v2 execution crashed with `Illegal instruction`. No backup or manifest exists. Supabase Free has no automatic daily backups; the CLI logical dump remains a gate before database mutations.
 - **Safety:** Supabase connector checks were read-only. No live SQL changes, migrations, pgTAP installation, registry, seed, cleanup, Auth/Storage operations, or public deployment occurred.
+
+## Remote encrypted pre-launch backup prepared — 2026-12-06
+
+- Owner approved preparing a remote backup route so the export runs on a GitHub-hosted runner rather than the local workstation.
+- Added manual-only workflow `.github/workflows/prelaunch-encrypted-backup.yml` and runbook `docs/operations/REMOTE_BACKUP_WORKFLOW.md`.
+- Workflow is restricted to `main`, requires explicit manual confirmation, validates the EAH Session Pooler target, runs the existing guarded backup script, age-encrypts before upload, uploads ciphertext/checksum only, and removes plaintext from the ephemeral runner.
+- Because EAH's GitHub repository is public, Actions artifacts are downloadable by repository readers. Only ciphertext is uploaded; the age private identity stays exclusively with the owner. Artifact retention is seven days and the owner must download it promptly.
+- Pending owner setup: create GitHub Environment `eah-prelaunch-backup`, restrict it to `main`, add environment secrets `SUPABASE_DB_URL` and `EAH_BACKUP_AGE_RECIPIENT`. The latter is the public age recipient; never upload the private identity.
+- **Not run:** no backup artifact/manifest exists yet. No database writes, migrations, RLS changes, Registry DDL, Seed/Cleanup, Auth/Storage changes, Netlify Build, or Production deployment occurred.
