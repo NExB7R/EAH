@@ -16,6 +16,7 @@ import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import SubscribeButton from './subscribe-button'
 import StartTrialButton from './start-trial-button'
+import { SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
 import styles from './subscription.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -70,6 +71,17 @@ export default async function MerchantSubscriptionPage() {
 
   const isTrial = !isExpired && (subscription?.is_trial || subscription?.status === 'trial')
   const isBasic = isExpired || currentCode === 'basic'
+  const sellerTrialPlan = plans.find(
+    (plan) =>
+      plan.code === SELLER_TRIAL_PLAN_CODE &&
+      plan.price_egp > 0 &&
+      Number.isInteger(plan.trial_days) &&
+      plan.trial_days > 0 &&
+      plan.trial_days <= 365,
+  )
+  const sellerTrialFeatureLabels = sellerTrialPlan
+    ? sellerTrialPlan.features.map((feature) => FEATURE_LABEL[feature]).filter(Boolean)
+    : []
 
   return (
     <div className={styles.page}>
@@ -139,7 +151,14 @@ export default async function MerchantSubscriptionPage() {
       {subscription?.trial_available &&
         !isTrial &&
         !subscription.pending_request &&
-        business.name && <StartTrialButton businessName={business.name} />}
+        business.name &&
+        sellerTrialPlan && (
+          <StartTrialButton
+            businessName={business.name}
+            trialDays={sellerTrialPlan.trial_days}
+            featureLabels={sellerTrialFeatureLabels}
+          />
+        )}
 
       {subscription?.pending_request && !isPending && (
         <div className={styles.trialMsg} role="status">
