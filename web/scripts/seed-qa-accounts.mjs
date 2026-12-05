@@ -195,6 +195,107 @@ async function ensurePublicQaBoundary(serviceClient, supabaseUrl) {
   }
 }
 
+async function ensureSeededBatchHiddenFromPublic(serviceClient, supabaseUrl, businesses) {
+  if (!Array.isArray(businesses) || businesses.length === 0) {
+    throw new Error('The new QA batch has no businesses to verify.')
+  }
+
+  const publicKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!publicKey) {
+    throw new Error('A public publishable/anon key is required for the post-seed visibility check.')
+  }
+
+  const publicClient = createClient(supabaseUrl, publicKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+  const verifiedChildTables = ['offers', ...Object.keys(QA_PUBLIC_CHILD_VISIBILITY_SCOPES)]
+  const reports = []
+
+  for (const business of businesses) {
+    const [
+      helperResult,
+      businessResult,
+      searchResult,
+      offerResult,
+      commentRowsResult,
+    ] = await Promise.all([
+      publicClient.rpc('is_public_non_qa_business', { p_business_id: business.id }),
+      publicClient.from('businesses').select('id').eq('id', business.id).maybeSingle(),
+      publicClient.rpc('search_businesses', {
+        p_query: business.name.slice(0, 120),
+        p_type: null,
+        p_area: null,
+        p_sort: 'relevance',
+        p_limit: 100,
+        p_offset: 0,
+      }),
+      publicClient.from('offers').select('id').eq('business_id', business.id).limit(1),
+      serviceClient.from('business_comments').select('id').eq('business_id', business.id).limit(501),
+    ])
+
+    if (helperResult.error) {
+      throw new Error('The public parent-visibility helper failed for newly seeded business ' + business.key + '.')
+    }
+    if (businessResult.error) {
+      throw new Error('Could not verify the newly seeded business through public REST.')
+    }
+    if (searchResult.error || !Array.isArray(searchResult.data)) {
+      throw new Error('The public discovery RPC failed for newly seeded business ' + business.key + '.')
+    }
+    if (offerResult.error || !Array.isArray(offerResult.data)) {
+      throw new Error('Could not verify public offer visibility for newly seeded business ' + business.key + '.')
+    }
+    if (commentRowsResult.error || !Array.isArray(commentRowsResult.data) || commentRowsResult.data.length > 500) {
+      throw new Error('Could not resolve bounded comment IDs for newly seeded business ' + business.key + '.')
+    }
+
+    const visibleChildTables = []
+    if (offerResult.data.length > 0) visibleChildTables.push('offers')
+    const commentIds = commentRowsResult.data.map((row) => row.id)
+
+    for (const [table, spec] of Object.entries(QA_PUBLIC_CHILD_VISIBILITY_SCOPES)) {
+      if (spec.relation === 'comments' && commentIds.length === 0) continue
+
+      let query = publicClient.from(table).select(spec.column)
+      if (spec.relation === 'business') {
+        query = query.eq(spec.column, business.id)
+      } else if (spec.relation === 'comments') {
+        query = query.in(spec.column, commentIds)
+      } else {
+        throw new Error('Unknown public QA child relation for table: ' + table)
+      }
+
+      const { data, error } = await query.limit(1)
+      // No SELECT privilege is a safe denial; all other errors fail closed.
+      if (error && error.code !== '42501') {
+        throw new Error('Could not verify public visibility of ' + table + ' for QA business ' + business.key + '.')
+      }
+      if (!error && (!Array.isArray(data) || data.length > 0)) {
+        visibleChildTables.push(table)
+      }
+    }
+
+    assertQaFixturesHiddenFromPublic({
+      businessVisible: businessResult.data !== null,
+      parentHelperExposesQa: helperResult.data !== false,
+      discoveryExposesQa: searchResult.data.some((row) =>
+        row.id === business.id ||
+        (typeof row.slug === 'string' &&
+          (row.slug.toLowerCase().startsWith('qa-test-') ||
+            row.slug.toLowerCase().startsWith('eah-qa-test-'))),
+      ),
+      visibleChildTables,
+      verifiedChildTables,
+    })
+
+    reports.push({ key: business.key, checkedChildTables: verifiedChildTables.length })
+  }
+
+  return reports
+}
+
 async function ensureRegistry(supabase) {
   const checks = await Promise.all([
     supabase.from('eah_qa_fixture_batches').select('id', { count: 'exact', head: true }),
@@ -1075,6 +1176,10 @@ async function main() {
       await createCommentLike(supabase, registry, rootCommentId, userId, definition)
     }
 
+    // Verify the exact rows created by this batch are hidden from anonymous
+    // REST/RPC readers before the batch is marked ready.
+    const publicVisibilityReport = await ensureSeededBatchHiddenFromPublic(supabase, supabaseUrl, activities)
+
     const credentialsPath = resolve(webDirectory, '.qa-test-credentials-' + batchCode + '.local.json')
     const credentials = {
       warning: 'Temporary isolated QA credentials. Never commit or use them for real activity.',
@@ -1125,6 +1230,7 @@ async function main() {
       trial_status: trial.status,
       trial_skip_reason: trial.reason,
       registered_record_count: registry.count,
+      public_visibility_report: publicVisibilityReport,
       coverage: [
         'three-roles',
         'two-merchants',
@@ -1152,6 +1258,7 @@ async function main() {
     })
 
     console.log('QA fixture batch ' + batchCode + ' is ready on the EAH pre-launch project.')
+    console.log('Anonymous public visibility verified for ' + publicVisibilityReport.length + ' QA businesses and ' + publicVisibilityReport[0]?.checkedChildTables + ' child-resource tables per business.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
       branches.length + ' branches, ' + locations.length + ' map locations, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements and ' + businessActivities.length + ' favorite/follow interactions.')
     console.log('Basic subscriptions: ' + basicSubscriptions.status + ' (' + basicSubscriptions.subscriptions.length + ').')
