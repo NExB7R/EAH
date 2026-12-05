@@ -770,14 +770,13 @@ async function createOptionalBasicSubscriptions(supabase, registry, businesses) 
     if (retireTrialError) throw new Error('Could not retire the owner-triggered QA trial for ' + item.key)
 
     const startsAt = new Date()
-    const expiresAt = new Date(startsAt.getTime() + plan.duration_days * 24 * 60 * 60 * 1000)
     const { data, error: insertError } = await supabase.from('business_subscriptions').insert({
       business_id: item.businessId,
       plan_id: plan.id,
       status: 'active',
       is_trial: false,
       starts_at: startsAt.toISOString(),
-      expires_at: expiresAt.toISOString(),
+      expires_at: null,
     }).select('id').single()
     if (insertError || !data) throw new Error('Could not create free basic subscription for ' + item.key)
     try {
@@ -792,7 +791,7 @@ async function createOptionalBasicSubscriptions(supabase, registry, businesses) 
       businessId: item.businessId,
       status: 'active',
       planCode: plan.code,
-      expiresAt: expiresAt.toISOString(),
+      expiresAt: null,
     })
   }
 
