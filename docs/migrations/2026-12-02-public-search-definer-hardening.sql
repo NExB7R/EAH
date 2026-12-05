@@ -405,10 +405,10 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'reason', 'reply_already_set');
   END IF;
 
-  INSERT INTO public.notifications (user_id, type, title, body, link)
+  INSERT INTO public.notifications (user_id, notification_type, title, body, deep_link)
   VALUES (
     v_reviewer,
-    'reply',
+    'review_reply',
     '💬 البايع رد عليك',
     v_business_name || ' رد على تقييمك',
     '/businesses/' || v_business_slug
