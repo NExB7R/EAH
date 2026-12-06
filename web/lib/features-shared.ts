@@ -36,6 +36,23 @@ export const DEFAULT_FLAGS: FeatureFlags = {
   live_stats_enabled: false,
 }
 
+/** Home sections may be force-enabled only in the guarded local QA demo. */
+export function applyLocalDemoHomeFeatures(
+  flags: FeatureFlags,
+  isLocalDemo: boolean,
+): FeatureFlags {
+  if (!isLocalDemo) return flags
+
+  return {
+    ...flags,
+    featured_enabled: true,
+    trends_enabled: true,
+    offers_enabled: true,
+    new_enabled: true,
+    nearby_enabled: true,
+  }
+}
+
 export const FEATURE_META: Record<
   keyof FeatureFlags,
   { label: string; desc: string; group: 'home' | 'features' | 'system' }
