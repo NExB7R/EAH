@@ -10,6 +10,7 @@ import { getInAppOrderAvailableBusinessIds } from './in-app-order-availability'
 import { toInAppOrderCandidate } from './in-app-order-availability-core'
 import { isWhatsAppChannelAvailable } from './contact-availability-utils'
 import { isPromotionActive } from './promotion-status'
+import { buildActiveOfferScheduleFilter } from './offer-schedule'
 import {
   getPublishedBusinessLimit,
   onlyPublicBusinessRows,
@@ -599,8 +600,7 @@ export const getActiveOffers = unstable_cache(
         .not('business.slug', 'ilike', 'eah-qa-test-%')
     }
     const { data, error } = await query
-      .or(`starts_at.is.null,starts_at.lte.${now}`)
-      .or(`ends_at.is.null,ends_at.gt.${now}`)
+      .or(buildActiveOfferScheduleFilter(now))
       .order('created_at', { ascending: false })
       .limit(limit)
 
@@ -628,8 +628,7 @@ export const getActiveOfferCount = unstable_cache(
         })
         .eq('is_published', true)
         .eq('business.is_published', true)
-        .or(`starts_at.is.null,starts_at.lte.${now}`)
-        .or(`ends_at.is.null,ends_at.gt.${now}`)
+        .or(buildActiveOfferScheduleFilter(now))
 
       if (!shouldIncludeQaFixturesInLocalDemo()) {
         query = query
