@@ -133,6 +133,30 @@
   }
 }
 
+/* The layout follows the number of cards, not a fixed four-column template. */
+.gridSingle {
+  grid-template-columns: minmax(0, min(100%, 360px));
+  justify-content: center;
+}
+
+.gridPair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gridTrio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .gridSingle {
+    grid-template-columns: minmax(0, min(100%, 320px));
+  }
+
+  .gridTrio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ─── Arrows ─── */
 .arrow {
   opacity: 0;

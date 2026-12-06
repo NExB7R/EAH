@@ -156,8 +156,9 @@
 
 @media (max-width: 640px) {
   .banner {
-    aspect-ratio: 16 / 9;
-    max-height: 180px;
+    aspect-ratio: 3 / 1;
+    min-height: 104px;
+    max-height: 136px;
   }
 
   .body {

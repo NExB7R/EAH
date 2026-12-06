@@ -380,25 +380,73 @@
 .logo {
   padding: 18%;
   object-fit: contain;
-  background: var(--surface-gradient);
+  background:
+    radial-gradient(circle at 25% 25%, rgb(168 85 247 / 30%), transparent 52%),
+    linear-gradient(145deg, #27133a, #11091c);
 }
 
 .placeholder {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--surface-gradient);
+  gap: 5px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 10%, rgb(168 85 247 / 26%), transparent 58%),
+    radial-gradient(circle at 82% 86%, rgb(232 199 154 / 10%), transparent 34%),
+    linear-gradient(145deg, #21122f, #10091b 72%);
+}
+
+.placeholder::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(232 199 154 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(232 199 154 / 4%) 1px, transparent 1px);
+  background-size: 22px 22px;
+  content: '';
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 82%);
+  pointer-events: none;
+}
+
+.placeholderBrand,
+.placeholderInitial,
+.placeholderCaption {
+  position: relative;
+  z-index: 1;
+}
+
+.placeholderBrand {
+  color: rgb(245 217 167 / 76%);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(0.68rem, 1.6vw, 0.86rem);
+  font-weight: 900;
+  letter-spacing: 0.28em;
 }
 
 .placeholderInitial {
-  color: var(--gold-light);
+  display: grid;
+  width: clamp(48px, 5vw, 64px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(245 217 167 / 32%);
+  border-radius: 20px;
+  color: #f5d9a7;
+  background: linear-gradient(145deg, rgb(168 85 247 / 18%), rgb(232 199 154 / 7%));
   font-family: var(--font-display, inherit);
-  font-size: clamp(3rem, 9vw, 5rem);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
   font-weight: 900;
   line-height: 1;
-  text-shadow: 0 4px 18px rgb(0 0 0 / 40%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%), inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+.placeholderCaption {
+  color: rgb(235 225 247 / 62%);
+  font-size: clamp(0.55rem, 1.1vw, 0.66rem);
+  font-weight: 700;
 }
 
 .logoBadge {

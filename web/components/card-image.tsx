@@ -67,7 +67,9 @@ export default function CardImage({ logoUrl, coverUrl, alt, initial }: Props) {
 
   return (
     <div className={styles.placeholder} aria-hidden>
+      <span className={styles.placeholderBrand}>EAH</span>
       <span className={styles.placeholderInitial}>{initial}</span>
+      <span className={styles.placeholderCaption}>نشاط على EAH</span>
     </div>
   )
 }
