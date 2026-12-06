@@ -64,8 +64,9 @@
 
 - **خلل مباشر في قاعدة البيانات:** Trigger `public.businesses_grant_trial` يعمل بعد `INSERT` أو تغيير `owner_profile_id` في `public.businesses`، ويستدعي `public.grant_trial_on_owner()` ذات `SECURITY DEFINER` و`search_path=public`. الدالة تنشئ سجل `trial` تلقائيًا بمجرد ربط المالك، وتختار أول خطة نشطة بدل `featured_monthly`، ولا تتحقق من دور `merchant` أو النشر أو `trial_used`. هذا يتجاوز موافقة البايع الصريحة وشروط Runtime v3.
 - **تاريخ سابق يحتاج حماية من التكرار:** القراءة الحية وجدت سجل تجربة واحدًا قائمًا (`is_trial=true`) لنشاط لا مالك له حاليًا، مع `plan_id=NULL` و`businesses.trial_used=false` وانتهاء في 27 ديسمبر 2026. لا يُغيَّر سجل الاشتراك أو المالك.
-- الـSeeder أصبح يفشل مغلقًا إذا أدى ربط مالك لنشاط QA إلى اشتراك تلقائي، ويحاول التراجع عن بيانات النشاط الجديد فقط. لم يُعدل Trigger أو Migration أو أي بيانات قاعدة حية.
-- **الحالة:** LIVE TRIGGER STILL ACTIVE. تعديل Migration لإزالة Trigger والدالة وعمل backfill يحتاج موافقة المالك الصريحة؛ لا يمكن اعتبار Runtime v3 جاهزًا قبل pgTAP وBackup وتطبيق مصرح به.
+- الـSeeder أصبح يفشل مغلقًا إذا أدى ربط مالك لنشاط QA إلى اشتراك تلقائي، ويحاول التراجع عن بيانات النشاط الجديد فقط. كما يشترط التطبيق الآن Marker منفصلًا `business_owner_link_runtime` قبل إنشاء نشاط مع مالك أو تغيير المالك أو قبول تقديم نشاط من البايع. غياب Marker يغلق هذه المسارات؛ إنشاء نشاط أدمن بلا مالك يظل متاحًا.
+- Marker ربط المالك لا يساوي `subscription_trial_runtime` v3. يجب أن يثبت صراحةً `legacy_owner_trial_trigger_removed=true` بعد حذف Trigger والدالة واختبارهما. لا يُسمح بتفعيله يدويًا.
+- **الحالة:** LIVE TRIGGER STILL ACTIVE; APPLICATION OWNER-LINK PATHS FAIL CLOSED. تعديل Migration لإزالة Trigger والدالة وعمل backfill يحتاج موافقة المالك الصريحة؛ لا يمكن اعتبار Runtime v3 أو ربط المالك جاهزًا قبل pgTAP وBackup وتطبيق مصرح به.
 
 ### نزاهة إدخال الطلبات عبر PostgREST — 2026-12-05
 
