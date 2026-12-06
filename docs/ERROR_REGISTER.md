@@ -1,3 +1,13 @@
+## ADS-INSERT-MERCHANT-ROLE-RLS-2026-12-06
+
+**الحالة: APPLICATION GUARD FIXED; DATABASE POLICY PATCH PREPARED; LIVE RLS VERIFICATION PENDING.**
+
+- سياسة `ads_insert` القديمة كانت تشترط ملكية النشاط وحالة `pending`، لكنها لا تشترط دور `user_roles.role = merchant`. يمكن نظريًا تجاوز حارس Server Action عبر PostgREST إذا ظل حساب المالك يحمل دورًا آخر.
+- أضيفت Migration تعيد بناء سياسة الإدراج مع شرط الدور، وتحافظ على استثناء `super_admin`، وأضيف assertion مستقل في pgTAP.
+- لا تُطبق Migration قبل QA مع حساب customer يملك سجل نشاط، وحساب merchant مالك، والأدمن، ونجاح الاختبارات الفعلية. لم يحدث أي تعديل في Supabase الحية.
+
+---
+
 ## BUSINESS-TYPE-REJECTION-CONSTRAINT-01
 
 **الحالة: SOURCE MIGRATION MISMATCH — CORRECTIVE MIGRATION + pgTAP PREPARED; QA / LIVE CATALOGUE VERIFICATION PENDING.**

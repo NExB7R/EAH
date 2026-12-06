@@ -1,6 +1,6 @@
 -- Regression assertions for public.ads RLS hardening. Requires pgTAP.
 BEGIN;
-SELECT plan(6);
+SELECT plan(7);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.ads'::regclass),
@@ -22,6 +22,13 @@ SELECT ok(
    FROM pg_policies
    WHERE schemaname='public' AND tablename='ads' AND policyname='ads_insert'),
   'seller inserts are pending and tied to a business they own'
+);
+SELECT ok(
+  (SELECT with_check LIKE '%user_roles%'
+      AND with_check LIKE '%merchant%'
+   FROM pg_policies
+   WHERE schemaname='public' AND tablename='ads' AND policyname='ads_insert'),
+  'seller inserts also require the stored merchant role'
 );
 SELECT ok(
   (SELECT qual LIKE '%auth_is_admin%' AND with_check LIKE '%auth_is_admin%'
