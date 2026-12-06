@@ -121,3 +121,41 @@ These are implementation gaps, not merely empty-data states.
 - Keep the three platform role labels exactly: الأدمن، البايع، المشتري.
 
 ---
+
+
+## 7. Live Supabase security audit — 2026-12-06 (read-only)
+
+Connected EAH project `npmpiivmdksdirrumbmt` was inspected through the Supabase Advisor and PostgreSQL catalog. These are live findings, not source-code lint results. No SQL writes or policy changes were made.
+
+### Current Advisor snapshot
+
+| Finding | Current count / status | Required handling |
+|---|---:|---|
+| SECURITY DEFINER executable by `anon` | 14 warnings | Review each function body and caller; retain only intentionally public read contracts |
+| SECURITY DEFINER executable by `authenticated` | 69 warnings | Review each function body, admin/owner checks, data exposure and caller contract |
+| Mutable function `search_path` | 5 functions | Pin safe paths in reviewed migration and test trigger/function execution |
+| Leaked Password Protection | Disabled | Review Auth UX/provider impact, then enable deliberately |
+| Multiple permissive RLS policies | 149 findings | Consolidate only after reviewing policy truth tables and role behavior |
+| RLS auth init-plan inefficiency | 4 findings | Optimize policies with init-plan-safe wrappers and regression tests |
+| Critical-severity Advisor findings | 0 returned in this check | This does not mean the warnings are resolved or that a full security certification passed |
+
+The five mutable-search-path functions are `expire_standings`, `force_phone_whatsapp_private`, `handle_trust_event_autopilot`, `notify_merchant_on_review`, and `touch_2fa_updated_at`.
+
+### Directly confirmed RPC exposure
+
+| Function | Live access / behavior | Risk and Git-side remediation |
+|---|---|---|
+| `public.can_interact(uuid)` | SECURITY DEFINER; executable by `anon` and `authenticated`; accepts an arbitrary user UUID and returns standing, reason and expiry for restricted/suspended accounts | Confirmed cross-account privacy disclosure. Migration `2026-11-20-can-interact-scope-authenticated-user.sql` scopes the lookup to the caller or service role and has a pgTAP test, but is not applied to EAH |
+| `public.expire_standings()` | SECURITY DEFINER; no fixed search_path; executable by `anon` and `authenticated`; updates expired standing rows and inserts standing events | Confirmed mutation endpoint exposed to browser roles. Migration `2026-12-02-public-search-definer-hardening.sql` pins the path, revokes browser/PUBLIC execution and grants service_role. Code review found no active application/cron caller; the application wrapper was removed. Migration remains unapplied |
+| `public.check_trigger_status(text,text)` | SECURITY DEFINER; executable by `anon` and `authenticated`; accepts table/trigger names and returns trigger existence/enabled state | Operational metadata disclosure. The same migration restricts it to service_role after the app's server-side admin guard; unapplied |
+| `public.get_user_badges(uuid)` | SECURITY DEFINER; executable by `anon` and `authenticated`; returns a user's badge names/categories/earned timestamps for an arbitrary UUID | Cross-account badge-history disclosure. The hardening migration revokes direct browser execution; no active app RPC call site was found. Unapplied |
+
+Other functions such as `get_active_ad` and `search_businesses` have intentional public presentation use cases and must be audited by their actual output contracts rather than blanket-revoked. Admin RPCs with internal checks likewise require per-function review.
+
+### Security disposition
+
+- These exposures remain **live database risks** until the matching migrations are applied to a verified non-production database, pgTAP passes under `anon`, `authenticated` and `service_role`, a backup is verified, and a separately authorized production deployment is completed.
+- The source repository already contains reviewed hardening proposals in `docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql` and `docs/migrations/2026-12-02-public-search-definer-hardening.sql`, plus regression coverage in `web/supabase/tests/public-qa-fixture-boundary.test.sql` and `web/supabase/tests/can-interact-scope.test.sql`.
+- The current Quality Gate `64017f93af07ad4d7713f6aa6451a1dbb73ca85d` passed all source/build/unit/security-code checks, but its RLS job explicitly skipped database steps because no dedicated non-production database is configured. Do not treat it as a database security pass.
+- No GRANT/REVOKE, DDL, migration, Auth configuration, backup, seed, cleanup or data write was performed during this audit.
+

@@ -2426,3 +2426,20 @@
 - Because EAH's GitHub repository is public, Actions artifacts are downloadable by repository readers. Only ciphertext is uploaded; the age private identity stays exclusively with the owner. Artifact retention is seven days and the owner must download it promptly.
 - Pending owner setup: create GitHub Environment `eah-prelaunch-backup`, restrict it to `main`, add environment secrets `SUPABASE_DB_URL` and `EAH_BACKUP_AGE_RECIPIENT`. The latter is the public age recipient; never upload the private identity.
 - **Not run:** no backup artifact/manifest exists yet. No database writes, migrations, RLS changes, Registry DDL, Seed/Cleanup, Auth/Storage changes, Netlify Build, or Production deployment occurred.
+
+
+## جرد فجوات المنصة وتحسينات الواجهة وتدقيق أمان Supabase — 2026-12-06
+
+- فُحصت شجرة App Router: 80 صفحة UI و32 API handlers. هذا جرد مسارات فقط ولا يساوي اكتمال الرحلات أو قبولها.
+- أُضيفت روابط `/find` (ابحث برقم) و`/help` (مركز المساعدة) إلى القائمة الجانبية، مع اختبار يغطي ظهور الرابطين.
+- أُضيفت حالات مستقلة في الرئيسية: لا يوجد كتالوج عام غير QA، تعذر جلب البيانات، أو لا توجد نتائج للتصنيف المحدد. لا يتم عرض سجلات QA لإخفاء فراغ الكتالوج.
+- صُححت صفحة `/roadmap` حتى لا تصف رحلات المشتري/البايع/التقييمات/الإشعارات بأنها مكتملة قبل وجود حسابات وبيانات واختبارات فعلية.
+- نُقلت تحسينات موبايل مختارة يدويًا من Draft PR #61 فوق main الحالي دون دمج الفرع القديم: شبكة المميز تتكيف مع عدد البطاقات، fallback مصقول للصور المفقودة، مؤشر تمرير للتصنيفات، بانر أصغر، ودعوة «المرشح ليك» مختصرة.
+- وثيقة جرد الفجوات: `docs/PLATFORM_GAP_AUDIT_2026-12-06.md`. من الفجوات المؤكدة: استرجاع الحساب آليًا، حذف/تصدير بيانات الحساب، إدارة الحملات وقياس الإعلانات، والأسعار الإضافية الفارغة. الدفع والتجديد الآلي وتطبيقات الهاتف الأصلي/smart write actions مراحل لاحقة.
+- حالة GitHub Quality Gate على `64017f93af07ad4d7713f6aa6451a1dbb73ca85d`: TypeScript وESLint وPrettier للملفات المعدلة وStylelint وWebpack Build واختبارات QA safety وVitest وproduction npm audit وKnip وjscpd نجحت. CodeQL وInvariants وContext Map نجحت كذلك.
+- مهمة RLS/pgTAP تخطت خطوات الاتصال والتطبيق والاختبار لعدم وجود قاعدة QA مستقلة. هذا ليس نجاحًا لاختبارات قاعدة البيانات.
+- فحص Supabase Advisor الحالي: 14 دالة SECURITY DEFINER متاحة لـanon، و69 لـauthenticated، و5 دوال ذات search_path متغير، وحماية Leaked Password Protection معطلة. كما ظهرت 149 multiple-permissive-policy و4 RLS initplan performance findings؛ لا تُعالج بسحب صلاحيات بالجملة.
+- فحص PostgreSQL المباشر أعاد تأكيد أن `can_interact(uuid)` يكشف standing/reason/expiry لأي UUID مع صلاحية تنفيذ anon/authenticated؛ وأن `expire_standings()` يمكنها تعديل حالات السمعة وهي متاحة للمتصفح؛ وأن `check_trigger_status(text,text)` تكشف معلومات triggers، و`get_user_badges(uuid)` تكشف سجل شارات UUID آخر. إصلاحات hardening لهذه الدوال موجودة في Git فقط ولم تُطبق على قاعدة EAH.
+- لم تحدث أي تغييرات على Supabase أو RLS/GRANTs/Schema/البيانات أو Auth/Storage، ولم يجرِ backup أو seed/cleanup أو نشر Production. لا يزال يلزم QA DB وBackup فعلي قبل أي تغيير قاعدة بيانات.
+- هذا التحديث يخص اكتمال الجرد وتحسينات الكود؛ لا يثبت أن Netlify نشر SHA الأحدث أو أن القبول البصري التفاعلي تم على متصفح/أحجام شاشات فعلية.
+

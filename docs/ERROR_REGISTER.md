@@ -1,3 +1,25 @@
+
+## LIVE-SUPABASE-DEFINER-EXPOSURE-2026-12-06
+
+**الحالة: P1 — OPEN — LIVE DATABASE PERMISSIONS UNCHANGED; HARDENING MIGRATIONS ARE GIT-ONLY.**
+
+Advisor snapshot (read-only): 14 SECURITY DEFINER functions callable by `anon`, 69 callable by `authenticated`, 5 mutable search_path functions, leaked-password protection disabled, 149 multiple-permissive-policy warnings and 4 RLS init-plan warnings. No critical-severity Advisor findings were returned in this check. These counts require function-by-function review; they do not justify blanket revocation.
+
+Direct catalog inspection reconfirmed:
+
+| RPC | Live finding | Remediation already in Git / remaining |
+|---|---|---|
+| `can_interact(uuid)` | SECURITY DEFINER; anon/authenticated EXECUTE; arbitrary UUID returns standing and, for restricted/suspended, reason and expiry. Confirmed cross-account disclosure | `2026-11-20-can-interact-scope-authenticated-user.sql` scopes to self or service_role with pgTAP coverage; not applied |
+| `expire_standings()` | SECURITY DEFINER, mutable search_path; anon/authenticated EXECUTE; mutates expired profile standings and writes standing_events | `2026-12-02-public-search-definer-hardening.sql` pins search_path and grants execution only to service_role; unapplied. No active app/cron caller was found |
+| `check_trigger_status(text,text)` | SECURITY DEFINER; anon/authenticated EXECUTE; returns trigger existence/enabled status for submitted names | Same migration restricts execution to service_role; unapplied |
+| `get_user_badges(uuid)` | SECURITY DEFINER; anon/authenticated EXECUTE; returns badge history for arbitrary UUID | Same migration removes direct browser execution; unapplied; no active app RPC call site found |
+
+The current Quality Gate on `64017f93af07ad4d7713f6aa6451a1dbb73ca85d` passed code/build/test/security-code checks; the RLS/pgTAP job skipped all actual DB steps due to the missing dedicated non-production DB. This is not a DB security pass.
+
+**Required closure:** establish an approved QA DB, verified backup, apply the reviewed migration chain there, pass pgTAP as anon/authenticated/service_role, inspect remaining SECURITY DEFINER functions and Auth impact, then separately authorize any production migration. No SQL writes or permission changes occurred in this audit.
+
+---
+
 ## Netlify public-read permission failures and empty public catalogue — 2026-12-06
 
 | المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
