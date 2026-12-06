@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { normalizeAppRole, settledValue } from '@/lib/data/session-core'
+import { normalizeAppRole, settledData } from '@/lib/data/session-core'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Roles (Central Authority)
@@ -75,9 +75,9 @@ export async function getRoleContext(): Promise<RoleContext> {
   // Role lookup failure is deliberately the least-privileged registered role.
   // A linked business is separate and can never promote the account role.
   const role = normalizeAppRole(
-    settledValue(roleResult)?.data?.role,
+    settledData(roleResult)?.role,
   )
-  const business = settledValue(businessResult)?.data ?? null
+  const business = settledData(businessResult)
 
   return {
     role,
