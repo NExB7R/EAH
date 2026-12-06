@@ -9,15 +9,14 @@ import { getMarqueeBusinesses } from '@/lib/data/marquee-businesses'
 // ============================================================
 
 export default async function MarqueeSlot() {
-  try {
-    const businesses = await getMarqueeBusinesses()
-    if (businesses.length === 0) return null
-    return <Marquee businesses={businesses} />
-  } catch (error) {
+  const businesses = await getMarqueeBusinesses().catch((error) => {
     console.error(
       '[marquee-slot] optional home marquee unavailable:',
       error instanceof Error ? error.message : 'unknown error',
     )
-    return null
-  }
+    return []
+  })
+
+  if (businesses.length === 0) return null
+  return <Marquee businesses={businesses} />
 }
