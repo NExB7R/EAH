@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getHashedIp } from '@/lib/auth/ip'
-import { signupSchema, loginSchema, recoverSchema, toE164 } from '@/lib/validations/auth'
+import { signupSchema, loginSchema, toE164 } from '@/lib/validations/auth'
 import { authLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
 // ═══════════════════════════════════════════════════════════
