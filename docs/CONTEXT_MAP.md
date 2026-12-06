@@ -237,7 +237,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (166)
+## Lib (167)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -329,6 +329,7 @@
 | `data/query-result.ts` | requireSuccessfulQuery | — |
 | `data/referrals.ts` | getReferralStats, getReferralList | EAH — Referral Data |
 | `data/reports-orders.ts` | getOrderMetricsForBusiness | Reports: orders + ETA + feedback aggregation |
+| `data/session-core.ts` | normalizeAppRole, settledValue | Unknown or legacy role values always degrade to the least-privileged account role. |
 | `data/site-settings.ts` | SITE_SETTINGS_DEFAULTS, getSiteSettingsForAdmin, getPublicContactSettings | — |
 | `data/standing-events.ts` | buildStandingEventsResult | — |
 | `data/subscription-expiry.ts` | getSubscriptionExpiryState | A null expiry is permanent only for an active Basic subscription. |
