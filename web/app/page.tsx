@@ -165,6 +165,20 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
           />
         </section>
       )}
+      {allRaw.length > 0 && all.length === 0 && typeFilter && typeFilter !== 'all' && (
+        <section style={{ maxWidth: 900, margin: '0 auto', padding: '24px 20px' }}>
+          <EmptyState
+            Icon={StoreIcon}
+            title="مفيش أنشطة مطابقة للاختيار ده حاليًا"
+            description="جرّب تصنيفًا آخر أو اعرض كل الأنشطة المتاحة."
+            ctaHref="/"
+            ctaLabel="اعرض كل الأنشطة"
+            secondaryCtaHref="/explore"
+            secondaryCtaLabel="افتح البحث والفلاتر"
+            variant="default"
+          />
+        </section>
+      )}
       {flags.nearby_enabled && nearby.length > 0 && (
         <div id="nearby">
           <NearbyGrid businesses={nearby} favoriteIds={favoriteIds} />
