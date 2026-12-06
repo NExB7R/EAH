@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { normalizeAppRole, settledValue } from '@/lib/data/session-core'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Roles (Central Authority)
@@ -16,35 +17,74 @@ export type RoleContext = {
 }
 
 export async function getRoleContext(): Promise<RoleContext> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let supabase: Awaited<ReturnType<typeof createClient>>
+  try {
+    supabase = await createClient()
+  } catch (error) {
+    console.error(
+      '[roles] Supabase client unavailable:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { role: 'guest', userId: null, isAdmin: false, isMerchant: false, hasBusiness: false }
+  }
 
+  let authResult: Awaited<ReturnType<typeof supabase.auth.getUser>>
+  try {
+    authResult = await supabase.auth.getUser()
+  } catch (error) {
+    console.error(
+      '[roles] authentication lookup rejected:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { role: 'guest', userId: null, isAdmin: false, isMerchant: false, hasBusiness: false }
+  }
+
+  if (authResult.error) {
+    console.error('[roles] authentication lookup failed:', authResult.error.message)
+    return { role: 'guest', userId: null, isAdmin: false, isMerchant: false, hasBusiness: false }
+  }
+
+  const user = authResult.data.user
   if (!user || user.is_anonymous) {
     return { role: 'guest', userId: null, isAdmin: false, isMerchant: false, hasBusiness: false }
   }
 
-  const [{ data: roleRow }, { data: biz }] = await Promise.all([
+  const [roleResult, businessResult] = await Promise.allSettled([
     supabase.from('user_roles').select('role').eq('user_id', user.id).maybeSingle(),
     supabase.from('businesses').select('id').eq('owner_profile_id', user.id).limit(1).maybeSingle(),
   ])
 
-  // Only the stored account role grants the matching workspace permissions.
-  // A linked business is tracked separately and never promotes the account role.
-  const role: Role =
-    roleRow?.role === 'super_admin'
-      ? 'super_admin'
-      : roleRow?.role === 'merchant'
-        ? 'merchant'
-        : 'customer'
+  if (roleResult.status === 'rejected') {
+    console.error(
+      '[roles] role lookup rejected:',
+      roleResult.reason instanceof Error ? roleResult.reason.message : 'unknown error',
+    )
+  } else if (roleResult.value.error) {
+    console.error('[roles] role lookup failed:', roleResult.value.error.message)
+  }
+
+  if (businessResult.status === 'rejected') {
+    console.error(
+      '[roles] business lookup rejected:',
+      businessResult.reason instanceof Error ? businessResult.reason.message : 'unknown error',
+    )
+  } else if (businessResult.value.error) {
+    console.error('[roles] business lookup failed:', businessResult.value.error.message)
+  }
+
+  // Role lookup failure is deliberately the least-privileged registered role.
+  // A linked business is separate and can never promote the account role.
+  const role = normalizeAppRole(
+    settledValue(roleResult)?.data?.role,
+  ) as Role
+  const business = settledValue(businessResult)?.data ?? null
 
   return {
     role,
     userId: user.id,
     isAdmin: role === 'super_admin',
     isMerchant: role === 'merchant',
-    hasBusiness: !!biz,
+    hasBusiness: !!business,
   }
 }
 
