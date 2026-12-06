@@ -61,7 +61,7 @@ function buildCSP(nonce: string, isDev: boolean): string {
 
 export async function proxy(request: NextRequest) {
   // ─── Nonce: عشوائي فريد لكل request ───
-  const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
+  const nonce = btoa(crypto.randomUUID())
   const isDev = process.env.NODE_ENV === 'development'
   const csp = buildCSP(nonce, isDev)
 
@@ -69,6 +69,8 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-nonce', nonce)
   requestHeaders.set('x-pathname', request.nextUrl.pathname)
+  // Next.js reads the nonce from the forwarded request CSP when rendering streamed scripts.
+  requestHeaders.set('Content-Security-Policy', csp)
 
   // ─── Helper: نبني response مع CSP ───
   const makeResponse = () => {
