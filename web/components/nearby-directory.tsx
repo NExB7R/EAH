@@ -13,9 +13,10 @@ import styles from './nearby-directory.module.css'
 type Props = {
   businesses: Business[]
   children: ReactNode
+  unavailable?: boolean
 }
 
-export default function NearbyDirectory({ businesses, children }: Props) {
+export default function NearbyDirectory({ businesses, children, unavailable = false }: Props) {
   const geo = useGeo()
   const userLocation = geo.status === 'granted' ? geo.location : null
   const nearby = useMemo(
@@ -23,8 +24,9 @@ export default function NearbyDirectory({ businesses, children }: Props) {
     [businesses, userLocation],
   )
 
-  const statusText =
-    geo.status === 'granted'
+  const statusText = unavailable
+    ? 'تعذّر تحميل قائمة الأنشطة مؤقتًا'
+    : geo.status === 'granted'
       ? `${nearby.length} نشاط داخل نطاق 5 كم`
       : geo.status === 'denied'
         ? 'الموقع غير متاح — بنعرض أنشطة شبين القناطر'
@@ -46,7 +48,20 @@ export default function NearbyDirectory({ businesses, children }: Props) {
           )}
         </div>
 
-        {nearby.length > 0 ? (
+        {unavailable ? (
+          <div className={pageStyles.empty} role="alert">
+            <div className={pageStyles.emptyIcon}>
+              <NavigationIcon size={42} />
+            </div>
+            <h2 className={pageStyles.emptyTitle}>تعذّر تحميل الأنشطة</h2>
+            <p className={pageStyles.emptyText}>
+              حصلت مشكلة مؤقتة أثناء تحميل الدليل. جرّب تاني أو راجع مركز المساعدة.
+            </p>
+            <Link href="/help" className={pageStyles.emptyBtn}>
+              مركز المساعدة
+            </Link>
+          </div>
+        ) : nearby.length > 0 ? (
           <LoadMoreGrid businesses={nearby} tone="teal" pageSize={10} />
         ) : (
           <div className={pageStyles.empty}>
