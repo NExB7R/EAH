@@ -92,3 +92,27 @@ A subsequent Netlify log for refs/heads/main reported production context and ran
 - Runtime variables scoped to branch-deploy, with server-side values kept secret.
 
 Acceptance requires a new build log explicitly showing branch-deploy, successful npm run build, and a verified deploy SHA at https://main--eah-app.netlify.app. See NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md. No production Publish is authorized.
+
+## Runtime scope verification — 2026-12-06
+
+The earlier `env:list --context branch-deploy --scope builds --json` check proved that the five core key names were available to the build system only. It did **not** prove that the Next.js server runtime can read them after deployment.
+
+Netlify's current official environment-variable documentation distinguishes:
+- `Builds`: build commands, plugins and framework compilation.
+- `Functions`: Functions, Edge Functions, Netlify Server and On-demand Builders; server-side runtime secrets must be available here.
+- `Runtime`: browser-served forms and signed redirects; it is not the server-function scope.
+
+Required scope by EAH variable:
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL`: `Builds` (these are public/build configuration inputs).
+- `SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: `Functions` at minimum, and `Builds` as well wherever the build evaluates server configuration or prerenders routes. Keep all three server values secret.
+
+Netlify currently documents granular custom scopes as a Pro/Enterprise feature. The owner previously recorded the site on Free. Therefore, do not assume the dashboard offers a Builds-only/Functions-only selector on this site. If the free UI exposes only the default all-scope behavior, keep these variables in the `branch-deploy` context with the minimum available scope (all) and retain their secret markers; do not upgrade the plan to obtain granular scopes. The key requirement is that the three server values are available to the deployment Functions runtime as well as the build.
+
+Acceptance for the next private `main` Branch Deploy:
+1. Verify the five keys are set in `branch-deploy` context, without displaying or copying values.
+2. Verify server-side keys are marked secret and are available to Functions runtime (not merely `--scope builds`).
+3. Ensure `NEXT_PUBLIC_` keys are build-available.
+4. Run only after Netlify UI confirms `main` is a Branch Deploy and `netlify-prod-lock` remains Production.
+5. Confirm a read-only server-rendered page can reach Supabase and that a guarded rate-limited read can access Upstash. Do not invoke any write operation.
+
+Official documentation: Netlify Environment Variables Overview, Environment Variables and Serverless Functions, and Build Environment Variables.
