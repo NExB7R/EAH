@@ -187,3 +187,10 @@ Other functions such as `get_active_ad` and `search_businesses` have intentional
 - The RLS/pgTAP workflow explicitly skipped all database checks because `SUPABASE_DB_URL` is not configured for a separate non-production database. This is not an RLS pass.
 - Netlify runtime remains unverified. The supplied log still proves `main` was treated as `production` and skipped by the guarded ignore command. No new Branch Deploy, visual browser check, Production Publish, Vercel deploy or hosting-setting change is claimed.
 - No Supabase DDL/DML, migration, GRANT/REVOKE, RLS/Auth/Storage change, fixture seed/cleanup, or production publish was performed.
+## 10. Two-factor authentication safety status — 2026-12-06
+
+- The custom TOTP setup path previously stored an enabled state but `loginAction` did not challenge/verify TOTP before completing sign-in. The feature was therefore not an enforced login factor and must not be described as protecting account login.
+- Both server actions `setupTwoFactor` and `verifyTwoFactor` are now closed with an explicit unavailable result, independent of UI visibility. The account UI explains the restriction and offers only the authenticated disable path for a legacy enabled record.
+- A read-only Supabase query confirmed `public.user_2fa` exists and has 0 rows. No existing configured user is affected, and no DB writes or schema changes were made.
+- A server-only AES-256-GCM envelope utility and tests were added in preparation for a future rollout. It requires a dedicated 32-byte hex `EAH_2FA_ENCRYPTION_KEY`; the key is not in Git or `NEXT_PUBLIC_` variables. This crypto utility does not make MFA available while the login challenge is missing.
+- Closure requires integrating a trusted MFA challenge/verification step into login and protected-session elevation, reviewing session recovery and existing sessions, and passing isolated E2E and authorization tests. Until then, 2FA is deliberately disabled and launch-blocked as a feature.
