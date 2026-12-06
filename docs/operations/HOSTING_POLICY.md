@@ -69,3 +69,12 @@ Use Netlify Free only as a temporary private QA runtime while EAH remains pre-la
 
 ## Review date
 On **2026-12-16**, review Netlify Free usage, QA results, and Vercel availability. Prepare a recommendation only. Do not perform any transfer, Production deployment, promotion, DNS change, Supabase migration, or public release without the owner's explicit request.
+
+
+## Verified contradiction from the 2026-12-06 Netlify log
+
+- The latest supplied log processed refs/heads/main in production context and executed the [context.production].ignore command, returning 0. Netlify explicitly said it was returning early from the build. No app build ran.
+- This contradicts the earlier record that netlify-prod-lock was the Production branch while main was enabled only as a Branch Deploy. The log is current execution evidence; the UI state must be re-opened and verified rather than trusting the prior record.
+- Do not remove or weaken the production ignore guard to force a build. The safe fix is to make the Netlify UI Production branch exactly netlify-prod-lock and allow only main as Branch Deploy.
+- After saving, require a new deploy log that explicitly uses branch-deploy context and successfully runs npm run build. Do not click Publish or promote the deploy.
+- Detailed incident: NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md.
