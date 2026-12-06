@@ -28,7 +28,6 @@ type ModerationTargetResult =
 async function validateModerationTarget(
   admin: ReturnType<typeof createServiceClient>,
   userId: string,
-  actorRole: 'super_admin',
 ): Promise<ModerationTargetResult> {
   const { data: profile, error: profileError } = await admin
     .from('profiles')
@@ -81,7 +80,7 @@ export async function banUser(userId: string, formData: FormData): Promise<Resul
   const admin = createModerationClient()
   if (!admin) return { ok: false, error: 'إدارة الحظر غير متاحة مؤقتًا — حاول تاني' }
 
-  const target = await validateModerationTarget(admin, userId, ctx.role)
+  const target = await validateModerationTarget(admin, userId)
   if (!target.ok) return target
 
   const until = new Date()
