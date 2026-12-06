@@ -17,6 +17,9 @@ type Props = {
   tone: SectionTone
   businesses: Business[]
   pageSize?: number
+  unavailable?: boolean
+  emptyTitle?: string
+  emptyDescription?: string
 }
 
 export default function SectionLayout({
@@ -26,6 +29,9 @@ export default function SectionLayout({
   tone,
   businesses,
   pageSize = 10,
+  unavailable = false,
+  emptyTitle = 'لسه مفيش حاجة هنا',
+  emptyDescription = 'هنعرض المحتوى هنا بمجرد توفره.',
 }: Props) {
   const cardTone: CardTone =
     tone === 'gold'
@@ -51,15 +57,28 @@ export default function SectionLayout({
       />
 
       <div className={styles.content}>
-        {businesses.length > 0 ? (
+        {unavailable ? (
+          <div className={styles.empty} role="alert">
+            <div className={styles.emptyIcon}>
+              <TargetIcon size={44} />
+            </div>
+            <h2 className={styles.emptyTitle}>تعذّر تحميل القسم</h2>
+            <p className={styles.emptyText}>
+              حصلت مشكلة مؤقتة أثناء تحميل البيانات. جرّب تاني أو راجع مركز المساعدة.
+            </p>
+            <Link href="/help" className={styles.emptyBtn}>
+              مركز المساعدة
+            </Link>
+          </div>
+        ) : businesses.length > 0 ? (
           <LoadMoreGrid businesses={businesses} tone={cardTone} pageSize={pageSize} />
         ) : (
           <div className={styles.empty}>
             <div className={styles.emptyIcon}>
               <TargetIcon size={44} />
             </div>
-            <h2 className={styles.emptyTitle}>لسه مفيش حاجة هنا</h2>
-            <p className={styles.emptyText}>هنضيف قريب إن شاء الله.</p>
+            <h2 className={styles.emptyTitle}>{emptyTitle}</h2>
+            <p className={styles.emptyText}>{emptyDescription}</p>
             <Link href="/explore" className={styles.emptyBtn}>
               اكتشف كل حاجة
             </Link>
