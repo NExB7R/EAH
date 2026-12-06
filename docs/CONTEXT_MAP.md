@@ -270,7 +270,7 @@
 | `cloudinary-authenticated-url.ts` | signCloudinaryDeliveryPath, createAuthenticatedOrderAssetUrl, parseAuthenticatedOrderAssetUrl, isAuthenticatedOrderAssetUrl | — |
 | `cloudinary.ts` | uploadImage, uploadOrderVoice, uploadRemoteImage, deleteImage | — |
 | `data/account.ts` | getAccountStats, getFavorites, getFollowing, getOrders, getPointsLog, … | EAH — Account Data Fetchers |
-| `data/ad-pricing.ts` | getActiveAdSlotPricing, getAdminAdSlotPricing | Public rates are restricted by RLS to active rows only. |
+| `data/ad-pricing.ts` | getActiveAdSlotPricing, getAdminAdSlotPricing | Public pricing is a server-only, field-allowlisted projection. The live table |
 | `data/admin-business-create.ts` | buildAdminBusinessInsert | Build the persisted row for an admin-created activity. |
 | `data/admin-business-list.ts` | getAdminBusinessesPage | — |
 | `data/admin-business.ts` | getBusinessById, getBusinessOwnerCandidates | EAH — Admin Business Detail (Service Role — bypass RLS) |
