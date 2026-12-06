@@ -397,7 +397,7 @@
 | `utils/timezone.ts` | getCairoDateParts, getCairoDayStart, parseCairoLocalDateTime, parseCairoLocalDateEndOfDay | Convert a timestamp into the platform's business timezone. |
 | `utils/working-hours.ts` | isOpenAt, isOpenNow, isBusinessOpen | — |
 | `validations/admin-business.ts` | BUSINESS_TYPES, basicsSchema, imagesSchema, contactsSchema, locationSchema, … | EAH — Admin Business Validation (Full Control) |
-| `validations/auth.ts` | toE164, signupSchema, loginSchema, recoverSchema | EAH — Auth Validation Schemas |
+| `validations/auth.ts` | toE164, signupSchema, loginSchema | EAH — Auth Validation Schemas |
 | `validations/comment.ts` | commentImageUrlsSchema, commentSchema | — |
 | `validations/merchant.ts` | BUSINESS_TYPES, applySchema | EAH — Merchant Application Validation |
 | `validations/order.ts` | PAYMENT_METHOD_VALUES, orderSchema, orderHasContent | Custom guard — at least one content source (text / audio / image) |
