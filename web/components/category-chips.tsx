@@ -164,7 +164,15 @@ export function CategoryChipsFallback() {
 
 export default async function CategoryChips() {
   const builtInKeys = new Set(getPrimaryCategories().map((category) => normalizeLabel(category.label)))
-  const approvedTypes = await getApprovedHomeCustomBusinessTypes()
+  let approvedTypes: Awaited<ReturnType<typeof getApprovedHomeCustomBusinessTypes>> = []
+
+  try {
+    approvedTypes = await getApprovedHomeCustomBusinessTypes()
+  } catch {
+    // Keep primary discovery navigation available when optional custom data is unavailable.
+    return <CategoryNav />
+  }
+
   const customCategories: CategoryItem[] = approvedTypes
     .filter((type) => !builtInKeys.has(type.key))
     .map((type) => ({

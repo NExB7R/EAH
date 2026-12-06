@@ -93,4 +93,19 @@ describe('homepage category navigation', () => {
       }),
     ).not.toBeInTheDocument()
   })
+  it('keeps primary categories available when optional custom-category data fails', async () => {
+    vi.mocked(getApprovedHomeCustomBusinessTypes).mockRejectedValueOnce(
+      new Error('temporary category read failure'),
+    )
+
+    render(await CategoryChips())
+
+    const primary = screen.getByRole('navigation', { name: 'تصنيفات الأنشطة' })
+    expect(within(primary).getAllByRole('link')).toHaveLength(4)
+    expect(within(primary).getByRole('link', { name: 'اكتشف أنشطة: مطاعم' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('navigation', { name: 'الأنواع المعتمدة ضمن أنشطة أخرى' }),
+    ).not.toBeInTheDocument()
+  })
+
 })
