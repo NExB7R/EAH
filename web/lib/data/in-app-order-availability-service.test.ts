@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('server-only', () => ({}))
 import { getInAppOrderAvailableBusinessIds } from './in-app-order-availability'
 import type { InAppOrderBusinessCandidate } from './in-app-order-availability-core'
 import type { createServiceClient } from '@/lib/supabase/service'

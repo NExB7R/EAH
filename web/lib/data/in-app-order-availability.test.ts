@@ -34,6 +34,7 @@ describe('in-app order availability', () => {
       isInAppOrderOperational(
         candidate.accepts_online_orders,
         candidate.owner_profile_id,
+        'merchant',
         activeSettings,
         0,
       ),
