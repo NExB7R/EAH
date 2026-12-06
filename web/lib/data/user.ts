@@ -42,31 +42,69 @@ export type UserSession = {
 }
 
 // ─── اسم العرض حسب الوضع ───
+function logSessionReadFailure<T extends { error: { message: string } | null }>(
+  label: string,
+  result: PromiseSettledResult<T>,
+): void {
+  if (result.status === 'rejected') {
+    const message = result.reason instanceof Error ? result.reason.message : 'unknown error'
+    console.error(`[session] ${label} read rejected:`, message)
+    return
+  }
+
+  if (result.value.error) {
+    console.error(`[session] ${label} read failed:`, result.value.error.message)
+  }
+}
+
+// ─── اسم العرض حسب الوضع ───
 export const getUserSession = cache(async (): Promise<UserSession | null> => {
-  const supabase = await createClient()
+  let supabase: Awaited<ReturnType<typeof createClient>>
+  try {
+    supabase = await createClient()
+  } catch (error) {
+    console.error(
+      '[session] Supabase client unavailable:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return null
+  }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let authResult: Awaited<ReturnType<typeof supabase.auth.getUser>>
+  try {
+    authResult = await supabase.auth.getUser()
+  } catch (error) {
+    console.error(
+      '[session] authentication lookup rejected:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return null
+  }
 
+  if (authResult.error) {
+    console.error('[session] authentication lookup failed:', authResult.error.message)
+    return null
+  }
+
+  const user = authResult.data.user
   if (!user || user.is_anonymous) return null
 
   const now = new Date()
   const [
-    { data: rawProfile },
-    { data: roleRow },
-    { count },
-    { data: activeAds },
-    { data: activeSubscriptions },
-    { data: ownedBusiness },
-  ] = await Promise.all([
-    // RPC يضمن الوصول لبيانات المستخدم عبر SECURITY DEFINER
-    // (query مباشر على profiles كان يرجع null أحيانًا بسبب RLS/cache)
+    profileResult,
+    roleResult,
+    notificationsResult,
+    adsResult,
+    subscriptionsResult,
+    businessResult,
+  ] = await Promise.allSettled([
+    // RPC يضمن الوصول لبيانات المستخدم عبر SECURITY DEFINER.
+    // بقية قراءات اللوحة اختيارية ولا ينبغي أن تكسر جلسة صحيحة.
     supabase.rpc('get_my_profile').maybeSingle(),
     supabase.from('user_roles').select('role').eq('user_id', user.id).maybeSingle(),
     supabase
       .from('notifications')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .eq('user_id', user.id)
       .is('read_at', null)
       .not('notification_type', 'in', '("system","admin","announcement")'),
@@ -87,6 +125,20 @@ export const getUserSession = cache(async (): Promise<UserSession | null> => {
       .limit(20),
     supabase.from('businesses').select('id').eq('owner_profile_id', user.id).limit(1).maybeSingle(),
   ])
+
+  logSessionReadFailure('profile', profileResult)
+  logSessionReadFailure('role', roleResult)
+  logSessionReadFailure('notifications', notificationsResult)
+  logSessionReadFailure('ads', adsResult)
+  logSessionReadFailure('subscriptions', subscriptionsResult)
+  logSessionReadFailure('owned business', businessResult)
+
+  const rawProfile = settledValue(profileResult)?.data ?? null
+  const roleRow = settledValue(roleResult)?.data ?? null
+  const count = settledValue(notificationsResult)?.count ?? 0
+  const activeAds = settledValue(adsResult)?.data ?? []
+  const activeSubscriptions = settledValue(subscriptionsResult)?.data ?? []
+  const ownedBusiness = settledValue(businessResult)?.data ?? null
 
   const profile = rawProfile as FullProfile | null
 
@@ -117,7 +169,7 @@ export const getUserSession = cache(async (): Promise<UserSession | null> => {
       Number(subscription.plan?.price_egp ?? 0) > 0,
   )
 
-  const role = roleRow?.role === 'admin' ? 'customer' : ((roleRow?.role as AppRole) ?? 'customer')
+  const role: AppRole = normalizeAppRole(roleRow?.role)
   const premiumUntil = profile?.premium_until ?? null
   const isPremium =
     !!profile?.is_premium &&
@@ -133,7 +185,7 @@ export const getUserSession = cache(async (): Promise<UserSession | null> => {
     email: user.email ?? null,
     displayName: profile?.display_name ?? 'مستخدم EAH',
     avatarUrl: profile?.avatar_url ?? null,
-    role: roleRow?.role === 'admin' ? 'customer' : ((roleRow?.role as AppRole) ?? 'customer'),
+    role,
     hasBusiness: !!ownedBusiness,
     hasActiveAds: ads.some((a) => isWithinActiveDates(a.starts_at, a.ends_at)),
     notifCount: count ?? 0,
