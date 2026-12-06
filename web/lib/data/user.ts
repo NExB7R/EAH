@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import type { FullProfile } from './account'
 import { createClient } from '@/lib/supabase/server'
-import { normalizeAppRole, settledValue, type AppRole } from './session-core'
+import { normalizeAppRole, settledCount, settledData, type AppRole } from './session-core'
 export type { AppRole } from './session-core'
 
 // ═══════════════════════════════════════════════════════════
@@ -134,12 +134,12 @@ export const getUserSession = cache(async (): Promise<UserSession | null> => {
   logSessionReadFailure('subscriptions', subscriptionsResult)
   logSessionReadFailure('owned business', businessResult)
 
-  const rawProfile = settledValue(profileResult)?.data ?? null
-  const roleRow = settledValue(roleResult)?.data ?? null
-  const count = settledValue(notificationsResult)?.count ?? 0
-  const activeAds = settledValue(adsResult)?.data ?? []
-  const activeSubscriptions = settledValue(subscriptionsResult)?.data ?? []
-  const ownedBusiness = settledValue(businessResult)?.data ?? null
+  const rawProfile = settledData(profileResult)
+  const roleRow = settledData(roleResult)
+  const count = settledCount(notificationsResult)
+  const activeAds = settledData(adsResult) ?? []
+  const activeSubscriptions = settledData(subscriptionsResult) ?? []
+  const ownedBusiness = settledData(businessResult)
 
   const profile = rawProfile as FullProfile | null
 
