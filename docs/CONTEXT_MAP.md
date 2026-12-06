@@ -236,7 +236,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (163)
+## Lib (164)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -373,6 +373,7 @@
 | `rate-limit.ts` | authLimiter, apiLimiter, strictLimiter, adminUploadLimiter, exportLimiter, … | EAH — Rate Limiting (Upstash Redis) |
 | `reputation.ts` | getBusinessReputationScore | EAH public business reputation uses observable evidence only: |
 | `review-dimensions.ts` | DIMENSION_LABELS, getReviewDimensions, weightedScore, reviewQualityScore | EAH — Review Dimensions Catalog (2026) |
+| `search/explore-state.ts` | isExploreCatalogueUnavailable | True only when the catalogue read is untrustworthy, not when filters return no matches. |
 | `search/filters.ts` | resolveResultSort, DEFAULT_FILTERS, applyFilters, parseFilters | EAH — Discovery filters. Public filters must never depend on gamification points. |
 | `search/history.ts` | getHistory, addToHistory, removeFromHistory, clearHistory | EAH — Search History (localStorage) |
 | `search/index.ts` | smartSearch | EAH — Smart Search v2 |
