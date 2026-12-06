@@ -7,7 +7,7 @@ import { orderSchema, orderHasContent } from '@/lib/validations/order'
 import { verifyOrderAttachmentProof } from '@/lib/order-attachment-security'
 import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
-import { canAcceptInAppOrders } from '@/lib/data/order-availability'
+import { isInAppOrderOperational } from '@/lib/data/in-app-order-availability-core'
 import { normalizeWhatsAppDestination } from '@/lib/data/contact-availability-utils'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
@@ -68,12 +68,12 @@ export async function submitOrder(
     return { ok: false, error: 'لازم تكتب طلبك أو ترفع صورة/صوت' }
   }
 
-  // Check publication, ownership and the activity-level order flag before reading order settings.
-  // This is authoritative even when a client bypasses the order button or submits stale page data.
+  // Check publication, ownership and the canonical in-app order flag before
+  // creating any order. This remains authoritative if the client submits stale data.
   const privileged = createServiceClient()
   const { data: biz, error: businessError } = await privileged
     .from('businesses')
-    .select('id, name, slug, owner_profile_id, is_published, accepts_orders')
+    .select('id, name, slug, owner_profile_id, is_published, accepts_online_orders')
     .eq('id', businessId)
     .eq('slug', slug)
     .maybeSingle()
@@ -91,14 +91,10 @@ export async function submitOrder(
       error: 'النشاط لسه ما اتربطش ببايع، والطلب الداخلي غير متاح حالياً — كلمه مباشرة.',
     }
   }
-  if (!canAcceptInAppOrders(biz.accepts_orders, biz.owner_profile_id)) {
-    return { ok: false, error: 'النشاط مش بيستقبل طلبات داخل المنصة حالياً — كلمه مباشرة.' }
-  }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // Gate: is order acceptance enabled in the merchant's order settings?
-  // ═══════════════════════════════════════════════════════════════════
-  const { data: settings } = await supabase
+  // Use the same server-side source of truth as public in-app order availability.
+  // Service-role reads are limited to the settings required for this eligibility check.
+  const { data: settings, error: settingsError } = await privileged
     .from('merchant_order_settings')
     .select(
       'orders_enabled, deadline_minutes, delivery_eta_minutes, offline_mode, offline_until, suspended_until',
@@ -106,25 +102,32 @@ export async function submitOrder(
     .eq('business_id', businessId)
     .maybeSingle()
 
-  if (!settings || !settings.orders_enabled) {
-    return { ok: false, error: 'النشاط مش بيستقبل طلبات حالياً — كلمه مباشرة' }
+  if (settingsError) {
+    console.error('[submitOrder] order settings lookup failed:', settingsError.message)
+    return { ok: false, error: 'تعذر التحقق من إتاحة الطلب. جرّب تاني.' }
+  }
+  if (!settings) {
+    return { ok: false, error: 'النشاط مش بيستقبل طلبات داخل المنصة حالياً — كلمه مباشرة.' }
   }
 
   const nowMs = Date.now()
   if (
-    (settings.offline_mode &&
-      (!settings.offline_until || new Date(settings.offline_until).getTime() > nowMs)) ||
-    (settings.suspended_until && new Date(settings.suspended_until).getTime() > nowMs)
+    !isInAppOrderOperational(
+      biz.accepts_online_orders,
+      biz.owner_profile_id,
+      settings,
+      nowMs,
+    )
   ) {
-    return { ok: false, error: 'النشاط مش متاح حالياً — جرّب تاني بعدين' }
+    return {
+      ok: false,
+      error: 'النشاط غير متاح لاستقبال الطلبات داخل المنصة حاليًا — تواصل مع النشاط مباشرة.',
+    }
   }
 
-  const etaMinutes = settings.delivery_eta_minutes
-  if (!etaMinutes) {
-    return { ok: false, error: 'البايع مش محدد مدة التسليم — تواصل معاه مباشرة' }
-  }
-
-  const deadlineAt = new Date(nowMs + settings.deadline_minutes * 60 * 1000).toISOString()
+  const deadlineMinutes = Number(settings.deadline_minutes)
+  const etaMinutes = Number(settings.delivery_eta_minutes)
+  const deadlineAt = new Date(nowMs + deadlineMinutes * 60 * 1000).toISOString()
   const expectedDeliveryAt = new Date(nowMs + etaMinutes * 60 * 1000).toISOString()
 
   // ═══════════════════════════════════════════════════════════════════
