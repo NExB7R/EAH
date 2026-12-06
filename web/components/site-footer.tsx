@@ -54,7 +54,7 @@ const COLUMNS = [
     title: 'الثقة والشفافية',
     Icon: ShieldCheckIcon,
     links: [
-      { href: '/trust', label: 'السمعة والتوثيق', Icon: ShieldCheckIcon },
+      { href: '/trust', label: 'الثقة والشفافية', Icon: ShieldCheckIcon },
     ],
   },
   {

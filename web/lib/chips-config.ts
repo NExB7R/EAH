@@ -91,7 +91,7 @@ export const CHIPS: Chip[] = [
   },
   {
     key: 'recommend',
-    label: 'ارشحلك',
+    label: 'ترشيحات لك',
     Icon: SparklesIcon,
     tone: 'purple',
     group: 'discovery',
@@ -101,7 +101,7 @@ export const CHIPS: Chip[] = [
   // ─── الخصائص ───
   {
     key: 'open',
-    label: 'مفتوح الان',
+    label: 'مفتوح الآن',
     Icon: ClockIcon,
     tone: 'purple',
     group: 'features',

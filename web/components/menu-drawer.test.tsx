@@ -47,7 +47,7 @@ describe('MenuDrawer trust navigation', () => {
 
     const trustLink = screen.getByRole('link', { name: 'السمعة والتوثيق' })
 
-    expect(screen.getByText('الثقة والمصداقية')).toBeInTheDocument()
+    expect(screen.getAllByText('الثقة والشفافية')).toHaveLength(2)
     expect(trustLink).toHaveAttribute('href', '/trust')
     expect(trustLink).toHaveAttribute('aria-current', 'page')
     expect(trustLink.closest('details')).toBeNull()

@@ -5,8 +5,8 @@ import { ShieldCheckIcon, StoreIcon, StarIcon, CheckCircleIcon, AlertIcon, UserI
 import styles from './trust.module.css'
 
 export const metadata: Metadata = {
-  title: 'السمعة والتوثيق',
-  description: 'كيف نعرض توثيق الأنشطة وتقييماتها وسجل التعاملات بعدل وشفافية على EAH.',
+  title: 'الثقة والشفافية',
+  description: 'كيف نعرض التوثيق الإداري وتقييمات الأنشطة وسجل التعاملات بوضوح على EAH.',
 }
 
 const sellerSignals = [
@@ -15,7 +15,7 @@ const sellerSignals = [
   'عدد الطلبات المكتملة على المنصة، كحقيقة واضحة وليس ضمانًا لجودة كل طلب.',
 ]
 const excludedSignals = [
-  'المشاهدات والإعجابات والمتابعات والتعليقات وتسجيل الدخول اليومي لا ترفع سمعة النشاط.',
+  'المشاهدات والإعجابات والمتابعات والتعليقات وتسجيل الدخول اليومي ليست دليلًا على جودة التعامل، ولا تدخل في ترتيب النشاط.',
   'البلاغات المعلقة لا تخفض السمعة. أي إجراء سلبي يحتاج مراجعة إدارية ودليلًا واضحًا ومسار اعتراض.',
   'إلغاء الطلب وحده لا يثبت أن المشتري هو السبب؛ نحتاج تحديد الطرف المسؤول قبل استخدامه في أي تقييم.',
 ]
@@ -23,13 +23,13 @@ const excludedSignals = [
 export default function TrustPage() {
   return (
     <main className={styles.page}>
-      <SecondaryHero title="السمعة والتوثيق" Icon={ShieldCheckIcon} tone="purple" showNav={false} />
+      <SecondaryHero title="الثقة والشفافية" Icon={ShieldCheckIcon} tone="purple" showNav={false} />
       <section className={styles.intro}>
         <h1 className={styles.introTitle}>
-          سمعة مبنية على <span className={styles.accent}>أدلة حقيقية</span>
+          معلومات مبنية على <span className={styles.accent}>أدلة حقيقية</span>
         </h1>
         <p className={styles.introText}>
-          نفصل بين توثيق الحساب، وتجربة التعامل، ونقاط المشاركة. لا توجد درجة واحدة تضمن أن الشخص أو النشاط ممتاز؛
+          نفصل بين توثيق النشاط، وتجربة التعامل، ونقاط المشاركة. نقاط المشاركة تكافئ استخدام المنصة ولا تمثل تقييمًا لجودة نشاط أو شخص؛
           نعرض كل معلومة ومعناها بوضوح، ولا نخمن عندما تكون البيانات قليلة.
         </p>
         <div className={styles.introPills}>
@@ -39,7 +39,7 @@ export default function TrustPage() {
         </div>
       </section>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}><StoreIcon size={18} /> سمعة البايع والنشاط</h2>
+        <h2 className={styles.sectionTitle}><StoreIcon size={18} /> المعلومات التي يراها المشتري عن النشاط</h2>
         <div className={styles.tiersGrid}>
           <article className={styles.tierCard}>
             <span className={styles.tierEmoji}><ShieldCheckIcon size={24} /></span>
@@ -65,13 +65,13 @@ export default function TrustPage() {
         </div>
       </section>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}><UserIcon size={18} /> موثوقية المشتري</h2>
+        <h2 className={styles.sectionTitle}><UserIcon size={18} /> المعلومات التي يراها البايع عن المشتري</h2>
         <p className={styles.sectionText}>
           لا نعرض درجة عامة للمشتري عبر البحث برقم هاتفه. عند وجود طلب مرتبط بحساب، يستطيع البايع رؤية حقائق محدودة تساعده على فهم سياق الطلب، مثل توثيق الهاتف وعدد الطلبات المكتملة المسجلة على EAH. هذه المعلومات ليست حكمًا نهائيًا على الشخص، ولا يُعتبر غياب السجل نقطة سلبية.
         </p>
       </section>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}><CheckCircleIcon size={18} /> ما الذي يدخل في السمعة؟</h2>
+        <h2 className={styles.sectionTitle}><CheckCircleIcon size={18} /> مؤشرات النشاط المعروضة</h2>
         <ul className={styles.eventsList}>
           {sellerSignals.map((text) => (
             <li key={text} className={styles.eventItem}>
@@ -94,7 +94,7 @@ export default function TrustPage() {
       </section>
       <section className={styles.cta}>
         <Link href="/explore" className={styles.ctaBtn}>اكتشف الأنشطة</Link>
-        <Link href="/merchant/trust" className={styles.ctaSecondary}>عندك نشاط؟ راجع سمعة نشاطك من لوحة البايع</Link>
+        <Link href="/merchant/trust" className={styles.ctaSecondary}>عندك نشاط؟ راجع مؤشرات الثقة من لوحة البايع</Link>
       </section>
     </main>
   )

@@ -18,7 +18,7 @@ export default async function VerifyPage() {
 
   return (
     <div>
-      <AccountPageHeader title="التوثيق" description="وثّق حسابك لزيادة الثقة وكسب مزايا" />
+      <AccountPageHeader title="توثيق الحساب" description="أكّد البريد الإلكتروني ورقم الموبايل المرتبطين بحسابك." />
 
       <div className={`${styles.banner} ${bothVerified ? styles.bannerOk : ''}`}>
         <span className={styles.bannerIcon}>
@@ -26,12 +26,12 @@ export default async function VerifyPage() {
         </span>
         <div className={styles.bannerText}>
           <h3 className={styles.bannerTitle}>
-            {bothVerified ? 'حسابك موثّق بالكامل ✓' : 'وثّق حسابك'}
+            {bothVerified ? 'تم تأكيد بيانات حسابك ✓' : 'أكّد بيانات حسابك'}
           </h3>
           <p className={styles.bannerDesc}>
             {bothVerified
-              ? 'كل حاجة تمام — استمتع بكل مزايا المنصة'
-              : 'التوثيق بيرفع درجة الثقة ويفتحلك مزايا إضافية'}
+              ? 'تم تأكيد رقم الموبايل والبريد الإلكتروني المرتبطين بحسابك.'
+              : 'إتمام التحقق يساعد على حماية حسابك وتأكيد وسائل التواصل المرتبطة به.'}
           </p>
         </div>
       </div>
@@ -42,7 +42,7 @@ export default async function VerifyPage() {
             <PhoneIcon size={22} />
           </span>
           <div className={styles.rowBody}>
-            <span className={styles.rowTitle}>توثيق رقم الجوال</span>
+            <span className={styles.rowTitle}>توثيق رقم الموبايل</span>
             <span className={styles.rowDesc}>
               {phoneVerified ? 'موثّق بالفعل' : 'هنبعتلك كود تحقق'}
             </span>

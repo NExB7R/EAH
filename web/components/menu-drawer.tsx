@@ -69,13 +69,13 @@ const PUBLIC_ITEMS: MenuItem[] = [
   { href: '/featured', label: 'EAH المميز', Icon: StarIcon },
   { href: '/trends', label: 'الترند', Icon: TrendingUpIcon },
   { href: '/new', label: 'بدايات جديدة', Icon: SparklesIcon },
-  { href: '/suggest', label: 'ارشحلك', Icon: TargetIcon },
+  { href: '/suggest', label: 'ترشيحات لك', Icon: TargetIcon },
   { href: '/find', label: 'ابحث برقم', Icon: UserIcon },
 ]
 
 // ─── معلومات الثقة العامة — منفصلة عن سمعة نشاط البايع ───
 const TRUST_ITEMS: MenuItem[] = [
-  { href: '/trust', label: 'السمعة والتوثيق', Icon: ShieldCheckIcon },
+  { href: '/trust', label: 'الثقة والشفافية', Icon: ShieldCheckIcon },
 ]
 
 // ─── روابط الحساب المشتركة (المشتري والبايع) ───
@@ -83,7 +83,7 @@ const ACCOUNT_ITEMS: MenuItem[] = [
   { href: '/account', label: 'نظرة عامة', Icon: LayoutDashboardIcon },
   { href: '/account/edit', label: 'بياناتي الشخصية', Icon: UserIcon },
   { href: '/account/security', label: 'الأمان', Icon: LockIcon },
-  { href: '/account/verify', label: 'التوثيق', Icon: ShieldCheckIcon },
+  { href: '/account/verify', label: 'توثيق الحساب', Icon: ShieldCheckIcon },
   { href: '/account/orders', label: 'الطلبات', Icon: FileTextIcon },
   { href: '/account/favorites', label: 'المفضلات', Icon: StarIcon },
   { href: '/account/following', label: 'المتابعات', Icon: StoreIcon },
@@ -105,7 +105,7 @@ const SELLER_SECTION: MenuItem[] = [
   { href: '/merchant/ads', label: 'الإعلانات', Icon: TagIcon },
   { href: '/merchant/qr', label: 'رمز الاستجابة السريعة للنشاط', Icon: QrCodeIcon },
   { href: '/merchant/insights', label: 'المساعد الذكي', Icon: SparklesIcon },
-  { href: '/merchant/trust', label: 'سمعة النشاط', Icon: ShieldCheckIcon },
+  { href: '/merchant/trust', label: 'مؤشرات الثقة', Icon: ShieldCheckIcon },
   { href: '/merchant/subscription', label: 'الباقة والاشتراك', Icon: CrownGoldIcon },
   { href: '/merchant/settings', label: 'إعدادات النشاط', Icon: SettingsIcon },
   { href: '/account/notifications', label: 'الإشعارات', Icon: BellIcon },
@@ -657,11 +657,11 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
             </>
           )}
 
-          {/* الثقة والسمعة العامة — ليست جزءًا من الاكتشاف ولا من نقاط المشاركة */}
+          {/* معلومات عامة عن التوثيق والتقييمات؛ منفصلة عن نقاط المشاركة */}
           <div className={styles.divider} />
           <div className={styles.sectionLabel}>
             <ShieldCheckIcon size={14} />
-            <span>الثقة والمصداقية</span>
+            <span>الثقة والشفافية</span>
           </div>
           <ul className={styles.list}>
             {TRUST_ITEMS.map(({ href, label, Icon }) => (

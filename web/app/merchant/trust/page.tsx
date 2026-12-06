@@ -18,10 +18,10 @@ export default async function MerchantTrustPage() {
   return (
     <div>
       <AccountPageHeader
-        title="سمعة نشاطك"
-        description="بيانات واضحة تساعد المشترين على فهم نشاطك وسجل التعاملات."
+        title="مؤشرات الثقة لنشاطك"
+        description="راجع حالة التوثيق والتقييمات والطلبات المكتملة كما تظهر للمشترين."
       />
-      <section className={styles.summaryGrid} aria-label="مؤشرات سمعة النشاط">
+      <section className={styles.summaryGrid} aria-label="المؤشرات الظاهرة للمشترين">
         <article className={styles.summaryCard}>
           <span className={styles.summaryIcon}><ShieldCheckIcon size={20} /></span>
           <span className={styles.summaryLabel}>توثيق إدارة EAH</span>
@@ -51,7 +51,7 @@ export default async function MerchantTrustPage() {
       </section>
 
       <section className={styles.explanationCard}>
-        <h2 className={styles.helpTitle}>إزاي تحسن سمعة نشاطك؟</h2>
+        <h2 className={styles.helpTitle}>إزاي تحافظ على ملف نشاط واضح وموثوق؟</h2>
         <ul className={styles.helpList}>
           <li>✅ حافظ على معلومات النشاط وصوره ومواعيده محدثة.</li>
           <li>✅ وضّح حالة الطلب للمشتري وتابع الطلبات حتى اكتمالها.</li>
@@ -63,12 +63,12 @@ export default async function MerchantTrustPage() {
       <section className={styles.noticeCard}>
         <AlertIcon size={17} />
         <p>
-          نقاط المشاركة والمشاهدات والإعجابات ليست دليلًا على جودة التعامل، ولا ترفع ترتيب سمعة نشاطك. لن يظهر للمشتري رقم مصداقية افتراضي؛ تظهر له التقييمات وسجل الطلبات والتوثيق كلٌّ بمعناه.
+          نقاط المشاركة والمشاهدات والإعجابات ليست دليلًا على جودة التعامل، ولا تدخل في ترتيب النشاط. لن يظهر للمشتري رقم مصداقية افتراضي؛ تظهر له حالة التوثيق والتقييمات وسجل الطلبات، كلٌّ بمعناه.
         </p>
       </section>
       <section className={styles.footer}>
         <Link href="/trust" className={styles.learnMore}>
-          <span>اعرف قواعد السمعة والتوثيق</span>
+          <span>راجع إطار الثقة والشفافية</span>
           <ArrowLeftIcon size={14} />
         </Link>
       </section>

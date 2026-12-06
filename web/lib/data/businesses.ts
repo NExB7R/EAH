@@ -252,15 +252,21 @@ export const getApprovedHomeCustomBusinessTypes = unstable_cache(
     const labels: string[] = []
 
     for (let offset = 0; ; offset += HOME_CATEGORY_PAGE_SIZE) {
-      const { data, error } = await supabase
+      let query = supabase
         .from('businesses')
         .select('slug, custom_business_type')
         .eq('is_published', true)
         .eq('business_type', 'misc')
         .eq('business_type_status', 'approved')
         .not('custom_business_type', 'is', null)
-        .not('slug', 'ilike', 'qa-test-%')
-        .not('slug', 'ilike', 'eah-qa-test-%')
+
+      if (!shouldIncludeQaFixturesInLocalDemo()) {
+        query = query
+          .not('slug', 'ilike', 'qa-test-%')
+          .not('slug', 'ilike', 'eah-qa-test-%')
+      }
+
+      const { data, error } = await query
         .order('slug', { ascending: true })
         .range(offset, offset + HOME_CATEGORY_PAGE_SIZE - 1)
 

@@ -21,7 +21,9 @@ describe('HomeDirectoryEmpty', () => {
 
     expect(screen.getByRole('heading', { name: 'دليلك المحلي بيبدأ من هنا' })).toBeInTheDocument()
     expect(screen.getByText('بنعرض الأنشطة المنشورة والمعتمدة فقط')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /استكشف الدليل/ })).toHaveAttribute('href', '/explore')
+    const exploreLinks = screen.getAllByRole('link', { name: /استكشف الدليل/ })
+    expect(exploreLinks.length).toBeGreaterThan(0)
+    exploreLinks.forEach((link) => expect(link).toHaveAttribute('href', '/explore'))
     expect(screen.getByRole('link', { name: /أضف نشاطك/ })).toHaveAttribute(
       'href',
       '/merchant/apply',
