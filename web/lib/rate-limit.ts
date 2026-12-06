@@ -86,9 +86,9 @@ export async function checkRateLimit(
     const retryAfter = Math.max(0, Math.ceil((reset - Date.now()) / 1000))
     return { ok: false, error: 'محاولات كتير — جرب بعد شوية', retryAfter }
   } catch {
-    // Sensitive endpoints can opt out of fail-open behavior. Keep the
-    // legacy default for non-critical flows until each caller is reviewed.
-    if (options.failClosed) {
+    // Fail closed by default so a new caller cannot bypass abuse controls
+    // when Redis is unavailable. Best-effort callers must opt into fail-open.
+    if (options.failClosed ?? true) {
       return {
         ok: false,
         error: 'تعذر التحقق الأمني مؤقتًا — جرب كمان دقيقة',
