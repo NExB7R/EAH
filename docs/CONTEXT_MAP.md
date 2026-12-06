@@ -237,7 +237,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (169)
+## Lib (171)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -266,6 +266,8 @@
 | `auth/admin.ts` | requireAdmin | EAH — Admin Authorization |
 | `auth/cron.ts` | verifyCron | EAH — Cron auth (fail-closed) |
 | `auth/ip.ts` | getHashedIp | EAH — IP Hashing (privacy-preserving) |
+| `auth/merchant-access-core.ts` | canManageMerchantBusiness | Merchant role and business ownership are independent authorization facts. |
+| `auth/merchant.ts` | requireMerchantBusiness | Resolve the current merchant's single linked activity. |
 | `auth/roles.ts` | getRoleContext, getRedirectForRole | EAH — Roles (Central Authority) |
 | `auth/standing.ts` | getStandingErrorMessage, checkCanInteract | — |
 | `auth/two-factor-crypto.ts` | encryptTwoFactorSecret, decryptTwoFactorSecret | — |
