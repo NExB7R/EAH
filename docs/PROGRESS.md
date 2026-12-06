@@ -2484,3 +2484,14 @@
 - Quality Gate `47678085207` على SHA `c4c9d76991d05eccb2aa2bbf5fad1b6094caa91a` نجح: 81 ملف اختبار / 442 اختبارًا ناجحًا، TypeScript وESLint وPrettier للملفات المعدلة وStylelint وNext.js 16.4.6 Webpack Build وQA fixture safety وproduction npm audit (0 vulnerabilities) وKnip وjscpd. CodeQL `47678085192` وInvariants `47678085174` وContext Map `47678085160` نجحت على SHA نفسه.
 - وظيفة RLS/pgTAP ظلت تخطي الاتصال وmigrations والاختبارات الفعلية لعدم وجود قاعدة QA معزولة؛ لا تُحسب نجاح قاعدة البيانات. لا تزال فجوات RLS الحية، OTP recovery، حقوق تصدير/حذف البيانات، دورة الحملات وقياس الإعلانات، والمعاينة الخاصة في Netlify مفتوحة.
 - لم تُنفذ أي تغييرات على Supabase/RLS/GRANTs/Auth/Storage أو Seed/Cleanup أو إعدادات الاستضافة، ولم يُنشر Production أو Preview.
+
+## توسعة صلابة الاكتشاف والعروض وتقليل حالات الشاشة الفارغة — 2026-12-06
+
+- أُضيفت معالجة واضحة لعدم وجود الأنشطة مقابل تعذّر قراءة الدليل في `/explore` وصفحات الجديد والترند والمميز وقريب منك والعروض. إذا نجحت قراءة القائمة وفشل عدّاد مساعد، تُحفظ النتائج المحمّلة بدل إخفائها؛ وإذا فشلت القائمة نفسها أو تعارضت مع عدد مؤكد، تظهر حالة تعذّر صريحة.
+- تم تعميم helper `isCatalogueReadUnavailable` واختباره، وربط العدادات بشروط النشر والـQA والأنواع المعتمدة وحالات «جديد/مميز».
+- تم إصلاح جدولة العروض: يجب أن يكون `starts_at` فارغًا أو بدأ، و`ends_at` فارغًا أو لم ينتهِ. توحّدت صيغة الاستعلام في `buildActiveOfferScheduleFilter` واختُبرت حدود البدء الشامل والانتهاء غير الشامل.
+- تم استبدال `Suspense fallback={null}` في نموذج الدخول وفلاتر الاكتشاف بحالات تحميل مرئية. كما أصبحت قراءات عناصر الهيدر الاختيارية والإعلانات والإحصائيات والـmarquee معزولة عن أخطاء مصادرها.
+- Quality Gate `47678085207` على SHA `c4c9d76991d05eccb2aa2bbf5fad1b6094caa91a` نجح: 81 ملف اختبار / 442 اختبار Vitest؛ 58 اختبار QA fixture policy بلا تخطٍ؛ Webpack Build وTypeScript وESLint وStylelint وPrettier للملفات المعدلة وKnip وjscpd نجحت؛ production npm audit = 0 vulnerabilities. CodeQL `47678085192` وInvariants `47678085174` وContext Map `47678085160` نجحت أيضًا.
+- فحص Prettier الشامل للمستودع ما زال يعرض backlog تاريخيًا بوصفه informational، بينما فحص الملفات المعدلة نجح. ظهر في سجل CI تحذير أن متغيري Upstash غير موجودين في بيئة GitHub الاختبارية؛ لذلك لا تُعد نتيجة build إثباتًا لوجودهما في Netlify runtime.
+- RLS/pgTAP لم يُنفذ: الـworkflow رفض تشغيل database steps لغياب `SUPABASE_DB_URL` لقاعدة QA منفصلة. لا يُحسب نجاحًا لاختبارات RLS.
+- لم يتم أي تعديل على Supabase الحي، ولم تُطبق migrations أو تغييرات RLS/GRANT/Auth/Storage، ولم يحدث seed/cleanup أو نشر Production. نشر Netlify الخاص لم يتأكد بعد، وسجل الحادثة السابق ما زال يثبت أن `main` عومل كسياق Production وتم تخطي البناء.
