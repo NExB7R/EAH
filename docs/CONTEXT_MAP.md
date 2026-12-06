@@ -237,7 +237,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (164)
+## Lib (165)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -292,6 +292,7 @@
 | `data/business-detail.ts` | computeIsOpenNow, isBusinessOwner, getBusinessDetail, getBusinessReviews, computeReviewStats, … | EAH — Business Detail (Full Page Data) |
 | `data/business-owner-constraint.ts` | isBusinessOwnerUniqueConflict | Identifies the database-level one-business-per-owner constraint. |
 | `data/businesses.ts` | getPublishedBusinesses, getApprovedHomeCustomBusinessTypes, getPublishedBusinessCount, getFeaturedBusinesses, getNewBusinesses, … | EAH — Data Fetching Layer |
+| `data/catalogue-availability.ts` | isCatalogueReadUnavailable | Distinguish a real empty result from an unavailable read without discarding |
 | `data/comments-core.ts` | buildPublicCommentTree | — |
 | `data/comments.ts` | getComments, getRootCommentId, isFollowingThread, getThreadFollowers, getMyFollowingRootIds | EAH — Comments Data Layer |
 | `data/contact-availability-utils.ts` | normalizeWhatsAppDestination, normalizePhoneDestination, hasUsablePhoneDestination, hasUsableWhatsAppDestination, isWhatsAppChannelAvailable | Do not guess a country code for ambiguous local numbers. |
@@ -374,7 +375,7 @@
 | `rate-limit.ts` | authLimiter, apiLimiter, strictLimiter, adminUploadLimiter, exportLimiter, … | EAH — Rate Limiting (Upstash Redis) |
 | `reputation.ts` | getBusinessReputationScore | EAH public business reputation uses observable evidence only: |
 | `review-dimensions.ts` | DIMENSION_LABELS, getReviewDimensions, weightedScore, reviewQualityScore | EAH — Review Dimensions Catalog (2026) |
-| `search/explore-state.ts` | isExploreCatalogueUnavailable | True only when the catalogue read is untrustworthy, not when filters return no matches. |
+| `search/explore-state.ts` | isExploreCatalogueUnavailable | True only when a required catalogue list is untrustworthy, not when filters return no matches. |
 | `search/filters.ts` | resolveResultSort, DEFAULT_FILTERS, applyFilters, parseFilters | EAH — Discovery filters. Public filters must never depend on gamification points. |
 | `search/history.ts` | getHistory, addToHistory, removeFromHistory, clearHistory | EAH — Search History (localStorage) |
 | `search/index.ts` | smartSearch | EAH — Smart Search v2 |
