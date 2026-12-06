@@ -33,13 +33,13 @@ describe('HomeDirectoryEmpty', () => {
       '/explore?type=restaurant',
     )
     expect(
-      within(categories as HTMLElement).getByRole('link', { name: /صيدليات/ }),
+      within(directory).getByRole('link', { name: /صيدليات/ }),
     ).toHaveAttribute('href', '/explore?type=pharmacy')
     expect(
-      within(categories as HTMLElement).getByRole('link', { name: /مكاتب التوصيل/ }),
+      within(directory).getByRole('link', { name: /مكاتب التوصيل/ }),
     ).toHaveAttribute('href', '/explore?type=delivery_office')
     expect(
-      within(categories as HTMLElement).getByRole('link', { name: /أنشطة أخرى/ }),
+      within(directory).getByRole('link', { name: /أنشطة أخرى/ }),
     ).toHaveAttribute('href', '/explore?type=misc')
 
     expect(screen.getByRole('link', { name: /ابحث برقم النشاط/ })).toHaveAttribute(
