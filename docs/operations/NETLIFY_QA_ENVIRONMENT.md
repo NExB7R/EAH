@@ -9,10 +9,10 @@ The Netlify project currently shows:
 - Expected `main` Branch Deploy address: `main--eah-app.netlify.app` (Netlify's documented `<branch>--<site>.netlify.app` pattern). The old `netlify-qa` URL is not the source of truth.
 - Project/previews visibility: Private (owner-only).
 - Netlify plan/usage screen: Free, 0 of 300 credits used at last observation.
-- No runtime environment variables configured at last observation.
-- GitHub Quality Gate `47581073371` passed on the current preview-hardening code: TypeScript, ESLint, Prettier, Stylelint, Webpack Build, QA fixture safety, 409/409 Vitest tests across 71 files, production audit, Knip, and jscpd. CodeQL `47581073368`, Invariants `47581073311`, and Context Map `47581073375` also passed. RLS tests were skipped because no dedicated non-production database was available. A Netlify Branch Deploy remains pending until the Dashboard branch allowlist and runtime secrets are configured.
+- On 2026-12-06, the owner successfully configured the five required core variables through Netlify CLI in the `branch:main` context: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN`. The CLI confirmed all five; `SUPABASE_SERVICE_ROLE_KEY` and `UPSTASH_REDIS_REST_TOKEN` were set with the CLI `--secret` flag. Values were not written to Git or this document. The temporary filtered `.env.netlify` file was deleted after import.
+- GitHub Quality Gate `47581073371` passed on the current preview-hardening code: TypeScript, ESLint, Prettier, Stylelint, Webpack Build, QA fixture safety, 409/409 Vitest tests across 71 files, production audit, Knip, and jscpd. CodeQL `47581073368`, Invariants `47581073311`, and Context Map `47581073375` also passed. RLS tests were skipped because no dedicated non-production database was available. A Netlify Branch Deploy is now pending its first build after the branch allowlist and runtime variables were configured.
 - Production branch: `netlify-prod-lock`.
-- Intended sole Branch Deploy source: `main`.
+- Branch Deploy allowlist is configured for `main` only; the old `netlify-qa` entry was removed. Intended sole Branch Deploy source: `main`.
 - The owner confirmed Pull Request previews are now disabled.
 - Owner confirmed `Lock production deploys to Git`; the Manage summary still displayed `auto publishing on` while the app remained `Not published yet`. Keep the Production branch inert and never push to it.
 
@@ -62,14 +62,13 @@ Do not run Seeder, Cleanup, Playwright E2E, Supabase migrations, or cron schedul
 
 ## Order of operations
 
-1. Confirm Pull Request Deploy Previews are disabled.
-2. Confirm project and branch preview visibility is Private.
-3. Create the required runtime variables above in Netlify, scoped only to the `main` branch context; `NEXT_PUBLIC_SITE_URL` is supplied by `netlify.toml`. Keep server-only keys secret and never prefix them with `NEXT_PUBLIC_`.
-4. For any feature whose provider isn't configured, keep that feature out of the QA scope rather than inserting placeholder credentials.
-5. Review Netlify usage/activity and verify that Production branch remains `netlify-prod-lock`.
-6. In Netlify's Branch deploy controls, replace the allowed branch `netlify-qa` with `main` (do not choose All branches). Keep Production branch as `netlify-prod-lock`. The stable preview URL is `https://main--eah-app.netlify.app`; the `main` context in `netlify.toml` supplies this canonical URL. Do not merge or sync the stale `netlify-qa` branch.
-7. Verify the branch preview URL and exact commit SHA. Test read-only pages first.
-8. Before testing any DB-writing action, complete the existing same-project pre-launch Backup, migration, RLS/pgTAP, and fixture-registry gates described in `docs/TEST_ENVIRONMENT.md`. A private preview does not isolate or clone Supabase data.
+1. Confirm Pull Request Deploy Previews remain disabled and project/preview visibility is Private.
+2. Configure the five core environment variables above in Netlify with the `branch:main` context only. This was completed on 2026-12-06; `NEXT_PUBLIC_SITE_URL` is supplied by `netlify.toml`. Keep server-only keys secret and never prefix them with `NEXT_PUBLIC_`.
+3. Keep feature-specific providers out of the QA scope unless their real credentials and hostname settings are configured.
+4. Keep Production branch as `netlify-prod-lock`; the project must not publish from `main` to its Production URL.
+5. In Netlify Branch deploy controls, allow `main` only (not All branches). This was completed on 2026-12-06; the stale `netlify-qa` entry was removed. Do not merge or sync the stale `netlify-qa` branch.
+6. Verify the first branch build, stable preview URL `https://main--eah-app.netlify.app`, and exact commit SHA. Test read-only pages first.
+7. Before testing any DB-writing action, complete the same-project pre-launch Backup, migration, RLS/pgTAP, and fixture-registry gates in `docs/TEST_ENVIRONMENT.md`. A private preview does not isolate or clone Supabase data.
 
 ## Build/publish guardrails
 
