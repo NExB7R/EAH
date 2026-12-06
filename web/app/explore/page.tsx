@@ -75,7 +75,7 @@ export default async function ExplorePage({
     getPublishedBusinesses(500),
     getPublishedBusinessCount(),
     customType ? getPublishedBusinesses(500, customType) : Promise.resolve(null),
-    customType ? getPublishedBusinessCount(customType) : Promise.resolve(null),
+    customType ? getPublishedBusinessCount({ approvedCustomType: customType }) : Promise.resolve(null),
     getActiveAreas(),
   ])
 
