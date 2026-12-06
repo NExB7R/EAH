@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import type { FullProfile } from './account'
 import { createClient } from '@/lib/supabase/server'
+import { normalizeAppRole, settledValue, type AppRole } from './session-core'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — User Session Fetcher (Combined Query)
@@ -8,7 +9,6 @@ import { createClient } from '@/lib/supabase/server'
 // يقلل 4 queries → 1 query + React.cache
 // ═══════════════════════════════════════════════════════════
 
-export type AppRole = 'customer' | 'merchant' | 'super_admin'
 export type DisplayNameMode = 'real' | 'alias' | 'both' | 'anonymous'
 
 export type UserSession = {
