@@ -237,7 +237,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (168)
+## Lib (169)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -268,6 +268,7 @@
 | `auth/ip.ts` | getHashedIp | EAH — IP Hashing (privacy-preserving) |
 | `auth/roles.ts` | getRoleContext, getRedirectForRole | EAH — Roles (Central Authority) |
 | `auth/standing.ts` | getStandingErrorMessage, checkCanInteract | — |
+| `auth/two-factor-crypto.ts` | encryptTwoFactorSecret, decryptTwoFactorSecret | — |
 | `avatar-url.ts` | getAvatarImageUrl | Build an appropriately sized Cloudinary avatar URL without dropping the |
 | `business-type-label.ts` | getBusinessTypeLabel, normalizeApprovedCustomBusinessTypes | A proposed custom label is public-facing only after admin approval. |
 | `chips-config.ts` | CHIPS, EXPLORE_CHIP | EAH — Chips Config (Single Source of Truth) |
