@@ -269,3 +269,38 @@
   }
 }
 
+
+
+.marqueeFallback {
+  display: flex;
+  width: min(100%, 440px);
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px auto 0;
+}
+
+.marqueeFallback span {
+  display: block;
+  width: min(28%, 112px);
+  height: 38px;
+  border: 1px solid var(--border-purple-soft);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.09), rgba(168, 85, 247, 0.035));
+}
+
+.marqueeFallback span:nth-child(2) {
+  width: min(34%, 136px);
+}
+
+@media (max-width: 380px) {
+  .marqueeFallback {
+    min-height: 48px;
+    gap: 6px;
+  }
+
+  .marqueeFallback span {
+    height: 34px;
+  }
+}
