@@ -237,7 +237,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (171)
+## Lib (172)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -295,6 +295,7 @@
 | `data/business-completeness.ts` | computeBusinessCompleteness, getGradeLabel | EAH — Business Completeness (2026-11-09) |
 | `data/business-detail.ts` | computeIsOpenNow, isBusinessOwner, getBusinessDetail, getBusinessReviews, computeReviewStats, … | EAH — Business Detail (Full Page Data) |
 | `data/business-owner-constraint.ts` | isBusinessOwnerUniqueConflict | Identifies the database-level one-business-per-owner constraint. |
+| `data/business-owner-runtime.ts` | isBusinessOwnerLinkRuntimeMarkerReady, isBusinessOwnerLinkRuntimeReady | This is deliberately separate from the subscription RPC marker. |
 | `data/businesses.ts` | getPublishedBusinesses, getApprovedHomeCustomBusinessTypes, getPublishedBusinessCount, getFeaturedBusinesses, getNewBusinesses, … | EAH — Data Fetching Layer |
 | `data/catalogue-availability.ts` | isCatalogueReadUnavailable | Distinguish a real empty result from an unavailable read without discarding |
 | `data/comments-core.ts` | buildPublicCommentTree | — |
