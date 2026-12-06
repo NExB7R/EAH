@@ -170,11 +170,13 @@
   gap: 6px;
   margin: 0;
   padding: 4px 11px;
-  border: 1px solid rgba(232, 199, 154, 0.24);
+  border: 1px solid var(--gold-30);
   border-radius: var(--radius-full);
-  background: rgba(168, 85, 247, 0.055);
-  box-shadow: none;
-  animation: eahHeroIn 240ms var(--ease-out) 40ms both;
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--gold-10), transparent 76%),
+    linear-gradient(135deg, rgba(232, 199, 154, 0.07), rgba(168, 85, 247, 0.045));
+  box-shadow: 0 0 18px rgba(232, 199, 154, 0.07), inset 0 0 0 1px var(--gold-06);
+  animation: eahHeroIn 240ms var(--ease-out) 0ms both;
 }
 
 .signIcon {
@@ -184,9 +186,9 @@
 }
 
 .signText {
-  color: var(--text-secondary);
+  color: var(--gold-light);
   font-family: var(--font-body);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   text-shadow: none;
@@ -229,8 +231,8 @@
   }
   .hero {
     min-height: auto;
-    padding-top: calc(82px + env(safe-area-inset-top));
-    padding-bottom: 12px;
+    padding-top: calc(74px + env(safe-area-inset-top));
+    padding-bottom: 14px;
   }
   .content {
     gap: 13px;
@@ -252,7 +254,7 @@
     padding: 4px 11px;
   }
   .signText {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
 }
 
