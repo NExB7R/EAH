@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { isMissingSellerTrialRpc, SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
@@ -20,27 +20,14 @@ const schema = z.object({
 })
 
 export async function requestSubscription(formData: FormData): Promise<Result> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل دخول' }
-
-  // نشاطي
-  const rateLimit = await checkRateLimit(strictLimiter, `subscription-request:${user.id}`, {
+  const ctx = await requireMerchantBusiness()
+  if (!ctx.ok) return { ok: false, error: ctx.error }
+  const { supabase, userId, biz } = ctx
+  const rateLimit = await checkRateLimit(strictLimiter, `subscription-request:${userId}`, {
     failClosed: true,
   })
   if (!rateLimit.ok) return { ok: false, error: rateLimit.error }
 
-  const { data: biz, error: businessError } = await supabase
-    .from('businesses')
-    .select('id, name')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (businessError) return { ok: false, error: 'تعذر التحقق من نشاطك. حاول تاني.' }
-  if (!biz) return { ok: false, error: 'مفيش نشاط مرتبط بحسابك' }
 
   const parsed = schema.safeParse({
     planCode: String(formData.get('planCode') ?? '').trim(),
@@ -140,29 +127,14 @@ export async function requestSubscription(formData: FormData): Promise<Result> {
 // ═══════════════════════════════════════════════════════════
 
 export async function startFreeTrial(): Promise<Result> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل دخول' }
-
-  const rateLimit = await checkRateLimit(strictLimiter, `trial-start:${user.id}`, {
+  const ctx = await requireMerchantBusiness()
+  if (!ctx.ok) return { ok: false, error: ctx.error }
+  const { supabase, userId, biz } = ctx
+  const rateLimit = await checkRateLimit(strictLimiter, `trial-start:${userId}`, {
     failClosed: true,
   })
   if (!rateLimit.ok) return { ok: false, error: rateLimit.error }
 
-  // نشاطي
-  const { data: biz, error: businessError } = await supabase
-    .from('businesses')
-    .select('id, name, trial_used, is_published')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (businessError) {
-    return { ok: false, error: 'تعذر التحقق من نشاطك. حاول تاني.' }
-  }
-  if (!biz) return { ok: false, error: 'مفيش نشاط مرتبط بحسابك' }
   if (!biz.is_published) {
     return { ok: false, error: 'ابدأ التجربة بعد اعتماد النشاط ونشر صفحته للزوار.' }
   }
@@ -214,7 +186,7 @@ export async function startFreeTrial(): Promise<Result> {
   const { data, error } = await admin.rpc('start_business_trial', {
     p_business_id: biz.id,
     p_days: trialDays,
-    p_actor_user_id: user.id,
+    p_actor_user_id: userId,
   })
 
   if (error) {
@@ -248,7 +220,7 @@ export async function startFreeTrial(): Promise<Result> {
   const { createNotification } = await import('@/lib/notifications/server')
   try {
     await createNotification({
-      userId: user.id,
+      userId: userId,
       type: 'admin',
       title: '🎉 بدأت تجربتك المجانية',
       body: `بدأت تجربة باقة مميز لمدة ${trialDays} يومًا. المزايا المتاحة موضحة في صفحة الاشتراك.`,

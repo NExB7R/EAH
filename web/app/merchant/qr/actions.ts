@@ -1,27 +1,15 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import QRCode from 'qrcode'
 import { SITE_URL } from '@/lib/site-config'
 
 export type QrResult = { ok: true; dataUrl: string } | { ok: false; error: string }
 
 export async function generateBusinessQr(slug: string): Promise<QrResult> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false, error: 'غير مصرح' }
-
-  // تأكد من ملكية النشاط
-  const { data: biz } = await supabase
-    .from('businesses')
-    .select('id, owner_profile_id, slug')
-    .eq('slug', slug)
-    .maybeSingle()
-
-  if (!biz || biz.owner_profile_id !== user.id) {
-    return { ok: false, error: 'غير مصرح' }
+  const ctx = await requireMerchantBusiness()
+  if (!ctx.ok || ctx.biz.slug !== slug) {
+    return { ok: false, error: ctx.ok ? 'غير مصرح' : ctx.error }
   }
 
   const url = `${SITE_URL}/businesses/${slug}`

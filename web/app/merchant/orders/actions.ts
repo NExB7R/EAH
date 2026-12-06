@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { createNotification } from '@/lib/notifications/server'
 
 const statusSchema = z.enum([
@@ -39,23 +39,7 @@ const STATUS_BODY: Record<string, string> = {
   seen: 'النشاط شاف طلبك',
 }
 
-async function requireMerchant() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false as const, error: 'لازم تسجل دخول' }
-
-  const { data: biz } = await supabase
-    .from('businesses')
-    .select('id, slug, name')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (!biz) return { ok: false as const, error: 'مفيش نشاط مرتبط بحسابك' }
-  return { ok: true as const, supabase, biz, userId: user.id }
-}
+const requireMerchant = requireMerchantBusiness
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   sent: ['seen', 'accepted', 'rejected', 'cancelled'],

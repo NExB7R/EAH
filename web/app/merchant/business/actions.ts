@@ -2,8 +2,8 @@
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { logAudit } from '@/lib/logging/audit'
 import { hasUsableWhatsAppDestination } from '@/lib/data/contact-availability-utils'
 
@@ -69,22 +69,7 @@ function readContactNumbers(formData: FormData, listKey: string, legacyKey: stri
 }
 
 async function myBiz() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false as const, error: 'لازم تسجل بحساب مسجل الأول' }
-
-  const { data: biz, error } = await supabase
-    .from('businesses')
-    .select('id, slug')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (error) return { ok: false as const, error: 'تعذر تحميل نشاطك دلوقتي — حاول تاني' }
-  if (!biz) return { ok: false as const, error: 'مفيش نشاط مرتبط بحسابك' }
-  return { ok: true as const, supabase, userId: user.id, biz }
+  return requireMerchantBusiness()
 }
 
 function invalidateBusiness(slug: string) {

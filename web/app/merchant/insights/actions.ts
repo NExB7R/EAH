@@ -27,24 +27,25 @@ export async function generateInsight(businessId: string, days = 30): Promise<Ac
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل بحساب مسجل الأول' }
 
   // فحص إن المستخدم هو التاجر المرتبط بالنشاط أو أدمن
-  const { data: biz } = await supabase
+  const { data: biz, error: businessError } = await supabase
     .from('businesses')
     .select('owner_profile_id')
     .eq('id', businessId)
-    .single()
+    .maybeSingle()
 
+  if (businessError) return { ok: false, error: 'تعذر التحقق من النشاط. حاول تاني.' }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
 
-  const { data: role } = await supabase
+  const { data: role, error: roleError } = await supabase
     .from('user_roles')
     .select('role')
     .eq('user_id', user.id)
     .maybeSingle()
 
+  if (roleError) return { ok: false, error: 'تعذر التحقق من صلاحيات الحساب' }
   const isAdmin = role?.role === 'super_admin'
-  const isOwner = biz.owner_profile_id === user.id
-
-  if (!isOwner && !isAdmin) {
+  const isMerchantOwner = role?.role === 'merchant' && biz.owner_profile_id === user.id
+  if (!isMerchantOwner && !isAdmin) {
     return { ok: false, error: 'مش مسموحلك' }
   }
 

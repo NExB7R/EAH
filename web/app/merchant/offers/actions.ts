@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { createBulkNotifications } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { hasActivePaidPlanFeature } from '@/lib/plan-entitlements'
@@ -35,21 +35,7 @@ const offerSchema = z
   )
 
 async function myBusiness() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false as const, error: 'لازم تسجل دخول' }
-
-  const { data: biz } = await supabase
-    .from('businesses')
-    .select('id, slug, name, owner_profile_id')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (!biz) return { ok: false as const, error: 'مفيش نشاط مرتبط بحسابك' }
-  return { ok: true as const, supabase, userId: user.id, biz }
+  return requireMerchantBusiness()
 }
 
 type OfferContext = Extract<Awaited<ReturnType<typeof myBusiness>>, { ok: true }>

@@ -6,7 +6,7 @@ import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { parseCairoLocalDateTime } from '@/lib/utils/timezone'
 import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
-import { createClient } from '@/lib/supabase/server'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 
 type Result = { ok: true; id?: string } | { ok: false; error: string }
 
@@ -78,22 +78,7 @@ async function recordAdAudit(input: {
 }
 
 async function myBiz() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false as const, error: 'لازم تسجل بحساب مسجل الأول' }
-
-  const { data: biz, error } = await supabase
-    .from('businesses')
-    .select('id, slug')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (error) return { ok: false as const, error: 'تعذر التحقق من نشاطك. حاول مرة تانية.' }
-  if (!biz) return { ok: false as const, error: 'مفيش نشاط مرتبط بحسابك' }
-  return { ok: true as const, supabase, biz, userId: user.id }
+  return requireMerchantBusiness()
 }
 
 export async function requestAd(formData: FormData): Promise<Result> {

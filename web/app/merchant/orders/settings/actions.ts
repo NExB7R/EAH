@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { createClient } from '@/lib/supabase/server'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
 
@@ -12,94 +12,52 @@ import { createServiceClient } from '@/lib/supabase/service'
 type Result = { ok: true } | { ok: false; error: string }
 
 export async function setOfflineMode(offline: boolean, untilIso?: string): Promise<Result> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل دخول' }
-
-  const { data: biz } = await supabase
-    .from('businesses')
-    .select('id')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (!biz) return { ok: false, error: 'مفيش نشاط مرتبط بحسابك' }
-
-  // Validate offline_until (must be future if provided)
+  const ctx = await requireMerchantBusiness()
+  if (!ctx.ok) return { ok: false, error: ctx.error }
+  const { supabase, biz, userId } = ctx
   let offlineUntil: string | null = null
   if (offline && untilIso) {
     const target = new Date(untilIso).getTime()
-    if (!Number.isFinite(target) || target <= Date.now()) {
-      return { ok: false, error: 'وقت غير صحيح' }
-    }
-    // Cap at 7 days
+    if (!Number.isFinite(target) || target <= Date.now()) return { ok: false, error: 'وقت غير صحيح' }
     const maxAhead = Date.now() + 7 * 24 * 60 * 60 * 1000
     offlineUntil = new Date(Math.min(target, maxAhead)).toISOString()
   }
-
-  const { error } = await supabase
-    .from('merchant_order_settings')
-    .update({
-      offline_mode: offline,
-      offline_until: offline ? offlineUntil : null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('business_id', biz.id)
-
+  const { error } = await supabase.from('merchant_order_settings').update({
+    offline_mode: offline,
+    offline_until: offline ? offlineUntil : null,
+    updated_at: new Date().toISOString(),
+  }).eq('business_id', biz.id)
   if (error) return { ok: false, error: 'فشل التحديث' }
-
   await logAudit(supabase, {
-    actorUserId: user.id,
+    actorUserId: userId,
     action: offline ? 'orders.offline_on' : 'orders.offline_off',
     entityType: 'business',
     entityId: biz.id,
     metadata: { offline_until: offlineUntil },
   })
-
   revalidatePath('/merchant/orders/settings')
   revalidatePath('/merchant/orders')
   return { ok: true }
 }
 
 export async function setDeliveryEta(etaMinutes: number): Promise<Result> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل دخول' }
-
+  const ctx = await requireMerchantBusiness()
+  if (!ctx.ok) return { ok: false, error: ctx.error }
+  const { supabase, biz, userId } = ctx
   const safeEta = Math.max(15, Math.min(240, Math.trunc(etaMinutes) || 0))
   if (safeEta < 15) return { ok: false, error: 'حدد مدة التسليم (15-240 دقيقة)' }
-
-  const { data: biz } = await supabase
-    .from('businesses')
-    .select('id')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (!biz) return { ok: false, error: 'مفيش نشاط مرتبط بحسابك' }
-
-  const { error } = await supabase
-    .from('merchant_order_settings')
-    .update({
-      delivery_eta_minutes: safeEta,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('business_id', biz.id)
-
+  const { error } = await supabase.from('merchant_order_settings').update({
+    delivery_eta_minutes: safeEta,
+    updated_at: new Date().toISOString(),
+  }).eq('business_id', biz.id)
   if (error) return { ok: false, error: 'فشل التحديث' }
-
   await logAudit(supabase, {
-    actorUserId: user.id,
+    actorUserId: userId,
     action: 'orders.eta_update',
     entityType: 'business',
     entityId: biz.id,
     metadata: { delivery_eta_minutes: safeEta },
   })
-
   revalidatePath('/merchant/orders/settings')
   revalidatePath('/merchant/orders')
   return { ok: true }
@@ -112,31 +70,10 @@ export async function setDeliveryEta(etaMinutes: number): Promise<Result> {
 // ═══════════════════════════════════════════════════════════════════
 
 export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): Promise<Result> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل دخول' }
+  const ctx = await requireMerchantBusiness()
+  if (!ctx.ok) return { ok: false, error: ctx.error }
+  const { biz, userId } = ctx
 
-  const { data: roleRow, error: roleError } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .maybeSingle()
-  if (roleError) return { ok: false, error: 'تعذر التحقق من دور الحساب' }
-  if (roleRow?.role !== 'merchant') {
-    return { ok: false, error: 'تفعيل الطلبات متاح للبايع المرتبط بالنشاط فقط' }
-  }
-
-  const { data: biz, error: businessError } = await supabase
-    .from('businesses')
-    .select('id, name, slug, owner_profile_id')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (businessError) return { ok: false, error: 'تعذر تحميل نشاطك — حاول تاني' }
-  if (!biz) return { ok: false, error: 'مفيش نشاط مرتبط بحسابك' }
 
   // Ownership is checked with the authenticated session above and again below.
   // Only then use the server-only client to pass the DB trigger that prevents
@@ -152,7 +89,7 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
     .from('businesses')
     .select('id, slug, owner_profile_id')
     .eq('id', biz.id)
-    .eq('owner_profile_id', user.id)
+    .eq('owner_profile_id', userId)
     .maybeSingle()
 
   if (verifyError) return { ok: false, error: 'تعذر تأكيد ملكية النشاط — حاول تاني' }
@@ -240,7 +177,7 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
       .from('businesses')
       .update({ accepts_orders: true })
       .eq('id', biz.id)
-      .eq('owner_profile_id', user.id)
+      .eq('owner_profile_id', userId)
       .select('id')
       .maybeSingle()
 
@@ -251,7 +188,7 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
         .eq('business_id', biz.id)
 
       await logAudit(adminDb, {
-        actorUserId: user.id,
+        actorUserId: userId,
         action: 'orders.merchant_enable_partial_failure',
         entityType: 'business',
         entityId: biz.id,
@@ -269,7 +206,7 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
       .from('businesses')
       .update({ accepts_orders: false })
       .eq('id', biz.id)
-      .eq('owner_profile_id', user.id)
+      .eq('owner_profile_id', userId)
       .select('id')
       .maybeSingle()
 
@@ -293,7 +230,7 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
 
     if (settingsError) {
       await logAudit(adminDb, {
-        actorUserId: user.id,
+        actorUserId: userId,
         action: 'orders.merchant_disable_partial_failure',
         entityType: 'business',
         entityId: biz.id,
@@ -304,7 +241,7 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
   }
 
   await logAudit(adminDb, {
-    actorUserId: user.id,
+    actorUserId: userId,
     action: enabled ? 'orders.merchant_enable' : 'orders.merchant_disable',
     entityType: 'business',
     entityId: biz.id,
