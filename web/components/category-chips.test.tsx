@@ -21,57 +21,37 @@ vi.mock('@/lib/data/businesses', () => ({
 }))
 
 describe('homepage category navigation', () => {
-  it('keeps the four primary activity classifications separate from discovery shortcuts', () => {
+  it('shows four platform activity types plus the all-activities gateway', () => {
     render(<CategoryChipsFallback />)
 
     const primary = screen.getByRole('navigation', { name: 'تصنيفات الأنشطة' })
-    expect(within(primary).getAllByRole('link')).toHaveLength(4)
-    expect(within(primary).getByRole('link', { name: 'اكتشف أنشطة: مطاعم' })).toHaveAttribute(
+    expect(within(primary).getAllByRole('link')).toHaveLength(5)
+    expect(within(primary).getByRole('link', { name: 'مطاعم' })).toHaveAttribute(
       'href',
       '/explore?type=restaurant',
     )
-    expect(within(primary).getByRole('link', { name: 'اكتشف أنشطة: صيدليات' })).toHaveAttribute(
+    expect(within(primary).getByRole('link', { name: 'صيدليات' })).toHaveAttribute(
       'href',
       '/explore?type=pharmacy',
     )
-    expect(
-      within(primary).getByRole('link', { name: 'اكتشف أنشطة: مكاتب التوصيل' }),
-    ).toHaveAttribute('href', '/explore?type=delivery_office')
-    expect(within(primary).getByRole('link', { name: 'اكتشف أنشطة: أنشطة أخرى' })).toHaveAttribute(
+    expect(within(primary).getByRole('link', { name: 'مكاتب التوصيل' })).toHaveAttribute(
+      'href',
+      '/explore?type=delivery_office',
+    )
+    expect(within(primary).getByRole('link', { name: 'أنشطة أخرى' })).toHaveAttribute(
       'href',
       '/explore?type=misc',
     )
-
-    const filters = screen.getByRole('navigation', { name: 'فلاتر الأنشطة' })
-    expect(within(filters).getByRole('link', { name: 'مفتوح الآن' })).toHaveAttribute(
+    expect(within(primary).getByRole('link', { name: 'كل الأنشطة' })).toHaveAttribute(
       'href',
-      '/explore?open=1',
+      '/explore',
     )
-    expect(within(filters).getByRole('link', { name: 'طلبات أونلاين' })).toHaveAttribute(
-      'href',
-      '/explore?online=1',
-    )
-    expect(within(filters).getByRole('link', { name: 'قريب مني' })).toHaveAttribute(
-      'href',
-      '/nearby',
-    )
-
-    const discovery = screen.getByRole('navigation', { name: 'أقسام الاكتشاف' })
-    expect(within(discovery).getByRole('link', { name: 'العروض' })).toHaveAttribute(
-      'href',
-      '/offers',
-    )
-    expect(within(discovery).getByRole('link', { name: 'الترند' })).toHaveAttribute(
-      'href',
-      '/trends',
-    )
-    expect(within(discovery).getByRole('link', { name: 'ترشيحات لك' })).toHaveAttribute(
-      'href',
-      '/suggest',
-    )
+    expect(screen.queryByRole('navigation', { name: 'فلاتر الأنشطة' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'أقسام الاكتشاف' })).not.toBeInTheDocument()
+    expect(screen.queryByText('اكتشف الأنشطة')).not.toBeInTheDocument()
   })
 
-  it('renders approved custom activity types in a separate subsection', async () => {
+  it('renders only approved custom activity types in their own subsection', async () => {
     vi.mocked(getApprovedHomeCustomBusinessTypes).mockResolvedValue([
       { key: 'ماركت', label: 'ماركت', value: 'ماركت' },
       { key: 'ميني ماركت', label: 'ميني ماركت', value: 'ميني ماركت' },
@@ -82,18 +62,19 @@ describe('homepage category navigation', () => {
     const customTypes = screen.getByRole('navigation', {
       name: 'الأنواع المعتمدة ضمن أنشطة أخرى',
     })
-    expect(within(customTypes).getByRole('link', { name: 'اكتشف أنشطة: ماركت' })).toHaveAttribute(
+    expect(within(customTypes).getByRole('link', { name: 'ماركت' })).toHaveAttribute(
       'href',
-      `/explore?customType=${encodeURIComponent('ماركت')}`,
+      '/explore?customType=' + encodeURIComponent('ماركت'),
     )
-    expect(within(customTypes).getByRole('link', { name: 'اكتشف أنشطة: ميني ماركت' })).toBeInTheDocument()
+    expect(within(customTypes).getByRole('link', { name: 'ميني ماركت' })).toBeInTheDocument()
     expect(
       within(screen.getByRole('navigation', { name: 'تصنيفات الأنشطة' })).queryByRole('link', {
-        name: 'اكتشف أنشطة: ماركت',
+        name: 'ماركت',
       }),
     ).not.toBeInTheDocument()
   })
-  it('keeps primary categories available when optional custom-category data fails', async () => {
+
+  it('keeps all five primary routes available when optional custom-category data fails', async () => {
     vi.mocked(getApprovedHomeCustomBusinessTypes).mockRejectedValueOnce(
       new Error('temporary category read failure'),
     )
@@ -101,11 +82,10 @@ describe('homepage category navigation', () => {
     render(await CategoryChips())
 
     const primary = screen.getByRole('navigation', { name: 'تصنيفات الأنشطة' })
-    expect(within(primary).getAllByRole('link')).toHaveLength(4)
-    expect(within(primary).getByRole('link', { name: 'اكتشف أنشطة: مطاعم' })).toBeInTheDocument()
+    expect(within(primary).getAllByRole('link')).toHaveLength(5)
+    expect(within(primary).getByRole('link', { name: 'كل الأنشطة' })).toBeInTheDocument()
     expect(
       screen.queryByRole('navigation', { name: 'الأنواع المعتمدة ضمن أنشطة أخرى' }),
     ).not.toBeInTheDocument()
   })
-
-})
+});
