@@ -6,6 +6,14 @@ export type SellerTrialRpcError = {
   message?: string | null
 }
 
+/** Recognize only the database guard for one pending request per business. */
+export function isPendingSubscriptionRequestConflict(error: SellerTrialRpcError): boolean {
+  return (
+    error.code === '23505' &&
+    (error.message ?? '').includes('business_subscriptions_one_pending_idx')
+  )
+}
+
 /** Detect only the missing start_business_trial RPC / migration case. */
 export function isMissingSellerTrialRpc(error: SellerTrialRpcError): boolean {
   const message = (error.message ?? '').toLowerCase()

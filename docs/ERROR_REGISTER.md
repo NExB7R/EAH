@@ -1,3 +1,14 @@
+## SUBSCRIPTION-PENDING-REQUEST-RACE-2026-12-06
+
+**الحالة: APPLICATION HANDLING FIXED; DATABASE INDEX IS STAGED IN ATOMIC V3 MIGRATION; LIVE ENFORCEMENT PENDING.**
+
+- فحص طلب الاشتراك المعلق وحده لا يمنع إدخال طلبين متزامنين.
+- Migration الإصدار الذري v3 تحتوي بالفعل على `business_subscriptions_one_pending_idx`، لكن اعتمادها/وجودها في قاعدة EAH الحية لم يُثبت بعد. التطبيق الآن يميّز تعارض هذا القيد ويرجع رسالة مفهومة بدل خطأ عام.
+- تمديد الاشتراك أصبح compare-and-set على `id + status + expires_at`، لمنع عمليتي تمديد متزامنتين من الكتابة فوق انتهاء بعضهما.
+- يلزم فحص الفهرس على QA ثم تفعيل Runtime marker بعد مراجعة migration؛ لا تغيير على قاعدة EAH الحية.
+
+---
+
 ## ADS-INSERT-MERCHANT-ROLE-RLS-2026-12-06
 
 **الحالة: APPLICATION GUARD FIXED; DATABASE POLICY PATCH PREPARED; LIVE RLS VERIFICATION PENDING.**

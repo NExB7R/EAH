@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canStartSellerTrial, getSellerTrialDisplayDays, isMissingSellerTrialRpc } from './subscription-policy'
+import { canStartSellerTrial, getSellerTrialDisplayDays, isMissingSellerTrialRpc, isPendingSubscriptionRequestConflict } from './subscription-policy'
 
 const eligible = {
   isPublished: true,
@@ -57,6 +57,31 @@ describe('canStartSellerTrial', () => {
   })
 })
 
+
+describe('isPendingSubscriptionRequestConflict', () => {
+  it('recognizes the one-pending-request database index conflict', () => {
+    expect(
+      isPendingSubscriptionRequestConflict({
+        code: '23505',
+        message:
+          'duplicate key value violates unique constraint "business_subscriptions_one_pending_idx"',
+      }),
+    ).toBe(true)
+  })
+
+  it('does not misclassify unrelated conflicts or database errors', () => {
+    expect(
+      isPendingSubscriptionRequestConflict({
+        code: '23505',
+        message: 'duplicate key value violates unique constraint "some_other_idx"',
+      }),
+    ).toBe(false)
+    expect(isPendingSubscriptionRequestConflict({ code: '23503', message: 'foreign key violation' })).toBe(
+      false,
+    )
+    expect(isPendingSubscriptionRequestConflict({ code: null, message: null })).toBe(false)
+  })
+})
 
 describe('isMissingSellerTrialRpc', () => {
   it('recognizes PostgREST and PostgreSQL missing-function errors', () => {

@@ -250,6 +250,7 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
     .update({ expires_at: next.toISOString(), updated_at: now.toISOString() })
     .eq('id', parsedId.data)
     .eq('status', sub.status)
+    .eq('expires_at', sub.expires_at)
     .select('id')
     .maybeSingle()
 

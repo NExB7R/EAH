@@ -4,7 +4,11 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
-import { isMissingSellerTrialRpc, SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
+import {
+  isMissingSellerTrialRpc,
+  isPendingSubscriptionRequestConflict,
+  SELLER_TRIAL_PLAN_CODE,
+} from '@/lib/subscription-policy'
 import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
 import { notifyAdminsOfSubscriptionRequest } from '@/lib/data/subscription-request-notifications'
 
@@ -92,7 +96,12 @@ export async function requestSubscription(formData: FormData): Promise<Result> {
     notes: parsed.data.notes || null,
   })
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error) {
+    if (isPendingSubscriptionRequestConflict(error)) {
+      return { ok: false, error: 'عندك طلب اشتراك معلق بالفعل — استنى الرد قبل تقديم طلب جديد.' }
+    }
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
 
   // Persisted requests must remain successful even if admin notification delivery fails.
   await notifyAdminsOfSubscriptionRequest({
