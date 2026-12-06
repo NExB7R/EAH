@@ -337,7 +337,7 @@
 | `data/violation-stats.ts` | buildViolationStats | — |
 | `engagement.ts` | addPendingReview, getDueReview, markReviewDone, markInstallAccepted, isInstallAccepted | EAH — Engagement Tracking |
 | `fair-ranking.ts` | WEIGHTS, fairScore, fairOrder, fairOrderOffers | EAH — Fair Ranking Engine (2026) |
-| `features-shared.ts` | DEFAULT_FLAGS, FEATURE_META | EAH — Feature Flags (Shared — Client + Server) |
+| `features-shared.ts` | DEFAULT_FLAGS, applyLocalDemoHomeFeatures, FEATURE_META | EAH — Feature Flags (Shared — Client + Server) |
 | `features.ts` | getFeatureFlags, isFeatureEnabled | EAH — Feature Flags (Server reader) |
 | `hooks/use-distance.ts` | useDistance | EAH — useDistance |
 | `hooks/use-draft.ts` | useDraft | EAH — Draft persistence (localStorage, TTL 7d, versioned) |
