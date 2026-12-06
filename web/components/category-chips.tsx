@@ -9,6 +9,7 @@ type CategoryItem = {
   label: string
   Icon: Chip['Icon']
   href: string
+  emphasis?: boolean
 }
 
 function getPrimaryCategories(): CategoryItem[] {
@@ -20,28 +21,6 @@ function getPrimaryCategories(): CategoryItem[] {
       href: `/explore?type=${encodeURIComponent(chip.action.value)}`,
     }),
   )
-}
-
-function getShortcutHref(chip: Chip): string {
-  const destinations: Record<string, string> = {
-    offers: '/offers',
-    trending: '/trends',
-    recommend: '/suggest',
-    open: '/explore?open=1',
-    'online-orders': '/explore?online=1',
-    nearby: '/nearby',
-  }
-
-  return destinations[chip.key] ?? '/explore'
-}
-
-function getShortcuts(group: Chip['group']): CategoryItem[] {
-  return CHIPS.filter((chip) => chip.group === group).map((chip) => ({
-    key: chip.key,
-    label: chip.label,
-    Icon: chip.Icon,
-    href: getShortcutHref(chip),
-  }))
 }
 
 function normalizeLabel(value: string): string {
@@ -61,42 +40,22 @@ function CategoryCards({
         <Link
           key={category.key}
           href={category.href}
-          className={compact ? styles.customCategory : styles.category}
+          className={[
+            compact ? styles.customCategory : styles.category,
+            category.emphasis ? styles.allCategory : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           title={category.label}
-          aria-label={`اكتشف أنشطة: ${category.label}`}
+          aria-label={category.label}
         >
           <span className={styles.iconWrap} aria-hidden="true">
             <category.Icon size={21} />
           </span>
           <span className={styles.label}>{category.label}</span>
-          {!compact && <span className={styles.categoryHint}>اكتشف الأنشطة</span>}
         </Link>
       ))}
     </div>
-  )
-}
-
-function ShortcutGroup({
-  title,
-  label,
-  items,
-}: {
-  title: string
-  label: string
-  items: CategoryItem[]
-}) {
-  return (
-    <section className={styles.shortcutGroup} aria-label={label}>
-      <h3 className={styles.shortcutTitle}>{title}</h3>
-      <nav className={styles.shortcutNav} aria-label={label}>
-        {items.map(({ key, label: itemLabel, Icon, href }) => (
-          <Link key={key} href={href} className={styles.shortcutLink}>
-            <Icon size={16} />
-            <span>{itemLabel}</span>
-          </Link>
-        ))}
-      </nav>
-    </section>
   )
 }
 
@@ -111,15 +70,19 @@ function CategoryNav({ customCategories = [] }: { customCategories?: CategoryIte
               <h2 className={styles.groupTitle} id="home-primary-categories">
                 تصنيفات الأنشطة
               </h2>
-            </div>
-            <Link href="/explore" className={styles.allLink}>
-              كل الأنشطة
-            </Link>
-          </div>
-          <nav aria-label="تصنيفات الأنشطة">
-            <CategoryCards categories={getPrimaryCategories()} />
-          </nav>
-        </section>
+            </dfunction CategoryNav({ customCategories = [] }: { customCategories?: CategoryItem[] }) {
+  const categories: CategoryItem[] = [
+    ...getPrimaryCategories(),
+    { key: 'all', label: 'كل الأنشطة', Icon: StoreIcon, href: '/explore', emphasis: true },
+  ]
+
+  return (
+    <section className={styles.section} aria-label="التصنيفات الرئيسية">
+      <div className={styles.inner}>
+        <nav aria-label="تصنيفات الأنشطة">
+          <h2 className={styles.srOnly}>تصنيفات الأنشطة</h2>
+          <CategoryCards categories={categories} />
+        </nav>
 
         {customCategories.length > 0 && (
           <section className={styles.customGroup} aria-labelledby="home-custom-categories">
@@ -139,19 +102,6 @@ function CategoryNav({ customCategories = [] }: { customCategories?: CategoryIte
             </nav>
           </section>
         )}
-
-        <div className={styles.shortcutGroups}>
-          <ShortcutGroup
-            title="تصفية سريعة"
-            label="فلاتر الأنشطة"
-            items={getShortcuts('features')}
-          />
-          <ShortcutGroup
-            title="اكتشف أكثر"
-            label="أقسام الاكتشاف"
-            items={getShortcuts('discovery')}
-          />
-        </div>
       </div>
     </section>
   )
