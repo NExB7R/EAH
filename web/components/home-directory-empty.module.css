@@ -321,7 +321,6 @@
   border-radius: var(--radius-12);
   background: linear-gradient(90deg, rgba(168, 85, 247, 0.045), rgba(168, 85, 247, 0.1), rgba(168, 85, 247, 0.045));
   background-size: 200% 100%;
-  animation: homeShimmer 1.6s ease-in-out infinite;
 }
 
 .loadingHeader span:first-child {
@@ -342,11 +341,6 @@
 
 .loadingGrid span {
   min-height: 76px;
-}
-
-@keyframes homeShimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
 }
 
 @media (min-width: 700px) {
@@ -425,8 +419,4 @@
     transform: none;
   }
 
-  .loadingGrid span,
-  .loadingHeader span {
-    animation: none;
-  }
 }
