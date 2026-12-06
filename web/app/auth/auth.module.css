@@ -629,3 +629,18 @@
     transform: none;
   }
 }
+
+
+.recoveryBrand {
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+}
+
+.recoveryTagline {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
