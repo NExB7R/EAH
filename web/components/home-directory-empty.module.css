@@ -8,8 +8,8 @@
   position: relative;
   overflow: hidden;
   padding: clamp(22px, 4vw, 38px);
-  border: 1px solid var(--purple-2-22);
-  border-radius: var(--radius-24);
+  border: 1px solid var(--border-purple-soft);
+  border-radius: var(--radius-xl);
   background:
     radial-gradient(ellipse at 92% 8%, rgba(168, 85, 247, 0.18), transparent 46%),
     radial-gradient(ellipse at 8% 100%, rgba(232, 199, 154, 0.08), transparent 42%),
@@ -38,10 +38,10 @@
   gap: 7px;
   min-height: 30px;
   padding: 5px 10px;
-  border: 1px solid var(--gold-20);
+  border: 1px solid var(--gold-line);
   border-radius: 999px;
   color: var(--gold-light);
-  background: var(--gold-06);
+  background: rgba(232, 199, 154, 0.06);
   font-size: 0.7rem;
   font-weight: 850;
 }
@@ -101,7 +101,7 @@
 }
 
 .secondaryAction {
-  border: 1px solid var(--purple-2-30);
+  border: 1px solid var(--border-purple);
   color: var(--text-primary);
   background: rgba(168, 85, 247, 0.07);
 }
@@ -112,7 +112,7 @@
 }
 
 .secondaryAction:hover {
-  border-color: var(--gold-30);
+  border-color: var(--border-gold-soft);
 }
 
 .primaryAction:focus-visible,
@@ -141,8 +141,8 @@
   height: 7px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: var(--teal-40);
-  box-shadow: 0 0 0 4px var(--teal-10);
+  background: var(--teal);
+  box-shadow: 0 0 0 4px rgba(85, 231, 209, 0.1);
 }
 
 .catalogue {
@@ -196,8 +196,8 @@
   align-items: center;
   gap: 10px;
   padding: 11px;
-  border: 1px solid var(--purple-2-18);
-  border-radius: var(--radius-16);
+  border: 1px solid rgba(168, 85, 247, 0.18);
+  border-radius: var(--radius-lg);
   color: var(--text-primary);
   background: linear-gradient(145deg, rgba(24, 15, 37, 0.78), rgba(10, 7, 19, 0.9));
   text-decoration: none;
@@ -206,7 +206,7 @@
 
 .categoryCard:hover {
   transform: translateY(-2px);
-  border-color: var(--gold-30);
+  border-color: var(--border-gold-soft);
   background: rgba(168, 85, 247, 0.09);
 }
 
@@ -217,10 +217,10 @@
   height: 38px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid var(--purple-2-22);
-  border-radius: var(--radius-12);
+  border: 1px solid var(--border-purple-soft);
+  border-radius: var(--radius-base);
   color: var(--purple-light);
-  background: var(--purple-2-08);
+  background: rgba(168, 85, 247, 0.08);
 }
 
 .categoryLabel {
@@ -252,8 +252,8 @@
   align-items: flex-start;
   gap: 11px;
   padding: 14px;
-  border: 1px solid var(--purple-2-15);
-  border-radius: var(--radius-16);
+  border: 1px solid rgba(168, 85, 247, 0.15);
+  border-radius: var(--radius-lg);
   color: inherit;
   background: rgba(16, 10, 27, 0.76);
   text-decoration: none;
@@ -262,7 +262,7 @@
 
 .quickCard:hover {
   transform: translateY(-2px);
-  border-color: var(--purple-2-35);
+  border-color: var(--border-purple-strong);
 }
 
 .quickIcon {
@@ -318,7 +318,7 @@
 .loadingGrid span {
   display: block;
   border: 1px solid rgba(168, 85, 247, 0.12);
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-base);
   background: linear-gradient(90deg, rgba(168, 85, 247, 0.045), rgba(168, 85, 247, 0.1), rgba(168, 85, 247, 0.045));
   background-size: 200% 100%;
 }
