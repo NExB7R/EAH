@@ -244,7 +244,7 @@
 | `a11y/focus-trap.ts` | getFocusWrapTarget | — |
 | `actions/phone-search.ts` | searchCustomerByPhoneAction | The searcher ID comes only from the verified server session. |
 | `actions/privacy.ts` | updateMyPrivacySettings | — |
-| `actions/two-factor.ts` | setupTwoFactor, verifyTwoFactor, disableTwoFactor | 1. Setup — توليد secret + QR (لم يُفعّل بعد) |
+| `actions/two-factor.ts` | setupTwoFactor, verifyTwoFactor, disableTwoFactor | — |
 | `ads/placements.ts` | getAdSlotPlacement | — |
 | `ai/admin-diagnostics.ts` | buildAdminAdvisorSnapshot, sanitizeAdminIncident, buildAdminAdvisorMessages | — |
 | `ai/agent.ts` | runAgent | EAH — AI Agent (loop: chat → tools → chat → final) |
