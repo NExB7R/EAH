@@ -128,7 +128,7 @@ export async function unbanUser(userId: string): Promise<Result> {
   const admin = createModerationClient()
   if (!admin) return { ok: false, error: 'إدارة الحظر غير متاحة مؤقتًا — حاول تاني' }
 
-  const target = await validateModerationTarget(admin, userId, ctx.role)
+  const target = await validateModerationTarget(admin, userId)
   if (!target.ok) return target
 
   const { data: updated, error } = await admin
@@ -265,7 +265,7 @@ export async function adjustTrust(userId: string, formData: FormData): Promise<R
 
   const admin = createModerationClient()
   if (!admin) return { ok: false, error: 'إدارة المستخدمين غير متاحة مؤقتًا — حاول تاني' }
-  const target = await validateModerationTarget(admin, userId, ctx.role)
+  const target = await validateModerationTarget(admin, userId)
   if (!target.ok) return target
 
   const parsed = trustSchema.safeParse({
@@ -335,7 +335,7 @@ export async function togglePremium(userId: string): Promise<Result> {
 
   const admin = createModerationClient()
   if (!admin) return { ok: false, error: 'إدارة المستخدمين غير متاحة مؤقتًا — حاول تاني' }
-  const target = await validateModerationTarget(admin, userId, ctx.role)
+  const target = await validateModerationTarget(admin, userId)
   if (!target.ok) return target
 
   const { data: profile, error: profileError } = await admin
