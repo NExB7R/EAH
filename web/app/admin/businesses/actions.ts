@@ -9,6 +9,7 @@ import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
 import { isBusinessOwnerUniqueConflict } from '@/lib/data/business-owner-constraint'
 import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
+import { isBusinessOwnerLinkRuntimeReady } from '@/lib/data/business-owner-runtime'
 import { buildAdminBusinessInsert } from '@/lib/data/admin-business-create'
 import { isEgyptianMobileNumber } from '@/lib/phone-validation'
 import { SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
@@ -417,6 +418,17 @@ export async function createBusiness(formData: FormData): Promise<Result> {
   }
   if (new Set(contactValues).size !== contactValues.length) {
     return { ok: false, error: 'فيه أرقام تواصل مكررة — راجعها قبل الحفظ' }
+  }
+
+  // Linking an owner invokes a legacy database trigger on INSERT as well as UPDATE.
+  // Keep this path closed until an explicit DB marker confirms that trigger removal was
+  // applied and verified. Ownerless admin-created drafts remain supported.
+  if (d.owner_profile_id && !(await isBusinessOwnerLinkRuntimeReady())) {
+    return {
+      ok: false,
+      error:
+        'ربط مالك أثناء إنشاء النشاط متوقف مؤقتًا حتى إزالة مسار التجربة التلقائي القديم والتحقق من قاعدة البيانات. يمكنك إنشاء النشاط دون مالك ثم ربطه بعد تفعيل المسار الآمن.',
+    }
   }
 
   // Owner assignment controls who manages the business; it does not control public visibility.
@@ -984,6 +996,17 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
   const alreadyLinked = biz.owner_profile_id === userId
   if (alreadyLinked && currentRole.role === 'merchant') {
     return { ok: true }
+  }
+
+  // Updating owner_profile_id fires the legacy automatic-trial trigger in the live DB.
+  // Do not change ownership until a reviewed migration has removed it and published
+  // the dedicated business_owner_link_runtime marker.
+  if (!(await isBusinessOwnerLinkRuntimeReady())) {
+    return {
+      ok: false,
+      error:
+        'ربط البايع متوقف مؤقتًا لحماية الاشتراكات. يلزم إزالة مسار التجربة التلقائي القديم والتحقق منه قبل تغيير المالك.',
+    }
   }
 
   // The current merchant workspace supports one linked business per account.

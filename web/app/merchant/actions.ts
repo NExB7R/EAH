@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { isBusinessOwnerLinkRuntimeReady } from '@/lib/data/business-owner-runtime'
 import { randomBytes } from 'crypto'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { applySchema } from '@/lib/validations/merchant'
@@ -97,6 +98,16 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
   }
   if (currentRole.role !== 'customer' && currentRole.role !== 'merchant') {
     return { ok: false, error: 'الحساب غير مؤهل لتقديم طلب نشاط' }
+  }
+
+  // Creating a business with owner_profile_id set fires the legacy automatic-trial
+  // trigger. Fail closed until the database explicitly confirms its removal.
+  if (!(await isBusinessOwnerLinkRuntimeReady())) {
+    return {
+      ok: false,
+      error:
+        'تقديم طلب نشاط جديد متوقف مؤقتًا لحماية الاشتراكات. سيُتاح بعد إزالة مسار التجربة التلقائي القديم والتحقق من قاعدة البيانات.',
+    }
   }
 
   // 2. فحص إنه مش عنده نشاط بالفعل
