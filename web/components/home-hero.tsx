@@ -47,7 +47,15 @@ export default async function HomeHero({ isLoggedIn, hasBusiness }: Props) {
           <HomeSearchForm />
         </div>
 
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className={styles.marqueeFallback} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+          }
+        >
           <MarqueeSlot />
         </Suspense>
 
