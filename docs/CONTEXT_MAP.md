@@ -329,7 +329,7 @@
 | `data/query-result.ts` | requireSuccessfulQuery | — |
 | `data/referrals.ts` | getReferralStats, getReferralList | EAH — Referral Data |
 | `data/reports-orders.ts` | getOrderMetricsForBusiness | Reports: orders + ETA + feedback aggregation |
-| `data/session-core.ts` | normalizeAppRole, settledValue | Unknown or legacy role values always degrade to the least-privileged account role. |
+| `data/session-core.ts` | normalizeAppRole, settledData, settledCount | Unknown or legacy role values always degrade to the least-privileged account role. |
 | `data/site-settings.ts` | SITE_SETTINGS_DEFAULTS, getSiteSettingsForAdmin, getPublicContactSettings | — |
 | `data/standing-events.ts` | buildStandingEventsResult | — |
 | `data/subscription-expiry.ts` | getSubscriptionExpiryState | A null expiry is permanent only for an active Basic subscription. |
