@@ -17,7 +17,7 @@ import SwRegister from '@/components/sw-register'
 import Analytics from './analytics'
 import { getUserSession } from '@/lib/data/user'
 import { GeoProvider } from '@/lib/contexts/geo-context'
-import { getFeatureFlags } from '@/lib/features'
+import { DEFAULT_FLAGS, getFeatureFlags } from '@/lib/features'
 import { getActiveAnnouncements } from '@/lib/data/announcements'
 import { getAllLiveStats } from '@/lib/data/live-stats'
 import { SITE_URL } from '@/lib/site-config'
@@ -129,8 +129,25 @@ async function TopBar() {
       )
       return null
     }),
-    getFeatureFlags(),
-    getPublicContactSettings(),
+    getFeatureFlags().catch((error) => {
+      console.error(
+        '[layout] feature settings unavailable:',
+        error instanceof Error ? error.message : 'unknown error',
+      )
+      return DEFAULT_FLAGS
+    }),
+    getPublicContactSettings().catch((error) => {
+      console.error(
+        '[layout] public contact settings unavailable:',
+        error instanceof Error ? error.message : 'unknown error',
+      )
+      return {
+        enabled: false,
+        supportWhatsappUrl: null,
+        whatsappChannelUrl: null,
+        facebookUrl: null,
+      }
+    }),
   ])
   return (
     <SiteChromeGate>
