@@ -1051,3 +1051,20 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 ### Update — remote encrypted backup route prepared (2026-12-06)
 
 The owner approved preparation of a GitHub-hosted, manual-only encrypted backup. Workflow and runbook are committed on `main`; the blocker remains **OPEN** until the owner creates the `eah-prelaunch-backup` environment, restricts it to `main`, adds `SUPABASE_DB_URL` and `EAH_BACKUP_AGE_RECIPIENT` environment secrets, manually runs the workflow, downloads the ciphertext, verifies its checksum, decrypts it with the owner-held private age identity, and verifies the manifest. No run or backup artifact is claimed yet.
+
+## مرونة صفحات الاكتشاف والتحميل — 2026-12-06
+
+| المعرّف | الحالة | الدليل / الأثر | الإصلاح / المتبقي |
+|---|---|---|---|
+| `DISCOVERY-EMPTY-VS-FAILED-01` | FIXED IN CODE — CI GREEN; NETLIFY RUNTIME PENDING | كانت صفحات الاكتشاف وبعض أقسام الهوم تحول فشل القراءة إلى `[]`، فيظهر للمستخدم كأن الدليل خالٍ فعلًا. | عدّاد مستقل بنفس شروط النشر وفلتر QA، helper `isCatalogueReadUnavailable`، وحالة خطأ عربية منفصلة عن حالة الفراغ. إذا كانت القائمة نفسها سليمة وفشل العدّاد المساعد، تُحفظ النتائج بدل إخفائها. أضيفت اختبارات helper وواجهة. يلزم تحقق Netlify/متصفح بعد إصلاح Branch Deploy. |
+| `OFFER-FUTURE-START-DATE-01` | FIXED IN CODE — SCHEDULE TESTS + CI GREEN; RUNTIME PENDING | كانت القراءة العامة تستبعد العرض المنتهي لكنها لا تمنع عرضًا مجدولًا يبدأ مستقبلًا. | أُضيف `starts_at IS NULL OR starts_at <= now` مع `ends_at IS NULL OR ends_at > now` في تعبير PostgREST OR واحد موحد للقائمة والعداد. اختبارات الحدود: البداية شاملة، والنهاية غير شاملة، والحدود الفارغة مفتوحة. يلزم التحقق من بيانات العرض الفعلية بعد توفر نشاط عام غير QA. |
+| `OPTIONAL-CHROME-READ-FAILURE-01` | FIXED IN CODE — ESLINT / BUILD GREEN | جلسة الهيدر، الإعلانات، الإحصائيات والـmarquee عناصر اختيارية؛ تعثّر مصدر واحد كان قد يوقف جزءًا من واجهة الموقع. | أصبح فشل الجلسة يعود لحالة زائر في الهيدر، وفشل الإعلانات والإحصائيات والـmarquee يخفي العنصر الاختياري فقط. JSX خارج `try/catch` وفق قاعدة ESLint. يلزم اختبار بصري فعلي على المتصفح وعند غياب متغيرات Runtime. |
+| `AUTH-RECOVERY-NOT-IMPLEMENTED-01` | UX MADE HONEST — FEATURE STILL OPEN | صفحة استعادة الحساب كانت توحي بإرسال طلب بينما الإجراء الخلفي لا يرسل OTP ولا يغيّر كلمة السر. | أُزيل الإجراء والنموذج غير الفعال، وتوضح الصفحة أن الاسترجاع الذاتي غير متاح وتوجه لمركز المساعدة. لا يوجد استرجاع آلي حتى اختيار مزود OTP/بريد وتكوين الأسرار واختبار رحلة التحقق وإعادة التعيين. |
+| `NETLIFY-MAIN-PRODUCTION-CONTEXT-01` | OPEN — DASHBOARD ACTION REQUIRED | سجل Netlify المقدم يعرض `main` في سياق `production`؛ أمر ignore المحمي عاد بـ`0` فتم تخطي البناء قبل `npm run build`. | لا تضعف أمر الحماية. من لوحة Netlify اضبط Production branch على `netlify-prod-lock` وBranch Deploys على `main` فقط، مع إبقاء PR previews مغلقة والخصوصية Private. يجب أن يظهر سجل جديد بسياق `branch-deploy` ويكتمل build؛ لا Publish. التفاصيل في `docs/operations/NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md`. |
+
+### Quality evidence — 2026-12-06
+
+- GitHub Quality Gate `47678085207` passed on `c4c9d76991d05eccb2aa2bbf5fad1b6094caa91a`: 81 Vitest files / 442 tests, 58 QA fixture-policy tests, Webpack build, TypeScript, ESLint, Stylelint, changed-file Prettier, Knip, jscpd, and production npm audit with 0 vulnerabilities.
+- CodeQL `47678085192`, Invariants `47678085174` and Context Map `47678085160` passed on the same SHA.
+- RLS/pgTAP database checks were explicitly skipped because no dedicated non-production `SUPABASE_DB_URL` is configured. Do not treat the workflow job's success as a database test pass.
+- Netlify preview and visual browser acceptance remain unverified. The GitHub build is source CI only.
