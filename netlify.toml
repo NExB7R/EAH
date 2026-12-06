@@ -27,3 +27,7 @@
 # Keep the canonical origin aligned with Netlify's stable branch-deploy URL.
 [context.main.environment]
   NEXT_PUBLIC_SITE_URL = "https://main--eah-app.netlify.app"
+
+# Enable the Next.js runtime only for the private main branch preview.
+[[context.branch-deploy.plugins]]
+  package = "@netlify/plugin-nextjs"
