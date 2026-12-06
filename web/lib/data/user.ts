@@ -2,6 +2,7 @@ import { cache } from 'react'
 import type { FullProfile } from './account'
 import { createClient } from '@/lib/supabase/server'
 import { normalizeAppRole, settledValue, type AppRole } from './session-core'
+export type { AppRole } from './session-core'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — User Session Fetcher (Combined Query)
