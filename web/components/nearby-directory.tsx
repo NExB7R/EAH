@@ -40,7 +40,7 @@ export default function NearbyDirectory({ businesses, children, unavailable = fa
       <div className={pageStyles.content}>
         <div className={styles.toolbar} aria-live="polite">
           <p className={styles.status}>{statusText}</p>
-          {geo.status === 'idle' && (
+          {!unavailable && geo.status === 'idle' && (
             <button type="button" className={styles.locationAction} onClick={geo.request}>
               <LocationIcon size={15} />
               استخدم موقعي
