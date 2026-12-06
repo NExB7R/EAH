@@ -2,7 +2,7 @@
 -- Run only on the dedicated non-production QA database. All sentinel rows roll back.
 BEGIN;
 
-SELECT plan(18);
+SELECT plan(21);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.profiles'::regclass),
@@ -17,6 +17,20 @@ SELECT ok(
 SELECT ok(
   has_column_privilege('authenticated', 'public.profiles', 'id', 'SELECT'),
   'authenticated users retain the minimum column grant needed for their own profile'
+);
+SELECT ok(
+  NOT has_table_privilege('authenticated', 'public.profiles', 'SELECT'),
+  'authenticated users do not receive table-wide profile SELECT'
+);
+
+SELECT ok(
+  NOT has_column_privilege('authenticated', 'public.profiles', 'phone', 'SELECT'),
+  'personal phone is never directly selectable through the profile table'
+);
+
+SELECT ok(
+  NOT has_column_privilege('authenticated', 'public.profiles', 'phone_e164', 'SELECT'),
+  'normalized phone is never directly selectable through the profile table'
 );
 
 SELECT ok(
