@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getFeaturedBusinesses } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
+import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
 import { CrownGoldIcon, TargetIcon } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
 import LoadMoreGrid from '@/components/load-more'
@@ -21,11 +22,11 @@ export default async function FeaturedPage() {
   ])
   const all = businessesResult.status === 'fulfilled' ? businessesResult.value : []
   const count = countResult.status === 'fulfilled' ? countResult.value : null
-  const unavailable =
-    businessesResult.status === 'rejected' ||
-    countResult.status === 'rejected' ||
-    count === null ||
-    (count > 0 && all.length === 0)
+  const unavailable = isCatalogueReadUnavailable({
+    listFailed: businessesResult.status === 'rejected',
+    listLength: all.length,
+    count,
+  })
 
   return (
     <main className={styles.page}>

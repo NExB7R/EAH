@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getNewBusinesses } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
+import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
 import { SunriseIcon } from '@/components/icons'
 import SectionLayout from '@/components/section-layout'
 
@@ -18,11 +19,11 @@ export default async function NewPage() {
   ])
   const businesses = businessesResult.status === 'fulfilled' ? businessesResult.value : []
   const count = countResult.status === 'fulfilled' ? countResult.value : null
-  const unavailable =
-    businessesResult.status === 'rejected' ||
-    countResult.status === 'rejected' ||
-    count === null ||
-    (count > 0 && businesses.length === 0)
+  const unavailable = isCatalogueReadUnavailable({
+    listFailed: businessesResult.status === 'rejected',
+    listLength: businesses.length,
+    count,
+  })
 
   return (
     <SectionLayout

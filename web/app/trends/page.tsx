@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getTrendingBusinesses } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
+import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
 import { fairOrder } from '@/lib/fair-ranking'
 import { TrendingUpIcon } from '@/components/icons'
 import SectionLayout from '@/components/section-layout'
@@ -24,11 +25,11 @@ export default async function TrendsPage() {
   const count = countResult.status === 'fulfilled' ? countResult.value : null
   const ads = adsResult.status === 'fulfilled' ? adsResult.value : []
   const businesses = fairOrder(raw, 'trending', {}, { topWindow: 10, maxPerType: 3 })
-  const unavailable =
-    trendingResult.status === 'rejected' ||
-    countResult.status === 'rejected' ||
-    count === null ||
-    (count > 0 && raw.length === 0)
+  const unavailable = isCatalogueReadUnavailable({
+    listFailed: trendingResult.status === 'rejected',
+    listLength: raw.length,
+    count,
+  })
 
   return (
     <>
