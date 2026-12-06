@@ -1,7 +1,7 @@
 # EAH — Platform Gap Audit
 **Snapshot:** 2026-12-06  
 **Branch:** `main`  
-**Latest code SHA inspected:** `64017f93af07ad4d7713f6aa6451a1dbb73ca85d`  
+**Latest homepage source SHA inspected:** `d19cab75b652c1e14ccf6846ef39b3ea92914b3b`  
 **Status:** `IN PROGRESS — PLATFORM COMPLETENESS NOT VERIFIED`
 
 This audit separates four different conditions:
@@ -159,3 +159,15 @@ Other functions such as `get_active_ad` and `search_businesses` have intentional
 - The current Quality Gate `64017f93af07ad4d7713f6aa6451a1dbb73ca85d` passed all source/build/unit/security-code checks, but its RLS job explicitly skipped database steps because no dedicated non-production database is configured. Do not treat it as a database security pass.
 - No GRANT/REVOKE, DDL, migration, Auth configuration, backup, seed, cleanup or data write was performed during this audit.
 
+
+
+## 8. Homepage empty-state hardening and current Netlify build blocker — 2026-12-06
+
+- Homepage now has a deliberate directory-first empty state when no eligible public activities exist. It exposes the four configured activity categories plus /explore, /find, and /merchant/apply, without inventing businesses or relaxing the QA-fixture filter.
+- Homepage optional reads now fail independently: session personalization, activity lists, offers, ads, ad slots, favorites and feature flags cannot take down the entire section when one promise rejects. A visible loading skeleton replaces the previous null Suspense fallback. App text settings fall back to the built-in text values if the optional CMS read fails.
+- The loading placeholder respects reduced-motion preference and does not add an infinite animation to the repository's invariant baseline.
+- Homepage implementation source SHA: d19cab75b652c1e14ccf6846ef39b3ea92914b3b. Direct UI tests were added afterward in web/components/home-directory-empty.test.tsx; these tests require the next CI run and are not included in the already-completed 412-test run.
+- GitHub Quality Gate, CodeQL, Invariants and Context Map passed on d19cab75b652c1e14ccf6846ef39b3ea92914b3b. The Quality Gate reported 72 Vitest files / 412 tests passing, Webpack build and TypeScript success, QA fixture tests passing and 0 production dependency vulnerabilities. The RLS/pgTAP job skipped database tests due to the missing dedicated non-production database.
+- A Netlify log supplied on 2026-12-06 explicitly shows main processed in production context and the [context.production].ignore command exiting 0; Netlify returned early before application installation/build. This is a hosting branch/context configuration blocker, not an application build failure. See docs/operations/NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md.
+- The previously recorded Netlify UI branch settings conflict with the actual log and must not be treated as confirmed until the live dashboard is checked and a new main Branch Deploy log shows branch-deploy context.
+- No live Supabase or Netlify settings were changed during this pass. No database mutations, Auth/Storage changes, schema changes, RLS changes, migrations, or production publishing were performed.
