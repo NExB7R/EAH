@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { revalidatePath } from 'next/cache'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
+import { decryptTwoFactorSecret, encryptTwoFactorSecret } from '@/lib/auth/two-factor-crypto'
 
 type SetupResult = { ok: true; qr: string; secret: string } | { ok: false; error: string }
 type VerifyResult = { ok: true; backup_codes: string[] } | { ok: false; error: string }
@@ -85,6 +86,17 @@ export async function setupTwoFactor(): Promise<SetupResult> {
   }
 
   const secret = authenticator.generateSecret()
+  let encryptedSecret: string
+  try {
+    encryptedSecret = encryptTwoFactorSecret(secret)
+  } catch (error) {
+    console.error(
+      '[two-factor] encryption key unavailable or invalid:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { ok: false, error: 'ميزة المصادقة الثنائية غير مهيأة آمنًا على الخادم' }
+  }
+
   const otpauth = authenticator.keyuri(session.user.email ?? session.user.id, ISSUER, secret)
 
   let qr: string
@@ -98,12 +110,32 @@ export async function setupTwoFactor(): Promise<SetupResult> {
     return { ok: false, error: 'تعذر تجهيز رمز المصادقة الثنائية' }
   }
 
-  const { error } = await service
-    .from('user_2fa')
-    .upsert({ user_id: session.user.id, secret, enabled_at: null }, { onConflict: 'user_id' })
-  if (error) {
-    console.error('[two-factor] setup save failed:', error.message)
-    return { ok: false, error: 'فشل التحضير' }
+  if (existing) {
+    // Conditional update prevents a concurrent verify request from being overwritten.
+    const { data: updated, error } = await service
+      .from('user_2fa')
+      .update({ secret: encryptedSecret, backup_codes: [] })
+      .eq('user_id', session.user.id)
+      .is('enabled_at', null)
+      .select('user_id')
+      .maybeSingle()
+
+    if (error || !updated) {
+      console.error('[two-factor] pending setup update failed:', error?.message ?? 'state changed')
+      return { ok: false, error: 'تغيرت حالة المصادقة الثنائية أثناء الإعداد. حاول مرة أخرى.' }
+    }
+  } else {
+    // Insert-only avoids an upsert race overwriting a newly enabled factor.
+    const { data: created, error } = await service
+      .from('user_2fa')
+      .insert({ user_id: session.user.id, secret: encryptedSecret, enabled_at: null })
+      .select('user_id')
+      .maybeSingle()
+
+    if (error || !created) {
+      console.error('[two-factor] pending setup insert failed:', error?.message ?? 'no row inserted')
+      return { ok: false, error: 'تعذر حفظ إعداد المصادقة الثنائية. حاول مرة أخرى.' }
+    }
   }
 
   return { ok: true, qr, secret }
@@ -143,7 +175,18 @@ export async function verifyTwoFactor(code: string): Promise<VerifyResult> {
   if (!row?.secret) return { ok: false, error: 'لم يتم التحضير' }
   if (row.enabled_at) return { ok: false, error: 'مفعّل بالفعل' }
 
-  if (!authenticator.check(code, row.secret)) {
+  let plainSecret: string
+  try {
+    plainSecret = decryptTwoFactorSecret(row.secret)
+  } catch (error) {
+    console.error(
+      '[two-factor] pending secret could not be decrypted:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { ok: false, error: 'تعذر قراءة إعداد المصادقة الثنائية. راجع الدعم.' }
+  }
+
+  if (!authenticator.check(code, plainSecret)) {
     return { ok: false, error: 'كود غير صحيح' }
   }
 
@@ -159,6 +202,7 @@ export async function verifyTwoFactor(code: string): Promise<VerifyResult> {
     .from('user_2fa')
     .update({ enabled_at: new Date().toISOString(), backup_codes: hashedCodes })
     .eq('user_id', session.user.id)
+    .eq('secret', row.secret)
     .is('enabled_at', null)
     .select('user_id')
     .maybeSingle()
@@ -206,7 +250,18 @@ export async function disableTwoFactor(code: string): Promise<SimpleResult> {
   }
   if (!row?.secret || !row.enabled_at) return { ok: false, error: 'غير مفعّل' }
 
-  if (!authenticator.check(code, row.secret)) {
+  let plainSecret: string
+  try {
+    plainSecret = decryptTwoFactorSecret(row.secret)
+  } catch (error) {
+    console.error(
+      '[two-factor] active secret could not be decrypted:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { ok: false, error: 'تعذر قراءة إعداد المصادقة الثنائية. راجع الدعم.' }
+  }
+
+  if (!authenticator.check(code, plainSecret)) {
     return { ok: false, error: 'كود غير صحيح' }
   }
 
