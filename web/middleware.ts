@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // ═══════════════════════════════════════════════════════════
-// EAH — Proxy (Middleware) — 2026
+// EAH — Middleware (Edge runtime for Netlify + Next.js 16)
 // Auth + Nonce-based CSP (per-request unique nonce)
 // ═══════════════════════════════════════════════════════════
 
@@ -59,7 +59,7 @@ function buildCSP(nonce: string, isDev: boolean): string {
   return directives.join('; ')
 }
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   // ─── Nonce: عشوائي فريد لكل request ───
   const nonce = btoa(crypto.randomUUID())
   const isDev = process.env.NODE_ENV === 'development'
