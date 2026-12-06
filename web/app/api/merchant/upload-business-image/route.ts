@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { createClient } from '@/lib/supabase/server'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { createServiceClient } from '@/lib/supabase/service'
 import { deleteImage, uploadImage } from '@/lib/cloudinary'
 import { strictLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
@@ -39,15 +39,15 @@ function jsonError(error: string, status: number) {
 }
 
 export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user || user.is_anonymous) return jsonError('Unauthorized', 401)
+  const ctx = await requireMerchantBusiness()
+  if (!ctx.ok) {
+    const status = ctx.error.startsWith('تعذر') ? 503 : ctx.error.startsWith('لازم') ? 401 : 403
+    return jsonError(ctx.error, status)
+  }
+  const { userId, biz: business } = ctx
 
   const ip = await getClientIp()
-  const rateLimit = await checkRateLimit(strictLimiter, `merchant-image:${user.id}:${ip}`, {
+  const rateLimit = await checkRateLimit(strictLimiter, `merchant-image:${userId}:${ip}`, {
     failClosed: true,
   })
   if (!rateLimit.ok) {
@@ -60,16 +60,6 @@ export async function POST(req: NextRequest) {
       },
     )
   }
-
-  const { data: business, error: businessError } = await supabase
-    .from('businesses')
-    .select('id, slug')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (businessError) return jsonError('مش قادرين نتحقق من النشاط دلوقتي', 500)
-  if (!business) return jsonError('مفيش نشاط مرتبط بحسابك', 403)
 
   const contentLength = Number(req.headers.get('content-length') ?? '0')
   if (Number.isFinite(contentLength) && contentLength > MAX_SIZE + 512 * 1024) {

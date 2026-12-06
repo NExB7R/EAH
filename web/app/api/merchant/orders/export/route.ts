@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { buildCsv, csvResponse, type CsvColumn } from '@/lib/utils/csv'
 import { apiLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
@@ -25,18 +25,16 @@ const STATUS_LABEL: Record<string, string> = {
 }
 
 export async function GET(req: Request) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user || user.is_anonymous) {
-    return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
+  const ctx = await requireMerchantBusiness()
+  if (!ctx.ok) {
+    const status = ctx.error.startsWith('تعذر') ? 503 : ctx.error.startsWith('لازم') ? 401 : 403
+    return NextResponse.json({ error: ctx.error }, { status })
   }
+  const { supabase, userId, biz } = ctx
 
   const rateLimit = await checkRateLimit(
     apiLimiter,
-    `merchant-orders-export:${user.id}:${await getClientIp()}`,
+    `merchant-orders-export:${userId}:${await getClientIp()}`,
     { failClosed: true },
   )
   if (!rateLimit.ok) {
@@ -48,17 +46,6 @@ export async function GET(req: Request) {
         headers: unavailable ? { 'Retry-After': '60' } : {},
       },
     )
-  }
-
-  const { data: biz } = await supabase
-    .from('businesses')
-    .select('id, name')
-    .eq('owner_profile_id', user.id)
-    .limit(1)
-    .maybeSingle()
-
-  if (!biz) {
-    return NextResponse.json({ error: 'لا يوجد نشاط مرتبط بهذا الحساب' }, { status: 404 })
   }
 
   const url = new URL(req.url)
