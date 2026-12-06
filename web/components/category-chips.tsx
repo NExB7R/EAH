@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { SparklesIcon } from '@/components/icons'
+import { SparklesIcon, StoreIcon } from '@/components/icons'
 import { CHIPS, type Chip } from '@/lib/chips-config'
 import { getApprovedHomeCustomBusinessTypes } from '@/lib/data/businesses'
 import styles from './category-chips.module.css'
@@ -60,20 +60,15 @@ function CategoryCards({
 }
 
 function CategoryNav({ customCategories = [] }: { customCategories?: CategoryItem[] }) {
-  return (
-    <section className={styles.section} aria-label="التصنيفات واختصارات التصفح">
-      <div className={styles.inner}>
-        <section className={styles.group} aria-labelledby="home-primary-categories">
-          <div className={styles.groupHeading}>
-            <div>
-              <span className={styles.eyebrow}>اختار المجال</span>
-              <h2 className={styles.groupTitle} id="home-primary-categories">
-                تصنيفات الأنشطة
-              </h2>
-            </dfunction CategoryNav({ customCategories = [] }: { customCategories?: CategoryItem[] }) {
   const categories: CategoryItem[] = [
     ...getPrimaryCategories(),
-    { key: 'all', label: 'كل الأنشطة', Icon: StoreIcon, href: '/explore', emphasis: true },
+    {
+      key: 'all',
+      label: 'كل الأنشطة',
+      Icon: StoreIcon,
+      href: '/explore',
+      emphasis: true,
+    },
   ]
 
   return (
@@ -107,7 +102,7 @@ function CategoryNav({ customCategories = [] }: { customCategories?: CategoryIte
   )
 }
 
-/** Keep all core categories and discovery links visible while custom types load. */
+/** Keep all core categories visible while optional custom types load. */
 export function CategoryChipsFallback() {
   return <CategoryNav />
 }
@@ -124,7 +119,7 @@ export default async function CategoryChips() {
   }
 
   const customCategories: CategoryItem[] = approvedTypes
-    .filter((type) => !builtInKeys.has(type.key))
+    .filter((type) => !builtInKeys.has(normalizeLabel(type.key)))
     .map((type) => ({
       key: `custom:${type.key}`,
       label: type.label,
