@@ -16,14 +16,20 @@ export type AdminContext =
   | { ok: false; error: string }
 
 export async function requireAdmin(): Promise<AdminContext> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user || user.is_anonymous) return { ok: false, error: 'غير مصرح' }
-
   try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+
+    if (authError) {
+      console.error('[requireAdmin] authentication lookup failed:', authError.message)
+      return { ok: false, error: 'تعذر التحقق من الصلاحيات' }
+    }
+
+    if (!user || user.is_anonymous) return { ok: false, error: 'غير مصرح' }
+
     const { data: row, error } = await supabase
       .from('user_roles')
       .select('role')
@@ -45,8 +51,11 @@ export async function requireAdmin(): Promise<AdminContext> {
       userId: user.id,
       role: 'super_admin',
     }
-  } catch (err) {
-    console.error('[requireAdmin] unexpected error:', err)
+  } catch (error) {
+    console.error(
+      '[requireAdmin] authorization lookup rejected:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
     return { ok: false, error: 'تعذر التحقق من الصلاحيات' }
   }
 }
