@@ -54,3 +54,25 @@ describe('MenuDrawer trust navigation', () => {
     expect(screen.getAllByRole('link', { name: 'السمعة والتوثيق' })).toHaveLength(1)
   })
 })
+
+
+describe('MenuDrawer public utility navigation', () => {
+  it('exposes phone search and the help center from the drawer', () => {
+    render(
+      <MenuDrawer
+        open
+        onClose={vi.fn()}
+        session={null}
+        contactLinks={{
+          enabled: false,
+          supportWhatsappUrl: null,
+          whatsappChannelUrl: null,
+          facebookUrl: null,
+        }}
+      />,
+    )
+
+    expect(screen.getByRole('link', { name: 'ابحث برقم' })).toHaveAttribute('href', '/find')
+    expect(screen.getByRole('link', { name: 'مركز المساعدة' })).toHaveAttribute('href', '/help')
+  })
+})
