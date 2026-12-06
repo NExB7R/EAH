@@ -123,7 +123,11 @@ html {
 
 body {
   min-height: 100%;
-  background: var(--bg-base);
+  background:
+    radial-gradient(ellipse 62% 28% at 50% 0%, rgba(168, 85, 247, 0.085), transparent 74%),
+    radial-gradient(ellipse 36% 30% at 100% 44%, rgba(232, 199, 154, 0.035), transparent 72%),
+    radial-gradient(ellipse 42% 28% at 0% 72%, rgba(157, 78, 221, 0.045), transparent 74%),
+    var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 0.875rem;
@@ -443,9 +447,10 @@ html {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  min-width: 0;
   height: 60px;
-  padding: 0 14px 0 18px;
+  padding: 0 10px;
   background: var(--surface-gradient-soft);
   border: 1px solid var(--border-purple);
   border-radius: var(--radius-full);
@@ -484,15 +489,18 @@ html {
   outline: none;
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-align: start;
   min-width: 0;
+  font-size: clamp(0.76rem, 2.2vw, 0.9rem);
+  font-weight: 650;
+  text-align: start;
+  text-overflow: ellipsis;
 }
 
 .eah-search-input::placeholder {
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  opacity: 1;
 }
 
 .eah-search-input::-webkit-search-cancel-button {
@@ -599,6 +607,23 @@ html {
 .eah-search-form {
   position: relative;
   width: 100%;
+}
+
+@media (max-width: 380px) {
+  .eah-search-box {
+    gap: 5px;
+    height: 54px;
+    padding-inline: 8px;
+  }
+
+  .eah-search-input {
+    font-size: 0.76rem;
+  }
+
+  .eah-search-icon svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
