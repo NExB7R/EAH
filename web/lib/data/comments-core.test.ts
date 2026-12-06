@@ -43,7 +43,8 @@ describe('buildPublicCommentTree', () => {
       ],
     ])
 
-    const [root] = buildPublicCommentTree(rows, profiles, new Set(['root']))
+    const root = buildPublicCommentTree(rows, profiles, new Set(['root']))[0]
+    if (!root) throw new Error('Expected a root comment')
 
     expect(root).toMatchObject({
       id: 'root',
@@ -62,11 +63,12 @@ describe('buildPublicCommentTree', () => {
   })
 
   it('keeps a reply with no returned parent as a root instead of dropping it', () => {
-    const [orphan] = buildPublicCommentTree(
+    const orphan = buildPublicCommentTree(
       [{ ...rows[1]!, parent_id: 'missing-parent' }],
       new Map(),
       new Set(),
-    )
+    )[0]
+    if (!orphan) throw new Error('Expected an orphan comment to remain visible')
 
     expect(orphan.id).toBe('reply')
     expect(orphan.replies).toEqual([])
