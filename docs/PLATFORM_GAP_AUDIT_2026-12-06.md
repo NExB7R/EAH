@@ -1,7 +1,7 @@
 # EAH — Platform Gap Audit
 **Snapshot:** 2026-12-06  
 **Branch:** `main`  
-**Latest homepage source SHA inspected:** `d19cab75b652c1e14ccf6846ef39b3ea92914b3b`  
+**Latest source SHA verified:** `c4c9d76991d05eccb2aa2bbf5fad1b6094caa91a`  
 **Status:** `IN PROGRESS — PLATFORM COMPLETENESS NOT VERIFIED`
 
 This audit separates four different conditions:
@@ -171,3 +171,19 @@ Other functions such as `get_active_ad` and `search_businesses` have intentional
 - A Netlify log supplied on 2026-12-06 explicitly shows main processed in production context and the [context.production].ignore command exiting 0; Netlify returned early before application installation/build. This is a hosting branch/context configuration blocker, not an application build failure. See docs/operations/NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md.
 - The previously recorded Netlify UI branch settings conflict with the actual log and must not be treated as confirmed until the live dashboard is checked and a new main Branch Deploy log shows branch-deploy context.
 - No live Supabase or Netlify settings were changed during this pass. No database mutations, Auth/Storage changes, schema changes, RLS changes, migrations, or production publishing were performed.
+
+## 9. Discovery, offer schedule and loading resilience — 2026-12-06
+
+- The home empty directory is now a first-class, responsive state: four primary categories stay available; custom categories remain separate and appear only after approval plus a published non-QA activity. No fixture filter was relaxed and no fake activities were added.
+- Optional home reads are isolated. Session personalization failure falls back to guest rendering; failed app-text reads use defaults; optional marquee and public chrome/announcement/live-stat reads degrade without taking down the page.
+- Discovery pages distinguish a verified empty catalogue from a failed list query. An independently failed count no longer hides a successfully loaded list. This applies to `/explore`, `/new`, `/trends`, `/featured`, `/nearby` and `/offers`, with explicit Arabic messages and help destinations for failed reads.
+- The published-business count now accepts typed section filters for approved custom types, new projects and featured activities. It respects publication state and excludes both QA slug families outside the local development demo.
+- The active-offer data contract now checks both the inclusive start boundary and exclusive expiry boundary. The filter is one explicit PostgREST OR tree with four branches for nullable start/end combinations; the list query and exact count share this filter and public/QA eligibility rules.
+- Authentication and exploration no longer use blank Suspense fallbacks for the auth form and filter controls. Their loading spaces are reserved with visible states. The existing account recovery page is explicit that self-service reset is not available; no false OTP or reset-success claim is made.
+- Regression tests added for homepage empty/loading states, custom-category read failure, catalogue availability, section empty/error states and offer schedule boundaries.
+- Verified source SHA: `c4c9d76991d05eccb2aa2bbf5fad1b6094caa91a`.
+- GitHub Quality Gate `47678085207` passed on this SHA: 81 Vitest files / 442 tests passed; QA fixture-policy suite reported 58 tests, 0 skipped; Next.js Webpack build and TypeScript completed; ESLint, Stylelint, changed-file Prettier, Knip and jscpd passed; production npm audit reported 0 vulnerabilities. CodeQL `47678085192`, Invariants `47678085174` and Context Map `47678085160` also passed.
+- The full-repository Prettier baseline remains informational and reported its historical backlog; changed-file Prettier passed. Build logs also include missing Upstash environment-variable warnings in the GitHub CI environment; successful CI build does not prove the runtime rate-limiter variables are present in Netlify.
+- The RLS/pgTAP workflow explicitly skipped all database checks because `SUPABASE_DB_URL` is not configured for a separate non-production database. This is not an RLS pass.
+- Netlify runtime remains unverified. The supplied log still proves `main` was treated as `production` and skipped by the guarded ignore command. No new Branch Deploy, visual browser check, Production Publish, Vercel deploy or hosting-setting change is claimed.
+- No Supabase DDL/DML, migration, GRANT/REVOKE, RLS/Auth/Storage change, fixture seed/cleanup, or production publish was performed.
