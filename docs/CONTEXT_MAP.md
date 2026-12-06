@@ -233,7 +233,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (162)
+## Lib (163)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -288,6 +288,7 @@
 | `data/business-detail.ts` | computeIsOpenNow, isBusinessOwner, getBusinessDetail, getBusinessReviews, computeReviewStats, … | EAH — Business Detail (Full Page Data) |
 | `data/business-owner-constraint.ts` | isBusinessOwnerUniqueConflict | Identifies the database-level one-business-per-owner constraint. |
 | `data/businesses.ts` | getPublishedBusinesses, getApprovedHomeCustomBusinessTypes, getPublishedBusinessCount, getFeaturedBusinesses, getNewBusinesses, … | EAH — Data Fetching Layer |
+| `data/comments-core.ts` | buildPublicCommentTree | — |
 | `data/comments.ts` | getComments, getRootCommentId, isFollowingThread, getThreadFollowers, getMyFollowingRootIds | EAH — Comments Data Layer |
 | `data/contact-availability-utils.ts` | normalizeWhatsAppDestination, normalizePhoneDestination, hasUsablePhoneDestination, hasUsableWhatsAppDestination, isWhatsAppChannelAvailable | Do not guess a country code for ambiguous local numbers. |
 | `data/contact-availability.ts` | getWhatsAppDestinationBusinessIds | Return only the business IDs with at least one usable WhatsApp destination. |
