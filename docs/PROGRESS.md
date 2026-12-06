@@ -2443,3 +2443,15 @@
 - لم تحدث أي تغييرات على Supabase أو RLS/GRANTs/Schema/البيانات أو Auth/Storage، ولم يجرِ backup أو seed/cleanup أو نشر Production. لا يزال يلزم QA DB وBackup فعلي قبل أي تغيير قاعدة بيانات.
 - هذا التحديث يخص اكتمال الجرد وتحسينات الكود؛ لا يثبت أن Netlify نشر SHA الأحدث أو أن القبول البصري التفاعلي تم على متصفح/أحجام شاشات فعلية.
 
+
+
+## تثبيت الهوم وتسجيل سبب تخطي بناء Netlify — 2026-12-06
+
+- أضيفت واجهة دليل بديلة للهوم عندما لا توجد أنشطة عامة غير QA، بدل فراغ الصفحة: تصنيفات المطاعم والصيدليات والتوصيل والأنشطة الأخرى، وروابط الاكتشاف والبحث برقم النشاط وإضافة نشاط.
+- أضيفت حالة منفصلة لتعذّر تحميل الدليل، وهيكل تحميل مرئي بدل Suspense fallback فارغ.
+- أصبحت قراءات الهوم الاختيارية معزولة بـ fallbacks، مع حماية تخصيص الهيرو من فشل قراءة الجلسة/النشاط، كما أصبحت نصوص الهيرو تستخدم القيم الافتراضية عند فشل قراءة إعدادات النصوص.
+- تم حذف الحركة المستمرة من Skeleton بعد أن تجاوزت baseline فحص Invariants؛ وبعد التصحيح نجح Invariants على commit d19cab75b652c1e14ccf6846ef39b3ea92914b3b.
+- Quality Gate وCodeQL وInvariants وContext Map اكتملت بنجاح على SHA d19cab75b652c1e14ccf6846ef39b3ea92914b3b. Quality Gate: 72 ملف اختبار / 412 اختبارًا ناجحًا، Webpack Build وTypeScript ناجحان، QA fixture safety ناجح و0 production dependency vulnerabilities. أضيف اختبار UI مخصص للـ empty/loading states بعد هذا الـ run، لذلك يجب إعادة التحقق منه في CI التالي.
+- سجل Netlify المرسل بتاريخ 2026-12-06 أثبت أن main دخل سياق production، وأن أمر [context.production].ignore انتهى بـ exit 0، ما جعل Netlify يتخطى البناء قبل تشغيل npm run build. هذا ليس فشلًا في Next.js؛ إنه تعارض في إعداد Production branch / deploy context بلوحة Netlify. تم إنشاء سجل حادثة تفصيلي في docs/operations/NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md.
+- لا تزال معاينة Netlify غير مؤكدة، ولا يجوز اعتبار إعدادات الفروع السابقة صحيحة حتى يظهر log جديد لـ main بسياق branch-deploy ويكتمل البناء.
+- لا يوجد Supabase QA منفصل؛ لذلك لا تزال اختبارات RLS/pgTAP متخطّاة. لا تعدّ هذه Pass. لم تحدث أي كتابة أو migration أو تغيير Auth/Storage/RLS/Schema في قاعدة EAH الحية.
