@@ -1,3 +1,14 @@
+## BUSINESS-TYPE-REJECTION-CONSTRAINT-01
+
+**الحالة: SOURCE MIGRATION MISMATCH — CORRECTIVE MIGRATION + pgTAP PREPARED; QA / LIVE CATALOGUE VERIFICATION PENDING.**
+
+- الإشارة: تطبيق `rejectBusinessType()` يحفظ القيمة `rejected`، بينما ملف إنشاء القيد في `2026-10-19-custom-business-type.sql` يسمح فقط بـ`approved` و`pending`.
+- الأثر المحتمل: إذا كان القيد المنشور مطابقًا لملف Migration القديم، فإن رفض النوع المخصص سيفشل عند قاعدة البيانات رغم أن إجراء الخادم يتعامل مع النتيجة كعملية عادية.
+- المعالجة في Git: أُضيفت Migration لتوسيع القيد إلى الحالات الثلاث، واختبار pgTAP للتحقق من وجود القيد، تعريفه، وصحته وعدم وجود قيم غير مدعومة.
+- الحدود: لا يمكن تأكيد أن القيد الحي يطابق ملف Migration دون فحص QA/كتالوج القاعدة. لم تُطبق Migration على Supabase. يلزم تشغيلها على QA مستقلة ونجاح pgTAP قبل تطبيق مصرح به.
+
+---
+
 ## MERCHANT-ACTION-ROLE-OWNER-SPLIT-2026-12-06
 
 **الحالة: FIXED IN APPLICATION CODE — QUALITY GATE, CODEQL, INVARIANTS AND CONTEXT MAP PASS; DATABASE RLS AND FULL JOURNEY E2E REMAIN OPEN.**
