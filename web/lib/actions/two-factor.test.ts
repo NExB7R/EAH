@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { authenticator } from 'otplib'
-import QRCode from 'qrcode'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
@@ -41,17 +40,14 @@ function setup({
   rateLimit = { ok: true, remaining: 4 },
   existing = null,
   readError = null,
-  writeResult = { data: { user_id: 'user-1' }, error: null },
-}: {
   userId?: string | null
   anonymous?: boolean
   authError?: { message: string } | null
   rateLimit?: { ok: true; remaining: number } | { ok: false; error: string; retryAfter: number }
   existing?: { enabled_at: string | null; secret?: string; backup_codes?: string[] } | null
   readError?: { message: string } | null
-  writeResult?: { data: { user_id: string } | null; error: { message: string } | null }
 } = {}) {
-  const getUser = vi.fn().mockResolvedValue({
+  vi.fn().mockResolvedValue({
     data: { user: userId ? { id: userId, email: 'user@example.invalid', is_anonymous: anonymous } : null },
     error: authError,
   })
@@ -59,7 +55,7 @@ function setup({
   checkRateLimitMock.mockResolvedValue(rateLimit)
   qrMock.mockResolvedValue('data:image/png;base64,qr')
 
-  const maybeSingle = vi.fn().mockResolvedValue({
+  vi.fn().mockResolvedValue({
     data: existing,
     error: readError,
   })
@@ -69,11 +65,11 @@ function setup({
   const select = vi.fn().mockReturnThis()
   const eq = vi.fn().mockReturnThis()
   const is = vi.fn().mockReturnThis()
-  const builder = { select, eq, is, maybeSingle, upsert, update, delete: remove }
+  const builder = { select, eq, is, maybeSingle: vi.fn(), upsert, update, delete: remove }
   const service = { from: vi.fn().mockReturnValue(builder) }
   createServiceClientMock.mockReturnValue(service)
 
-  return { getUser, maybeSingle, upsert, update, remove, builder, service }
+  return { upsert, update, remove, service }
 }
 
 describe('two-factor server actions', () => {
