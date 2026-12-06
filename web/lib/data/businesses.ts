@@ -294,24 +294,46 @@ export const getApprovedHomeCustomBusinessTypes = unstable_cache(
   { revalidate: 60, tags: ['businesses'] },
 )
 
-/** Count published production activities for public marketing copy; exclude QA fixtures. */
+/** Count published activities eligible for public discovery; QA rows are local-demo only. */
 export const getPublishedBusinessCount = unstable_cache(
-  async (): Promise<number | null> => {
-    const supabase = createServiceClient()
-    const { count, error } = await supabase
-      .from('businesses')
-      .select('id', { count: 'exact', head: true })
-      .eq('is_published', true)
-      .not('slug', 'ilike', 'qa-test-%')
-      .not('slug', 'ilike', 'eah-qa-test-%')
+  async (approvedCustomType?: string): Promise<number | null> => {
+    try {
+      const supabase = createServiceClient()
+      let query = supabase
+        .from('businesses')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_published', true)
 
-    if (error) {
-      console.error('[data] getPublishedBusinessCount error:', error.message)
+      if (!shouldIncludeQaFixturesInLocalDemo()) {
+        query = query
+          .not('slug', 'ilike', 'qa-test-%')
+          .not('slug', 'ilike', 'eah-qa-test-%')
+      }
+
+      if (approvedCustomType !== undefined) {
+        const cleanType = approvedCustomType.trim()
+        if (!cleanType || cleanType.length > 80) return 0
+        query = query
+          .eq('business_type', 'misc')
+          .eq('business_type_status', 'approved')
+          .eq('custom_business_type', cleanType)
+      }
+
+      const { count, error } = await query
+      if (error) {
+        console.error('[data] getPublishedBusinessCount error:', error.message)
+        return null
+      }
+      return count ?? 0
+    } catch (error) {
+      console.error(
+        '[data] getPublishedBusinessCount unavailable:',
+        error instanceof Error ? error.message : 'unknown error',
+      )
       return null
     }
-    return count ?? 0
   },
-  ['businesses-published-count-v2'],
+  ['businesses-published-count-v3', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 300, tags: ['businesses'] },
 )
 

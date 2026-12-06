@@ -6,7 +6,7 @@ import ExploreFilters from '@/components/explore-filters'
 import SecondaryHero from '@/components/secondary-hero'
 import LoadMoreGrid from '@/components/load-more'
 import { TargetIcon } from '@/components/icons'
-import { getPublishedBusinesses } from '@/lib/data/businesses'
+import { getPublishedBusinesses, getPublishedBusinessCount } from '@/lib/data/businesses'
 import { smartSearch } from '@/lib/search'
 import { parseFilters, applyFilters, resolveResultSort } from '@/lib/search/filters'
 import { getActiveAreas } from '@/lib/data/areas'
@@ -15,6 +15,7 @@ import { searchCustomerByPhoneAction } from '@/lib/actions/phone-search'
 import { PhoneResultCard } from '@/components/explore/phone-result-card'
 import type { PhoneSearchResult } from '@/lib/types/phone-search'
 import styles from './explore.module.css'
+import { isExploreCatalogueUnavailable } from '@/lib/search/explore-state'
 
 export const metadata: Metadata = {
   title: 'اكتشف',
@@ -62,13 +63,44 @@ export default async function ExplorePage({
   const filters = parseFilters(params as Record<string, string | undefined>)
   const resultSort = resolveResultSort(Boolean(q), params.sort, filters)
 
-  // Keep general counts intact while querying all public results for a selected
-  // approved custom type, independent of its position in the general discovery pool.
-  const [allBusinesses, customTypeBusinesses] = await Promise.all([
+  // Use an independent exact count to distinguish a genuinely empty catalogue
+  // from a failed list read. Keep custom-type counts scoped to approved activities.
+  const [
+    allBusinessesResult,
+    allCountResult,
+    customBusinessesResult,
+    customCountResult,
+    activeAreasResult,
+  ] = await Promise.allSettled([
     getPublishedBusinesses(500),
+    getPublishedBusinessCount(),
     customType ? getPublishedBusinesses(500, customType) : Promise.resolve(null),
+    customType ? getPublishedBusinessCount(customType) : Promise.resolve(null),
+    getActiveAreas(),
   ])
-  let businesses = [...(customTypeBusinesses ?? allBusinesses)]
+
+  const allBusinesses = allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
+  const allCount = allCountResult.status === 'fulfilled' ? allCountResult.value : null
+  const customTypeBusinesses =
+    customBusinessesResult.status === 'fulfilled' ? customBusinessesResult.value : null
+  const customTypeCount = customCountResult.status === 'fulfilled' ? customCountResult.value : null
+  const activeAreas = activeAreasResult.status === 'fulfilled' ? activeAreasResult.value : []
+
+  const selectedBusinesses = customType ? (customTypeBusinesses ?? []) : allBusinesses
+  const selectedCount = customType ? customTypeCount : allCount
+  const catalogueUnavailable = isExploreCatalogueUnavailable({
+    allCount,
+    allLength: allBusinesses.length,
+    selectedCount,
+    selectedLength: selectedBusinesses.length,
+    requestFailed:
+      allBusinessesResult.status === 'rejected' ||
+      allCountResult.status === 'rejected' ||
+      customBusinessesResult.status === 'rejected' ||
+      customCountResult.status === 'rejected',
+  })
+
+  let businesses = [...selectedBusinesses]
 
   if (q) {
     businesses = smartSearch(businesses, q, 500).map((r) => r.business)
@@ -82,9 +114,16 @@ export default async function ExplorePage({
   const digitsOnly = q.replace(/\D/g, '')
   const isPhoneQuery = /^0\d{10,13}$/.test(digitsOnly) && digitsOnly.length >= 11
   if (isPhoneQuery) {
-    const session = await getUserSession()
-    if (session) {
-      phoneResult = await searchCustomerByPhoneAction(digitsOnly)
+    try {
+      const session = await getUserSession()
+      if (session) {
+        phoneResult = await searchCustomerByPhoneAction(digitsOnly)
+      }
+    } catch (error) {
+      console.error(
+        '[explore] optional phone lookup unavailable:',
+        error instanceof Error ? error.message : 'unknown error',
+      )
     }
   }
 
@@ -105,7 +144,6 @@ export default async function ExplorePage({
   const totalCount = businesses.length
 
   // Counts لكل فلتر (من المجموعة الكاملة قبل الفلترة — عشان يعرض "المتاح دلوقتي")
-  const activeAreas = await getActiveAreas()
   const counts = {
     types: {
       restaurant: allBusinesses.filter((b) => b.business_type === 'restaurant').length,
@@ -146,7 +184,21 @@ export default async function ExplorePage({
           <PhoneResultCard result={phoneResult} />
         )}
 
-        {businesses.length > 0 ? (
+        {catalogueUnavailable ? (
+          <div className={styles.empty} role="alert">
+            <div className={styles.emptyIcon}>
+              <TargetIcon size={44} />
+            </div>
+            <h2 className={styles.emptyTitle}>تعذّر تحميل الدليل</h2>
+            <p className={styles.emptyText}>
+              حصلت مشكلة مؤقتة أثناء تحميل الأنشطة. لم نعتبر الدليل فارغًا؛ جرّب إعادة التحميل أو
+              تواصل مع مركز المساعدة.
+            </p>
+            <Link href="/help" className={styles.emptyBtn}>
+              مركز المساعدة
+            </Link>
+          </div>
+        ) : businesses.length > 0 ? (
           <LoadMoreGrid businesses={businesses} tone="purple" pageSize={10} />
         ) : (
           <div className={styles.empty}>
