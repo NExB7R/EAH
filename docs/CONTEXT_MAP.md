@@ -237,7 +237,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (165)
+## Lib (166)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -315,6 +315,7 @@
 | `data/marquee-rotation.ts` | uniqueById, rotateMarqueeItems | Keep the first item for each id and preserve the source order. |
 | `data/merchant-business-create.ts` | buildMerchantPrimaryBranch, buildMerchantPrimaryLocation | — |
 | `data/merchant.ts` | getMyBusiness, getMyContacts, getMySubscription, getMerchantStats, getMerchantOrders, … | EAH — Merchant Data |
+| `data/offer-schedule.ts` | buildActiveOfferScheduleFilter | One PostgREST logic tree for an offer that has started and has not expired. |
 | `data/order-attachments.ts` | toOrderAttachmentPreviews | — |
 | `data/order-availability.ts` | canAcceptInAppOrders | In-platform ordering requires both an enabled setting and a linked platform owner. |
 | `data/orders-auto.ts` | autoDeliverDueOrders, sendFeedbackReminders | Lazy housekeeping — no cron needed. |
