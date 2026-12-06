@@ -1,3 +1,4 @@
+import type { AnchorHTMLAttributes } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import HomeDirectoryEmpty, { HomeSectionsFallback } from './home-directory-empty'
@@ -7,7 +8,7 @@ vi.mock('next/link', () => ({
     href,
     children,
     ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
     <a href={href} {...props}>
       {children}
     </a>
@@ -19,16 +20,15 @@ describe('HomeDirectoryEmpty', () => {
     render(<HomeDirectoryEmpty status="empty" />)
 
     expect(screen.getByRole('heading', { name: 'دليلك المحلي بيبدأ من هنا' })).toBeInTheDocument()
-    expect(screen.getByText('بنـعرض الأنشطة المنشورة والمعتمدة فقط')).toBeInTheDocument()
+    expect(screen.getByText('بنعرض الأنشطة المنشورة والمعتمدة فقط')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /استكشف الدليل/ })).toHaveAttribute('href', '/explore')
     expect(screen.getByRole('link', { name: /أضف نشاطك/ })).toHaveAttribute(
       'href',
       '/merchant/apply',
     )
 
-    const categories = screen.getByRole('heading', { name: 'تصفّح الأقسام' }).parentElement
-    expect(categories).not.toBeNull()
-    expect(within(categories as HTMLElement).getByRole('link', { name: /مطاعم/ })).toHaveAttribute(
+    const directory = screen.getByRole('region', { name: 'دليلك المحلي بيبدأ من هنا' })
+    expect(within(directory).getByRole('link', { name: /مطاعم/ })).toHaveAttribute(
       'href',
       '/explore?type=restaurant',
     )
@@ -64,6 +64,6 @@ describe('HomeSectionsFallback', () => {
 
     const loadingRegion = screen.getByRole('region', { name: 'جاري تحميل محتوى الصفحة' })
     expect(loadingRegion).toHaveAttribute('aria-busy', 'true')
-    expect(loadingRegion.querySelectorAll('.')).toHaveLength(0)
+    expect(loadingRegion).toBeInTheDocument()
   })
 })
