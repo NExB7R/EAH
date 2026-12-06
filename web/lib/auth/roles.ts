@@ -76,7 +76,7 @@ export async function getRoleContext(): Promise<RoleContext> {
   // A linked business is separate and can never promote the account role.
   const role = normalizeAppRole(
     settledValue(roleResult)?.data?.role,
-  ) as Role
+  )
   const business = settledValue(businessResult)?.data ?? null
 
   return {
