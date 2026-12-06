@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (100)
+## Components (101)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -173,6 +173,7 @@
 | `floating-capsule.tsx` | FloatingCapsule | EAH — Floating Capsule |
 | `global-share-action.tsx` | GlobalShareAction | — |
 | `header-weather.tsx` | HeaderWeather | موقع شبين القناطر — fallback لو المستخدم رافض geolocation |
+| `home-directory-empty.tsx` | HomeDirectoryEmpty, HomeSectionsFallback | — |
 | `home-hero.tsx` | HomeHero | — |
 | `home-search-form.tsx` | HomeSearchForm | link للفلتر: /explore + نفس البحث + يفتح الفلاتر تلقائياً |
 | `install-prompt.tsx` | InstallPrompt | — |
