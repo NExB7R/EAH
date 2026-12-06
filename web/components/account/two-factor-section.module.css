@@ -211,3 +211,31 @@
     min-width: 0;
   }
 }
+
+
+.warning {
+  padding: 12px 14px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-base);
+  color: var(--text-secondary);
+  background: var(--gold-soft);
+  font-size: 0.8rem;
+  line-height: 1.75;
+}
+
+.legacyState {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notice {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-purple-soft);
+  border-radius: var(--radius-base);
+  color: var(--teal-bright);
+  background: var(--purple-soft);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
