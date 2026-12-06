@@ -599,6 +599,7 @@ export const getActiveOffers = unstable_cache(
         .not('business.slug', 'ilike', 'eah-qa-test-%')
     }
     const { data, error } = await query
+      .or(`starts_at.is.null,starts_at.lte.${now}`)
       .or(`ends_at.is.null,ends_at.gt.${now}`)
       .order('created_at', { ascending: false })
       .limit(limit)
@@ -609,8 +610,49 @@ export const getActiveOffers = unstable_cache(
     }
     return (data ?? []) as unknown as Offer[]
   },
-  ['offers-active-v3', QA_DISCOVERY_CACHE_VARIANT],
-  { revalidate: 300, tags: ['offers'] },
+  ['offers-active-v4', QA_DISCOVERY_CACHE_VARIANT],
+  { revalidate: 60, tags: ['offers'] },
+)
+
+/** Exact count using the same publication, QA and schedule rules as active offers. */
+export const getActiveOfferCount = unstable_cache(
+  async (): Promise<number | null> => {
+    try {
+      const supabase = createServiceClient()
+      const now = new Date().toISOString()
+      let query = supabase
+        .from('offers')
+        .select('id, business:businesses!inner(id, slug, is_published)', {
+          count: 'exact',
+          head: true,
+        })
+        .eq('is_published', true)
+        .eq('business.is_published', true)
+        .or(`starts_at.is.null,starts_at.lte.${now}`)
+        .or(`ends_at.is.null,ends_at.gt.${now}`)
+
+      if (!shouldIncludeQaFixturesInLocalDemo()) {
+        query = query
+          .not('business.slug', 'ilike', 'qa-test-%')
+          .not('business.slug', 'ilike', 'eah-qa-test-%')
+      }
+
+      const { count, error } = await query
+      if (error) {
+        console.error('[data] getActiveOfferCount error:', error.message)
+        return null
+      }
+      return count ?? 0
+    } catch (error) {
+      console.error(
+        '[data] getActiveOfferCount unavailable:',
+        error instanceof Error ? error.message : 'unknown error',
+      )
+      return null
+    }
+  },
+  ['offers-active-count-v1', QA_DISCOVERY_CACHE_VARIANT],
+  { revalidate: 60, tags: ['offers'] },
 )
 
 // ═══════════════════════════════════════════════════════════
