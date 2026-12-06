@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import EmptyState from '@/components/empty-state'
+import { StoreIcon } from '@/components/icons'
 import { homeMetadata, organizationJsonLd, websiteJsonLd } from './home-metadata'
 import HomeHero from '@/components/home-hero'
 import FeaturedBento from '@/components/featured-bento'
@@ -149,6 +151,20 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
 
   return (
     <>
+      {allRaw.length === 0 && (
+        <section style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px' }}>
+          <EmptyState
+            Icon={StoreIcon}
+            title="لسه مفيش أنشطة عامة جاهزة للعرض"
+            description="بنجهّز دليل الأنشطة في شبين القناطر والقرى. الأنشطة هتظهر هنا بعد استكمال بياناتها ومراجعتها؛ سجلات الاختبار لا تظهر للزوار."
+            ctaHref="/merchant/apply"
+            ctaLabel="سجّل نشاطك على EAH"
+            secondaryCtaHref="/help"
+            secondaryCtaLabel="اعرف إزاي المنصة بتشتغل"
+            variant="info"
+          />
+        </section>
+      )}
       {flags.nearby_enabled && nearby.length > 0 && (
         <div id="nearby">
           <NearbyGrid businesses={nearby} favoriteIds={favoriteIds} />
