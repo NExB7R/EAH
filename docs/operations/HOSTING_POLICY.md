@@ -78,3 +78,11 @@ On **2026-12-16**, review Netlify Free usage, QA results, and Vercel availabilit
 - Do not remove or weaken the production ignore guard to force a build. The safe fix is to make the Netlify UI Production branch exactly netlify-prod-lock and allow only main as Branch Deploy.
 - After saving, require a new deploy log that explicitly uses branch-deploy context and successfully runs npm run build. Do not click Publish or promote the deploy.
 - Detailed incident: NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md.
+
+## Runtime secrets are distinct from build secrets — 2026-12-06
+
+- A prior check of `env:list --context branch-deploy --scope builds --json` confirmed key availability to Builds only. It did not verify runtime Functions access.
+- Netlify documentation states that serverless Functions/Netlify Server need environment variables in the `Functions` scope; `Builds` alone is available only during build. Netlify docs currently list granular scopes as a Pro/Enterprise feature, while EAH is intended to remain on Free.
+- For EAH, the three server keys (`SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) must be available to the Functions runtime and remain secret. The two `NEXT_PUBLIC_SUPABASE_*` values and `NEXT_PUBLIC_SITE_URL` need build scope. If the Free UI offers only default all-scope variables, use that for the private `branch-deploy` context; do not upgrade the plan to gain granular scopes.
+- Do not treat a successful build as runtime proof. The next approved private Branch Deploy must also verify read-only Supabase access and an Upstash-backed guarded request before E2E work. Do not call write operations during this check.
+- Official Netlify documentation: Environment Variables Overview, Environment Variables and Serverless Functions, and Build Environment Variables.
