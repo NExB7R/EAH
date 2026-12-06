@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getTrendingBusinesses } from '@/lib/data'
+import { getPublishedBusinessCount } from '@/lib/data/businesses'
 import { fairOrder } from '@/lib/fair-ranking'
 import { TrendingUpIcon } from '@/components/icons'
 import SectionLayout from '@/components/section-layout'
@@ -14,11 +15,20 @@ export const metadata: Metadata = {
 }
 
 export default async function TrendsPage() {
-  const [raw, ads] = await Promise.all([
+  const [trendingResult, countResult, adsResult] = await Promise.allSettled([
     getTrendingBusinesses(200),
+    getPublishedBusinessCount(),
     getActiveAdsForSlot('trend_pin', 1),
   ])
+  const raw = trendingResult.status === 'fulfilled' ? trendingResult.value : []
+  const count = countResult.status === 'fulfilled' ? countResult.value : null
+  const ads = adsResult.status === 'fulfilled' ? adsResult.value : []
   const businesses = fairOrder(raw, 'trending', {}, { topWindow: 10, maxPerType: 3 })
+  const unavailable =
+    trendingResult.status === 'rejected' ||
+    countResult.status === 'rejected' ||
+    count === null ||
+    (count > 0 && raw.length === 0)
 
   return (
     <>
@@ -33,6 +43,9 @@ export default async function TrendsPage() {
         Icon={TrendingUpIcon}
         tone="orange"
         businesses={businesses}
+        unavailable={unavailable}
+        emptyTitle="لسه مفيش نشاط ترند للعرض"
+        emptyDescription="هنعرض الأنشطة الأكثر تفاعلًا بمجرد توفر نشاط منشور وبيانات تفاعل حقيقية."
       />
     </>
   )
