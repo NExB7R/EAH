@@ -1,0 +1,123 @@
+# EAH — Platform Gap Audit
+**Snapshot:** 2026-12-06  
+**Branch:** `main`  
+**Code SHA inspected:** `ad8779315e9fcf0e8dd7ed65109f4dc6785249be`  
+**Status:** `IN PROGRESS — PLATFORM COMPLETENESS NOT VERIFIED`
+
+This audit separates four different conditions:
+1. A route or component exists in source.
+2. The user journey is connected end-to-end.
+3. The required data and account state exist.
+4. The journey has been verified in a real, isolated browser/QA environment.
+
+A successful build proves none of items 2–4 by itself.
+
+## 1. Source inventory
+
+- The current App Router tree contains **80 UI page routes** and **32 API route handlers** under `web/app/api`.
+- This is a route inventory, not a feature-completion count.
+- Public, buyer, merchant and admin route groups exist. The existence of pages does not mean their data, integration or acceptance tests are complete.
+- The public drawer previously omitted direct links to `/find` (phone lookup) and `/help` (help center). Both links were added to the public navigation in the current code stream; test coverage was added in `web/components/menu-drawer.test.tsx`. The footer already linked to `/help`.
+
+## 2. Live data and account readiness — read-only Supabase inspection
+
+Connected project: `npmpiivmdksdirrumbmt` (EAH). The inspection was read-only. No inserts, updates, deletes, migrations, RLS changes, auth changes, or storage changes were made.
+
+### Accounts and business catalogue
+
+| Check | Current result | Product impact |
+|---|---:|---|
+| Registered role rows | 1 super_admin | No buyer or merchant account exists for role-based E2E journeys |
+| Businesses | 50 total / 50 published | All records are QA fixtures |
+| Published non-QA businesses | 0 | Public discovery correctly hides the entire current catalogue |
+| Businesses with cover image URL | 50 | QA records have cover URLs |
+| Businesses with logo URL | 0 | No real logo examples for validating cards/details |
+| Offers | 10 published, all linked to QA activities | No public offer should leak into the real catalogue |
+
+### Supporting product data
+
+| Data area | Rows |
+|---|---:|
+| Business media | 0 |
+| Branches | 0 |
+| Business locations | 0 |
+| Menu items | 0 |
+| Reviews | 0 |
+| Comments | 0 |
+| Orders | 0 |
+| Notifications | 0 |
+| Page-view events | 0 |
+| Ad campaigns | 0 |
+| Ad creatives | 0 |
+| Ad events | 0 |
+| Business insights | 0 |
+| Monthly reports | 0 |
+| Referrals | 0 |
+| Coupons | 0 |
+| Active additional ad-duration pricing rows | 0 |
+
+The platform feature setting read from `app_settings.features` has the principal discovery, nearby, offers, reviews, orders, QR, push, assistant and announcements flags set to true. Therefore, empty public sections are not explained by those main feature flags being switched off: they are primarily explained by the lack of eligible public businesses and supporting records. `live_stats_enabled` defaults to false in code and remains intentionally hidden until there is meaningful traffic.
+
+### What this means in the preview
+
+- Discovery, featured, trends, new and offers can render empty states because there are zero eligible non-QA businesses/offers.
+- Activity-detail functions such as galleries, branches, map pins, menus, reviews and comments have no live records to demonstrate them.
+- Buyer/merchant account pages, notifications, orders, rewards, referrals and insights have no real role-specific data to display.
+- The sole existing role row is the platform admin. Merchant ownership, buyer privacy, non-owner denial, order and review eligibility cannot be certified by the present live dataset.
+- QA fixtures must remain excluded from public routes. Do not remove the QA filter or relabel fixtures as real businesses to make the preview look populated.
+
+## 3. Confirmed implementation gaps
+
+These are implementation gaps, not merely empty-data states.
+
+| Area | Confirmed gap | Priority / acceptance |
+|---|---|---|
+| Password recovery | `recoverAction` validates the phone and rate-limits the request, then returns `استعادة الحساب غير متاحة آليًا حاليًا؛ لم يتم تغيير كلمة السر.` No reset message or password change is performed. | P1 — choose a supported phone/SMS recovery contract, implement non-enumerating responses and rate limits, then verify the full OTP/reset journey |
+| Account privacy rights | The privacy page states there is no self-service account deletion or full data export. No complete verified privacy-request execution path or final data-retention matrix is available. | P1 — implement an authenticated request workflow, identity verification, approval/audit trail, export format, retention and deletion rules |
+| Advertising campaigns | The new `ad_campaigns`, `ad_creatives` and `ad_events` schema is not the application's integrated campaign create/edit/serve/measure lifecycle. The older `ads` flow remains separate. | P1/P2 — finish the reviewed lifecycle in isolated QA, including draft, creative preview, targeting, scheduling, moderation, events, deduplication, bot controls and reporting |
+| Advertising measurement | No verified impression/click event pipeline, deduplication/bot protection or unified campaign report is complete. Legacy impression/click counters must not be advertised as measured performance. | P1 before selling performance-based inventory |
+| Ad-duration pricing | `ad_slot_pricing` is empty and the 14/30/90-day pricing path remains dependent on a reviewed isolated-DB migration and tests. | P1 before exposing those duration choices |
+| Payments and billing | Online payment, invoices, refunds, auto-renewal and saved-card billing are not active. Subscription approvals are not proof of payment collection. | Deferred product integration; define provider, legal/accounting rules and test billing lifecycle before activating |
+| AI actions | AI can assist/diagnose but does not have authorized write tools for activity creation, campaigns, account changes or admin actions. | Keep read-only behavior until each narrow tool has server authorization, confirmation, audit and tests |
+| Native mobile apps | iOS/Android native applications, driver dispatch and live driver tracking are future roadmap work; PWA is not a native app. | Future phase; do not present as current functionality |
+
+## 4. Verification blockers
+
+- There is no approved isolated EAH QA database connected. The GitHub RLS/pgTAP job skips its actual database checks when no dedicated non-production target is configured. It is not a pass.
+- No real buyer or merchant account exists in the connected dataset. Direct role journeys and ownership-isolation tests remain unverified.
+- No populated non-QA activity exists for validating end-to-end publish → discovery → detail → contact journeys.
+- The private Netlify URL could not be inspected through the available browser connector. Netlify Function/Edge logs and the deployed commit SHA were not available through a connected Netlify management tool in this session.
+- GitHub CI success validates code quality/build only; it does not prove visual acceptance, role journeys, RLS or the deployed Netlify runtime.
+
+## 5. Priority execution sequence
+
+### Gate A — Make the preview representative without contaminating live data
+1. Keep the private Netlify preview and production guard.
+2. Establish an approved non-production test-data target with known rollback/backup.
+3. Create buyer and merchant test identities and a controlled non-QA fixture batch there.
+4. Populate one complete activity: logo, cover, gallery, primary location, branch, hours, menu, contact options and one approved offer.
+5. Verify the admin create/link/publish flow and buyer discovery/detail flow against that fixture.
+
+### Gate B — Prove the three role journeys
+1. Visitor: home → explore/search/filter → activity detail → public contact.
+2. Buyer: signup/login → profile/security → favorites/follows → order eligibility → notifications → review/rewards.
+3. Merchant: application or linked owner → activity editing → media/branches/hours → offer/order/ads → insights/subscription/trust.
+4. Admin: create without owner → optional owner link → draft/review/publish → moderation → users/subscriptions/ads → audit.
+5. Repeat critical routes as a non-owner, anonymous visitor and restricted account.
+
+### Gate C — Complete explicitly missing product capabilities
+1. Phone-based account recovery.
+2. Privacy request / export / deletion workflow and retention policy.
+3. Campaign management and trustworthy ad measurement.
+4. Billing only after a payment-provider and accounting decision.
+5. AI write actions only after tool-level authorization and confirmation design.
+
+## 6. Guardrails
+
+- Do not expose QA fixtures to public discovery.
+- Do not seed, delete, mutate, migrate, or alter RLS on the connected EAH database as a shortcut.
+- Do not change Auth, Storage, production deployment, DNS, paid services or secrets as part of this audit.
+- A UI card or route is not marked complete until its data contract, permissions, empty/error states and end-to-end journey are verified.
+- Keep the three platform role labels exactly: الأدمن، البايع، المشتري.
+
+---
