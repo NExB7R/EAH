@@ -31,6 +31,7 @@ const COLUMNS = [
     Icon: TargetIcon,
     links: [
       { href: '/', label: 'الرئيسية', Icon: TargetIcon },
+      { href: '/explore', label: 'استكشف الأنشطة', Icon: MapPinIcon },
       { href: '/featured', label: 'المميزون', Icon: CrownGoldIcon },
       { href: '/trends', label: 'الترند', Icon: TrendingUpIcon },
       { href: '/offers', label: 'العروض', Icon: GiftIcon },
@@ -46,15 +47,14 @@ const COLUMNS = [
       { href: '/merchant/apply', label: 'سجّل نشاطك', Icon: StoreIcon },
       { href: '/pricing', label: 'الباقات', Icon: FileTextIcon },
       { href: '/advertise', label: 'أعلن معانا', Icon: TrendingUpIcon },
-      { href: '/faq', label: 'الأسئلة', Icon: ShieldCheckIcon },
     ],
   },
   {
     key: 'trust',
-    title: 'الثقة والشفافية',
+    title: 'السمعة والتوثيق',
     Icon: ShieldCheckIcon,
     links: [
-      { href: '/trust', label: 'الثقة والشفافية', Icon: ShieldCheckIcon },
+      { href: '/trust', label: 'السمعة والتوثيق', Icon: ShieldCheckIcon },
     ],
   },
   {
@@ -64,8 +64,9 @@ const COLUMNS = [
     links: [
       { href: '/about', label: 'مين إحنا', Icon: ShieldCheckIcon },
       { href: '/contact', label: 'تواصل معانا', Icon: PhoneIcon },
+      { href: '/faq', label: 'الأسئلة الشائعة', Icon: FileTextIcon },
+      { href: '/help', label: 'مركز المساعدة', Icon: ShieldCheckIcon },
       { href: '/support-palestine', label: 'دعم فلسطين', Icon: MapPinIcon },
-      { href: '/help', label: 'المساعدة', Icon: ShieldCheckIcon },
     ],
   },
   {
