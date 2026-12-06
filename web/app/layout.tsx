@@ -147,17 +147,16 @@ async function TopBar() {
 }
 
 async function AnnouncementsSlot() {
-  try {
-    const announcements = await getActiveAnnouncements()
-    if (announcements.length === 0) return null
-    return <AnnouncementsBanner announcements={announcements} />
-  } catch (error) {
+  const announcements = await getActiveAnnouncements().catch((error) => {
     console.error(
       '[layout] optional announcements unavailable:',
       error instanceof Error ? error.message : 'unknown error',
     )
-    return null
-  }
+    return []
+  })
+
+  if (announcements.length === 0) return null
+  return <AnnouncementsBanner announcements={announcements} />
 }
 
 async function BottomBar() {
@@ -165,14 +164,14 @@ async function BottomBar() {
 
   const flags = await getFeatureFlags()
   if (!flags.live_stats_enabled) return null
-  try {
-    const stats = await getAllLiveStats()
-    return <LiveStatsBar stats={stats} />
-  } catch (error) {
+  const stats = await getAllLiveStats().catch((error) => {
     console.error(
       '[layout] optional live statistics unavailable:',
       error instanceof Error ? error.message : 'unknown error',
     )
     return null
-  }
+  })
+
+  if (!stats) return null
+  return <LiveStatsBar stats={stats} />
 }
