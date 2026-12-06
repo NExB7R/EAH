@@ -17,7 +17,7 @@ export default async function AuthPage() {
         <main className={styles.page}>
           <section className={styles.card} role="status" aria-live="polite" aria-busy="true">
             <div className={styles.header}>
-              <div className={styles.logo}>EAH</div>
+              <strong>EAH</strong>
             </div>
             <p className={styles.label} style={{ textAlign: 'center' }}>
               بنجهز نموذج تسجيل الدخول وإنشاء الحساب...
