@@ -27,13 +27,13 @@ export default function HomeSearchForm() {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className="eah-search-input"
-          placeholder="اللي نفسك فيه... اكتبه واحنا نلاقيه"
+          placeholder="بتدور على إيه؟"
           aria-label="البحث"
           autoComplete="off"
           enterKeyHint="search"
         />
         <VoiceSearchButton
-          className="eah-icon-action"
+          className="eah-icon-action eah-icon-gold"
           size={18}
           onResult={(text) => {
             setValue(text)
