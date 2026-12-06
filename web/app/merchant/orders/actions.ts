@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { createNotification } from '@/lib/notifications/server'
+import { canTransitionMerchantOrderStatus } from '@/lib/data/order-status-transitions'
 
 const statusSchema = z.enum([
   'sent',
@@ -41,17 +42,6 @@ const STATUS_BODY: Record<string, string> = {
 
 const requireMerchant = requireMerchantBusiness
 
-const VALID_TRANSITIONS: Record<string, string[]> = {
-  sent: ['seen', 'accepted', 'rejected', 'cancelled'],
-  seen: ['accepted', 'rejected', 'cancelled'],
-  accepted: ['preparing', 'cancelled'],
-  preparing: ['on_way', 'cancelled'],
-  on_way: ['delivered', 'cancelled'],
-  delivered: [],
-  rejected: [],
-  cancelled: [],
-}
-
 export async function updateOrderStatus(
   orderId: string,
   status: string,
@@ -62,19 +52,21 @@ export async function updateOrderStatus(
   const parsed = statusSchema.safeParse(status)
   if (!parsed.success) return { ok: false, error: 'حالة غير صحيحة' }
 
-  // تأكد إن الطلب لنشاطه
-  const { data: order } = await ctx.supabase
+  // تأكد إن الطلب لنشاط البايع، وميّز بين عدم الوجود وفشل القراءة.
+  const { data: order, error: orderLookupError } = await ctx.supabase
     .from('order_requests')
     .select('id, customer_profile_id, order_code, business_id, status, accepted_at')
     .eq('id', orderId)
     .eq('business_id', ctx.biz.id)
     .maybeSingle()
 
+  if (orderLookupError) {
+    return { ok: false, error: 'تعذر تحميل الطلب. حدّث القائمة وحاول تاني.' }
+  }
   if (!order) return { ok: false, error: 'الطلب مش موجود' }
 
   const currentStatus = order.status as string
-  const allowed = VALID_TRANSITIONS[currentStatus] ?? []
-  if (!allowed.includes(parsed.data)) {
+  if (!canTransitionMerchantOrderStatus(currentStatus, parsed.data)) {
     return {
       ok: false,
       error: `مش ممكن تروح من "${currentStatus}" لـ "${parsed.data}"`,
@@ -97,7 +89,9 @@ export async function updateOrderStatus(
     ).toISOString()
   }
 
-  const { error } = await ctx.supabase
+  // Compare-and-set: prevent cross-business writes and double transitions
+  // when two merchant sessions act on the same previously-read status.
+  const { data: updated, error: updateError } = await ctx.supabase
     .from('order_requests')
     .update({
       status: parsed.data,
@@ -105,8 +99,18 @@ export async function updateOrderStatus(
       ...transitionFields,
     })
     .eq('id', orderId)
+    .eq('business_id', ctx.biz.id)
+    .eq('status', currentStatus)
+    .select('id')
+    .maybeSingle()
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (updateError) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (!updated) {
+    return {
+      ok: false,
+      error: 'الطلب اتغير بالفعل أو لم يعد متاحًا للتحديث؛ حدّث القائمة وحاول تاني.',
+    }
+  }
 
   // Audit reaction
   await ctx.supabase.from('order_reactions').insert({
