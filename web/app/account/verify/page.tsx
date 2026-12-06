@@ -18,7 +18,10 @@ export default async function VerifyPage() {
 
   return (
     <div>
-      <AccountPageHeader title="توثيق الحساب" description="تابع حالة تأكيد رقم الموبايل والبريد الإلكتروني المرتبطين بحسابك." />
+      <AccountPageHeader
+        title="توثيق الحساب"
+        description="تابع حالة تأكيد رقم الموبايل والبريد الإلكتروني المرتبطين بحسابك."
+      />
 
       <div className={`${styles.banner} ${bothVerified ? styles.bannerOk : ''}`}>
         <span className={styles.bannerIcon}>
@@ -44,7 +47,9 @@ export default async function VerifyPage() {
           <div className={styles.rowBody}>
             <span className={styles.rowTitle}>توثيق رقم الموبايل</span>
             <span className={styles.rowDesc}>
-              {phoneVerified ? 'تم تأكيد رقم الموبايل المرتبط بالحساب.' : 'لم يتم تأكيد رقم الموبايل بعد.'}
+              {phoneVerified
+                ? 'تم تأكيد رقم الموبايل المرتبط بالحساب.'
+                : 'لم يتم تأكيد رقم الموبايل بعد.'}
             </span>
           </div>
           <span className={styles.rowStatus}>
@@ -59,7 +64,9 @@ export default async function VerifyPage() {
           <div className={styles.rowBody}>
             <span className={styles.rowTitle}>توثيق البريد الإلكتروني</span>
             <span className={styles.rowDesc}>
-              {emailVerified ? 'تم تأكيد البريد الإلكتروني المرتبط بالحساب.' : 'لم يتم تأكيد البريد الإلكتروني بعد.'}
+              {emailVerified
+                ? 'تم تأكيد البريد الإلكتروني المرتبط بالحساب.'
+                : 'لم يتم تأكيد البريد الإلكتروني بعد.'}
             </span>
           </div>
           <span className={styles.rowStatus}>
@@ -68,7 +75,9 @@ export default async function VerifyPage() {
         </div>
       </div>
 
-      <p className={styles.note}>الصفحة تعرض حالة التحقق الحالية فقط؛ لا يتوفر منها الآن إرسال كود للهاتف أو رابط للبريد الإلكتروني.</p>
+      <p className={styles.note}>
+        الصفحة تعرض حالة التحقق الحالية فقط؛ لا يتوفر منها الآن إرسال كود للهاتف أو رابط للبريد الإلكتروني.
+      </p>
     </div>
   )
 }
