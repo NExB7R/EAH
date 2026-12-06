@@ -70,7 +70,13 @@ export async function submitOrder(
 
   // Check publication, ownership and the canonical in-app order flag before
   // creating any order. This remains authoritative if the client submits stale data.
-  const privileged = createServiceClient()
+  let privileged: ReturnType<typeof createServiceClient>
+  try {
+    privileged = createServiceClient()
+  } catch {
+    return { ok: false, error: 'خدمة الطلبات غير متاحة مؤقتًا. جرّب تاني.' }
+  }
+
   const { data: biz, error: businessError } = await privileged
     .from('businesses')
     .select('id, name, slug, owner_profile_id, is_published, accepts_online_orders')
@@ -136,12 +142,7 @@ export async function submitOrder(
 
   // The buyer may submit an order, but must never query private branch
   // contacts directly through their authenticated Supabase client.
-  let contactDb: ReturnType<typeof createServiceClient>
-  try {
-    contactDb = createServiceClient()
-  } catch {
-    return { ok: false, error: 'بيانات تواصل النشاط غير متاحة مؤقتًا. جرّب تاني.' }
-  }
+  const contactDb = privileged
 
   const { data: branches, error: branchError } = await contactDb
     .from('business_branches')
