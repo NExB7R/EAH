@@ -122,7 +122,13 @@ async function TopBar() {
   if (!(await shouldRenderPublicChrome())) return null
 
   const [session, flags, contactLinks] = await Promise.all([
-    getUserSession(),
+    getUserSession().catch((error) => {
+      console.error(
+        '[layout] optional session lookup failed:',
+        error instanceof Error ? error.message : 'unknown error',
+      )
+      return null
+    }),
     getFeatureFlags(),
     getPublicContactSettings(),
   ])
@@ -141,9 +147,17 @@ async function TopBar() {
 }
 
 async function AnnouncementsSlot() {
-  const announcements = await getActiveAnnouncements()
-  if (announcements.length === 0) return null
-  return <AnnouncementsBanner announcements={announcements} />
+  try {
+    const announcements = await getActiveAnnouncements()
+    if (announcements.length === 0) return null
+    return <AnnouncementsBanner announcements={announcements} />
+  } catch (error) {
+    console.error(
+      '[layout] optional announcements unavailable:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return null
+  }
 }
 
 async function BottomBar() {
@@ -151,6 +165,14 @@ async function BottomBar() {
 
   const flags = await getFeatureFlags()
   if (!flags.live_stats_enabled) return null
-  const stats = await getAllLiveStats()
-  return <LiveStatsBar stats={stats} />
+  try {
+    const stats = await getAllLiveStats()
+    return <LiveStatsBar stats={stats} />
+  } catch (error) {
+    console.error(
+      '[layout] optional live statistics unavailable:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return null
+  }
 }
