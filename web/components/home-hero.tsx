@@ -20,15 +20,15 @@ export default async function HomeHero({ isLoggedIn, hasBusiness }: Props) {
       <div className={styles.grid} aria-hidden />
 
       <div className={styles.content}>
-        <div className={styles.logoWrap}>
-          <Logo size="lg" />
-        </div>
-
         <div className={styles.shibinSign}>
           <span className={styles.signIcon} aria-hidden>
-            <LocationIcon size={13} />
+            <LocationIcon size={14} />
           </span>
           <span className={styles.signText}>{texts.hero_sign}</span>
+        </div>
+
+        <div className={styles.logoWrap}>
+          <Logo size="lg" />
         </div>
 
         <h1 className={styles.hook} elementtiming="hero-h1">
