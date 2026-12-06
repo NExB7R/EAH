@@ -1,3 +1,15 @@
+## MERCHANT-ACTION-ROLE-OWNER-SPLIT-2026-12-06
+
+**الحالة: FIXED IN APPLICATION CODE — QUALITY GATE, CODEQL, INVARIANTS AND CONTEXT MAP PASS; DATABASE RLS AND FULL JOURNEY E2E REMAIN OPEN.**
+
+- السبب: عدد من إجراءات البايع وواجهات API كان يتحقق من جلسة المستخدم وملكية النشاط فقط، من دون اشتراط الدور المخزن `merchant`. هذا يخالف الفصل المعتمد بين الدور وملكية النشاط.
+- الإصلاح: تمت إضافة `requireMerchantBusiness()` كحارس خادمي موحد، ويتحقق بشكل مستقل من جلسة غير مجهولة، ودور `user_roles.role = merchant`، وملكية النشاط المطابقة تمامًا لـ `owner_profile_id`. فشل قراءة الدور أو النشاط يغلق العملية.
+- التغطية: تعديل النشاط، الطلبات وإعداداتها، العروض، الإعلانات، الفروع، الاشتراك والتجربة، QR، التقارير، وتصدير الطلبات ورفع صور نشاط البايع. التقارير تحتفظ باستثناء الأدمن الصريح فقط.
+- الاختبارات: 4 حالات وحدوية مستقلة لقرار الدور/الملكية؛ Quality Gate للنسخة `83f99a1` اجتاز 91 ملف اختبار و511 اختبارًا، وTypeScript وESLint وPrettier وStylelint وWebpack Build وQA fixture safety وKnip وjscpd، كما نجح CodeQL وInvariants وContext Map.
+- الحدود: مهمة RLS/pgTAP في CI تخطّت الاختبارات التي تتطلب قاعدة بيانات فعلية لعدم وجود قاعدة QA معزولة. لم تُغيّر سياسات Supabase أو GRANTs أو بياناته. يلزم اختبار مباشر بدور المشتري والبايع والأدمن على QA، واختبار استدعاءات API/Server Actions، قبل إغلاق عزل البيانات بالكامل.
+
+---
+
 
 ## LIVE-SUPABASE-DEFINER-EXPOSURE-2026-12-06
 
