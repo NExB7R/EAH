@@ -38,8 +38,6 @@ type Props = {
 
 export default async function Home({ searchParams }: Props) {
   const params = await searchParams
-  const session = await getUserSession()
-  const business = session ? await getMyBusiness(session.userId) : null
 
   return (
     <main>
@@ -54,12 +52,21 @@ export default async function Home({ searchParams }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }}
       />
       <ChipScrollHandler target={params.scroll} />
-      <HomeHero isLoggedIn={!!session} hasBusiness={!!business} />
+      <Suspense fallback={<HomeHero isLoggedIn={false} hasBusiness={false} />}>
+        <PersonalizedHomeHero />
+      </Suspense>
       <Suspense fallback={null}>
         <HomeSections typeFilter={params.type} />
       </Suspense>
     </main>
   )
+}
+
+// Keep the public hero visible while optional session/business personalization resolves.
+async function PersonalizedHomeHero() {
+  const session = await getUserSession()
+  const business = session ? await getMyBusiness(session.userId) : null
+  return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} />
 }
 
 async function HomeSections({ typeFilter }: { typeFilter?: string }) {
