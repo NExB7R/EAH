@@ -93,11 +93,10 @@ export default async function ExplorePage({
     allLength: allBusinesses.length,
     selectedCount,
     selectedLength: selectedBusinesses.length,
-    requestFailed:
-      allBusinessesResult.status === 'rejected' ||
-      allCountResult.status === 'rejected' ||
-      customBusinessesResult.status === 'rejected' ||
-      customCountResult.status === 'rejected',
+    allListFailed: allBusinessesResult.status === 'rejected',
+    selectedListFailed: customType
+      ? customBusinessesResult.status === 'rejected'
+      : allBusinessesResult.status === 'rejected',
   })
 
   let businesses = [...selectedBusinesses]

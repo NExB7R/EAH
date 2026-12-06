@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getNearbyBusinesses } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
+import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
 import { fairOrder } from '@/lib/fair-ranking'
 import { MapPinIcon } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
@@ -20,11 +21,11 @@ export default async function NearbyPage() {
   ])
   const candidates = candidatesResult.status === 'fulfilled' ? candidatesResult.value : []
   const count = countResult.status === 'fulfilled' ? countResult.value : null
-  const unavailable =
-    candidatesResult.status === 'rejected' ||
-    countResult.status === 'rejected' ||
-    count === null ||
-    (count > 0 && candidates.length === 0)
+  const unavailable = isCatalogueReadUnavailable({
+    listFailed: candidatesResult.status === 'rejected',
+    listLength: candidates.length,
+    count,
+  })
   const businesses = fairOrder(candidates, 'nearby', {}, { topWindow: 10, maxPerType: 3 })
 
   return (

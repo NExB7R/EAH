@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getActiveOffers } from '@/lib/data'
 import { getActiveOfferCount } from '@/lib/data/businesses'
+import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
 import { fairOrderOffers } from '@/lib/fair-ranking'
 import { GiftIcon, TargetIcon } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
@@ -22,11 +23,11 @@ export default async function OffersPage() {
   ])
   const all = offersResult.status === 'fulfilled' ? offersResult.value : []
   const count = countResult.status === 'fulfilled' ? countResult.value : null
-  const unavailable =
-    offersResult.status === 'rejected' ||
-    countResult.status === 'rejected' ||
-    count === null ||
-    (count > 0 && all.length === 0)
+  const unavailable = isCatalogueReadUnavailable({
+    listFailed: offersResult.status === 'rejected',
+    listLength: all.length,
+    count,
+  })
   const offers = fairOrderOffers(all, all.length)
 
   return (
