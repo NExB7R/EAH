@@ -18,7 +18,7 @@ export default async function VerifyPage() {
 
   return (
     <div>
-      <AccountPageHeader title="توثيق الحساب" description="أكّد البريد الإلكتروني ورقم الموبايل المرتبطين بحسابك." />
+      <AccountPageHeader title="توثيق الحساب" description="تابع حالة تأكيد رقم الموبايل والبريد الإلكتروني المرتبطين بحسابك." />
 
       <div className={`${styles.banner} ${bothVerified ? styles.bannerOk : ''}`}>
         <span className={styles.bannerIcon}>
@@ -26,12 +26,12 @@ export default async function VerifyPage() {
         </span>
         <div className={styles.bannerText}>
           <h3 className={styles.bannerTitle}>
-            {bothVerified ? 'تم تأكيد بيانات حسابك ✓' : 'أكّد بيانات حسابك'}
+            {bothVerified ? 'تم تأكيد بيانات حسابك ✓' : 'التحقق من الحساب غير مكتمل'}
           </h3>
           <p className={styles.bannerDesc}>
             {bothVerified
               ? 'تم تأكيد رقم الموبايل والبريد الإلكتروني المرتبطين بحسابك.'
-              : 'إتمام التحقق يساعد على حماية حسابك وتأكيد وسائل التواصل المرتبطة به.'}
+              : 'هذه الصفحة تعرض حالة وسائل التواصل المرتبطة بحسابك. إجراءات التحقق الذاتي الكاملة غير متاحة من هنا حاليًا.'}
           </p>
         </div>
       </div>
@@ -44,11 +44,11 @@ export default async function VerifyPage() {
           <div className={styles.rowBody}>
             <span className={styles.rowTitle}>توثيق رقم الموبايل</span>
             <span className={styles.rowDesc}>
-              {phoneVerified ? 'موثّق بالفعل' : 'هنبعتلك كود تحقق'}
+              {phoneVerified ? 'تم تأكيد رقم الموبايل المرتبط بالحساب.' : 'لم يتم تأكيد رقم الموبايل بعد.'}
             </span>
           </div>
           <span className={styles.rowStatus}>
-            {phoneVerified ? <CheckCircleIcon size={20} /> : 'لاحقاً'}
+            {phoneVerified ? <CheckCircleIcon size={20} /> : 'غير مؤكد'}
           </span>
         </div>
 
@@ -59,16 +59,16 @@ export default async function VerifyPage() {
           <div className={styles.rowBody}>
             <span className={styles.rowTitle}>توثيق البريد الإلكتروني</span>
             <span className={styles.rowDesc}>
-              {emailVerified ? 'موثّق بالفعل' : 'هنبعتلك رابط تحقق'}
+              {emailVerified ? 'تم تأكيد البريد الإلكتروني المرتبط بالحساب.' : 'لم يتم تأكيد البريد الإلكتروني بعد.'}
             </span>
           </div>
           <span className={styles.rowStatus}>
-            {emailVerified ? <CheckCircleIcon size={20} /> : 'لاحقاً'}
+            {emailVerified ? <CheckCircleIcon size={20} /> : 'غير مؤكد'}
           </span>
         </div>
       </div>
 
-      <p className={styles.note}>نظام التوثيق الكامل هيتم إطلاقه قريب — للاستفسار تواصل معانا.</p>
+      <p className={styles.note}>الصفحة تعرض حالة التحقق الحالية فقط؛ لا يتوفر منها الآن إرسال كود للهاتف أو رابط للبريد الإلكتروني.</p>
     </div>
   )
 }
