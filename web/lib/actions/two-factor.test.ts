@@ -3,6 +3,7 @@ import { authenticator } from 'otplib'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { encryptTwoFactorSecret } from '@/lib/auth/two-factor-crypto'
 import { setupTwoFactor, verifyTwoFactor, disableTwoFactor } from './two-factor'
 
 const { createClientMock, createServiceClientMock, checkRateLimitMock, qrMock, checkTotpMock } =
@@ -14,6 +15,7 @@ const { createClientMock, createServiceClientMock, checkRateLimitMock, qrMock, c
     checkTotpMock: vi.fn(),
   }))
 
+vi.mock('server-only', () => ({}))
 vi.mock('@/lib/supabase/server', () => ({ createClient: createClientMock }))
 vi.mock('@/lib/supabase/service', () => ({ createServiceClient: createServiceClientMock }))
 vi.mock('@/lib/rate-limit', () => ({
@@ -22,7 +24,7 @@ vi.mock('@/lib/rate-limit', () => ({
 }))
 vi.mock('otplib', () => ({
   authenticator: {
-    generateSecret: vi.fn(() => 'test-secret'),
+    generateSecret: vi.fn(() => 'JBSWY3DPEHPK3PXP'),
     keyuri: vi.fn(() => 'otpauth://totp/EAH:test'),
     check: checkTotpMock,
   },
@@ -32,6 +34,7 @@ vi.mock('qrcode', () => ({
 }))
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>
+const ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
 
 function setup({
   userId = 'user-1',
@@ -40,6 +43,7 @@ function setup({
   rateLimit = { ok: true, remaining: 4 },
   existing = null,
   readError = null,
+}: {
   userId?: string | null
   anonymous?: boolean
   authError?: { message: string } | null
@@ -47,7 +51,7 @@ function setup({
   existing?: { enabled_at: string | null; secret?: string; backup_codes?: string[] } | null
   readError?: { message: string } | null
 } = {}) {
-  vi.fn().mockResolvedValue({
+  const getUser = vi.fn().mockResolvedValue({
     data: { user: userId ? { id: userId, email: 'user@example.invalid', is_anonymous: anonymous } : null },
     error: authError,
   })
@@ -55,31 +59,32 @@ function setup({
   checkRateLimitMock.mockResolvedValue(rateLimit)
   qrMock.mockResolvedValue('data:image/png;base64,qr')
 
-  vi.fn().mockResolvedValue({
-    data: existing,
-    error: readError,
-  })
-  const upsert = vi.fn().mockResolvedValue({ error: null })
+  const maybeSingle = vi.fn()
+    .mockResolvedValueOnce({ data: existing, error: readError })
+    .mockResolvedValue({ data: { user_id: 'user-1' }, error: null })
+  const upsert = vi.fn().mockReturnThis()
+  const insert = vi.fn().mockReturnThis()
   const update = vi.fn().mockReturnThis()
   const remove = vi.fn().mockReturnThis()
   const select = vi.fn().mockReturnThis()
   const eq = vi.fn().mockReturnThis()
   const is = vi.fn().mockReturnThis()
-  const builder = { select, eq, is, maybeSingle: vi.fn(), upsert, update, delete: remove }
+  const builder = { select, eq, is, maybeSingle, upsert, insert, update, delete: remove }
   const service = { from: vi.fn().mockReturnValue(builder) }
   createServiceClientMock.mockReturnValue(service)
 
-  return { upsert, update, remove, service }
+  return { upsert, insert, update, remove, select, eq, is, maybeSingle, builder, service }
 }
 
 describe('two-factor server actions', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.stubEnv('EAH_2FA_ENCRYPTION_KEY', ENCRYPTION_KEY)
     vi.mocked(authenticator.check).mockReturnValue(false)
   })
 
   it('does not replace an already-enabled secret during setup', async () => {
-    const { upsert } = setup({
+    const { upsert, insert, update } = setup({
       existing: { enabled_at: '2026-12-01T12:00:00.000Z' },
     })
 
@@ -88,11 +93,43 @@ describe('two-factor server actions', () => {
       error: 'المصادقة الثنائية مفعّلة بالفعل؛ أدخل الرمز الحالي لإيقافها قبل إعادة الإعداد',
     })
     expect(upsert).not.toHaveBeenCalled()
+    expect(insert).not.toHaveBeenCalled()
+    expect(update).not.toHaveBeenCalled()
     expect(checkRateLimit).toHaveBeenCalledWith(
       expect.anything(),
       'two-factor:setup:user-1',
       { failClosed: true },
     )
+  })
+
+  it('encrypts a pending TOTP secret before storing it', async () => {
+    const { update } = setup({
+      existing: { enabled_at: null, secret: 'old-pending-secret' },
+    })
+
+    const result = await setupTwoFactor()
+
+    expect(result).toMatchObject({ ok: true, qr: 'data:image/png;base64,qr' })
+    expect(update).toHaveBeenCalledWith({
+      secret: expect.stringMatching(/^v1\./),
+      backup_codes: [],
+    })
+    expect(update.mock.calls[0]?.[0].secret).not.toContain('JBSWY3DPEHPK3PXP')
+  })
+
+  it('uses insert-only for a new setup instead of an upsert that can overwrite a concurrent activation', async () => {
+    const { insert, upsert, update } = setup({ existing: null })
+
+    const result = await setupTwoFactor()
+
+    expect(result).toMatchObject({ ok: true })
+    expect(insert).toHaveBeenCalledWith({
+      user_id: 'user-1',
+      secret: expect.stringMatching(/^v1\./),
+      enabled_at: null,
+    })
+    expect(upsert).not.toHaveBeenCalled()
+    expect(update).not.toHaveBeenCalled()
   })
 
   it('fails closed when the rate-limit service is unavailable or the limit is reached', async () => {
@@ -119,9 +156,10 @@ describe('two-factor server actions', () => {
     expect(service.from).not.toHaveBeenCalled()
   })
 
-  it('does not enable two-factor authentication when the TOTP code is wrong', async () => {
+  it('decrypts the pending secret and does not enable 2FA when the TOTP code is wrong', async () => {
+    const encryptedSecret = encryptTwoFactorSecret('JBSWY3DPEHPK3PXP')
     const { update } = setup({
-      existing: { enabled_at: null, secret: 'test-secret' },
+      existing: { enabled_at: null, secret: encryptedSecret },
     })
     vi.mocked(authenticator.check).mockReturnValue(false)
 
@@ -129,12 +167,14 @@ describe('two-factor server actions', () => {
       ok: false,
       error: 'كود غير صحيح',
     })
+    expect(authenticator.check).toHaveBeenCalledWith('123456', 'JBSWY3DPEHPK3PXP')
     expect(update).not.toHaveBeenCalled()
   })
 
-  it('does not disable two-factor authentication when no enabled secret exists', async () => {
+  it('does not disable two-factor authentication when the record is not enabled', async () => {
+    const encryptedSecret = encryptTwoFactorSecret('JBSWY3DPEHPK3PXP')
     const { remove } = setup({
-      existing: { enabled_at: null, secret: 'pending-secret' },
+      existing: { enabled_at: null, secret: encryptedSecret },
     })
 
     await expect(disableTwoFactor('123456')).resolves.toEqual({
