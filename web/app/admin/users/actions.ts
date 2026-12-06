@@ -47,7 +47,7 @@ async function validateModerationTarget(
   if (roleError) return { ok: false, error: 'تعذر التحقق من صلاحيات المستخدم' }
   if (!roleRow?.role) return { ok: false, error: 'حساب المستخدم ليس له دور مهيأ داخل النظام' }
   if (roleRow.role === 'super_admin') {
-    return { ok: false, error: 'لا يمكن حظر حساب الأدمن من هذه الشاشة أو فك حظره' }
+    return { ok: false, error: 'لا يمكن تنفيذ هذا الإجراء على حساب الأدمن المحمي' }
   }
   return { ok: true, role: roleRow.role }
 }
