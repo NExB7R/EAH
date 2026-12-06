@@ -1,3 +1,15 @@
+## Netlify public-read permission failures and empty public catalogue — 2026-12-06
+
+| المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
+|---|---|---|---|
+| NETLIFY-PUBLIC-COMMENTS-ANON-READ-01 | FIXED IN CODE — QUALITY GATE + CODEQL + INVARIANTS PASS; NETLIFY RUNTIME CHECK PENDING | سجلات Supabase أظهرت `401` مع `PostgREST 42501` لقراءة `business_comments` باستخدام publishable key. منح `anon SELECT` غير موجود عمدًا في القاعدة الحية، لكن `getComments` كان يعامل رفض القراءة كخطأ قاتل ضمن `Promise.all` لصفحة النشاط. وظهرت مشكلة مماثلة في `ad_slot_pricing`، حيث لا يملك `anon/authenticated SELECT`. | نُقلت قراءة التعليقات إلى الخادم باستخدام service-role بعد التحقق من نشاط منشور وغير QA، مع قصر الحالة على التعليقات المعتمدة وإسقاط هوية الكاتب عبر `toPublicReviewer`. أصبحت حالة الإعجاب اختيارية ولا تكسر العرض. نُقلت قراءة الأسعار النشطة إلى إسقاط خادمي محدود. لا تغيير على RLS أو GRANTs أو بيانات قاعدة EAH. اختبار `79b7b9a` اجتاز Quality Gate: 72 ملف اختبار و411 اختبارًا، ونجح CodeQL وInvariants وContext Map. لا يزال يلزم تأكيد Netlify أن هذا SHA هو النسخة المنشورة وتجربة صفحة نشاط منشور غير QA؛ جدول التعليقات نفسه فارغ حاليًا (0 صفوف)، لذلك لا توجد عينة تعليق حية للعرض. |
+| PUBLIC-CATALOGUE-QA-ONLY-01 | OPEN — PRODUCT DATA / MANUAL CONTENT REQUIRED | القراءة الحية تُظهر 50 نشاطًا منشورًا؛ 50 منها QA و0 نشاط عام غير QA. كذلك توجد 10 عروض منشورة وجميعها مرتبطة بأنشطة QA. `getPublishedBusinesses` و`getBusinessDetail` ومسارات الاكتشاف تستبعد QA fixtures خارج وضع التطوير المحلي. | لا تغيّر فلتر QA ولا تكشف بيانات الاختبار. أضف/اعتمد نشاطًا عامًا حقيقيًا من خلال مسار الأدمن الطبيعي فقط، بعد اختبار سياسة البيانات ومراجعة النشر؛ لا Seed أو INSERT مباشر أو بيانات اصطناعية على قاعدة EAH خلال مهمة الاستضافة. |
+| NETLIFY-AD-PRICING-EMPTY-01 | FIXED IN CODE — DATA EMPTY, NOT A PERMISSION ERROR ANYMORE | جدول `ad_slot_pricing` لا يحتوي صفوفًا حاليًا، كما أن `anon` و`authenticated` لا يملكان SELECT. طلب القراءة العام كان ينتج 401، مع أن غياب الأسعار كان يجب أن يُعرض كقائمة فارغة لا كاعتماد على صلاحيات عامة. | `getActiveAdSlotPricing` يستخدم إسقاطًا خادميًا محدودًا للأسعار النشطة فقط؛ لا يعرض حقول المراجعة الإدارية. لا توجد بيانات لعرضها حاليًا. لا تضف أسعارًا أو تغيّر GRANT/RLS دون مراجعة منفصلة وBackup وموافقة على العملية. |
+
+> حالة هذا القسم أحدث من الملاحظة التاريخية "Netlify initial build failure" أدناه. نجاح GitHub CI لا يثبت نشر Netlify أو E2E من متصفح المستخدم. لا يوجد Netlify connector متاح في جلسة العمل الحالية، لذلك لم تتم قراءة Function/Edge logs أو مطابقة deployment SHA من لوحة Netlify.
+
+---
+
 ## Netlify initial build failure — 2026-12-05
 
 | المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
