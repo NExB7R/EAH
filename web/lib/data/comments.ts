@@ -5,108 +5,117 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
-import { isQaFixtureBusinessSlug } from './published-business-pool'
+import { isQaFixtureBusinessSlug, shouldIncludeQaFixturesInLocalDemo } from './published-business-pool'
+import { buildPublicCommentTree, type CommentNode, type PublicCommentRow } from './comments-core'
 import { requireSuccessfulQuery } from './query-result'
 
-export type CommentNode = {
-  id: string
-  business_id: string
-  user_id: string
-  parent_id: string | null
-  content: string
-  depth: number
-  likes_count: number
-  is_edited: boolean
-  image_urls: string[]
-  created_at: string
-  author: {
-    display_name: string
-    avatar_url: string | null
-  } | null
-  liked_by_me: boolean
-  replies: CommentNode[]
-}
+export type { CommentNode } from './comments-core'
 
-const COMMENT_SELECT = `
-  id, business_id, user_id, parent_id, content, depth, likes_count, is_edited, image_urls, created_at,
-  author:profiles!business_comments_user_id_fkey(display_name, avatar_url)
-`
-
+/**
+ * Public comments are read server-side because the live database intentionally
+ * does not grant anonymous SELECT on business_comments. The query is bounded
+ * to approved comments for a published, non-QA business, and author identities
+ * are projected through the account privacy settings before serialization.
+ */
 export async function getComments(businessId: string): Promise<CommentNode[]> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let service: ReturnType<typeof createServiceClient>
+  try {
+    service = createServiceClient()
+  } catch (error) {
+    console.error('[comments] public comment client unavailable:', error)
+    return []
+  }
 
-  const result = await supabase
+  const { data: business, error: businessError } = await service
+    .from('businesses')
+    .select('slug')
+    .eq('id', businessId)
+    .eq('is_published', true)
+    .maybeSingle()
+
+  if (businessError) {
+    console.error('[comments] public business check failed:', businessError.message)
+    return []
+  }
+  if (
+    !business ||
+    (isQaFixtureBusinessSlug(business.slug) && !shouldIncludeQaFixturesInLocalDemo())
+  ) {
+    return []
+  }
+
+  const { data: rawComments, error: commentsError } = await service
     .from('business_comments')
-    .select(COMMENT_SELECT)
+    .select(
+      'id, business_id, user_id, parent_id, content, depth, likes_count, is_edited, image_urls, created_at',
+    )
     .eq('business_id', businessId)
     .eq('status', 'approved')
     .order('created_at', { ascending: true })
 
-  const data =
-    requireSuccessfulQuery(
-      result,
-      'تعذر تحميل تعليقات النشاط. حاول إعادة تحميل الصفحة.',
-    ) ?? []
-  if (data.length === 0) return []
-
-  const rows = data as unknown as {
-    id: string
-    business_id: string
-    user_id: string
-    parent_id: string | null
-    content: string
-    depth: number
-    likes_count: number
-    is_edited: boolean
-    image_urls: string[]
-    created_at: string
-    author: { display_name: string; avatar_url: string | null } | null
-  }[]
-
-  // liked_by_me
-  let likedIds = new Set<string>()
-  if (user && rows.length > 0) {
-    const likesResult = await supabase
-      .from('comment_likes')
-      .select('comment_id')
-      .eq('user_id', user.id)
-      .in(
-        'comment_id',
-        rows.map((r) => r.id),
-      )
-    const likes =
-      requireSuccessfulQuery(
-        likesResult,
-        'تعذر تحميل حالة تفاعلك مع التعليقات. حاول إعادة تحميل الصفحة.',
-      ) ?? []
-    likedIds = new Set(likes.map((l) => (l as { comment_id: string }).comment_id))
+  if (commentsError) {
+    console.error('[comments] approved public comments unavailable:', commentsError.message)
+    return []
   }
 
-  // build tree
-  const nodes: Record<string, CommentNode> = {}
-  const roots: CommentNode[] = []
+  const rows = (rawComments ?? []) as unknown as PublicCommentRow[]
+  if (rows.length === 0) return []
 
-  for (const r of rows) {
-    nodes[r.id] = {
-      ...r,
-      liked_by_me: likedIds.has(r.id),
-      replies: [],
+  const reviewerIds = [...new Set(rows.map((row) => row.user_id).filter(Boolean))]
+  const { data: profiles, error: profilesError } = reviewerIds.length
+    ? await service
+        .from('profiles')
+        .select('id, display_name, alias, display_name_mode, avatar_url, hide_avatar')
+        .in('id', reviewerIds)
+    : { data: [], error: null }
+
+  if (profilesError) {
+    console.error('[comments] public author projection unavailable:', profilesError.message)
+  }
+
+  const profileMap = new Map(
+    (profiles ?? []).map((profile) => [
+      profile.id,
+      {
+        display_name: profile.display_name,
+        alias: profile.alias,
+        display_name_mode: profile.display_name_mode,
+        avatar_url: profile.avatar_url,
+        hide_avatar: profile.hide_avatar,
+      },
+    ]),
+  )
+
+  // Personal like state is an optional enhancement; it must never break public reading.
+  const likedIds = new Set<string>()
+  try {
+    const authClient = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await authClient.auth.getUser()
+
+    if (!authError && user && !user.is_anonymous) {
+      const { data: likes, error: likesError } = await authClient
+        .from('comment_likes')
+        .select('comment_id')
+        .eq('user_id', user.id)
+        .in(
+          'comment_id',
+          rows.map((row) => row.id),
+        )
+
+      if (likesError) {
+        console.error('[comments] personal comment likes unavailable:', likesError.message)
+      } else {
+        for (const like of likes ?? []) likedIds.add(like.comment_id)
+      }
     }
+  } catch (error) {
+    console.error('[comments] could not resolve personal like state:', error)
   }
 
-  for (const id of Object.keys(nodes)) {
-    const n = nodes[id]!
-    if (n.parent_id && nodes[n.parent_id]) {
-      nodes[n.parent_id]!.replies.push(n)
-    } else {
-      roots.push(n)
-    }
-  }
-
-  return roots
+  return buildPublicCommentTree(rows, profileMap, likedIds)
 }
 
 // ─── إيجاد التعليق الجذر (root) ───
@@ -175,7 +184,12 @@ export async function getThreadFollowers(rootCommentId: string): Promise<string[
   const business = comment.businesses as unknown as
     | { slug: string; is_published: boolean }
     | null
-  if (!business?.is_published || isQaFixtureBusinessSlug(business.slug)) return []
+  if (
+    !business?.is_published ||
+    (isQaFixtureBusinessSlug(business.slug) && !shouldIncludeQaFixturesInLocalDemo())
+  ) {
+    return []
+  }
 
   const { data, error } = await service
     .from('comment_thread_follows')
