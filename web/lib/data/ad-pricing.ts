@@ -1,6 +1,5 @@
 import 'server-only'
 
-import { createPublicClient } from '@/lib/supabase/public'
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
 
@@ -18,9 +17,19 @@ export type AdminAdSlotPrice = ActiveAdSlotPrice & {
   review_note: string | null
 }
 
-/** Public rates are restricted by RLS to active rows only. */
+/**
+ * Public pricing is a server-only, field-allowlisted projection. The live table
+ * intentionally has no anon SELECT grant, so do not query it with the public
+ * PostgREST key or let that expected denial fail the visitor's page.
+ */
 export async function getActiveAdSlotPricing(): Promise<ActiveAdSlotPrice[]> {
-  const supabase = createPublicClient()
+  let supabase: ReturnType<typeof createServiceClient>
+  try {
+    supabase = createServiceClient()
+  } catch {
+    console.error('[ad-pricing] server pricing client unavailable')
+    return []
+  }
   const { data, error } = await supabase
     .from('ad_slot_pricing')
     .select('slot_id, duration_days, price_egp')
