@@ -16,31 +16,40 @@ vi.mock('next/link', () => ({
 }))
 
 describe('HomeDirectoryEmpty', () => {
-  it('shows useful directory content without inventing public activities', () => {
+  it('shows enabled homepage destinations without inventing public activities', () => {
     render(<HomeDirectoryEmpty status="empty" />)
 
     expect(screen.getByRole('heading', { name: 'دليلك المحلي بيبدأ من هنا' })).toBeInTheDocument()
     expect(screen.getByText('بنعرض الأنشطة المنشورة والمعتمدة فقط')).toBeInTheDocument()
-    const exploreLinks = screen.getAllByRole('link', { name: /استكشف الدليل/ })
-    expect(exploreLinks.length).toBeGreaterThan(0)
-    exploreLinks.forEach((link) => expect(link).toHaveAttribute('href', '/explore'))
-    const addBusinessLinks = screen.getAllByRole('link', { name: /أضف نشاطك/ })
-    expect(addBusinessLinks.length).toBeGreaterThan(0)
-    addBusinessLinks.forEach((link) => expect(link).toHaveAttribute('href', '/merchant/apply'))
+    expect(screen.getByRole('heading', { name: 'المساحات جاهزة للأنشطة المعتمدة' })).toBeInTheDocument()
 
+    expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute('href', '/nearby')
+    expect(screen.getByRole('link', { name: 'EAH المميز' })).toHaveAttribute('href', '/featured')
+    expect(screen.getByRole('link', { name: 'EAH الترند' })).toHaveAttribute('href', '/trends')
+    expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers')
+    expect(screen.getByRole('link', { name: 'الجديد' })).toHaveAttribute('href', '/new')
+    expect(screen.getAllByRole('link', { name: /استكشف الدليل/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: /أضف نشاطك/ }).length).toBeGreaterThan(0)
     expect(screen.getByRole('heading', { name: 'تقدر تبدأ من هنا' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /ابحث برقم النشاط/ })).toHaveAttribute(
-      'href',
-      '/find',
+    expect(screen.getByRole('link', { name: /ابحث برقم النشاط/ })).toHaveAttribute('href', '/find')
+    expect(screen.getAllByText('بانتظار محتوى منشور ومعتمد')).toHaveLength(5)
+  })
+
+  it('respects disabled section settings rather than forcing admin-disabled sections on', () => {
+    render(
+      <HomeDirectoryEmpty
+        status="empty"
+        enabledSections={{ nearby: false, featured: false, trending: false, offers: false, new: false }}
+      />,
     )
+
+    expect(screen.queryByRole('heading', { name: 'المساحات جاهزة للأنشطة المعتمدة' })).not.toBeInTheDocument()
   })
 
   it('distinguishes a temporary data failure from a genuinely empty catalogue', () => {
     render(<HomeDirectoryEmpty status="unavailable" />)
 
-    expect(
-      screen.getByRole('heading', { name: 'الدليل مش ظاهر بالكامل دلوقتي' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'الدليل مش ظاهر بالكامل دلوقتي' })).toBeInTheDocument()
     expect(screen.getByText(/حصل تعذّر مؤقت أثناء تحميل الأنشطة/)).toBeInTheDocument()
   })
 })
