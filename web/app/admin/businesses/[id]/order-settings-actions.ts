@@ -6,6 +6,7 @@ import { createNotification } from '@/lib/notifications/server'
 import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
 import { z } from 'zod'
+import { isMerchantOrderOwnerRole } from '@/lib/data/in-app-order-availability-core'
 
 // ═══════════════════════════════════════════════════════════════════
 // Admin: enable/disable order acceptance + summary report on disable
@@ -51,6 +52,19 @@ export async function enableOrders(
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
   if (!biz.owner_profile_id) {
     return { ok: false, error: 'اربط حساب البايع بالنشاط أولًا قبل تفعيل استلام الطلبات' }
+  }
+
+  const { data: ownerRole, error: ownerRoleError } = await adminDb
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', biz.owner_profile_id)
+    .maybeSingle()
+
+  if (ownerRoleError) {
+    return { ok: false, error: 'تعذر التحقق من دور مالك النشاط؛ لم يتم تفعيل استقبال الطلبات.' }
+  }
+  if (!isMerchantOrderOwnerRole(ownerRole?.role)) {
+    return { ok: false, error: 'لا يمكن تفعيل الطلبات قبل ربط النشاط بحساب بايع مؤهل.' }
   }
 
   const { data: activeBranches, error: branchError } = await adminDb
