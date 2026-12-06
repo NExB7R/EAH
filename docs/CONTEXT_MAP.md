@@ -237,7 +237,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (167)
+## Lib (168)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -287,6 +287,7 @@
 | `data/area-list.ts` | AREAS | Static area names shared by server and client UI. Keep this module browser-safe. |
 | `data/areas.ts` | getActiveAreas | المنطقة الافتراضية |
 | `data/audit.ts` | getUserAuditEvents | — |
+| `data/badge-access.ts` | canReadBadgeTarget | — |
 | `data/badges.ts` | getBadgeCatalogWithStatus, runBadgeChecks | EAH — Badges Data |
 | `data/business-completeness.ts` | computeBusinessCompleteness, getGradeLabel | EAH — Business Completeness (2026-11-09) |
 | `data/business-detail.ts` | computeIsOpenNow, isBusinessOwner, getBusinessDetail, getBusinessReviews, computeReviewStats, … | EAH — Business Detail (Full Page Data) |
