@@ -1068,3 +1068,10 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - CodeQL `47678085192`, Invariants `47678085174` and Context Map `47678085160` passed on the same SHA.
 - RLS/pgTAP database checks were explicitly skipped because no dedicated non-production `SUPABASE_DB_URL` is configured. Do not treat the workflow job's success as a database test pass.
 - Netlify preview and visual browser acceptance remain unverified. The GitHub build is source CI only.
+## `SEC-2FA-LOGIN-ENFORCEMENT-01` — 2026-12-06
+
+| الحالة | الدليل | الإجراء الحالي | شرط الإغلاق |
+|---|---|---|---|
+| **MITIGATED BY DISABLING ENROLLMENT — LOGIN MFA NOT IMPLEMENTED** | كود TOTP كان يسمح بحفظ `enabled_at` لكن `loginAction` لا ينفذ تحدي TOTP قبل إتمام الدخول؛ بذلك لم تكن 2FA مفروضة رغم وصفها القديم. قراءة Supabase فقط أكدت أن `public.user_2fa` يحتوي 0 سجلات. | تم إيقاف `setupTwoFactor` و`verifyTwoFactor` في الخادم نفسه، وليس في الواجهة فقط. تعرض الواجهة رسالة عدم الإتاحة، ويظل مسار إزالة الإعداد القديم متاحًا فقط برمز صحيح ومستخدم الجلسة. أضيف تشفير AES-256-GCM بمفتاح `EAH_2FA_ENCRYPTION_KEY` مستقل، لكنه لا يفعّل الميزة. | دمج MFA challenge/verify مع `loginAction` وكل مسارات استرجاع/تجديد الجلسة، فرض العامل الثاني قبل إنشاء جلسة دخول مكتملة، حماية الجلسات القائمة، إضافة اختبارات E2E وnegative authorization، ثم إعادة فتح الإعداد بعد تحقق CI وRuntime. لا تُعد الميزة مكتملة قبل ذلك. |
+
+- متغير التشفير `EAH_2FA_ENCRYPTION_KEY` ليس مطلوبًا للمنصة في وضعها الحالي لأن إعداد 2FA الجديد مغلق. عند تنفيذ تكامل MFA لاحقًا، أضفه كسر خادمي فقط (32-byte hex) بعد مراجعة وتوثيق خطة تدوير/نسخ احتياطي آمن للمفتاح؛ لا تضعه في Git أو متغيرات `NEXT_PUBLIC_`.
