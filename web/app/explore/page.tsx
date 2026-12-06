@@ -170,7 +170,16 @@ export default async function ExplorePage({
           <ExploreSearch initialQuery={q} />
         </div>
 
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className={styles.filtersFallback} role="status" aria-live="polite" aria-busy="true">
+              <span className={styles.filterFallbackPill} aria-hidden="true" />
+              <span className={styles.filterFallbackPill} aria-hidden="true" />
+              <span className={styles.filterFallbackPill} aria-hidden="true" />
+              <span className={styles.filterFallbackLabel}>بنجهز أدوات الفلترة...</span>
+            </div>
+          }
+        >
           <ExploreFilters
             area={filters.area}
             counts={counts}
