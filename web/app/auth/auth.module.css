@@ -560,3 +560,72 @@
   margin: 0;
   text-align: center;
 }
+
+
+/* ─── Honest recovery availability state ─── */
+.recoveryNotice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--gold-line);
+  border-radius: var(--radius-base);
+  color: var(--text-secondary);
+  background: var(--gold-soft);
+  font-size: 0.82rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.recoveryNotice p {
+  margin: 0;
+}
+
+.recoveryTitle {
+  margin: 0;
+  color: var(--gold-light);
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.recoveryActions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.recoveryPrimary {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--radius-base);
+  color: #160d20;
+  background: linear-gradient(135deg, var(--gold-light), #d9a96e);
+  font-size: 0.85rem;
+  font-weight: 850;
+  text-decoration: none;
+  transition: transform var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
+}
+
+.recoveryPrimary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--glow-gold-sm);
+}
+
+.recoveryPrimary:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recoveryPrimary {
+    transition: none;
+  }
+
+  .recoveryPrimary:hover {
+    transform: none;
+  }
+}

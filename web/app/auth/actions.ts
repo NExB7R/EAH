@@ -236,31 +236,3 @@ export async function loginAction(formData: FormData): Promise<AuthResult> {
 
   return { ok: true, redirect: '/' }
 }
-
-// ═══════════════════════════════════════════════════════════
-// RECOVER (MVP: Admin manual reset)
-// ═══════════════════════════════════════════════════════════
-export async function recoverAction(formData: FormData): Promise<AuthResult> {
-  // ─── Rate Limit ───
-  const ip = await getClientIp()
-  const rl = await checkRateLimit(authLimiter, `recover:${ip}`, { failClosed: true })
-  if (!rl.ok) return { ok: false, error: rl.error }
-
-  const raw = { phone: str(formData, 'phone') }
-
-  const parsed = recoverSchema.safeParse(raw)
-  if (!parsed.success) {
-    const first = parsed.error.issues[0]
-    return {
-      ok: false,
-      error: first?.message ?? 'البيانات مش صح',
-      field: first?.path[0]?.toString(),
-    }
-  }
-
-  // Do not report success when no recovery message or password reset was sent.
-  return {
-    ok: false,
-    error: 'استعادة الحساب غير متاحة آليًا حاليًا؛ لم يتم تغيير كلمة السر.',
-  }
-}

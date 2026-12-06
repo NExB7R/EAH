@@ -1,16 +1,7 @@
-'use client'
-
-import { useActionState } from 'react'
-import { recoverAction, type AuthResult } from '../actions'
+import Link from 'next/link'
 import styles from '../auth.module.css'
 
-async function formAction(_prev: AuthResult | null, formData: FormData): Promise<AuthResult> {
-  return recoverAction(formData)
-}
-
 export default function RecoverPage() {
-  const [state, dispatch, isPending] = useActionState(formAction, null)
-
   return (
     <div className={styles.page}>
       <div className={styles.card}>
@@ -19,52 +10,25 @@ export default function RecoverPage() {
           <div className={styles.tagline}>استرجاع كلمة السر</div>
         </div>
 
-        {state?.ok ? (
-          <div className={styles.field}>
-            <p style={{ textAlign: 'center', color: 'var(--teal)' }}>
-              تم استلام طلبك — هنتواصل معاك قريب.
-            </p>
-            <a
-              href="/auth"
-              className={styles.link}
-              style={{ display: 'block', textAlign: 'center', marginTop: 'var(--space-4)' }}
-            >
-              رجوع للدخول
-            </a>
-          </div>
-        ) : (
-          <form action={dispatch} className={styles.form}>
-            {state && !state.ok && <div className={styles.error}>{state.error}</div>}
+        <div className={styles.recoveryNotice} role="status" aria-live="polite">
+          <h1 className={styles.recoveryTitle}>الاسترجاع الذاتي غير متاح حاليًا</h1>
+          <p>
+            لم يتم إرسال رمز تحقق أو تغيير كلمة السر من هذه الصفحة. لا تشارك كلمة السر أو أي رمز
+            تحقق مع أي شخص.
+          </p>
+          <p>
+            راجع مركز المساعدة لمعرفة الإجراء المتاح لاستعادة الوصول إلى حسابك.
+          </p>
+        </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="phone">
-                رقم الموبايل
-              </label>
-              <input
-                id="phone"
-                name="phone"
-                type="tel"
-                inputMode="numeric"
-                className={styles.input}
-                placeholder="01xxxxxxxxx"
-                disabled={isPending}
-                required
-              />
-            </div>
-
-            <button type="submit" className={styles.submit} disabled={isPending}>
-              {isPending ? '...' : 'ابعت الطلب'}
-            </button>
-          </form>
-        )}
-
-        {!state?.ok && (
-          <div className={styles.links}>
-            <a href="/auth" className={styles.link}>
-              رجوع للدخول
-            </a>
-          </div>
-        )}
+        <div className={styles.recoveryActions}>
+          <Link href="/help" className={styles.recoveryPrimary}>
+            مركز المساعدة
+          </Link>
+          <Link href="/auth" className={styles.link}>
+            رجوع لتسجيل الدخول
+          </Link>
+        </div>
       </div>
     </div>
   )

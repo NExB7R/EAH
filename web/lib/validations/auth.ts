@@ -82,9 +82,4 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'اكتب كلمة السر'),
 })
 
-// ─── Schema الاسترجاع (إيميل بديل) ───
-export const recoverSchema = z.object({
-  phone: phoneSchema,
-})
-
 // ─── الأنواع ───
