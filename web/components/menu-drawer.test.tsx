@@ -30,7 +30,7 @@ vi.mock('./global-share-action', () => ({
 }))
 
 describe('MenuDrawer trust navigation', () => {
-  it('places public reputation guidance in its own trust section', () => {
+  it('places public trust guidance in its own section', () => {
     render(
       <MenuDrawer
         open
@@ -45,13 +45,13 @@ describe('MenuDrawer trust navigation', () => {
       />,
     )
 
-    const trustLink = screen.getByRole('link', { name: 'السمعة والتوثيق' })
+    const trustLink = screen.getByRole('link', { name: 'الثقة والشفافية' })
 
     expect(screen.getAllByText('الثقة والشفافية')).toHaveLength(2)
     expect(trustLink).toHaveAttribute('href', '/trust')
     expect(trustLink).toHaveAttribute('aria-current', 'page')
     expect(trustLink.closest('details')).toBeNull()
-    expect(screen.getAllByRole('link', { name: 'السمعة والتوثيق' })).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: 'الثقة والشفافية' })).toHaveLength(1)
   })
 })
 

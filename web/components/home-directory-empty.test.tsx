@@ -24,10 +24,9 @@ describe('HomeDirectoryEmpty', () => {
     const exploreLinks = screen.getAllByRole('link', { name: /استكشف الدليل/ })
     expect(exploreLinks.length).toBeGreaterThan(0)
     exploreLinks.forEach((link) => expect(link).toHaveAttribute('href', '/explore'))
-    expect(screen.getByRole('link', { name: /أضف نشاطك/ })).toHaveAttribute(
-      'href',
-      '/merchant/apply',
-    )
+    const addBusinessLinks = screen.getAllByRole('link', { name: /أضف نشاطك/ })
+    expect(addBusinessLinks.length).toBeGreaterThan(0)
+    addBusinessLinks.forEach((link) => expect(link).toHaveAttribute('href', '/merchant/apply'))
 
     const directory = screen.getByRole('region', { name: 'دليلك المحلي بيبدأ من هنا' })
     expect(within(directory).getByRole('link', { name: /مطاعم/ })).toHaveAttribute(
