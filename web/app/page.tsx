@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import EmptyState from '@/components/empty-state'
-import { StoreIcon } from '@/components/icons'
+import { AlertIcon, StoreIcon } from '@/components/icons'
 import { homeMetadata, organizationJsonLd, websiteJsonLd } from './home-metadata'
 import HomeHero from '@/components/home-hero'
 import FeaturedBento from '@/components/featured-bento'
@@ -19,6 +19,7 @@ import {
   getTrendingBusinesses,
   getActiveOffers,
 } from '@/lib/data'
+import { getPublishedBusinessCount } from '@/lib/data/businesses'
 import { getFeatureFlags } from '@/lib/features'
 import { getUserSession } from '@/lib/data/user'
 import { getMyBusiness } from '@/lib/data/merchant'
@@ -75,6 +76,7 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
   const session = await getUserSession()
   const [
     allRaw,
+    publishedCount,
     featuredRaw,
     newRaw,
     trendingRaw,
@@ -87,6 +89,7 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
     favoriteIds,
   ] = await Promise.all([
     getPublishedBusinesses(),
+    getPublishedBusinessCount(),
     getFeaturedBusinesses(),
     getNewBusinesses(80),
     getTrendingBusinesses(80),
@@ -151,7 +154,7 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
 
   return (
     <>
-      {allRaw.length === 0 && (
+      {allRaw.length === 0 && publishedCount === 0 && (
         <section style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px' }}>
           <EmptyState
             Icon={StoreIcon}
@@ -162,6 +165,20 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
             secondaryCtaHref="/help"
             secondaryCtaLabel="اعرف إزاي المنصة بتشتغل"
             variant="info"
+          />
+        </section>
+      )}
+      {allRaw.length === 0 && publishedCount !== 0 && (
+        <section style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px' }}>
+          <EmptyState
+            Icon={AlertIcon}
+            title="تعذّر تحميل الأنشطة دلوقتي"
+            description="فيه مشكلة مؤقتة في جلب دليل الأنشطة. افتح صفحة الاكتشاف أو جرّب تاني بعد شوية."
+            ctaHref="/explore"
+            ctaLabel="افتح صفحة الاكتشاف"
+            secondaryCtaHref="/help"
+            secondaryCtaLabel="مركز المساعدة"
+            variant="warning"
           />
         </section>
       )}
