@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (103)
+## Components (104)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -214,6 +214,7 @@
 | `row-carousel.tsx` | RowCarousel | EAH — RowCarousel |
 | `scroll-to-top.tsx` | ScrollToTop | EAH — Scroll To Top |
 | `secondary-hero.tsx` | SecondaryHero | EAH — Secondary Hero |
+| `section-layout.test.tsx` | — | — |
 | `section-layout.tsx` | SectionLayout | — |
 | `section-nav.tsx` | SectionNav | EAH — Section Nav (Desktop: tooltip | Mobile: label) |
 | `section-title.tsx` | SectionTitle | EAH — Section Title |
