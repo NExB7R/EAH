@@ -158,7 +158,16 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
   return (
     <>
       {allRaw.length === 0 && (
-        <HomeDirectoryEmpty status={publishedCount === 0 ? 'empty' : 'unavailable'} />
+        <HomeDirectoryEmpty
+          status={publishedCount === 0 ? 'empty' : 'unavailable'}
+          enabledSections={{
+            nearby: flags.nearby_enabled,
+            featured: flags.featured_enabled,
+            trending: flags.trends_enabled,
+            offers: flags.offers_enabled,
+            new: flags.new_enabled,
+          }}
+        />
       )}
       {allRaw.length > 0 && all.length === 0 && typeFilter && typeFilter !== 'all' && (
         <section style={{ maxWidth: 900, margin: '0 auto', padding: '24px 20px' }}>
