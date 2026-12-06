@@ -162,3 +162,56 @@
     transition: none;
   }
 }
+
+
+/* Filter controls reserve their space while URL-aware client controls hydrate. */
+.filtersFallback {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filterFallbackPill {
+  display: block;
+  width: 88px;
+  height: 36px;
+  border: 1px solid var(--border-purple-soft);
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(168, 85, 247, 0.035));
+}
+
+.filterFallbackPill:nth-child(2) {
+  width: 118px;
+}
+
+.filterFallbackPill:nth-child(3) {
+  width: 76px;
+}
+
+.filterFallbackLabel {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+@media (max-width: 380px) {
+  .filtersFallback {
+    gap: 6px;
+  }
+
+  .filterFallbackPill {
+    width: 68px;
+    height: 34px;
+  }
+
+  .filterFallbackPill:nth-child(2) {
+    width: 92px;
+  }
+
+  .filterFallbackPill:nth-child(3) {
+    width: 60px;
+  }
+}
