@@ -79,3 +79,16 @@ Do not run Seeder, Cleanup, Playwright E2E, Supabase migrations, or cron schedul
 - The single application source branch is `main`. Netlify should use it only as the explicitly allowlisted Branch Deploy while `netlify-prod-lock` remains Production branch.
 - Netlify's `Lock production deploys to Git` setting restricts the source of Production publishing; it is not the same as stopping auto-publishing from Git. Since the site currently has no published version, retain the inert Production branch as the safety boundary.
 - Do not change DNS, domains, Supabase project, or production hosting as part of this QA setup.
+
+
+## Actual build-context verification — 2026-12-06
+
+A subsequent Netlify log for refs/heads/main reported production context and ran the production ignore command, which exited 0 and returned early. This shows that the expected Branch Deploy context was not used for that run. The environment-variable inventory above documents previously configured key names, but it does not prove that the current deploy uses the intended branch-deploy context. Do not repeat the build until the live Netlify UI is verified:
+
+- Production branch: netlify-prod-lock.
+- Sole Branch Deploy: main.
+- Pull Request previews disabled.
+- Site and previews Private / owner-only.
+- Runtime variables scoped to branch-deploy, with server-side values kept secret.
+
+Acceptance requires a new build log explicitly showing branch-deploy, successful npm run build, and a verified deploy SHA at https://main--eah-app.netlify.app. See NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md. No production Publish is authorized.
