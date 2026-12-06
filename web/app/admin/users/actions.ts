@@ -259,6 +259,16 @@ export async function adjustTrust(userId: string, formData: FormData): Promise<R
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
+  if (!userIdSchema.safeParse(userId).success) {
+    return { ok: false, error: 'معرّف المستخدم غير صحيح' }
+  }
+  if (userId === ctx.userId) return { ok: false, error: 'لا يمكن تعديل نقاط المشاركة لحسابك' }
+
+  const admin = createModerationClient()
+  if (!admin) return { ok: false, error: 'إدارة المستخدمين غير متاحة مؤقتًا — حاول تاني' }
+  const target = await validateModerationTarget(admin, userId, ctx.role)
+  if (!target.ok) return target
+
   const parsed = trustSchema.safeParse({
     delta: Number(formData.get('delta') ?? 0),
     reason: String(formData.get('reason') ?? '').trim(),
@@ -268,33 +278,46 @@ export async function adjustTrust(userId: string, formData: FormData): Promise<R
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
   }
 
-  // جيب القيمة الحالية
-  const { data: profile } = await ctx.supabase
+  // Read the current score only after the target identity and role are verified.
+  const { data: profile, error: profileError } = await admin
     .from('profiles')
     .select('trust_score')
     .eq('id', userId)
     .maybeSingle()
 
+  if (profileError) return { ok: false, error: 'تعذر تحميل بيانات المستخدم' }
   if (!profile) return { ok: false, error: 'المستخدم مش موجود' }
 
-  const current = (profile.trust_score as number) ?? 0
+  const current = typeof profile.trust_score === 'number' ? profile.trust_score : 0
   const next = Math.max(0, Math.min(100, current + parsed.data.delta))
 
-  const { error } = await ctx.supabase
+  const { data: updated, error } = await admin
     .from('profiles')
     .update({ trust_score: next, trust_updated_at: new Date().toISOString() })
     .eq('id', userId)
+    .select('id')
+    .maybeSingle()
 
   if (error) return { ok: false, error: 'تعذر تحديث نقاط المشاركة. حاول مرة أخرى.' }
+  if (!updated) return { ok: false, error: 'لم يتغير أي سجل. حدّث الصفحة وحاول تاني.' }
 
-  // سجل في audit
-  await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'adjust_trust',
-    entity_type: 'profile',
-    entity_id: userId,
-    metadata: { delta: parsed.data.delta, from: current, to: next, reason: parsed.data.reason },
-  })
+  try {
+    await logAudit(admin, {
+      actorUserId: ctx.userId,
+      action: 'user.participation_score.adjust',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: {
+        delta: parsed.data.delta,
+        from: current,
+        to: next,
+        reason: parsed.data.reason,
+        target_role: target.role,
+      },
+    })
+  } catch (auditError) {
+    console.error('[admin-users] participation score audit failed:', auditError)
+  }
 
   revalidatePath('/admin/users')
   return { ok: true }
@@ -306,25 +329,52 @@ export async function togglePremium(userId: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
-  const { data: profile } = await ctx.supabase
+  if (!userIdSchema.safeParse(userId).success) {
+    return { ok: false, error: 'معرّف المستخدم غير صحيح' }
+  }
+  if (userId === ctx.userId) return { ok: false, error: 'لا يمكن تغيير حالة التميز لحسابك' }
+
+  const admin = createModerationClient()
+  if (!admin) return { ok: false, error: 'إدارة المستخدمين غير متاحة مؤقتًا — حاول تاني' }
+  const target = await validateModerationTarget(admin, userId, ctx.role)
+  if (!target.ok) return target
+
+  const { data: profile, error: profileError } = await admin
     .from('profiles')
     .select('is_premium')
     .eq('id', userId)
     .maybeSingle()
 
+  if (profileError) return { ok: false, error: 'تعذر تحميل بيانات المستخدم' }
   if (!profile) return { ok: false, error: 'المستخدم مش موجود' }
 
   const next = !profile.is_premium
   const until = next ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() : null
 
-  const { error } = await ctx.supabase
+  const { data: updated, error } = await admin
     .from('profiles')
     .update({ is_premium: next, premium_until: until })
     .eq('id', userId)
+    .select('id')
+    .maybeSingle()
 
   if (error) return { ok: false, error: 'تعذر تحديث حالة التميز. حاول مرة أخرى.' }
+  if (!updated) return { ok: false, error: 'لم يتغير أي سجل. حدّث الصفحة وحاول تاني.' }
+
+  try {
+    await logAudit(admin, {
+      actorUserId: ctx.userId,
+      action: 'user.premium.toggle',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: { is_premium: next, premium_until: until, target_role: target.role },
+    })
+  } catch (auditError) {
+    console.error('[admin-users] premium audit failed:', auditError)
+  }
 
   revalidatePath('/admin/users')
+  revalidatePath(`/admin/users/${userId}`)
   return { ok: true }
 }
 
