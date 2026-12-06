@@ -1,8 +1,9 @@
 import { Suspense } from 'react'
 import EmptyState from '@/components/empty-state'
-import { AlertIcon, StoreIcon } from '@/components/icons'
+import { StoreIcon } from '@/components/icons'
 import { homeMetadata, organizationJsonLd, websiteJsonLd } from './home-metadata'
 import HomeHero from '@/components/home-hero'
+import HomeDirectoryEmpty, { HomeSectionsFallback } from '@/components/home-directory-empty'
 import FeaturedBento from '@/components/featured-bento'
 import TrendingRow from '@/components/trending-row'
 import OffersStrip from '@/components/offers-strip'
@@ -20,7 +21,7 @@ import {
   getActiveOffers,
 } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
-import { getFeatureFlags } from '@/lib/features'
+import { DEFAULT_FLAGS, getFeatureFlags } from '@/lib/features'
 import { getUserSession } from '@/lib/data/user'
 import { getMyBusiness } from '@/lib/data/merchant'
 import { getFavoriteIds } from '@/lib/data/account'
@@ -58,7 +59,7 @@ export default async function Home({ searchParams }: Props) {
       <Suspense fallback={<HomeHero isLoggedIn={false} hasBusiness={false} />}>
         <PersonalizedHomeHero />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeSectionsFallback />}>
         <HomeSections typeFilter={params.type} />
       </Suspense>
     </main>
@@ -67,13 +68,13 @@ export default async function Home({ searchParams }: Props) {
 
 // Keep the public hero visible while optional session/business personalization resolves.
 async function PersonalizedHomeHero() {
-  const session = await getUserSession()
-  const business = session ? await getMyBusiness(session.userId) : null
+  const session = await getUserSession().catch(() => null)
+  const business = session ? await getMyBusiness(session.userId).catch(() => null) : null
   return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} />
 }
 
 async function HomeSections({ typeFilter }: { typeFilter?: string }) {
-  const session = await getUserSession()
+  const session = await getUserSession().catch(() => null)
   const [
     allRaw,
     publishedCount,
@@ -88,18 +89,20 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
     adSlots,
     favoriteIds,
   ] = await Promise.all([
-    getPublishedBusinesses(),
-    getPublishedBusinessCount(),
-    getFeaturedBusinesses(),
-    getNewBusinesses(80),
-    getTrendingBusinesses(80),
-    getActiveOffers(30),
-    getFeatureFlags(),
-    getActiveAdsForSlot('home_banner', 1),
-    getActiveAdsForSlot('home_feed', 1),
-    getActiveAdsForSlot('home_footer', 1),
-    getAdSlots(),
-    session ? getFavoriteIds(session.userId) : Promise.resolve(new Set<string>()),
+    getPublishedBusinesses().catch(() => []),
+    getPublishedBusinessCount().catch(() => null),
+    getFeaturedBusinesses().catch(() => []),
+    getNewBusinesses(80).catch(() => []),
+    getTrendingBusinesses(80).catch(() => []),
+    getActiveOffers(30).catch(() => []),
+    getFeatureFlags().catch(() => DEFAULT_FLAGS),
+    getActiveAdsForSlot('home_banner', 1).catch(() => []),
+    getActiveAdsForSlot('home_feed', 1).catch(() => []),
+    getActiveAdsForSlot('home_footer', 1).catch(() => []),
+    getAdSlots().catch(() => []),
+    session
+      ? getFavoriteIds(session.userId).catch(() => new Set<string>())
+      : Promise.resolve(new Set<string>()),
   ])
 
   // ─── الفلترة ───
@@ -154,33 +157,8 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
 
   return (
     <>
-      {allRaw.length === 0 && publishedCount === 0 && (
-        <section style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px' }}>
-          <EmptyState
-            Icon={StoreIcon}
-            title="لسه مفيش أنشطة عامة جاهزة للعرض"
-            description="بنجهّز دليل الأنشطة في شبين القناطر والقرى. الأنشطة هتظهر هنا بعد استكمال بياناتها ومراجعتها؛ سجلات الاختبار لا تظهر للزوار."
-            ctaHref="/merchant/apply"
-            ctaLabel="سجّل نشاطك على EAH"
-            secondaryCtaHref="/help"
-            secondaryCtaLabel="اعرف إزاي المنصة بتشتغل"
-            variant="info"
-          />
-        </section>
-      )}
-      {allRaw.length === 0 && publishedCount !== 0 && (
-        <section style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px' }}>
-          <EmptyState
-            Icon={AlertIcon}
-            title="تعذّر تحميل الأنشطة دلوقتي"
-            description="فيه مشكلة مؤقتة في جلب دليل الأنشطة. افتح صفحة الاكتشاف أو جرّب تاني بعد شوية."
-            ctaHref="/explore"
-            ctaLabel="افتح صفحة الاكتشاف"
-            secondaryCtaHref="/help"
-            secondaryCtaLabel="مركز المساعدة"
-            variant="warning"
-          />
-        </section>
+      {allRaw.length === 0 && (
+        <HomeDirectoryEmpty status={publishedCount === 0 ? 'empty' : 'unavailable'} />
       )}
       {allRaw.length > 0 && all.length === 0 && typeFilter && typeFilter !== 'all' && (
         <section style={{ maxWidth: 900, margin: '0 auto', padding: '24px 20px' }}>
@@ -229,9 +207,11 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
           <NewRow businesses={newOnes} favoriteIds={favoriteIds} />
         </div>
       )}
-      <div id="suggested">
-        <SuggestedSection />
-      </div>
+      {allRaw.length > 0 && (
+        <div id="suggested">
+          <SuggestedSection />
+        </div>
+      )}
       <ThreeWorlds />
       {homeFooterSlot && (
         <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px 18px' }}>
