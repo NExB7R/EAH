@@ -3,10 +3,10 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireMerchantBusiness } from '@/lib/auth/merchant'
-import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { isMissingSellerTrialRpc, SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
 import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
+import { notifyAdminsOfSubscriptionRequest } from '@/lib/data/subscription-request-notifications'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Merchant Subscription Actions
@@ -94,27 +94,12 @@ export async function requestSubscription(formData: FormData): Promise<Result> {
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
-  // إشعار لكل الأدمن — service client (user RLS on user_roles ≠ admins visible)
-  const { createServiceClient } = await import('@/lib/supabase/service')
-  const service = createServiceClient()
-  const { data: admins } = await service
-    .from('user_roles')
-    .select('user_id')
-    .eq('role', 'super_admin')
-
-  if (admins && admins.length > 0) {
-    await Promise.all(
-      admins.map((a) =>
-        createNotification({
-          userId: a.user_id as string,
-          type: 'admin',
-          title: 'طلب اشتراك جديد',
-          body: `${biz.name} طلب "${plan.name_ar}" (${plan.price_egp} ج.م)`,
-          deepLink: '/admin/subscriptions',
-        }),
-      ),
-    )
-  }
+  // Persisted requests must remain successful even if admin notification delivery fails.
+  await notifyAdminsOfSubscriptionRequest({
+    businessName: biz.name,
+    planName: plan.name_ar,
+    priceEgp: Number(plan.price_egp),
+  })
 
   revalidatePath('/merchant/subscription')
   revalidatePath('/admin/subscriptions')

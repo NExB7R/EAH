@@ -214,8 +214,9 @@ export async function cancelMyAd(id: string): Promise<Result> {
 
   if (error) return { ok: false, error: 'تعذر إلغاء طلب الإعلان. حاول مرة تانية.' }
   if (!deleted) {
-    // Production RLS currently restricts DELETE to the admin; don't report false success.
-    return { ok: false, error: 'تعذر إلغاء الإعلان بسبب صلاحيات قاعدة البيانات. تم تسجيل المشكلة للمراجعة.' }
+    // DELETE is allowed only for this owner while the row is pending/rejected.
+    // No returned row means the status/owner changed or the database denied the operation.
+    return { ok: false, error: 'لم يتم إلغاء الإعلان؛ ربما تغيرت حالته أو لم تعد صلاحية الحذف متاحة.' }
   }
 
   await recordAdAudit({
