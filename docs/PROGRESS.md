@@ -2474,3 +2474,13 @@
 - Quality Gate `47676773615` على SHA `d4acc072c3756d5e63a3d77f3fb69b361f4a5fe4` نجح: 77 ملف اختبار / 425 اختبارًا ناجحًا، TypeScript وESLint وPrettier للملفات المعدلة وStylelint وNext.js 16.4.6 Webpack Build وQA fixture safety وproduction npm audit (0 vulnerabilities) وKnip وjscpd. CodeQL `47676773653` وInvariants `47676773649` وContext Map `47676773716` نجحت على SHA نفسه.
 - وظيفة RLS/pgTAP في Quality Gate اجتازت الحارس لكنها تخطت الاتصال وmigrations واختبارات قاعدة البيانات لعدم توفر قاعدة QA منفصلة؛ لا تعتبر ذلك نجاحًا لـRLS. لا تزال فجوة PostgREST المباشرة `ORDER-RLS-NULL-CUSTOMER-01` مفتوحة وتتطلب migration وpgTAP وموافقة مستقلة.
 - لم تُنفذ أي كتابة أو migration أو تغيير RLS/GRANTs أو بيانات أو Auth أو Storage أو Seed/Cleanup في Supabase. لم يتغير Netlify/Vercel ولم يتم نشر معاينة أو Production.
+
+## توحيد حالات تحميل أقسام الاكتشاف والواجهة الرئيسية — 2026-12-06
+
+- أضيفت قاعدة مشتركة `isCatalogueReadUnavailable` لتمييز القائمة الفارغة فعلًا عن فشل القراءة أو تعارض العدّاد مع القائمة. إذا نجح تحميل صفوف صالحة، لا تختفي لمجرد فشل عدّاد مساعد؛ وإذا كانت القائمة فارغة والعدّاد غير موثوق أو يثبت وجود صفوف، تظهر حالة تعذر تحميل واضحة.
+- وُحّدت القاعدة في `/explore` والأنواع الفرعية المعتمدة، و`/nearby`، و`/offers`، و`/featured`، و`/new`، و`/trends`. العدادات في المميزين والبدايات تطابق شروط النشر ومدة الظهور؛ عداد العروض يستخدم نفس النشاط الأب المنشور واستثناء QA وفترة التوقيت. فشل إعلان/موقع/بحث اختياري لا يحجب البيانات الأساسية.
+- أضيفت اختبارات لوحدة حالة الكتالوج وطبقة الاستكشاف، بما فيها true-empty، count/list mismatch، فشل القائمة، وفشل العدّاد الاختياري مع وجود نتائج. كذلك أضيفت اختبارات حدود صلاحية العرض (بداية شاملة ونهاية غير شاملة).
+- تم عزل أخطاء شريط الـmarquee والإعلانات والإحصائيات الاختيارية في الخادم قبل إنشاء JSX؛ وتم تصحيح fallback المصادقة ليستخدم تنسيقًا موجودًا بدل class غير معرّف. اختبارات ESLint أكدت عدم بناء JSX داخل try/catch.
+- Quality Gate `47678085207` على SHA `c4c9d76991d05eccb2aa2bbf5fad1b6094caa91a` نجح: 81 ملف اختبار / 442 اختبارًا ناجحًا، TypeScript وESLint وPrettier للملفات المعدلة وStylelint وNext.js 16.4.6 Webpack Build وQA fixture safety وproduction npm audit (0 vulnerabilities) وKnip وjscpd. CodeQL `47678085192` وInvariants `47678085174` وContext Map `47678085160` نجحت على SHA نفسه.
+- وظيفة RLS/pgTAP ظلت تخطي الاتصال وmigrations والاختبارات الفعلية لعدم وجود قاعدة QA معزولة؛ لا تُحسب نجاح قاعدة البيانات. لا تزال فجوات RLS الحية، OTP recovery، حقوق تصدير/حذف البيانات، دورة الحملات وقياس الإعلانات، والمعاينة الخاصة في Netlify مفتوحة.
+- لم تُنفذ أي تغييرات على Supabase/RLS/GRANTs/Auth/Storage أو Seed/Cleanup أو إعدادات الاستضافة، ولم يُنشر Production أو Preview.
