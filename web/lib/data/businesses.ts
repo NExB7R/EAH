@@ -294,9 +294,15 @@ export const getApprovedHomeCustomBusinessTypes = unstable_cache(
   { revalidate: 60, tags: ['businesses'] },
 )
 
-/** Count published activities eligible for public discovery; QA rows are local-demo only. */
+export type PublishedBusinessCountOptions = {
+  approvedCustomType?: string
+  newOnly?: boolean
+  featuredOnly?: boolean
+}
+
+/** Count published activities under exactly the same eligibility filters as discovery sections. */
 export const getPublishedBusinessCount = unstable_cache(
-  async (approvedCustomType?: string): Promise<number | null> => {
+  async (options: PublishedBusinessCountOptions = {}): Promise<number | null> => {
     try {
       const supabase = createServiceClient()
       let query = supabase
@@ -310,13 +316,25 @@ export const getPublishedBusinessCount = unstable_cache(
           .not('slug', 'ilike', 'eah-qa-test-%')
       }
 
-      if (approvedCustomType !== undefined) {
-        const cleanType = approvedCustomType.trim()
+      if (options.approvedCustomType !== undefined) {
+        const cleanType = options.approvedCustomType.trim()
         if (!cleanType || cleanType.length > 80) return 0
         query = query
           .eq('business_type', 'misc')
           .eq('business_type_status', 'approved')
           .eq('custom_business_type', cleanType)
+      }
+
+      const now = new Date().toISOString()
+      if (options.newOnly) {
+        query = query
+          .eq('is_new_project', true)
+          .or(`new_until.is.null,new_until.gte.${now}`)
+      }
+      if (options.featuredOnly) {
+        query = query
+          .eq('is_featured', true)
+          .or(`featured_until.is.null,featured_until.gte.${now}`)
       }
 
       const { count, error } = await query
@@ -333,8 +351,8 @@ export const getPublishedBusinessCount = unstable_cache(
       return null
     }
   },
-  ['businesses-published-count-v3', QA_DISCOVERY_CACHE_VARIANT],
-  { revalidate: 300, tags: ['businesses'] },
+  ['businesses-published-count-v4', QA_DISCOVERY_CACHE_VARIANT],
+  { revalidate: 60, tags: ['businesses'] },
 )
 
 // ═══════════════════════════════════════════════════════════
