@@ -1,9 +1,22 @@
+import type { ComponentType } from 'react'
 import Link from 'next/link'
-import { ArrowLeftIcon, MapPinIcon, SearchIcon, StoreIcon } from '@/components/icons'
+import {
+  ArrowLeftIcon,
+  CrownGoldIcon,
+  GiftIcon,
+  MapPinIcon,
+  SearchIcon,
+  StoreIcon,
+  SunriseIcon,
+  TrendingUpIcon,
+} from '@/components/icons'
 import styles from './home-directory-empty.module.css'
+
+type HomeSectionKey = 'nearby' | 'featured' | 'trending' | 'offers' | 'new'
 
 type Props = {
   status: 'empty' | 'unavailable'
+  enabledSections?: Partial<Record<HomeSectionKey, boolean>>
 }
 
 const QUICK_LINKS = [
@@ -30,8 +43,53 @@ const QUICK_LINKS = [
   },
 ] as const
 
-export default function HomeDirectoryEmpty({ status }: Props) {
+const HOME_SECTIONS: {
+  key: HomeSectionKey
+  href: string
+  title: string
+  description: string
+  Icon: ComponentType<{ size?: number }>
+}[] = [
+  {
+    key: 'nearby',
+    href: '/nearby',
+    title: 'قريب منك',
+    description: 'الأنشطة الأقرب حسب المنطقة أو موقعك المصرّح به.',
+    Icon: MapPinIcon,
+  },
+  {
+    key: 'featured',
+    href: '/featured',
+    title: 'EAH المميز',
+    description: 'الأنشطة التي تختارها إدارة المنصة للظهور المميز.',
+    Icon: CrownGoldIcon,
+  },
+  {
+    key: 'trending',
+    href: '/trends',
+    title: 'EAH الترند',
+    description: 'ما يلفت الاهتمام وفق إشارات حقيقية، لا أرقام مصطنعة.',
+    Icon: TrendingUpIcon,
+  },
+  {
+    key: 'offers',
+    href: '/offers',
+    title: 'العروض',
+    description: 'العروض النشطة والمعتمدة من الأنشطة المنشورة.',
+    Icon: GiftIcon,
+  },
+  {
+    key: 'new',
+    href: '/new',
+    title: 'الجديد',
+    description: 'أحدث الأنشطة التي تم اعتمادها ونشرها.',
+    Icon: SunriseIcon,
+  },
+]
+
+export default function HomeDirectoryEmpty({ status, enabledSections }: Props) {
   const isUnavailable = status === 'unavailable'
+  const visibleSections = HOME_SECTIONS.filter(({ key }) => enabledSections?.[key] !== false)
 
   return (
     <section className={styles.section} aria-labelledby="home-directory-title">
@@ -78,6 +136,38 @@ export default function HomeDirectoryEmpty({ status }: Props) {
           </Link>
         ))}
       </div>
+
+      {visibleSections.length > 0 && (
+        <section className={styles.catalogue} aria-labelledby="home-empty-sections-title">
+          <header className={styles.catalogueHeader}>
+            <span className={styles.sectionEyebrow}>أقسام الصفحة الرئيسية</span>
+            <h3 className={styles.sectionTitle} id="home-empty-sections-title">
+              المساحات جاهزة للأنشطة المعتمدة
+            </h3>
+            <p>المحتوى يظهر تلقائيًا عند توفر أنشطة منشورة ومؤهلة لكل قسم.</p>
+          </header>
+          <div className={styles.catalogueGrid}>
+            {visibleSections.map(({ key, href, title, description, Icon }) => (
+              <Link
+                key={key}
+                href={href}
+                className={styles.catalogueCard}
+                aria-label={title}
+              >
+                <span className={styles.catalogueIcon} aria-hidden="true">
+                  <Icon size={19} />
+                </span>
+                <span className={styles.catalogueCopy}>
+                  <strong>{title}</strong>
+                  <span>{description}</span>
+                  <small>بانتظار محتوى منشور ومعتمد</small>
+                </span>
+                <ArrowLeftIcon size={14} className={styles.catalogueArrow} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </section>
   )
 }
