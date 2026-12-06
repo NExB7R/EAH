@@ -16,6 +16,11 @@ export function toInAppOrderCandidate(source: {
   }
 }
 
+/** The linked account must hold the platform's merchant role, not just own a row. */
+export function isMerchantOrderOwnerRole(role: unknown): boolean {
+  return role === 'merchant'
+}
+
 export type InAppOrderSettings = {
   orders_enabled: unknown
   deadline_minutes: unknown
@@ -26,22 +31,21 @@ export type InAppOrderSettings = {
 }
 
 /**
- * The shared product rule for showing in-platform orders as currently available.
- * The UI must fail closed when settings are missing, stale, or malformed.
- *
- * WhatsApp is no longer a required channel — orders are received in-app.
- * WhatsApp remains a contact-only channel (handled via contacts, not here).
+ * Shared eligibility rule for showing and accepting in-platform orders.
+ * Callers must pass the owner's stored role; all missing/unknown states fail closed.
  */
 export function isInAppOrderOperational(
   acceptsOnlineOrders: unknown,
   ownerProfileId: unknown,
+  ownerRole: unknown,
   settings: InAppOrderSettings | null,
   nowMs = Date.now(),
 ): boolean {
   if (
     acceptsOnlineOrders !== true ||
     typeof ownerProfileId !== 'string' ||
-    ownerProfileId.trim().length === 0
+    ownerProfileId.trim().length === 0 ||
+    !isMerchantOrderOwnerRole(ownerRole)
   ) {
     return false
   }

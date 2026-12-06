@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   isInAppOrderOperational,
+  isMerchantOrderOwnerRole,
   toInAppOrderCandidate,
   type InAppOrderSettings,
 } from './in-app-order-availability-core'
@@ -40,26 +41,27 @@ describe('in-app order availability', () => {
   })
 
   it('requires an enabled activity, linked seller, and running settings', () => {
-    expect(isInAppOrderOperational(true, 'seller-id', activeSettings, 0)).toBe(true)
-    expect(isInAppOrderOperational(false, 'seller-id', activeSettings, 0)).toBe(false)
-    expect(isInAppOrderOperational(true, null, activeSettings, 0)).toBe(false)
-    expect(isInAppOrderOperational(true, 'seller-id', null, 0)).toBe(false)
+    expect(isInAppOrderOperational(true, 'seller-id', 'merchant', activeSettings, 0)).toBe(true)
+    expect(isInAppOrderOperational(false, 'seller-id', 'merchant', activeSettings, 0)).toBe(false)
+    expect(isInAppOrderOperational(true, null, 'merchant', activeSettings, 0)).toBe(false)
+    expect(isInAppOrderOperational(true, 'seller-id', 'merchant', null, 0)).toBe(false)
   })
 
   it('fails closed when orders are disabled or timing settings are invalid', () => {
     expect(
-      isInAppOrderOperational(true, 'seller-id', { ...activeSettings, orders_enabled: false }, 0),
+      isInAppOrderOperational(true, 'seller-id', 'merchant', { ...activeSettings, orders_enabled: false }, 0),
     ).toBe(false)
     expect(
       isInAppOrderOperational(
         true,
         'seller-id',
+        'merchant',
         { ...activeSettings, delivery_eta_minutes: null },
         0,
       ),
     ).toBe(false)
     expect(
-      isInAppOrderOperational(true, 'seller-id', { ...activeSettings, deadline_minutes: 0 }, 0),
+      isInAppOrderOperational(true, 'seller-id', 'merchant', { ...activeSettings, deadline_minutes: 0 }, 0),
     ).toBe(false)
   })
 
@@ -68,6 +70,7 @@ describe('in-app order availability', () => {
       isInAppOrderOperational(
         true,
         'seller-id',
+        'merchant',
         { ...activeSettings, offline_mode: true, offline_until: null },
         1000,
       ),
@@ -76,6 +79,7 @@ describe('in-app order availability', () => {
       isInAppOrderOperational(
         true,
         'seller-id',
+        'merchant',
         { ...activeSettings, offline_mode: true, offline_until: 'not-a-date' },
         1000,
       ),
@@ -84,6 +88,7 @@ describe('in-app order availability', () => {
       isInAppOrderOperational(
         true,
         'seller-id',
+        'merchant',
         { ...activeSettings, suspended_until: new Date(2000).toISOString() },
         1000,
       ),
@@ -92,9 +97,19 @@ describe('in-app order availability', () => {
       isInAppOrderOperational(
         true,
         'seller-id',
+        'merchant',
         { ...activeSettings, offline_mode: true, offline_until: new Date(500).toISOString() },
         1000,
       ),
     ).toBe(true)
   })
+  it('requires the stored merchant role independently from ownership', () => {
+    expect(isMerchantOrderOwnerRole('merchant')).toBe(true)
+    expect(isMerchantOrderOwnerRole('customer')).toBe(false)
+    expect(isMerchantOrderOwnerRole('super_admin')).toBe(false)
+    expect(isMerchantOrderOwnerRole(null)).toBe(false)
+    expect(isInAppOrderOperational(true, 'seller-id', 'customer', activeSettings, 0)).toBe(false)
+    expect(isInAppOrderOperational(true, 'seller-id', null, activeSettings, 0)).toBe(false)
+  })
+
 })

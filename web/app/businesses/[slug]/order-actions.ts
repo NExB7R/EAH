@@ -7,7 +7,7 @@ import { orderSchema, orderHasContent } from '@/lib/validations/order'
 import { verifyOrderAttachmentProof } from '@/lib/order-attachment-security'
 import { createNotification } from '@/lib/notifications/server'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
-import { isInAppOrderOperational } from '@/lib/data/in-app-order-availability-core'
+import { isInAppOrderOperational, isMerchantOrderOwnerRole } from '@/lib/data/in-app-order-availability-core'
 import { normalizeWhatsAppDestination } from '@/lib/data/contact-availability-utils'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
@@ -98,6 +98,23 @@ export async function submitOrder(
     }
   }
 
+  const { data: ownerRole, error: ownerRoleError } = await privileged
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', biz.owner_profile_id)
+    .maybeSingle()
+
+  if (ownerRoleError) {
+    console.error('[submitOrder] activity owner role lookup failed:', ownerRoleError.message)
+    return { ok: false, error: 'تعذر التحقق من صلاحية النشاط لاستقبال الطلبات. جرّب تاني.' }
+  }
+  if (!isMerchantOrderOwnerRole(ownerRole?.role)) {
+    return {
+      ok: false,
+      error: 'النشاط غير مرتبط حاليًا بحساب بايع مؤهل لاستقبال الطلبات داخل المنصة.',
+    }
+  }
+
   // Use the same server-side source of truth as public in-app order availability.
   // Service-role reads are limited to the settings required for this eligibility check.
   const { data: settings, error: settingsError } = await privileged
@@ -121,6 +138,7 @@ export async function submitOrder(
     !isInAppOrderOperational(
       biz.accepts_online_orders,
       biz.owner_profile_id,
+      ownerRole?.role,
       settings,
       nowMs,
     )
