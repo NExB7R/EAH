@@ -6,8 +6,8 @@ export default function RecoverPage() {
     <div className={styles.page}>
       <div className={styles.card}>
         <div className={styles.header}>
-          <div className={styles.logo}>EAH</div>
-          <div className={styles.tagline}>استرجاع كلمة السر</div>
+          <span className={styles.recoveryBrand}>EAH</span>
+          <span className={styles.recoveryTagline}>استرجاع كلمة السر</span>
         </div>
 
         <div className={styles.recoveryNotice} role="status" aria-live="polite">
