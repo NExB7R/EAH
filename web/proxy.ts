@@ -78,6 +78,13 @@ export async function proxy(request: NextRequest) {
   }
 
   let response = makeResponse()
+  const { pathname } = request.nextUrl
+  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  const isException = PROTECTED_EXCEPTIONS.some((ex) => pathname.startsWith(ex))
+
+  // Public routes must not depend on a Supabase network round-trip.
+  // This keeps public pages and APIs responsive if auth is slow or unavailable.
+  if (!isProtected || isException) return response
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -105,12 +112,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { pathname } = request.nextUrl
-
-  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))
-  const isException = PROTECTED_EXCEPTIONS.some((ex) => pathname.startsWith(ex))
-
-  if (isProtected && !isException && !user) {
+  if (!user) {
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = '/auth'
     redirectUrl.searchParams.set('next', pathname)
