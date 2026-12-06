@@ -70,6 +70,7 @@ const PUBLIC_ITEMS: MenuItem[] = [
   { href: '/trends', label: 'الترند', Icon: TrendingUpIcon },
   { href: '/new', label: 'بدايات جديدة', Icon: SparklesIcon },
   { href: '/suggest', label: 'ارشحلك', Icon: TargetIcon },
+  { href: '/find', label: 'ابحث برقم', Icon: UserIcon },
 ]
 
 // ─── معلومات الثقة العامة — منفصلة عن سمعة نشاط البايع ───
@@ -145,6 +146,7 @@ const ADMIN_ITEMS: MenuItem[] = [
 const BOTTOM_ITEMS: MenuItem[] = [
   { href: '/about', label: 'مين إحنا', Icon: InfoIcon },
   { href: '/faq', label: 'الأسئلة الشائعة', Icon: HelpCircleIcon },
+  { href: '/help', label: 'مركز المساعدة', Icon: HelpCircleIcon },
   { href: '/contact', label: 'تواصل معانا', Icon: WhatsAppIcon },
   { href: '/support-palestine', label: 'فلسطين في القلب', Icon: LocationIcon },
 ]
