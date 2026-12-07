@@ -48,6 +48,9 @@ type Props = {
 
 export default async function Home({ searchParams }: Props) {
   const params = await searchParams
+  const previewSession =
+    params.qaPreview === '1' ? await getUserSession().catch(() => null) : null
+  const showQaPreview = canPreviewQaHomepage(params.qaPreview === '1', previewSession?.role ?? null)
 
   return (
     <main>
@@ -62,8 +65,10 @@ export default async function Home({ searchParams }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }}
       />
       <ChipScrollHandler target={params.scroll} />
-      <Suspense fallback={<HomeHero isLoggedIn={false} hasBusiness={false} />}>
-        <PersonalizedHomeHero />
+      <Suspense
+        fallback={<HomeHero isLoggedIn={false} hasBusiness={false} qaPreview={showQaPreview} />}
+      >
+        <PersonalizedHomeHero qaPreview={showQaPreview} />
       </Suspense>
       <Suspense fallback={<HomeSectionsFallback />}>
         <HomeSections
@@ -90,10 +95,10 @@ function isWithinPromotionWindow(until: string | null): boolean {
 }
 
 // Keep the public hero visible while optional session/business personalization resolves.
-async function PersonalizedHomeHero() {
+async function PersonalizedHomeHero({ qaPreview }: { qaPreview: boolean }) {
   const session = await getUserSession().catch(() => null)
   const business = session ? await getMyBusiness(session.userId).catch(() => null) : null
-  return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} />
+  return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} qaPreview={qaPreview} />
 }
 
 async function HomeSections({
