@@ -170,10 +170,11 @@ export async function isBusinessOwner(businessId: string, userId: string): Promi
   return !!data
 }
 
-export const getBusinessDetail = unstable_cache(
-  async (slug: string): Promise<BusinessDetail | null> => {
-    const includeQaFixtures = shouldIncludeQaFixturesInLocalDemo()
-    if (isQaFixtureBusinessSlug(slug) && !includeQaFixtures) return null
+async function readBusinessDetail(
+  slug: string,
+  includeQaFixtures: boolean,
+): Promise<BusinessDetail | null> {
+  if (isQaFixtureBusinessSlug(slug) && !includeQaFixtures) return null
 
     const supabase = createServiceClient()
 
@@ -371,10 +372,23 @@ export const getBusinessDetail = unstable_cache(
       notice,
       openNowOverride,
     }
-  },
-  ['business-detail-v8', QA_DISCOVERY_CACHE_VARIANT],
+}
+
+export const getBusinessDetail = unstable_cache(
+  async (slug: string): Promise<BusinessDetail | null> =>
+    readBusinessDetail(slug, shouldIncludeQaFixturesInLocalDemo()),
+  ['business-detail-v9', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses'] },
 )
+
+/** No-store admin reader for explicitly requested, published QA activities. */
+export async function getAdminQaPreviewBusinessDetail(
+  slug: string,
+  authorizedSuperAdmin: boolean,
+): Promise<BusinessDetail | null> {
+  if (!authorizedSuperAdmin || !isQaFixtureBusinessSlug(slug)) return null
+  return readBusinessDetail(slug, true)
+}
 
 // ═══════════════════════════════════════════════════════════
 // 2. Reviews (approved only — public)
