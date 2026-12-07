@@ -23,7 +23,7 @@ const AD_SLOT_PLACEMENTS: Record<string, AdSlotPlacement> = {
   category_banner: {
     displayCode: 'EAH-DISCOVERY-01',
     placement: 'أعلى نتائج التصنيف',
-    summary: 'بانر مرتبط بنوع النشاط الذي يبحث عنه الزائر',
+    summary: 'مساحة إعلانية تظهر أعلى نتائج التصنيف أثناء التصفح',
   },
   trend_pin: {
     displayCode: 'EAH-TREND-01',
