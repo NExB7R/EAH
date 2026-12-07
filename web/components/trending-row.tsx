@@ -11,9 +11,19 @@ import styles from './trending-row.module.css'
 //   • Smart layout: ≤3 items → centered grid, >3 → carousel
 // ═══════════════════════════════════════════════════════════
 
-type Props = { businesses: Business[]; favoriteIds?: Set<string>; limit?: number }
+type Props = {
+  businesses: Business[]
+  favoriteIds?: Set<string>
+  limit?: number
+  qaPreview?: boolean
+}
 
-export default function TrendingRow({ businesses, limit = 12, favoriteIds = new Set() }: Props) {
+export default function TrendingRow({
+  businesses,
+  limit = 12,
+  favoriteIds = new Set(),
+  qaPreview = false,
+}: Props) {
   if (businesses.length === 0) return null
   const visible = businesses.slice(0, limit)
   const useGrid = visible.length <= 3
@@ -26,6 +36,7 @@ export default function TrendingRow({ businesses, limit = 12, favoriteIds = new 
         context="trending"
         rank={i + 1}
         isFavorite={favoriteIds.has(b.id)}
+        qaPreview={qaPreview}
       />
     </div>
   ))
