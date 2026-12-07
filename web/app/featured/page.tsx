@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getFeaturedBusinesses } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
+import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
 import { CrownGoldIcon, TargetIcon } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
@@ -15,12 +16,22 @@ export const metadata: Metadata = {
   description: 'الأنشطة المميزة في شبين القناطر والقرى حواليها',
 }
 
-export default async function FeaturedPage() {
+export default async function FeaturedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ qaPreview?: string }>
+}) {
+  const params = await searchParams
+  const preview = await getAdminQaPreviewData(params.qaPreview === '1')
   const [businessesResult, countResult] = await Promise.allSettled([
     getFeaturedBusinesses(),
     getPublishedBusinessCount({ featuredOnly: true }),
   ])
-  const all = businessesResult.status === 'fulfilled' ? businessesResult.value : []
+  const publicBusinesses = businessesResult.status === 'fulfilled' ? businessesResult.value : []
+  const all = mergeQaPreviewById(
+    publicBusinesses,
+    preview.businesses.filter((business) => business.is_featured),
+  )
   const count = countResult.status === 'fulfilled' ? countResult.value : null
   const unavailable = isCatalogueReadUnavailable({
     listFailed: businessesResult.status === 'rejected',
@@ -53,7 +64,7 @@ export default async function FeaturedPage() {
             </Link>
           </div>
         ) : all.length > 0 ? (
-          <LoadMoreGrid businesses={all} tone="gold" pageSize={10} />
+          <LoadMoreGrid businesses={all} tone="gold" pageSize={10} qaPreview={preview.enabled} />
         ) : (
           <div className={styles.empty}>
             <div className={styles.emptyIcon}>
