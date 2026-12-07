@@ -7,6 +7,7 @@ import {
   onlyPublishedBusinessRows,
   shouldIncludeQaFixturesInLocalDemo,
   withoutQaFixtureBusinessRows,
+  canPreviewQaHomepage,
 } from './published-business-pool'
 
 afterEach(() => {
@@ -98,6 +99,14 @@ describe('published business discovery pool', () => {
       isEligiblePublicBusinessReference({ slug: 'real-activity', is_published: false }),
     ).toBe(false)
     expect(isEligiblePublicBusinessReference(null)).toBe(false)
+  })
+
+  it('allows QA homepage preview only when an authenticated super-admin requests it', () => {
+    expect(canPreviewQaHomepage(true, 'super_admin')).toBe(true)
+    expect(canPreviewQaHomepage(false, 'super_admin')).toBe(false)
+    expect(canPreviewQaHomepage(true, 'customer')).toBe(false)
+    expect(canPreviewQaHomepage(true, 'merchant')).toBe(false)
+    expect(canPreviewQaHomepage(true, null)).toBe(false)
   })
 
   it('returns an empty pool for null database results', () => {
