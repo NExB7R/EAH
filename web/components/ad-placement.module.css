@@ -282,3 +282,19 @@
     transform: none;
   }
 }
+
+
+.placeholder[data-ad-slot='home_banner'] {
+  min-height: 104px;
+  border-style: solid;
+  border-color: var(--gold-30);
+}
+
+.placeholder[data-ad-slot='home_feed'] {
+  min-height: 88px;
+}
+
+.placeholder[data-ad-slot='home_footer'] {
+  min-height: 82px;
+  margin-bottom: 10px;
+}
