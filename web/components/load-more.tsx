@@ -14,9 +14,15 @@ type Props = {
   businesses: Business[]
   tone: CardTone
   pageSize?: number
+  qaPreview?: boolean
 }
 
-export default function LoadMoreGrid({ businesses, tone, pageSize = 10 }: Props) {
+export default function LoadMoreGrid({
+  businesses,
+  tone,
+  pageSize = 10,
+  qaPreview = false,
+}: Props) {
   const [page, setPage] = useState(1)
   const totalCount = businesses.length
   const endIdx = page * pageSize
@@ -27,7 +33,7 @@ export default function LoadMoreGrid({ businesses, tone, pageSize = 10 }: Props)
     <>
       <div className={styles.grid}>
         {visible.map((b) => (
-          <BusinessCard key={b.id} business={b} tone={tone} />
+          <BusinessCard key={b.id} business={b} tone={tone} qaPreview={qaPreview} />
         ))}
       </div>
 
