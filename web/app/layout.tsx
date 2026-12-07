@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { shouldRenderPublicChrome } from '@/lib/navigation/public-chrome'
 import { tajawal, cairo, greatVibes } from './_fonts'
 import FloatingCapsule from '@/components/floating-capsule'
+import MobileAppNavigation from '@/components/mobile-app-navigation'
 import InstallPrompt from '@/components/install-prompt'
 import ReviewReminder from '@/components/review-reminder'
 import SignupPrompt from '@/components/signup-prompt'
@@ -100,6 +101,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteChromeGate>
             <SiteFooter />
           </SiteChromeGate>
+          <Suspense fallback={null}>
+            <MobileAppNavigationSlot />
+          </Suspense>
           <SiteChromeGate>
             <InstallPrompt />
           </SiteChromeGate>
@@ -174,6 +178,16 @@ async function AnnouncementsSlot() {
 
   if (announcements.length === 0) return null
   return <AnnouncementsBanner announcements={announcements} />
+}
+
+async function MobileAppNavigationSlot() {
+  if (!(await shouldRenderPublicChrome())) return null
+  const session = await getUserSession().catch(() => null)
+  return (
+    <SiteChromeGate scope="mobile">
+      <MobileAppNavigation session={session} />
+    </SiteChromeGate>
+  )
 }
 
 async function BottomBar() {
