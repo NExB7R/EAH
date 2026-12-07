@@ -5,17 +5,19 @@ import Link from 'next/link'
 import { SearchIcon, FilterIcon } from './icons'
 import VoiceSearchButton from './voice-search-button'
 
-export default function HomeSearchForm() {
+export default function HomeSearchForm({ qaPreview = false }: { qaPreview?: boolean }) {
   const [value, setValue] = useState('')
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   // link للفلتر: /explore + نفس البحث + يفتح الفلاتر تلقائياً
+  const previewQuery = qaPreview ? '&qaPreview=1' : ''
   const filterHref = value.trim()
-    ? `/explore?q=${encodeURIComponent(value.trim())}&filters=1`
-    : '/explore?filters=1'
+    ? `/explore?q=${encodeURIComponent(value.trim())}&filters=1${previewQuery}`
+    : `/explore?filters=1${qaPreview ? '&qaPreview=1' : ''}`
 
   return (
     <form action="/explore" method="get" className="eah-search-form" role="search">
+      {qaPreview && <input type="hidden" name="qaPreview" value="1" />}
       <div className="eah-search-box">
         <span className="eah-search-icon" aria-hidden>
           <SearchIcon size={20} />
