@@ -57,7 +57,7 @@ describe('homepage category navigation', () => {
       { key: 'ميني ماركت', label: 'ميني ماركت', value: 'ميني ماركت' },
     ])
 
-    render(await CategoryChips())
+    render(await CategoryChips({}))
 
     const customTypes = screen.getByRole('navigation', {
       name: 'الأنواع المعتمدة ضمن أنشطة أخرى',
@@ -79,7 +79,7 @@ describe('homepage category navigation', () => {
       new Error('temporary category read failure'),
     )
 
-    render(await CategoryChips())
+    render(await CategoryChips({}))
 
     const primary = screen.getByRole('navigation', { name: 'تصنيفات الأنشطة' })
     expect(within(primary).getAllByRole('link')).toHaveLength(5)
