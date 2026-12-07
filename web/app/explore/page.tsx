@@ -7,6 +7,7 @@ import SecondaryHero from '@/components/secondary-hero'
 import LoadMoreGrid from '@/components/load-more'
 import { TargetIcon } from '@/components/icons'
 import { getPublishedBusinesses, getPublishedBusinessCount } from '@/lib/data/businesses'
+import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import { smartSearch } from '@/lib/search'
 import { parseFilters, applyFilters, resolveResultSort } from '@/lib/search/filters'
 import { getActiveAreas } from '@/lib/data/areas'
@@ -40,6 +41,7 @@ type SearchParams = {
   sort?: string
   verified?: string
   suggest?: string
+  qaPreview?: string
 }
 
 const TYPE_TITLES: Record<string, string> = {
@@ -56,6 +58,7 @@ export default async function ExplorePage({
   searchParams: Promise<SearchParams>
 }) {
   const params = await searchParams
+  const preview = await getAdminQaPreviewData(params.qaPreview === '1')
   const q = params.q?.trim() ?? ''
   const customType = params.customType ?? ''
   const customTypeLabel = customType.trim().replace(/\s+/g, ' ')
@@ -79,10 +82,21 @@ export default async function ExplorePage({
     getActiveAreas(),
   ])
 
-  const allBusinesses = allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
+  const publicBusinesses = allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
+  const allBusinesses = mergeQaPreviewById(publicBusinesses, preview.businesses)
   const allCount = allCountResult.status === 'fulfilled' ? allCountResult.value : null
-  const customTypeBusinesses =
+  const publicCustomTypeBusinesses =
     customBusinessesResult.status === 'fulfilled' ? customBusinessesResult.value : null
+  const customTypeQaBusinesses = preview.businesses.filter(
+    (business) =>
+      business.business_type === 'misc' &&
+      business.business_type_status === 'approved' &&
+      business.custom_business_type?.trim().normalize('NFKC').toLocaleLowerCase('ar') ===
+        customTypeLabel.normalize('NFKC').toLocaleLowerCase('ar'),
+  )
+  const customTypeBusinesses = customType
+    ? mergeQaPreviewById(publicCustomTypeBusinesses ?? [], customTypeQaBusinesses)
+    : null
   const customTypeCount = customCountResult.status === 'fulfilled' ? customCountResult.value : null
   const activeAreas = activeAreasResult.status === 'fulfilled' ? activeAreasResult.value : []
 
@@ -112,7 +126,7 @@ export default async function ExplorePage({
   let phoneResult: PhoneSearchResult | null = null
   const digitsOnly = q.replace(/\D/g, '')
   const isPhoneQuery = /^0\d{10,13}$/.test(digitsOnly) && digitsOnly.length >= 11
-  if (isPhoneQuery) {
+  if (isPhoneQuery && !preview.enabled) {
     try {
       const session = await getUserSession()
       if (session) {
@@ -207,7 +221,12 @@ export default async function ExplorePage({
             </Link>
           </div>
         ) : businesses.length > 0 ? (
-          <LoadMoreGrid businesses={businesses} tone="purple" pageSize={10} />
+          <LoadMoreGrid
+            businesses={businesses}
+            tone="purple"
+            pageSize={10}
+            qaPreview={preview.enabled}
+          />
         ) : (
           <div className={styles.empty}>
             <div className={styles.emptyIcon}>
