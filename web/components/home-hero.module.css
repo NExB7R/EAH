@@ -95,7 +95,7 @@
   justify-content: center;
   width: 100%;
   /* Give the logo visual breathing room beyond the shared stack gap. */
-  margin: 8px 0 12px;
+  margin: 30px 0 30px;
   animation: eahHeroIn 240ms var(--ease-out) 0ms both;
 }
 
