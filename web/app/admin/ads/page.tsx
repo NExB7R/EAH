@@ -45,13 +45,10 @@ export default async function AdminAdsPage({
     getAdminAdSlotPricing(),
   ])
   const stats = computeStats(allAds)
-  const now = Date.now()
-  const liveAdsBySlot = new Map<string, number>()
+  const approvedAdsBySlot = new Map<string, number>()
   for (const ad of allAds) {
-    const startsAt = ad.starts_at ? Date.parse(ad.starts_at) : Number.NEGATIVE_INFINITY
-    const endsAt = ad.ends_at ? Date.parse(ad.ends_at) : Number.POSITIVE_INFINITY
-    if (ad.status === 'active' && startsAt <= now && endsAt > now) {
-      liveAdsBySlot.set(ad.slot_id, (liveAdsBySlot.get(ad.slot_id) ?? 0) + 1)
+    if (ad.status === 'active') {
+      approvedAdsBySlot.set(ad.slot_id, (approvedAdsBySlot.get(ad.slot_id) ?? 0) + 1)
     }
   }
 
@@ -120,7 +117,7 @@ export default async function AdminAdsPage({
               <SlotPriceEditor
                 key={slot.id}
                 slot={slot}
-                liveAdsCount={liveAdsBySlot.get(slot.id) ?? 0}
+                liveAdsCount={approvedAdsBySlot.get(slot.id) ?? 0}
                 durationPrices={durationPricing.prices.filter((price) => price.slot_id === slot.id)}
                 durationPricingAvailable={durationPricing.available}
               />

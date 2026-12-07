@@ -140,9 +140,9 @@ export default function SlotPriceEditor({
       {slot.description && <p className={styles.slotDesc}>{slot.description}</p>}
 
       <div className={styles.slotCapacity} data-at-capacity={liveAdsCount >= slot.max_concurrent}>
-        <span>المعروض الآن</span>
+        <span>الحجوزات المعتمدة</span>
         <strong>{liveAdsCount.toLocaleString('ar-EG')} / {slot.max_concurrent.toLocaleString('ar-EG')}</strong>
-        <span>{liveAdsCount >= slot.max_concurrent ? 'وصلت السعة الحالية' : 'توجد سعة عرض متبقية'}</span>
+        <span>{liveAdsCount >= slot.max_concurrent ? 'وصلت السعة المعتمدة' : 'توجد سعة اعتماد متبقية'}</span>
       </div>
 
       <div className={styles.slotPrice}>
