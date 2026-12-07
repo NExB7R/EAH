@@ -8,7 +8,7 @@ import SectionLayout from '@/components/section-layout'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'بدايات',
+  title: 'الجديد',
   description: 'مشاريع لسه فاتحة في شبين القناطر والقرى حواليها — ادعمهم',
 }
 
@@ -28,7 +28,7 @@ export default async function NewPage() {
   return (
     <SectionLayout
       activeKey="new"
-      title="بدايات"
+      title="الجديد"
       Icon={SunriseIcon}
       tone="gold"
       businesses={businesses}
