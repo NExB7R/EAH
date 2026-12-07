@@ -1153,3 +1153,14 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 | **MITIGATED BY DISABLING ENROLLMENT — LOGIN MFA NOT IMPLEMENTED** | كود TOTP كان يسمح بحفظ `enabled_at` لكن `loginAction` لا ينفذ تحدي TOTP قبل إتمام الدخول؛ بذلك لم تكن 2FA مفروضة رغم وصفها القديم. قراءة Supabase فقط أكدت أن `public.user_2fa` يحتوي 0 سجلات. | تم إيقاف `setupTwoFactor` و`verifyTwoFactor` في الخادم نفسه، وليس في الواجهة فقط. تعرض الواجهة رسالة عدم الإتاحة، ويظل مسار إزالة الإعداد القديم متاحًا فقط برمز صحيح ومستخدم الجلسة. أضيف تشفير AES-256-GCM بمفتاح `EAH_2FA_ENCRYPTION_KEY` مستقل، لكنه لا يفعّل الميزة. | دمج MFA challenge/verify مع `loginAction` وكل مسارات استرجاع/تجديد الجلسة، فرض العامل الثاني قبل إنشاء جلسة دخول مكتملة، حماية الجلسات القائمة، إضافة اختبارات E2E وnegative authorization، ثم إعادة فتح الإعداد بعد تحقق CI وRuntime. لا تُعد الميزة مكتملة قبل ذلك. |
 
 - متغير التشفير `EAH_2FA_ENCRYPTION_KEY` ليس مطلوبًا للمنصة في وضعها الحالي لأن إعداد 2FA الجديد مغلق. عند تنفيذ تكامل MFA لاحقًا، أضفه كسر خادمي فقط (32-byte hex) بعد مراجعة وتوثيق خطة تدوير/نسخ احتياطي آمن للمفتاح؛ لا تضعه في Git أو متغيرات `NEXT_PUBLIC_`.
+
+---
+
+## AD-CAMPAIGN-SERVING-RPC-SCHEMA-DRIFT-2026-12-07
+
+**الحالة: OPEN — LEGACY CAMPAIGN RPC IS NOT PART OF THE ACTIVE ADS PATH.**
+
+- الفحص الحي للقراءة فقط أظهر أن `public.get_active_ad(text,text,uuid,uuid)` دالة `SECURITY DEFINER` قابلة للاستدعاء بواسطة `anon`، لكنها تشير إلى `ad_slots.slot_key` و`ad_slots.cooldown_seconds`، بينما مخطط `public.ad_slots` الحي يستخدم `code` و`max_concurrent` ولا يحتوي العمودين المذكورين.
+- لم يُعثر على استدعاء لهذه الدالة داخل واجهة التطبيق الحالية؛ المسار العام الفعلي ما زال `getActiveAdsForSlot()` فوق جدول `ads` القديم.
+- لا تعتمد على RPC الحملات أو تعرضه كمسار عرض صالح قبل إصلاح الانجراف بين الدالة والمخطط، ومراجعة صلاحية الاستدعاء العام، وربط تسجيل أحداث موثوق واختبارات deduplication.
+- لم تُعدّل صلاحيات الدالة أو قاعدة البيانات الحية. يلزم Migration مراجعة واختبارات QA قبل أي تغيير في grants أو تفعيل المسار الجديد.
