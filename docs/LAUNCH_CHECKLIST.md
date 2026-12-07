@@ -1,12 +1,12 @@
 # EAH — قائمة اعتماد الإطلاق
 
-**آخر مراجعة:** 2026-12-05  
+**آخر مراجعة:** 2026-12-08  
 **الحالة:** `NOT READY — P0 BLOCKERS OPEN`  
 **خطة التنفيذ التفصيلية:** [LAUNCH_PLAN.md](./LAUNCH_PLAN.md)
 
 > هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
 
-**آخر SHA كودي اجتاز كل بوابات GitHub:** `ad1808aa0646f325404994a7be9cc645e6aa66ea` — Quality Gate [47513450859](https://github.com/NExB7R/EAH/actions/runs/47513450859)، CodeQL [47513450903](https://github.com/NExB7R/EAH/actions/runs/47513450903)، Invariants [47513450904](https://github.com/NExB7R/EAH/actions/runs/47513450904)، Context Map [47513450876](https://github.com/NExB7R/EAH/actions/runs/47513450876). شملت الجودة 51 ملف اختبار و329 اختبارًا. وظيفة pgTAP/RLS لا تحتوي خطوات منفذة لغياب QA DB مستقلة؛ لا تمثل PASS لقاعدة البيانات. Vercel ما زال يعيد `Account is blocked` ولم يحدث نشر.
+**آخر SHA كودي اجتاز كل بوابات GitHub:** `03eb6135f6c9dbcdf9b68652954dec8ddf97e088` — Quality Gate [47933493474](https://github.com/NExB7R/EAH/actions/runs/47933493474)، CodeQL [47933493270](https://github.com/NExB7R/EAH/actions/runs/47933493270)، Invariants [47933493109](https://github.com/NExB7R/EAH/actions/runs/47933493109)، Context Map [47933493341](https://github.com/NExB7R/EAH/actions/runs/47933493341). شملت الجودة 102 ملف اختبار و587 اختبارًا ناجحًا. RLS/pgTAP متخطية لغياب قاعدة QA مستقلة؛ لا تمثل PASS لقاعدة البيانات. Vercel ما زال يعيد `Account is blocked` ولم يحدث نشر.
 
 ## موردون والمقاطعة — بوابة قبل الإطلاق
 
@@ -31,6 +31,7 @@
 - [x] Quality Gate ناجح على SHA `ad1808aa0646f325404994a7be9cc645e6aa66ea` (TypeScript, ESLint, Prettier changed files, Stylelint, Webpack Build, Vitest: 51 ملفات / 329 اختبارًا، production audit, Knip, jscpd) — [run 47513450859](https://github.com/NExB7R/EAH/actions/runs/47513450859).
 - [x] CodeQL وInvariants وContext Map ناجحة على SHA نفسه — [CodeQL](https://github.com/NExB7R/EAH/actions/runs/47513450903)، [Invariants](https://github.com/NExB7R/EAH/actions/runs/47513450904)، [Context Map](https://github.com/NExB7R/EAH/actions/runs/47513450876).
 - [x] لا توجد اختبارات متخطاة موصوفة على أنها ناجحة؛ RLS/pgTAP متخطية وموسومة `BLOCKED — INFRA` وليست `PASS`.
+- [x] إصلاح موثوقية الخروج من الحساب على SHA `03eb6135f6c9dbcdf9b68652954dec8ddf97e088` مع اختبارات API والواجهة؛ ينتظر تحقق Runtime/visual على معاينة خاصة.
 - [ ] إصلاح ترتيب اختبار التصنيفات العربية في commit `092d8b6` أعقبه Quality Gate ناجح. حتى ظهور التشغيل، يظل `FIXED — VERIFY`.
 
 ### 2. قاعدة البيانات والأمان
