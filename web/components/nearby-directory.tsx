@@ -14,9 +14,15 @@ type Props = {
   businesses: Business[]
   children: ReactNode
   unavailable?: boolean
+  qaPreview?: boolean
 }
 
-export default function NearbyDirectory({ businesses, children, unavailable = false }: Props) {
+export default function NearbyDirectory({
+  businesses,
+  children,
+  unavailable = false,
+  qaPreview = false,
+}: Props) {
   const geo = useGeo()
   const userLocation = geo.status === 'granted' ? geo.location : null
   const nearby = useMemo(
@@ -62,7 +68,7 @@ export default function NearbyDirectory({ businesses, children, unavailable = fa
             </Link>
           </div>
         ) : nearby.length > 0 ? (
-          <LoadMoreGrid businesses={nearby} tone="teal" pageSize={10} />
+          <LoadMoreGrid businesses={nearby} tone="teal" pageSize={10} qaPreview={qaPreview} />
         ) : (
           <div className={pageStyles.empty}>
             <div className={pageStyles.emptyIcon}>
