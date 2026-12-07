@@ -7,6 +7,7 @@ import { TrendingUpIcon } from '@/components/icons'
 import SectionLayout from '@/components/section-layout'
 import AdSlot from '@/components/ad-slot'
 import { getActiveAdsForSlot } from '@/lib/data/ads'
+import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,13 +16,23 @@ export const metadata: Metadata = {
   description: 'الأنشطة الأكثر تفاعلاً في شبين القناطر والقرى حواليها',
 }
 
-export default async function TrendsPage() {
+export default async function TrendsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ qaPreview?: string }>
+}) {
+  const params = await searchParams
+  const preview = await getAdminQaPreviewData(params.qaPreview === '1')
   const [trendingResult, countResult, adsResult] = await Promise.allSettled([
     getTrendingBusinesses(200),
     getPublishedBusinessCount(),
     getActiveAdsForSlot('trend_pin', 1),
   ])
-  const raw = trendingResult.status === 'fulfilled' ? trendingResult.value : []
+  const publicRows = trendingResult.status === 'fulfilled' ? trendingResult.value : []
+  const raw = mergeQaPreviewById(
+    publicRows,
+    preview.businesses.filter((business) => business.velocity_score > 0),
+  )
   const count = countResult.status === 'fulfilled' ? countResult.value : null
   const ads = adsResult.status === 'fulfilled' ? adsResult.value : []
   const businesses = fairOrder(raw, 'trending', {}, { topWindow: 10, maxPerType: 3 })
@@ -44,6 +55,7 @@ export default async function TrendsPage() {
         Icon={TrendingUpIcon}
         tone="orange"
         businesses={businesses}
+        qaPreview={preview.enabled}
         unavailable={unavailable}
         emptyTitle="لسه مفيش نشاط ترند للعرض"
         emptyDescription="هنعرض الأنشطة الأكثر تفاعلًا بمجرد توفر نشاط منشور وبيانات تفاعل حقيقية."
