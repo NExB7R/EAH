@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (104)
+## Components (106)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -189,6 +189,8 @@
 | `menu-drawer.test.tsx` | — | — |
 | `menu-drawer.tsx` | MenuDrawer | — |
 | `menu-slider.tsx` | MenuSlider | EAH — Menu Slider (داخل OrderModal) |
+| `mobile-app-navigation.test.tsx` | — | — |
+| `mobile-app-navigation.tsx` | MobileAppNavigation | — |
 | `nearby-directory.tsx` | NearbyDirectory | — |
 | `nearby-grid.tsx` | NearbyGrid | EAH — Homepage nearby section. |
 | `new-row.tsx` | NewRow | EAH — New Row (Home) |
