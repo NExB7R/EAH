@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import styles from './home-sections.module.css'
 import EmptyState from '@/components/empty-state'
 import { StoreIcon } from '@/components/icons'
 import { homeMetadata, organizationJsonLd, websiteJsonLd } from './home-metadata'
@@ -208,12 +209,7 @@ async function HomeSections({
 
   const homeBannerSlot = adSlots.find((slot) => slot.code === 'home_banner')
   const homeFeedSlot = adSlots.find((slot) => slot.code === 'home_feed')
-  const homeFooterSlot = adSlots.find((slot) => slot.code === 'home_footer') ?? {
-    id: 'planned-home-footer',
-    code: 'home_footer',
-    name_ar: 'إعلان قبل الفوتر',
-    description: 'مساحة رئيسية محجوزة قبل نهاية الصفحة، في انتظار تفعيلها من إدارة المنصة.',
-  }
+  const homeFooterSlot = adSlots.find((slot) => slot.code === 'home_footer')
 
   return (
     <>
@@ -263,7 +259,7 @@ async function HomeSections({
         </div>
       )}
       {homeBannerSlot && (
-        <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px' }}>
+        <div className={styles.adPlacementWrap}>
           <AdPlacement slot={homeBannerSlot} ads={homeBanner} />
         </div>
       )}
@@ -273,7 +269,7 @@ async function HomeSections({
         </div>
       )}
       {homeFeedSlot && (
-        <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px' }}>
+        <div className={styles.adPlacementWrap}>
           <AdPlacement slot={homeFeedSlot} ads={homeFeed} />
         </div>
       )}
@@ -289,12 +285,8 @@ async function HomeSections({
       )}
       <ThreeWorlds />
       {homeFooterSlot && (
-        <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px 18px' }}>
-          <AdPlacement
-            slot={homeFooterSlot}
-            ads={homeFooter}
-            isConfigured={adSlots.some((slot) => slot.code === 'home_footer')}
-          />
+        <div className={[styles.adPlacementWrap, styles.adPlacementFooter].join(' ')}>
+          <AdPlacement slot={homeFooterSlot} ads={homeFooter} />
         </div>
       )}
     </>

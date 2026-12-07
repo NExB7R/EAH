@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { TagIcon } from '@/components/icons'
 import { getUserSession } from '@/lib/data/user'
@@ -24,22 +25,37 @@ export default async function MerchantAdsPage() {
     <div>
       <AccountPageHeader
         title="الإعلانات"
-        description={`${ads.length} إعلان — طلب من الإدارة، وبعد الموافقة يظهر`}
+        description={`${ads.length} إعلان — تابع طلباتك ومواعيد العرض من مكان واحد`}
       />
 
       <section className={styles.intro}>
         <span className={styles.introIcon}>
           <TagIcon size={20} />
         </span>
-        <p className={styles.introText}>
-          الإعلانات بتظهر في أماكن محددة في المنصة. طلبك يروح للمراجعة الأول.
-        </p>
+        <div className={styles.introBody}>
+          <p className={styles.introText}>
+            اختار مساحة نشطة، ابعت محتوى الإعلان، وتابع المراجعة والتفعيل هنا. الإعلان لا يظهر
+            قبل موافقة الإدارة وتأكيد استلام الدفع يدويًا.
+          </p>
+          <div className={styles.introLinks}>
+            <Link href="/advertise" className={styles.introLink}>أماكن الإعلان والأسعار</Link>
+            <Link href="/contact" className={styles.introLink}>مساعدة في الحجز</Link>
+          </div>
+        </div>
       </section>
 
       <RequestForm slots={slots} />
 
+      <p className={styles.statsNotice} role="note">
+        إحصاءات المشاهدات والنقرات غير متاحة حاليًا؛ لوحة الإعلانات تعرض حالات الطلب ومواعيده فقط.
+      </p>
+
       {ads.length === 0 ? (
-        <EmptyState Icon={TagIcon} title="مفيش إعلانات" description="اطلب أول إعلان وشوف الفرق" />
+        <EmptyState
+          Icon={TagIcon}
+          title="مفيش إعلانات لسه"
+          description={slots.length > 0 ? 'ابدأ بطلب إعلان من المساحات المتاحة أعلى الصفحة.' : 'تابع صفحة الإعلانات أو تواصل مع الإدارة لمعرفة موعد إتاحة المساحات.'}
+        />
       ) : (
         <AdsList ads={ads} />
       )}

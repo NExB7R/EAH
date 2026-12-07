@@ -423,9 +423,9 @@
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
 }
 
 .statCard {
@@ -535,4 +535,140 @@
   .filterTab {
     transition: none;
   }
+}
+
+
+.introBody {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.introLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.introLink {
+  color: var(--gold-light);
+  font-size: 0.72rem;
+  font-weight: 850;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.introLink:hover {
+  color: var(--text-primary);
+}
+
+.formIntro {
+  margin: 5px 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+.fieldHint {
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.success {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(85, 231, 209, 0.32);
+  border-radius: var(--radius-10);
+  color: #55e7d1;
+  background: rgba(85, 231, 209, 0.08);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.noSlots {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px dashed var(--gold-30);
+  border-radius: var(--radius-12);
+  color: var(--text-secondary);
+  background: var(--gold-06);
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.65;
+}
+
+.newBtn,
+.primaryBtn,
+.secondaryBtn,
+.dangerBtn,
+.formClose {
+  min-height: 44px;
+}
+
+.field input,
+.field select {
+  min-height: 46px;
+  box-sizing: border-box;
+}
+
+.filterTabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filterTabs::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .newBtn,
+  .actions .primaryBtn,
+  .actions .secondaryBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .form {
+    padding: 16px;
+  }
+
+  .row {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 360px) {
+  .intro {
+    padding: 12px;
+  }
+
+  .introText {
+    font-size: 0.78rem;
+  }
+
+  .statCard {
+    padding: 10px;
+  }
+}
+
+.newBtn:focus-visible,
+.primaryBtn:focus-visible,
+.secondaryBtn:focus-visible,
+.dangerBtn:focus-visible,
+.formClose:focus-visible,
+.filterTab:focus-visible,
+.introLink:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
 }

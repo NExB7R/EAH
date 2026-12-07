@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { CheckIcon, CloseIcon, AlertIcon } from '@/components/icons'
-import { approveAd, rejectAd, pauseAd, resumeAd, deleteAd } from './actions'
+import { AlertIcon, CheckIcon, CloseIcon } from '@/components/icons'
 import type { AdminAd } from '@/lib/data/ads'
+import { approveAd, deleteAd, pauseAd, rejectAd, resumeAd } from './actions'
 import styles from './ads.module.css'
 
 type Props = {
@@ -28,89 +28,140 @@ const STATUS_TONE: Record<AdminAd['status'], string> = {
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
-  try {
-    return new Date(iso).toLocaleDateString('ar-EG', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    })
-  } catch {
-    return '—'
-  }
+  const date = new Date(iso)
+  if (!Number.isFinite(date.getTime())) return '—'
+  return date.toLocaleDateString('ar-EG', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
+function formatDateTimeInput(iso: string | null): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (!Number.isFinite(date.getTime())) return ''
+
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date)
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? ''
+  return `${value('year')}-${value('month')}-${value('day')}T${value('hour')}:${value('minute')}`
+}
+
+function formatDateTime(iso: string | null): string {
+  if (!iso) return 'غير محدد'
+  const date = new Date(iso)
+  if (!Number.isFinite(date.getTime())) return 'غير صالح'
+  return date.toLocaleString('ar-EG', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 export default function AdsManager({ ads }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+  const [rejectingId, setRejectingId] = useState<string | null>(null)
 
-  const run = (fn: () => Promise<{ ok: boolean; error?: string }>) => {
+  const run = (action: () => Promise<{ ok: boolean; error?: string }>) => {
     setError(null)
     startTransition(async () => {
-      const res = await fn()
-      if (!res.ok) setError(res.error ?? 'فشل')
+      const result = await action()
+      if (!result.ok) setError(result.error ?? 'تعذر تنفيذ الإجراء.')
     })
   }
 
-  const handleApprove = (id: string) => {
-    const paymentConfirmed = confirm(
-      'هل راجعت إثبات الدفع وتأكدت من استلام قيمة الإعلان يدويًا؟\n\nلن يتم تفعيل الإعلان من غير تأكيد الاستلام.',
-    )
-    if (!paymentConfirmed) return
-
-    const formData = new FormData()
-    formData.set('paymentConfirmed', 'true')
+  const handleApprove = (event: React.FormEvent<HTMLFormElement>, id: string) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    setError(null)
     run(() => approveAd(id, formData))
   }
 
-  const handleReject = (id: string) => {
-    const reason = prompt('سبب الرفض؟')
-    if (reason === null) return
-    run(() => rejectAd(id, reason))
+  const handleReject = (event: React.FormEvent<HTMLFormElement>, id: string) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const reason = String(formData.get('reason') ?? '').trim()
+    setError(null)
+    startTransition(async () => {
+      const result = await rejectAd(id, reason)
+      if (!result.ok) {
+        setError(result.error ?? 'تعذر رفض الإعلان.')
+      } else {
+        setRejectingId(null)
+      }
+    })
   }
 
   const handlePause = (id: string) => run(() => pauseAd(id))
   const handleResume = (id: string) => run(() => resumeAd(id))
 
   const handleDelete = (id: string, title: string) => {
-    if (!confirm(`تأكيد حذف "${title}"؟`)) return
+    if (!confirm(`تأكيد حذف الإعلان "${title}"؟`)) return
     run(() => deleteAd(id))
   }
 
-  if (ads.length === 0) {
-    return <p className={styles.emptyAds}>مفيش إعلانات لسه</p>
-  }
+  if (ads.length === 0) return <p className={styles.emptyAds}>مفيش إعلانات لسه</p>
 
   return (
     <div className={styles.adsList}>
-      {error && <p className={styles.error}>{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
+
+      <p className={styles.adStatsNotice} role="note">
+        قياس مرات الظهور والنقرات غير متاح بعد؛ لا تستخدم حقول impressions و clicks كتقارير أداء.
+      </p>
 
       {ads.map((ad) => {
         const tone = STATUS_TONE[ad.status]
+        const scheduled =
+          ad.status === 'active' && !!ad.starts_at && Date.parse(ad.starts_at) > Date.now()
+        const statusLabel = scheduled ? 'مجدول' : STATUS_LABEL[ad.status]
+        const statusTone = scheduled ? 'warning' : tone
+        const startsId = `ad-start-${ad.id}`
+        const endsId = `ad-end-${ad.id}`
 
         return (
-          <div key={ad.id} className={`${styles.adCard} ${pending ? styles.pending : ''}`}>
+          <article key={ad.id} className={`${styles.adCard} ${pending ? styles.pending : ''}`}>
             <div className={styles.adHead}>
               <span className={styles.slotBadge}>{ad.slot_name}</span>
-              <span className={`${styles.status} ${styles[tone]}`}>{STATUS_LABEL[ad.status]}</span>
+              <span className={`${styles.status} ${styles[statusTone]}`}>{statusLabel}</span>
             </div>
 
             <h3 className={styles.adTitle}>{ad.title}</h3>
             <p className={styles.adBiz}>
-              {ad.business_name} — {formatDate(ad.created_at)}
+              {ad.business_name} — تاريخ الطلب: {formatDate(ad.created_at)}
             </p>
+
+            {(ad.starts_at || ad.ends_at) && (
+              <p className={styles.adSchedule}>
+                موعد العرض: {formatDateTime(ad.starts_at)} — {formatDateTime(ad.ends_at)}
+              </p>
+            )}
 
             {ad.image_url && (
               <p className={styles.adMeta}>
-                <a href={ad.image_url} target="_blank" rel="noopener" className={styles.link}>
-                  الصورة
+                <a href={ad.image_url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                  فتح صورة الإعلان
                 </a>
               </p>
             )}
 
             {ad.link_url && (
               <p className={styles.adMeta}>
-                <a href={ad.link_url} target="_blank" rel="noopener" className={styles.link}>
-                  {ad.link_url}
+                <a href={ad.link_url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                  معاينة رابط الوجهة
                 </a>
               </p>
             )}
@@ -122,34 +173,92 @@ export default function AdsManager({ ads }: Props) {
               </p>
             )}
 
-            <p className={styles.adStatsNotice} role="note">
-              قياس الظهور والنقرات غير مفعّل في نظام الإعلانات الحالي؛ الأرقام غير متاحة حاليًا.
-            </p>
+            {ad.status === 'pending' && (
+              <div className={styles.moderationPanel}>
+                <div>
+                  <h4 className={styles.moderationTitle}>مراجعة الطلب واعتماد الموعد</h4>
+                  <p className={styles.moderationHint}>
+                    المواعيد المحفوظة من البايع تظهر تلقائيًا. غيّرها فقط عند الاتفاق على موعد آخر.
+                  </p>
+                </div>
+
+                <form onSubmit={(event) => handleApprove(event, ad.id)} className={styles.approvalForm}>
+                  <div className={styles.approvalFields}>
+                    <div className={styles.approvalField}>
+                      <label htmlFor={startsId}>بداية العرض — بتوقيت القاهرة</label>
+                      <input
+                        id={startsId}
+                        name="startsAt"
+                        type="datetime-local"
+                        defaultValue={formatDateTimeInput(ad.starts_at)}
+                      />
+                    </div>
+                    <div className={styles.approvalField}>
+                      <label htmlFor={endsId}>نهاية العرض — اختيارية</label>
+                      <input
+                        id={endsId}
+                        name="endsAt"
+                        type="datetime-local"
+                        defaultValue={formatDateTimeInput(ad.ends_at)}
+                      />
+                    </div>
+                  </div>
+
+                  <label className={styles.paymentConfirm}>
+                    <input type="checkbox" name="paymentConfirmed" value="true" required />
+                    <span>أؤكد أنني راجعت إثبات الدفع وتأكدت من استلام المبلغ يدويًا.</span>
+                  </label>
+
+                  <button type="submit" disabled={pending} className={styles.okBtn}>
+                    <CheckIcon size={14} />
+                    <span>{pending ? 'جارٍ الاعتماد...' : 'اعتماد الإعلان وتفعيله'}</span>
+                  </button>
+                </form>
+
+                {rejectingId === ad.id ? (
+                  <form onSubmit={(event) => handleReject(event, ad.id)} className={styles.rejectForm}>
+                    <label htmlFor={`ad-reason-${ad.id}`}>سبب الرفض (سيظهر للبايع)</label>
+                    <textarea
+                      id={`ad-reason-${ad.id}`}
+                      name="reason"
+                      minLength={8}
+                      maxLength={300}
+                      rows={3}
+                      required
+                      placeholder="اكتب سببًا واضحًا وما المطلوب تعديله..."
+                    />
+                    <div className={styles.adActions}>
+                      <button type="submit" disabled={pending} className={styles.dangerBtn}>
+                        <CloseIcon size={14} />
+                        تأكيد الرفض
+                      </button>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => setRejectingId(null)}
+                        className={styles.mutedBtn}
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className={styles.adActions}>
+                    <button
+                      type="button"
+                      onClick={() => setRejectingId(ad.id)}
+                      disabled={pending}
+                      className={styles.dangerBtn}
+                    >
+                      <CloseIcon size={14} />
+                      رفض مع توضيح السبب
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className={styles.adActions}>
-              {ad.status === 'pending' && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => handleApprove(ad.id)}
-                    disabled={pending}
-                    className={styles.okBtn}
-                  >
-                    <CheckIcon size={14} />
-                    <span>موافقة</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleReject(ad.id)}
-                    disabled={pending}
-                    className={styles.dangerBtn}
-                  >
-                    <CloseIcon size={14} />
-                    <span>رفض</span>
-                  </button>
-                </>
-              )}
-
               {ad.status === 'active' && (
                 <button
                   type="button"
@@ -157,7 +266,7 @@ export default function AdsManager({ ads }: Props) {
                   disabled={pending}
                   className={styles.mutedBtn}
                 >
-                  <span>إيقاف</span>
+                  إيقاف الإعلان
                 </button>
               )}
 
@@ -168,7 +277,7 @@ export default function AdsManager({ ads }: Props) {
                   disabled={pending}
                   className={styles.okBtn}
                 >
-                  <span>استئناف</span>
+                  استئناف الإعلان
                 </button>
               )}
 
@@ -180,11 +289,11 @@ export default function AdsManager({ ads }: Props) {
                   className={styles.dangerBtn}
                 >
                   <CloseIcon size={14} />
-                  <span>حذف</span>
+                  حذف
                 </button>
               )}
             </div>
-          </div>
+          </article>
         )
       })}
     </div>

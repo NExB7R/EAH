@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
+import { resolveAdApprovalSchedule } from '@/lib/ads/approval-schedule'
 import { parseCairoLocalDateTime } from '@/lib/utils/timezone'
 import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
@@ -23,22 +24,10 @@ const optionalLocalDate = z
     message: 'صيغة التاريخ غير صحيحة',
   })
 
-const approveSchema = z
-  .object({
-    startsAt: optionalLocalDate,
-    endsAt: optionalLocalDate,
-  })
-  .refine(
-    ({ startsAt, endsAt }) => {
-      if (!endsAt) return true
-      const end = parseCairoLocalDateTime(endsAt)?.getTime()
-      const start = startsAt
-        ? parseCairoLocalDateTime(startsAt)?.getTime()
-        : Date.now()
-      return end !== undefined && start !== undefined && end > start
-    },
-    { message: 'موعد الانتهاء لازم يكون بعد بداية الإعلان' },
-  )
+const approveSchema = z.object({
+  startsAt: optionalLocalDate,
+  endsAt: optionalLocalDate,
+})
 
 async function getModerationContext() {
   const ctx = await requireAdmin()
@@ -281,14 +270,34 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
   })
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
 
-  const now = new Date()
-  const start = parsed.data.startsAt
-    ? parseCairoLocalDateTime(parsed.data.startsAt)
-    : now
-  const end = parsed.data.endsAt ? parseCairoLocalDateTime(parsed.data.endsAt) : null
-  if (!start || (parsed.data.endsAt && !end) || (end && end <= start)) {
-    return { ok: false, error: 'تأكد من صحة موعد بداية الإعلان ونهايته' }
+  const { data: existingAd, error: readError } = await auth.ctx.supabase
+    .from('ads')
+    .select('starts_at, ends_at')
+    .eq('id', parsedId.data)
+    .eq('status', 'pending')
+    .maybeSingle()
+
+  if (readError) {
+    return { ok: false, error: 'تعذر قراءة مواعيد الطلب. حدّث الصفحة وحاول تاني.' }
   }
+  if (!existingAd) return invalidTransition()
+
+  const schedule = resolveAdApprovalSchedule({
+    requestedStart: parsed.data.startsAt,
+    requestedEnd: parsed.data.endsAt,
+    existingStart: existingAd.starts_at,
+    existingEnd: existingAd.ends_at,
+    now: new Date(),
+  })
+  if (!schedule) {
+    return {
+      ok: false,
+      error: 'راجع بداية ونهاية الإعلان؛ تاريخ النهاية يجب أن يكون بعد البداية ولم يمر.',
+    }
+  }
+
+  const start = schedule.startsAt
+  const end = schedule.endsAt
 
   const { data: updated, error } = await auth.ctx.supabase
     .from('ads')
@@ -314,6 +323,7 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
   })
 
   revalidatePath('/admin/ads')
+  revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')
   return { ok: true, id: updated.id }
 }
@@ -341,6 +351,7 @@ export async function rejectAd(id: string, reason: string): Promise<Result> {
 
   await finishModeration(updated.id, 'ad.reject', { reason: cleanReason })
   revalidatePath('/admin/ads')
+  revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')
   return { ok: true, id: updated.id }
 }
@@ -363,6 +374,7 @@ export async function pauseAd(id: string): Promise<Result> {
   if (!updated) return invalidTransition()
   await finishModeration(updated.id, 'ad.pause')
   revalidatePath('/admin/ads')
+  revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')
   return { ok: true, id: updated.id }
 }
@@ -385,6 +397,7 @@ export async function resumeAd(id: string): Promise<Result> {
   if (!updated) return invalidTransition()
   await finishModeration(updated.id, 'ad.resume')
   revalidatePath('/admin/ads')
+  revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')
   return { ok: true, id: updated.id }
 }

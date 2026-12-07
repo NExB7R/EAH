@@ -236,18 +236,20 @@ export type SlotOption = {
   name_ar: string
   description: string | null
   base_price_egp: number
+  max_concurrent: number
 }
 
 export async function getAdSlots(): Promise<SlotOption[]> {
   const supabase = await createClient()
   const { data } = await supabase
     .from('ad_slots')
-    .select('id, code, name_ar, description, base_price_egp')
+    .select('id, code, name_ar, description, base_price_egp, max_concurrent')
     .eq('is_active', true)
     .order('display_order', { ascending: true })
 
   return (data ?? []).map((slot) => ({
     ...slot,
     base_price_egp: Number(slot.base_price_egp ?? 0),
+    max_concurrent: Number(slot.max_concurrent ?? 1),
   })) as SlotOption[]
 }

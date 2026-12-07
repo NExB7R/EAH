@@ -6,55 +6,59 @@ import { useState, useEffect } from 'react'
 import { SearchIcon, CloseIcon } from '@/components/icons'
 import styles from './ads.module.css'
 
-// ═══════════════════════════════════════════════════════════
-// EAH — Ads Filters (status tabs + search)
-// ═══════════════════════════════════════════════════════════
+type FilterKey = 'all' | 'pending' | 'active' | 'paused' | 'expired' | 'rejected'
+type Counts = Record<FilterKey, number>
 
-const TABS = [
+const TABS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'الكل' },
   { key: 'pending', label: 'بانتظار' },
-  { key: 'active', label: 'نشط' },
+  { key: 'active', label: 'مفعّل' },
   { key: 'paused', label: 'متوقف' },
   { key: 'expired', label: 'منتهي' },
   { key: 'rejected', label: 'مرفوض' },
-] as const
+]
 
-export default function AdsFilters() {
+export default function AdsFilters({ counts }: { counts: Counts }) {
   const searchParams = useSearchParams()
   const router = useRouter()
   const current = searchParams.get('status') ?? 'all'
   const [q, setQ] = useState(searchParams.get('q') ?? '')
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       const params = new URLSearchParams(searchParams.toString())
       if (q.trim()) params.set('q', q.trim())
       else params.delete('q')
       const next = params.toString()
       if (next !== searchParams.toString()) {
-        router.replace(`/admin/ads?${next}`, { scroll: false })
+        router.replace(next ? `/admin/ads?${next}` : '/admin/ads', { scroll: false })
       }
     }, 350)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
   }, [q, router, searchParams])
 
   return (
     <div className={styles.filterWrap}>
       <nav className={styles.tabs} aria-label="تصفية الإعلانات">
-        {TABS.map((t) => {
-          const active = t.key === current
+        {TABS.map((tab) => {
+          const active = tab.key === current
           const params = new URLSearchParams(searchParams.toString())
-          if (t.key === 'all') params.delete('status')
-          else params.set('status', t.key)
-          const href = `/admin/ads${params.toString() ? `?${params.toString()}` : ''}`
+          if (tab.key === 'all') params.delete('status')
+          else params.set('status', tab.key)
+          const query = params.toString()
+          const href = query ? `/admin/ads?${query}` : '/admin/ads'
+
           return (
             <Link
-              key={t.key}
+              key={tab.key}
               href={href}
               className={`${styles.tab} ${active ? styles.tabActive : ''}`}
               aria-current={active ? 'page' : undefined}
             >
-              {t.label}
+              {tab.label}
+              <span className={styles.tabCount} aria-label={`${counts[tab.key]} إعلان`}>
+                {counts[tab.key]}
+              </span>
             </Link>
           )
         })}
@@ -63,12 +67,13 @@ export default function AdsFilters() {
       <div className={styles.searchWrap}>
         <SearchIcon size={16} className={styles.searchIcon} />
         <input
-          type="text"
+          type="search"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(event) => setQ(event.target.value)}
           placeholder="ابحث بعنوان الإعلان أو النشاط..."
           className={styles.searchInput}
           dir="rtl"
+          aria-label="البحث في الإعلانات"
         />
         {q && (
           <button

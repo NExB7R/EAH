@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'أعلن معانا',
-  description: 'احجز مساحة إعلانية محلية داخل EAH في شبين القناطر حسب الأماكن والأسعار المعتمدة',
+  description: 'تعرف على أماكن الإعلان المتاحة وطريقة الحجز والمراجعة داخل EAH',
 }
 
 const SLOT_ICON: Record<string, typeof HomeIcon> = {
@@ -30,12 +30,28 @@ const SLOT_ICON: Record<string, typeof HomeIcon> = {
   home_footer: HomeIcon,
 }
 
-const SLOT_PLACEMENT: Record<string, string> = {
-  home_banner: 'أسفل قسم الترند مباشرة — الرئيسية',
-  home_feed: 'مساحة إعلانية وسط أقسام الرئيسية',
-  category_banner: 'أول نتائج الاستكشاف (حسب التصنيف)',
-  trend_pin: 'مكان ثابت في صفحة الترند',
-}
+const BOOKING_STEPS = [
+  {
+    number: '01',
+    title: 'اختار مكان الظهور',
+    description: 'راجع موضع كل مساحة والسعر الأسبوعي المعتمد إن كان محددًا.',
+  },
+  {
+    number: '02',
+    title: 'أرسل طلبك',
+    description: 'من لوحة البايع، اختر نشاطك وأضف عنوان الإعلان والصورة والرابط ومواعيد العرض.',
+  },
+  {
+    number: '03',
+    title: 'مراجعة الإدارة',
+    description: 'نراجع المحتوى والموعد، ثم نتواصل لتأكيد تفاصيل الحجز وإثبات الدفع.',
+  },
+  {
+    number: '04',
+    title: 'التفعيل والمتابعة',
+    description: 'بعد تأكيد استلام الدفع يدويًا، تتابع حالة الإعلان ومواعيده من لوحة البايع.',
+  },
+]
 
 export default async function AdvertisePage() {
   const [slots, durationPrices] = await Promise.all([
@@ -50,110 +66,124 @@ export default async function AdvertisePage() {
         title="أعلن معانا"
         Icon={TrendingUpIcon}
         tone="orange"
-        count={slots.length + (slots.some((slot) => slot.code === 'home_footer') ? 0 : 1)}
-        countLabel="مكان"
+        count={slots.length}
+        countLabel="مساحة متاحة"
         showNav={false}
       />
 
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <h1 className={styles.heroTitle}>
-            مساحات إعلانية داخل
-            <span className={styles.accent}> دليل EAH المحلي</span>
+            خلّي نشاطك أقرب لعملاء منطقتك
+            <span className={styles.accent}> مع EAH</span>
           </h1>
           <p className={styles.heroDesc}>
-            احجز مكان ظهور محدد في الرئيسية أو التصنيفات أو الترند. الطلب يمر بمراجعة الإدارة،
-            والسعر يوضح فقط عندما يكون معتمدًا. لا نضمن عدد مشاهدات أو نقرات قبل تشغيل قياس
-            إعلاني موثوق.
+            اختر موضعًا إعلانيًا واضحًا داخل المنصة، وقدّم طلبك للمراجعة. الحجز حاليًا بموافقة
+            الإدارة وتأكيد دفع يدوي قبل التفعيل.
           </p>
+          <div className={styles.heroActions}>
+            <Link href="/merchant/ads" className={styles.ctaBtn}>
+              <span>ابدأ طلب إعلان</span>
+              <ArrowLeftIcon size={16} />
+            </Link>
+            <span className={styles.heroHint}>الخدمة متاحة للبايع المرتبط بنشاط على EAH</span>
+          </div>
         </div>
       </section>
 
-      <section className={styles.section}>
-        <div className={styles.grid}>
-          {slots.map((slot) => {
-            const Icon = SLOT_ICON[slot.code] ?? HomeIcon
-            const placement = getAdSlotPlacement(slot.code)
-            const placementLabel = placement?.placement ?? SLOT_PLACEMENT[slot.code] ?? slot.description ?? ''
-            const configuredRates = durationPrices.filter((rate) => rate.slot_id === slot.id)
-            // The ad_slots base price is the canonical 7-day rate.
-            const weeklyPrice = slot.base_price_egp
-            const visibleRates = [
-              ...(weeklyPrice > 0 ? [{ days: 7, price: weeklyPrice }] : []),
-              ...configuredRates
-                .filter((rate) => [14, 30, 90].includes(rate.duration_days) && rate.price_egp > 0)
-                .map((rate) => ({ days: rate.duration_days, price: rate.price_egp })),
-            ].sort((a, b) => a.days - b.days)
+      <section className={styles.section} aria-labelledby="ad-spaces-title">
+        <div className={styles.sectionHeading}>
+          <div>
+            <h2 id="ad-spaces-title" className={styles.sectionTitle}>أماكن الإعلان المتاحة</h2>
+            <p className={styles.sectionIntro}>
+              المعروض هنا هو مخزون المساحات النشط فعلًا. لا نعرض أماكن مستقبلية أو أسعارًا غير معتمدة.
+            </p>
+          </div>
+          <span className={styles.inventoryCount}>{slots.length} مساحة</span>
+        </div>
 
-            return (
-              <div key={slot.id} className={styles.card}>
-                <div className={styles.cardHead}>
-                  <span className={styles.cardIcon}>
-                    <Icon size={26} />
-                  </span>
-                  <div className={styles.cardHeadText}>
-                    <h3 className={styles.cardTitle}>{slot.name_ar}</h3>
-                    <p className={styles.cardCode}>
-                      <span>رمز المساحة</span>
-                      <code>{slot.code}</code>
-                      {placement && <code>{placement.displayCode}</code>}
-                    </p>
-                    <p className={styles.cardPlacement}>{placementLabel}</p>
-                  </div>
-                </div>
+        {slots.length > 0 ? (
+          <div className={styles.grid}>
+            {slots.map((slot) => {
+              const Icon = SLOT_ICON[slot.code] ?? HomeIcon
+              const placement = getAdSlotPlacement(slot.code)
+              const placementLabel = placement?.placement ?? slot.description ?? 'موضع داخل المنصة'
+              const configuredRates = durationPrices.filter((rate) => rate.slot_id === slot.id)
+              const weeklyPrice = slot.base_price_egp
+              const visibleRates = [
+                ...(weeklyPrice > 0 ? [{ days: 7, price: weeklyPrice }] : []),
+                ...configuredRates
+                  .filter((rate) => [14, 30, 90].includes(rate.duration_days) && rate.price_egp > 0)
+                  .map((rate) => ({ days: rate.duration_days, price: rate.price_egp })),
+              ].sort((a, b) => a.days - b.days)
 
-                <div className={styles.priceRow}>
-                  {visibleRates.length > 0 ? (
-                    <div className={styles.priceOptions}>
-                      {visibleRates.map((rate) => (
-                        <span key={rate.days} className={styles.priceOption}>
-                          <strong>{rate.price.toLocaleString('ar-EG')} ج.م</strong>
-                          <small>{rate.days} يوم</small>
-                        </span>
-                      ))}
+              return (
+                <article key={slot.id} className={styles.card}>
+                  <div className={styles.cardHead}>
+                    <span className={styles.cardIcon}>
+                      <Icon size={25} />
+                    </span>
+                    <div className={styles.cardHeadText}>
+                      <h3 className={styles.cardTitle}>{slot.name_ar}</h3>
+                      <p className={styles.cardPlacement}>{placementLabel}</p>
                     </div>
-                  ) : (
-                    <span className={styles.pricePending}>السعر يحدد بعد مراجعة السوق</span>
-                  )}
-                </div>
+                  </div>
 
-                <div className={styles.metaRow}>
-                  <span className={styles.meta}>
-                    <CheckCircleIcon size={13} />
-                    سعة حتى {slot.max_concurrent}{' '}
-                    {slot.max_concurrent === 1 ? 'إعلان متزامن' : 'إعلانات متزامنة'}
-                  </span>
-                </div>
+                  <div className={styles.priceRow}>
+                    {visibleRates.length > 0 ? (
+                      <div className={styles.priceOptions}>
+                        {visibleRates.map((rate) => (
+                          <span key={rate.days} className={styles.priceOption}>
+                            <strong>{rate.price.toLocaleString('ar-EG')} ج.م</strong>
+                            <small>{rate.days} يوم</small>
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className={styles.pricePending}>السعر يُؤكَّد مع الإدارة قبل الحجز</span>
+                    )}
+                  </div>
 
-                <Link href="/contact" className={styles.cardCta}>
-                  <span>احجز مكانك</span>
-                  <ArrowLeftIcon size={14} />
-                </Link>
-              </div>
-            )
-          })}
-          {!slots.some((slot) => slot.code === 'home_footer') && (
-            <div className={`${styles.card} ${styles.cardPending}`} data-ad-slot="home_footer">
-              <div className={styles.cardHead}>
-                <span className={styles.cardIcon}>
-                  <HomeIcon size={26} />
-                </span>
-                <div className={styles.cardHeadText}>
-                  <h3 className={styles.cardTitle}>مساحة قبل الفوتر</h3>
-                  <p className={styles.cardCode}>
-                    <span>رمز المساحة</span>
-                    <code>home_footer</code>
-                    <code>EAH-HOME-03</code>
-                  </p>
-                  <p className={styles.cardPlacement}>قبل فوتر الصفحة الرئيسية</p>
-                </div>
-              </div>
-              <p className={styles.pricePending}>
-                المساحة محجوزة في التصميم وتنتظر التفعيل في مخزون الإعلانات
-              </p>
-              <span className={styles.pendingStatus}>غير متاحة للحجز حاليًا</span>
-            </div>
-          )}
+                  <div className={styles.metaRow}>
+                    <span className={styles.meta}>
+                      <CheckCircleIcon size={13} />
+                      سعة قصوى {slot.max_concurrent} {slot.max_concurrent === 1 ? 'إعلان' : 'إعلانات'} متزامنة
+                    </span>
+                  </div>
+
+                  <Link href="/merchant/ads" className={styles.cardCta}>
+                    <span>اطلب هذه المساحة</span>
+                    <ArrowLeftIcon size={14} />
+                  </Link>
+                </article>
+              )
+            })}
+          </div>
+        ) : (
+          <div className={styles.emptySlots}>
+            <span className={styles.cardIcon}><TargetIcon size={24} /></span>
+            <h3>لا توجد مساحات متاحة للحجز الآن</h3>
+            <p>تواصل مع فريق EAH للاستفسار عن الإعلانات ومواعيد إتاحة المساحات.</p>
+            <Link href="/contact" className={styles.cardCta}>تواصل معانا <ArrowLeftIcon size={14} /></Link>
+          </div>
+        )}
+      </section>
+
+      <section className={styles.stepsSection} aria-labelledby="booking-steps-title">
+        <div className={styles.sectionHeading}>
+          <div>
+            <h2 id="booking-steps-title" className={styles.sectionTitle}>رحلة الإعلان من الطلب للتفعيل</h2>
+            <p className={styles.sectionIntro}>كل خطوة وحالتها واضحة، ولا يتم تشغيل الإعلان قبل اعتماد الإدارة.</p>
+          </div>
+        </div>
+        <div className={styles.stepsGrid}>
+          {BOOKING_STEPS.map((step) => (
+            <article key={step.number} className={styles.stepCard}>
+              <span className={styles.stepNumber}>{step.number}</span>
+              <h3 className={styles.stepTitle}>{step.title}</h3>
+              <p className={styles.stepText}>{step.description}</p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -163,11 +193,17 @@ export default async function AdvertisePage() {
             <CrownGoldIcon size={22} />
           </span>
           <div className={styles.noteBody}>
-            <h3 className={styles.noteTitle}>ليه الإعلان معانا؟</h3>
+            <h3 className={styles.noteTitle}>مهم تعرف قبل الحجز</h3>
+            <ul className={styles.rulesList}>
+              <li>لازم يكون عندك حساب بايع ونشاط مرتبط بحسابك على المنصة.</li>
+              <li>السعر الأسبوعي هو السعر الأساسي المعتمد؛ أي مدة أخرى لا تظهر إلا بعد اعتماد سعرها.</li>
+              <li>تأكيد الدفع يتم يدويًا من الإدارة؛ لا يوجد دفع إلكتروني أو تجديد تلقائي حاليًا.</li>
+              <li>لا نعرض عدد مشاهدات أو نقرات أو CTR؛ قياس أداء الإعلانات لم يُفعّل بعد.</li>
+              <li>عنوان الإعلان مطلوب، أما الصورة والرابط ومواعيد العرض فيمكن إضافتها حسب احتياجك.</li>
+            </ul>
             <p className={styles.noteText}>
-              EAH دليل محلي منظم للأنشطة في <strong>شبين القناطر والمناطق المحيطة</strong>.
-              الحجز يمنحك مساحة ظهور محددة داخل المنصة؛ أما نتائج المشاهدة والتفاعل فتُعرض فقط
-              بعد تفعيل قياس موثوق.
+              EAH دليل محلي منظم للأنشطة في <strong>شبين القناطر والمناطق المحيطة</strong>،
+              ونعرض تفاصيل الحجز وشروطه قبل اتخاذ قرار التفعيل.
             </p>
             <p className={styles.noteText}>
               EAH بتتبنّى موقفًا داعمًا لفلسطين 🇵🇸. أي مساهمة مالية مرتبطة بالإعلانات هتُعلن
@@ -179,12 +215,12 @@ export default async function AdvertisePage() {
       </section>
 
       <section className={styles.ctaSection}>
-        <Link href="/contact" className={styles.ctaBtn}>
-          <span>كلمنا للحجز الفوري</span>
+        <Link href="/merchant/ads" className={styles.ctaBtn}>
+          <span>افتح لوحة إعلانات البايع</span>
           <ArrowLeftIcon size={16} />
         </Link>
-        <Link href="/pricing" className={styles.ctaSecondary}>
-          <span>أو شوف الباقات ←</span>
+        <Link href="/contact" className={styles.ctaSecondary}>
+          عندك استفسار قبل الحجز؟ تواصل معانا
         </Link>
       </section>
     </main>

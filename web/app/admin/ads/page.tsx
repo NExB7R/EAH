@@ -15,14 +15,16 @@ type Stats = {
   active: number
   paused: number
   expired: number
+  rejected: number
 }
 
 function computeStats(ads: Awaited<ReturnType<typeof getAllAds>>): Stats {
   return {
-    pending: ads.filter((a) => a.status === 'pending').length,
-    active: ads.filter((a) => a.status === 'active').length,
-    paused: ads.filter((a) => a.status === 'paused').length,
-    expired: ads.filter((a) => a.status === 'expired').length,
+    pending: ads.filter((ad) => ad.status === 'pending').length,
+    active: ads.filter((ad) => ad.status === 'active').length,
+    paused: ads.filter((ad) => ad.status === 'paused').length,
+    expired: ads.filter((ad) => ad.status === 'expired').length,
+    rejected: ads.filter((ad) => ad.status === 'rejected').length,
   }
 }
 
@@ -46,34 +48,54 @@ export default async function AdminAdsPage({
 
   let filtered = allAds
   if (statusFilter !== 'all') {
-    filtered = filtered.filter((a) => a.status === statusFilter)
+    filtered = filtered.filter((ad) => ad.status === statusFilter)
   }
   if (q) {
     filtered = filtered.filter(
-      (a) => a.title.toLowerCase().includes(q) || (a.business_name ?? '').toLowerCase().includes(q),
+      (ad) => ad.title.toLowerCase().includes(q) || (ad.business_name ?? '').toLowerCase().includes(q),
     )
+  }
+
+  const filterCounts = {
+    all: allAds.length,
+    pending: stats.pending,
+    active: stats.active,
+    paused: stats.paused,
+    expired: stats.expired,
+    rejected: stats.rejected,
   }
 
   return (
     <div>
       <AccountPageHeader
         title="الإعلانات"
-        description={`${allAds.length} إعلان — ${filtered.length} معروض`}
+        description={`${allAds.length} إعلان — ${filtered.length} معروض حسب الفلتر الحالي`}
       />
 
-      {/* ─── Stats ─── */}
-      <section className={styles.statsGrid}>
+      <section className={styles.intro}>
+        <span className={styles.introIcon}><TagIcon size={18} /></span>
+        <p className={styles.introText}>
+          راجع محتوى كل طلب وموعده، وثبّت تأكيد الدفع اليدوي قبل التفعيل. أرقام الظهور والنقرات غير
+          متاحة بعد، والأسعار الظاهرة هي القيم المحفوظة والمعتمدة فقط.
+        </p>
+      </section>
+
+      <section className={styles.statsGrid} aria-label="ملخص حالات الإعلانات">
         <div className={`${styles.statCard} ${stats.pending > 0 ? styles.statWarn : ''}`}>
           <span className={styles.statValue}>{stats.pending}</span>
           <span className={styles.statLabel}>بانتظار الموافقة</span>
         </div>
         <div className={`${styles.statCard} ${styles.statOk}`}>
           <span className={styles.statValue}>{stats.active}</span>
-          <span className={styles.statLabel}>نشط</span>
+          <span className={styles.statLabel}>مفعّل</span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statValue}>{stats.paused}</span>
           <span className={styles.statLabel}>متوقف</span>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statValue}>{stats.rejected}</span>
+          <span className={styles.statLabel}>مرفوض</span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statValue}>{stats.expired}</span>
@@ -81,10 +103,9 @@ export default async function AdminAdsPage({
         </div>
       </section>
 
-      {/* ─── Slots (collapsible) ─── */}
       {slots.length > 0 && (
         <section className={styles.slotsSection}>
-          <h2 className={styles.sectionTitle}>الأماكن الإعلانية ({slots.length})</h2>
+          <h2 className={styles.sectionTitle}>الأماكن الإعلانية وإعداد السعر ({slots.length})</h2>
           <div className={styles.slotsGrid}>
             {slots.map((slot) => (
               <SlotPriceEditor
@@ -98,17 +119,15 @@ export default async function AdminAdsPage({
         </section>
       )}
 
-      {/* ─── Filters ─── */}
-      <AdsFilters />
+      <AdsFilters counts={filterCounts} />
 
-      {/* ─── Ads ─── */}
       <section className={styles.adsSection}>
-        <h2 className={styles.sectionTitle}>الإعلانات ({filtered.length})</h2>
+        <h2 className={styles.sectionTitle}>طلبات وإعلانات ({filtered.length})</h2>
         {filtered.length === 0 ? (
           <EmptyState
             Icon={TagIcon}
             title={allAds.length === 0 ? 'مفيش إعلانات' : 'مفيش نتائج للفلتر'}
-            description={q ? 'جرّب بحث تاني' : 'لما يجي طلب إعلان هيظهر هنا'}
+            description={q ? 'جرّب بحثًا بعنوان الإعلان أو اسم النشاط.' : 'طلبات الإعلانات الجديدة هتظهر هنا للمراجعة.'}
           />
         ) : (
           <AdsManager ads={filtered} />

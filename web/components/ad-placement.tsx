@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { TagIcon, ArrowLeftIcon } from './icons'
+import { ArrowLeftIcon, TagIcon } from './icons'
 import AdSlot from './ad-slot'
 import type { ActiveAd } from '@/lib/data/ads'
 import type { AdSlot as Slot } from '@/lib/data/subscriptions'
@@ -21,26 +21,22 @@ export default function AdPlacement({ slot, ads, isConfigured = true }: Props) {
   return (
     <aside
       className={styles.placeholder}
-      aria-label={`مساحة إعلانية: ${slot.name_ar}`}
+      aria-label={`مساحة متاحة للإعلان: ${slot.name_ar}`}
       data-ad-slot={slot.code}
       data-ad-placement={placement.displayCode}
     >
       <span className={styles.visual} aria-hidden="true">
         <span className={styles.visualBrand}>EAH</span>
         <span className={styles.visualTag}>
-          <TagIcon size={13} />
-          مساحة إعلانية
+          <TagIcon size={14} />
+          ظهور محلي
         </span>
-        <code>{placement.displayCode}</code>
       </span>
       <div className={styles.copy}>
-        <span className={styles.eyebrow}>مساحة إعلانية</span>
+        <span className={styles.eyebrow}>مساحة متاحة للمعلنين</span>
         <strong className={styles.title}>{slot.name_ar}</strong>
         <span className={styles.description}>{placement.summary}</span>
-        <span className={styles.meta}>
-          {placement.placement}
-          <code>{placement.displayCode}</code>
-        </span>
+        <span className={styles.meta}>{placement.placement}</span>
       </div>
       {isConfigured ? (
         <Link href="/advertise" className={styles.cta}>
@@ -49,7 +45,7 @@ export default function AdPlacement({ slot, ads, isConfigured = true }: Props) {
         </Link>
       ) : (
         <span className={styles.pending} role="status">
-          بانتظار التفعيل
+          غير متاحة للحجز حاليًا
         </span>
       )}
     </aside>

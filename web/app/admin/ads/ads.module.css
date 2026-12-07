@@ -608,9 +608,9 @@
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 20px;
+  margin: 14px 0 20px;
 }
 
 @media (max-width: 768px) {
@@ -796,4 +796,174 @@
   gap: 10px;
   margin-bottom: 12px;
   flex-wrap: wrap;
+}
+
+
+.adSchedule {
+  margin: 0 0 10px;
+  color: var(--text-tertiary);
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+.moderationPanel {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid rgba(232, 199, 154, 0.2);
+  border-radius: var(--radius-14);
+  background: linear-gradient(150deg, rgba(232, 199, 154, 0.055), rgba(20, 14, 34, 0.5));
+}
+
+.moderationTitle {
+  margin: 0 0 5px;
+  color: var(--gold-light);
+  font-size: 0.84rem;
+  font-weight: 900;
+}
+
+.moderationHint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+.approvalForm,
+.rejectForm {
+  display: grid;
+  gap: 12px;
+}
+
+.approvalFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.approvalField {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.approvalField input,
+.rejectForm textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid var(--purple-2-22);
+  border-radius: var(--radius-10);
+  color: var(--text-primary);
+  background: rgba(10, 5, 20, 0.68);
+  font: inherit;
+}
+
+.rejectForm textarea {
+  min-height: 94px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.approvalField input:focus-visible,
+.rejectForm textarea:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.paymentConfirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+.paymentConfirm input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  accent-color: var(--gold-light);
+}
+
+.rejectForm {
+  padding-top: 12px;
+  border-top: 1px solid var(--purple-2-15);
+}
+
+.rejectForm label {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 850;
+}
+
+.okBtn,
+.dangerBtn,
+.mutedBtn {
+  min-height: 42px;
+}
+
+.tabCount {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 5px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--purple-2-12);
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabActive .tabCount {
+  color: var(--gold-light);
+  background: rgba(232, 199, 154, 0.14);
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .approvalFields {
+    grid-template-columns: 1fr;
+  }
+
+  .moderationPanel {
+    padding: 12px;
+  }
+
+  .okBtn,
+  .dangerBtn,
+  .mutedBtn {
+    justify-content: center;
+  }
+}
+
+.adCard button:focus-visible,
+.tab:focus-visible,
+.searchClear:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
 }

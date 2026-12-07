@@ -67,7 +67,13 @@ export default function AdSlot({ ads, variant = 'banner' }: Props) {
 
   if (ad.link_url) {
     return (
-      <Link href={ad.link_url} className={className} target="_blank" rel="noopener sponsored">
+      <Link
+        href={ad.link_url}
+        className={className}
+        target="_blank"
+        rel="noopener noreferrer sponsored"
+        aria-label={`افتح الإعلان: ${ad.title}`}
+      >
         {inner}
       </Link>
     )
@@ -75,7 +81,11 @@ export default function AdSlot({ ads, variant = 'banner' }: Props) {
 
   if (ad.business?.slug) {
     return (
-      <Link href={`/businesses/${ad.business.slug}`} className={className}>
+      <Link
+        href={`/businesses/${ad.business.slug}`}
+        className={className}
+        aria-label={`اعرف المزيد عن ${ad.title} لدى ${ad.business.name}`}
+      >
         {inner}
       </Link>
     )
