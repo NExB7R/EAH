@@ -7,6 +7,7 @@ import { fairOrderOffers } from '@/lib/fair-ranking'
 import { GiftIcon, TargetIcon } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
 import { OfferCard } from '@/components/offers-strip'
+import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import styles from './offers-page.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -16,12 +17,19 @@ export const metadata: Metadata = {
   description: 'أحدث العروض في شبين القناطر والقرى حواليها',
 }
 
-export default async function OffersPage() {
+export default async function OffersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ qaPreview?: string }>
+}) {
+  const params = await searchParams
+  const preview = await getAdminQaPreviewData(params.qaPreview === '1')
   const [offersResult, countResult] = await Promise.allSettled([
     getActiveOffers(500),
     getActiveOfferCount(),
   ])
-  const all = offersResult.status === 'fulfilled' ? offersResult.value : []
+  const publicOffers = offersResult.status === 'fulfilled' ? offersResult.value : []
+  const all = mergeQaPreviewById(publicOffers, preview.offers)
   const count = countResult.status === 'fulfilled' ? countResult.value : null
   const unavailable = isCatalogueReadUnavailable({
     listFailed: offersResult.status === 'rejected',
@@ -58,7 +66,7 @@ export default async function OffersPage() {
         ) : offers.length > 0 ? (
           <div className={styles.grid}>
             {offers.map((offer) => (
-              <OfferCard key={offer.id} offer={offer} layout="grid" />
+              <OfferCard key={offer.id} offer={offer} layout="grid" qaPreview={preview.enabled} />
             ))}
           </div>
         ) : (
