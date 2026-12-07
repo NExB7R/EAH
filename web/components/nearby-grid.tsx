@@ -13,9 +13,13 @@ import styles from './nearby-grid.module.css'
 // EAH — Homepage nearby section.
 // Location is opt-in; without permission, show the established Shibin fallback.
 
-type Props = { businesses: Business[]; favoriteIds?: Set<string> }
+type Props = { businesses: Business[]; favoriteIds?: Set<string>; qaPreview?: boolean }
 
-export default function NearbyGrid({ businesses, favoriteIds = new Set() }: Props) {
+export default function NearbyGrid({
+  businesses,
+  favoriteIds = new Set(),
+  qaPreview = false,
+}: Props) {
   const geo = useGeo()
   const userLocation = geo.status === 'granted' ? geo.location : null
   const nearby = useMemo(
@@ -34,6 +38,7 @@ export default function NearbyGrid({ businesses, favoriteIds = new Set() }: Prop
         tone="purple"
         context="nearby"
         isFavorite={favoriteIds.has(business.id)}
+        qaPreview={qaPreview}
       />
     </div>
   ))
