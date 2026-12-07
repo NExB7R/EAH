@@ -175,7 +175,7 @@
 | `global-share-action.tsx` | GlobalShareAction | — |
 | `header-weather.tsx` | HeaderWeather | موقع شبين القناطر — fallback لو المستخدم رافض geolocation |
 | `home-directory-empty.test.tsx` | — | — |
-| `home-directory-empty.tsx` | HomeDirectoryEmpty, HomeSectionsFallback | — |
+| `home-directory-empty.tsx` | HomeDirectoryEmpty, HomeSectionsFallback, HomeQaPreviewBanner | — |
 | `home-hero.tsx` | HomeHero | — |
 | `home-search-form.tsx` | HomeSearchForm | link للفلتر: /explore + نفس البحث + يفتح الفلاتر تلقائياً |
 | `install-prompt.tsx` | InstallPrompt | — |
