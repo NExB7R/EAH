@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (106)
+## Components (107)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -186,6 +186,7 @@
 | `logo.tsx` | Logo | — |
 | `marquee-slot.tsx` | MarqueeSlot | ============================================================ |
 | `marquee.tsx` | Marquee | ============================================================ |
+| `menu-drawer.logout.test.tsx` | — | — |
 | `menu-drawer.test.tsx` | — | — |
 | `menu-drawer.tsx` | MenuDrawer | — |
 | `menu-slider.tsx` | MenuSlider | EAH — Menu Slider (داخل OrderModal) |
