@@ -10,9 +10,10 @@ import styles from './home-hero.module.css'
 type Props = {
   isLoggedIn: boolean
   hasBusiness: boolean
+  qaPreview?: boolean
 }
 
-export default async function HomeHero({ isLoggedIn, hasBusiness }: Props) {
+export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = false }: Props) {
   const texts = await getAppTexts()
   return (
     <section className={styles.hero} data-logged={isLoggedIn} data-has-biz={hasBusiness}>
@@ -44,7 +45,7 @@ export default async function HomeHero({ isLoggedIn, hasBusiness }: Props) {
         </h1>
 
         <div className={styles.searchWrap}>
-          <HomeSearchForm />
+          <HomeSearchForm qaPreview={qaPreview} />
         </div>
 
         <Suspense
@@ -60,8 +61,8 @@ export default async function HomeHero({ isLoggedIn, hasBusiness }: Props) {
         </Suspense>
 
         <div className={styles.categoryWrap}>
-          <Suspense fallback={<CategoryChipsFallback />}>
-            <CategoryChips />
+          <Suspense fallback={<CategoryChipsFallback qaPreview={qaPreview} />}>
+            <CategoryChips qaPreview={qaPreview} />
           </Suspense>
         </div>
       </div>
