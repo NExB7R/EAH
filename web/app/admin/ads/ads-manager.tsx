@@ -125,10 +125,8 @@ export default function AdsManager({ ads }: Props) {
 
       {ads.map((ad) => {
         const tone = STATUS_TONE[ad.status]
-        const scheduled =
-          ad.status === 'active' && !!ad.starts_at && Date.parse(ad.starts_at) > Date.now()
-        const statusLabel = scheduled ? 'مجدول' : STATUS_LABEL[ad.status]
-        const statusTone = scheduled ? 'warning' : tone
+        const statusLabel = STATUS_LABEL[ad.status]
+        const statusTone = tone
         const startsId = `ad-start-${ad.id}`
         const endsId = `ad-end-${ad.id}`
 
