@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeQaPreviewById } from './admin-qa-preview'
+import { mergeQaPreviewById } from './admin-qa-preview-utils'
 
 describe('mergeQaPreviewById', () => {
   it('keeps public rows and appends unique preview rows', () => {
@@ -26,4 +26,14 @@ describe('mergeQaPreviewById', () => {
   it('returns an empty array when both catalogues are empty', () => {
     expect(mergeQaPreviewById([], [])).toEqual([])
   })
+
+  it('accepts readonly public and preview catalogues', () => {
+    const publicRows = [{ id: 'public-1', name: 'Public' }] as const
+    const previewRows = [] as const
+
+    expect(mergeQaPreviewById(publicRows, previewRows)).toEqual([
+      { id: 'public-1', name: 'Public' },
+    ])
+  })
+
 })
