@@ -20,6 +20,7 @@ type Props = {
   unavailable?: boolean
   emptyTitle?: string
   emptyDescription?: string
+  qaPreview?: boolean
 }
 
 export default function SectionLayout({
@@ -32,6 +33,7 @@ export default function SectionLayout({
   unavailable = false,
   emptyTitle = 'لسه مفيش حاجة هنا',
   emptyDescription = 'هنعرض المحتوى هنا بمجرد توفره.',
+  qaPreview = false,
 }: Props) {
   const cardTone: CardTone =
     tone === 'gold'
@@ -71,7 +73,7 @@ export default function SectionLayout({
             </Link>
           </div>
         ) : businesses.length > 0 ? (
-          <LoadMoreGrid businesses={businesses} tone={cardTone} pageSize={pageSize} />
+          <LoadMoreGrid businesses={businesses} tone={cardTone} pageSize={pageSize} qaPreview={qaPreview} />
         ) : (
           <div className={styles.empty}>
             <div className={styles.emptyIcon}>
