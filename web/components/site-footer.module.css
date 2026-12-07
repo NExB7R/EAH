@@ -198,7 +198,7 @@
 /* Link groups */
 .columns {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   max-width: 1140px;
   margin: 0 auto;
@@ -350,14 +350,6 @@
     max-width: 720px;
   }
 
-  .col:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .col:last-child .colList {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 /* Mobile */
@@ -413,15 +405,6 @@
     padding: 22px 0;
   }
 
-  .col:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .col:last-child .colList {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-  }
-
   .col {
     gap: 8px;
     padding-inline: 2px;
@@ -438,12 +421,6 @@
     gap: 6px;
     padding: 5px 6px;
     font-size: 0.7rem;
-  }
-
-  .col:last-child .colLink {
-    justify-content: center;
-    width: 100%;
-    padding-inline: 4px;
   }
 
   .palestine {
