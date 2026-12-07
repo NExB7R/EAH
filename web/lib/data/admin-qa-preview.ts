@@ -25,8 +25,8 @@ export async function getAdminQaPreviewData(requested: boolean) {
 }
 
 export function mergeQaPreviewById<T extends { id: string }>(
-  publicRows: T[],
-  previewRows: T[],
+  publicRows: readonly T[],
+  previewRows: readonly T[],
 ): T[] {
   const rows = new Map<string, T>()
   for (const row of publicRows) rows.set(row.id, row)
