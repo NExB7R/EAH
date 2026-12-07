@@ -5,8 +5,8 @@ import { ShieldCheckIcon, StoreIcon, StarIcon, CheckCircleIcon, AlertIcon, UserI
 import styles from './trust.module.css'
 
 export const metadata: Metadata = {
-  title: 'السمعة والتوثيق',
-  description: 'كيف نعرض التوثيق الإداري وتقييمات الأنشطة وسجل التعاملات بوضوح على EAH.',
+  title: 'معايير الثقة والتوثيق',
+  description: 'شرح معايير توثيق الأنشطة والتقييمات وسجل التعاملات، والحدود التي تمنع استنتاج سمعة بلا دليل على EAH.',
 }
 
 const sellerSignals = [
@@ -23,7 +23,7 @@ const excludedSignals = [
 export default function TrustPage() {
   return (
     <main className={styles.page}>
-      <SecondaryHero title="السمعة والتوثيق" Icon={ShieldCheckIcon} tone="purple" showNav={false} />
+      <SecondaryHero title="معايير الثقة والتوثيق" Icon={ShieldCheckIcon} tone="purple" showNav={false} />
       <section className={styles.intro}>
         <h1 className={styles.introTitle}>
           معلومات مبنية على <span className={styles.accent}>أدلة حقيقية</span>
