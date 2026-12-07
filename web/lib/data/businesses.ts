@@ -687,3 +687,77 @@ export const getNearbyBusinesses = unstable_cache(
   ['businesses-nearby-v5', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 300, tags: ['businesses'] },
 )
+
+
+/**
+ * Admin-only homepage QA preview. This deliberately bypasses the public fixture
+ * filter only for an authenticated super-admin request; it is never cached.
+ */
+export async function getAdminQaPreviewBusinesses(
+  authorizedSuperAdmin: boolean,
+  limit = 100,
+): Promise<Business[]> {
+  if (!authorizedSuperAdmin) return []
+
+  const supabase = createServiceClient()
+  const safeLimit = Number.isFinite(limit) ? Math.min(100, Math.max(1, Math.floor(limit))) : 100
+  const { data, error } = await supabase
+    .from('businesses')
+    .select(BUSINESS_COLUMNS)
+    .eq('is_published', true)
+    .or('slug.ilike.qa-test-%,slug.ilike.eah-qa-test-%')
+    .order('business_type', { ascending: true })
+    .order('name', { ascending: true })
+    .limit(safeLimit)
+
+  if (error) {
+    console.error('[qa-preview] business query failed:', error.message)
+    return []
+  }
+
+  return normalizeBusinesses(data, supabase)
+}
+
+/** Active published QA offers for the same server-authorized admin preview. */
+export async function getAdminQaPreviewOffers(
+  authorizedSuperAdmin: boolean,
+  limit = 30,
+): Promise<Offer[]> {
+  if (!authorizedSuperAdmin) return []
+
+  const supabase = createServiceClient()
+  const now = new Date().toISOString()
+  const safeLimit = Number.isFinite(limit) ? Math.min(50, Math.max(1, Math.floor(limit))) : 30
+  const { data, error } = await supabase
+    .from('offers')
+    .select(
+      `
+      id, title, description, price, image_url, starts_at, ends_at, created_at,
+      business:businesses!inner(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders, is_published)
+    `,
+    )
+    .eq('is_published', true)
+    .eq('business.is_published', true)
+    .or(buildActiveOfferScheduleFilter(now))
+    .order('created_at', { ascending: false })
+    .limit(safeLimit)
+
+  if (error) {
+    console.error('[qa-preview] offer query failed:', error.message)
+    return []
+  }
+
+  const rows = (data ?? []) as unknown as Array<Record<string, unknown>>
+  const qaRows = rows.filter((row) => {
+    const relation = row.business as
+      | { slug?: string }
+      | Array<{ slug?: string }>
+      | null
+    const business = Array.isArray(relation) ? relation[0] : relation
+    return Boolean(
+      business?.slug && /^(?:eah-)?qa-test-/i.test(business.slug),
+    )
+  })
+
+  return qaRows as unknown as Offer[]
+}
