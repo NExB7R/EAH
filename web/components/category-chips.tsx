@@ -30,16 +30,22 @@ function normalizeLabel(value: string): string {
 function CategoryCards({
   categories,
   compact = false,
+  qaPreview = false,
 }: {
   categories: CategoryItem[]
   compact?: boolean
+  qaPreview?: boolean
 }) {
   return (
     <div className={compact ? styles.customGrid : styles.categoryGrid}>
       {categories.map((category) => (
         <Link
           key={category.key}
-          href={category.href}
+          href={
+            qaPreview
+              ? `${category.href}${category.href.includes('?') ? '&' : '?'}qaPreview=1`
+              : category.href
+          }
           className={[
             compact ? styles.customCategory : styles.category,
             category.emphasis ? styles.allCategory : '',
@@ -59,7 +65,13 @@ function CategoryCards({
   )
 }
 
-function CategoryNav({ customCategories = [] }: { customCategories?: CategoryItem[] }) {
+function CategoryNav({
+  customCategories = [],
+  qaPreview = false,
+}: {
+  customCategories?: CategoryItem[]
+  qaPreview?: boolean
+}) {
   const categories: CategoryItem[] = [
     ...getPrimaryCategories(),
     {
@@ -76,7 +88,7 @@ function CategoryNav({ customCategories = [] }: { customCategories?: CategoryIte
       <div className={styles.inner}>
         <nav aria-label="تصنيفات الأنشطة">
           <h2 className={styles.srOnly}>تصنيفات الأنشطة</h2>
-          <CategoryCards categories={categories} />
+          <CategoryCards categories={categories} qaPreview={qaPreview} />
         </nav>
 
         {customCategories.length > 0 && (
@@ -93,7 +105,7 @@ function CategoryNav({ customCategories = [] }: { customCategories?: CategoryIte
               تظهر الأنواع الفرعية بعد اعتمادها إداريًا ونشر نشاط واحد منها على الأقل.
             </p>
             <nav aria-label="الأنواع المعتمدة ضمن أنشطة أخرى">
-              <CategoryCards categories={customCategories} compact />
+              <CategoryCards categories={customCategories} compact qaPreview={qaPreview} />
             </nav>
           </section>
         )}
@@ -103,11 +115,11 @@ function CategoryNav({ customCategories = [] }: { customCategories?: CategoryIte
 }
 
 /** Keep all core categories visible while optional custom types load. */
-export function CategoryChipsFallback() {
-  return <CategoryNav />
+export function CategoryChipsFallback({ qaPreview = false }: { qaPreview?: boolean }) {
+  return <CategoryNav qaPreview={qaPreview} />
 }
 
-export default async function CategoryChips() {
+export default async function CategoryChips({ qaPreview = false }: { qaPreview?: boolean }) {
   const builtInKeys = new Set(getPrimaryCategories().map((category) => normalizeLabel(category.label)))
   let approvedTypes: Awaited<ReturnType<typeof getApprovedHomeCustomBusinessTypes>> = []
 
@@ -115,7 +127,7 @@ export default async function CategoryChips() {
     approvedTypes = await getApprovedHomeCustomBusinessTypes()
   } catch {
     // Keep primary discovery navigation available when optional custom data is unavailable.
-    return <CategoryNav />
+    return <CategoryNav qaPreview={qaPreview} />
   }
 
   const customCategories: CategoryItem[] = approvedTypes
@@ -127,5 +139,5 @@ export default async function CategoryChips() {
       href: `/explore?customType=${encodeURIComponent(type.value)}`,
     }))
 
-  return <CategoryNav customCategories={customCategories} />
+  return <CategoryNav customCategories={customCategories} qaPreview={qaPreview} />
 }
