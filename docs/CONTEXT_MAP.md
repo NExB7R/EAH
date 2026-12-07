@@ -137,7 +137,7 @@
 | `account/privacy-section.tsx` | PrivacySection | "admin" | "user" — يغير نبرة النصوص |
 | `account/two-factor-section.tsx` | TwoFactorSection | — |
 | `ad-placement.tsx` | AdPlacement | — |
-| `ad-slot.tsx` | AdSlot | EAH — Ad Slot (display) |
+| `ad-slot.tsx` | AdSlot | — |
 | `admin/activity-feed.tsx` | ActivityFeed | — |
 | `admin/admin-advisor.tsx` | AdminAdvisor | — |
 | `ai-widget.tsx` | AiWidget | EAH — AI Widget (Floating Assistant) |
@@ -239,7 +239,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (177)
+## Lib (178)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -249,6 +249,7 @@
 | `actions/two-factor.ts` | setupTwoFactor, verifyTwoFactor, disableTwoFactor | — |
 | `ads/approval-schedule.ts` | resolveAdApprovalSchedule | Preserve the dates already submitted by the advertiser unless the admin |
 | `ads/placements.ts` | getAdSlotPlacement | — |
+| `ads/slot-capacity.ts` | getAdServingLimit | Resolve how many approved creatives may be served in a placement. |
 | `ai/admin-diagnostics.ts` | buildAdminAdvisorSnapshot, sanitizeAdminIncident, buildAdminAdvisorMessages | — |
 | `ai/agent.ts` | runAgent | EAH — AI Agent (loop: chat → tools → chat → final) |
 | `ai/business-advisor.ts` | analyzeBusiness | EAH — AI Business Advisor (Analysis Engine) |
