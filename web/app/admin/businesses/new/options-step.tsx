@@ -40,8 +40,8 @@ export default function OptionsStep({ data, owners, ownerLoadError = null, updat
             ))}
           </select>
           <span className={styles.hint}>
-            <UserIcon size={11} /> ربط حساب البايع اختياري. لو اخترت مشتريًا، النظام يجهّز حسابه
-            لإدارة النشاط المرتبط فقط. ولو سيبته فاضي، تقدر تربطه لاحقًا من الإدارة.
+            <UserIcon size={11} /> ربط حساب البايع اختياري تمامًا؛ مش مطلوب رقم هاتف المالك الشخصي.
+            تقدر تختار مستخدمًا موجودًا أو تحفظ النشاط بدون مالك وتربطه لاحقًا من الإدارة.
           </span>
         </label>
 
