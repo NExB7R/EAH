@@ -62,3 +62,12 @@ export function onlyPublicBusinessRows<T extends object>(rows: T[] | null): T[] 
     ? published
     : withoutQaFixtureBusinessRows(published)
 }
+
+
+/** A query flag alone is never sufficient to expose QA data. */
+export function canPreviewQaHomepage(
+  requested: boolean,
+  role: string | null | undefined,
+): boolean {
+  return requested && role === 'super_admin'
+}
