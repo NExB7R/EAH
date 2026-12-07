@@ -54,7 +54,7 @@ export default function NewRow({
             </div>
           </div>
 
-          <Link href="/new" className={styles.viewAll}>
+          <Link href={qaPreview ? '/new?qaPreview=1' : '/new'} className={styles.viewAll}>
             <span>شوف الكل</span>
             <ArrowLeftIcon size={16} />
           </Link>
