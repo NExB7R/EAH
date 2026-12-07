@@ -8,32 +8,32 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: clamp(430px, 66svh, 620px);
-  padding: 104px 16px 48px;
-  padding-top: calc(104px + env(safe-area-inset-top));
+  min-height: clamp(390px, 58svh, 560px);
+  padding: 92px 16px 36px;
+  padding-top: calc(92px + env(safe-area-inset-top));
   overflow: hidden;
   isolation: isolate;
 }
 
 @media (min-width: 640px) {
   .hero {
-    padding: 104px 24px 64px;
-    padding-top: calc(104px + env(safe-area-inset-top));
+    padding: 92px 24px 42px;
+    padding-top: calc(92px + env(safe-area-inset-top));
   }
 }
 
 @media (min-width: 1024px) {
   .hero {
-    min-height: clamp(500px, 70svh, 660px);
-    padding: 112px 24px 56px;
-    padding-top: calc(112px + env(safe-area-inset-top));
+    min-height: clamp(420px, 58svh, 580px);
+    padding: 100px 24px 44px;
+    padding-top: calc(100px + env(safe-area-inset-top));
   }
 }
 
 @media (min-width: 1440px) {
   .hero {
-    padding: 132px 32px 72px;
-    padding-top: calc(152px + env(safe-area-inset-top));
+    padding: 112px 32px 48px;
+    padding-top: calc(120px + env(safe-area-inset-top));
   }
 }
 
@@ -71,13 +71,13 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(14px, 2.2vw, 22px);
+  gap: clamp(11px, 1.8vw, 18px);
 }
 
 @media (min-width: 640px) {
   .content {
     max-width: 640px;
-    gap: 22px;
+    gap: 18px;
   }
 }
 
@@ -231,11 +231,11 @@
   }
   .hero {
     min-height: auto;
-    padding-top: calc(74px + env(safe-area-inset-top));
-    padding-bottom: 14px;
+    padding-top: calc(70px + env(safe-area-inset-top));
+    padding-bottom: 12px;
   }
   .content {
-    gap: 13px;
+    gap: 11px;
   }
   .hook {
     font-size: clamp(1.3rem, 5vw, 1.9rem);
@@ -260,7 +260,7 @@
 
 /* Category chips داخل الـ Hero */
 .categoryWrap {
-  margin-top: 4px;
+  margin-top: 0;
   width: 100%;
   max-width: 900px;
 }
