@@ -239,7 +239,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (176)
+## Lib (177)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -247,6 +247,7 @@
 | `actions/phone-search.ts` | searchCustomerByPhoneAction | The searcher ID comes only from the verified server session. |
 | `actions/privacy.ts` | updateMyPrivacySettings | — |
 | `actions/two-factor.ts` | setupTwoFactor, verifyTwoFactor, disableTwoFactor | — |
+| `ads/approval-schedule.ts` | resolveAdApprovalSchedule | Preserve the dates already submitted by the advertiser unless the admin |
 | `ads/placements.ts` | getAdSlotPlacement | — |
 | `ai/admin-diagnostics.ts` | buildAdminAdvisorSnapshot, sanitizeAdminIncident, buildAdminAdvisorMessages | — |
 | `ai/agent.ts` | runAgent | EAH — AI Agent (loop: chat → tools → chat → final) |
