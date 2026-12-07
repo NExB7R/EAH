@@ -28,7 +28,7 @@ export default function OffersStrip({ offers, qaPreview = false }: Props) {
             <h2 className={styles.title}>EAH العروض</h2>
           </div>
 
-          <Link href="/offers" className={styles.viewAll}>
+          <Link href={qaPreview ? '/offers?qaPreview=1' : '/offers'} className={styles.viewAll}>
             <span>شوف الكل</span>
             <ArrowLeftIcon size={16} />
           </Link>
