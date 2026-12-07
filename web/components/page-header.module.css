@@ -57,7 +57,7 @@
   height: 2px;
   width: 60%;
   max-width: 400px;
-  margin: 16px auto 0;
+  margin: 12px auto 0;
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -80,7 +80,7 @@
   justify-content: space-between;
   gap: 10px;
   max-width: 1200px;
-  margin: 20px auto 0;
+  margin: 14px auto 0;
   padding: 0 4px;
 }
 
@@ -106,7 +106,7 @@
 /* ─── Extra content (search/filters) ─── */
 .extra {
   max-width: 1200px;
-  margin: 16px auto 0;
+  margin: 12px auto 0;
 }
 
 /* ─── Mobile ─── */
@@ -122,6 +122,7 @@
 
   .neonLine {
     width: 70%;
+    margin-top: 10px;
   }
 }
 
