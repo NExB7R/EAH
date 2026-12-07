@@ -211,17 +211,16 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
   return (
     <main className={`${styles.page} ${hasFixedCta ? styles.withFixedCta : ''}`}>
-      <BusinessCache slug={business.slug} detail={detail} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          // escape < → \u003c يمنع XSS لو اسم النشاط فيه </script>
-          __html: JSON.stringify(buildJsonLd(business, contacts)).replace(
-            /</g,
-            '\\u003c',
-          ),
-        }}
-      />
+            {!isQaPreview && <BusinessCache slug={business.slug} detail={detail} />}
+      {!isQaPreview && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            // escape < → \\u003c يمنع XSS لو اسم النشاط فيه </script>
+            __html: JSON.stringify(buildJsonLd(business, contacts)).replace(/</g, '\\\\u003c'),
+          }}
+        />
+      )}
       <div className={styles.container}>
         {isQaPreview && (
           <aside className={styles.qaPreviewNotice} role="status">
