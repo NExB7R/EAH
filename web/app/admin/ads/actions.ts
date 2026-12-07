@@ -373,9 +373,16 @@ export async function rejectAd(id: string, reason: string): Promise<Result> {
 
   const parsedId = idSchema.safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الإعلان غير صحيح' }
-  const parsedReason = z.string().trim().max(300, 'سبب الرفض طويل').safeParse(reason)
-  if (!parsedReason.success) return { ok: false, error: parsedReason.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
-  const cleanReason = parsedReason.data || 'بدون سبب محدد'
+  const parsedReason = z
+    .string()
+    .trim()
+    .min(8, 'سبب الرفض لازم يكون واضحًا (8 أحرف على الأقل)')
+    .max(300, 'سبب الرفض طويل')
+    .safeParse(reason)
+  if (!parsedReason.success) {
+    return { ok: false, error: parsedReason.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
+  }
+  const cleanReason = parsedReason.data
 
   const { data: updated, error } = await auth.ctx.supabase
     .from('ads')
@@ -474,6 +481,7 @@ export async function deleteAd(id: string): Promise<Result> {
   if (!deleted) return invalidTransition()
   await finishModeration(deleted.id, 'ad.delete')
   revalidatePath('/admin/ads')
+  revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')
   return { ok: true, id: deleted.id }
 }
