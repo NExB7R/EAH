@@ -115,7 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </SiteChromeGate>
           <OfflineBadge />
           <SwRegister />
-          <Analytics />
+          {process.env.VERCEL === '1' && <Analytics />}
         </GeoProvider>
       </body>
     </html>
