@@ -246,15 +246,15 @@ async function HomeSections({
       )}
       {flags.nearby_enabled && nearby.length > 0 && (
         <div id="nearby">
-          <NearbyGrid businesses={nearby} favoriteIds={favoriteIds} />
+          <NearbyGrid businesses={nearby} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
         </div>
       )}
       {flags.featured_enabled && featured.length > 0 && (
-        <FeaturedBento businesses={featured} />
+        <FeaturedBento businesses={featured} qaPreview={showQaPreview} />
       )}
       {flags.trends_enabled && trending.length >= 2 && (
         <div id="trending">
-          <TrendingRow businesses={trending} favoriteIds={favoriteIds} />
+          <TrendingRow businesses={trending} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
         </div>
       )}
       {homeBannerSlot && (
@@ -264,7 +264,7 @@ async function HomeSections({
       )}
       {flags.offers_enabled && offers.length > 0 && (
         <div id="offers">
-          <OffersStrip offers={offers} />
+          <OffersStrip offers={offers} qaPreview={showQaPreview} />
         </div>
       )}
       {homeFeedSlot && (
@@ -274,7 +274,7 @@ async function HomeSections({
       )}
       {flags.new_enabled && newOnes.length > 0 && (
         <div id="new">
-          <NewRow businesses={newOnes} favoriteIds={favoriteIds} />
+          <NewRow businesses={newOnes} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
         </div>
       )}
       {allRaw.length > 0 && (
