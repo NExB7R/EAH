@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import Link from 'next/link'
 import {
+  AlertIcon,
   ArrowLeftIcon,
   CrownGoldIcon,
   GiftIcon,
@@ -186,5 +187,41 @@ export function HomeSectionsFallback() {
         <span />
       </div>
     </section>
+  )
+}
+
+
+export function HomeQaPreviewBanner({
+  businessCount,
+  offerCount,
+}: {
+  businessCount: number
+  offerCount: number
+}) {
+  return (
+    <aside className={styles.qaPreviewBanner} aria-label="وضع المعاينة التجريبية">
+      <span className={styles.qaPreviewIcon} aria-hidden="true">
+        <AlertIcon size={19} />
+      </span>
+      <div className={styles.qaPreviewCopy}>
+        <div className={styles.qaPreviewHeading}>
+          <strong>وضع المعاينة التجريبية</strong>
+          <span>{businessCount} نشاط · {offerCount} عرض</span>
+        </div>
+        <p>
+          هذه سجلات اختبار وليست أنشطة حقيقية. لا تستخدم بياناتها للتواصل أو الشراء أو إصدار أحكام على
+          نشاط فعلي.
+        </p>
+      </div>
+      <div className={styles.qaPreviewActions}>
+        <Link href="/admin/businesses/new" className={styles.qaPreviewPrimary}>
+          أضف أول نشاط حقيقي
+          <ArrowLeftIcon size={14} />
+        </Link>
+        <Link href="/" className={styles.qaPreviewSecondary}>
+          العودة للعرض العام
+        </Link>
+      </div>
+    </aside>
   )
 }
