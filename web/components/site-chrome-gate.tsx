@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 const HIDDEN: Record<string, string[]> = {
   footer: ['/auth'],
-  mobile: ['/auth', '/admin', '/merchant'],
+  mobile: ['/auth', '/admin', '/merchant', '/businesses'],
 }
 
 type Props = {
