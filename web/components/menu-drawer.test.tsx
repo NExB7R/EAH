@@ -30,7 +30,7 @@ vi.mock('./global-share-action', () => ({
 }))
 
 describe('MenuDrawer trust navigation', () => {
-  it('places public trust guidance in its own section', () => {
+  it('places public trust standards with EAH information', () => {
     render(
       <MenuDrawer
         open
@@ -45,13 +45,13 @@ describe('MenuDrawer trust navigation', () => {
       />,
     )
 
-    const trustLink = screen.getByRole('link', { name: 'الثقة والشفافية' })
+    const trustLink = screen.getByRole('link', { name: 'معايير الثقة والتوثيق' })
 
-    expect(screen.getAllByText('الثقة والشفافية')).toHaveLength(2)
     expect(trustLink).toHaveAttribute('href', '/trust')
     expect(trustLink).toHaveAttribute('aria-current', 'page')
-    expect(trustLink.closest('details')).toBeNull()
-    expect(screen.getAllByRole('link', { name: 'الثقة والشفافية' })).toHaveLength(1)
+    expect(trustLink.closest('ul')?.textContent).toContain('مين إحنا')
+    expect(trustLink.closest('ul')?.textContent).toContain('مركز المساعدة')
+    expect(screen.queryByText('الثقة والشفافية')).not.toBeInTheDocument()
   })
 })
 
