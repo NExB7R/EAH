@@ -215,3 +215,19 @@
     width: 60px;
   }
 }
+
+
+.categoryAdWrap {
+  width: 100%;
+  margin: 16px 0 20px;
+}
+
+.categoryAdWrap > * {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .categoryAdWrap {
+    margin: 12px 0 16px;
+  }
+}

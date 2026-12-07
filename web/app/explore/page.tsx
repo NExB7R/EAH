@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import AdSlot from '@/components/ad-slot'
+import { getActiveAdsForSlot } from '@/lib/data/ads'
 import Link from 'next/link'
 import ExploreSearch from '@/components/explore-search'
 import ExploreFilters from '@/components/explore-filters'
@@ -65,6 +67,7 @@ export default async function ExplorePage({
   const suggest = params.suggest === '1'
   const filters = parseFilters(params as Record<string, string | undefined>)
   const resultSort = resolveResultSort(Boolean(q), params.sort, filters)
+  const hasCategoryContext = Boolean(customType || filters.types.length === 1)
 
   // Use an independent exact count to distinguish a genuinely empty catalogue
   // from a failed list read. Keep custom-type counts scoped to approved activities.
@@ -74,12 +77,14 @@ export default async function ExplorePage({
     customBusinessesResult,
     customCountResult,
     activeAreasResult,
+    categoryAdsResult,
   ] = await Promise.allSettled([
     getPublishedBusinesses(500),
     getPublishedBusinessCount(),
     customType ? getPublishedBusinesses(500, customType) : Promise.resolve(null),
     customType ? getPublishedBusinessCount({ approvedCustomType: customType }) : Promise.resolve(null),
     getActiveAreas(),
+    hasCategoryContext ? getActiveAdsForSlot('category_banner') : Promise.resolve([]),
   ])
 
   const publicBusinesses = allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
@@ -99,6 +104,7 @@ export default async function ExplorePage({
     : null
   const customTypeCount = customCountResult.status === 'fulfilled' ? customCountResult.value : null
   const activeAreas = activeAreasResult.status === 'fulfilled' ? activeAreasResult.value : []
+  const categoryAds = categoryAdsResult.status === 'fulfilled' ? categoryAdsResult.value : []
 
   const selectedBusinesses = customType ? (customTypeBusinesses ?? []) : allBusinesses
   const selectedCount = customType ? customTypeCount : allCount
@@ -204,6 +210,12 @@ export default async function ExplorePage({
 
         {phoneResult && phoneResult.ok && phoneResult.found && (
           <PhoneResultCard result={phoneResult} />
+        )}
+
+        {hasCategoryContext && categoryAds.length > 0 && businesses.length > 0 && (
+          <div className={styles.categoryAdWrap}>
+            <AdSlot ads={categoryAds} variant="banner" />
+          </div>
         )}
 
         {catalogueUnavailable ? (
