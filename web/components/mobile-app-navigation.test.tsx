@@ -21,15 +21,13 @@ vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname(),
 }))
 
-const session = (role: string): UserSession => ({
-  userId: 'user-1',
-  role: role as UserSession['role'],
-  displayName: 'اختبار',
-  avatarUrl: null,
-  isVerified: false,
-  isPaidMember: false,
-  notifCount: 0,
-})
+const session = (role: string): UserSession =>
+  ({
+    userId: 'user-1',
+    role: role as UserSession['role'],
+    displayName: 'اختبار',
+    avatarUrl: null,
+  }) as UserSession
 
 describe('MobileAppNavigation', () => {
   it('exposes the five primary mobile destinations and marks the current page', () => {
