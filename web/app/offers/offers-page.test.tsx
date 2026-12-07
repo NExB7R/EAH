@@ -48,7 +48,7 @@ describe('OffersPage availability states', () => {
     vi.mocked(getActiveOffers).mockResolvedValue([])
     vi.mocked(getActiveOfferCount).mockResolvedValue(0)
 
-    render(await OffersPage())
+    render(await OffersPage({ searchParams: Promise.resolve({}) }))
 
     expect(screen.getByRole('heading', { name: 'لسه مفيش عروض متاحة' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -62,7 +62,7 @@ describe('OffersPage availability states', () => {
     vi.mocked(getActiveOffers).mockResolvedValue([])
     vi.mocked(getActiveOfferCount).mockResolvedValue(null)
 
-    render(await OffersPage())
+    render(await OffersPage({ searchParams: Promise.resolve({}) }))
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'تعذّر تحميل العروض' })).toBeInTheDocument()
@@ -85,7 +85,7 @@ describe('OffersPage availability states', () => {
     ])
     vi.mocked(getActiveOfferCount).mockResolvedValue(null)
 
-    render(await OffersPage())
+    render(await OffersPage({ searchParams: Promise.resolve({}) }))
 
     expect(screen.getByTestId('offer-card')).toHaveTextContent('عرض اختبار محلي')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -95,7 +95,7 @@ describe('OffersPage availability states', () => {
     vi.mocked(getActiveOffers).mockResolvedValue([])
     vi.mocked(getActiveOfferCount).mockResolvedValue(2)
 
-    render(await OffersPage())
+    render(await OffersPage({ searchParams: Promise.resolve({}) }))
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'تعذّر تحميل العروض' })).toBeInTheDocument()
@@ -105,7 +105,7 @@ describe('OffersPage availability states', () => {
     vi.mocked(getActiveOffers).mockRejectedValue(new Error('temporary offers read failure'))
     vi.mocked(getActiveOfferCount).mockResolvedValue(0)
 
-    render(await OffersPage())
+    render(await OffersPage({ searchParams: Promise.resolve({}) }))
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'تعذّر تحميل العروض' })).toBeInTheDocument()
