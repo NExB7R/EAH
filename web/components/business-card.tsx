@@ -33,6 +33,7 @@ type Props = {
   context?: CardContext
   rank?: number
   isFavorite?: boolean
+  qaPreview?: boolean
 }
 
 type TypeMeta = { label: string; Icon: typeof UtensilsIcon }
@@ -59,6 +60,7 @@ export default function BusinessCard({
   context,
   rank,
   isFavorite = false,
+  qaPreview = false,
 }: Props) {
   const typeMeta = TYPE_META[business.business_type] ?? TYPE_META.misc!
   const TypeIcon = typeMeta.Icon
@@ -84,7 +86,7 @@ export default function BusinessCard({
 
   return (
     <Link
-      href={'/businesses/' + business.slug}
+      href={`/businesses/${business.slug}${qaPreview ? '?qaPreview=1' : ''}`}
       className={[styles.card, styles[tone], variant === 'featured' && styles.featured]
         .filter(Boolean)
         .join(' ')}
