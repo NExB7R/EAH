@@ -2,6 +2,8 @@ import { getUserSession } from './user'
 import { getAdminQaPreviewBusinesses, getAdminQaPreviewOffers } from './businesses'
 import { canPreviewQaHomepage } from './published-business-pool'
 
+export { mergeQaPreviewById } from './admin-qa-preview-utils'
+
 /**
  * Resolve an explicit QA preview request against the current server session.
  * The query string is only a request; the service readers are called only
@@ -24,12 +26,3 @@ export async function getAdminQaPreviewData(requested: boolean) {
   return { enabled: true, businesses, offers } as const
 }
 
-export function mergeQaPreviewById<T extends { id: string }>(
-  publicRows: readonly T[],
-  previewRows: readonly T[],
-): T[] {
-  const rows = new Map<string, T>()
-  for (const row of publicRows) rows.set(row.id, row)
-  for (const row of previewRows) rows.set(row.id, row)
-  return [...rows.values()]
-}
