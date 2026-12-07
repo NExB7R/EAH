@@ -3,7 +3,10 @@ import EmptyState from '@/components/empty-state'
 import { StoreIcon } from '@/components/icons'
 import { homeMetadata, organizationJsonLd, websiteJsonLd } from './home-metadata'
 import HomeHero from '@/components/home-hero'
-import HomeDirectoryEmpty, { HomeSectionsFallback } from '@/components/home-directory-empty'
+import HomeDirectoryEmpty, {
+  HomeQaPreviewBanner,
+  HomeSectionsFallback,
+} from '@/components/home-directory-empty'
 import FeaturedBento from '@/components/featured-bento'
 import TrendingRow from '@/components/trending-row'
 import OffersStrip from '@/components/offers-strip'
@@ -19,6 +22,8 @@ import {
   getNewBusinesses,
   getTrendingBusinesses,
   getActiveOffers,
+  getAdminQaPreviewBusinesses,
+  getAdminQaPreviewOffers,
 } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
 import { DEFAULT_FLAGS, getFeatureFlags } from '@/lib/features'
@@ -29,6 +34,7 @@ import { getActiveAdsForSlot } from '@/lib/data/ads'
 import { getAdSlots } from '@/lib/data/subscriptions'
 import { fairOrder, fairOrderOffers } from '@/lib/fair-ranking'
 import { isOpenNow } from '@/lib/data/businesses'
+import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
 import { filterInAppOrderBusinesses } from '@/lib/search/online-orders'
 import type { Business } from '@/lib/data'
 
@@ -37,7 +43,7 @@ export const metadata = homeMetadata
 export const dynamic = 'force-dynamic'
 
 type Props = {
-  searchParams: Promise<{ type?: string; scroll?: string; chip?: string }>
+  searchParams: Promise<{ type?: string; scroll?: string; chip?: string; qaPreview?: string }>
 }
 
 export default async function Home({ searchParams }: Props) {
@@ -60,10 +66,27 @@ export default async function Home({ searchParams }: Props) {
         <PersonalizedHomeHero />
       </Suspense>
       <Suspense fallback={<HomeSectionsFallback />}>
-        <HomeSections typeFilter={params.type} />
+        <HomeSections
+          typeFilter={params.type}
+          qaPreviewRequested={params.qaPreview === '1'}
+        />
       </Suspense>
     </main>
   )
+}
+
+function mergeUniqueBusinesses<T extends { id: string }>(...groups: T[][]): T[] {
+  const unique = new Map<string, T>()
+  for (const group of groups) {
+    for (const business of group) unique.set(business.id, business)
+  }
+  return [...unique.values()]
+}
+
+function isWithinPromotionWindow(until: string | null): boolean {
+  if (!until) return true
+  const timestamp = Date.parse(until)
+  return Number.isFinite(timestamp) && timestamp >= Date.now()
 }
 
 // Keep the public hero visible while optional session/business personalization resolves.
@@ -73,21 +96,30 @@ async function PersonalizedHomeHero() {
   return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} />
 }
 
-async function HomeSections({ typeFilter }: { typeFilter?: string }) {
+async function HomeSections({
+  typeFilter,
+  qaPreviewRequested,
+}: {
+  typeFilter?: string
+  qaPreviewRequested: boolean
+}) {
   const session = await getUserSession().catch(() => null)
+  const showQaPreview = canPreviewQaHomepage(qaPreviewRequested, session?.role ?? null)
   const [
-    allRaw,
+    allPublicRaw,
     publishedCount,
-    featuredRaw,
-    newRaw,
-    trendingRaw,
-    rawOffers,
+    featuredPublicRaw,
+    newPublicRaw,
+    trendingPublicRaw,
+    publicOffers,
     flags,
     homeBanner,
     homeFeed,
     homeFooter,
     adSlots,
     favoriteIds,
+    qaPreviewBusinesses,
+    qaPreviewOffers,
   ] = await Promise.all([
     getPublishedBusinesses().catch(() => []),
     getPublishedBusinessCount().catch(() => null),
@@ -103,7 +135,30 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
     session
       ? getFavoriteIds(session.userId).catch(() => new Set<string>())
       : Promise.resolve(new Set<string>()),
+    getAdminQaPreviewBusinesses(showQaPreview, 100).catch(() => []),
+    getAdminQaPreviewOffers(showQaPreview, 30).catch(() => []),
   ])
+
+  const allRaw = mergeUniqueBusinesses(allPublicRaw, qaPreviewBusinesses)
+  const featuredRaw = mergeUniqueBusinesses(
+    featuredPublicRaw,
+    qaPreviewBusinesses.filter(
+      (business) => business.is_featured && isWithinPromotionWindow(business.featured_until),
+    ),
+  )
+  const newRaw = mergeUniqueBusinesses(
+    newPublicRaw,
+    qaPreviewBusinesses.filter(
+      (business) => business.is_new_project && isWithinPromotionWindow(business.new_until),
+    ),
+  )
+  const trendingRaw = mergeUniqueBusinesses(
+    trendingPublicRaw,
+    qaPreviewBusinesses.filter((business) => business.velocity_score > 0),
+  )
+  const rawOffers = [
+    ...new Map([...publicOffers, ...qaPreviewOffers].map((offer) => [offer.id, offer])).values(),
+  ]
 
   // ─── الفلترة ───
   const applyHomeFilter = (businesses: Business[]) => {
@@ -157,6 +212,12 @@ async function HomeSections({ typeFilter }: { typeFilter?: string }) {
 
   return (
     <>
+      {showQaPreview && (
+        <HomeQaPreviewBanner
+          businessCount={qaPreviewBusinesses.length}
+          offerCount={qaPreviewOffers.length}
+        />
+      )}
       {allRaw.length === 0 && (
         <HomeDirectoryEmpty
           status={publishedCount === 0 ? 'empty' : 'unavailable'}
