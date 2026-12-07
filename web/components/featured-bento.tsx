@@ -54,7 +54,7 @@ export default function FeaturedBento({ businesses, qaPreview = false }: Props) 
             <h2 className={styles.title}>EAH المميز</h2>
           </div>
 
-          <Link href="/featured" className={styles.viewAll}>
+          <Link href={qaPreview ? '/featured?qaPreview=1' : '/featured'} className={styles.viewAll}>
             <span>شوف الكل</span>
             <ArrowLeftIcon size={16} />
           </Link>
