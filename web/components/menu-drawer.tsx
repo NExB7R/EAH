@@ -73,11 +73,6 @@ const PUBLIC_ITEMS: MenuItem[] = [
   { href: '/find', label: 'ابحث برقم', Icon: UserIcon },
 ]
 
-// ─── معلومات الثقة العامة — منفصلة عن سمعة نشاط البايع ───
-const TRUST_ITEMS: MenuItem[] = [
-  { href: '/trust', label: 'الثقة والشفافية', Icon: ShieldCheckIcon },
-]
-
 // ─── روابط الحساب المشتركة (المشتري والبايع) ───
 const ACCOUNT_ITEMS: MenuItem[] = [
   { href: '/account', label: 'نظرة عامة', Icon: LayoutDashboardIcon },
@@ -121,6 +116,7 @@ const SELLER_ONBOARDING_ITEMS: MenuItem[] = [
 // ─── Admin ───
 const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin', label: 'لوحة التحكم', Icon: LayoutDashboardIcon },
+  { href: '/?qaPreview=1', label: 'معاينة الرئيسية ببيانات الاختبار', Icon: LayoutDashboardIcon },
   { href: '/admin/analytics', label: 'التحليلات', Icon: TrendingUpIcon },
   { href: '/admin/health', label: 'صحة النظام', Icon: ShieldCheckIcon },
   { href: '/admin/studio', label: 'الاستوديو', Icon: SparklesIcon },
@@ -145,6 +141,7 @@ const ADMIN_ITEMS: MenuItem[] = [
 
 const BOTTOM_ITEMS: MenuItem[] = [
   { href: '/about', label: 'مين إحنا', Icon: InfoIcon },
+  { href: '/trust', label: 'معايير الثقة والتوثيق', Icon: ShieldCheckIcon },
   { href: '/faq', label: 'الأسئلة الشائعة', Icon: HelpCircleIcon },
   { href: '/help', label: 'مركز المساعدة', Icon: HelpCircleIcon },
   { href: '/contact', label: 'تواصل معانا', Icon: WhatsAppIcon },
@@ -160,7 +157,6 @@ const LEGAL_ITEMS: MenuItem[] = [
 
 const ALL_MENU_ITEMS: MenuItem[] = [
   ...PUBLIC_ITEMS,
-  ...TRUST_ITEMS,
   ...ACCOUNT_ITEMS,
   ...SELLER_SECTION,
   ...SELLER_ONBOARDING_ITEMS,
@@ -271,7 +267,7 @@ const ADMIN_GROUPS: MenuGroupDefinition[] = [
     label: 'نظرة عامة وصحة المنصة',
     Icon: LayoutDashboardIcon,
     items: ADMIN_ITEMS.filter(({ href }) =>
-      ['/admin', '/admin/analytics', '/admin/health', '/admin/studio'].includes(href),
+      ['/admin', '/admin/analytics', '/admin/health', '/admin/studio', '/?qaPreview=1'].includes(href),
     ),
   },
   {
@@ -656,30 +652,6 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
               ))}
             </>
           )}
-
-          {/* معلومات عامة عن التوثيق والتقييمات؛ منفصلة عن نقاط المشاركة */}
-          <div className={styles.divider} />
-          <div className={styles.sectionLabel}>
-            <ShieldCheckIcon size={14} />
-            <span>الثقة والشفافية</span>
-          </div>
-          <ul className={styles.list}>
-            {TRUST_ITEMS.map(({ href, label, Icon }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className={styles.item}
-                  aria-current={activeHref === href ? 'page' : undefined}
-                  onClick={onClose}
-                >
-                  <span className={styles.itemIcon}>
-                    <Icon size={20} />
-                  </span>
-                  <span>{label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
 
           {/* معلومات المنصة والمساعدة */}
           <div className={styles.divider} />
