@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { resolveAdApprovalSchedule } from '@/lib/ads/approval-schedule'
+import { createNotification } from '@/lib/notifications/server'
 import { parseCairoLocalDateTime } from '@/lib/utils/timezone'
 import { logAudit } from '@/lib/logging/audit'
 import { createServiceClient } from '@/lib/supabase/service'
@@ -59,6 +60,39 @@ async function finishModeration(id: string, action: string, metadata?: Record<st
     entityId: id,
     metadata,
   })
+}
+
+async function notifyAdOwner(
+  id: string,
+  notification: { title: string; body: string; tag: string },
+): Promise<void> {
+  try {
+    const serviceSupabase = createServiceClient()
+    const { data: ad, error } = await serviceSupabase
+      .from('ads')
+      .select('owner_profile_id')
+      .eq('id', id)
+      .maybeSingle()
+
+    if (error || !ad?.owner_profile_id) return
+
+    const result = await createNotification({
+      userId: ad.owner_profile_id,
+      type: 'admin',
+      title: notification.title,
+      body: notification.body,
+      deepLink: '/merchant/ads',
+      pushTag: notification.tag,
+    })
+    if (!result.ok) {
+      console.error('[admin-ads] merchant notification could not be saved')
+    }
+  } catch (error) {
+    console.error(
+      '[admin-ads] merchant notification failed:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+  }
 }
 
 export async function updateAdSlotBasePrice(
@@ -321,6 +355,11 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
     payment_confirmed: true,
     payment_mode: 'manual_admin_confirmation',
   })
+  await notifyAdOwner(updated.id, {
+    title: 'تم اعتماد إعلانك',
+    body: 'وافقت إدارة EAH على إعلانك. تابع موعد وحالة العرض من لوحة الإعلانات.',
+    tag: `ad-${updated.id}-approved`,
+  })
 
   revalidatePath('/admin/ads')
   revalidatePath('/merchant/ads')
@@ -350,6 +389,11 @@ export async function rejectAd(id: string, reason: string): Promise<Result> {
   if (!updated) return invalidTransition()
 
   await finishModeration(updated.id, 'ad.reject', { reason: cleanReason })
+  await notifyAdOwner(updated.id, {
+    title: 'طلب الإعلان يحتاج تعديل',
+    body: `سبب الرفض: ${cleanReason}`,
+    tag: `ad-${updated.id}-rejected`,
+  })
   revalidatePath('/admin/ads')
   revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')
@@ -373,6 +417,11 @@ export async function pauseAd(id: string): Promise<Result> {
   if (error) return { ok: false, error: 'تعذر إيقاف الإعلان. حاول تاني.' }
   if (!updated) return invalidTransition()
   await finishModeration(updated.id, 'ad.pause')
+  await notifyAdOwner(updated.id, {
+    title: 'تم إيقاف إعلانك مؤقتًا',
+    body: 'أوقفت إدارة EAH عرض إعلانك مؤقتًا. تواصل مع الإدارة لمزيد من التفاصيل.',
+    tag: `ad-${updated.id}-paused`,
+  })
   revalidatePath('/admin/ads')
   revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')
@@ -396,6 +445,11 @@ export async function resumeAd(id: string): Promise<Result> {
   if (error) return { ok: false, error: 'تعذر استئناف الإعلان. حاول تاني.' }
   if (!updated) return invalidTransition()
   await finishModeration(updated.id, 'ad.resume')
+  await notifyAdOwner(updated.id, {
+    title: 'تم استئناف إعلانك',
+    body: 'عاد إعلانك إلى حالة العرض. تابع موعده من لوحة الإعلانات.',
+    tag: `ad-${updated.id}-resumed`,
+  })
   revalidatePath('/admin/ads')
   revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')

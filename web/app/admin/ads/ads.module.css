@@ -967,3 +967,35 @@
   outline: 2px solid var(--gold-light);
   outline-offset: 3px;
 }
+
+
+.slotCapacity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  margin: 10px 0 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--purple-2-15);
+  border-radius: var(--radius-10);
+  color: var(--text-tertiary);
+  background: rgba(10, 5, 20, 0.34);
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
+.slotCapacity strong {
+  color: var(--gold-light);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.slotCapacity[data-at-capacity='true'] {
+  border-color: rgba(253, 186, 116, 0.4);
+  background: rgba(253, 186, 116, 0.07);
+}
+
+.slotCapacity[data-at-capacity='true'] strong,
+.slotCapacity[data-at-capacity='true'] span:last-child {
+  color: #fdba74;
+}

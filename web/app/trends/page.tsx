@@ -26,7 +26,7 @@ export default async function TrendsPage({
   const [trendingResult, countResult, adsResult] = await Promise.allSettled([
     getTrendingBusinesses(200),
     getPublishedBusinessCount(),
-    getActiveAdsForSlot('trend_pin', 1),
+    getActiveAdsForSlot('trend_pin'),
   ])
   const publicRows = trendingResult.status === 'fulfilled' ? trendingResult.value : []
   const raw = mergeQaPreviewById(

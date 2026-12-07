@@ -1,5 +1,6 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
+import { getAdServingLimit } from '@/lib/ads/slot-capacity'
 import { createServiceClient } from '@/lib/supabase/service'
 import { createClient } from '@/lib/supabase/server'
 import {
@@ -55,7 +56,7 @@ export type AdminAd = MerchantAd & {
 // ─── Public: إعلانات نشطة لـ slot معين ───
 
 export const getActiveAdsForSlot = unstable_cache(
-  async (slotCode: AdSlotCode, limit = 3): Promise<ActiveAd[]> => {
+  async (slotCode: AdSlotCode, limit?: number): Promise<ActiveAd[]> => {
     let supabase: ReturnType<typeof createServiceClient>
     try {
       supabase = createServiceClient()
@@ -69,7 +70,7 @@ export const getActiveAdsForSlot = unstable_cache(
 
     const { data: slot, error: slotError } = await supabase
       .from('ad_slots')
-      .select('id')
+      .select('id, max_concurrent')
       .eq('code', slotCode)
       .eq('is_active', true)
       .maybeSingle()
@@ -81,7 +82,7 @@ export const getActiveAdsForSlot = unstable_cache(
     if (!slot) return []
 
     const now = new Date().toISOString()
-    const safeLimit = Number.isInteger(limit) ? Math.max(1, Math.min(limit, 10)) : 3
+    const safeLimit = getAdServingLimit(limit, Number(slot.max_concurrent ?? 1))
     const { data, error } = await supabase
       .from('ads')
       .select(

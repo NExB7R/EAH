@@ -10,6 +10,7 @@ import styles from './ads.module.css'
 
 type Props = {
   slot: SlotOption
+  liveAdsCount: number
   durationPrices: AdminAdSlotPrice[]
   durationPricingAvailable: boolean
 }
@@ -26,6 +27,7 @@ const DURATION_DAYS = [14, 30, 90] as const
 
 export default function SlotPriceEditor({
   slot,
+  liveAdsCount,
   durationPrices,
   durationPricingAvailable,
 }: Props) {
@@ -136,6 +138,12 @@ export default function SlotPriceEditor({
       </p>
       {placement && <p className={styles.slotPlacement}>{placement.placement}</p>}
       {slot.description && <p className={styles.slotDesc}>{slot.description}</p>}
+
+      <div className={styles.slotCapacity} data-at-capacity={liveAdsCount >= slot.max_concurrent}>
+        <span>المعروض الآن</span>
+        <strong>{liveAdsCount.toLocaleString('ar-EG')} / {slot.max_concurrent.toLocaleString('ar-EG')}</strong>
+        <span>{liveAdsCount >= slot.max_concurrent ? 'وصلت السعة الحالية' : 'توجد سعة عرض متبقية'}</span>
+      </div>
 
       <div className={styles.slotPrice}>
         {savedPrice > 0 ? (

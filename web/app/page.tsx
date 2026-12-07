@@ -134,9 +134,9 @@ async function HomeSections({
     getTrendingBusinesses(80).catch(() => []),
     getActiveOffers(30).catch(() => []),
     getFeatureFlags().catch(() => DEFAULT_FLAGS),
-    getActiveAdsForSlot('home_banner', 1).catch(() => []),
-    getActiveAdsForSlot('home_feed', 1).catch(() => []),
-    getActiveAdsForSlot('home_footer', 1).catch(() => []),
+    getActiveAdsForSlot('home_banner').catch(() => []),
+    getActiveAdsForSlot('home_feed').catch(() => []),
+    getActiveAdsForSlot('home_footer').catch(() => []),
     getAdSlots().catch(() => []),
     session
       ? getFavoriteIds(session.userId).catch(() => new Set<string>())
