@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
   getBusinessDetail,
+  getAdminQaPreviewBusinessDetail,
   isBusinessOwner,
   getBusinessReviews,
   getSimilarBusinesses,
@@ -34,15 +35,22 @@ export const dynamic = 'force-dynamic'
 
 type Props = {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ review?: string | string[] }>
+  searchParams: Promise<{ review?: string | string[]; qaPreview?: string }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params
-  const detail = await getBusinessDetail(slug)
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ slug }, { qaPreview }, session] = await Promise.all([
+    params,
+    searchParams,
+    getUserSession().catch(() => null),
+  ])
+  const isQaPreview = qaPreview === '1' && session?.role === 'super_admin'
+  const detail = isQaPreview
+    ? await getAdminQaPreviewBusinessDetail(slug, true)
+    : await getBusinessDetail(slug)
 
   if (!detail) {
-    return { title: 'مش موجود' }
+    return { title: 'مش موجود', robots: { index: false, follow: false } }
   }
 
   const { business } = detail
@@ -52,6 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       business.description ??
       business.hook ??
       `${business.name} — ${getBusinessTypeLabel(business)} في ${business.area ?? 'شبين القناطر'}`,
+    ...(isQaPreview ? { robots: { index: false, follow: false } } : {}),
   }
 }
 
@@ -137,21 +146,27 @@ function buildJsonLd(
 }
 
 export default async function BusinessPage({ params, searchParams }: Props) {
-  const [{ slug }, { review: reviewQuery }] = await Promise.all([params, searchParams])
-  const shouldOpenReviews = reviewQuery === '1'
+  const [{ slug }, { review: reviewQuery, qaPreview }, session] = await Promise.all([
+    params,
+    searchParams,
+    getUserSession(),
+  ])
+  const isQaPreview = qaPreview === '1' && session?.role === 'super_admin'
+  const shouldOpenReviews = reviewQuery === '1' && !isQaPreview
 
-  const detail = await getBusinessDetail(slug)
+  const detail = isQaPreview
+    ? await getAdminQaPreviewBusinessDetail(slug, true)
+    : await getBusinessDetail(slug)
   if (!detail) notFound()
 
   const { business, contacts } = detail
 
-  const [reviews, similar, session, flags, offers, comments] = await Promise.all([
-    getBusinessReviews(business.id, 50),
-    getSimilarBusinesses(business.id, business.business_type, 8),
-    getUserSession(),
+  const [reviews, similar, flags, offers, comments] = await Promise.all([
+    isQaPreview ? Promise.resolve([]) : getBusinessReviews(business.id, 50),
+    isQaPreview ? Promise.resolve([]) : getSimilarBusinesses(business.id, business.business_type, 8),
     getFeatureFlags(),
-    getBusinessOffers(business.id, 6),
-    getComments(business.id),
+    isQaPreview ? Promise.resolve([]) : getBusinessOffers(business.id, 6),
+    isQaPreview ? Promise.resolve([]) : getComments(business.id),
   ])
 
   const computedReviewStats = computeReviewStats(reviews)
@@ -160,8 +175,8 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     count: business.rating_count,
     avg: business.rating_avg,
   }
-  const isLoggedIn = !!session
-  const [isOwner, isFavorite, isFollowing] = session
+  const isLoggedIn = Boolean(session) && !isQaPreview
+  const [isOwner, isFavorite, isFollowing] = session && !isQaPreview
     ? await Promise.all([
         isBusinessOwner(business.id, session.userId),
         getUserActivity(business.id, session.userId, 'favorite'),
@@ -171,16 +186,20 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
   const followingRootIds =
     session && comments.length > 0 ? await getMyFollowingRootIds(business.id, session.userId) : []
-  const userReview = session && isLoggedIn ? await getUserReview(business.id, session.userId) : null
+  const userReview = session && isLoggedIn && !isQaPreview
+    ? await getUserReview(business.id, session.userId)
+    : null
   const hasReviewed = !!userReview
   const canReview =
-    session && !isOwner ? await hasDeliveredOrderForReview(business.id, session.userId) : false
+    session && !isOwner && !isQaPreview
+      ? await hasDeliveredOrderForReview(business.id, session.userId)
+      : false
 
   // Deterministic Fisher–Yates: choose four from the full similar-business pool.
   const seededSimilar = seededShuffle(similar, business.id).slice(0, 4)
 
   const isOpen = business.is_open
-  const ordersEnabled = flags.orders_enabled && business.accepts_orders
+  const ordersEnabled = !isQaPreview && flags.orders_enabled && business.accepts_orders
   const hasFixedCta = shouldRenderFixedBusinessCta({
     isOwner,
     ordersEnabled,
@@ -204,6 +223,15 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         }}
       />
       <div className={styles.container}>
+        {isQaPreview && (
+          <aside className={styles.qaPreviewNotice} role="status">
+            <strong>معاينة نشاط تجريبي — للعرض فقط</strong>
+            <span>
+              التقييمات والتعليقات والطلبات والتواصل الخارجي معطّلة هنا. هذه البيانات لا تمثل نشاطًا حقيقيًا.
+            </span>
+            <Link href="/?qaPreview=1">العودة إلى معاينة الأنشطة</Link>
+          </aside>
+        )}
         {/* ─── Owner Banner ─── */}
         {isOwner && (
           <div className={styles.ownerBanner}>
@@ -225,7 +253,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         <BusinessHero detail={detail} isOpen={isOpen} />
 
         {/* ─── Quick Actions ─── */}
-        <div className={styles.actionsWrap}>
+        {!isQaPreview && <div className={styles.actionsWrap}>
           <BusinessActions
             businessId={business.id}
             businessSlug={business.slug}
@@ -240,23 +268,23 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             menuImages={menuImages}
             offers={offersList}
           />
-        </div>
+        </div>}
 
         {/* ─── Tabs ─── */}
         <div className={styles.tabsWrap}>
           <BusinessTabs
             key={`${business.id}:${flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}`}
             initialTab={flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}
-            canReview={canReview}
+            canReview={canReview && !isQaPreview}
             detail={detail}
             reviews={reviews}
             reviewStats={reviewStats}
             isLoggedIn={isLoggedIn}
             hasReviewed={hasReviewed}
             isOwner={isOwner}
-            reviewsEnabled={flags.reviews_enabled}
-            comments={comments}
-            currentUserId={session?.userId ?? null}
+            reviewsEnabled={flags.reviews_enabled && !isQaPreview}
+            comments={isQaPreview ? [] : comments}
+            currentUserId={isQaPreview ? null : (session?.userId ?? null)}
             followingRootIds={followingRootIds}
             offers={offers}
           />
@@ -286,7 +314,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
       </div>
 
       {/* ─── Fixed CTA (Mobile) ─── */}
-      <FixedCta
+      {!isQaPreview && <FixedCta
         businessId={business.id}
         businessSlug={business.slug}
         businessName={business.name}
@@ -298,7 +326,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         menuImages={menuImages}
         offers={offersList}
         isOwner={isOwner}
-      />
+      />}
     </main>
   )
 }
