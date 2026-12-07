@@ -52,7 +52,7 @@ export default function TrendingRow({
             <h2 className={styles.title}>EAH الترند</h2>
           </div>
 
-          <Link href="/trends" className={styles.viewAll}>
+          <Link href={qaPreview ? '/trends?qaPreview=1' : '/trends'} className={styles.viewAll}>
             <span>شوف الكل</span>
             <ArrowLeftIcon size={16} />
           </Link>
