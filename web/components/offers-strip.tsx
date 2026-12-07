@@ -11,9 +11,10 @@ import styles from './offers-strip.module.css'
 
 type Props = {
   offers: Offer[]
+  qaPreview?: boolean
 }
 
-export default function OffersStrip({ offers }: Props) {
+export default function OffersStrip({ offers, qaPreview = false }: Props) {
   if (offers.length === 0) return null
 
   return (
@@ -37,7 +38,7 @@ export default function OffersStrip({ offers }: Props) {
 
         <RowCarousel accent="#C77DFF">
           {offers.map((offer) => (
-            <OfferCard key={offer.id} offer={offer} />
+            <OfferCard key={offer.id} offer={offer} qaPreview={qaPreview} />
           ))}
         </RowCarousel>
       </div>
@@ -48,11 +49,15 @@ export default function OffersStrip({ offers }: Props) {
 export function OfferCard({
   offer,
   layout = 'carousel',
+  qaPreview = false,
 }: {
   offer: Offer
   layout?: 'carousel' | 'grid'
+  qaPreview?: boolean
 }) {
-  const href = offer.business?.slug ? `/businesses/${offer.business.slug}` : '/offers'
+  const href = offer.business?.slug
+    ? `/businesses/${offer.business.slug}${qaPreview ? '?qaPreview=1' : ''}`
+    : '/offers'
   const isTestOffer = offer.title.includes('اختبار EAH') || offer.description?.includes('اصطناعي')
 
   return (
