@@ -16,12 +16,13 @@ import styles from './featured-bento.module.css'
 
 type Props = {
   businesses: Business[]
+  qaPreview?: boolean
 }
 
 const PAGE_SIZES = { mobile: 2, tablet: 3, desktop: 4 }
 const INTERVAL_MS = 8000
 
-export default function FeaturedBento({ businesses }: Props) {
+export default function FeaturedBento({ businesses, qaPreview = false }: Props) {
   const { visible, containerRef, setPaused, next, prev, pageSize, canPrev } = useFairRotation<Business>({
     items: businesses,
     pageSizes: PAGE_SIZES,
@@ -103,6 +104,7 @@ export default function FeaturedBento({ businesses }: Props) {
                 tone="gold"
                 variant="featured"
                 context="featured"
+                qaPreview={qaPreview}
               />
             ))}
           </div>
