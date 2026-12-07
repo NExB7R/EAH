@@ -98,3 +98,16 @@
 .section form button {
   width: 100%;
 }
+
+
+.logoutError {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid rgba(252, 165, 165, 0.28);
+  border-radius: var(--radius-14);
+  color: var(--red-bright);
+  background: rgba(252, 165, 165, 0.07);
+  font-size: 0.82rem;
+  font-weight: 750;
+  line-height: 1.6;
+}

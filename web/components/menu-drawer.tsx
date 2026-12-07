@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
@@ -375,6 +375,8 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
   const searchParams = useSearchParams()
   const activeHref = getActiveMenuHref(pathname, searchParams)
   const router = useRouter()
+  const [logoutPending, setLogoutPending] = useState(false)
+  const [logoutError, setLogoutError] = useState<string | null>(null)
 
   const drawerRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
@@ -453,11 +455,31 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
   }
 
   const handleLogout = async () => {
+    if (logoutPending) return
+
+    setLogoutPending(true)
+    setLogoutError(null)
+
     try {
-      await fetch('/auth/logout', { method: 'POST' })
-      router.push('/')
+      const response = await fetch('/auth/logout', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
+      const result = (await response.json().catch(() => null)) as { ok?: unknown } | null
+
+      if (!response.ok || result?.ok !== true) {
+        throw new Error('Sign-out was not confirmed')
+      }
+
+      onClose()
+      router.replace('/')
+      router.refresh()
     } catch {
-      // ignore
+      setLogoutError('تعذّر تسجيل الخروج. حسابك ما زال مفتوحًا؛ حاول مرة تانية.')
+    } finally {
+      setLogoutPending(false)
     }
   }
 
@@ -746,16 +768,25 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
             <>
               <div className={styles.divider} />
               <ul className={styles.list}>
+                {logoutError && (
+                  <li>
+                    <p className={styles.logoutError} role="alert" aria-live="polite">
+                      {logoutError}
+                    </p>
+                  </li>
+                )}
                 <li>
                   <button
                     type="button"
                     className={`${styles.item} ${styles.logout}`}
                     onClick={handleLogout}
+                    disabled={logoutPending}
+                    aria-busy={logoutPending}
                   >
                     <span className={styles.itemIcon}>
                       <LogoutIcon size={20} />
                     </span>
-                    <span>خروج</span>
+                    <span>{logoutPending ? 'جاري تسجيل الخروج...' : 'خروج'}</span>
                   </button>
                 </li>
               </ul>

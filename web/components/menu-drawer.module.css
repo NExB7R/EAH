@@ -644,3 +644,21 @@
     transition: none;
   }
 }
+
+
+.logoutError {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(252, 165, 165, 0.28);
+  border-radius: var(--radius-12);
+  color: var(--red-bright);
+  background: rgba(252, 165, 165, 0.07);
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+.logout:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}

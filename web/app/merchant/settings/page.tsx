@@ -18,7 +18,10 @@ import styles from './settings.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export default async function MerchantSettingsPage() {
+type Props = { searchParams: Promise<{ logout?: string }> }
+
+export default async function MerchantSettingsPage({ searchParams }: Props) {
+  const params = await searchParams
   const session = await getUserSession()
   if (!session) redirect('/auth?next=/merchant/settings')
 
@@ -28,6 +31,11 @@ export default async function MerchantSettingsPage() {
   return (
     <div>
       <AccountPageHeader title="الإعدادات" description="إعدادات نشاطك وحسابك" />
+      {params.logout === 'error' && (
+        <p className={styles.logoutError} role="alert">
+          تعذّر تسجيل الخروج. حسابك ما زال مفتوحًا؛ حاول مرة تانية.
+        </p>
+      )}
 
       {/* Business settings */}
       {business && (
