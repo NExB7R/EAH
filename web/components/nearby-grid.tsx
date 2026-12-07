@@ -73,7 +73,7 @@ export default function NearbyGrid({
                 <span>استخدم موقعي</span>
               </button>
             )}
-            <Link href="/nearby" className={styles.viewAll}>
+            <Link href={qaPreview ? '/nearby?qaPreview=1' : '/nearby'} className={styles.viewAll}>
               <span>شوف الكل</span>
               <ArrowLeftIcon size={16} />
             </Link>
@@ -85,7 +85,7 @@ export default function NearbyGrid({
         {geo.status === 'granted' && visible.length === 0 ? (
           <div className={styles.emptyNearby}>
             <p>مفيش أنشطة بموقع محدد داخل 5 كم منك حاليًا.</p>
-            <Link href="/explore">استكشف كل الأنشطة</Link>
+            <Link href={qaPreview ? '/explore?qaPreview=1' : '/explore'}>استكشف كل الأنشطة</Link>
           </div>
         ) : visible.length === 0 ? (
           <div className={styles.emptyNearby}>
