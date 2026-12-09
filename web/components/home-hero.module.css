@@ -229,7 +229,7 @@
   .logoWrap {
     max-width: 100%;
     width: 100%;
-    margin: 8px 0 14px;
+    margin: 18px 0 20px;
   }
   .hero {
     min-height: auto;
@@ -257,6 +257,22 @@
   }
   .signText {
     font-size: 0.72rem;
+  }
+  .searchWrap :global(.eah-search-box) {
+    height: 56px;
+    min-height: 56px;
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  .searchWrap :global(.eah-search-input) {
+    min-width: 0;
+    font-size: 16px;
+  }
+  .searchWrap :global(.eah-icon-action) {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 12px;
   }
 }
 

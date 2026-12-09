@@ -7,7 +7,7 @@ import styles from './row-carousel.module.css'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — RowCarousel
-// صف واحد أفقي + أسهم مخفية + auto-scroll
+// صف أفقي؛ تمرير يدوي على الهاتف وتشغيل تلقائي لسطح المكتب
 // يتوقف: hover / touch / خارج الشاشة / tab مخفي
 // ═══════════════════════════════════════════════════════════
 
@@ -22,6 +22,7 @@ export default function RowCarousel({ children, accent, intervalMs = 10000 }: Pr
   const [paused, setPaused] = useState(false)
   const [inView, setInView] = useState(true)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const touchDevice = useMediaQuery('(hover: none)')
   const mounted = useMounted()
   const [hasOverflow, setHasOverflow] = useState(false)
 
@@ -74,10 +75,10 @@ export default function RowCarousel({ children, accent, intervalMs = 10000 }: Pr
   }, [step])
 
   useEffect(() => {
-    if (!mounted || reduced || paused || !inView || !hasOverflow) return
+    if (!mounted || reduced || touchDevice || paused || !inView || !hasOverflow) return
     const t = setInterval(autoStep, intervalMs)
     return () => clearInterval(t)
-  }, [mounted, reduced, paused, inView, hasOverflow, intervalMs, autoStep])
+  }, [mounted, reduced, touchDevice, paused, inView, hasOverflow, intervalMs, autoStep])
 
   return (
     <div

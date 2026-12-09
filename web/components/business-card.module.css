@@ -500,7 +500,8 @@
   .rankBadge,
   .verifiedBadge,
   .favoriteBadge,
-  .ratingBadge {
+  .ratingBadge,
+  .qaBadge {
     min-height: 23px;
     padding: 4px 6px;
     font-size: 0.62rem;
@@ -591,6 +592,17 @@
 
   .card:hover {
     transform: none;
+  }
+}
+
+@media (hover: none) {
+  .card:hover {
+    transform: none;
+    box-shadow: var(--shadow-base);
+  }
+
+  .card:active {
+    transform: scale(0.985);
   }
 }
 
