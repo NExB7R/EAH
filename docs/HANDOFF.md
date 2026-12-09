@@ -1,5 +1,18 @@
 # EAH — Handoff
 
+## Follow-up verified handoff — 2026-12-09
+
+- The latest full code quality cycle passed on `49b6507b4e9fff33664266357f36e04a29d7b7c6`: Quality Gate 48389096118, CodeQL 48389095688, Invariants 48389095717, Context Map 48389096090. Vitest 589/589 (102 files); production npm audit 0 vulnerabilities; Knip/jscpd passed.
+- The RLS job completed by skipping Supabase CLI, pgTAP, migrations and DB tests because no isolated database is configured; **database checks remain unverified**.
+- EAH ads table has no browser-role privileges. App reads/writes were moved to guarded server-only clients with merchant/admin/ownership checks; no GRANT or DB change was made.
+- Ads history failures no longer show false empty states; seller request submission is disabled until history loads; paused ad reschedule/resume now validates dates and uses compare-and-set.
+- No Netlify/Vercel dashboard change, preview deploy, Production deploy, database mutation or secret change. Netlify preview visual QA is still pending.
+
+See `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md` for the full audit and outstanding P1 issues.
+
+---
+
+
 ## Current handoff — 2026-12-09 (supersedes older status blocks)
 
 - Current source of truth: `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`. It records live, read-only Supabase findings, hosting controls, actual CI state and the required next steps.
