@@ -53,7 +53,7 @@ export default async function MerchantAdsPage() {
         </div>
       </section>
 
-      <RequestForm slots={slots} />
+      {adsResult.ok && <RequestForm slots={slots} />}
 
       <p className={styles.statsNotice} role="note">
         إحصاءات المشاهدات والنقرات غير متاحة حاليًا؛ لوحة الإعلانات تعرض حالات الطلب ومواعيده فقط.
@@ -61,7 +61,8 @@ export default async function MerchantAdsPage() {
 
       {!adsResult.ok ? (
         <p className={styles.error} role="alert">
-          تعذر تحميل قائمة الإعلانات. حدّث الصفحة، وإذا استمرت المشكلة تواصل مع الإدارة.
+          تعذر تحميل قائمة الإعلانات؛ لذلك أوقفنا إرسال طلب جديد مؤقتًا حتى لا تكرر طلبًا موجودًا لا
+          تستطيع رؤيته. حدّث الصفحة، وإذا استمرت المشكلة تواصل مع الإدارة.
         </p>
       ) : ads.length === 0 ? (
         <EmptyState
