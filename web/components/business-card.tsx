@@ -102,6 +102,12 @@ export default function BusinessCard({
         <div className={styles.imageOverlay} aria-hidden />
         <div className={styles.topBadges}>
           <div className={styles.badgeGroup}>
+            {qaPreview && (
+              <span className={styles.qaBadge}>
+                <AlertIcon size={12} />
+                تجريبي
+              </span>
+            )}
             {showFeatured && (
               <span className={styles.featuredBadge}>
                 <CrownGoldIcon size={12} />
