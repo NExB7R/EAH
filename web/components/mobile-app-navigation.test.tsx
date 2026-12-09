@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import MobileAppNavigation from './mobile-app-navigation'
 import type { UserSession } from '@/lib/data/user'
 
+const navigationState = vi.hoisted(() => ({
+  pathname: '/explore',
+  search: '',
+}))
+
 vi.mock('next/link', () => ({
   default: ({
     href,
@@ -16,9 +21,9 @@ vi.mock('next/link', () => ({
   ),
 }))
 
-const mockPathname = vi.fn(() => '/explore')
 vi.mock('next/navigation', () => ({
-  usePathname: () => mockPathname(),
+  usePathname: () => navigationState.pathname,
+  useSearchParams: () => new URLSearchParams(navigationState.search),
 }))
 
 const session = (role: string): UserSession =>
@@ -31,7 +36,8 @@ const session = (role: string): UserSession =>
 
 describe('MobileAppNavigation', () => {
   it('exposes the five primary mobile destinations and marks the current page', () => {
-    mockPathname.mockReturnValue('/explore')
+    navigationState.pathname = '/explore'
+    navigationState.search = ''
 
     render(<MobileAppNavigation session={null} />)
 
@@ -43,8 +49,46 @@ describe('MobileAppNavigation', () => {
     expect(screen.getByRole('link', { name: 'دخول' })).toHaveAttribute('href', '/auth')
   })
 
+  it('preserves QA preview navigation for an authenticated super-admin only', () => {
+    navigationState.pathname = '/explore'
+    navigationState.search = 'qaPreview=1'
+
+    render(<MobileAppNavigation session={session('super_admin')} />)
+
+    expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute(
+      'href',
+      '/?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute(
+      'href',
+      '/explore?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute(
+      'href',
+      '/nearby?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute(
+      'href',
+      '/offers?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'الأدمن' })).toHaveAttribute('href', '/admin')
+    expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('does not propagate the QA query to non-admin users', () => {
+    navigationState.pathname = '/explore'
+    navigationState.search = 'qaPreview=1'
+
+    render(<MobileAppNavigation session={session('customer')} />)
+
+    expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('href', '/explore')
+    expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute('href', '/nearby')
+    expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers')
+  })
+
   it('routes the final destination to the correct workspace by role', () => {
-    mockPathname.mockReturnValue('/')
+    navigationState.pathname = '/'
 
     const { rerender } = render(<MobileAppNavigation session={session('customer')} />)
     expect(screen.getByRole('link', { name: 'حسابي' })).toHaveAttribute('href', '/account')
