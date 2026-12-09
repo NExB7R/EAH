@@ -3,6 +3,8 @@ import { unstable_cache } from 'next/cache'
 import { getAdServingLimit } from '@/lib/ads/slot-capacity'
 import { createServiceClient } from '@/lib/supabase/service'
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/auth/admin'
+import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import {
   isEligiblePublicBusinessReference,
   QA_DISCOVERY_CACHE_VARIANT,
@@ -147,8 +149,20 @@ export const getActiveAdsForSlot = unstable_cache(
 // ─── Merchant: إعلانات نشاطي ───
 
 export async function getMyAds(businessId: string): Promise<MerchantAd[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
+  const auth = await requireMerchantBusiness()
+  if (!auth.ok || auth.biz.id !== businessId) return []
+
+  let admin: ReturnType<typeof createServiceClient>
+  try {
+    admin = createServiceClient()
+  } catch {
+    console.error('[ads] merchant ad reader is unavailable')
+    return []
+  }
+
+  // The live ads table deliberately has no browser-role SELECT grant.
+  // Resolve the merchant's exact business first, then read only that owner's rows.
+  const { data, error } = await admin
     .from('ads')
     .select(
       `
@@ -157,12 +171,16 @@ export async function getMyAds(businessId: string): Promise<MerchantAd[]> {
       slot:ad_slots(code, name_ar)
     `,
     )
-    .eq('business_id', businessId)
+    .eq('business_id', auth.biz.id)
+    .eq('owner_profile_id', auth.userId)
     .order('created_at', { ascending: false })
 
-  if (!data) return []
+  if (error) {
+    console.error('[ads] merchant ad read failed:', error.message)
+    return []
+  }
 
-  return data.map((r) => {
+  return (data ?? []).map((r) => {
     const slot = r.slot as unknown as { code: string; name_ar: string } | null
     return {
       id: r.id,
@@ -186,8 +204,20 @@ export async function getMyAds(businessId: string): Promise<MerchantAd[]> {
 // ─── Admin: كل الإعلانات ───
 
 export async function getAllAds(): Promise<AdminAd[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
+  const auth = await requireAdmin()
+  if (!auth.ok) return []
+
+  let admin: ReturnType<typeof createServiceClient>
+  try {
+    admin = createServiceClient()
+  } catch {
+    console.error('[ads] admin ad reader is unavailable')
+    return []
+  }
+
+  // Admin reads are server-only because the live ads table has no direct SELECT
+  // grant to browser roles. The route and this data function both enforce admin.
+  const { data, error } = await admin
     .from('ads')
     .select(
       `
@@ -200,13 +230,16 @@ export async function getAllAds(): Promise<AdminAd[]> {
     )
     .order('created_at', { ascending: false })
 
-  if (!data) return []
+  if (error) {
+    console.error('[ads] admin ad read failed:', error.message)
+    return []
+  }
 
-  return data.map((r) => {
-    const slot = r.slot as unknown as { code: string; name_ar: string } | null
+  return (data ?? []).map((r) => {
     const directBiz = r.business as unknown as { id: string; slug: string; name: string } | null
     const targetBiz = r.target_business as unknown as { id: string; slug: string; name: string } | null
     const biz = targetBiz ?? directBiz
+    const slot = r.slot as unknown as { code: string; name_ar: string } | null
     return {
       id: r.id,
       slot_id: r.slot_id,
