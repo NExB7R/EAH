@@ -4,6 +4,8 @@ import EmptyState from '@/components/empty-state'
 import { StoreIcon } from '@/components/icons'
 import { homeMetadata, organizationJsonLd, websiteJsonLd } from './home-metadata'
 import HomeHero from '@/components/home-hero'
+import SeasonalEditionBanner from '@/components/seasonal-edition-banner'
+import { resolveSeasonalEdition } from '@/lib/seasonal-edition'
 import HomeDirectoryEmpty, {
   HomeQaPreviewBanner,
   HomeSectionsFallback,
@@ -48,20 +50,37 @@ export const metadata = homeMetadata
 export const dynamic = 'force-dynamic'
 
 type Props = {
-  searchParams: Promise<{ type?: string; scroll?: string; chip?: string; qaPreview?: string }>
+  searchParams: Promise<{
+    type?: string
+    scroll?: string
+    chip?: string
+    qaPreview?: string
+    campaignPreview?: string
+  }>
 }
 
 export default async function Home({ searchParams }: Props) {
   const params = await searchParams
-  const previewSession = params.qaPreview === '1' ? await getUserSession().catch(() => null) : null
+  const wantsCampaignPreview =
+    params.campaignPreview === 'ramadan-2027' || params.campaignPreview === 'eid-fitr-2027'
+  const previewSession =
+    params.qaPreview === '1' || wantsCampaignPreview
+      ? await getUserSession().catch(() => null)
+      : null
   // QA fixture visibility always requires a verified super-admin session; environment flags cannot bypass this gate.
   const showQaPreview = canPreviewQaHomepage(
     params.qaPreview === '1',
     previewSession?.role ?? null,
   )
+  const seasonalEdition = resolveSeasonalEdition({
+    now: new Date(),
+    mode: process.env.EAH_SEASONAL_EDITION ?? 'auto',
+    preview: params.campaignPreview,
+    role: previewSession?.role ?? null,
+  })
 
   return (
-    <main>
+    <main data-seasonal-edition={seasonalEdition.edition ?? undefined}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -76,6 +95,13 @@ export default async function Home({ searchParams }: Props) {
       <Suspense fallback={<HomeHeroSkeleton />}>
         <PersonalizedHomeHero qaPreview={showQaPreview} />
       </Suspense>
+      {seasonalEdition.edition && (
+        <SeasonalEditionBanner
+          edition={seasonalEdition.edition}
+          isPreview={seasonalEdition.isPreview}
+          qaPreview={showQaPreview}
+        />
+      )}
       <Suspense fallback={<HomeSectionsFallback />}>
         <HomeSections typeFilter={params.type} qaPreviewRequested={params.qaPreview === '1'} />
       </Suspense>
