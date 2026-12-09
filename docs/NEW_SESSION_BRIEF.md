@@ -1,204 +1,107 @@
-# EAH — New Session Brief (نقطة البداية)
+# EAH — New Session Brief
 
-**آخر تحديث:** 2026-12-05
-**هذا الملف = ما يقرأه أي AI في جلسة جديدة أولاً.**
-**لا شيء قبل هذا الملف.**
+**Last verified:** 9 December 2026  
+**Primary branch:** `main` only  
+**Current audit:** [LIVE_DATABASE_AUDIT_2026-12-09.md](./operations/LIVE_DATABASE_AUDIT_2026-12-09.md)
 
-## أحدث تحديث تشغيلي — 2026-12-05
+> This brief replaces stale operational notes below it in older handoff documents. For live database facts, hosting restrictions and next safe actions, the linked 9 December audit is authoritative. Re-check GitHub Actions on the exact current HEAD before describing CI as green.
 
-- آخر SHA كودي اجتاز كل البوابات هو `73e9c0e6b037433c8b6902797be561109bcfea27`: Quality Gate [47450021939](https://github.com/NExB7R/EAH/actions/runs/47450021939)، CodeQL [47450022025](https://github.com/NExB7R/EAH/actions/runs/47450022025)، Verify [47450021975](https://github.com/NExB7R/EAH/actions/runs/47450021975)، وContext Map [47450021953](https://github.com/NExB7R/EAH/actions/runs/47450021953). جودة البناء والاختبارات ناجحة؛ pgTAP/RLS متخطية لغياب QA DB مستقلة.
-- مساعد AI يسمح فقط باتصال مباشر بـGroq أو Cerebras؛ Gemini وOpenRouter وحقل Google Maps محذوفون من الكود النشط وCSP. روابط المواقع عبر OpenStreetMap. معاينة الإحداثيات تتحقق من النطاق وإسقاط الخريطة، مع attribution.
-- تحديث صفحة الموردين والخصوصية والسياسة سجّل Google كـBDS Pressure Target/Divestment وفق بيان 2026-03-02، وفصل هذا عن تصنيف أهداف المقاطعة الاستهلاكية ذات الأولوية. GitHub يُعامل كخدمة انتقالية تحت Microsoft؛ لا تنقل دون حسم رخصة المشروع وتجربة CI/backup.
-- جرد Vercel project-level في 2026-12-05: `OPENROUTER_API_KEY` موجود في البيئات الثلاث. `GEMINI_API_KEY` و`GROQ_API_KEY` و`CEREBRAS_API_KEY` لم تظهر. المتغيرات المشتركة للفريق والملفات المحلية وGitHub Actions secrets لم تُفحص؛ لا تشارك أي قيم أسرار.
-- مالك المشروع مطلوب منه حذف `OPENROUTER_API_KEY` من Production/Preview/Development وإلغاء المفتاح لدى المزود. قبل اعتبار AI متاحًا، تحقق من وجود مفتاح Groq/Cerebras مباشر؛ إن لم يوجد، اختر موردًا بعد مراجعة العقد والاحتفاظ والموقع والمعالجين الفرعيين وأضف المفتاح بنفسك.
-- Chrome Web Push ما زال يستخدم FCM من خدمة المتصفح؛ الإزالة الكاملة تعني إيقاف Push على Chrome أو قبول الاعتماد بصورة معلنة. Cloudinary يحتاج ترحيل صور، Vercel يحتاج قرار استضافة، وOpenStreetMap tile/CDN يحتاج تدقيقًا.
-- لا Deploy أو تغييرات Supabase أو Storage أو migrations أو بيانات إنتاج أو secrets. E2E والفحص البصري وQA DB/RLS ما زالت مفتوحة.
+## 1. Non-negotiable operating rules
 
----
-## اقرأ بهذا الترتيب (15 دقيقة)
+- EAH is **pre-launch**. Do not describe it as launched or invent real buyers, sellers, activities, ads, orders or traction.
+- Work directly on `main`. Do not create routine feature branches or PRs. Check `git status` before local edits and never overwrite another agent's work.
+- Keep the local checkout synchronized before any push. The owner last confirmed a clean local tree at baseline `0d606fc7`; this session subsequently added commits to remote `main`. Pull before making local changes or pushing.
+- **No Production deployment** to Vercel, Netlify or any provider. Do not publish, promote, alias, change DNS, add a custom domain, upgrade plans, buy credits or enable paid features without a separate explicit owner request.
+- Vercel's pause ending after 15 December is a review point only. Re-check account status; do not auto-deploy or migrate back without explicit direction.
+- Netlify is only a temporary private QA preview. Keep visibility Private, Branch Deploy allowlist to `main` only, and Production branch inert/locked. Never press Publish.
+- Do not read, print, copy, commit or share secret values. Report only variable names and whether configured.
+- Do not modify Supabase schema, RLS, GRANTs, Auth, Storage or data; do not run migrations, seeds or cleanup without the documented backup gate and explicit approval for the exact operation.
+- RLS/pgTAP skipped is not a pass. Build/CI success is not proof of runtime, database or visual correctness.
 
-1. **هذا الملف** (10 دقائق)
-2. `docs/QUALITY_GATES.md` (5 بوابات إلزامية)
-3. `docs/SCREENSHOT_PROTOCOL.md` (screenshots = مصدر الحقيقة)
-4. `docs/COMMON_AI_MISTAKES.md` (أخطاء حقيقية)
-5. `docs/AI_LIMITATIONS.md` (نقاط ضعف AI)
-6. `docs/RULES.md` (قواعد عامة)
-7. `docs/WORKFLOW_CONSTRAINED.md` (Vercel paused)
-8. `docs/DESIGN_REFERENCES.md` (مراجع تصميم)
+## 2. Product contract
 
-**بعدها:** `git status` + `git log --oneline -10` + `npx tsc --noEmit`
+- Exactly three registered roles: **الأدمن** (`super_admin`), **البايع** (`merchant`) and **المشتري** (`customer`). Visitor is an access state, not a stored role.
+- Keep stored role keys and existing routes stable.
+- Separate role, activity ownership, account standing, verification, subscription, publication and order eligibility.
+- Admin may create an activity without an owner. Linking an existing user is optional and must not require that user's personal phone.
+- Draft/unpublished activities must not appear in public discovery or public details.
+- EAH is a local discovery directory with contact and simple requests, not an online store. Avoid storefront/cart/shipping/online-payment claims.
+- Buyer-first strategy; provide a clear seller journey.
+- Preserve design contract: dark-only, purple + gold, Cairo + Tajawal, RTL, mobile-first from 320px, existing shared components/tokens, short micro-animations, accessible focus/touch targets/reduced motion. Do not modify Header/Footer/Hero without the required explicit approval.
 
----
+## 3. Verified repository and CI baseline
 
-## الحالة الحالية (تأكيد 2026-12-02)
+Baseline commit `0d606fc733c545a9cada42b4a16c1a6d2fb454ba` had:
+- Quality Gate: success
+- CodeQL: success
+- Invariants: success
+- Context Map: success
+- Vercel external status: failure due account-level deployment block, not a code-build failure
 
-> **EAH قبل الإطلاق ولم تدخل السوق بعد.** لا يوجد تشغيل تجاري عام ولا عملاء أو باعة فعليون يعتمدون على المنصة. لا تصف المنتج بأنه أُطلق.
+This session then committed:
+- `5a49ee77` — harden the staged migration by disabling the stale legacy `get_active_ad` SECURITY DEFINER endpoint for API roles.
+- `3e7988df` — add one pgTAP assertion for that protection; `public-qa-fixture-boundary.test.sql` now plans 86 assertions.
 
-| العنصر | الحالة |
-|---|---|
-| **Git** | العمل على `main` فقط؛ آخر تحديث تشغيلي في `AGENTS.md` و`docs/HANDOFF.md` |
-| **PR #59** | تم دمج إصلاح استبعاد بيانات QA في `main`؛ لا تواصل العمل على فرع PR |
-| **Supabase الأساسي** | مشروع EAH واحد؛ 50 نشاطًا تجريبيًا منشورًا ببادئة `qa-test-*` و10 عروض مرتبطة بها؛ لا تحذفها تلقائيًا |
-| **QA database** | لا توجد بيئة مستقلة، ولا يُنشأ فرع/مشروع مدفوع للتطوير الروتيني |
-| **RLS** | migrations hardening موجودة في Git فقط، pgTAP plan=83 لم يُنفذ لعدم وجود QA مستقلة؛ `can_interact(uuid)` ما زالت تكشف بيانات standing للحسابات الأخرى في قاعدة EAH |
-| **CI** | Quality Gate وCodeQL وInvariants ناجحة على SHA `90a9f49c`; RLS/pgTAP متخطّيان لغياب QA مستقلة |
-| **Vercel** | ⏸️ توقف موثق حتى 2026-12-15؛ أعد التحقق قبل أي نشر |
-| **الأمان** | لا تغيّر بيانات أو Secrets ولا تطبّق migrations دون مراجعة وتفويض واضح |
+The 9 December live audit document records the latest observed run state. Always query Actions again for the current `main` SHA before claiming success.
 
----
+## 4. Supabase state — read-only verification
 
-## الأدوار (المسميات الظاهرة المعتمدة)
+The connected EAH project is `npmpiivmdksdirrumbmt` in `eu-central-1` (PostgreSQL 17). It is the pre-launch working database, not a general-purpose QA database.
 
-- **الأدمن** (`super_admin`)
-- **البايع** (`merchant`)
-- **المشتري** (`customer`)
-- **الزائر**: حالة وصول، وليس دورًا مخزنًا
+**Live controls verified by direct catalog reads:**
+- `ads_insert` now checks `user_roles.role = merchant` and keeps an admin bypass.
+- Profile SELECT is self-only through `profiles_self_read`.
+- New order insertion requires non-null `customer_profile_id = auth.uid()`.
+- Nine reviewed internal `businesses` columns are not selectable by `anon` or `authenticated`.
+- `business_activities` SELECT is self-only.
+- RLS is enabled on the reviewed core tables.
 
-لا تغيّر مفاتيح الأدوار التقنية. افصل الدور عن ملكية النشاط وحالة الحساب والتحقق والاشتراك والنشر وتفعيل الطلبات.
+**Important open database blockers:**
+- Public `search_businesses` still returns all 50 published historical `qa-test-*` activities. Ten published offers belong to the same QA data. The live public parent/child policies do not yet enforce the non-QA helper. UI filtering is not a database security boundary.
+- `can_interact(uuid)` still allows cross-account standing lookup through browser-role execution.
+- `expire_standings()` and `check_trigger_status(text,text)` remain executable by browser roles; `expire_standings` mutates standing and lacks a fixed search_path.
+- `admin_manage_standing(...)` still has an anon EXECUTE grant at the ACL level, even though its body checks admin role.
+- The legacy `get_active_ad(...)` function is stale, references columns absent from the current slot schema and has no current application callsite. A staged migration now disables API-role execution.
+- Supabase Advisor reports 14 anon and 69 authenticated SECURITY DEFINER grants, 5 mutable search paths, 149 multiple-permissive-policy findings and 4 RLS initplan findings. Review function-by-function; no blanket REVOKE.
+- Leaked Password Protection is disabled.
+- pgTAP is not installed and no dedicated non-production database is configured. DB tests have not passed.
 
-**المشتري أولاً استراتيجياً**؛ مع بناء رحلة واضحة ومفيدة للبايع.
+Do not apply the staged migration chain to EAH until a verified private backup exists, an approved test path is selected, and the owner explicitly approves the exact database operation. The remote encrypted-backup workflow is prepared but has not been run. Its archive excludes managed Auth/Storage and is not PITR.
 
----
+## 5. Ads — current actual state
 
-## التموضع (مقفول — 2026-11-24)
+Four active slots are configured:
+- Home banner: 400 EGP weekly, capacity 3.
+- Home feed: 200 EGP weekly, capacity 3.
+- Category banner: 300 EGP weekly, capacity 2.
+- Trend pin: 400 EGP weekly, capacity 1.
 
-**EAH = دليل اكتشاف محلي + تواصل + طلبات بسيطة.**
-**ليس متجرًا إلكترونيًا.** راجع `docs/POSITIONING.md` قبل أي UI copy.
+Current row counts for `ads`, `ad_campaigns`, `ad_creatives`, `ad_events`, `ad_stats_daily` and `ad_slot_pricing` are all zero. The duration pricing table lacks review metadata columns. Do not claim ad campaigns, live ads, impressions/clicks analytics, or approved 14/30/90-day prices. Seller booking currently uses admin review and manual payment confirmation. Atomic concurrent capacity reservation and actual metrics remain open.
 
-**ممنوع في UI:** "متجر"، "store"، "shop"، "سلة"، "cart"، "دفع إلكتروني"، "شحن".
-**مسموح:** "نشاط"، "صفحة النشاط"، "تواصل"، "طلب"، "اكتشاف"، "عرض".
+## 6. Hosting state
 
----
+- `web/vercel.json` disables Git deployments and GitHub integration deployment.
+- Root `netlify.toml` skips Production and Deploy Preview contexts and configures the `main` branch-deploy runtime.
+- Repository configuration is not proof of the current Netlify dashboard settings or a successful deployed preview. No deployment was triggered in this audit.
+- Never enable a public release while working on these tasks.
 
-## القرارات الملتزم بها (لا تُناقش)
+## 7. Required next sequence
 
-1. "البايع" في واجهة المستخدم والتوثيق الظاهر
-2. "المشتري" في واجهة المستخدم والتوثيق الظاهر
-3. المشتري أولاً استراتيجياً
-4. Header / Footer / Hero = مقدسة (موافقة صريحة قبل لمس)
-5. Dark only
-6. Purple + Gold
-7. Cairo + Tajawal
-8. Micro-animations فقط (0.3s max, no 3D, no parallax)
-9. Mobile-first (320px قبل 1920px)
-10. لا Tailwind، لا مكتبات UI جديدة
-11. لا force-dynamic بدون سبب (Vercel CPU)
-12. `unoptimized: true` للصور (SIGILL fix + Cloudinary يحسّن)
-13. **التموضع = دليل اكتشاف + تواصل + طلبات بسيطة — ليس متجرًا** (راجع `docs/POSITIONING.md`)
+1. Inspect Quality Gate and CodeQL for the latest SQL test/migration commits. Keep database-test status separate.
+2. Complete and verify the encrypted private backup route; do not upload plaintext dumps.
+3. On an approved isolated target, apply the reviewed migration chain and run `can-interact-scope.test.sql` (9 assertions) plus `public-qa-fixture-boundary.test.sql` (86 assertions). Require all 95 assertions.
+4. Re-read policies, grants, helper/function definitions and Advisor results. Only then consider a separately approved live operation.
+5. Confirm Netlify dashboard privacy/branch controls and a successful private Branch Deploy before browser QA.
+6. Complete visual/mobile QA of home, ad placement, public activity detail, admin and seller flows using actual screenshots and E2E reports.
+7. Continue end-to-end in the agreed order: roles/privacy/data isolation → admin activity creation/optional owner/media/publish/search → orders, ads and subscriptions.
 
----
+## 8. Canonical references
 
-## الأسعار (مقفولة — من `docs/PRICING.md`)
-
-| الباقة | شهري | 3 شهور | 6 شهور | 12 شهر | فروع |
-|---|---|---|---|---|---|
-| مجاني | 0 | — | — | — | 1 |
-| مميز | 150 | 425 | 800 | 1,440 | 2 |
-| احترافي | 300 | 850 | 1,600 | 2,880 | 4 |
-| أعمال | 500 | 1,425 | 2,700 | 4,800 | 8 |
-
-**مشتري بريميوم:** 30/شهر (مؤجل — is_active=false).
-
----
-
-## ما تم إنجازه (2026-11-18 → 2026-11-24)
-
-### features
-- ✅ Avatar uploader (crop + delete + drag-drop)
-- ✅ ProfileHeader + ProfileTabs (profile/security/activity)
-- ✅ Audit log (read + write + display)
-- ✅ Phone search v6 (3 modes + privacy)
-- ✅ Privacy Settings UI
-- ✅ 2FA backend + UI
-- ✅ Bio + verified_at
-- ✅ online_orders كامل (لا واتساب كقناة طلبات)
-- ✅ Offline Phase 1 (Service Worker caching)
-- ✅ Offline Phase 2 (Flush API — idempotent)
-- ✅ Sidebar مجموعات (collapsible)
-- ✅ AI System: Groq + Cerebras direct allow-list + 7 tools + injection detection + rate limit
-- ✅ StatCard أرقام لاتينية
-- ✅ TrustBar محذوف
-
-### docs (15+)
-HANDOFF, RULES, QUALITY_GATES, SCREENSHOT_PROTOCOL, COMMON_AI_MISTAKES, AI_LIMITATIONS, DESIGN_REFERENCES, AI_HANDOFF, WORKFLOW_CONSTRAINED, PYTHON_SAFE_PROTOCOL, OFFLINE_PLAN, PLATFORM_UPGRADE_PLAN, PRICING, PROFILE_SYSTEM, SEARCH_SYSTEM, PROJECT_MAP, SESSION_2026-11-15, SESSION_2026-11-18, DEV_WORKFLOW, MODERATION_PLAN
-
----
-
-## ما لم يُختبر بصرياً (يحتاج screenshots)
-
-- Home بعد حذف TrustBar
-- Toggle online_orders (merchant + admin)
-- AI chat (widget)
-- offline Phase 2 end-to-end
-- mobile (320px) لكل ما سبق
-
----
-
-## المهام المتبقية (بالأولوية)
-
-### P1 — فوري (اليوم)
-1. **اختبار بصري** (screenshots) — 4 صفحات
-2. **AI Enhancement — Knowledge Base** (`lib/ai/knowledge.ts`) — 30 دقيقة
-   - الباقات، التسجيل، إضافة نشاط، لماذا EAH، vs alternatives
-3. **Home rebuild** — 10 أقسام (راجع `HOME_BRIEF_2026_v2.md`) — 2-3 أيام
-   - Hero (موجود) + "ليه EAH" + 3 worlds (أزرار) + Footer (موجود)
-
-### P2 — قريباً (2-3 أيام)
-4. **AI Tools الجديدة** — get_plans، get_registration_guide، get_why_eah
-5. **AI Prompt Rewrite** — النبرة الدافئة + "نفسك في EAH؟"
-6. **Moderation System** — scan.ts + penalty.ts + Admin panel (3-4 أيام، `docs/MODERATION_PLAN.md`)
-
-### P3 — قبل الإطلاق (15 ديسمبر+)
-7. **إدخال 50 نشاط حقيقي**
-8. **Vercel Pro** ($20/شهر)
-9. **eah.store** (دومين)
-10. **اختبار حقيقي على موبايل**
-
----
-
-## القواعد الذهبية (13)
-
-1. اقرأ قبل تكتب (cat + grep)
-2. `tsc = 0` بعد كل patch
-3. ملف واحد → patch → tsc → التالي
-4. **Python heredoc** لإنشاء ملفات (لا `cat << EOF` مع عربي)
-5. **Screenshot** = مصدر الحقيقة (لا "يعمل" بدون)
-6. لا regex شامل على ملفات متعددة
-7. لا commit قبل 5 Quality Gates
-8. لا force push
-9. **Add-Then-Remove** (لا Remove-Then-Add)
-10. Python-safe: أي ملف > 10 أسطر أو فيه عربي → Python script
-11. commit message: `feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert|sec`
-12. لا `npm run build` محلياً (SIGILL)
-13. إذا شككت → اسأل قبل التنفيذ
-
----
-
-## الملفات الحرجة (لا تعدّل بدون موافقة)
-
-- `app/layout.tsx`, `app/page.tsx`, `proxy.ts`
-- `lib/supabase/*` (server, service, public)
-- `next.config.ts`
-
----
-
-## كيف تتعامل معي (AI جديد)
-
-**أنت (AI) ستقول:**
-
-> "قرأت NEW_SESSION_BRIEF + QUALITY_GATES + SCREENSHOT_PROTOCOL.
-> الحالة: 45863f4a clean، Vercel paused، DB 0 نشاط.
-> المهمة التالية: [من P1].
-> سأبدأ بـ [خطوة محددة]."
-
-**لا تخمين. لا كود قبل قراءة الملفات. لا "تم" بدون screenshot.**
-
----
-
-## كلمة أخيرة
-
-المشروع بني في 3 أسابيع. **22 جدول DB، 60+ صفحة، AI system، offline، trust system، moderation plan**.
-
-**الجاهزية للإطلاق غير محسوبة بنسبة مئوية.** يلزم إغلاق بوابات الجودة والأمان، واختبار دورة النشاط كاملة، ثم إدخال بيانات حقيقية بعد موافقة المالك.
-
-**لا تستعجل. لا تحرق نفسك. الجودة > السرعة.**
+- `AGENTS.md` — controlling developer instructions and approval boundaries.
+- `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md` — current live audit facts.
+- `docs/DEVELOPMENT_GUIDE.md` — architecture and quality loop.
+- `docs/PRODUCT_SPEC.md` and `docs/ROLES_MATRIX.md` — product and role contracts.
+- `docs/SECURITY.md` and `docs/DATABASE_RULES.md` — security/database rules.
+- `docs/TEST_ENVIRONMENT.md` and `docs/qa/README.md` — controlled QA/backup workflow.
+- `docs/QUALITY_GATES.md` and `.github/workflows/quality.yml` — automated quality gates.
+- `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md`, `docs/DEVLOG.md` — debt and history. Historical notes are superseded by the latest dated audit when they conflict.
