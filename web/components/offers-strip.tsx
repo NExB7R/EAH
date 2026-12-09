@@ -80,7 +80,7 @@ export function OfferCard({
 
         <span className={styles.badge}>
           <TagIcon size={11} />
-          {isTestOffer ? 'عرض اختبار' : 'عرض'}
+          {qaPreview || isTestOffer ? 'عرض تجريبي' : 'عرض'}
         </span>
 
         {offer.price !== null && offer.price > 0 && (
