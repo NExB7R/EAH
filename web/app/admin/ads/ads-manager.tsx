@@ -106,7 +106,11 @@ export default function AdsManager({ ads }: Props) {
   }
 
   const handlePause = (id: string) => run(() => pauseAd(id))
-  const handleResume = (id: string) => run(() => resumeAd(id))
+  const handleResume = (event: React.FormEvent<HTMLFormElement>, id: string) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    run(() => resumeAd(id, formData))
+  }
 
   const handleDelete = (id: string, title: string) => {
     if (!confirm(`تأكيد حذف الإعلان "${title}"؟`)) return
@@ -129,6 +133,8 @@ export default function AdsManager({ ads }: Props) {
         const statusTone = tone
         const startsId = `ad-start-${ad.id}`
         const endsId = `ad-end-${ad.id}`
+        const resumeStartsId = `ad-resume-start-${ad.id}`
+        const resumeEndsId = `ad-resume-end-${ad.id}`
 
         return (
           <article key={ad.id} className={`${styles.adCard} ${pending ? styles.pending : ''}`}>
@@ -269,14 +275,38 @@ export default function AdsManager({ ads }: Props) {
               )}
 
               {ad.status === 'paused' && (
-                <button
-                  type="button"
-                  onClick={() => handleResume(ad.id)}
-                  disabled={pending}
-                  className={styles.okBtn}
+                <form
+                  onSubmit={(event) => handleResume(event, ad.id)}
+                  className={styles.approvalForm}
                 >
-                  استئناف الإعلان
-                </button>
+                  <div className={styles.approvalFields}>
+                    <div className={styles.approvalField}>
+                      <label htmlFor={resumeStartsId}>بداية العرض — بتوقيت القاهرة</label>
+                      <input
+                        id={resumeStartsId}
+                        name="startsAt"
+                        type="datetime-local"
+                        defaultValue={formatDateTimeInput(ad.starts_at)}
+                      />
+                    </div>
+                    <div className={styles.approvalField}>
+                      <label htmlFor={resumeEndsId}>نهاية العرض — اختيارية</label>
+                      <input
+                        id={resumeEndsId}
+                        name="endsAt"
+                        type="datetime-local"
+                        defaultValue={formatDateTimeInput(ad.ends_at)}
+                      />
+                    </div>
+                  </div>
+                  <p className={styles.moderationHint}>
+                    المواعيد الحالية محفوظة. حدّثها عند الحاجة؛ لا يمكن استئناف إعلان انتهى موعده.
+                  </p>
+                  <button type="submit" disabled={pending} className={styles.okBtn}>
+                    <CheckIcon size={14} />
+                    <span>{pending ? 'جارٍ إعادة الجدولة...' : 'إعادة الجدولة والاستئناف'}</span>
+                  </button>
+                </form>
               )}
 
               {(ad.status === 'rejected' || ad.status === 'expired') && (
