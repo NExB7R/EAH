@@ -4,6 +4,7 @@
 
 .section {
   width: 100%;
+  margin-top: 48px;
   padding: 28px 20px;
 }
 
@@ -252,6 +253,7 @@
 
 @media (max-width: 640px) {
   .section {
+    margin-top: 22px;
     padding: 16px 12px;
   }
   .frame {
@@ -277,12 +279,3 @@
 }
 
 
-/* EAH_SPACING_PATCH — Offers Section */
-.section {
-  margin-top: 32px;
-}
-@media (min-width: 768px) {
-  .section {
-    margin-top: 48px;
-  }
-}
