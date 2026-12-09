@@ -1,3 +1,4 @@
+import 'server-only'
 import { cache } from 'react'
 import type { FullProfile } from './account'
 import { createClient } from '@/lib/supabase/server'
