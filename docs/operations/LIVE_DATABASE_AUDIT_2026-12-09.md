@@ -96,9 +96,20 @@ Prepared repository files already contain the intended parent/child/RPC boundary
 3. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
 4. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
 
-The RPC hardening migration now also disables the dormant `public.get_active_ad(text,text,uuid,uuid)` SECURITY DEFINER endpoint for API roles. The function has no active application call site in the current source search and references `ad_slots.slot_key` and `cooldown_seconds`, while the live `ad_slots` schema uses `code` and `max_concurrent`. The test file `web/supabase/tests/public-qa-fixture-boundary.test.sql` now includes an assertion for this lockdown and declares 86 assertions.
+The RPC hardening migration now also disables the dormant `public.get_active_ad(text,text,uuid,uuid)` SECURITY DEFINER endpoint for API roles. The function has no active application call site in the current source search and references `ad_slots.slot_key` and `cooldown_seconds`, while the live `ad_slots` schema uses `code` and `max_concurrent`. The test file `web/supabase/tests/public-qa-fixture-boundary.test.sql` includes the legacy RPC lockdown and order-settings read-boundary assertions; it now declares 88 assertions.
 
 **None of these pending boundary/hardening SQL changes were applied to the live database.**
+
+### Additional broad authenticated read — merchant order settings
+
+A read-only catalog check found a separate permissive policy on `public.merchant_order_settings`:
+
+- `mos_select_authenticated`: `SELECT TO authenticated USING (true)`.
+- The row contains operational seller settings, including `auto_accept`, missed-order counters, `last_missed_at`, `suspended_until` and `suspension_reason`, as well as delivery/availability configuration.
+- The live table currently contains **0 rows**. Therefore this is a broad policy exposure with no current row payloads in the table; it is not evidence that personal settings values were read or leaked in this audit.
+- Legitimate application access has a narrower path: seller settings pages first resolve the seller's own business and rely on `mos_select_own`; admin business pages first require admin and use the admin predicate; public availability checks and order submission already use a server-only service client. No buyer browser callsite requires the broad policy.
+
+The staged child-boundary migration now drops `mos_select_authenticated` while retaining `mos_select_own`. The pgTAP suite now declares **88 assertions**, including checks that the broad policy is absent and the owner/admin scoped policy remains. This change is Git-only and has **not** been applied to Supabase. The database row count remains unmodified.
 
 ### Remaining live SECURITY DEFINER and Auth findings
 
@@ -185,7 +196,7 @@ The current app code serves ads from the legacy `ads` table. The separate campai
 1. Wait for and inspect Quality Gate and CodeQL on the two new SQL source/test commits. Keep the pgTAP result distinctly marked skipped if no QA database is configured.
 2. Complete the private encrypted backup setup and verify receipt/decryption/checksum on the owner's trusted machine. Backup coverage excludes managed Auth/Storage and is not PITR.
 3. Select an approved QA target or obtain explicit approval for the exact same-project operation after reviewing the backup manifest. Do not infer approval from pre-launch status.
-4. Apply and test the reviewed SQL chain on the approved target; require all 95 assertions (9 + 86) and post-migration catalog/RLS review before any production-target operation.
+4. Apply and test the reviewed SQL chain on the approved target; require all 97 assertions (9 + 88) and post-migration catalog/RLS review before any production-target operation.
 5. Separately review the remaining SECURITY DEFINER functions, leaked-password protection, and performance findings. No blanket grants/revokes.
 6. Confirm Netlify dashboard privacy/branch settings and a successful private Branch Deploy before any browser QA. Never publish Production.
 7. Resume visual/mobile QA of home, ad placement, activity details, admin and seller journeys using actual screenshots and real-device widths. No E2E journey is considered passed without an execution report.
@@ -193,4 +204,4 @@ The current app code serves ads from the legacy `ads` table. The separate campai
 
 ## No-write declaration
 
-This audit used catalog, policy, function, grant, schema and row-count reads only. It made no database/schema/policy/GRANT/Storage/Auth change, ran no migration or pgTAP, created or deleted no fixture, and triggered no hosting deployment. Repository changes are limited to the staged legacy ad-RPC hardening SQL/test and documentation; verify their CI status separately.
+This audit used catalog, policy, function, grant, schema and row-count reads only. It made no database/schema/policy/GRANT/Storage/Auth change, ran no migration or pgTAP, created or deleted no fixture, and triggered no hosting deployment. Repository changes now include staged legacy ad-RPC hardening, the staged merchant-order-settings SELECT policy removal, matching pgTAP coverage, and documentation. These migrations/tests remain Git-only; their CI RLS job will skip without an isolated database.
