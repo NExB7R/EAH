@@ -7,6 +7,7 @@ describe('AiWidget focus management', () => {
     render(<AiWidget />)
 
     const launcher = screen.getByRole('button', { name: 'فتح EAH AI' })
+    launcher.focus()
     fireEvent.click(launcher)
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
@@ -18,6 +19,7 @@ describe('AiWidget focus management', () => {
     render(<AiWidget />)
 
     const launcher = screen.getByRole('button', { name: 'فتح EAH AI' })
+    launcher.focus()
     fireEvent.click(launcher)
     fireEvent.click(screen.getByRole('button', { name: 'إغلاق' }))
 
