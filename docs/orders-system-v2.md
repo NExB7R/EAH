@@ -16,10 +16,19 @@
 | Migration | التاريخ | المحتوى |
 |---|---|---|
 | `2026-10-23-orders-v2-recovery.sql` | 2026-10-23 | 3 جداول + 20 عمود + RLS + triggers |
-| `2026-10-23-orders-rls-read.sql` | 2026-10-23 | mos_select_authenticated + branches_select_authenticated |
+| `2026-10-23-orders-rls-read.sql` | 2026-10-23 | سياسات قراءة تاريخية؛ mos_select_authenticated أُزيلت لاحقًا من child-boundary hardening، وbranches_select_authenticated لا تخص جدول الإعدادات |
 | `2026-10-23-profiles-phone.sql` | 2026-10-23 | profiles.phone (prefill customer) |
 | `2026-10-23-business-rating-trigger.sql` | 2026-10-23 | rating_avg + rating_count auto-sync |
 | `2026-10-23-drop-empty-tables.sql` | 2026-10-23 | حذف 3 جداول فاضية (business_commissions/live_page_sessions/rate_limits) |
+
+---
+
+## ملاحظة الخصوصية الحالية — 2026-12-09
+
+- سياسة `mos_select_authenticated USING (true)` كانت تاريخيًا لتسهيل حساب توافر الطلب للمشتري، لكنها توسّع قراءة إعدادات كل الأنشطة للمستخدمين المسجلين.
+- تطبيق EAH الحالي يحسب التوافر العام وفحص إرسال الطلب عبر خدمة الخادم فقط. صفحات إعدادات البايع والأدمن تستخدم قراءة مرتبطة بصاحب النشاط أو الأدمن من خلال `mos_select_own`.
+- تمت إضافة `DROP POLICY IF EXISTS mos_select_authenticated` إلى `docs/migrations/2026-12-02-public-child-qa-boundary.sql`، مع اختبار pgTAP يضمن إزالة القراءة الشاملة وبقاء سياسة المالك/الأدمن.
+- هذا الإصلاح ما زال staged في Git فقط؛ لا تغييرات على قاعدة EAH الحية. راجع `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
 
 ---
 
@@ -56,7 +65,7 @@
 | Table | SELECT | INSERT | UPDATE |
 |---|---|---|---|
 | `order_requests` | customer + owner + admin | customer (self) | owner + admin |
-| `merchant_order_settings` | owner + authenticated (read for gate) + admin | admin | owner (except orders_enabled) + admin |
+| `merchant_order_settings` | owner + admin (scoped)؛ service_role لفحص أهلية الطلبات خادميًا | admin | owner (except orders_enabled) + admin |
 | `order_reactions` | related (customer/owner/admin) | related | — (immutable) |
 | `customer_order_stats` | own + admin | trigger | trigger |
 
