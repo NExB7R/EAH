@@ -81,5 +81,5 @@
 - **التحقق من الكود قبل التطبيق:** `submitOrder` بيرفض غير المسجلين (`user.is_anonymous`)، بيعمل rate limit، وبيمرر `customer_profile_id` من الـ session. لا مسار مكسور.
 - **التحقق بعد التطبيق:** pg_policies أظهرت `with_check = (customer_profile_id IS NOT NULL) AND (customer_profile_id = auth.uid())`. الـ NULL allowance اختفى.
 - **التراجع:** `docs/rollback/2026-12-09-orders-identity-down.sql`
-- **الحالة:** ⏳ ينتظر التحقق منك
+- **الحالة:** ✅ تم (2026-12-09) — pg_policies أكدت: with_check = (customer_profile_id IS NOT NULL) AND (customer_profile_id = auth.uid())
 
