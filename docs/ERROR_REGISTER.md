@@ -1,3 +1,17 @@
+## LIVE-MERCHANT-ORDER-SETTINGS-READ-01 — 2026-12-09
+
+**الأولوية: P1 — LIVE POLICY TOO BROAD; FIX STAGED IN GIT; NO LIVE ROWS.**
+
+- السياسة الحية `mos_select_authenticated` تسمح لأي مستخدم مسجل بقراءة كل صفوف `merchant_order_settings` عبر `USING (true)`. الحقول تشمل عدّادات الطلبات الفائتة، وأوقات الإيقاف، وسبب التعليق، وإعدادات استقبال الطلبات.
+- عدد الصفوف الحية وقت الفحص = 0؛ لذلك لا يوجد محتوى صفوف مكشوف حاليًا، لكن السياسة غير مقيدة وتصبح مؤثرة بمجرد إنشاء إعدادات أنشطة.
+- لا يوجد مسار مشتري يحتاج قراءة الجدول مباشرة: التحقق العام وإرسال الطلب يستخدمان service client؛ صفحات البايع/الأدمن تقرأ عبر سياسة `mos_select_own` بعد التحقق من النشاط/الدور.
+- الإصلاح المرحلي: حذف `mos_select_authenticated` فقط، مع الإبقاء على `mos_select_own`، من `docs/migrations/2026-12-02-public-child-qa-boundary.sql`. أضيف اختباران pgTAP للتحقق من غياب القراءة العامة وبقاء قراءة المالك/الأدمن؛ ملف suite أصبح 88 assertion.
+- **لم تُطبق Migration على Supabase.** pgTAP غير مثبت ولا توجد QA DB مستقلة أو Backup متحقق منه؛ الحالة DB verification SKIPPED. لا تمنح GRANT جديدًا ولا تحذف السياسة الحية يدويًا.
+
+المرجع: `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
+
+---
+
 ## Ads server-only access correction — 2026-12-09
 
 **الحالة: FIXED IN APPLICATION CODE — QUALITY GATE / CODEQL / INVARIANTS / CONTEXT MAP PASS; LIVE RUNTIME QA PENDING.**
@@ -20,7 +34,7 @@
 - **Fixed and live-verified:** ad insertion requires the `merchant` role with admin bypass; profile SELECT is self-only; order insertion requires the caller's non-null profile ID; nine private business columns are not selectable by browser roles; business activity SELECT is self-only. See EAH-003 through EAH-008 in `docs/DEVLOG.md`.
 - **P1 — live public QA exposure:** `search_businesses` currently returns 50 historical QA activities through direct RPC. The database has 50 published QA activities and 10 published offers attached to them. Parent/child visibility policies and RPC hardening are prepared in Git but not live.
 - **P1 — sensitive RPCs:** `can_interact(uuid)` still exposes cross-account standing data to browser-role calls; `expire_standings()` can be called by browser roles and mutates standing; `check_trigger_status(text,text)` exposes trigger metadata; `admin_manage_standing(...)` retains an anon EXECUTE ACL. Do not use blanket revocation.
-- **Legacy ad campaign RPC:** `get_active_ad(...)` has no current application callsite, is schema-drifted and was still API-executable. The staged hardening migration now disables API-role execution and the pgTAP boundary suite tests it (86 assertions total in that file).
+- **Legacy ad campaign RPC:** `get_active_ad(...)` has no current application callsite, is schema-drifted and was still API-executable. The staged hardening migration now disables API-role execution and the pgTAP boundary suite tests it; the current suite contains 88 assertions.
 - **Database verification gate:** pgTAP is not installed; no dedicated QA database or verified private backup exists. Never mark RLS/pgTAP as passed because CI skipped it.
 - **Hosting:** no Production deployment. Vercel's external status is account-blocked; Netlify must remain private branch preview only.
 
