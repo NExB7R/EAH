@@ -101,7 +101,9 @@ describe('published business discovery pool', () => {
     expect(isEligiblePublicBusinessReference(null)).toBe(false)
   })
 
-  it('allows QA homepage preview only when an authenticated super-admin requests it', () => {
+  it('keeps QA homepage preview restricted to super-admin when the legacy public flag is set', () => {
+    vi.stubEnv('NEXT_PUBLIC_PREVIEW_MODE', '1')
+
     expect(canPreviewQaHomepage(true, 'super_admin')).toBe(true)
     expect(canPreviewQaHomepage(false, 'super_admin')).toBe(false)
     expect(canPreviewQaHomepage(true, 'customer')).toBe(false)
