@@ -54,6 +54,7 @@ type Props = {
 export default async function Home({ searchParams }: Props) {
   const params = await searchParams
   const previewSession = params.qaPreview === '1' ? await getUserSession().catch(() => null) : null
+  // QA fixture visibility always requires a verified super-admin session; environment flags cannot bypass this gate.
   const showQaPreview = canPreviewQaHomepage(
     params.qaPreview === '1',
     previewSession?.role ?? null,
