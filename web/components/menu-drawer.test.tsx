@@ -80,8 +80,8 @@ describe('MenuDrawer public utility navigation', () => {
 })
 
 describe('MenuDrawer QA preview navigation', () => {
-  it('shows the QA catalogue shortcuts only to the admin inside preview mode', () => {
-    navigationState.search = 'qaPreview=1'
+  it('shows the QA catalogue shortcuts to the admin only', () => {
+    navigationState.search = ''
 
     render(
       <MenuDrawer
@@ -152,7 +152,6 @@ describe('MenuDrawer QA preview navigation', () => {
       '/featured?qaPreview=1',
     )
 
-    navigationState.search = ''
   })
 
   it('does not expose QA shortcuts to a visitor', () => {
