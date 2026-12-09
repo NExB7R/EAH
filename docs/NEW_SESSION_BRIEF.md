@@ -42,7 +42,7 @@ This session then committed:
 - `5a49ee77` — harden the staged migration by disabling the stale legacy `get_active_ad` SECURITY DEFINER endpoint for API roles.
 - `3e7988df` — add one pgTAP assertion for that protection; `public-qa-fixture-boundary.test.sql` now plans 86 assertions.
 
-The 9 December live audit document records the latest observed run state. Always query Actions again for the current `main` SHA before claiming success.
+On code commit `3e7988df`, Quality Gate `48383740460`, CodeQL `48383740401`, Invariants `48383740446` and Context Map `48383740299` all passed. The RLS job skipped CLI, pgTAP, migrations and RLS regression because no dedicated non-production database was configured. Latest docs-only `main` HEAD at this update is `4b3cbabf`. Always query Actions again for the current `main` SHA before claiming success.
 
 ## 4. Supabase state — read-only verification
 
