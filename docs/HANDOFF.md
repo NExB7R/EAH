@@ -1,5 +1,17 @@
 # EAH — Handoff
 
+## Current handoff — 2026-12-09 (supersedes older status blocks)
+
+- Current source of truth: `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`. It records live, read-only Supabase findings, hosting controls, actual CI state and the required next steps.
+- The owner confirmed the local `main` tree was clean at `0d606fc7`; this session subsequently added SQL hardening/test commits and updated the session brief. Pull current `origin/main` before any local edit or push.
+- Baseline `0d606fc` passed Quality Gate, CodeQL, Invariants and Context Map. Follow-up SQL source/test commits must be checked on their own SHA; pgTAP remains unexecuted because there is no dedicated QA database and the live DB lacks pgTAP.
+- Read-only live checks verified EAH-003 through EAH-008 outcomes. Do not describe the older pending statements below as current.
+- A confirmed public database boundary issue remains: `search_businesses` returns the 50 historical QA activities, and the 10 published offers are attached to them. Parent/child public-boundary migrations remain unapplied.
+- Cross-account standing lookup and over-broad execution on sensitive maintenance/health RPCs also remain open until the reviewed migration chain is tested on an approved target.
+- No Supabase writes, migrations, data/Storage/Auth changes, hosting settings changes, or deployments were performed in this handoff.
+
+---
+
 ## أحدث تسليم — الموردون، الخرائط، AI والجودة — 2026-12-05
 
 - آخر SHA للكود اجتاز Quality Gate وCodeQL وInvariants وContext Map هو `c4b0472af2b20b3c63bef75f9573846e248e8131`: Quality Gate [47561974006](https://github.com/NExB7R/EAH/actions/runs/47561974006)، CodeQL [47561974080](https://github.com/NExB7R/EAH/actions/runs/47561974080)، Invariants [47561974001](https://github.com/NExB7R/EAH/actions/runs/47561974001)، وContext Map [47561974072](https://github.com/NExB7R/EAH/actions/runs/47561974072) نجحت. الـmain الأحدث `a449f91b2004285399b9cbc18fa5a4db720a85de` يحتوي تعديلًا لاحقًا لتقليل حقول بحث الهاتف؛ Quality Gate [47562232713](https://github.com/NExB7R/EAH/actions/runs/47562232713) وCodeQL [47562232739](https://github.com/NExB7R/EAH/actions/runs/47562232739) كانا قيد التشغيل عند آخر مراجعة، وInvariants [47562232743](https://github.com/NExB7R/EAH/actions/runs/47562232743) وContext Map [47562232728](https://github.com/NExB7R/EAH/actions/runs/47562232728) كانا queued. لا تنسب نتائج SHA سابق إلى الأحدث.
