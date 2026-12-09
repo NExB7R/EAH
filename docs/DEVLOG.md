@@ -22,7 +22,7 @@
 - **السبب:** القراءة الحية أثبتت أن `get_active_ad(text,text,uuid,uuid)` دالة SECURITY DEFINER قديمة، بلا callsite في التطبيق الحالي، وتستخدم `ad_slots.slot_key/cooldown_seconds` غير الموجودين في المخطط الحي؛ كما بقيت قابلة للاستدعاء من أدوار API.
 - **التغيير في Git:** أضافت `docs/migrations/2026-12-02-public-search-definer-hardening.sql` خطوة مشروطة تثبت search_path وتسحب EXECUTE من PUBLIC وanon وauthenticated وservice_role إن كانت الدالة موجودة. أضيف Assertion في `web/supabase/tests/public-qa-fixture-boundary.test.sql` وارتفعت الخطة من 85 إلى 86.
 - **حالة التنفيذ:** ملفات SQL واختبارها فقط؛ لم تُطبق على Supabase. لا تغييرات على قاعدة البيانات أو البيانات أو Auth/Storage أو الاستضافة.
-- **CI:** Invariants وContext Map على commit `3e7988df` نجحتا. Quality Gate وCodeQL كانتا قيد التشغيل عند آخر مراجعة؛ يجب تحديث الحالة بعد اكتمال run. pgTAP لم يُنفذ لعدم وجود قاعدة QA/امتداد مثبت.
+- **CI:** على commit `3e7988df` نجحت Quality Gate `48383740460` وCodeQL `48383740401` وInvariants `48383740446` وContext Map `48383740299`. وظيفة RLS انتهت بنجاح تشغيليًا لأنها تخطّت إعداد Supabase CLI وpgTAP وmigrations واختبارات RLS لعدم وجود قاعدة QA مستقلة؛ هذا **SKIPPED وليس PASS**. pgTAP لم يُنفذ.
 - **حالة قاعدة EAH منفصلة:** إصلاحات EAH-003 إلى EAH-008 مؤكدة بالقراءة فقط. حدود ظهور QA عبر RPC البحث والموارد التابعة ما زالت P1 مفتوحة؛ التفاصيل في `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
 
 ## [2026-12-09] EAH-001 — تنظيف المستودع (فرع/ملفات)
