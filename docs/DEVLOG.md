@@ -118,3 +118,14 @@
 - **متابعة post-launch:** تحويل `isBusinessOwner` لـ RPC `SECURITY DEFINER` ثم إزالة `owner_profile_id` و`business_type_status` من authenticated grants.
 - **الحالة:** ✅ تم (2026-12-09) — 4 P1 مغلقين في هذه الجلسة
 
+
+## [2026-12-09] EAH-008 — تقييد قراءة business_activities للمستخدم نفسه
+
+- **النوع:** Security Migration — RLS policy tightening
+- **السبب:** `activities_select_public USING (true)` كانت تسمح لأي authenticated بقراءة كل صفوف activities كل المستخدمين (من عمل favorite/follow/comment على أي نشاط). تسريب خصوصية عبر PostgREST.
+- **التحقق من الكود:** كل قراءات `business_activities` تستخدم `.eq('user_id', userId)` فقط (`business-detail.ts:601`). مفيش استخدام عام. `metadata` آمن (`{review_id}` / `{comment_id}`). `activity_type` قيم بسيطة.
+- **التطبيق:** استبدال `activities_select_public USING (true)` بـ `activities_select_self USING (auth.uid() = user_id)`.
+- **التحقق بعد التطبيق:** pg_policies يعرض `activities_select_self` مع qual صحيح. الاختبار العملي كـ authenticated على user آخر يرجع 0 صفوف.
+- **التراجع:** `docs/rollback/2026-12-09-activities-self-read-down.sql`
+- **الحالة:** ⏳ ينتظر التحقق منك
+
