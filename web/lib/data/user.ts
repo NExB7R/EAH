@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import type { FullProfile } from './account'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { normalizeAppRole, settledCount, settledData, type AppRole } from './session-core'
 export type { AppRole } from './session-core'
 
@@ -109,12 +110,18 @@ export const getUserSession = cache(async (): Promise<UserSession | null> => {
       .eq('user_id', user.id)
       .is('read_at', null)
       .not('notification_type', 'in', '("system","admin","announcement")'),
-    supabase
-      .from('ads')
-      .select('id, starts_at, ends_at, slot:ad_slots(base_price_egp)')
-      .eq('owner_profile_id', user.id)
-      .eq('status', 'active')
-      .limit(20),
+    (async () => {
+      // Ads are server-only in the live database: browser roles have no table
+      // grants. The current user was authenticated above; scope this privileged
+      // read strictly to that user's own ads.
+      const service = createServiceClient()
+      return service
+        .from('ads')
+        .select('id, starts_at, ends_at, slot:ad_slots(base_price_egp)')
+        .eq('owner_profile_id', user.id)
+        .eq('status', 'active')
+        .limit(20)
+    })(),
     supabase
       .from('business_subscriptions')
       .select(
