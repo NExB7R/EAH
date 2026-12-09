@@ -55,6 +55,8 @@ export type AdminAd = MerchantAd & {
   business_id: string
 }
 
+export type AdsReadResult<T> = { ok: true; data: T[] } | { ok: false }
+
 // ─── Public: إعلانات نشطة لـ slot معين ───
 
 export const getActiveAdsForSlot = unstable_cache(
@@ -148,16 +150,18 @@ export const getActiveAdsForSlot = unstable_cache(
 
 // ─── Merchant: إعلانات نشاطي ───
 
-export async function getMyAds(businessId: string): Promise<MerchantAd[]> {
+export async function getMyAds(
+  businessId: string,
+): Promise<AdsReadResult<MerchantAd>> {
   const auth = await requireMerchantBusiness()
-  if (!auth.ok || auth.biz.id !== businessId) return []
+  if (!auth.ok || auth.biz.id !== businessId) return { ok: false }
 
   let admin: ReturnType<typeof createServiceClient>
   try {
     admin = createServiceClient()
   } catch {
     console.error('[ads] merchant ad reader is unavailable')
-    return []
+    return { ok: false }
   }
 
   // The live ads table deliberately has no browser-role SELECT grant.
@@ -177,42 +181,45 @@ export async function getMyAds(businessId: string): Promise<MerchantAd[]> {
 
   if (error) {
     console.error('[ads] merchant ad read failed:', error.message)
-    return []
+    return { ok: false }
   }
 
-  return (data ?? []).map((r) => {
-    const slot = r.slot as unknown as { code: string; name_ar: string } | null
-    return {
-      id: r.id,
-      slot_id: r.slot_id,
-      slot_name: slot?.name_ar ?? '—',
-      slot_code: slot?.code ?? '—',
-      title: r.title,
-      image_url: r.image_url,
-      link_url: r.link_url,
-      status: r.status as MerchantAd['status'],
-      starts_at: r.starts_at,
-      ends_at: r.ends_at,
-      impressions: r.impressions,
-      clicks: r.clicks,
-      rejected_reason: r.rejected_reason,
-      created_at: r.created_at,
-    }
-  })
+  return {
+    ok: true,
+    data: (data ?? []).map((r) => {
+      const slot = r.slot as unknown as { code: string; name_ar: string } | null
+      return {
+        id: r.id,
+        slot_id: r.slot_id,
+        slot_name: slot?.name_ar ?? '—',
+        slot_code: slot?.code ?? '—',
+        title: r.title,
+        image_url: r.image_url,
+        link_url: r.link_url,
+        status: r.status as MerchantAd['status'],
+        starts_at: r.starts_at,
+        ends_at: r.ends_at,
+        impressions: r.impressions,
+        clicks: r.clicks,
+        rejected_reason: r.rejected_reason,
+        created_at: r.created_at,
+      }
+    }),
+  }
 }
 
 // ─── Admin: كل الإعلانات ───
 
-export async function getAllAds(): Promise<AdminAd[]> {
+export async function getAllAds(): Promise<AdsReadResult<AdminAd>> {
   const auth = await requireAdmin()
-  if (!auth.ok) return []
+  if (!auth.ok) return { ok: false }
 
   let admin: ReturnType<typeof createServiceClient>
   try {
     admin = createServiceClient()
   } catch {
     console.error('[ads] admin ad reader is unavailable')
-    return []
+    return { ok: false }
   }
 
   // Admin reads are server-only because the live ads table has no direct SELECT
@@ -232,34 +239,37 @@ export async function getAllAds(): Promise<AdminAd[]> {
 
   if (error) {
     console.error('[ads] admin ad read failed:', error.message)
-    return []
+    return { ok: false }
   }
 
-  return (data ?? []).map((r) => {
-    const directBiz = r.business as unknown as { id: string; slug: string; name: string } | null
-    const targetBiz = r.target_business as unknown as { id: string; slug: string; name: string } | null
-    const biz = targetBiz ?? directBiz
-    const slot = r.slot as unknown as { code: string; name_ar: string } | null
-    return {
-      id: r.id,
-      slot_id: r.slot_id,
-      slot_name: slot?.name_ar ?? '—',
-      slot_code: slot?.code ?? '—',
-      title: r.title,
-      image_url: r.image_url,
-      link_url: r.link_url,
-      status: r.status as AdminAd['status'],
-      starts_at: r.starts_at,
-      ends_at: r.ends_at,
-      impressions: r.impressions,
-      clicks: r.clicks,
-      rejected_reason: r.rejected_reason,
-      created_at: r.created_at,
-      business_name: biz?.name ?? '—',
-      business_slug: biz?.slug ?? '—',
-      business_id: biz?.id ?? '—',
-    }
-  })
+  return {
+    ok: true,
+    data: (data ?? []).map((r) => {
+      const directBiz = r.business as unknown as { id: string; slug: string; name: string } | null
+      const targetBiz = r.target_business as unknown as { id: string; slug: string; name: string } | null
+      const biz = targetBiz ?? directBiz
+      const slot = r.slot as unknown as { code: string; name_ar: string } | null
+      return {
+        id: r.id,
+        slot_id: r.slot_id,
+        slot_name: slot?.name_ar ?? '—',
+        slot_code: slot?.code ?? '—',
+        title: r.title,
+        image_url: r.image_url,
+        link_url: r.link_url,
+        status: r.status as AdminAd['status'],
+        starts_at: r.starts_at,
+        ends_at: r.ends_at,
+        impressions: r.impressions,
+        clicks: r.clicks,
+        rejected_reason: r.rejected_reason,
+        created_at: r.created_at,
+        business_name: biz?.name ?? '—',
+        business_slug: biz?.slug ?? '—',
+        business_id: biz?.id ?? '—',
+      }
+    }),
+  }
 }
 
 // ─── Slots (للـ merchant + admin) ───
