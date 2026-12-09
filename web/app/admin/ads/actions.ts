@@ -435,13 +435,20 @@ export async function pauseAd(id: string): Promise<Result> {
   return { ok: true, id: updated.id }
 }
 
-export async function resumeAd(id: string): Promise<Result> {
+export async function resumeAd(id: string, formData: FormData): Promise<Result> {
   const auth = await getModerationContext()
   if (!auth.ok) return { ok: false, error: auth.error }
   const parsedId = idSchema.safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الإعلان غير صحيح' }
 
-  const now = new Date()
+  const parsed = approveSchema.safeParse({
+    startsAt: String(formData.get('startsAt') ?? '').trim(),
+    endsAt: String(formData.get('endsAt') ?? '').trim(),
+  })
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'راجع موعد الإعلان' }
+  }
+
   const { data: pausedAd, error: readError } = await auth.ctx.supabase
     .from('ads')
     .select('starts_at, ends_at')
@@ -455,35 +462,51 @@ export async function resumeAd(id: string): Promise<Result> {
   if (!pausedAd) return invalidTransition()
 
   const schedule = resolveAdApprovalSchedule({
+    requestedStart: parsed.data.startsAt,
+    requestedEnd: parsed.data.endsAt,
     existingStart: pausedAd.starts_at,
     existingEnd: pausedAd.ends_at,
-    now,
+    now: new Date(),
   })
   if (!schedule) {
     return {
       ok: false,
-      error: 'انتهى موعد الإعلان أو بياناته الزمنية غير صالحة؛ لا يمكن استئنافه قبل تحديث الموعد.',
+      error: 'راجع البداية والنهاية؛ لازم تكون النهاية بعد البداية ولم يمر موعدها.',
     }
   }
 
-  const { data: updated, error } = await auth.ctx.supabase
+  // Compare the saved schedule as well as the paused state so an older admin
+  // form cannot overwrite a newer schedule change from another session.
+  let updateQuery = auth.ctx.supabase
     .from('ads')
-    .update({ status: 'active' })
+    .update({
+      status: 'active',
+      starts_at: schedule.startsAt.toISOString(),
+      ends_at: schedule.endsAt?.toISOString() ?? null,
+    })
     .eq('id', parsedId.data)
     .eq('status', 'paused')
-    .or(`ends_at.is.null,ends_at.gt.${now.toISOString()}`)
-    .select('id')
-    .maybeSingle()
+
+  updateQuery = pausedAd.starts_at
+    ? updateQuery.eq('starts_at', pausedAd.starts_at)
+    : updateQuery.is('starts_at', null)
+  updateQuery = pausedAd.ends_at
+    ? updateQuery.eq('ends_at', pausedAd.ends_at)
+    : updateQuery.is('ends_at', null)
+
+  const { data: updated, error } = await updateQuery.select('id').maybeSingle()
 
   if (error) return { ok: false, error: 'تعذر استئناف الإعلان. حاول تاني.' }
   if (!updated) return invalidTransition()
   await finishModeration(updated.id, 'ad.resume', {
     starts_at: schedule.startsAt.toISOString(),
     ends_at: schedule.endsAt?.toISOString() ?? null,
+    previous_starts_at: pausedAd.starts_at,
+    previous_ends_at: pausedAd.ends_at,
   })
   await notifyAdOwner(updated.id, {
     title: 'تم استئناف إعلانك',
-    body: 'عاد إعلانك إلى حالة العرض. تابع موعده من لوحة الإعلانات.',
+    body: 'عاد إعلانك إلى حالة العرض بموعده المحدّث. تابع حالته من لوحة الإعلانات.',
     tag: `ad-${updated.id}-resumed`,
   })
   revalidatePath('/admin/ads')
