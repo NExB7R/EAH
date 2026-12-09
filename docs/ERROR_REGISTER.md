@@ -1,3 +1,16 @@
+## Current security and release status — 2026-12-09
+
+**Authoritative audit:** `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`. Older entries below preserve the evidence as recorded at the time; this current block overrides stale status text when later read-only verification supersedes it.
+
+- **Fixed and live-verified:** ad insertion requires the `merchant` role with admin bypass; profile SELECT is self-only; order insertion requires the caller's non-null profile ID; nine private business columns are not selectable by browser roles; business activity SELECT is self-only. See EAH-003 through EAH-008 in `docs/DEVLOG.md`.
+- **P1 — live public QA exposure:** `search_businesses` currently returns 50 historical QA activities through direct RPC. The database has 50 published QA activities and 10 published offers attached to them. Parent/child visibility policies and RPC hardening are prepared in Git but not live.
+- **P1 — sensitive RPCs:** `can_interact(uuid)` still exposes cross-account standing data to browser-role calls; `expire_standings()` can be called by browser roles and mutates standing; `check_trigger_status(text,text)` exposes trigger metadata; `admin_manage_standing(...)` retains an anon EXECUTE ACL. Do not use blanket revocation.
+- **Legacy ad campaign RPC:** `get_active_ad(...)` has no current application callsite, is schema-drifted and was still API-executable. The staged hardening migration now disables API-role execution and the pgTAP boundary suite tests it (86 assertions total in that file).
+- **Database verification gate:** pgTAP is not installed; no dedicated QA database or verified private backup exists. Never mark RLS/pgTAP as passed because CI skipped it.
+- **Hosting:** no Production deployment. Vercel's external status is account-blocked; Netlify must remain private branch preview only.
+
+---
+
 ## ADS-SLOT-SERVING-CAPACITY-01 — 2026-12-07
 
 **الحالة: FIXED IN APPLICATION CODE — Quality Gate pending.**
@@ -43,9 +56,9 @@
 
 ## ADS-INSERT-MERCHANT-ROLE-RLS-2026-12-06
 
-**الحالة: APPLICATION GUARD FIXED; DATABASE POLICY PATCH PREPARED; LIVE RLS VERIFICATION PENDING.**
+**الحالة: FIXED IN LIVE RLS — POLICY VERIFIED READ-ONLY ON 2026-12-09; pgTAP STILL PENDING.**
 
-**نتيجة فحص الإنتاج للقراءة فقط في 2026-12-07:** سياسة `ads_insert` المنشورة لا تحتوي شرط `user_roles.role = 'merchant'`. تسمح بإدراج الإعلان للمستخدم الذي يملك النشاط ويرسل الحالة pending، حتى لو لم يُربط دور البايع صراحةً. لذلك تظل Migration المطلوبة غير مطبّقة، ويظل الاختبار على قاعدة QA شرطًا قبل اعتبار عزل الدور مغلقًا. حارس `requestAd()` يتحقق من دور البايع في طبقة التطبيق، لكنه لا يغني عن حارس قاعدة البيانات عند الوصول المباشر إلى PostgREST.
+**التحقق الحي الأحدث في 2026-12-09:** استعلام `pg_policies` يؤكد أن `ads_insert` أصبح يشترط `user_roles.role = 'merchant'` مع استثناء صريح للأدمن. هذا يغلق الملاحظة القديمة الخاصة بنقص شرط الدور على مستوى السياسة. ما زال pgTAP غير منفذ لغياب قاعدة QA مستقلة؛ لا تخلط تحقق الكتالوج باختبار سلوك كل دور فعليًا.
 
 - سياسة `ads_insert` القديمة كانت تشترط ملكية النشاط وحالة `pending`، لكنها لا تشترط دور `user_roles.role = merchant`. يمكن نظريًا تجاوز حارس Server Action عبر PostgREST إذا ظل حساب المالك يحمل دورًا آخر.
 - أضيفت Migration تعيد بناء سياسة الإدراج مع شرط الدور، وتحافظ على استثناء `super_admin`، وأضيف assertion مستقل في pgTAP.
