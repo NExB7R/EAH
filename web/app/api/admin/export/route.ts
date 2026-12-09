@@ -234,6 +234,11 @@ export async function GET(req: NextRequest) {
       .order('created_at', { ascending: false })
       .limit(5000)
 
+    if (error) {
+      console.error('[admin-export] ads query failed:', error.message)
+      return NextResponse.json({ error: 'تعذر تحميل الإعلانات للتصدير' }, { status: 503 })
+    }
+
     let rows: Row[] = (data ?? []).map((r) => {
       const biz = r.business as unknown as { name: string } | null
       const plan = r.plan as unknown as { name_ar: string; price_egp: number } | null
@@ -303,7 +308,10 @@ export async function GET(req: NextRequest) {
 
   // ─── Ads ───
   if (type === 'ads') {
-    const { data } = await supabase
+    // The ads table is intentionally not granted to browser roles. This route
+    // has passed requireAdmin above, so use a server-only client for the export.
+    const adminAds = createServiceClient()
+    const { data, error } = await adminAds
       .from('ads')
       .select(
         'title, status, starts_at, ends_at, created_at, slot:ad_slots(name_ar), business:businesses!ads_business_id_fkey(name)',
