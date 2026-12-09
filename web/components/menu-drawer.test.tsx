@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import MenuDrawer from './menu-drawer'
 
+const navigationState = vi.hoisted(() => ({ search: '' }))
+
 vi.mock('next/link', () => ({
   default: ({
     href,
@@ -17,7 +19,7 @@ vi.mock('next/link', () => ({
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/trust',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(navigationState.search),
   useRouter: () => ({ push: vi.fn() }),
 }))
 
@@ -76,3 +78,102 @@ describe('MenuDrawer public utility navigation', () => {
     expect(screen.getByRole('link', { name: 'مركز المساعدة' })).toHaveAttribute('href', '/help')
   })
 })
+
+describe('MenuDrawer QA preview navigation', () => {
+  it('shows the QA catalogue shortcuts only to the admin inside preview mode', () => {
+    navigationState.search = 'qaPreview=1'
+
+    render(
+      <MenuDrawer
+        open
+        onClose={vi.fn()}
+        session={{
+          userId: 'admin-id',
+          email: null,
+          displayName: 'EAH Admin',
+          phone: null,
+          avatarUrl: null,
+          role: 'super_admin',
+          hasBusiness: false,
+          hasActiveAds: false,
+          notifCount: 0,
+          phoneVerified: false,
+          isVerified: false,
+          isPaidMember: false,
+          emailVerified: false,
+          trustScore: 0,
+          trustTier: '',
+          streakDays: 0,
+          legendPoints: 0,
+          isPremium: false,
+          premiumUntil: null,
+          displayNameMode: 'anonymous',
+          alias: null,
+          hideAvatar: false,
+          hideFavorites: false,
+          hideFollowing: false,
+        }}
+        contactLinks={{
+          enabled: false,
+          supportWhatsappUrl: null,
+          whatsappChannelUrl: null,
+          facebookUrl: null,
+        }}
+      />,
+    )
+
+    expect(screen.getByText('معاينة البيانات التجريبية')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'الرئيسية — بيانات الاختبار' })).toHaveAttribute(
+      'href',
+      '/?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
+      'href',
+      '/explore?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'العروض التجريبية' })).toHaveAttribute(
+      'href',
+      '/offers?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'الأنشطة الجديدة التجريبية' })).toHaveAttribute(
+      'href',
+      '/new?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'قريب منك — تجريبي' })).toHaveAttribute(
+      'href',
+      '/nearby?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'الترند — تجريبي' })).toHaveAttribute(
+      'href',
+      '/trends?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'المميز — تجريبي' })).toHaveAttribute(
+      'href',
+      '/featured?qaPreview=1',
+    )
+
+    navigationState.search = ''
+  })
+
+  it('does not expose QA shortcuts to a visitor', () => {
+    navigationState.search = ''
+
+    render(
+      <MenuDrawer
+        open
+        onClose={vi.fn()}
+        session={null}
+        contactLinks={{
+          enabled: false,
+          supportWhatsappUrl: null,
+          whatsappChannelUrl: null,
+          facebookUrl: null,
+        }}
+      />,
+    )
+
+    expect(screen.queryByText('معاينة البيانات التجريبية')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'اكتشف — بيانات الاختبار' })).not.toBeInTheDocument()
+  })
+})
+
