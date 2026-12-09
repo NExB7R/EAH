@@ -120,7 +120,12 @@ export default function ExploreSearch({ initialQuery = '' }: Props) {
             aria-label="ارشحلك"
             onClick={() => {
               setQuery('')
-              router.push('/explore?suggest=1')
+              const params = new URLSearchParams()
+              if (new URLSearchParams(window.location.search).get('qaPreview') === '1') {
+                params.set('qaPreview', '1')
+              }
+              params.set('suggest', '1')
+              router.push(`/explore?${params.toString()}`)
             }}
           >
             <SparkleStarIcon size={18} />
