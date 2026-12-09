@@ -52,7 +52,7 @@ Source configuration confirms:
 - Netlify's configured canonical URL for the main branch preview is `https://main--eah-app.netlify.app`.
 - The Netlify Next.js plugin is configured for branch deploys.
 
-The repository files do not prove the current Netlify dashboard state, Private visibility, selected branch allowlist, or whether a successful Branch Deploy exists. No dashboard change or deploy was attempted. Keep Production locked, previews private, `main` as the only intended Branch Deploy, and do not press Publish. Vercel's 15 December pause ending is a review point, not permission to deploy or migrate.
+The repository files do not prove the current Netlify dashboard state, Private visibility, selected branch allowlist, or whether a successful Branch Deploy exists. An external browser fetch of the expected `main--eah-app.netlify.app` URL was not accessible in this session; this is not proof that the preview is absent, only that runtime/browser QA could not be confirmed. No dashboard change or deploy was attempted. Keep Production locked, previews private, `main` as the only intended Branch Deploy, and do not press Publish. Vercel's 15 December pause ending is a review point, not permission to deploy or migrate.
 
 ## Supabase live audit — read-only
 
