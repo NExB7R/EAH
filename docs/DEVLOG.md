@@ -28,3 +28,21 @@
 - **التراجع:** `git checkout d312d7ea -- package-lock.json` (لاسترجاع الملف)، والفروع تُستعاد من GitHub لو لزم.
 - **الحالة:** ✅ تم (2026-12-09)
 
+
+## [2026-12-09] EAH-002 — أرشفة وحذف الفروع الثلاثة القديمة
+
+- **النوع:** Cleanup
+- **السبب:** فحص 3 فروع غير مدمجة. النتيجة: محتواها موجود بالفعل في main (عبر SHAs مختلفة) أو بيتعارض مع قرارات تصميم لاحقة.
+- **التحقق:** cherry-pick رجع `EMPTY` للـ 6 كوميتات = تغييراتها موجودة. `git show origin/main:...` أكدت وجود القيم المفتاحية.
+
+- **الفروع المؤرشفة كـ tag ومحذوفة من remote:**
+  - `fix/public-discovery-qa-fixtures-2026-12-02` → `archive/2026-12-09-discovery-qa`
+    - كل ملفاته موجودة في main (comm -23 رجعت فاضي). main متقدم في الـ migrations (470 سطر vs 99).
+  - `ux/2027-homepage-business-detail` → `archive/2026-12-09-ux-2027`
+    - يعدّل `how-to-use-eah.tsx` اللي main حذفه عمدًا (5471244c, 4b1253b8). اتجاه تصميم مختلف.
+  - `ux/home-visual-polish-dec-2026` → `archive/2026-12-09-ux-visual-polish`
+    - 6 من 7 كوميتات cherry-pick رجعت EMPTY. السابع `b9a3bbd5` (horizontal category slider) بديل تصميمي للـ grid — قرار **deferred** ومحفوظ في الأرشيف.
+
+- **التراجع:** `git checkout archive/2026-12-09-ux-visual-polish` (أو أي تاج آخر)
+- **الحالة:** ✅ تم (2026-12-09)
+
