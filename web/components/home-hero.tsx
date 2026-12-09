@@ -6,17 +6,19 @@ import MarqueeSlot from './marquee-slot'
 import { CrownIcon, LocationIcon } from './icons'
 import { getAppTexts } from '@/lib/data/app-texts'
 import styles from './home-hero.module.css'
+import type { SeasonalEdition } from '@/lib/seasonal-edition'
 
 type Props = {
   isLoggedIn: boolean
   hasBusiness: boolean
   qaPreview?: boolean
+  seasonalEdition?: SeasonalEdition | null
 }
 
-export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = false }: Props) {
+export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = false, seasonalEdition = null }: Props) {
   const texts = await getAppTexts()
   return (
-    <section className={styles.hero} data-logged={isLoggedIn} data-has-biz={hasBusiness}>
+    <section className={styles.hero} data-logged={isLoggedIn} data-has-biz={hasBusiness} data-seasonal-edition={seasonalEdition ?? undefined}>
       <div className={styles.ambient} aria-hidden />
       <div className={styles.grid} aria-hidden />
 

@@ -6,6 +6,7 @@ import { homeMetadata, organizationJsonLd, websiteJsonLd } from './home-metadata
 import HomeHero from '@/components/home-hero'
 import SeasonalEditionBanner from '@/components/seasonal-edition-banner'
 import { resolveSeasonalEdition } from '@/lib/seasonal-edition'
+import type { SeasonalEdition } from '@/lib/seasonal-edition'
 import HomeDirectoryEmpty, {
   HomeQaPreviewBanner,
   HomeSectionsFallback,
@@ -93,7 +94,7 @@ export default async function Home({ searchParams }: Props) {
       />
       <ChipScrollHandler target={params.scroll} />
       <Suspense fallback={<HomeHeroSkeleton />}>
-        <PersonalizedHomeHero qaPreview={showQaPreview} />
+        <PersonalizedHomeHero qaPreview={showQaPreview} seasonalEdition={seasonalEdition.edition} />
       </Suspense>
       {seasonalEdition.edition && (
         <SeasonalEditionBanner
@@ -124,10 +125,10 @@ function isWithinPromotionWindow(until: string | null): boolean {
 }
 
 // Keep the public hero visible while optional session/business personalization resolves.
-async function PersonalizedHomeHero({ qaPreview }: { qaPreview: boolean }) {
+async function PersonalizedHomeHero({ qaPreview, seasonalEdition }: { qaPreview: boolean; seasonalEdition: SeasonalEdition | null }) {
   const session = await getUserSession().catch(() => null)
   const business = session ? await getMyBusiness(session.userId).catch(() => null) : null
-  return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} qaPreview={qaPreview} />
+  return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} qaPreview={qaPreview} seasonalEdition={seasonalEdition} />
 }
 
 async function HomeSections({

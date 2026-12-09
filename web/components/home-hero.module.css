@@ -324,3 +324,47 @@
     height: 34px;
   }
 }
+
+
+/* Seasonal home treatment — preserve the EAH logo and core brand. */
+.hero[data-seasonal-edition='ramadan-2027'] .ambient {
+  background:
+    radial-gradient(ellipse 76% 50% at 50% 0%, rgba(232, 199, 154, 0.2), transparent 72%),
+    radial-gradient(ellipse 58% 42% at 82% 100%, rgba(232, 199, 154, 0.1), transparent 62%),
+    radial-gradient(ellipse 58% 42% at 16% 100%, rgba(76, 89, 137, 0.16), transparent 64%);
+}
+
+.hero[data-seasonal-edition='eid-fitr-2027'] .ambient {
+  background:
+    radial-gradient(ellipse 76% 50% at 50% 0%, rgba(142, 229, 213, 0.18), transparent 72%),
+    radial-gradient(ellipse 58% 42% at 82% 100%, rgba(232, 199, 154, 0.1), transparent 62%),
+    radial-gradient(ellipse 58% 42% at 16% 100%, rgba(157, 78, 221, 0.1), transparent 64%);
+}
+
+.hero[data-seasonal-edition='ramadan-2027'] .grid {
+  background-image: radial-gradient(circle, rgba(242, 210, 154, 0.13) 1px, transparent 1px);
+}
+
+.hero[data-seasonal-edition='eid-fitr-2027'] .grid {
+  background-image: radial-gradient(circle, rgba(142, 229, 213, 0.13) 1px, transparent 1px);
+}
+
+.hero[data-seasonal-edition='ramadan-2027'] .searchWrap :global(.eah-search-box) {
+  border-color: rgba(242, 210, 154, 0.42);
+}
+
+.hero[data-seasonal-edition='eid-fitr-2027'] .searchWrap :global(.eah-search-box) {
+  border-color: rgba(142, 229, 213, 0.42);
+}
+
+.hero[data-seasonal-edition='eid-fitr-2027'] .shibinSign {
+  border-color: rgba(142, 229, 213, 0.36);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(142, 229, 213, 0.1), transparent 76%),
+    linear-gradient(135deg, rgba(142, 229, 213, 0.055), rgba(168, 85, 247, 0.045));
+}
+
+.hero[data-seasonal-edition='eid-fitr-2027'] .signText,
+.hero[data-seasonal-edition='eid-fitr-2027'] .signIcon {
+  color: #8ee5d5;
+}
