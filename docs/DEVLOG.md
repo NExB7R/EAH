@@ -101,3 +101,20 @@
 - **التراجع:** `git reset --hard 27dadafa` + `git push --force` (لا يُنصح — يفقد 6 merges).
 - **الحالة:** ✅ تم (2026-12-09) — ينتظر تأكيد Netlify build
 
+
+## [2026-12-09] EAH-007 — تقييد Column Grants على businesses (إغلاق تسريب 9 أعمدة داخلية)
+
+- **النوع:** Security Migration — Column Grants hardening
+- **السبب:** `authenticated` عنده table-level SELECT على `businesses` مع column grants على 9 أعمدة داخلية: rejection_reason, rejected_at, rejected_by, verified_by, claimed_by_user_id, claimed_at, trial_used, source, business_type_approved_at. مكشوفة لأي مستخدم مسجل عبر PostgREST.
+- **ملاحظة تقنية:** REVOKE على column-level لم يؤثر — الحل الصحيح: `REVOKE SELECT ON table` ثم `GRANT SELECT (columns) ON table`.
+- **التحقق من الكود قبل التطبيق:** لا استعلام يستخدم الأعمدة التسعة. `admin-business.ts` يستخدم `createServiceClient()` (service role). `isBusinessOwner` يحتاج `owner_profile_id` (مُبقى)، `businesses.ts` تحتاج `business_type_status` (مُبقى).
+- **التطبيق:** REVOKE + GRANT SELECT (57 عمود) TO authenticated + GRANT SELECT (41 عمود) TO anon.
+- **التحقق بعد التطبيق:**
+  - Column counts: anon=41, authenticated=57 ✓
+  - الأعمدة التسعة الحساسة: 0 صفوف ✓
+  - rejection_reason → permission denied ✓
+  - الأعمدة المسموحة تعمل (بما فيها owner_profile_id و business_type_status) ✓
+- **التراجع:** `docs/rollback/2026-12-09-businesses-grants-down.sql` (يعيد table-level SELECT — يعيد التسريب)
+- **متابعة post-launch:** تحويل `isBusinessOwner` لـ RPC `SECURITY DEFINER` ثم إزالة `owner_profile_id` و`business_type_status` من authenticated grants.
+- **الحالة:** ✅ تم (2026-12-09) — 4 P1 مغلقين في هذه الجلسة
+
