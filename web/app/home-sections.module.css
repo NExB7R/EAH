@@ -45,3 +45,14 @@
     padding-inline: 12px;
   }
 }
+
+/* Skeleton placeholder while personalized hero resolves */
+.heroSkeleton {
+  min-height: 420px;
+}
+
+@media (min-width: 768px) {
+  .heroSkeleton {
+    min-height: 520px;
+  }
+}

@@ -39,6 +39,10 @@ import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
 import { filterInAppOrderBusinesses } from '@/lib/search/online-orders'
 import type { Business } from '@/lib/data'
 
+function HomeHeroSkeleton() {
+  return <section className={styles.heroSkeleton} aria-hidden />
+}
+
 export const metadata = homeMetadata
 
 export const dynamic = 'force-dynamic'
@@ -49,9 +53,11 @@ type Props = {
 
 export default async function Home({ searchParams }: Props) {
   const params = await searchParams
-  const previewSession =
-    params.qaPreview === '1' ? await getUserSession().catch(() => null) : null
-  const showQaPreview = canPreviewQaHomepage(params.qaPreview === '1', previewSession?.role ?? null)
+  const previewSession = params.qaPreview === '1' ? await getUserSession().catch(() => null) : null
+  const previewModeEnabled = process.env.NEXT_PUBLIC_PREVIEW_MODE === '1'
+  const showQaPreview =
+    (params.qaPreview === '1' && previewModeEnabled) ||
+    canPreviewQaHomepage(params.qaPreview === '1', previewSession?.role ?? null)
 
   return (
     <main>
@@ -66,16 +72,11 @@ export default async function Home({ searchParams }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }}
       />
       <ChipScrollHandler target={params.scroll} />
-      <Suspense
-        fallback={<HomeHero isLoggedIn={false} hasBusiness={false} qaPreview={showQaPreview} />}
-      >
+      <Suspense fallback={<HomeHeroSkeleton />}>
         <PersonalizedHomeHero qaPreview={showQaPreview} />
       </Suspense>
       <Suspense fallback={<HomeSectionsFallback />}>
-        <HomeSections
-          typeFilter={params.type}
-          qaPreviewRequested={params.qaPreview === '1'}
-        />
+        <HomeSections typeFilter={params.type} qaPreviewRequested={params.qaPreview === '1'} />
       </Suspense>
     </main>
   )
@@ -110,7 +111,9 @@ async function HomeSections({
   qaPreviewRequested: boolean
 }) {
   const session = await getUserSession().catch(() => null)
-  const showQaPreview = canPreviewQaHomepage(qaPreviewRequested, session?.role ?? null)
+  const showQaPreview =
+    (qaPreviewRequested && process.env.NEXT_PUBLIC_PREVIEW_MODE === '1') ||
+    canPreviewQaHomepage(qaPreviewRequested, session?.role ?? null)
   const [
     allPublicRaw,
     publishedCount,
@@ -179,6 +182,7 @@ async function HomeSections({
     }
     return businesses
   }
+  const isEmpty = allRaw.length === 0
   const all = applyHomeFilter(allRaw)
 
   const offers = fairOrderOffers(rawOffers, 8)
@@ -258,7 +262,7 @@ async function HomeSections({
           <TrendingRow businesses={trending} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
         </div>
       )}
-      {homeBannerSlot && (
+      {!isEmpty && homeBannerSlot && (
         <div className={styles.adPlacementWrap}>
           <AdPlacement slot={homeBannerSlot} ads={homeBanner} />
         </div>
@@ -268,7 +272,7 @@ async function HomeSections({
           <OffersStrip offers={offers} qaPreview={showQaPreview} />
         </div>
       )}
-      {homeFeedSlot && (
+      {!isEmpty && homeFeedSlot && (
         <div className={styles.adPlacementWrap}>
           <AdPlacement slot={homeFeedSlot} ads={homeFeed} />
         </div>
@@ -284,7 +288,7 @@ async function HomeSections({
         </div>
       )}
       <ThreeWorlds />
-      {homeFooterSlot && (
+      {!isEmpty && homeFooterSlot && (
         <div className={[styles.adPlacementWrap, styles.adPlacementFooter].join(' ')}>
           <AdPlacement slot={homeFooterSlot} ads={homeFooter} />
         </div>
