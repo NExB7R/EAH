@@ -3,7 +3,7 @@
 -- Approved target: dedicated QA or owner-approved same-project EAH pre-launch mode. This test rolls back all sentinels.
 BEGIN;
 
-SELECT plan(85);
+SELECT plan(86);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -657,6 +657,24 @@ SELECT ok(
     WHERE p.oid = 'public.get_user_badges(uuid)'::regprocedure
   ),
   'legacy user badge RPC is not executable through API roles'
+);
+
+
+SELECT ok(
+  COALESCE(
+    (
+      SELECT
+        p.prosecdef
+        AND p.proconfig @> ARRAY['search_path=pg_catalog, public, private, pg_temp']
+        AND NOT has_function_privilege('anon', p.oid, 'EXECUTE')
+        AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE')
+        AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
+      FROM pg_proc AS p
+      WHERE p.oid = to_regprocedure('public.get_active_ad(text, text, uuid, uuid)')
+    ),
+    true
+  ),
+  'legacy campaign ad RPC is absent or disabled for all API roles with a fixed search_path'
 );
 
 SELECT * FROM finish();
