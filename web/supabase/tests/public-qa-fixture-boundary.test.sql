@@ -3,7 +3,7 @@
 -- Approved target: dedicated QA or owner-approved same-project EAH pre-launch mode. This test rolls back all sentinels.
 BEGIN;
 
-SELECT plan(86);
+SELECT plan(88);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -675,6 +675,36 @@ SELECT ok(
     true
   ),
   'legacy campaign ad RPC is absent or disabled for all API roles with a fixed search_path'
+);
+
+
+SELECT is(
+  (
+    SELECT count(*)::int
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'merchant_order_settings'
+      AND policyname = 'mos_select_authenticated'
+      AND cmd = 'SELECT'
+  ),
+  0,
+  'buyers cannot read all merchant order settings'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'merchant_order_settings'
+      AND policyname = 'mos_select_own'
+      AND cmd = 'SELECT'
+      AND permissive = 'PERMISSIVE'
+      AND qual ILIKE '%owner_profile_id%'
+      AND qual ILIKE '%auth.uid%'
+      AND (qual ILIKE '%auth_is_admin%' OR qual ILIKE '%is_admin%')
+  ),
+  'the scoped merchant-owner/admin settings read policy remains available'
 );
 
 SELECT * FROM finish();
