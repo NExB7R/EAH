@@ -351,4 +351,11 @@ USING (
   public.is_public_non_qa_business(business_menu_items.business_id)
 );
 
+
+-- Order eligibility is calculated server-side with a service-role client.
+-- Owners and admins retain the existing scoped mos_select_own policy.
+-- The legacy authenticated-wide policy exposed every seller's operational
+-- settings (including missed-order counters and suspension reason) to buyers.
+DROP POLICY IF EXISTS mos_select_authenticated ON public.merchant_order_settings;
+
 COMMIT;
