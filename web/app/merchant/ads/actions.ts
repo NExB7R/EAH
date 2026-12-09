@@ -62,19 +62,50 @@ const schema = z
     { message: 'موعد الانتهاء لازم يكون بعد بداية الإعلان' },
   )
 
-async function recordAdAudit(input: {
-  actorUserId: string
-  action: string
-  entityId: string
-  beforeData?: Record<string, unknown> | null
-  afterData?: Record<string, unknown> | null
-}) {
+async function recordAdAudit(
+  adminDb: ReturnType<typeof createServiceClient>,
+  input: {
+    actorUserId: string
+    action: string
+    entityId: string
+    beforeData?: Record<string, unknown> | null
+    afterData?: Record<string, unknown> | null
+  },
+) {
+  await logAudit(adminDb, { ...input, entityType: 'advertisement' })
+}
+
+type MerchantContext = Extract<
+  Awaited<ReturnType<typeof requireMerchantBusiness>>,
+  { ok: true }
+>
+
+async function getVerifiedMerchantAdDb(ctx: MerchantContext) {
+  let adminDb: ReturnType<typeof createServiceClient>
   try {
-    // Service role is used only for audit after identity/ownership checks.
-    await logAudit(createServiceClient(), { ...input, entityType: 'advertisement' })
+    adminDb = createServiceClient()
   } catch {
-    // Do not report a completed mutation as failed only because its audit write failed.
+    return { ok: false as const, error: 'خدمة الإعلانات غير متاحة مؤقتًا' }
   }
+
+  const [businessResult, roleResult] = await Promise.all([
+    adminDb
+      .from('businesses')
+      .select('id, owner_profile_id')
+      .eq('id', ctx.biz.id)
+      .eq('owner_profile_id', ctx.userId)
+      .maybeSingle(),
+    adminDb.from('user_roles').select('role').eq('user_id', ctx.userId).maybeSingle(),
+  ])
+
+  if (businessResult.error || roleResult.error) {
+    return { ok: false as const, error: 'تعذر إعادة التحقق من صلاحيات البايع والنشاط' }
+  }
+  if (!businessResult.data || roleResult.data?.role !== 'merchant') {
+    return { ok: false as const, error: 'صلاحية البايع أو ملكية النشاط اتغيرت. حدّث الصفحة.' }
+  }
+
+  return { ok: true as const, adminDb }
 }
 
 async function myBiz() {
@@ -104,7 +135,11 @@ export async function requestAd(formData: FormData): Promise<Result> {
   }
 
   const d = parsed.data
-  const { data: slot, error: slotError } = await ctx.supabase
+  const verified = await getVerifiedMerchantAdDb(ctx)
+  if (!verified.ok) return { ok: false, error: verified.error }
+  const adminDb = verified.adminDb
+
+  const { data: slot, error: slotError } = await adminDb
     .from('ad_slots')
     .select('id')
     .eq('id', d.slotId)
@@ -114,6 +149,8 @@ export async function requestAd(formData: FormData): Promise<Result> {
   if (slotError) return { ok: false, error: 'تعذر التحقق من مكان الإعلان. حاول مرة تانية.' }
   if (!slot) return { ok: false, error: 'مكان الإعلان غير متاح حاليًا. اختار مكانًا آخر.' }
 
+  // The live ads table intentionally grants no direct browser-role writes.
+  // Identity, merchant role, exact ownership and active slot were rechecked above.
   // The live schema requires starts_at; do not send NULL for an empty form field.
   const startDate = d.startsAt ? parseCairoLocalDateTime(d.startsAt) : new Date()
   const endDate = d.endsAt ? parseCairoLocalDateTime(d.endsAt) : null
@@ -123,10 +160,10 @@ export async function requestAd(formData: FormData): Promise<Result> {
   const startsAt = startDate.toISOString()
   const endsAt = endDate?.toISOString() ?? null
 
-  const { data, error } = await ctx.supabase
+  const { data, error } = await adminDb
     .from('ads')
     .insert({
-      slot_id: d.slotId,
+      slot_id: slot.id,
       business_id: ctx.biz.id,
       owner_profile_id: ctx.userId,
       title: d.title,
@@ -135,27 +172,32 @@ export async function requestAd(formData: FormData): Promise<Result> {
       starts_at: startsAt,
       ends_at: endsAt,
       status: 'pending',
+      rejected_reason: null,
     })
     .select('id')
     .single()
 
   if (error || !data) {
+    console.error('[merchant-ads] request insert failed:', error?.message ?? 'no row returned')
     return { ok: false, error: 'تعذر حفظ طلب الإعلان. راجع البيانات وحاول مرة تانية.' }
   }
 
-  await recordAdAudit({
+  await recordAdAudit(adminDb, {
     actorUserId: ctx.userId,
     action: 'ad.request',
     entityId: data.id,
-    afterData: { business_id: ctx.biz.id, slot_id: d.slotId, status: 'pending' },
+    afterData: { business_id: ctx.biz.id, slot_id: slot.id, status: 'pending' },
   })
 
   const { createNotification } = await import('@/lib/notifications/server')
-  const { data: admins } = await ctx.supabase
+  const { data: admins, error: adminsError } = await adminDb
     .from('user_roles')
     .select('user_id')
     .eq('role', 'super_admin')
 
+  if (adminsError) {
+    console.error('[merchant-ads] could not load admin notification recipients:', adminsError.message)
+  }
   if (admins && admins.length > 0) {
     await Promise.allSettled(
       admins.map((admin) =>
@@ -189,11 +231,16 @@ export async function cancelMyAd(id: string): Promise<Result> {
   })
   if (!rateLimit.ok) return { ok: false, error: rateLimit.error }
 
-  const { data: ad, error: lookupError } = await ctx.supabase
+  const verified = await getVerifiedMerchantAdDb(ctx)
+  if (!verified.ok) return { ok: false, error: verified.error }
+  const adminDb = verified.adminDb
+
+  const { data: ad, error: lookupError } = await adminDb
     .from('ads')
     .select('status')
     .eq('id', parsedId.data)
     .eq('business_id', ctx.biz.id)
+    .eq('owner_profile_id', ctx.userId)
     .maybeSingle()
 
   if (lookupError) return { ok: false, error: 'تعذر التحقق من حالة الإعلان. حاول مرة تانية.' }
@@ -202,24 +249,23 @@ export async function cancelMyAd(id: string): Promise<Result> {
     return { ok: false, error: 'مش ممكن تمسح إعلان نشط أو موافق عليه' }
   }
 
-  // Recheck id, activity and cancellable state in the DELETE itself to avoid a race.
-  const { data: deleted, error } = await ctx.supabase
+  // Recheck id, exact owner, activity and cancellable state in the DELETE itself.
+  const { data: deleted, error } = await adminDb
     .from('ads')
     .delete()
     .eq('id', parsedId.data)
     .eq('business_id', ctx.biz.id)
+    .eq('owner_profile_id', ctx.userId)
     .in('status', ['pending', 'rejected'])
     .select('id')
     .maybeSingle()
 
   if (error) return { ok: false, error: 'تعذر إلغاء طلب الإعلان. حاول مرة تانية.' }
   if (!deleted) {
-    // DELETE is allowed only for this owner while the row is pending/rejected.
-    // No returned row means the status/owner changed or the database denied the operation.
     return { ok: false, error: 'لم يتم إلغاء الإعلان؛ ربما تغيرت حالته أو لم تعد صلاحية الحذف متاحة.' }
   }
 
-  await recordAdAudit({
+  await recordAdAudit(adminDb, {
     actorUserId: ctx.userId,
     action: 'ad.cancel',
     entityId: deleted.id,
