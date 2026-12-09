@@ -71,3 +71,15 @@
 - **اختبار pgTAP:** مؤجل للـ QA DB (pgTAP غير مثبت على الإنتاج، والاختبار transactional — يحتاج QA)
 - **الحالة:** ✅ تم (2026-12-09) — pg_policies أكدت: profiles_authenticated_read اختفت، profiles_self_read مع qual=(SELECT auth.uid()) = id
 
+
+## [2026-12-09] EAH-005 — منع الطلبات المجهولة (order_requests_customer_insert)
+
+- **النوع:** Security Migration — تطبيق مباشر (pre-launch)
+- **الملف المرجعي:** `docs/migrations/2026-12-06-orders-require-customer-identity.sql`
+- **السبب:** إغلاق ثغرة P1 — السياسة القديمة كانت `(customer_profile_id = auth.uid()) OR (customer_profile_id IS NULL)`، وده يسمح لأي مستخدم مسجل بإنشاء طلب بدون ربط بحساب. الكود (`submitOrder` في `order-actions.ts`) دايماً بيعيّن `customer_profile_id` من `auth.uid()`. الاتفاق: مفيش guest checkout.
+- **قبل التطبيق:** Supabase manual backup
+- **التحقق من الكود قبل التطبيق:** `submitOrder` بيرفض غير المسجلين (`user.is_anonymous`)، بيعمل rate limit، وبيمرر `customer_profile_id` من الـ session. لا مسار مكسور.
+- **التحقق بعد التطبيق:** pg_policies أظهرت `with_check = (customer_profile_id IS NOT NULL) AND (customer_profile_id = auth.uid())`. الـ NULL allowance اختفى.
+- **التراجع:** `docs/rollback/2026-12-09-orders-identity-down.sql`
+- **الحالة:** ⏳ ينتظر التحقق منك
+
