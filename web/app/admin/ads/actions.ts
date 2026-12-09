@@ -39,7 +39,14 @@ async function getModerationContext() {
   })
   if (!limit.ok) return { ok: false as const, error: limit.error }
 
-  return { ok: true as const, ctx }
+  let adminDb: ReturnType<typeof createServiceClient>
+  try {
+    adminDb = createServiceClient()
+  } catch {
+    return { ok: false as const, error: 'خدمة إدارة الإعلانات غير متاحة مؤقتًا' }
+  }
+
+  return { ok: true as const, ctx, adminDb }
 }
 
 function invalidTransition(): Result {
@@ -49,12 +56,15 @@ function invalidTransition(): Result {
   }
 }
 
-async function finishModeration(id: string, action: string, metadata?: Record<string, unknown>) {
-  const ctx = await requireAdmin()
-  if (!ctx.ok) return
-
-  await logAudit(ctx.supabase, {
-    actorUserId: ctx.userId,
+async function finishModeration(
+  adminDb: ReturnType<typeof createServiceClient>,
+  actorUserId: string,
+  id: string,
+  action: string,
+  metadata?: Record<string, unknown>,
+) {
+  await logAudit(adminDb, {
+    actorUserId,
     action,
     entityType: 'advertisement',
     entityId: id,
@@ -63,12 +73,12 @@ async function finishModeration(id: string, action: string, metadata?: Record<st
 }
 
 async function notifyAdOwner(
+  adminDb: ReturnType<typeof createServiceClient>,
   id: string,
   notification: { title: string; body: string; tag: string },
 ): Promise<void> {
   try {
-    const serviceSupabase = createServiceClient()
-    const { data: ad, error } = await serviceSupabase
+    const { data: ad, error } = await adminDb
       .from('ads')
       .select('owner_profile_id')
       .eq('id', id)
@@ -113,15 +123,8 @@ export async function updateAdSlotBasePrice(
     return { ok: false, error: 'اكتب سعرًا صحيحًا بالجنيه المصري' }
   }
 
-  // ad_slots is intentionally readable by browser roles, but UPDATE is not
-  // granted to authenticated. Use service role only after requireAdmin succeeds.
-  let serviceSupabase: ReturnType<typeof createServiceClient>
-  try {
-    serviceSupabase = createServiceClient()
-  } catch {
-    return { ok: false, error: 'خدمة إدارة الإعلانات غير متاحة مؤقتًا' }
-  }
-
+  // ad_slots is readable to browser roles, but price updates remain server-only.
+  const serviceSupabase = auth.adminDb
   const { data: slot, error: readError } = await serviceSupabase
     .from('ad_slots')
     .select('id, code, base_price_egp')
@@ -198,13 +201,7 @@ export async function updateAdSlotDurationPrice(input: {
     }
   }
 
-  let serviceSupabase: ReturnType<typeof createServiceClient>
-  try {
-    serviceSupabase = createServiceClient()
-  } catch {
-    return { ok: false, error: 'خدمة إدارة الإعلانات غير متاحة مؤقتًا' }
-  }
-
+  const serviceSupabase = auth.adminDb
   const { data: slot, error: slotError } = await serviceSupabase
     .from('ad_slots')
     .select('id, code')
@@ -304,7 +301,7 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
   })
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
 
-  const { data: existingAd, error: readError } = await auth.ctx.supabase
+  const { data: existingAd, error: readError } = await auth.adminDb
     .from('ads')
     .select('starts_at, ends_at')
     .eq('id', parsedId.data)
@@ -333,7 +330,7 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
   const start = schedule.startsAt
   const end = schedule.endsAt
 
-  const { data: updated, error } = await auth.ctx.supabase
+  const { data: updated, error } = await auth.adminDb
     .from('ads')
     .update({
       status: 'active',
@@ -349,13 +346,13 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
   if (error) return { ok: false, error: 'تعذر حفظ الموافقة. راجع الصلاحيات وحاول تاني.' }
   if (!updated) return invalidTransition()
 
-  await finishModeration(updated.id, 'ad.approve', {
+  await finishModeration(auth.adminDb, auth.ctx.userId, updated.id, 'ad.approve', {
     starts_at: start.toISOString(),
     ends_at: end?.toISOString() ?? null,
     payment_confirmed: true,
     payment_mode: 'manual_admin_confirmation',
   })
-  await notifyAdOwner(updated.id, {
+  await notifyAdOwner(auth.adminDb, updated.id, {
     title: 'تم اعتماد إعلانك',
     body: 'وافقت إدارة EAH على إعلانك. تابع موعد وحالة العرض من لوحة الإعلانات.',
     tag: `ad-${updated.id}-approved`,
@@ -384,7 +381,7 @@ export async function rejectAd(id: string, reason: string): Promise<Result> {
   }
   const cleanReason = parsedReason.data
 
-  const { data: updated, error } = await auth.ctx.supabase
+  const { data: updated, error } = await auth.adminDb
     .from('ads')
     .update({ status: 'rejected', rejected_reason: cleanReason })
     .eq('id', parsedId.data)
@@ -395,8 +392,8 @@ export async function rejectAd(id: string, reason: string): Promise<Result> {
   if (error) return { ok: false, error: 'تعذر حفظ الرفض. راجع الصلاحيات وحاول تاني.' }
   if (!updated) return invalidTransition()
 
-  await finishModeration(updated.id, 'ad.reject', { reason: cleanReason })
-  await notifyAdOwner(updated.id, {
+  await finishModeration(auth.adminDb, auth.ctx.userId, updated.id, 'ad.reject', { reason: cleanReason })
+  await notifyAdOwner(auth.adminDb, updated.id, {
     title: 'طلب الإعلان يحتاج تعديل',
     body: `سبب الرفض: ${cleanReason}`,
     tag: `ad-${updated.id}-rejected`,
@@ -413,7 +410,7 @@ export async function pauseAd(id: string): Promise<Result> {
   const parsedId = idSchema.safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الإعلان غير صحيح' }
 
-  const { data: updated, error } = await auth.ctx.supabase
+  const { data: updated, error } = await auth.adminDb
     .from('ads')
     .update({ status: 'paused' })
     .eq('id', parsedId.data)
@@ -423,8 +420,8 @@ export async function pauseAd(id: string): Promise<Result> {
 
   if (error) return { ok: false, error: 'تعذر إيقاف الإعلان. حاول تاني.' }
   if (!updated) return invalidTransition()
-  await finishModeration(updated.id, 'ad.pause')
-  await notifyAdOwner(updated.id, {
+  await finishModeration(auth.adminDb, auth.ctx.userId, updated.id, 'ad.pause')
+  await notifyAdOwner(auth.adminDb, updated.id, {
     title: 'تم إيقاف إعلانك مؤقتًا',
     body: 'أوقفت إدارة EAH عرض إعلانك مؤقتًا. تواصل مع الإدارة لمزيد من التفاصيل.',
     tag: `ad-${updated.id}-paused`,
@@ -449,7 +446,7 @@ export async function resumeAd(id: string, formData: FormData): Promise<Result> 
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'راجع موعد الإعلان' }
   }
 
-  const { data: pausedAd, error: readError } = await auth.ctx.supabase
+  const { data: pausedAd, error: readError } = await auth.adminDb
     .from('ads')
     .select('starts_at, ends_at')
     .eq('id', parsedId.data)
@@ -477,7 +474,7 @@ export async function resumeAd(id: string, formData: FormData): Promise<Result> 
 
   // Compare the saved schedule as well as the paused state so an older admin
   // form cannot overwrite a newer schedule change from another session.
-  let updateQuery = auth.ctx.supabase
+  let updateQuery = auth.adminDb
     .from('ads')
     .update({
       status: 'active',
@@ -498,13 +495,13 @@ export async function resumeAd(id: string, formData: FormData): Promise<Result> 
 
   if (error) return { ok: false, error: 'تعذر استئناف الإعلان. حاول تاني.' }
   if (!updated) return invalidTransition()
-  await finishModeration(updated.id, 'ad.resume', {
+  await finishModeration(auth.adminDb, auth.ctx.userId, updated.id, 'ad.resume', {
     starts_at: schedule.startsAt.toISOString(),
     ends_at: schedule.endsAt?.toISOString() ?? null,
     previous_starts_at: pausedAd.starts_at,
     previous_ends_at: pausedAd.ends_at,
   })
-  await notifyAdOwner(updated.id, {
+  await notifyAdOwner(auth.adminDb, updated.id, {
     title: 'تم استئناف إعلانك',
     body: 'عاد إعلانك إلى حالة العرض بموعده المحدّث. تابع حالته من لوحة الإعلانات.',
     tag: `ad-${updated.id}-resumed`,
@@ -521,7 +518,7 @@ export async function deleteAd(id: string): Promise<Result> {
   const parsedId = idSchema.safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الإعلان غير صحيح' }
 
-  const { data: deleted, error } = await auth.ctx.supabase
+  const { data: deleted, error } = await auth.adminDb
     .from('ads')
     .delete()
     .eq('id', parsedId.data)
@@ -531,7 +528,7 @@ export async function deleteAd(id: string): Promise<Result> {
 
   if (error) return { ok: false, error: 'تعذر حذف الإعلان. حاول تاني.' }
   if (!deleted) return invalidTransition()
-  await finishModeration(deleted.id, 'ad.delete')
+  await finishModeration(auth.adminDb, auth.ctx.userId, deleted.id, 'ad.delete')
   revalidatePath('/admin/ads')
   revalidatePath('/merchant/ads')
   revalidateTag('ads', 'default')
