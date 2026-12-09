@@ -6,7 +6,7 @@
 ## Executive status
 
 - EAH remains **pre-launch**. The platform is not open to public customers or sellers.
-- The only application source branch is `main`. The owner confirmed the local working tree was clean and matched `origin/main` at baseline commit `0d606fc733c545a9cada42b4a16c1a6d2fb454ba`.
+- `main` is the only application source branch. One orphaned Dependabot branch remains (`dependabot/npm_and_yarn/web/testing-library/jest-dom-8.0.0`); it is 1 commit ahead and 1,485 behind, has no open PR, and was not merged or deleted because its dependency snapshot is stale. The owner confirmed the local working tree was clean and matched `origin/main` at baseline commit `0d606fc733c545a9cada42b4a16c1a6d2fb454ba`.
 - Two follow-up SQL source/test commits were subsequently added to `main`: `5a49ee77` and `3e7988df`. The owner’s local checkout is therefore behind and must pull before any local work or push.
 - On baseline `0d606fc`, Quality Gate, CodeQL, Invariants and Context Map all completed successfully. Vercel's external status was `failure` with the account-deployment-blocked help target; it is not evidence of a TypeScript or Next.js build failure.
 - The new SQL source/test changes are committed but were not applied to Supabase. Their CI run is tracked separately; passing source CI does not mean pgTAP ran.
