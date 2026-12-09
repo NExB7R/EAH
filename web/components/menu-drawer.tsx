@@ -116,7 +116,6 @@ const SELLER_ONBOARDING_ITEMS: MenuItem[] = [
 // ─── Admin ───
 const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin', label: 'لوحة التحكم', Icon: LayoutDashboardIcon },
-  { href: '/?qaPreview=1', label: 'معاينة الرئيسية ببيانات الاختبار', Icon: LayoutDashboardIcon },
   { href: '/admin/analytics', label: 'التحليلات', Icon: TrendingUpIcon },
   { href: '/admin/health', label: 'صحة النظام', Icon: ShieldCheckIcon },
   { href: '/admin/studio', label: 'الاستوديو', Icon: SparklesIcon },
@@ -277,7 +276,7 @@ const ADMIN_GROUPS: MenuGroupDefinition[] = [
     label: 'نظرة عامة وصحة المنصة',
     Icon: LayoutDashboardIcon,
     items: ADMIN_ITEMS.filter(({ href }) =>
-      ['/admin', '/admin/analytics', '/admin/health', '/admin/studio', '/?qaPreview=1'].includes(href),
+      ['/admin', '/admin/analytics', '/admin/health', '/admin/studio'].includes(href),
     ),
   },
   {
@@ -683,15 +682,13 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
                 />
               ))}
 
-              {searchParams.get('qaPreview') === '1' && (
-                <MenuGroup
-                  label="معاينة البيانات التجريبية"
-                  Icon={SparklesIcon}
-                  items={ADMIN_QA_PREVIEW_ITEMS}
-                  activeHref={activeHref}
-                  onClose={onClose}
-                />
-              )}
+              <MenuGroup
+                label="معاينة البيانات التجريبية"
+                Icon={SparklesIcon}
+                items={ADMIN_QA_PREVIEW_ITEMS}
+                activeHref={activeHref}
+                onClose={onClose}
+              />
             </>
           )}
 
