@@ -17,6 +17,12 @@ describe('getAdSlotPlacement', () => {
     )
   })
 
+  it('describes the trend slot where the banner is actually rendered', () => {
+    expect(getAdSlotPlacement('trend_pin')?.placement).toBe(
+      'أعلى صفحة الترند قبل قائمة الأنشطة',
+    )
+  })
+
   it('returns null for unknown placement codes', () => {
     expect(getAdSlotPlacement('unknown')).toBeNull()
   })
