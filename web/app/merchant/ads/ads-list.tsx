@@ -30,11 +30,14 @@ function formatDate(iso: string | null): string {
   if (!iso) return '—'
   const date = new Date(iso)
   if (!Number.isFinite(date.getTime())) return '—'
-  return date.toLocaleDateString('ar-EG', {
+  return date.toLocaleString('ar-EG', {
     timeZone: 'Africa/Cairo',
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
   })
 }
 
