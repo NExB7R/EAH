@@ -76,11 +76,17 @@ export default async function AdminAdsPage({
     <div>
       <AccountPageHeader
         title="الإعلانات"
-        description={adsResult.ok ? `${allAds.length} إعلان — ${filtered.length} معروض حسب الفلتر الحالي` : 'تعذر تحميل بيانات الإعلانات'}
+        description={
+          adsResult.ok
+            ? `${allAds.length} إعلان — ${filtered.length} معروض حسب الفلتر الحالي`
+            : 'تعذر تحميل بيانات الإعلانات'
+        }
       />
 
       <section className={styles.intro}>
-        <span className={styles.introIcon}><TagIcon size={18} /></span>
+        <span className={styles.introIcon}>
+          <TagIcon size={18} />
+        </span>
         <p className={styles.introText}>
           راجع محتوى كل طلب وموعده، وثبّت تأكيد الدفع اليدوي قبل التفعيل. أرقام الظهور والنقرات غير
           متاحة بعد، والأسعار الظاهرة هي القيم المحفوظة والمعتمدة فقط.
@@ -89,64 +95,73 @@ export default async function AdminAdsPage({
 
       {adsResult.ok ? (
         <>
-        <section className={styles.statsGrid} aria-label="ملخص حالات الإعلانات">
-          <div className={`${styles.statCard} ${stats.pending > 0 ? styles.statWarn : ''}`}>
-            <span className={styles.statValue}>{stats.pending}</span>
-            <span className={styles.statLabel}>بانتظار الموافقة</span>
-          </div>
-          <div className={`${styles.statCard} ${styles.statOk}`}>
-            <span className={styles.statValue}>{stats.active}</span>
-            <span className={styles.statLabel}>مفعّل</span>
-          </div>
-          <div className={styles.statCard}>
-            <span className={styles.statValue}>{stats.paused}</span>
-            <span className={styles.statLabel}>متوقف</span>
-          </div>
-          <div className={styles.statCard}>
-            <span className={styles.statValue}>{stats.rejected}</span>
-            <span className={styles.statLabel}>مرفوض</span>
-          </div>
-          <div className={styles.statCard}>
-            <span className={styles.statValue}>{stats.expired}</span>
-            <span className={styles.statLabel}>منتهي</span>
-          </div>
-        </section>
-  
-        {slots.length > 0 && (
-          <section className={styles.slotsSection}>
-            <h2 className={styles.sectionTitle}>الأماكن الإعلانية وإعداد السعر ({slots.length})</h2>
-            <div className={styles.slotsGrid}>
-              {slots.map((slot) => (
-                <SlotPriceEditor
-                  key={slot.id}
-                  slot={slot}
-                  liveAdsCount={approvedAdsBySlot.get(slot.id) ?? 0}
-                  durationPrices={durationPricing.prices.filter((price) => price.slot_id === slot.id)}
-                  durationPricingAvailable={durationPricing.available}
-                />
-              ))}
+          <section className={styles.statsGrid} aria-label="ملخص حالات الإعلانات">
+            <div className={`${styles.statCard} ${stats.pending > 0 ? styles.statWarn : ''}`}>
+              <span className={styles.statValue}>{stats.pending}</span>
+              <span className={styles.statLabel}>بانتظار الموافقة</span>
+            </div>
+            <div className={`${styles.statCard} ${styles.statOk}`}>
+              <span className={styles.statValue}>{stats.active}</span>
+              <span className={styles.statLabel}>مفعّل</span>
+            </div>
+            <div className={styles.statCard}>
+              <span className={styles.statValue}>{stats.paused}</span>
+              <span className={styles.statLabel}>متوقف</span>
+            </div>
+            <div className={styles.statCard}>
+              <span className={styles.statValue}>{stats.rejected}</span>
+              <span className={styles.statLabel}>مرفوض</span>
+            </div>
+            <div className={styles.statCard}>
+              <span className={styles.statValue}>{stats.expired}</span>
+              <span className={styles.statLabel}>منتهي</span>
             </div>
           </section>
-        )}
-  
-        <AdsFilters counts={filterCounts} />
-  
-        <section className={styles.adsSection}>
-          <h2 className={styles.sectionTitle}>طلبات وإعلانات ({filtered.length})</h2>
-          {filtered.length === 0 ? (
-            <EmptyState
-              Icon={TagIcon}
-              title={allAds.length === 0 ? 'مفيش إعلانات' : 'مفيش نتائج للفلتر'}
-              description={q ? 'جرّب بحثًا بعنوان الإعلان أو اسم النشاط.' : 'طلبات الإعلانات الجديدة هتظهر هنا للمراجعة.'}
-            />
-          ) : (
-            <AdsManager ads={filtered} />
+
+          {slots.length > 0 && (
+            <section className={styles.slotsSection}>
+              <h2 className={styles.sectionTitle}>
+                الأماكن الإعلانية وإعداد السعر ({slots.length})
+              </h2>
+              <div className={styles.slotsGrid}>
+                {slots.map((slot) => (
+                  <SlotPriceEditor
+                    key={slot.id}
+                    slot={slot}
+                    liveAdsCount={approvedAdsBySlot.get(slot.id) ?? 0}
+                    durationPrices={durationPricing.prices.filter(
+                      (price) => price.slot_id === slot.id,
+                    )}
+                    durationPricingAvailable={durationPricing.available}
+                  />
+                ))}
+              </div>
+            </section>
           )}
-        </section>
+
+          <AdsFilters counts={filterCounts} />
+
+          <section className={styles.adsSection}>
+            <h2 className={styles.sectionTitle}>طلبات وإعلانات ({filtered.length})</h2>
+            {filtered.length === 0 ? (
+              <EmptyState
+                Icon={TagIcon}
+                title={allAds.length === 0 ? 'مفيش إعلانات' : 'مفيش نتائج للفلتر'}
+                description={
+                  q
+                    ? 'جرّب بحثًا بعنوان الإعلان أو اسم النشاط.'
+                    : 'طلبات الإعلانات الجديدة هتظهر هنا للمراجعة.'
+                }
+              />
+            ) : (
+              <AdsManager ads={filtered} />
+            )}
+          </section>
         </>
       ) : (
         <p className={styles.error} role="alert">
-          تعذر تحميل بيانات الإعلانات؛ لذلك أخفينا الأعداد وسعة الأماكن بدل عرض أصفار غير دقيقة. حدّث الصفحة وحاول مرة أخرى.
+          تعذر تحميل بيانات الإعلانات؛ لذلك أخفينا الأعداد وسعة الأماكن بدل عرض أصفار غير دقيقة. حدّث
+          الصفحة وحاول مرة أخرى.
         </p>
       )}
     </div>
