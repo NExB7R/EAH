@@ -1,5 +1,21 @@
 # EAH — New Session Brief
 
+## Latest verified code state — 2026-12-09
+
+- Current code SHA: `49b6507b4e9fff33664266357f36e04a29d7b7c6`.
+- Quality Gate [48389096118](https://github.com/NExB7R/EAH/actions/runs/48389096118), CodeQL [48389095688](https://github.com/NExB7R/EAH/actions/runs/48389095688), Invariants [48389095717](https://github.com/NExB7R/EAH/actions/runs/48389095717), and Context Map [48389096090](https://github.com/NExB7R/EAH/actions/runs/48389096090) all passed on the same SHA.
+- Quality Gate completed TypeScript, ESLint, changed/repository Prettier, Stylelint, Webpack build, QA fixture safety, **589 Vitest tests in 102 files**, production npm audit (0 vulnerabilities), Knip and jscpd.
+- RLS job deliberately skipped Supabase CLI, PostgreSQL, pgTAP, migrations and RLS regression/audit because no dedicated non-production DB is configured. It is **SKIPPED, not PASSED**.
+- The live ads table denies browser roles all direct SELECT/INSERT/UPDATE/DELETE privileges. Application ads readers/writers now use guarded server-only service access; seller operations re-check merchant role and exact ownership, admin operations require admin, and session entitlements are bound to the authenticated user's owner_profile_id. No database GRANT/RLS/schema/data change was made.
+- Seller/admin ad list failures are no longer shown as empty lists/zero counts; new seller requests are paused when ad history cannot load. Paused ads can be safely rescheduled and resumed with compare-and-set and audit metadata.
+- Next.js retains the real `server-only` package. Vitest has a test-only JSDOM alias so server-module unit tests can run.
+- Netlify browser/runtime preview remains unverified; no Production deployment or preview deployment was triggered.
+
+Full current findings: `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
+
+---
+
+
 **Last verified:** 9 December 2026  
 **Primary branch:** `main` only  
 **Current audit:** [LIVE_DATABASE_AUDIT_2026-12-09.md](./operations/LIVE_DATABASE_AUDIT_2026-12-09.md)
