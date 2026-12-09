@@ -127,5 +127,5 @@
 - **التطبيق:** استبدال `activities_select_public USING (true)` بـ `activities_select_self USING (auth.uid() = user_id)`.
 - **التحقق بعد التطبيق:** pg_policies يعرض `activities_select_self` مع qual صحيح. الاختبار العملي كـ authenticated على user آخر يرجع 0 صفوف.
 - **التراجع:** `docs/rollback/2026-12-09-activities-self-read-down.sql`
-- **الحالة:** ⏳ ينتظر التحقق منك
+- **الحالة:** ✅ تم (2026-12-09) — activities_select_public اختفت، activities_select_self مع qual صحيح، اختبار user آخر رجع 0 صفوف
 
