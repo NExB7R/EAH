@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes } from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import MenuDrawer from './menu-drawer'
 
@@ -154,7 +154,9 @@ describe('MenuDrawer QA preview navigation', () => {
       'href',
       '/featured?qaPreview=1',
     )
-    expect(screen.getByText('معاينة إصدارات رمضان والعيد')).toBeInTheDocument()
+    const seasonalPreviewGroup = screen.getByText('معاينة إصدارات رمضان والعيد')
+    expect(seasonalPreviewGroup).toBeInTheDocument()
+    fireEvent.click(seasonalPreviewGroup)
     expect(screen.getByRole('link', { name: 'رمضان 1448' })).toHaveAttribute(
       'href',
       '/?campaignPreview=ramadan-2027',
