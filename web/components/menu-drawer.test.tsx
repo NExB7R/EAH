@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import MenuDrawer from './menu-drawer'
 
-const navigationState = vi.hoisted(() => ({ search: '' }))
+const navigationState = vi.hoisted(() => ({ pathname: '/trust', search: '' }))
 
 vi.mock('next/link', () => ({
   default: ({
@@ -18,7 +18,7 @@ vi.mock('next/link', () => ({
 }))
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/trust',
+  usePathname: () => navigationState.pathname,
   useSearchParams: () => new URLSearchParams(navigationState.search),
   useRouter: () => ({ push: vi.fn() }),
 }))
@@ -33,6 +33,8 @@ vi.mock('./global-share-action', () => ({
 
 describe('MenuDrawer trust navigation', () => {
   it('places public trust standards with EAH information', () => {
+    navigationState.pathname = '/trust'
+    navigationState.search = ''
     render(
       <MenuDrawer
         open
@@ -81,6 +83,7 @@ describe('MenuDrawer public utility navigation', () => {
 
 describe('MenuDrawer QA preview navigation', () => {
   it('shows the QA catalogue shortcuts to the admin and marks the active route', () => {
+    navigationState.pathname = '/explore'
     navigationState.search = 'qaPreview=1'
 
     render(
@@ -159,6 +162,7 @@ describe('MenuDrawer QA preview navigation', () => {
   })
 
   it('does not expose QA shortcuts to a visitor', () => {
+    navigationState.pathname = '/trust'
     navigationState.search = ''
 
     render(
