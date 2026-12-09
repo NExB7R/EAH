@@ -467,4 +467,18 @@ ALTER FUNCTION public.get_user_badges(uuid)
 REVOKE ALL PRIVILEGES ON FUNCTION public.get_user_badges(uuid)
   FROM PUBLIC, anon, authenticated, service_role;
 
+
+-- The legacy campaign serving RPC has no application call site and references
+-- columns absent from the live ad_slots schema (slot_key/cooldown_seconds).
+-- Disable the stale SECURITY DEFINER endpoint for every API role until a
+-- separately reviewed campaign-serving implementation replaces it.
+DO $legacy_ad_campaign_rpc$
+BEGIN
+  IF to_regprocedure('public.get_active_ad(text, text, uuid, uuid)') IS NOT NULL THEN
+    EXECUTE 'ALTER FUNCTION public.get_active_ad(text, text, uuid, uuid) SET search_path = pg_catalog, public, private, pg_temp';
+    EXECUTE 'REVOKE ALL PRIVILEGES ON FUNCTION public.get_active_ad(text, text, uuid, uuid) FROM PUBLIC, anon, authenticated, service_role';
+  END IF;
+END;
+$legacy_ad_campaign_rpc$;
+
 COMMIT;
