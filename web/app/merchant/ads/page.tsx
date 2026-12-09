@@ -19,13 +19,14 @@ export default async function MerchantAdsPage() {
   const business = await getMyBusiness(session.userId)
   if (!business) redirect('/merchant')
 
-  const [ads, slots] = await Promise.all([getMyAds(business.id), getAdSlots()])
+  const [adsResult, slots] = await Promise.all([getMyAds(business.id), getAdSlots()])
+  const ads = adsResult.ok ? adsResult.data : []
 
   return (
     <div>
       <AccountPageHeader
         title="الإعلانات"
-        description={`${ads.length} إعلان — تابع طلباتك ومواعيد العرض من مكان واحد`}
+        description={adsResult.ok ? `${ads.length} إعلان — تابع طلباتك ومواعيد العرض من مكان واحد` : 'تعذر تحميل إعلاناتك حاليًا'}
       />
 
       <section className={styles.intro}>
@@ -50,11 +51,15 @@ export default async function MerchantAdsPage() {
         إحصاءات المشاهدات والنقرات غير متاحة حاليًا؛ لوحة الإعلانات تعرض حالات الطلب ومواعيده فقط.
       </p>
 
-      {ads.length === 0 ? (
+      {!adsResult.ok ? (
+        <p className={styles.error} role="alert">
+          تعذر تحميل قائمة الإعلانات. حدّث الصفحة، وإذا استمرت المشكلة تواصل مع الإدارة.
+        </p>
+      ) : ads.length === 0 ? (
         <EmptyState
           Icon={TagIcon}
           title="مفيش إعلانات لسه"
-          description={slots.length > 0 ? 'ابدأ بطلب إعلان من المساحات المتاحة أعلى الصفحة.' : 'تابع صفحة الإعلانات أو تواصل مع الإدارة لمعرفة موعد إتاحة المساحات.'}
+          description={slots.length > 0 ? 'ابدأ بطلب إعلان من المساحات النشطة أعلى الصفحة.' : 'تابع صفحة الإعلانات أو تواصل مع الإدارة لمعرفة موعد إتاحة المساحات.'}
         />
       ) : (
         <AdsList ads={ads} />
