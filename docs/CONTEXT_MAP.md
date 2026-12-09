@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (107)
+## Components (108)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -216,6 +216,7 @@
 | `reviews-list.tsx` | ReviewsList | — |
 | `row-carousel.tsx` | RowCarousel | EAH — RowCarousel |
 | `scroll-to-top.tsx` | ScrollToTop | EAH — Scroll To Top |
+| `seasonal-edition-banner.tsx` | SeasonalEditionBanner | — |
 | `secondary-hero.tsx` | SecondaryHero | EAH — Secondary Hero |
 | `section-layout.test.tsx` | — | — |
 | `section-layout.tsx` | SectionLayout | — |
@@ -240,7 +241,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (178)
+## Lib (179)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -398,6 +399,7 @@
 | `search/normalize.ts` | normalizeArabic, tokenize, cachedNormalize | EAH — Text Normalization (Arabic + Egyptian) |
 | `search/online-orders.ts` | canReceiveInAppOrders, filterInAppOrderBusinesses | The public in-app order flag is independent from direct WhatsApp contact. |
 | `search/synonyms.ts` | extractTypes | EAH — Synonyms Dictionary (Egyptian Dialect) |
+| `seasonal-edition.ts` | resolveSeasonalEdition | — |
 | `site-config.ts` | SITE_URL | — |
 | `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, isPendingSubscriptionRequestConflict, isMissingSellerTrialRpc, canStartSellerTrial, getSellerTrialDisplayDays | One-time seller trial policy shared by server actions and presentation. |
 | `supabase/public.ts` | createPublicClient | عميل عام للقراءات بدون auth |
