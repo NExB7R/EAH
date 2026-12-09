@@ -1,3 +1,18 @@
+## Ads server-only access correction — 2026-12-09
+
+**الحالة: FIXED IN APPLICATION CODE — QUALITY GATE / CODEQL / INVARIANTS / CONTEXT MAP PASS; LIVE RUNTIME QA PENDING.**
+
+- قاعدة EAH لا تمنح `anon` أو `authenticated` أي SELECT/INSERT/UPDATE/DELETE على `public.ads`؛ لا توسّع الصلاحية.
+- قوائم البايع والأدمن، طلب الإعلان وإلغاؤه، الموافقة/الرفض/الإيقاف/الاستئناف، مؤشرات الجلسة، إثراء قائمة المستخدمين والتصدير أصبحت تستخدم server client بعد فحص هوية الأدمن أو دور البايع وملكية النشاط. لا direct browser table access متبقي في مسارات التطبيق التي تمت مراجعتها.
+- فشل تحميل سجل الإعلان أصبح مميزًا عن القائمة الفارغة؛ نموذج البايع لا يسمح بطلب جديد عند تعذر تحميل السجل، ولوحة الأدمن لا تعرض أصفارًا مضللة.
+- استئناف إعلان متوقف يدعم تعديل المواعيد، ويرفض نهاية غير صالحة، ويستخدم compare-and-set على الحالة والمواعيد السابقة مع audit before/after.
+- CI على `49b6507b`: Quality Gate 48389096118 ✅، CodeQL 48389095688 ✅، Invariants 48389095717 ✅، Context Map 48389096090 ✅؛ 589/589 Vitest عبر 102 ملفًا. RLS/pgTAP تخطّى DB setup/tests لغياب QA مستقلة؛ ليس PASS.
+- لا DB write أو GRANT أو migration أو نشر. لا تزال دورة runtime للإعلانات غير مختبرة لأن الجداول الحية فارغة.
+
+مرجع: `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
+
+---
+
 ## Current security and release status — 2026-12-09
 
 **Authoritative audit:** `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`. Older entries below preserve the evidence as recorded at the time; this current block overrides stale status text when later read-only verification supersedes it.
