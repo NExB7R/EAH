@@ -67,7 +67,7 @@ export default async function AdvertisePage() {
         Icon={TrendingUpIcon}
         tone="orange"
         count={slots.length}
-        countLabel="مساحة متاحة"
+        countLabel="مساحة نشطة"
         showNav={false}
       />
 
@@ -94,9 +94,9 @@ export default async function AdvertisePage() {
       <section className={styles.section} aria-labelledby="ad-spaces-title">
         <div className={styles.sectionHeading}>
           <div>
-            <h2 id="ad-spaces-title" className={styles.sectionTitle}>أماكن الإعلان المتاحة</h2>
+            <h2 id="ad-spaces-title" className={styles.sectionTitle}>المساحات الإعلانية النشطة</h2>
             <p className={styles.sectionIntro}>
-              المعروض هنا هو مخزون المساحات النشط فعلًا. لا نعرض أماكن مستقبلية أو أسعارًا غير معتمدة.
+              نعرض المساحات المفعّلة في النظام فقط. الإتاحة الفعلية للموعد تُؤكَّد عند مراجعة طلب البايع. لا نعرض أماكن مستقبلية أو أسعارًا غير معتمدة.
             </p>
           </div>
           <span className={styles.inventoryCount}>{slots.length} مساحة</span>
