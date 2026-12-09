@@ -69,5 +69,5 @@
 - **التحقق بعد التطبيق:** pg_policies أظهر `profiles_self_read` مع `qual=(SELECT auth.uid()) = id`، و`profiles_authenticated_read` اختفت.
 - **التراجع:** `docs/rollback/2026-12-09-profiles-read-down.sql` (يعيد profiles_authenticated_read)
 - **اختبار pgTAP:** مؤجل للـ QA DB (pgTAP غير مثبت على الإنتاج، والاختبار transactional — يحتاج QA)
-- **الحالة:** ⏳ ينتظر التحقق منك
+- **الحالة:** ✅ تم (2026-12-09) — pg_policies أكدت: profiles_authenticated_read اختفت، profiles_self_read مع qual=(SELECT auth.uid()) = id
 
