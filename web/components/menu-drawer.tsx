@@ -148,6 +148,12 @@ const ADMIN_QA_PREVIEW_ITEMS: MenuItem[] = [
   { href: '/featured?qaPreview=1', label: 'المميز — تجريبي', Icon: CrownGoldIcon },
 ]
 
+const ADMIN_SEASONAL_PREVIEW_ITEMS: MenuItem[] = [
+  { href: '/?campaignPreview=ramadan-2027', label: 'رمضان 1448', Icon: SparklesIcon },
+  { href: '/?campaignPreview=eid-fitr-2027', label: 'عيد الفطر 1448', Icon: GiftIcon },
+]
+
+
 const BOTTOM_ITEMS: MenuItem[] = [
   { href: '/about', label: 'مين إحنا', Icon: InfoIcon },
   { href: '/trust', label: 'معايير الثقة والتوثيق', Icon: ShieldCheckIcon },
@@ -171,6 +177,7 @@ const ALL_MENU_ITEMS: MenuItem[] = [
   ...SELLER_ONBOARDING_ITEMS,
   ...ADMIN_ITEMS,
   ...ADMIN_QA_PREVIEW_ITEMS,
+  ...ADMIN_SEASONAL_PREVIEW_ITEMS,
   ...BOTTOM_ITEMS,
   ...LEGAL_ITEMS,
 ]
@@ -687,6 +694,14 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
                 label="معاينة البيانات التجريبية"
                 Icon={SparklesIcon}
                 items={ADMIN_QA_PREVIEW_ITEMS}
+                activeHref={activeHref}
+                onClose={onClose}
+              />
+
+              <MenuGroup
+                label="معاينة إصدارات رمضان والعيد"
+                Icon={GiftIcon}
+                items={ADMIN_SEASONAL_PREVIEW_ITEMS}
                 activeHref={activeHref}
                 onClose={onClose}
               />

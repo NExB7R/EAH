@@ -154,6 +154,15 @@ describe('MenuDrawer QA preview navigation', () => {
       'href',
       '/featured?qaPreview=1',
     )
+    expect(screen.getByText('معاينة إصدارات رمضان والعيد')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'رمضان 1448' })).toHaveAttribute(
+      'href',
+      '/?campaignPreview=ramadan-2027',
+    )
+    expect(screen.getByRole('link', { name: 'عيد الفطر 1448' })).toHaveAttribute(
+      'href',
+      '/?campaignPreview=eid-fitr-2027',
+    )
     expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
       'aria-current',
       'page',
