@@ -139,6 +139,16 @@ const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin/profile', label: 'الملف الشخصي للأدمن', Icon: UserIcon },
 ]
 
+const ADMIN_QA_PREVIEW_ITEMS: MenuItem[] = [
+  { href: '/?qaPreview=1', label: 'الرئيسية — بيانات الاختبار', Icon: HomeIcon },
+  { href: '/explore?qaPreview=1', label: 'اكتشف — بيانات الاختبار', Icon: CompassIcon },
+  { href: '/offers?qaPreview=1', label: 'العروض التجريبية', Icon: TagIcon },
+  { href: '/new?qaPreview=1', label: 'الأنشطة الجديدة التجريبية', Icon: SparklesIcon },
+  { href: '/nearby?qaPreview=1', label: 'قريب منك — تجريبي', Icon: LocationIcon },
+  { href: '/trends?qaPreview=1', label: 'الترند — تجريبي', Icon: TrendingUpIcon },
+  { href: '/featured?qaPreview=1', label: 'المميز — تجريبي', Icon: CrownGoldIcon },
+]
+
 const BOTTOM_ITEMS: MenuItem[] = [
   { href: '/about', label: 'مين إحنا', Icon: InfoIcon },
   { href: '/trust', label: 'معايير الثقة والتوثيق', Icon: ShieldCheckIcon },
@@ -672,6 +682,16 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
                   onClose={onClose}
                 />
               ))}
+
+              {searchParams.get('qaPreview') === '1' && (
+                <MenuGroup
+                  label="معاينة البيانات التجريبية"
+                  Icon={SparklesIcon}
+                  items={ADMIN_QA_PREVIEW_ITEMS}
+                  activeHref={activeHref}
+                  onClose={onClose}
+                />
+              )}
             </>
           )}
 
