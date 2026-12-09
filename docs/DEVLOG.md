@@ -46,3 +46,15 @@
 - **التراجع:** `git checkout archive/2026-12-09-ux-visual-polish` (أو أي تاج آخر)
 - **الحالة:** ✅ تم (2026-12-09)
 
+
+## [2026-12-09] EAH-003 — تطبيق ads_insert requires-merchant-role على الإنتاج
+
+- **النوع:** Security Migration — تطبيق مباشر (pre-launch، لا يوجد مستخدمون)
+- **الملف المرجعي:** `docs/migrations/2026-12-06-ads-insert-requires-merchant-role.sql`
+- **السبب:** إغلاق ثغرة P1 — أي مستخدم مسجل عنده نشاط كان يقدر يكتب إعلان مباشرة عبر PostgREST متجاوزًا Server Action guard. السياسة الجديدة تتحقق من `user_roles.role = merchant` على مستوى قاعدة البيانات.
+- **قبل التطبيق:** Supabase manual backup (`backups/2026-12-09-pre-ads-insert.sql` أو Supabase Dashboard backup)
+- **طريقة التطبيق:** Supabase SQL Editor → لصق محتوى migration → Run
+- **التحقق:** استعلام pg_policies أظهر `has_merchant_check = true` و`has_admin_bypass = true`
+- **التراجع:** ملف `docs/rollback/2026-12-09-ads-insert-down.sql` (يُعاد إلى سياسة `2026-10-29-legacy-ads-rls-hardening.sql`)
+- **الحالة:** ⏳ ينتظر التحقق منك
+
