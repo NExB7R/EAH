@@ -130,6 +130,41 @@ Do not blanket-revoke SECURITY DEFINER grants. Review each function's intended c
 
 The 9-assertion `can-interact-scope.test.sql` and 86-assertion `public-qa-fixture-boundary.test.sql` must pass on an approved isolated/authorized target before any corresponding mutation or fixture seeding.
 
+## Application ads access correction — 2026-12-09
+
+A direct privilege inspection showed that browser roles intentionally have no table or column privileges on `public.ads`: `anon` and `authenticated` cannot SELECT, INSERT, UPDATE or DELETE; the server's `service_role` can. This is a valid server-only boundary; the application must not compensate by granting browser access.
+
+The application source had nevertheless used browser clients for some seller/admin ad reads and mutations. Those paths were aligned with the existing boundary in code only:
+
+- Public ad serving continues through a server-only service client and validates any linked activity against the public, non-QA business boundary.
+- Seller list reads require `requireMerchantBusiness()` and are filtered by exact `business_id` and `owner_profile_id`.
+- Seller request/cancel actions require a valid merchant context, re-check `user_roles.role = merchant` and the exact business owner through the service client, and constrain the ad write to that business/user/status.
+- Admin list reads and moderation/price writes require `requireAdmin()`; moderation also applies its rate limit before using the service client.
+- Session ad-entitlement reads first resolve the authenticated user with `auth.getUser()`, then filter the server-side query by that exact `owner_profile_id`. The user session data module is marked `server-only`.
+- Admin user enrichment and CSV export use the existing admin-guarded service-client path.
+- Seller/admin ad list reads now distinguish an unavailable/error result from a successful empty list. The seller request form is hidden when the ad history cannot be loaded, preventing duplicate requests that the seller cannot see. Admin counts and slot-capacity summaries are hidden on read failure rather than displaying false zeroes.
+- A paused ad can be rescheduled and resumed through the admin form. The server validates the new Cairo-local schedule, compares the previously stored schedule and paused state before updating, and records both previous and new dates in moderation audit metadata. Resuming an expired schedule without a valid extension is rejected.
+- Seller schedule cards now display both date and time in Cairo. Public advertiser copy says “المشترين” and distinguishes active configured slots from confirmed date availability. The trend slot description now matches its actual banner location at the top of the trends page.
+
+A Vitest-only alias maps `server-only` to a minimal test stub for jsdom tests. Production Next.js continues to resolve the real `server-only` package. No Supabase table privilege, RLS policy, schema, data, Auth, Storage or secret was changed.
+
+**Runtime limits:** the live ads-related tables currently have zero rows, and no dedicated QA DB is configured. The app access correction is therefore statically and automatically tested, but a live seller/admin request-to-approval runtime journey remains unverified. Atomic slot-capacity reservation for concurrent approvals remains open.
+
+## Verified code quality — current main 2026-12-09
+
+Current code commit: `49b6507b4e9fff33664266357f36e04a29d7b7c6`.
+
+| Gate | Run | Result |
+|---|---:|---|
+| Quality Gate | [48389096118](https://github.com/NExB7R/EAH/actions/runs/48389096118) | Success |
+| CodeQL | [48389095688](https://github.com/NExB7R/EAH/actions/runs/48389095688) | Success |
+| Invariants | [48389095717](https://github.com/NExB7R/EAH/actions/runs/48389095717) | Success |
+| Context Map | [48389096090](https://github.com/NExB7R/EAH/actions/runs/48389096090) | Success |
+
+Quality Gate details: TypeScript, ESLint, changed-file Prettier, repository-wide Prettier, Stylelint, Webpack build, QA fixture safety, **589 Vitest tests across 102 files**, production npm audit (0 vulnerabilities), Knip and jscpd all passed. The full dependency audit and dry-run audit plan also reported 0 vulnerabilities and 0 planned package changes; no dependency update was applied in this audit.
+
+The RLS job completed operationally but intentionally skipped Supabase CLI setup, PostgreSQL setup, pgTAP enablement, migration application, RLS regression tests and comprehensive RLS audit because no dedicated non-production database was configured. This is **SKIPPED, not PASSED**.
+
 ## Advertising inventory — live read-only facts
 
 Four active ad slots are configured:
