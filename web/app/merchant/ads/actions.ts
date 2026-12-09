@@ -241,9 +241,12 @@ export async function cancelMyAd(id: string): Promise<Result> {
     .eq('id', parsedId.data)
     .eq('business_id', ctx.biz.id)
     .eq('owner_profile_id', ctx.userId)
-    .maybeSingle()
+    .single()
 
-  if (lookupError) return { ok: false, error: 'تعذر التحقق من حالة الإعلان. حاول مرة تانية.' }
+  if (lookupError) {
+    if (lookupError.code === 'PGRST116') return { ok: false, error: 'الإعلان مش موجود' }
+    return { ok: false, error: 'تعذر التحقق من حالة الإعلان. حاول مرة تانية.' }
+  }
   if (!ad) return { ok: false, error: 'الإعلان مش موجود' }
   if (ad.status !== 'pending' && ad.status !== 'rejected') {
     return { ok: false, error: 'مش ممكن تمسح إعلان نشط أو موافق عليه' }
@@ -258,9 +261,14 @@ export async function cancelMyAd(id: string): Promise<Result> {
     .eq('owner_profile_id', ctx.userId)
     .in('status', ['pending', 'rejected'])
     .select('id')
-    .maybeSingle()
+    .single()
 
-  if (error) return { ok: false, error: 'تعذر إلغاء طلب الإعلان. حاول مرة تانية.' }
+  if (error) {
+    if (error.code === 'PGRST116') {
+      return { ok: false, error: 'لم يتم إلغاء الإعلان؛ ربما تغيرت حالته أو لم تعد صلاحية الحذف متاحة.' }
+    }
+    return { ok: false, error: 'تعذر إلغاء طلب الإعلان. حاول مرة تانية.' }
+  }
   if (!deleted) {
     return { ok: false, error: 'لم يتم إلغاء الإعلان؛ ربما تغيرت حالته أو لم تعد صلاحية الحذف متاحة.' }
   }
