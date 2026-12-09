@@ -80,8 +80,8 @@ describe('MenuDrawer public utility navigation', () => {
 })
 
 describe('MenuDrawer QA preview navigation', () => {
-  it('shows the QA catalogue shortcuts to the admin only', () => {
-    navigationState.search = ''
+  it('shows the QA catalogue shortcuts to the admin and marks the active route', () => {
+    navigationState.search = 'qaPreview=1'
 
     render(
       <MenuDrawer
@@ -150,6 +150,10 @@ describe('MenuDrawer QA preview navigation', () => {
     expect(screen.getByRole('link', { name: 'المميز — تجريبي' })).toHaveAttribute(
       'href',
       '/featured?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
+      'aria-current',
+      'page',
     )
 
   })
