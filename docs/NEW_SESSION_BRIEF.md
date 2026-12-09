@@ -84,6 +84,10 @@ The connected EAH project is `npmpiivmdksdirrumbmt` in `eu-central-1` (PostgreSQ
 
 Do not apply the staged migration chain to EAH until a verified private backup exists, an approved test path is selected, and the owner explicitly approves the exact database operation. The remote encrypted-backup workflow is prepared but has not been run. Its archive excludes managed Auth/Storage and is not PITR.
 
+## Additional read-privacy blocker — order settings
+
+Live catalog inspection found `mos_select_authenticated USING (true)` on `merchant_order_settings`, which exposes all seller order settings to any authenticated user. The table currently has **0 rows**; no row values were read. Public eligibility and order submission use server-only service clients, while seller/admin pages have owner/admin-scoped policy paths. A staged migration now removes the broad policy and retains `mos_select_own`; pgTAP boundary suite is now 88 assertions, for 97 total with the 9 assertion standing suite. Not applied to Supabase.
+
 ## 5. Ads — current actual state
 
 Four active slots are configured:
@@ -105,7 +109,7 @@ Current row counts for `ads`, `ad_campaigns`, `ad_creatives`, `ad_events`, `ad_s
 
 1. Inspect Quality Gate and CodeQL for the latest SQL test/migration commits. Keep database-test status separate.
 2. Complete and verify the encrypted private backup route; do not upload plaintext dumps.
-3. On an approved isolated target, apply the reviewed migration chain and run `can-interact-scope.test.sql` (9 assertions) plus `public-qa-fixture-boundary.test.sql` (86 assertions). Require all 95 assertions.
+3. On an approved isolated target, apply the reviewed migration chain and run `can-interact-scope.test.sql` (9 assertions) plus `public-qa-fixture-boundary.test.sql` (88 assertions). Require all 97 assertions.
 4. Re-read policies, grants, helper/function definitions and Advisor results. Only then consider a separately approved live operation.
 5. Confirm Netlify dashboard privacy/branch controls and a successful private Branch Deploy before browser QA.
 6. Complete visual/mobile QA of home, ad placement, public activity detail, admin and seller flows using actual screenshots and E2E reports.
