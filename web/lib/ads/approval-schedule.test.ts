@@ -35,6 +35,18 @@ describe('resolveAdApprovalSchedule', () => {
     expect(result?.endsAt).toBeNull()
   })
 
+  it('allows the admin to extend a paused ad whose previous end date expired', () => {
+    const result = resolveAdApprovalSchedule({
+      requestedEnd: '2026-12-20T16:00',
+      existingStart: '2026-12-01T12:00:00.000Z',
+      existingEnd: '2026-12-05T12:00:00.000Z',
+      now: NOW,
+    })
+
+    expect(result?.startsAt.toISOString()).toBe('2026-12-01T12:00:00.000Z')
+    expect(result?.endsAt?.toISOString()).toBe('2026-12-20T14:00:00.000Z')
+  })
+
   it('rejects an end date before the final start date', () => {
     expect(resolveAdApprovalSchedule({
       requestedStart: '2026-12-12T12:00',
