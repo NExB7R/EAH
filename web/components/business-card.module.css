@@ -82,7 +82,8 @@
 .rankBadge,
 .verifiedBadge,
 .favoriteBadge,
-.ratingBadge {
+.ratingBadge,
+.qaBadge {
   display: inline-flex;
   min-height: 26px;
   align-items: center;
@@ -95,6 +96,12 @@
   font-weight: 850;
   line-height: 1.2;
   white-space: nowrap;
+}
+
+.qaBadge {
+  color: var(--gold-light);
+  background: rgba(7, 2, 13, 0.88);
+  border-color: rgba(232, 199, 154, 0.48);
 }
 
 .featuredBadge {
