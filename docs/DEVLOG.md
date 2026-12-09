@@ -83,3 +83,21 @@
 - **التراجع:** `docs/rollback/2026-12-09-orders-identity-down.sql`
 - **الحالة:** ✅ تم (2026-12-09) — pg_policies أكدت: with_check = (customer_profile_id IS NOT NULL) AND (customer_profile_id = auth.uid())
 
+
+## [2026-12-09] EAH-006 — دمج 6 dependabot branches
+
+- **النوع:** Dependency updates — merges آمنة
+- **السبب:** تحديثات أمنية ومكتبات مستحقة (لا breaking changes).
+- **المدمج:**
+  - `actions/setup-node 7.0.0 → 7.2.0`
+  - `github/codeql-action/{analyze,autobuild,init} 4.39.1 → 4.39.5` (3 branches)
+  - `supabase/setup-cli 3.0.1 → 3.2.0`
+  - npm `minor-and-patch`: next 16.4.6→16.5.0, supabase-js 2.119→2.120, serwist 9.5.15→9.6.0, upstash-ratelimit 2.2.1→2.2.4, react-turnstile 1.6.3→1.6.4 + dev (commitlint, playwright, knip, lefthook, prettier, vitest) — كلها patch/minor.
+- **فروع مؤجلة post-launch (stale، لن تندمج):**
+  - `otplib-13.6.0` — بيرجع serwist/playwright/serviceworker ويحذف scripts QA
+  - `eslint-10.15.0` — بيرجع eslint-config-next ويحذف `@netlify/plugin-nextjs` (سيكسر Netlify)
+  - `jsdom-31.0.1` + `testing-library/jest-dom-8.0.0` — بيرجعا vitest 5.1.2→5.1.0
+- **التحقق:** typecheck عدى على pre-push. Netlify build تلقائي بعد push.
+- **التراجع:** `git reset --hard 27dadafa` + `git push --force` (لا يُنصح — يفقد 6 merges).
+- **الحالة:** ✅ تم (2026-12-09) — ينتظر تأكيد Netlify build
+
