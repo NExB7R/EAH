@@ -352,10 +352,39 @@ USING (
 );
 
 
--- Order eligibility is calculated server-side with a service-role client.
--- Owners and admins retain the existing scoped mos_select_own policy.
--- The legacy authenticated-wide policy exposed every seller's operational
--- settings (including missed-order counters and suspension reason) to buyers.
+-- Order settings are not a public/browser data source. The owner/admin
+-- page path is authenticated and constrained by mos_select_own; order eligibility,
+-- admin writes and background maintenance use the server-only service_role client.
+-- The prior ACL granted no CRUD to any API role, so service paths failed closed.
+-- Rebuild least-privilege API grants: no anon access, scoped authenticated reads,
+-- only seller-safe authenticated updates, and full CRUD (but no TRUNCATE) for
+-- the server-only service role.
 DROP POLICY IF EXISTS mos_select_authenticated ON public.merchant_order_settings;
+
+ALTER POLICY mos_select_own
+  ON public.merchant_order_settings
+  TO authenticated;
+ALTER POLICY mos_update_own
+  ON public.merchant_order_settings
+  TO authenticated;
+ALTER POLICY mos_insert_admin
+  ON public.merchant_order_settings
+  TO authenticated;
+
+REVOKE ALL PRIVILEGES
+  ON TABLE public.merchant_order_settings
+  FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT SELECT
+  ON TABLE public.merchant_order_settings
+  TO authenticated;
+
+GRANT UPDATE (offline_mode, offline_until, delivery_eta_minutes, updated_at)
+  ON TABLE public.merchant_order_settings
+  TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON TABLE public.merchant_order_settings
+  TO service_role;
 
 COMMIT;
