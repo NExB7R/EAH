@@ -74,7 +74,7 @@ export default async function AdvertisePage() {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <h1 className={styles.heroTitle}>
-            خلّي نشاطك أقرب لعملاء منطقتك
+            خلّي نشاطك أقرب للمشترين في منطقتك
             <span className={styles.accent}> مع EAH</span>
           </h1>
           <p className={styles.heroDesc}>
