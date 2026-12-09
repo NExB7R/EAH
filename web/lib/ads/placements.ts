@@ -27,8 +27,8 @@ const AD_SLOT_PLACEMENTS: Record<string, AdSlotPlacement> = {
   },
   trend_pin: {
     displayCode: 'EAH-TREND-01',
-    placement: 'داخل صفحة الترند',
-    summary: 'موضع مميز في قائمة الأنشطة الرائجة',
+    placement: 'أعلى صفحة الترند قبل قائمة الأنشطة',
+    summary: 'بانر إعلاني يظهر في بداية صفحة الترند فوق قائمة الأنشطة الأكثر تفاعلًا',
   },
 }
 
