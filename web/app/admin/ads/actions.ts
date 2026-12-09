@@ -441,17 +441,46 @@ export async function resumeAd(id: string): Promise<Result> {
   const parsedId = idSchema.safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الإعلان غير صحيح' }
 
+  const now = new Date()
+  const { data: pausedAd, error: readError } = await auth.ctx.supabase
+    .from('ads')
+    .select('starts_at, ends_at')
+    .eq('id', parsedId.data)
+    .eq('status', 'paused')
+    .maybeSingle()
+
+  if (readError) {
+    return { ok: false, error: 'تعذر التحقق من موعد الإعلان. حدّث الصفحة وحاول تاني.' }
+  }
+  if (!pausedAd) return invalidTransition()
+
+  const schedule = resolveAdApprovalSchedule({
+    existingStart: pausedAd.starts_at,
+    existingEnd: pausedAd.ends_at,
+    now,
+  })
+  if (!schedule) {
+    return {
+      ok: false,
+      error: 'انتهى موعد الإعلان أو بياناته الزمنية غير صالحة؛ لا يمكن استئنافه قبل تحديث الموعد.',
+    }
+  }
+
   const { data: updated, error } = await auth.ctx.supabase
     .from('ads')
     .update({ status: 'active' })
     .eq('id', parsedId.data)
     .eq('status', 'paused')
+    .or(`ends_at.is.null,ends_at.gt.${now.toISOString()}`)
     .select('id')
     .maybeSingle()
 
   if (error) return { ok: false, error: 'تعذر استئناف الإعلان. حاول تاني.' }
   if (!updated) return invalidTransition()
-  await finishModeration(updated.id, 'ad.resume')
+  await finishModeration(updated.id, 'ad.resume', {
+    starts_at: schedule.startsAt.toISOString(),
+    ends_at: schedule.endsAt?.toISOString() ?? null,
+  })
   await notifyAdOwner(updated.id, {
     title: 'تم استئناف إعلانك',
     body: 'عاد إعلانك إلى حالة العرض. تابع موعده من لوحة الإعلانات.',
