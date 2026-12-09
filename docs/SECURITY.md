@@ -1,5 +1,18 @@
 # EAH — SECURITY.md
 
+## تحديث الحالة الأمنية — 2026-12-09
+
+**المرجع الحالي:** `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`. هذا التحديث يتقدم على أي تعداد أقدم أدناه.
+
+- إصلاحات EAH-003 إلى EAH-008 تحققت بالقراءة الحية للسياسات والمنح: دور البايع في إدخال الإعلان، قراءة الحساب ذاتيًا، هوية المشتري عند إدخال الطلب، الأعمدة الداخلية التسعة في businesses، وقراءة business_activities الذاتية.
+- ما زال تسريب QA عبر `businesses_public_select` و`search_businesses` مباشرًا على القاعدة؛ 50 نشاط QA منشورًا و10 عروض تابعة تعود عبر RPC. المigrations الثلاث وحدود RPC في Git فقط.
+- اكتُشفت سياسة `mos_select_authenticated USING (true)` على `merchant_order_settings`. الجدول فارغ حاليًا (0 صفوف)، لكن السياسة تمنح أي مستخدم مسجل قراءة إعدادات البايع وعدّادات الفوات والسبب/مدة الإيقاف عند وجود صفوف. أُضيف حذفها إلى migration المرحلية مع إبقاء `mos_select_own` للمالك والأدمن، واختبار pgTAP مستقل. لم تُطبق migration.
+- suite `public-qa-fixture-boundary.test.sql` أصبح 88 assertion؛ مع `can-interact-scope.test.sql` (9) الإجمالي 97. هذه اختبارات مخططة في Git وليست منفذة في قاعدة EAH؛ pgTAP غير مثبت ولا توجد QA DB مستقلة.
+- لا DDL/DML/GRANT/RLS/Auth/Storage/Secret أو Deploy في هذه المراجعة. لا تعتبر حدود قاعدة البيانات محمية قبل Backup وهدف QA معتمد وتشغيل pgTAP/مراجعة الكتالوج بعد التطبيق.
+
+---
+
+
 > الحمايات الأمنية + الملاحظات + خطة التحسين. تُقدّم الحالة التشغيلية الحالية على التفاصيل التاريخية عند التعارض.
 > آخر مراجعة للحالة التشغيلية: 2026-12-06. نتائج Advisor وقراءة قاعدة البيانات موضحة بتاريخ المراجعة، ولا تعني اجتياز اختبارات runtime.
 
@@ -79,7 +92,7 @@
 
 - **تسريب مؤكد:** `has_table_privilege('authenticated','public.businesses','SELECT') = true`، والسياسة الحية `businesses_public_select` هي PERMISSIVE للأدوار `anon,authenticated` وشرطها الوحيد `is_published=true`. هذا يمنح أي حساب مسجل قراءة كل الأعمدة على كل نشاط منشور، بما فيها `owner_profile_id`, `trust_score`, `trust_tier`, `legend_points`, `rejection_reason`, `rejected_by`, `claimed_by_user_id`, `trial_used`, وحقول التوثيق والإدارة. هذا يتجاوز إسقاط `search_businesses` المحدود ويكشف metadata داخلية.
 - فحص البيانات الحي: 50 نشاطًا منشورًا من أصل 50، وكلها تحمل بادئات QA. RPC `search_businesses` متاحة لـanon/authenticated ونسختها الحية لا تستبعد QA. يوجد 10 عروض منشورة حالياً على هذه الأنشطة؛ سياسة العروض لا تفحص أن النشاط الأب غير QA. أما 50 وسيلة التواصل فهي جميعًا من النوع `phone` وغير public، ولا تسمح بها سياسة القراءة العامة؛ لا يوجد دليل على كشفها للزوار.
-- الإصلاح موجود في Git: `2026-12-02-public-business-qa-boundary.sql` تقصر القراءة المباشرة إلى anon وتضيف استثناء QA، وتُبقي سياسات owner/admin؛ و`2026-12-02-public-search-definer-hardening.sql` تضيق RPC البحث؛ و`2026-12-02-public-child-qa-boundary.sql` تحمي العروض والموارد التابعة. اختبار pgTAP `public-qa-fixture-boundary.test.sql` يحتوي 85 assertion ويغطي هذه الحدود.
+- الإصلاح موجود في Git: `2026-12-02-public-business-qa-boundary.sql` تقصر القراءة المباشرة إلى anon وتضيف استثناء QA، وتُبقي سياسات owner/admin؛ و`2026-12-02-public-search-definer-hardening.sql` تضيق RPC البحث؛ و`2026-12-02-public-child-qa-boundary.sql` تحمي العروض والموارد التابعة. اختبار pgTAP `public-qa-fixture-boundary.test.sql` يحتوي 88 assertion ويغطي هذه الحدود.
 - الحالة: **P1 — LIVE DB EXPOSED — THREE MIGRATIONS IN GIT, NOT APPLIED**. لا DDL/DML أو تغيير grants/سياسات نفذ على Supabase الحي.
 
 ### قراءة ملفات حسابات الآخرين عبر PostgREST — 2026-12-05
@@ -129,7 +142,7 @@
 - **Git/CI:** آخر SHA برمجي اجتاز Quality Gate وCodeQL وInvariants هو `90a9f49cb6cfc05bf564dfd833ae0f9482a740c`. Quality run `47001843828` شمل 37 ملف اختبار و238 اختبارًا ناجحًا، وبناء 23 صفحة ثابتة، وnpm audit بإجمالي 0 vulnerabilities. التحديثات اللاحقة على `main` كانت توثيقية.
 - **RLS:** وظيفة `rls-tests` في CI تتخطّى خطوات Supabase/pgTAP عند عدم وجود `SUPABASE_DB_URL` لقاعدة غير إنتاجية، مع Notice صريح. هذا التخطي ليس نجاحًا لاختبارات RLS. يمنع الحارس استخدام مشروع EAH الأساسي في CI.
 - **حد بيانات QA:** قراءة 2026-12-02 وجدت 50 نشاطًا منشورًا ببادئة `qa-test-*` و10 عروض مرتبطة بها. إصلاحات التطبيق تستبعد البادئتين `qa-test-*` و`eah-qa-test-*` من الاكتشاف والتفاصيل والعروض والاقتراحات وAI وSitemap والتواصل والطلبات وبعض التفاعلات. لم تُحذف أو تُعدّل السجلات.
-- **سياسات قاعدة البيانات:** ثلاث migrations بتاريخ 2026-12-02 في `docs/migrations/` تفصل حد النشاط الأب عن الموارد التابعة، وتشدّد القراءة والكتابة والحذف للتفاعلات، وتصلح search RPC وSECURITY DEFINER. اختبار `public-qa-fixture-boundary.test.sql` يحتوي 85 assertion (20 results_eq، 25 is، 40 ok). الملفات الثلاثة تشمل أيضًا حواجز دوال `start_chat` و`request_promo_post` و`reply_to_review`، و`get_business_follower_count` و`get_follower_counts` و`has_feature`. كلها ملفات Git فقط ولم تُطبق أو تُشغّل على قاعدة اختبار.
+- **سياسات قاعدة البيانات:** ثلاث migrations بتاريخ 2026-12-02 في `docs/migrations/` تفصل حد النشاط الأب عن الموارد التابعة، وتشدّد القراءة والكتابة والحذف للتفاعلات، وتصلح search RPC وSECURITY DEFINER. اختبار `public-qa-fixture-boundary.test.sql` يحتوي 88 assertion (20 results_eq، 25 is، 40 ok). الملفات الثلاثة تشمل أيضًا حواجز دوال `start_chat` و`request_promo_post` و`reply_to_review`، و`get_business_follower_count` و`get_follower_counts` و`has_feature`. كلها ملفات Git فقط ولم تُطبق أو تُشغّل على قاعدة اختبار.
 - **خصوصية التفاعلات:** Migration الموارد التابعة تسحب القراءة العامة من `business_activities` و`comment_likes` و`comment_thread_follows` وتحوّلها إلى قراءة ذاتية للمستخدم، وتضيف قيودًا مقيدة على الإدخال والتعديل والحذف للتعليقات والتقييمات والإعجابات والمتابعات والأنشطة المرتبطة.
 - **Standing / العقوبات:** فحص الإنتاج للقراءة فقط أكد أن `can_interact(uuid)` ما زالت دالة SECURITY DEFINER تسمح حاليًا لـPUBLIC/anon/authenticated بفحص UUID مستخدم آخر، وتُرجع حالة الالتزام والسبب وتاريخ الانتهاء. توجد Migration تصحيح سابقة `2026-11-20-can-interact-scope-authenticated-user.sql` ضمن سلسلة CI، لكنها **لم تُطبق على قاعدة EAH**؛ لذلك يجب اعتبار التسريب قائمًا إلى أن تُطبق وتُتحقق الصلاحية في قاعدة معتمدة.
 - **إجراء العقوبات الإداري:** `manageStandingAction` أصبح يستخدم `requireAdmin()` والتحقق من المدخلات والهدف. Migration 2026-12-02 تعيد تعريف RPC بحيث تمنع تعديل حساب المستدعي أو حساب أدمن آخر حتى عند استدعائها مباشرة، وتتحقق من توافق الإجراء والحالة. تغييرات DB ما زالت غير مطبقة.
