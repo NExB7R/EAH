@@ -234,11 +234,6 @@ export async function GET(req: NextRequest) {
       .order('created_at', { ascending: false })
       .limit(5000)
 
-    if (error) {
-      console.error('[admin-export] ads query failed:', error.message)
-      return NextResponse.json({ error: 'تعذر تحميل الإعلانات للتصدير' }, { status: 503 })
-    }
-
     let rows: Row[] = (data ?? []).map((r) => {
       const biz = r.business as unknown as { name: string } | null
       const plan = r.plan as unknown as { name_ar: string; price_egp: number } | null
@@ -318,6 +313,11 @@ export async function GET(req: NextRequest) {
       )
       .order('created_at', { ascending: false })
       .limit(5000)
+
+    if (error) {
+      console.error('[admin-export] ads query failed:', error.message)
+      return NextResponse.json({ error: 'تعذر تحميل الإعلانات للتصدير' }, { status: 503 })
+    }
 
     let rows: Row[] = (data ?? []).map((r) => {
       const slot = r.slot as unknown as { name_ar: string } | null
