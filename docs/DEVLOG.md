@@ -25,6 +25,18 @@
 - **CI:** على commit `3e7988df` نجحت Quality Gate `48383740460` وCodeQL `48383740401` وInvariants `48383740446` وContext Map `48383740299`. وظيفة RLS انتهت بنجاح تشغيليًا لأنها تخطّت إعداد Supabase CLI وpgTAP وmigrations واختبارات RLS لعدم وجود قاعدة QA مستقلة؛ هذا **SKIPPED وليس PASS**. pgTAP لم يُنفذ.
 - **حالة قاعدة EAH منفصلة:** إصلاحات EAH-003 إلى EAH-008 مؤكدة بالقراءة فقط. حدود ظهور QA عبر RPC البحث والموارد التابعة ما زالت P1 مفتوحة؛ التفاصيل في `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
 
+
+## [2026-12-09] EAH-010 — توحيد صلاحيات جدول الإعلانات مع حدود الخادم
+
+- **النوع:** Security boundary alignment + ad workflow reliability + test infrastructure.
+- **السبب:** فحص صلاحيات قاعدة EAH أثبت أن `anon` و`authenticated` لا يملكان SELECT/INSERT/UPDATE/DELETE على جدول `ads`، وهي حدود مقصودة. لكن بعض قوائم البايع/الأدمن، إجراءات الطلب والمراجعة، مؤشرات الجلسة والتصدير كانت لا تزال تستخدم عميل المتصفح، ما يؤدي إلى فشل أو قوائم فارغة.
+- **الإصلاح:** نقل كل عمليات الإعلانات إلى service client بعد `requireMerchantBusiness` أو `requireAdmin`، مع إعادة فحص دور البايع وملكية النشاط، وقصر قراءة البايع على `business_id + owner_profile_id`. تم إصلاح قراءة الأهلية داخل الجلسة وتفاصيل المستخدمين وتصدير CSV. لا GRANT أو تغيير RLS في هذه الدفعة.
+- **دقة الواجهة:** تمييز فشل القراءة عن القائمة الفارغة، وإيقاف نموذج طلب إعلان جديد عند تعذر تحميل سجل إعلانات البايع، وإخفاء أرقام الأدمن عند تعذر القراءة. أضيف reschedule + resume آمن للإعلانات المتوقفة مع compare-and-set وسجل المواعيد السابقة/الجديدة. تم إظهار وقت العرض بتوقيت القاهرة وتصحيح وصف موضع trend banner والمخزون النشط.
+- **حماية الاختبار:** أضيف alias خاص بـVitest/JSDOM لـ`server-only`؛ تطبيق Next.js الحقيقي يحتفظ بالحزمة الأصلية. هذا يعالج فشل استيراد `offers-page.test.tsx` بعد إضافة حارس server-only لقارئ الجلسة.
+- **CI على `49b6507b4e9fff33664266357f36e04a29d7b7c6`:** Quality Gate `48389096118` ✅ (589/589 اختبارًا عبر 102 ملفًا، TypeScript، ESLint، Prettier الشامل والمتغير، Stylelint، Webpack، QA fixture safety، production audit 0 vulnerabilities، Knip، jscpd). CodeQL `48389095688` ✅، Invariants `48389095717` ✅، Context Map `48389096090` ✅.
+- **حدود التحقق:** وظيفة RLS في Quality Gate تخطّت Supabase CLI وpgTAP وmigrations واختبارات DB وRLS Audit لغياب قاعدة QA مستقلة؛ الحالة SKIPPED وليست PASS. جداول ads الحية فارغة؛ دورة تشغيل طلب/اعتماد فعلية غير مختبرة. لا تغييرات DB/Auth/Storage/Secrets ولا نشر.
+- **المرجع:** `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
+
 ## [2026-12-09] EAH-001 — تنظيف المستودع (فرع/ملفات)
 
 - **النوع:** Cleanup
