@@ -13,7 +13,7 @@
 
 # Never build or publish from the production branch by default.
 [context.production]
-# Temporarily unlocked for first production deploy (EAH-009)
+  ignore = "echo 'EAH Production deployment is locked by owner policy.' && exit 0"
 
 # Pull-request Deploy Previews are disabled for this temporary setup.
 [context.deploy-preview]
