@@ -58,3 +58,16 @@
 - **التراجع:** ملف `docs/rollback/2026-12-09-ads-insert-down.sql` (يُعاد إلى سياسة `2026-10-29-legacy-ads-rls-hardening.sql`)
 - **الحالة:** ✅ تم (2026-12-09) — تحقق pg_policies أكد التطبيق
 
+
+## [2026-12-09] EAH-004 — تطبيق profiles_self_read (إغلاق LIVE-PROFILES-AUTH-DIRECTORY-01)
+
+- **النوع:** Security Migration — تطبيق مباشر (pre-launch، 1 profile فقط)
+- **الملف المرجعي:** `docs/migrations/2026-12-05-profiles-self-only-read.sql`
+- **السبب:** إغلاق ثغرة P1 — `profiles_authenticated_read USING (true)` كانت تسمح لأي مستخدم مسجل بقراءة كل صفوف الحسابات عبر PostgREST (بما فيها avatar, display_name, trust, premium flags). السياسة الجديدة تقصر SELECT على `auth.uid() = id`.
+- **قبل التطبيق:** Supabase manual backup (`pre-profiles-self-read`)
+- **التحقق من الكود قبل التطبيق:** كل `from('profiles')` الأخرى إما `createAdminServiceClient()` (service role يتخطى RLS) أو self-update. لا مسار مكسور.
+- **التحقق بعد التطبيق:** pg_policies أظهر `profiles_self_read` مع `qual=(SELECT auth.uid()) = id`، و`profiles_authenticated_read` اختفت.
+- **التراجع:** `docs/rollback/2026-12-09-profiles-read-down.sql` (يعيد profiles_authenticated_read)
+- **اختبار pgTAP:** مؤجل للـ QA DB (pgTAP غير مثبت على الإنتاج، والاختبار transactional — يحتاج QA)
+- **الحالة:** ⏳ ينتظر التحقق منك
+
