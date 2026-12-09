@@ -26,7 +26,11 @@ export default async function MerchantAdsPage() {
     <div>
       <AccountPageHeader
         title="الإعلانات"
-        description={adsResult.ok ? `${ads.length} إعلان — تابع طلباتك ومواعيد العرض من مكان واحد` : 'تعذر تحميل إعلاناتك حاليًا'}
+        description={
+          adsResult.ok
+            ? `${ads.length} إعلان — تابع طلباتك ومواعيد العرض من مكان واحد`
+            : 'تعذر تحميل إعلاناتك حاليًا'
+        }
       />
 
       <section className={styles.intro}>
@@ -39,8 +43,12 @@ export default async function MerchantAdsPage() {
             قبل موافقة الإدارة وتأكيد استلام الدفع يدويًا.
           </p>
           <div className={styles.introLinks}>
-            <Link href="/advertise" className={styles.introLink}>أماكن الإعلان والأسعار</Link>
-            <Link href="/contact" className={styles.introLink}>مساعدة في الحجز</Link>
+            <Link href="/advertise" className={styles.introLink}>
+              أماكن الإعلان والأسعار
+            </Link>
+            <Link href="/contact" className={styles.introLink}>
+              مساعدة في الحجز
+            </Link>
           </div>
         </div>
       </section>
@@ -59,7 +67,11 @@ export default async function MerchantAdsPage() {
         <EmptyState
           Icon={TagIcon}
           title="مفيش إعلانات لسه"
-          description={slots.length > 0 ? 'ابدأ بطلب إعلان من المساحات النشطة أعلى الصفحة.' : 'تابع صفحة الإعلانات أو تواصل مع الإدارة لمعرفة موعد إتاحة المساحات.'}
+          description={
+            slots.length > 0
+              ? 'ابدأ بطلب إعلان من المساحات النشطة أعلى الصفحة.'
+              : 'تابع صفحة الإعلانات أو تواصل مع الإدارة لمعرفة موعد إتاحة المساحات.'
+          }
         />
       ) : (
         <AdsList ads={ads} />
