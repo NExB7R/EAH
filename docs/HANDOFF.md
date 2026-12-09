@@ -1,5 +1,13 @@
 # EAH — Handoff
 
+## Latest order-settings privacy review — 2026-12-09
+
+- Read-only catalog inspection found `mos_select_authenticated` on `merchant_order_settings` with `SELECT TO authenticated USING (true)`. The table currently has zero rows, but if populated this policy exposes seller operational settings, missed-order counters and suspension details to every signed-in account.
+- Reviewed callsites: seller settings pages verify the current owner; admin pages require admin; public availability and order submission use server-only service clients. No buyer browser caller needs the broad policy.
+- The staged `2026-12-02-public-child-qa-boundary.sql` now drops `mos_select_authenticated` and keeps `mos_select_own`; the pgTAP boundary suite now plans 88 assertions (97 total with 9 can-interact assertions).
+- This SQL is Git-only and **not applied** to EAH. pgTAP is absent and no isolated QA database/verified backup is available. Do not run it on the live database.
+
+
 ## Follow-up verified handoff — 2026-12-09
 
 - The latest full code quality cycle passed on `49b6507b4e9fff33664266357f36e04a29d7b7c6`: Quality Gate 48389096118, CodeQL 48389095688, Invariants 48389095717, Context Map 48389096090. Vitest 589/589 (102 files); production npm audit 0 vulnerabilities; Knip/jscpd passed.
