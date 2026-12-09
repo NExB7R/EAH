@@ -54,10 +54,10 @@ type Props = {
 export default async function Home({ searchParams }: Props) {
   const params = await searchParams
   const previewSession = params.qaPreview === '1' ? await getUserSession().catch(() => null) : null
-  const previewModeEnabled = process.env.NEXT_PUBLIC_PREVIEW_MODE === '1'
-  const showQaPreview =
-    (params.qaPreview === '1' && previewModeEnabled) ||
-    canPreviewQaHomepage(params.qaPreview === '1', previewSession?.role ?? null)
+  const showQaPreview = canPreviewQaHomepage(
+    params.qaPreview === '1',
+    previewSession?.role ?? null,
+  )
 
   return (
     <main>
@@ -111,9 +111,7 @@ async function HomeSections({
   qaPreviewRequested: boolean
 }) {
   const session = await getUserSession().catch(() => null)
-  const showQaPreview =
-    (qaPreviewRequested && process.env.NEXT_PUBLIC_PREVIEW_MODE === '1') ||
-    canPreviewQaHomepage(qaPreviewRequested, session?.role ?? null)
+  const showQaPreview = canPreviewQaHomepage(qaPreviewRequested, session?.role ?? null)
   const [
     allPublicRaw,
     publishedCount,
