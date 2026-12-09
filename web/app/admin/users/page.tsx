@@ -102,7 +102,7 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
   const adminProfiles = await createAdminServiceClient()
   const [badgeProfilesResult, activeAdsResult, ownedBusinessesResult] = await Promise.all([
     adminProfiles.from('profiles').select('id, verified_at, premium_until').in('id', userIds),
-    supabase
+    adminProfiles
       .from('ads')
       .select('owner_profile_id, starts_at, ends_at, slot:ad_slots(base_price_egp)')
       .in('owner_profile_id', userIds)
