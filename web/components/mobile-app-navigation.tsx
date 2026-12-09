@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import {
   GiftIcon,
   LayoutDashboardIcon,
@@ -20,6 +20,8 @@ type Props = {
 
 export default function MobileAppNavigation({ session }: Props) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const isQaPreview = session?.role === 'super_admin' && searchParams.get('qaPreview') === '1'
 
   const accountItem = session?.role === 'super_admin'
     ? { href: '/admin', label: 'الأدمن', Icon: LayoutDashboardIcon }
@@ -29,11 +31,18 @@ export default function MobileAppNavigation({ session }: Props) {
         ? { href: '/account', label: 'حسابي', Icon: UserIcon }
         : { href: '/auth', label: 'دخول', Icon: UserIcon }
 
-  const items = [
+  const primaryItems = [
     { href: '/', label: 'الرئيسية', Icon: TargetIcon },
     { href: '/explore', label: 'اكتشف', Icon: SearchIcon },
     { href: '/nearby', label: 'قريب منك', Icon: MapPinIcon },
     { href: '/offers', label: 'العروض', Icon: GiftIcon },
+  ]
+
+  const items = [
+    ...primaryItems.map((item) => ({
+      ...item,
+      href: isQaPreview ? `${item.href === '/' ? '/' : item.href}?qaPreview=1` : item.href,
+    })),
     accountItem,
   ]
 
@@ -41,7 +50,11 @@ export default function MobileAppNavigation({ session }: Props) {
     <>
       <nav className={styles.nav} aria-label="التنقل السريع">
         {items.map(({ href, label, Icon }) => {
-          const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+          const destination = href.split('?')[0]
+          const active =
+            destination === '/'
+              ? pathname === '/'
+              : pathname === destination || pathname.startsWith(`${destination}/`)
 
           return (
             <Link
@@ -52,7 +65,7 @@ export default function MobileAppNavigation({ session }: Props) {
               aria-current={active ? 'page' : undefined}
             >
               <span className={styles.iconWrap} aria-hidden="true">
-                <Icon size={19} />
+                <Icon size={20} />
               </span>
               <span className={styles.label}>{label}</span>
             </Link>
