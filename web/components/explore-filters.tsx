@@ -122,8 +122,11 @@ export default function ExploreFilters({ area, counts, activeAreas, sort, hasQue
   }
 
   const clearAll = () => {
+    const params = new URLSearchParams()
+    if (searchParams.get('qaPreview') === '1') params.set('qaPreview', '1')
+    const query = params.toString()
     startTransition(() => {
-      router.replace(pathname, { scroll: false })
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
     })
   }
 
