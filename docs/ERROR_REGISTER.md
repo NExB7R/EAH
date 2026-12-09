@@ -1220,3 +1220,33 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - اختبارات regression مضافة في `web/app/auth/logout/route.test.ts` و`web/components/menu-drawer.logout.test.tsx`.
 - SHA: `03eb6135f6c9dbcdf9b68652954dec8ddf97e088`. Quality Gate [47933493474] نجحت (102 ملفًا / 587 اختبارًا)، وCodeQL [47933493270] وInvariants [47933493109] وContext Map [47933493341] نجحت.
 - التحقق الحي يتطلب معاينة خاصة بعد حل حظر Vercel؛ لا توجد نتيجة Runtime/visual حتى الآن. لم تتغير قاعدة البيانات أو أي إعدادات نشر.
+
+
+---
+
+## A11Y-AI-WIDGET-FOCUS-01 — 2026-12-10
+
+**الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE PASSED; PRIVATE PREVIEW VERIFY PENDING.**
+
+- عند فتح مساعد EAH كان زر الإطلاق يحتفظ بالتركيز في اللحظة التي يطبق فيها `aria-hidden=true`، ثم يحاول الكود نقل التركيز بعد مهلة قصيرة. أظهر Chrome تحذيرًا بأن عنصرًا مركزًا أصبح داخل عنصر مخفي عن تقنيات المساعدة.
+- نُقل التركيز مباشرة إلى حقل المحادثة ضمن أثر إدارة Dialog، وأزيل `aria-hidden` من زر الإطلاق مع إضافة `aria-haspopup` و`aria-expanded` و`aria-controls`. الإغلاق يعيد التركيز إلى الزر السابق.
+- أضيف `web/components/ai-widget.test.tsx` لاختبار الدخول إلى Dialog والعودة للزر، وتم تحديث `web/e2e/ai-widget.spec.ts` لأن محدداته كانت تشير إلى نصوص/أسماء قديمة.
+- SHA التطبيق: `403b77bae2a44d1ea2cc9724206fed5565308ebe`. Quality Gate [48423949149] نجح (104 ملفات / 599 اختبارًا)، وCodeQL [48423949159] وInvariants [48423949305] وContext Map [48423949153] نجحت.
+- اختبار Playwright ولقطة متصفح/هاتف لم يُنفذا في هذه الدفعة؛ يلزم Preview خاص متاح أو بيئة E2E معزولة لإغلاق التحقق البصري.
+
+## PWA-MANIFEST-401-01 — 2026-12-10
+
+**الأولوية: P2 — الحالة: OPEN — HOSTING ACCESS LAYER UNCONFIRMED.**
+
+- Chrome أبلغ عن `GET /manifest.webmanifest → 401` على معاينة Netlify الخاصة.
+- Route manifest موجود في `web/app/manifest.ts` وأيقونا `/icon-192.png` و`/icon-512.png` موجودتان في المستودع. Middleware لا يضيف شرط مصادقة إلى المسار العام، ولذلك لا يوجد دليل على أن 401 ناتج من حارس دخول EAH.
+- حماية Netlify الخاصة قد تتطلب جلسة Netlify صالحة؛ وتوثق Netlify أن رمز SSO ينتهي بعد ساعة ويعيد 401، مع ترويسة `Netlify-Site-Protection-Expires-In`. لا يوجد حتى الآن دليل من ترويسات الطلب على أن هذا هو السبب الفعلي في حالة المعاينة الحالية.
+- **لا تُحوّل المعاينة إلى Public ولا تعطل حماية Netlify.** أغلق السجل بعد إعادة المصادقة ثم فحص الطلب المباشر وتوثيق Response Headers/Request ID، أو بعد إثبات سبب آخر وإصلاحه.
+
+## BROWSER-PRELOAD-UNUSED-01 — 2026-12-10
+
+**الأولوية: P3 — الحالة: OPEN — NON-BLOCKING OBSERVATION.**
+
+- Chrome يعرض تحذيرات بأن بعض الموارد المسبقة التحميل لم تُستخدم سريعًا. سجل المتصفح المتاح لا يعرض أسماء/URLs الملفات؛ لا يمكن تحديد المورد بدقة.
+- `web/app/_fonts.ts` يعلن preload لخطّي Tajawal وCairo، وTajawal يتضمن ثلاثة أوزان ثابتة. هذا موضع فحص محتمل وليس إثباتًا بأن هذه الملفات هي مصدر كل التحذيرات.
+- لا تُلغَ preloads قبل تحديد كل URL وسبب طلبه من Network waterfall ومقارنته بالوزن المستخدم في CSS. أولوية الإغلاق أقل من تصحيح manifest ونتائج الهاتف.
