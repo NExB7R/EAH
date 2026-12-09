@@ -26,6 +26,16 @@
 - **حالة قاعدة EAH منفصلة:** إصلاحات EAH-003 إلى EAH-008 مؤكدة بالقراءة فقط. حدود ظهور QA عبر RPC البحث والموارد التابعة ما زالت P1 مفتوحة؛ التفاصيل في `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
 
 
+
+## [2026-12-09] EAH-011 — تضييق قراءة إعدادات الطلبات في Migration المرحلية
+
+- **النوع:** Read-privacy audit + staged RLS policy removal + pgTAP coverage.
+- **النتيجة الحية:** `merchant_order_settings` تحتوي سياسة `mos_select_authenticated USING (true)` تسمح لأي مستخدم مسجل بقراءة كل صفوف الإعدادات، بما فيها missed counters وsuspension reason. عدد صفوف الجدول في EAH وقت الفحص = 0؛ لم تُقرأ أي قيم صفوف.
+- **توافق التطبيق:** صفحات إعدادات البايع تمر عبر `getMyBusiness(session.userId)` قبل قراءة صف النشاط، والأدمن يتطلب requireAdmin. حساب الأهلية العام وإجراء إرسال الطلب يستخدمان service client؛ لا يوجد buyer browser callsite يحتاج هذه السياسة.
+- **التغيير في Git:** أضيف `DROP POLICY IF EXISTS mos_select_authenticated ON public.merchant_order_settings` إلى child-boundary migration. السياسة `mos_select_own` للمالك/الأدمن تبقى كما هي. أضيف Assertion لإزالة السياسة الواسعة وAssertion لبقاء policy المالك/الأدمن؛ ارتفع `public-qa-fixture-boundary.test.sql` من 86 إلى 88 assertion.
+- **الحالة:** staged فقط، لم تُطبق على Supabase. pgTAP غير مثبت ولا توجد قاعدة QA مستقلة أو Backup متحقق منه. لا تغييرات بيانات/Schema/RLS live.
+- **مراجع:** `docs/orders-system-v2.md` و`docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
+
 ## [2026-12-09] EAH-010 — توحيد صلاحيات جدول الإعلانات مع حدود الخادم
 
 - **النوع:** Security boundary alignment + ad workflow reliability + test infrastructure.
