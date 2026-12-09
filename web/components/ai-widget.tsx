@@ -64,16 +64,11 @@ export default function AiWidget() {
 
   useEffect(() => {
     if (!open) return
-    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 80)
-    return () => window.clearTimeout(focusTimer)
-  }, [open])
-
-  useEffect(() => {
-    if (!open) return
 
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
     const previousBodyOverflow = document.body.style.overflow
+    inputRef.current?.focus()
     const getFocusableElements = () =>
       Array.from(
         dialogRef.current?.querySelectorAll<HTMLElement>(
@@ -167,7 +162,9 @@ export default function AiWidget() {
         className={`${styles.fab} ${open ? styles.fabHidden : ''}`}
         onClick={() => setOpen(true)}
         aria-label="فتح EAH AI"
-        aria-hidden={open}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls="eah-ai-dialog"
         tabIndex={open ? -1 : 0}
       >
         <CrownGoldIcon size={22} />
@@ -181,6 +178,7 @@ export default function AiWidget() {
           <div
             ref={dialogRef}
             className={styles.panel}
+            id="eah-ai-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="eah-ai-title"
