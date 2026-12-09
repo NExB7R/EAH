@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (108)
+## Components (109)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -140,6 +140,7 @@
 | `ad-slot.tsx` | AdSlot | — |
 | `admin/activity-feed.tsx` | ActivityFeed | — |
 | `admin/admin-advisor.tsx` | AdminAdvisor | — |
+| `ai-widget.test.tsx` | — | — |
 | `ai-widget.tsx` | AiWidget | EAH — AI Widget (Floating Assistant) |
 | `announcements-banner.tsx` | AnnouncementsBanner | EAH — Announcements Banner |
 | `area-dropdown.tsx` | AreaDropdown | — |
