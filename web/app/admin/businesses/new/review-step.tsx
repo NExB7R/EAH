@@ -15,6 +15,7 @@ const TYPE_LABEL: Record<string, string> = {
 type Props = {
   data: WizardData
   owners: OwnerOption[]
+  ownerLoadError?: string | null
   ownerLinkAvailable: boolean
   goTo: (index: number) => void
 }
@@ -48,6 +49,7 @@ function Item({
 export default function ReviewStep({
   data,
   owners,
+  ownerLoadError = null,
   ownerLinkAvailable,
   goTo,
 }: Props) {
@@ -63,17 +65,19 @@ export default function ReviewStep({
   const publishStatus = needsTypeApproval
     ? 'هيتحفظ كمسودة — النوع المخصص قيد المراجعة'
     : 'هيتحفظ كمسودة — جاهز للتحرير والنشر'
-  const draftSummary = !ownerLinkAvailable
-    ? 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. ربط البايع متوقف مؤقتًا لحماية دورة الاشتراكات، ويمكن استكماله بعد إتاحة المسار الآمن.'
-    : needsTypeApproval
-      ? `هيتحفظ كمسودة غير منشورة في فئة «أخرى» لحد اعتماد النوع المخصص. ${
-          owner
-            ? 'حساب البايع المختار هيرتبط بالنشاط.'
-            : 'مش مطلوب ربط مالك الآن؛ تقدر تختاره لاحقًا من الإدارة.'
-        }`
-      : owner
-        ? 'هيتحفظ كمسودة غير منشورة ويرتبط بحساب البايع المختار. استكمل الصور وساعات العمل ثم راجع النشر.'
-        : 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. رقم التواصل هو رقم النشاط، وتقدر تربط مستخدمًا موجودًا لاحقًا من الإدارة.'
+  const draftSummary = ownerLoadError
+    ? 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط؛ تعذر التحقق من حسابات الربط، ويمكن إعادة المحاولة قبل ربط أي حساب.'
+    : !ownerLinkAvailable
+      ? 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. ربط البايع متوقف مؤقتًا لحماية دورة الاشتراكات، ويمكن استكماله بعد إتاحة المسار الآمن.'
+      : needsTypeApproval
+        ? `هيتحفظ كمسودة غير منشورة في فئة «أخرى» لحد اعتماد النوع المخصص. ${
+            owner
+              ? 'حساب البايع المختار هيرتبط بالنشاط.'
+              : 'مش مطلوب ربط مالك الآن؛ تقدر تختاره لاحقًا من الإدارة.'
+          }`
+        : owner
+          ? 'هيتحفظ كمسودة غير منشورة ويرتبط بحساب البايع المختار. استكمل الصور وساعات العمل ثم راجع النشر.'
+          : 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. رقم التواصل هو رقم النشاط، وتقدر تربط مستخدمًا موجودًا لاحقًا من الإدارة.'
 
   return (
     <div>
@@ -111,8 +115,14 @@ export default function ReviewStep({
         />
         <Item
           label="حساب البايع"
-          value={ownerLinkAvailable ? owner?.display_name ?? null : 'ربط البايع متوقف مؤقتًا'}
-          empty={!owner && ownerLinkAvailable}
+          value={
+            ownerLoadError
+              ? 'تعذر تحميل حسابات الربط'
+              : ownerLinkAvailable
+                ? owner?.display_name ?? null
+                : 'ربط البايع متوقف مؤقتًا'
+          }
+          empty={!owner && ownerLinkAvailable && !ownerLoadError}
           step={2}
           goTo={goTo}
         />
@@ -122,11 +132,13 @@ export default function ReviewStep({
           label="طلبات أونلاين داخل EAH"
           value={
             onlineOrdersEnabled
-              ? !ownerLinkAvailable
-                ? 'تم تحديدها مبدئيًا — يلزم تفعيل ربط البايع قبل تشغيل الطلبات'
-                : owner
-                  ? 'تم تحديدها — التفعيل النهائي من إعدادات الطلبات'
-                  : 'تم تحديدها — يلزم ربط بايع وإكمال إعدادات الطلبات'
+              ? ownerLoadError
+                ? 'تم تحديدها مبدئيًا — يلزم التحقق من حساب البايع قبل تشغيل الطلبات'
+                : !ownerLinkAvailable
+                  ? 'تم تحديدها مبدئيًا — يلزم تفعيل ربط البايع قبل تشغيل الطلبات'
+                  : owner
+                    ? 'تم تحديدها — التفعيل النهائي من إعدادات الطلبات'
+                    : 'تم تحديدها — يلزم ربط بايع وإكمال إعدادات الطلبات'
               : 'غير مفعّلة'
           }
           step={2}
