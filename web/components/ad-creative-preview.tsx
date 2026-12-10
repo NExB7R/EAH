@@ -63,7 +63,7 @@ export default function AdCreativePreview({
 
         <div className={styles.creativeBody}>
           <div className={styles.creativeCopy}>
-            <h4 className={styles.title}>{displayTitle}</h4>
+            <p className={styles.title}>{displayTitle}</p>
             <p className={styles.business}>{businessName?.trim() || 'اسم النشاط'}</p>
           </div>
           <span className={styles.destination}>
