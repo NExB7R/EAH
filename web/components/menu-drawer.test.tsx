@@ -271,6 +271,7 @@ describe('MenuDrawer focus management', () => {
     const fixture = document.createElement('aside')
     fixture.innerHTML = [
       '<a href="/first">الرابط الأول</a>',
+      '<a href="/skip" tabindex="-1">رابط غير قابل للتركيز</a>',
       '<details><summary>مجموعة مغلقة</summary><a href="/closed">رابط مخفي</a></details>',
       '<details open><summary>مجموعة مفتوحة</summary><a href="/visible">رابط ظاهر</a></details>',
       '<div hidden><button type="button">زر مخفي</button></div>',
