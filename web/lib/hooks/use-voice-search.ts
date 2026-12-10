@@ -15,6 +15,7 @@ type SpeechRecognitionLike = {
   interimResults: boolean
   start: () => void
   stop: () => void
+  abort?: () => void
   onresult: ((e: { results: { 0: { 0: { transcript: string } } } }) => void) | null
   onerror: ((e: { error?: string }) => void) | null
   onend: (() => void) | null
@@ -35,7 +36,6 @@ export type VoiceSearchOptions = {
   onPermissionDenied?: () => void
 }
 
-// ─── فحص صلاحية المايك قبل البدء (يمنع بدء محاولة فاشلة) ───
 async function checkMicPermission(): Promise<'granted' | 'denied' | 'prompt' | 'unknown'> {
   if (typeof navigator === 'undefined') return 'unknown'
   if (!navigator.mediaDevices || !navigator.permissions) return 'unknown'
@@ -47,182 +47,268 @@ async function checkMicPermission(): Promise<'granted' | 'denied' | 'prompt' | '
   }
 }
 
+function stopTracks(stream: MediaStream | null) {
+  stream?.getTracks().forEach((track) => track.stop())
+}
+
 export function useVoiceSearch({ onResult, onError, onPermissionDenied }: VoiceSearchOptions) {
   const [status, setStatus] = useState<Status>('idle')
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const streamRef = useRef<MediaStream | null>(null)
+  const sessionIdRef = useRef(0)
+  const autoStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const transcriptionAbortRef = useRef<AbortController | null>(null)
 
-  const cleanup = useCallback(() => {
-    recognitionRef.current?.stop()
-    recognitionRef.current = null
-
-    if (mediaRecorderRef.current?.state !== 'inactive') {
-      try {
-        mediaRecorderRef.current?.stop()
-      } catch {
-        /* ignore */
-      }
-    }
-    mediaRecorderRef.current = null
-
-    streamRef.current?.getTracks().forEach((t) => t.stop())
-    streamRef.current = null
-    chunksRef.current = []
+  const clearTimers = useCallback(() => {
+    if (autoStopTimerRef.current) clearTimeout(autoStopTimerRef.current)
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current)
+    autoStopTimerRef.current = null
+    statusTimerRef.current = null
   }, [])
 
-  // ─── Whisper fallback ───
-  const startWhisper = useCallback(async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      streamRef.current = stream
-      chunksRef.current = []
+  /**
+   * Cancel means discard: detach recorder callbacks before stopping the mic,
+   * abort any in-flight transcription, and invalidate pending permission/media
+   * requests. Closing the modal must never submit a partial recording.
+   */
+  const cancel = useCallback(
+    (updateStatus = true) => {
+      sessionIdRef.current += 1
+      clearTimers()
 
-      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-        ? 'audio/webm;codecs=opus'
-        : 'audio/webm'
+      transcriptionAbortRef.current?.abort()
+      transcriptionAbortRef.current = null
 
-      const recorder = new MediaRecorder(stream, { mimeType: mime })
-      mediaRecorderRef.current = recorder
-
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data)
+      const recognition = recognitionRef.current
+      recognitionRef.current = null
+      if (recognition) {
+        recognition.onresult = null
+        recognition.onerror = null
+        recognition.onend = null
+        try {
+          if (recognition.abort) recognition.abort()
+          else recognition.stop()
+        } catch {
+          /* The browser may already have ended recognition. */
+        }
       }
 
-      recorder.onstop = async () => {
-        setStatus('processing')
-        streamRef.current?.getTracks().forEach((t) => t.stop())
-        streamRef.current = null
+      const recorder = mediaRecorderRef.current
+      mediaRecorderRef.current = null
+      if (recorder) {
+        recorder.ondataavailable = null
+        recorder.onstop = null
+        if (recorder.state !== 'inactive') {
+          try {
+            recorder.stop()
+          } catch {
+            /* The browser may already have stopped recording. */
+          }
+        }
+      }
 
-        const blob = new Blob(chunksRef.current, { type: mime })
-        chunksRef.current = []
+      stopTracks(streamRef.current)
+      streamRef.current = null
+      chunksRef.current = []
 
-        if (blob.size < 1000) {
-          setStatus('error')
-          onError?.('الصوت قصير — جرب تاني')
-          setTimeout(() => setStatus('idle'), 1500)
+      if (updateStatus) setStatus('idle')
+    },
+    [clearTimers],
+  )
+
+  const showError = useCallback(
+    (sessionId: number, message: string, denied = false) => {
+      if (sessionId !== sessionIdRef.current) return
+      setStatus(denied ? 'denied' : 'error')
+      if (denied) onPermissionDenied?.()
+      else onError?.(message)
+
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current)
+      statusTimerRef.current = setTimeout(() => {
+        if (sessionId === sessionIdRef.current) setStatus('idle')
+        statusTimerRef.current = null
+      }, 1500)
+    },
+    [onError, onPermissionDenied],
+  )
+
+  // ─── Whisper fallback ───
+  const startWhisper = useCallback(
+    async (sessionId: number) => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        if (sessionId !== sessionIdRef.current) {
+          stopTracks(stream)
           return
         }
 
-        try {
-          const fd = new FormData()
-          fd.append('audio', blob, 'voice.webm')
-          const res = await fetch('/api/ai/transcribe', { method: 'POST', body: fd })
-          const data = (await res.json()) as { text?: string; error?: string }
-          if (data.text) {
-            setStatus('idle')
-            onResult(data.text)
-          } else {
-            setStatus('error')
-            onError?.(data.error ?? 'معرفتش أفهم — جرب تاني')
-            setTimeout(() => setStatus('idle'), 1500)
+        streamRef.current = stream
+        chunksRef.current = []
+
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : 'audio/webm'
+
+        const recorder = new MediaRecorder(stream, { mimeType: mime })
+        mediaRecorderRef.current = recorder
+
+        recorder.ondataavailable = (event) => {
+          if (sessionId !== sessionIdRef.current) return
+          if (event.data.size > 0) chunksRef.current.push(event.data)
+        }
+
+        recorder.onstop = async () => {
+          if (sessionId !== sessionIdRef.current) {
+            stopTracks(stream)
+            return
           }
-        } catch {
-          setStatus('error')
-          onError?.('فشل الاتصال')
-          setTimeout(() => setStatus('idle'), 1500)
+
+          if (autoStopTimerRef.current) clearTimeout(autoStopTimerRef.current)
+          autoStopTimerRef.current = null
+          if (mediaRecorderRef.current === recorder) mediaRecorderRef.current = null
+          if (streamRef.current === stream) streamRef.current = null
+          stopTracks(stream)
+          setStatus('processing')
+
+          const blob = new Blob(chunksRef.current, { type: mime })
+          chunksRef.current = []
+
+          if (blob.size < 1000) {
+            showError(sessionId, 'الصوت قصير — جرب تاني')
+            return
+          }
+
+          const controller = new AbortController()
+          transcriptionAbortRef.current = controller
+          try {
+            const formData = new FormData()
+            formData.append('audio', blob, 'voice.webm')
+            const response = await fetch('/api/ai/transcribe', {
+              method: 'POST',
+              body: formData,
+              signal: controller.signal,
+            })
+            const data = (await response.json()) as { text?: string; error?: string }
+
+            if (sessionId !== sessionIdRef.current) return
+            if (transcriptionAbortRef.current === controller) transcriptionAbortRef.current = null
+
+            if (response.ok && data.text?.trim()) {
+              setStatus('idle')
+              onResult(data.text.trim())
+            } else {
+              showError(sessionId, data.error ?? 'معرفتش أفهم — جرب تاني')
+            }
+          } catch {
+            if (sessionId !== sessionIdRef.current || controller.signal.aborted) return
+            showError(sessionId, 'فشل الاتصال')
+          } finally {
+            if (transcriptionAbortRef.current === controller) transcriptionAbortRef.current = null
+          }
+        }
+
+        recorder.start()
+        setStatus('listening')
+
+        autoStopTimerRef.current = setTimeout(() => {
+          if (
+            sessionId === sessionIdRef.current &&
+            mediaRecorderRef.current === recorder &&
+            recorder.state === 'recording'
+          ) {
+            recorder.stop()
+          }
+        }, 8000)
+      } catch (error) {
+        if (sessionId !== sessionIdRef.current) return
+        const name = error instanceof Error ? error.name : ''
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          showError(sessionId, 'المايك مرفوض', true)
+        } else {
+          showError(sessionId, 'مش قادر أوصل للمايك')
         }
       }
-
-      recorder.start()
-      setStatus('listening')
-
-      // auto-stop بعد 8 ثواني
-      setTimeout(() => {
-        if (mediaRecorderRef.current?.state === 'recording') {
-          mediaRecorderRef.current.stop()
-        }
-      }, 8000)
-    } catch (err) {
-      const name = (err as Error).name
-      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-        setStatus('denied')
-        onPermissionDenied?.()
-      } else {
-        setStatus('error')
-        onError?.('مش قادر أوصل للمايك')
-        setTimeout(() => setStatus('idle'), 1500)
-      }
-    }
-  }, [onResult, onError, onPermissionDenied])
+    },
+    [onResult, showError],
+  )
 
   // ─── Web Speech API ───
   const start = useCallback(async () => {
-    // فحص الصلاحيات قبل البدء
-    const perm = await checkMicPermission()
-    if (perm === 'denied') {
-      setStatus('denied')
-      onPermissionDenied?.()
+    cancel(false)
+    const sessionId = sessionIdRef.current
+
+    const permission = await checkMicPermission()
+    if (sessionId !== sessionIdRef.current) return
+    if (permission === 'denied') {
+      showError(sessionId, 'المايك مرفوض', true)
       return
     }
 
     setStatus('listening')
 
-    const SR = getSpeechRecognition()
-    if (SR) {
-      const recognition = new SR()
-      recognition.lang = 'ar-EG'
-      recognition.continuous = false
-      recognition.interimResults = false
-
-      recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript
-        setStatus('idle')
-        onResult(transcript)
-      }
-
-      recognition.onerror = (e) => {
-        // لو الرفض صريح → ما نروحش Whisper
-        const errName = (e as { error?: string } | null)?.error
-        if (errName === 'not-allowed' || errName === 'service-not-allowed') {
-          setStatus('denied')
-          onPermissionDenied?.()
-          return
-        }
-        // فشل تاني → Whisper
-        setStatus('idle')
-        void startWhisper()
-      }
-
-      recognition.onend = () => setStatus('idle')
-
-      recognitionRef.current = recognition
-      try {
-        recognition.start()
-      } catch {
-        // لو الـ API مش شغال → Whisper
-        setStatus('idle')
-        void startWhisper()
-      }
+    const SpeechRecognition = getSpeechRecognition()
+    if (!SpeechRecognition) {
+      await startWhisper(sessionId)
       return
     }
 
-    // مفيش Web Speech API → Whisper
-    await startWhisper()
-  }, [onResult, startWhisper, onPermissionDenied])
+    const recognition = new SpeechRecognition()
+    recognition.lang = 'ar-EG'
+    recognition.continuous = false
+    recognition.interimResults = false
 
-  const stop = useCallback(() => {
-    if (mediaRecorderRef.current?.state === 'recording') {
-      mediaRecorderRef.current.stop()
-      return
+    recognition.onresult = (event) => {
+      if (sessionId !== sessionIdRef.current) return
+      if (recognitionRef.current === recognition) recognitionRef.current = null
+      setStatus('idle')
+      onResult(event.results[0][0].transcript)
     }
-    recognitionRef.current?.stop()
-    setStatus('idle')
-  }, [])
 
-  const isSupported = typeof navigator !== 'undefined' && !!navigator.mediaDevices
+    recognition.onerror = (event) => {
+      if (sessionId !== sessionIdRef.current) return
+      if (recognitionRef.current === recognition) recognitionRef.current = null
 
-  // cleanup على unmount
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        showError(sessionId, 'المايك مرفوض', true)
+        return
+      }
+
+      setStatus('idle')
+      void startWhisper(sessionId)
+    }
+
+    recognition.onend = () => {
+      if (sessionId !== sessionIdRef.current || recognitionRef.current !== recognition) return
+      recognitionRef.current = null
+      setStatus('idle')
+    }
+
+    recognitionRef.current = recognition
+    try {
+      recognition.start()
+    } catch {
+      if (sessionId !== sessionIdRef.current) return
+      if (recognitionRef.current === recognition) recognitionRef.current = null
+      setStatus('idle')
+      void startWhisper(sessionId)
+    }
+  }, [cancel, onResult, showError, startWhisper])
+
+  const isSupported =
+    typeof navigator !== 'undefined' && (!!navigator.mediaDevices || !!getSpeechRecognition())
+
   useEffect(() => {
-    return () => cleanup()
-  }, [cleanup])
+    return () => cancel(false)
+  }, [cancel])
 
   return {
     status,
     isSupported,
     start,
-    stop,
+    cancel,
     isActive: status === 'listening' || status === 'processing',
   }
 }

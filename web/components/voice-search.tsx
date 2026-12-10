@@ -44,7 +44,7 @@ export default function VoiceSearch({ open, onClose, onResult }: Props) {
       const t = setTimeout(() => void voice.start(), 100)
       return () => clearTimeout(t)
     }
-    voice.stop()
+    voice.cancel()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
