@@ -1,4 +1,5 @@
 import { getBusinessOwnerCandidates } from '@/lib/data/admin-business'
+import { requireAdmin } from '@/lib/auth/admin'
 import { isBusinessOwnerLinkRuntimeReady } from '@/lib/data/business-owner-runtime'
 import NewBusinessWizard, { type OwnerOption } from './new-business-wizard'
 import fsStyles from './fullscreen.module.css'
@@ -13,7 +14,8 @@ export const dynamic = 'force-dynamic'
 // ═══════════════════════════════════════════════════════════
 
 export default async function NewBusinessPage() {
-  const ownerLinkRuntimeReady = await isBusinessOwnerLinkRuntimeReady()
+  const access = await requireAdmin()
+  const ownerLinkRuntimeReady = access.ok && (await isBusinessOwnerLinkRuntimeReady())
   const ownerCandidates = ownerLinkRuntimeReady
     ? await getBusinessOwnerCandidates()
     : { owners: [], error: null }
