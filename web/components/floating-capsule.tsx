@@ -36,6 +36,10 @@ export default function FloatingCapsule({ session, contactLinks }: Props) {
   }, [])
 
   useEffect(() => {
+    window.dispatchEvent(new CustomEvent('eah:menu-state', { detail: { open: drawerOpen } }))
+  }, [drawerOpen])
+
+  useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0
       setScrolled(y > 80)
@@ -78,7 +82,7 @@ export default function FloatingCapsule({ session, contactLinks }: Props) {
               onClick={() => setDrawerOpen(true)}
               aria-label="القائمة"
               aria-haspopup="dialog"
-              aria-controls="eah-menu-drawer"
+              aria-controls={drawerOpen ? 'eah-menu-drawer' : undefined}
               aria-expanded={drawerOpen}
             >
               <MenuIcon size={20} />
