@@ -44,10 +44,10 @@ export function analyzeBusiness(
 
   let score = 0
 
-  // اكتمال (20)
+  // اكتمال (20) — قائمة الطعام مطلوبة للمطاعم فقط.
   let completeness = 0
   if (metrics.hasWhatsapp) completeness += 5
-  if (metrics.hasMenu) completeness += 5
+  if (metrics.businessType !== 'restaurant' || metrics.hasMenu) completeness += 5
   if (metrics.mediaCount >= 3) completeness += 5
   if (metrics.isVerified) completeness += 5
   score += completeness
@@ -100,7 +100,7 @@ export function analyzeBusiness(
     strengths.push(`تقييم ممتاز (${metrics.avgRating} ⭐ من ${metrics.reviewsTotal} تقييم)`)
   if (metrics.ordersTotal > 0) {
     const rate = Math.round((metrics.ordersConfirmed / metrics.ordersTotal) * 100)
-    if (rate >= 80) strengths.push(`نسبة إتمام الطلبات عالية (${rate}%)`)
+    if (rate >= 80) strengths.push(`نسبة تأكيد الطلبات عالية (${rate}%)`)
   }
   if (metrics.avgResponseTimeMin !== null && metrics.avgResponseTimeMin <= 15)
     strengths.push(`سرعة رد ممتازة (${metrics.avgResponseTimeMin} دقيقة)`)
@@ -119,17 +119,19 @@ export function analyzeBusiness(
   if (metrics.avgResponseTimeMin !== null && metrics.avgResponseTimeMin > 60)
     weaknesses.push(`سرعة الرد بطيئة (${metrics.avgResponseTimeMin} دقيقة)`)
   if (metrics.mediaCount < 3)
-    weaknesses.push(`صور قليلة (${metrics.mediaCount}) — بتزيد الطلبات 40%`)
-  if (!metrics.hasWhatsapp) weaknesses.push('الواتساب مش مفعّل — 70% بيفضلوه')
+    weaknesses.push(`صور قليلة (${metrics.mediaCount}) — أضف صورًا واضحة للمنتجات أو المكان.`)
+  if (!metrics.hasWhatsapp) weaknesses.push('استقبال الطلبات عبر واتساب غير مفعّل؛ أضف القناة لو مناسبة لطبيعة نشاطك.')
   if (metrics.uniqueVisitors < 5 && metrics.pageViews > 0)
     weaknesses.push('زيارات قليلة — انشر على السوشيال')
 
   // الفرص
   if (metrics.reviewsTotal > 0 && metrics.reviewsTotal < 10)
-    opportunities.push('اطلب تقييمات — كل 10 ترفع ترتيبك 20%')
-  if (!metrics.hasMenu) opportunities.push('أضف صور المنيو — بتزيد الطلبات 35%')
+    opportunities.push('بعد تقديم خدمة فعلية، اطلب تقييمًا صادقًا من المشتري.')
+  if (metrics.businessType === 'restaurant' && !metrics.hasMenu) {
+    opportunities.push('أضف قائمة الطعام بصور واضحة وأسعار محدثة.')
+  }
   if (metrics.mediaCount > 0 && metrics.mediaCount < 5)
-    opportunities.push('أضف صور — النشاطات الغنية بتاخد 60% أكتر زيارات')
+    opportunities.push('أضف صورًا حقيقية وواضحة تساعد المشتري على فهم النشاط.')
   if (metrics.followsCount === 0) opportunities.push('شجّع المتابعة — عشان توصلكم عروضكم')
 
   const compRating =
@@ -172,7 +174,7 @@ function generateSummary(score: number, metrics: BusinessMetrics, sc: number, wc
   if (metrics.pageViews === 0 && metrics.ordersTotal === 0 && metrics.reviewsTotal === 0) {
     return 'نشاطك جديد — ابدأ بنشر صور، تفعيل الواتساب، ودعوة المشترين للتفاعل.'
   }
-  if (score >= 85) return `أداءك ممتاز! ${sc} نقاط قوة vs ${wc} ضعف. حافظ على المستوى.`
+  if (score >= 85) return `أداءك ممتاز! عندك ${sc} نقاط قوة مقابل ${wc} نقطة محتاجة تحسين. حافظ على المستوى.`
   if (score >= 70) return `أداءك جيد جداً. عندك ${sc} نقاط قوة، بس ${wc} محتاجة تحسين.`
   if (score >= 50) return `أداءك متوسط. محتاج تركّز على ${wc} نقاط أساسية.`
   return `نشاطك محتاج شغل. ${wc} نقاط محتاجة إصلاح. ابدأ من الأولويات.`
@@ -186,8 +188,8 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       id: 'no-reviews',
       severity: 'warning',
       title: 'مفيش تقييمات لسه',
-      description: 'التقييمات بتساعد 90% من المشترين ياخدوا قرارهم.',
-      action: 'اطلب من 3 عملاء يكتبوا تقييم',
+      description: 'التقييمات الصادقة بتدي المشتري فكرة عن تجربة سابقة مع النشاط.',
+      action: 'بعد خدمة حقيقية، اطلب تقييمًا صادقًا من المشتري.',
     })
   } else if (metrics.avgRating >= 4.5) {
     insights.push({
@@ -212,8 +214,8 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       id: 'no-orders',
       severity: 'warning',
       title: 'في زيارات بدون طلبات',
-      description: 'الناس بتزور بس مش بتطلب.',
-      action: 'فعّل الواتساب + ضيف صور منيو',
+      description: 'في زيارات من غير طلبات مسجلة داخل EAH خلال الفترة.',
+      action: 'راجع وضوح قنوات التواصل، وأضف صورًا مناسبة لنشاطك.',
     })
   }
 
@@ -233,8 +235,8 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       insights.push({
         id: 'high-completion',
         severity: 'success',
-        title: `نسبة إتمام ${Math.round(comp)}%`,
-        description: 'معظم الطلبات بتكتمل بنجاح — ممتاز!',
+        title: `نسبة تأكيد ${Math.round(comp)}%`,
+        description: 'معظم الطلبات تم تأكيدها أو تسليمها — ممتاز!',
       })
     }
   }
@@ -245,7 +247,7 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
         id: 'slow-response',
         severity: 'critical',
         title: `سرعة الرد بطيئة (${metrics.avgResponseTimeMin} دقيقة)`,
-        description: 'كل دقيقة تأخير بتقلل القبول 15%.',
+        description: 'متوسط زمن الرد على الطلبات المسجلة أعلى من ساعة؛ راجع التنبيهات وسرعة المتابعة.',
         action: 'فعّل إشعارات فورية',
       })
     } else if (metrics.avgResponseTimeMin <= 15) {
@@ -264,15 +266,15 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       insights.push({
         id: 'above-category',
         severity: 'success',
-        title: 'أعلى من المنافسين',
-        description: `تقييمك ${metrics.avgRating} vs ${comparison.avgRating}.`,
+        title: 'أعلى من متوسط نفس النوع',
+        description: `تقييم النشاط ${metrics.avgRating} مقابل متوسط تقييم الأنشطة المنشورة من نفس النوع ${comparison.avgRating}.`,
       })
     } else if (delta <= -0.5) {
       insights.push({
         id: 'below-category',
         severity: 'warning',
-        title: 'أقل من المنافسين',
-        description: `تقييمك ${metrics.avgRating} vs ${comparison.avgRating}.`,
+        title: 'أقل من متوسط نفس النوع',
+        description: `تقييم النشاط ${metrics.avgRating} مقابل متوسط تقييم الأنشطة المنشورة من نفس النوع ${comparison.avgRating}.`,
         action: 'راجع التقييمات',
       })
     }
@@ -283,7 +285,7 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       id: 'no-whatsapp',
       severity: 'warning',
       title: 'الواتساب مش مفعّل',
-      description: '70% بيفضلوا الطلب عبر واتساب.',
+      description: 'تفعيل استقبال الطلبات عبر واتساب قد يضيف قناة تواصل مناسبة لنشاطك.',
       action: 'فعّله من لوحة التحكم',
     })
   }
@@ -293,7 +295,7 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       id: 'no-media',
       severity: 'warning',
       title: 'مفيش صور',
-      description: 'النشاطات بالصور بتاخد 60% أكتر زيارات.',
+      description: 'صورة حقيقية وواضحة تساعد المشتري على التعرف على المكان أو المنتجات.',
       action: 'ارفع غلاف + لوجو + 3 صور',
     })
   } else if (metrics.mediaCount < 3) {
@@ -311,8 +313,8 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       id: 'not-verified',
       severity: 'info',
       title: 'نشاطك مش موثّق',
-      description: 'الشارة الموثّقة بتزود الثقة 40%.',
-      action: 'اشترك في المميز',
+      description: 'التوثيق مستقل عن الاشتراك ويعتمد على مراجعة الإدارة واستيفاء متطلباته.',
+      action: 'راجع متطلبات طلب التوثيق من صفحة السمعة والتوثيق.',
     })
   }
 
@@ -322,7 +324,7 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
       severity: 'info',
       title: 'مفيش متابعين',
       description: 'شجّع العملاء على الحفظ والمتابعة.',
-      action: 'أضف CTA واضح',
+      action: 'أضف عبارة واضحة تدعو للحفظ أو المتابعة.',
     })
   }
 
@@ -333,18 +335,32 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
 }
 
 function calculateTrends(metrics: BusinessMetrics): AnalysisResult['trends'] {
-  function trendOf(arr: Array<{ count: number }>): 'up' | 'down' | 'flat' {
-    if (arr.length < 4) return 'flat'
-    const half = Math.floor(arr.length / 2)
-    const first = arr.slice(0, half).reduce((s, x) => s + x.count, 0) / half
-    const second = arr.slice(half).reduce((s, x) => s + x.count, 0) / (arr.length - half)
-    if (second > first * 1.15) return 'up'
-    if (second < first * 0.85) return 'down'
+  function totalTrend(current: number, previous: number): 'up' | 'down' | 'flat' {
+    if (
+      !Number.isFinite(current) ||
+      !Number.isFinite(previous) ||
+      current < 0 ||
+      previous <= 0
+    ) {
+      return 'flat'
+    }
+
+    const change = (current - previous) / previous
+    if (change >= 0.15) return 'up'
+    if (change <= -0.15) return 'down'
     return 'flat'
   }
+
+  let ratingTrend: AnalysisResult['trends']['ratingTrend'] = 'flat'
+  if (metrics.reviewsTotal >= 3 && metrics.prevPeriod.reviewsTotal >= 3) {
+    const delta = metrics.avgRating - metrics.prevPeriod.avgRating
+    if (delta >= 0.2) ratingTrend = 'up'
+    else if (delta <= -0.2) ratingTrend = 'down'
+  }
+
   return {
-    viewsTrend: trendOf(metrics.viewsByDay),
-    ordersTrend: trendOf(metrics.ordersByDay),
-    ratingTrend: 'flat',
+    viewsTrend: totalTrend(metrics.pageViews, metrics.prevPeriod.pageViews),
+    ordersTrend: totalTrend(metrics.ordersTotal, metrics.prevPeriod.ordersTotal),
+    ratingTrend,
   }
 }

@@ -43,9 +43,9 @@ function buildPrompt(metrics: BusinessMetrics, analysis: AnalysisResult): string
   return `أنت مستشار أعمال مصري خبير. اكتب تقرير موجز بالعامية المصرية عن نشاط تجاري.
 
 📊 الأرقام (آخر ${metrics.days} يوم):
-- زيارات: ${metrics.pageViews} (${pct(metrics.pageViews, metrics.prevPeriod.pageViews)} vs الفترة السابقة)
+- زيارات: ${metrics.pageViews} (${pct(metrics.pageViews, metrics.prevPeriod.pageViews)} مقارنة بالفترة السابقة)
 - زوار فريدين: ${metrics.uniqueVisitors}
-- طلبات: ${metrics.ordersTotal} (مكتمل: ${metrics.ordersConfirmed}، ملغي: ${metrics.ordersCancelled})
+- طلبات: ${metrics.ordersTotal} (مؤكد أو مسلّم: ${metrics.ordersConfirmed}، ملغي: ${metrics.ordersCancelled})
 - طلبات (مقارنة): ${pct(metrics.ordersTotal, metrics.prevPeriod.ordersTotal)}
 - متوسط التقييم: ${metrics.avgRating} (من ${metrics.reviewsTotal} تقييم)
 - متوسط الرد: ${metrics.avgResponseTimeMin !== null ? `${metrics.avgResponseTimeMin} دقيقة` : 'مفيش بيانات'}

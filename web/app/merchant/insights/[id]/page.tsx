@@ -256,7 +256,7 @@ export default async function InsightPage({ params }: Props) {
               </span>
               <span className={styles.kpiValue}>{data.ordersTotal ?? 0}</span>
               <span className={styles.kpiLabel}>طلبات</span>
-              <span className={styles.kpiSub}>{data.ordersConfirmed ?? 0} مكتمل</span>
+              <span className={styles.kpiSub}>{data.ordersConfirmed ?? 0} مؤكد أو مسلّم</span>
             </div>
             <div className={styles.kpi}>
               <span className={styles.kpiIcon}>
@@ -420,7 +420,7 @@ export default async function InsightPage({ params }: Props) {
       {/* Comparison */}
       {insight.comparison?.avgRating && insight.comparison.avgRating > 0 && (
         <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>المقارنة مع المنافسين</h2>
+          <h2 className={styles.sectionTitle}>المقارنة بمتوسط الأنشطة من نفس النوع</h2>
           <div className={styles.comparison}>
             <div className={styles.compRow}>
               <span className={styles.compLabel}>تقييمك</span>
@@ -433,7 +433,7 @@ export default async function InsightPage({ params }: Props) {
               <span className={styles.compValue}>{data?.avgRating ?? 0} ⭐</span>
             </div>
             <div className={styles.compRow}>
-              <span className={styles.compLabel}>متوسط المنافسين</span>
+              <span className={styles.compLabel}>متوسط نفس النوع</span>
               <div className={styles.compBar}>
                 <div
                   className={`${styles.compFill} ${styles.compAvg}`}

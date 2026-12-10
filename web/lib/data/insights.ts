@@ -47,7 +47,7 @@ export type BusinessMetrics = {
   // معلومات أساسية
   isVerified: boolean
   hasWhatsapp: boolean
-  hasPhone: boolean
+  businessType: 'restaurant' | 'pharmacy' | 'delivery_office' | 'misc' | null
   hasMenu: boolean
   mediaCount: number
 
@@ -64,6 +64,10 @@ export type BusinessMetrics = {
     reviewsTotal: number
     avgRating: number
   }
+}
+
+export function hasPublishedMenu(menuCount: number | null): boolean {
+  return typeof menuCount === 'number' && Number.isFinite(menuCount) && menuCount > 0
 }
 
 // ─── Helper: حساب متوسط التقييم من dimensions JSONB ───
@@ -102,11 +106,12 @@ export async function getBusinessMetrics(businessId: string, days = 30): Promise
     { count: favoritesCount },
     { count: followsCount },
     { count: mediaCount },
+    { count: menuMediaCount },
   ] = await Promise.all([
     supabase
       .from('businesses')
       .select(
-        'is_verified, accepts_whatsapp_orders, offers_count, rating_avg, rating_count',
+        'business_type, is_verified, accepts_whatsapp_orders, offers_count, rating_avg, rating_count',
       )
       .eq('id', businessId)
       .single(),
@@ -166,9 +171,10 @@ export async function getBusinessMetrics(businessId: string, days = 30): Promise
 
     supabase
       .from('business_media')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .eq('business_id', businessId)
-      .eq('is_published', true),
+      .eq('is_published', true)
+      .eq('media_type', 'menu'),
   ])
 
   // ─── Process views ───
@@ -237,7 +243,11 @@ export async function getBusinessMetrics(businessId: string, days = 30): Promise
     else if (o.status === 'cancelled') cancelled++
     else pending++
 
-    if (o.response_time_avg_seconds) {
+    if (
+      typeof o.response_time_avg_seconds === 'number' &&
+      Number.isFinite(o.response_time_avg_seconds) &&
+      o.response_time_avg_seconds >= 0
+    ) {
       responseTimes.push(o.response_time_avg_seconds)
     }
   }
@@ -354,8 +364,14 @@ export async function getBusinessMetrics(businessId: string, days = 30): Promise
 
     isVerified: business?.is_verified === true,
     hasWhatsapp: business?.accepts_whatsapp_orders ?? false,
-    hasPhone: true,
-    hasMenu: mediaTotal > 0,
+    businessType:
+      business?.business_type === 'restaurant' ||
+      business?.business_type === 'pharmacy' ||
+      business?.business_type === 'delivery_office' ||
+      business?.business_type === 'misc'
+        ? business.business_type
+        : null,
+    hasMenu: hasPublishedMenu(menuMediaCount),
     mediaCount: mediaTotal,
 
     peakHour,
@@ -399,6 +415,8 @@ export async function getCategoryComparison(businessId: string): Promise<Compari
     .select('id, rating_avg, rating_count')
     .eq('business_type', biz.business_type)
     .eq('is_published', true)
+    .not('slug', 'ilike', 'qa-test-%')
+    .not('slug', 'ilike', 'eah-qa-test-%')
     .neq('id', businessId)
 
   if (!peers || peers.length === 0) {
