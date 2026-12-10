@@ -329,7 +329,7 @@
 | `data/in-app-order-availability-core.ts` | toInAppOrderCandidate, isMerchantOrderOwnerRole, isInAppOrderOperational | The linked account must hold the platform's merchant role, not just own a row. |
 | `data/in-app-order-availability.ts` | getInAppOrderAvailableBusinessIds | Returns only activity IDs whose in-platform order workflow is currently usable. |
 | `data/index.ts` | — | EAH — Data Layer (re-exports) |
-| `data/insights.ts` | getBusinessMetrics, getCategoryComparison, getAllInsights, getAllInsightsForAdmin | EAH — Business Insights (AI Analysis Data Layer) |
+| `data/insights.ts` | hasPublishedMenu, getBusinessMetrics, getCategoryComparison, getAllInsights, getAllInsightsForAdmin | EAH — Business Insights (AI Analysis Data Layer) |
 | `data/launch-readiness.ts` | computeLaunchReadiness | EAH — Launch Readiness (2026-11-09) |
 | `data/live-stats.ts` | getLiveStats, getAllLiveStats | EAH — Live Stats (Footer counters) |
 | `data/marquee-businesses.ts` | getMarqueeBusinesses | EAH — Marquee Businesses (Home Hero) |
