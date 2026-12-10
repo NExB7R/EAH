@@ -166,6 +166,7 @@ export default function AdsManager({ ads }: Props) {
               linkUrl={ad.link_url}
               businessName={ad.business_name}
               placementName={ad.slot_name}
+              showTitle={false}
             />
 
             {(ad.starts_at || ad.ends_at) && (
