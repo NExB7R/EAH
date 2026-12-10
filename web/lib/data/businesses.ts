@@ -13,6 +13,7 @@ import { isPromotionActive } from './promotion-status'
 import { buildActiveOfferScheduleFilter } from './offer-schedule'
 import {
   getPublishedBusinessLimit,
+  isQaFixtureBusinessRelation,
   onlyPublicBusinessRows,
   shouldIncludeQaFixturesInLocalDemo,
   QA_DISCOVERY_CACHE_VARIANT,
@@ -764,10 +765,7 @@ export async function getAdminQaPreviewOffers(
       | { slug?: string }
       | Array<{ slug?: string }>
       | null
-    const business = Array.isArray(relation) ? relation[0] : relation
-    return Boolean(
-      business?.slug && /^(?:eah-)?qa-test-/i.test(business.slug),
-    )
+    return isQaFixtureBusinessRelation(relation)
   })
 
   return qaRows as unknown as Offer[]
