@@ -1,3 +1,17 @@
+## إصلاح تنقل الهاتف وفحص PWA manifest — 2026-12-10
+
+- HEAD الكود: `9058f89ffa0f73c909179a2278bdc65a62ffc296` على `main`.
+- اكتمل إصلاح تزامن زر «المزيد» في الشريط السفلي مع القائمة الجانبية: حالة الحوار الفعلية تنعكس في `aria-expanded`، و`aria-controls` لا يظهر عندما تكون القائمة مغلقة وغير موجودة في DOM. أضيف اختبار فتح/إغلاق.
+- Quality Gate `48640379638` ✅: **635/635 اختبارًا عبر 113 ملفًا**؛ نجحت TypeScript وESLint وPrettier للملفات المعدلة وStylelint وWebpack Build وQA fixture safety وproduction npm audit (0 ثغرات) وKnip وjscpd. CodeQL `48640379525` وInvariants `48640379999` وContext Map `48640379515` ✅.
+- RLS/pgTAP في نفس التشغيل انتهى بتخطي كل خطوات DB؛ لا QA DB مستقلة. الحالة SKIPPED وليست PASS.
+- حالة Vercel الخارجية ما زالت failure بسبب حظر الحساب على مستوى النشر؛ جودة الكود والبناء نجحت. لم يتم أي Deploy على Vercel أو Netlify.
+- فحص مصدر PWA: `web/app/manifest.ts` يولد `/manifest.webmanifest`. Middleware لا يعتبر هذا المسار ضمن `PROTECTED_PREFIXES`، وبالتالي لا يفرض جلسة EAH عليه. لا يمكن نسبة 401 إلى حارس المصادقة في التطبيق من المصدر وحده؛ يجب فحص Response Headers لطلب Manifest لتحديد ما إذا كانت استجابة Netlify Site Protection أو طبقة أخرى. لا نلغي خصوصية المعاينة لمعالجة الخطأ.
+- لم تُنفذ أي كتابة على Supabase أو Migration أو Seed أو Cleanup أو تغيير في الاستضافة.
+
+المرحلة التالية الآمنة: إثبات سبب 401 من Response Headers، والتحقق البصري في معاينة Netlify الخاصة، ثم إكمال الرحلات المتبقية للإعلانات دون تفعيل تسعير مدد أو حجز ذرّي قبل تجهيز QA DB واختبار pgTAP.
+
+---
+
 ## حماية قراءة إعدادات استقبال الطلبات — 2026-12-09
 
 - فحص سياسات EAH read-only وجد `mos_select_authenticated USING (true)` على `merchant_order_settings`؛ هذه السياسة كانت تسمح لأي حساب مسجل بقراءة إعدادات تشغيل البايع وعدّادات الطلبات الفائتة وسبب الإيقاف.
