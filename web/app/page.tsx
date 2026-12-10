@@ -151,7 +151,7 @@ async function HomeSections({
     homeBanner,
     homeFeed,
     homeFooter,
-    adSlots,
+    adSlotsResult,
     favoriteIds,
     qaPreviewBusinesses,
     qaPreviewOffers,
@@ -166,7 +166,7 @@ async function HomeSections({
     getActiveAdsForSlot('home_banner').catch(() => []),
     getActiveAdsForSlot('home_feed').catch(() => []),
     getActiveAdsForSlot('home_footer').catch(() => []),
-    getAdSlots().catch(() => []),
+    getAdSlots(),
     session
       ? getFavoriteIds(session.userId).catch(() => new Set<string>())
       : Promise.resolve(new Set<string>()),
@@ -191,6 +191,9 @@ async function HomeSections({
     trendingPublicRaw,
     qaPreviewBusinesses.filter((business) => business.velocity_score > 0),
   )
+  // Ad placements are optional; hide them when the inventory read is unavailable.
+  const adSlots = adSlotsResult.ok ? adSlotsResult.data : []
+
   const rawOffers = [
     ...new Map([...publicOffers, ...qaPreviewOffers].map((offer) => [offer.id, offer])).values(),
   ]
