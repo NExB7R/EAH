@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import {
@@ -44,6 +45,17 @@ const ADMIN_ITEMS = [
 export default function MobileAppNavigation({ session }: Props) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const [menuExpanded, setMenuExpanded] = useState(false)
+
+  useEffect(() => {
+    const syncMenuState = (event: Event) => {
+      const detail = (event as CustomEvent<{ open?: boolean }>).detail
+      setMenuExpanded(detail?.open === true)
+    }
+
+    window.addEventListener('eah:menu-state', syncMenuState)
+    return () => window.removeEventListener('eah:menu-state', syncMenuState)
+  }, [])
   const isAdminWorkspace = session?.role === 'super_admin' && pathname.startsWith('/admin')
   const isSellerWorkspace =
     session?.role === 'merchant' &&
@@ -106,7 +118,8 @@ export default function MobileAppNavigation({ session }: Props) {
           onClick={() => window.dispatchEvent(new CustomEvent('eah:open-menu'))}
           aria-label="فتح القائمة الرئيسية"
           aria-haspopup="dialog"
-          aria-controls="eah-menu-drawer"
+          aria-controls={menuExpanded ? 'eah-menu-drawer' : undefined}
+          aria-expanded={menuExpanded}
         >
           <span className={styles.iconWrap} aria-hidden="true">
             <MenuIcon size={21} />
