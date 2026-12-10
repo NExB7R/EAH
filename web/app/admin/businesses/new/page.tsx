@@ -19,9 +19,9 @@ export default async function NewBusinessPage() {
   const ownerCandidates = ownerLinkRuntimeReady
     ? await getBusinessOwnerCandidates()
     : { owners: [], error: null }
-  const ownerLinkAvailable = ownerLinkRuntimeReady && ownerCandidates.error === null
+  const ownerLinkAvailable = ownerLinkRuntimeReady
 
-  const ownerOptions: OwnerOption[] = ownerLinkAvailable
+  const ownerOptions: OwnerOption[] = ownerLinkAvailable && ownerCandidates.error === null
     ? ownerCandidates.owners.map((owner) => ({
         id: owner.id,
         display_name: owner.display_name,
