@@ -1347,3 +1347,15 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **SHA:** `74d750bac71b8121e5ccc83071037b687c43fa82`. **Quality Gate [48544602801]:** 111 ملفات / 620 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48544602783] وInvariants [48544602923] وContext Map [48544602841]:** نجحت.
 - Prettier للمستودع كاملًا يظل يبلغ عن تنسيق legacy قديم غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone.
 - تخطت RLS/pgTAP الفعلية لعدم وجود قاعدة QA مستقلة، ولم ينفذ Playwright أو التحقق البصري على المعاينة الخاصة. لا توجد كتابة DB أو تغييرات استضافة أو نشر.
+
+## ADS-PUBLIC-CANDIDATE-PAGING-01 — 2026-12-10
+
+**الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE + CODEQL + INVARIANTS + CONTEXT MAP PASSED; PRIVATE PREVIEW VERIFY PENDING.**
+
+- كان `getActiveAdsForSlot()` يقرأ حتى 30 مرشحًا فقط، ثم يُسقط المراجع غير المؤهلة المرتبطة بأنشطة غير منشورة أو QA. إذا امتلأت الدفعة الأولى بهذه السجلات، قد تختفي إعلانات حقيقية مؤهلة رغم وجودها بعد أول 30 نتيجة.
+- تمت إضافة `filterEligiblePublicAds()` و`collectEligiblePublicAds()` في `web/lib/ads/public-serving.ts`. التحقق يراجع مرجعي النشاط المباشر والمستهدف كلًا على حدة، ولا يسمح لمرجع QA مستهدف بتمرير الإعلان باعتباره مستقلًا.
+- أصبح الجلب يقرأ صفحات من 30 سجلًا، بحد أقصى 300 مرشح، حتى يجمع `safeLimit` إعلانات مؤهلة أو ينفد نطاق البحث. ترتيب الصفحات ثابت حسب وقت الإنشاء ثم المعرّف، وتم تدوير مفتاح الكاش إلى `ads-active-slot-v4`.
+- اختبارات regression تغطي فلترة غير المنشور وQA، الإعلان المستقل، العلاقات المصفوفية، إيجاد إعلان مؤهل بعد الدفعة الأولى، وفشل أو استثناء قراءة صفحة لاحقة. النطاق محدود عمدًا إلى 300 سجل لتجنب الاستعلام غير المحدود.
+- **SHA:** `12fccf73be1de8ff8274827d83fbcee0462fcfd9`. **Quality Gate [48546219982]:** 112 ملفات / 629 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48546219985] وInvariants [48546219947] وContext Map [48546220041]:** نجحت.
+- Prettier للمستودع كاملًا يظل يبلغ عن formatting debt قديم غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 95 clone.
+- تخطت RLS/pgTAP الفعلية لعدم وجود قاعدة QA مستقلة، ولم ينفذ Playwright أو التحقق البصري على المعاينة الخاصة. لا توجد تغييرات DB أو استضافة أو نشر.
