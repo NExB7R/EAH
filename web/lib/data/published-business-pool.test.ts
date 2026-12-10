@@ -39,7 +39,9 @@ describe('published business discovery pool', () => {
     expect(onlyPublishedBusinessRows(rows)).toEqual([{ id: 'published', is_published: true }])
   })
 
-  it('recognizes current and legacy QA fixture slug prefixes', () => {
+  it('recognizes legacy visual demos and current/legacy QA fixture slug prefixes', () => {
+    expect(isQaFixtureBusinessSlug('demo-featured-restaurant')).toBe(true)
+    expect(isQaFixtureBusinessSlug('DEMO-new-pharmacy')).toBe(true)
     expect(isQaFixtureBusinessSlug('qa-test-restaurant-01')).toBe(true)
     expect(isQaFixtureBusinessSlug('QA-TEST-restaurant-01')).toBe(true)
     expect(isQaFixtureBusinessSlug('eah-qa-test-restaurant-01')).toBe(true)
@@ -51,6 +53,7 @@ describe('published business discovery pool', () => {
   it('keeps QA fixture rows out of public business pools by default', () => {
     const rows = [
       { slug: 'real-restaurant', is_published: true },
+      { slug: 'demo-featured-restaurant', is_published: true },
       { slug: 'qa-test-restaurant-01', is_published: true },
       { slug: 'QA-TEST-pharmacy-01', is_published: true },
       { slug: 'eah-qa-test-pharmacy-01', is_published: true },
@@ -59,13 +62,14 @@ describe('published business discovery pool', () => {
 
     vi.stubEnv('NODE_ENV', 'test')
     vi.stubEnv('DEMO_BYPASS_QA_FILTER', 'true')
-    expect(withoutQaFixtureBusinessRows(rows)).toEqual([rows[0], rows[4]])
+    expect(withoutQaFixtureBusinessRows(rows)).toEqual([rows[0], rows[5]])
     expect(onlyPublicBusinessRows(rows)).toEqual([rows[0]])
   })
 
   it('shows published QA fixtures only when the local development flag is enabled', () => {
     const rows = [
       { slug: 'real-restaurant', is_published: true },
+      { slug: 'demo-featured-restaurant', is_published: true },
       { slug: 'qa-test-restaurant-01', is_published: true },
       { slug: 'draft-business', is_published: false },
     ]
@@ -73,7 +77,7 @@ describe('published business discovery pool', () => {
     vi.stubEnv('NODE_ENV', 'development')
     vi.stubEnv('DEMO_BYPASS_QA_FILTER', 'true')
     expect(shouldIncludeQaFixturesInLocalDemo()).toBe(true)
-    expect(onlyPublicBusinessRows(rows)).toEqual(rows.slice(0, 2))
+    expect(onlyPublicBusinessRows(rows)).toEqual(rows.slice(0, 3))
 
     vi.stubEnv('NODE_ENV', 'production')
     expect(shouldIncludeQaFixturesInLocalDemo()).toBe(false)
@@ -90,10 +94,16 @@ describe('published business discovery pool', () => {
     expect(
       isEligiblePublicBusinessReference({ slug: 'qa-test-activity', is_published: true }),
     ).toBe(false)
+    expect(
+      isEligiblePublicBusinessReference({ slug: 'demo-featured-restaurant', is_published: true }),
+    ).toBe(false)
 
     vi.stubEnv('NODE_ENV', 'development')
     expect(
       isEligiblePublicBusinessReference({ slug: 'qa-test-activity', is_published: true }),
+    ).toBe(true)
+    expect(
+      isEligiblePublicBusinessReference({ slug: 'demo-featured-restaurant', is_published: true }),
     ).toBe(true)
     expect(
       isEligiblePublicBusinessReference({ slug: 'real-activity', is_published: false }),

@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .from('businesses')
     .select('slug, updated_at')
     .eq('is_published', true)
+    .not('slug', 'ilike', 'demo-%')
     .not('slug', 'ilike', 'qa-test-%')
     .not('slug', 'ilike', 'eah-qa-test-%')
     .order('is_verified', { ascending: false })

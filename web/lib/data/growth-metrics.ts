@@ -53,6 +53,7 @@ async function getNonQaBusinessIdChunks(service: ServiceClient): Promise<Busines
     const { data, error } = await service
       .from('businesses')
       .select('id')
+      .not('slug', 'ilike', 'demo-%')
       .not('slug', 'ilike', 'eah-qa-test-%')
       .not('slug', 'ilike', 'qa-test-%')
       .order('id', { ascending: true })
@@ -252,6 +253,7 @@ export async function getGrowthMetrics(days = 30): Promise<GrowthMetrics> {
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since)
+      .not('slug', 'ilike', 'demo-%')
       .not('slug', 'ilike', 'eah-qa-test-%')
       .not('slug', 'ilike', 'qa-test-%'),
     service
@@ -259,12 +261,14 @@ export async function getGrowthMetrics(days = 30): Promise<GrowthMetrics> {
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since)
       .eq('is_published', true)
+      .not('slug', 'ilike', 'demo-%')
       .not('slug', 'ilike', 'eah-qa-test-%')
       .not('slug', 'ilike', 'qa-test-%'),
     service
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .eq('is_published', true)
+      .not('slug', 'ilike', 'demo-%')
       .not('slug', 'ilike', 'eah-qa-test-%')
       .not('slug', 'ilike', 'qa-test-%'),
     service
@@ -272,6 +276,7 @@ export async function getGrowthMetrics(days = 30): Promise<GrowthMetrics> {
       .select('id', { count: 'exact', head: true })
       .eq('is_published', true)
       .not('owner_profile_id', 'is', null)
+      .not('slug', 'ilike', 'demo-%')
       .not('slug', 'ilike', 'eah-qa-test-%')
       .not('slug', 'ilike', 'qa-test-%'),
     countContactReveals(service, businessIds, since),

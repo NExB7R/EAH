@@ -28,6 +28,7 @@ export const getActiveAreas = unstable_cache(
       .from('businesses')
       .select('area')
       .eq('is_published', true)
+      .not('slug', 'ilike', 'demo-%')
       .not('slug', 'ilike', 'qa-test-%')
       .not('slug', 'ilike', 'eah-qa-test-%')
       .not('area', 'is', null)

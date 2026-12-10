@@ -211,6 +211,7 @@ export const getPublishedBusinesses = unstable_cache(
       .eq('is_published', true)
     if (!shouldIncludeQaFixturesInLocalDemo()) {
       query = query
+        .not('slug', 'ilike', 'demo-%')
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
     }
@@ -271,6 +272,7 @@ export const getApprovedHomeCustomBusinessTypes = unstable_cache(
             .eq('business_type', 'misc')
             .eq('business_type_status', 'approved')
             .not('custom_business_type', 'is', null)
+            .not('slug', 'ilike', 'demo-%')
             .not('slug', 'ilike', 'qa-test-%')
             .not('slug', 'ilike', 'eah-qa-test-%')
             .order('slug', { ascending: true })
@@ -314,6 +316,7 @@ export const getPublishedBusinessCount = unstable_cache(
 
       if (!shouldIncludeQaFixturesInLocalDemo()) {
         query = query
+          .not('slug', 'ilike', 'demo-%')
           .not('slug', 'ilike', 'qa-test-%')
           .not('slug', 'ilike', 'eah-qa-test-%')
       }
@@ -374,6 +377,7 @@ export const getFeaturedBusinesses = unstable_cache(
         .eq('is_published', true)
       if (!shouldIncludeQaFixturesInLocalDemo()) {
         query = query
+          .not('slug', 'ilike', 'demo-%')
           .not('slug', 'ilike', 'qa-test-%')
           .not('slug', 'ilike', 'eah-qa-test-%')
       }
@@ -427,6 +431,7 @@ export const getNewBusinesses = unstable_cache(
       .eq('is_published', true)
     if (!shouldIncludeQaFixturesInLocalDemo()) {
       query = query
+        .not('slug', 'ilike', 'demo-%')
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
     }
@@ -460,6 +465,7 @@ export const getBusinessesByType = unstable_cache(
       .eq('is_published', true)
     if (!shouldIncludeQaFixturesInLocalDemo()) {
       query = query
+        .not('slug', 'ilike', 'demo-%')
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
     }
@@ -508,6 +514,7 @@ export const getTrendingBusinesses = unstable_cache(
       .eq('is_published', true)
     if (!shouldIncludeQaFixturesInLocalDemo()) {
       countQuery = countQuery
+        .not('slug', 'ilike', 'demo-%')
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
     }
@@ -534,6 +541,7 @@ export const getTrendingBusinesses = unstable_cache(
             .eq('is_published', true)
           if (!shouldIncludeQaFixturesInLocalDemo()) {
             query = query
+              .not('slug', 'ilike', 'demo-%')
               .not('slug', 'ilike', 'qa-test-%')
               .not('slug', 'ilike', 'eah-qa-test-%')
           }
@@ -597,6 +605,7 @@ export const getActiveOffers = unstable_cache(
       .eq('business.is_published', true)
     if (!shouldIncludeQaFixturesInLocalDemo()) {
       query = query
+        .not('business.slug', 'ilike', 'demo-%')
         .not('business.slug', 'ilike', 'qa-test-%')
         .not('business.slug', 'ilike', 'eah-qa-test-%')
     }
@@ -633,6 +642,7 @@ export const getActiveOfferCount = unstable_cache(
 
       if (!shouldIncludeQaFixturesInLocalDemo()) {
         query = query
+          .not('business.slug', 'ilike', 'demo-%')
           .not('business.slug', 'ilike', 'qa-test-%')
           .not('business.slug', 'ilike', 'eah-qa-test-%')
       }
@@ -667,7 +677,7 @@ export const getNearbyBusinesses = unstable_cache(
       .select(BUSINESS_COLUMNS)
       .eq('is_published', true)
     if (!shouldIncludeQaFixturesInLocalDemo()) {
-      q = q.not('slug', 'ilike', 'qa-test-%').not('slug', 'ilike', 'eah-qa-test-%')
+      q = q.not('slug', 'ilike', 'demo-%').not('slug', 'ilike', 'qa-test-%').not('slug', 'ilike', 'eah-qa-test-%')
     }
 
     if (area) q = q.eq('area', area)
@@ -706,7 +716,7 @@ export async function getAdminQaPreviewBusinesses(
     .from('businesses')
     .select(BUSINESS_COLUMNS)
     .eq('is_published', true)
-    .or('slug.ilike.qa-test-%,slug.ilike.eah-qa-test-%')
+    .or('slug.ilike.demo-%,slug.ilike.qa-test-%,slug.ilike.eah-qa-test-%')
     .order('business_type', { ascending: true })
     .order('name', { ascending: true })
     .limit(safeLimit)

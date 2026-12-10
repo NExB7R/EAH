@@ -75,6 +75,7 @@ async function getPublishedBusinessCards(
     .select('id, slug, name, area, cover_image_url, business_type, is_open')
     .in('id', ids)
     .eq('is_published', true)
+    .not('slug', 'ilike', 'demo-%')
     .not('slug', 'ilike', 'qa-test-%')
     .not('slug', 'ilike', 'eah-qa-test-%')
 
@@ -234,6 +235,7 @@ export async function getOrders(userId: string): Promise<OrderItem[]> {
         .from('businesses')
         .select('id, slug, name, area')
         .in('id', businessIds)
+        .not('slug', 'ilike', 'demo-%')
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
     : { data: [], error: null }

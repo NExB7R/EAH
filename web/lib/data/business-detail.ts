@@ -201,6 +201,7 @@ async function readBusinessDetail(
       .eq('is_published', true)
     if (!includeQaFixtures) {
       businessQuery = businessQuery
+        .not('slug', 'ilike', 'demo-%')
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
     }
@@ -562,6 +563,7 @@ export const getSimilarBusinesses = unstable_cache(
       )
       .eq('business_type', businessType)
       .eq('is_published', true)
+      .not('slug', 'ilike', 'demo-%')
       .not('slug', 'ilike', 'qa-test-%')
       .not('slug', 'ilike', 'eah-qa-test-%')
       .neq('id', businessId)

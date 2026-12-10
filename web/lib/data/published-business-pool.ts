@@ -35,9 +35,17 @@ export function onlyPublishedBusinessRows<T extends object>(rows: T[] | null): T
   )
 }
 
-/** QA-only activities are never part of public discovery outside the local opt-in. */
+/**
+ * Recognize every known synthetic activity namespace:
+ * - demo-* visual fixtures from the legacy visual seed
+ * - qa-test-* historical QA fixtures
+ * - eah-qa-test-* batch-scoped QA fixtures
+ *
+ * These rows are preview-only in the application and must never be mistaken
+ * for real merchant listings or enabled for public interactions.
+ */
 export function isQaFixtureBusinessSlug(slug: unknown): boolean {
-  return typeof slug === 'string' && /^(?:eah-)?qa-test-/i.test(slug)
+  return typeof slug === 'string' && /^(?:demo-|(?:eah-)?qa-test-)/i.test(slug)
 }
 
 /** Defense in depth for public pools after the database-level slug filters. */

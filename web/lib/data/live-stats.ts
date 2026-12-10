@@ -46,6 +46,7 @@ export const getLiveStats = unstable_cache(
         .from('businesses')
         .select('id', { count: 'exact', head: true })
         .eq('is_published', true)
+        .not('slug', 'ilike', 'demo-%')
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%'),
       privileged.from('profiles').select('id', { count: 'exact', head: true }),
@@ -62,6 +63,7 @@ export const getLiveStats = unstable_cache(
       privileged.from('businesses')
         .select('area')
         .eq('is_published', true)
+        .not('slug', 'ilike', 'demo-%')
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%')
         .not('area', 'is', null),

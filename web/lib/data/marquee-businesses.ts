@@ -33,7 +33,7 @@ async function fetchMarqueeBusinesses(): Promise<MarqueeBusiness[]> {
     .select('id, name, slug, logo_url, cover_image_url, is_featured, hook, rating_avg, rating_count')
     .eq('is_published', true)
   if (!shouldIncludeQaFixturesInLocalDemo()) {
-    query = query.not('slug', 'ilike', 'qa-test-%').not('slug', 'ilike', 'eah-qa-test-%')
+    query = query.not('slug', 'ilike', 'demo-%').not('slug', 'ilike', 'qa-test-%').not('slug', 'ilike', 'eah-qa-test-%')
   }
   const { data, error } = await query
     .order('is_featured', { ascending: false })

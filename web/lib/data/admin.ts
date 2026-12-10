@@ -224,6 +224,7 @@ export async function getFeaturedBusinesses(): Promise<FeaturedBusiness[]> {
       'id, name, slug, business_type, area, cover_image_url, is_published, is_featured, featured_pin, featured_order, featured_until, created_at',
     )
     .eq('is_published', true)
+    .not('slug', 'ilike', 'demo-%')
     .not('slug', 'ilike', 'qa-test-%')
     .not('slug', 'ilike', 'eah-qa-test-%')
     .order('is_featured', { ascending: false })
