@@ -144,7 +144,6 @@
   box-shadow: var(--glow-gold-sm);
 }
 
-.installBtn {}
 
 /* ─── Tooltips ─── */
 .iconBtn[data-tooltip]::after {

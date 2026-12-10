@@ -95,7 +95,7 @@ export default function FloatingCapsule({
 
             <button
               type="button"
-              className={`${styles.iconBtn} ${styles.iconGold} ${styles.installBtn}`}
+              className={`${styles.iconBtn} ${styles.iconGold}`}
               onClick={handleInstall}
               aria-label="ثبّت التطبيق"
               data-tooltip="ثبّت التطبيق"
