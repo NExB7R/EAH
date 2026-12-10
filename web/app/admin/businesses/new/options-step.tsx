@@ -49,7 +49,9 @@ export default function OptionsStep({
             <label className={styles.field}>
               <span className={styles.label}>حساب البايع المرتبط (اختياري)</span>
               <select
-                value={data.owner_user_id}
+                value={
+                  owners.some((owner) => owner.id === data.owner_user_id) ? data.owner_user_id : ''
+                }
                 onChange={(e) => update({ owner_user_id: e.target.value })}
                 className={styles.input}
               >
