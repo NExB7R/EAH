@@ -1,6 +1,5 @@
 import 'server-only'
 
-import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
 
 /**
@@ -23,9 +22,6 @@ export function isBusinessOwnerLinkRuntimeMarkerReady(value: unknown): boolean {
 }
 
 export async function isBusinessOwnerLinkRuntimeReady(): Promise<boolean> {
-  const access = await requireAdmin()
-  if (!access.ok) return false
-
   try {
     const service = createServiceClient()
     const { data, error } = await service
