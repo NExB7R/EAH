@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { headers } from 'next/headers'
 import styles from './home-sections.module.css'
 import EmptyState from '@/components/empty-state'
 import { StoreIcon } from '@/components/icons'
@@ -26,9 +27,8 @@ import {
   getNewBusinesses,
   getTrendingBusinesses,
   getActiveOffers,
-  getAdminQaPreviewBusinesses,
-  getAdminQaPreviewOffers,
 } from '@/lib/data'
+import { getAdminQaPreviewData } from '@/lib/data/admin-qa-preview'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
 import { DEFAULT_FLAGS, getFeatureFlags } from '@/lib/features'
 import { getUserSession } from '@/lib/data/user'
@@ -68,10 +68,12 @@ export default async function Home({ searchParams }: Props) {
     params.qaPreview === '1' || wantsCampaignPreview
       ? await getUserSession().catch(() => null)
       : null
-  // QA fixture visibility always requires a verified super-admin session; environment flags cannot bypass this gate.
+  const requestHeaders = params.qaPreview === '1' ? await headers() : null
   const showQaPreview = canPreviewQaHomepage(
     params.qaPreview === '1',
     previewSession?.role ?? null,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    requestHeaders?.get('host'),
   )
   const seasonalEdition = resolveSeasonalEdition({
     now: new Date(),
@@ -139,7 +141,6 @@ async function HomeSections({
   qaPreviewRequested: boolean
 }) {
   const session = await getUserSession().catch(() => null)
-  const showQaPreview = canPreviewQaHomepage(qaPreviewRequested, session?.role ?? null)
   const [
     allPublicRaw,
     publishedCount,
@@ -153,8 +154,7 @@ async function HomeSections({
     homeFooter,
     adSlotsResult,
     favoriteIds,
-    qaPreviewBusinesses,
-    qaPreviewOffers,
+    qaPreview,
   ] = await Promise.all([
     getPublishedBusinesses().catch(() => []),
     getPublishedBusinessCount().catch(() => null),
@@ -170,9 +170,15 @@ async function HomeSections({
     session
       ? getFavoriteIds(session.userId).catch(() => new Set<string>())
       : Promise.resolve(new Set<string>()),
-    getAdminQaPreviewBusinesses(showQaPreview, 100).catch(() => []),
-    getAdminQaPreviewOffers(showQaPreview, 30).catch(() => []),
+    getAdminQaPreviewData(qaPreviewRequested).catch(() => ({
+      enabled: false as const,
+      businesses: [],
+      offers: [],
+    })),
   ])
+  const showQaPreview = qaPreview.enabled
+  const qaPreviewBusinesses = qaPreview.businesses
+  const qaPreviewOffers = qaPreview.offers
 
   const allRaw = mergeUniqueBusinesses(allPublicRaw, qaPreviewBusinesses)
   const featuredRaw = mergeUniqueBusinesses(

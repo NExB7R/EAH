@@ -3,6 +3,7 @@ import WmImage from './wm-image'
 import { TagIcon, ArrowLeftIcon, MapPinIcon } from './icons'
 import RowCarousel from './row-carousel'
 import type { Offer } from '@/lib/data'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 import styles from './offers-strip.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -49,16 +50,17 @@ export default function OffersStrip({ offers, qaPreview = false }: Props) {
 export function OfferCard({
   offer,
   layout = 'carousel',
-  qaPreview = false,
 }: {
   offer: Offer
   layout?: 'carousel' | 'grid'
   qaPreview?: boolean
 }) {
+  const isQaFixture = isQaFixtureBusinessSlug(offer.business?.slug)
   const href = offer.business?.slug
-    ? `/businesses/${offer.business.slug}${qaPreview ? '?qaPreview=1' : ''}`
+    ? `/businesses/${offer.business.slug}${isQaFixture ? '?qaPreview=1' : ''}`
     : '/offers'
-  const isTestOffer = offer.title.includes('اختبار EAH') || offer.description?.includes('اصطناعي')
+  const isTestOffer =
+    isQaFixture || offer.title.includes('اختبار EAH') || offer.description?.includes('اصطناعي')
 
   return (
     <Link href={href} className={`${styles.card} ${layout === 'grid' ? styles.gridCard : ''}`}>
@@ -80,7 +82,7 @@ export function OfferCard({
 
         <span className={styles.badge}>
           <TagIcon size={11} />
-          {qaPreview || isTestOffer ? 'عرض تجريبي' : 'عرض'}
+          {isTestOffer ? 'عرض تجريبي' : 'عرض'}
         </span>
 
         {offer.price !== null && offer.price > 0 && (

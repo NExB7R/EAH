@@ -4,6 +4,7 @@ import DistanceBadge from './distance-badge'
 import type { Business } from '@/lib/data/businesses'
 import { isBusinessOpen } from '@/lib/utils/working-hours'
 import { getBusinessTypeLabel } from '@/lib/business-type-label'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 import {
   StarIcon,
   CrownGoldIcon,
@@ -60,8 +61,8 @@ export default function BusinessCard({
   context,
   rank,
   isFavorite = false,
-  qaPreview = false,
 }: Props) {
+  const isQaFixture = isQaFixtureBusinessSlug(business.slug)
   const typeMeta = TYPE_META[business.business_type] ?? TYPE_META.misc!
   const TypeIcon = typeMeta.Icon
   const typeLabel = getBusinessTypeLabel(business)
@@ -86,7 +87,7 @@ export default function BusinessCard({
 
   return (
     <Link
-      href={`/businesses/${business.slug}${qaPreview ? '?qaPreview=1' : ''}`}
+      href={`/businesses/${business.slug}${isQaFixture ? '?qaPreview=1' : ''}`}
       className={[styles.card, styles[tone], variant === 'featured' && styles.featured]
         .filter(Boolean)
         .join(' ')}
@@ -102,7 +103,7 @@ export default function BusinessCard({
         <div className={styles.imageOverlay} aria-hidden />
         <div className={styles.topBadges}>
           <div className={styles.badgeGroup}>
-            {qaPreview && (
+            {isQaFixture && (
               <span className={styles.qaBadge}>
                 <AlertIcon size={12} />
                 تجريبي

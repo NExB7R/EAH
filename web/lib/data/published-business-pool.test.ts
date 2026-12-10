@@ -101,13 +101,39 @@ describe('published business discovery pool', () => {
     expect(isEligiblePublicBusinessReference(null)).toBe(false)
   })
 
-  it('keeps QA homepage preview restricted to super-admin when the legacy public flag is set', () => {
-    vi.stubEnv('NEXT_PUBLIC_PREVIEW_MODE', '1')
-
+  it('keeps the existing super-admin preview path and requires an explicit request', () => {
     expect(canPreviewQaHomepage(true, 'super_admin')).toBe(true)
     expect(canPreviewQaHomepage(false, 'super_admin')).toBe(false)
-    expect(canPreviewQaHomepage(true, 'customer')).toBe(false)
-    expect(canPreviewQaHomepage(true, 'merchant')).toBe(false)
+  })
+
+  it('allows signed-in and anonymous visitors only on the exact private main preview host', () => {
+    const origin = 'https://main--eah-app.netlify.app'
+    const host = 'main--eah-app.netlify.app'
+
+    expect(canPreviewQaHomepage(true, null, origin, host)).toBe(true)
+    expect(canPreviewQaHomepage(true, 'customer', origin, host)).toBe(true)
+    expect(canPreviewQaHomepage(true, 'merchant', origin, host)).toBe(true)
+  })
+
+  it('rejects a mismatched origin, Host, suffix, port, or missing Host', () => {
+    const origin = 'https://main--eah-app.netlify.app'
+    const host = 'main--eah-app.netlify.app'
+
+    expect(canPreviewQaHomepage(true, null, 'https://eah-app.netlify.app', host)).toBe(false)
+    expect(canPreviewQaHomepage(true, null, origin, 'eah-app.netlify.app')).toBe(false)
+    expect(canPreviewQaHomepage(true, null, origin, 'main--eah-app.netlify.app.attacker.test')).toBe(false)
+    expect(canPreviewQaHomepage(true, null, origin, `${host}:443`)).toBe(false)
+    expect(canPreviewQaHomepage(true, null, origin, null)).toBe(false)
+    expect(canPreviewQaHomepage(true, null, 'http://main--eah-app.netlify.app', host)).toBe(false)
+    expect(canPreviewQaHomepage(true, null, `${origin}/preview`, host)).toBe(false)
+  })
+
+  it('keeps the explicit QA opt-in local to development for non-admin visitors', () => {
+    vi.stubEnv('NODE_ENV', 'development')
+    vi.stubEnv('DEMO_BYPASS_QA_FILTER', 'true')
+    expect(canPreviewQaHomepage(true, null)).toBe(true)
+
+    vi.stubEnv('NODE_ENV', 'production')
     expect(canPreviewQaHomepage(true, null)).toBe(false)
   })
 

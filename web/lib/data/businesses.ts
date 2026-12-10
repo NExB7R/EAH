@@ -17,6 +17,7 @@ import {
   shouldIncludeQaFixturesInLocalDemo,
   QA_DISCOVERY_CACHE_VARIANT,
 } from './published-business-pool'
+import { disableQaPreviewBusinessActions } from './qa-preview-safety'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Data Fetching Layer
@@ -690,8 +691,8 @@ export const getNearbyBusinesses = unstable_cache(
 
 
 /**
- * Admin-only homepage QA preview. This deliberately bypasses the public fixture
- * filter only for an authenticated super-admin request; it is never cached.
+ * Server-only QA preview reader. Call only after the centralized request gate
+ * authorizes the private preview or an authenticated super-admin; never cached.
  */
 export async function getAdminQaPreviewBusinesses(
   authorizedSuperAdmin: boolean,
@@ -715,10 +716,10 @@ export async function getAdminQaPreviewBusinesses(
     return []
   }
 
-  return normalizeBusinesses(data, supabase)
+  return (await normalizeBusinesses(data, supabase)).map(disableQaPreviewBusinessActions)
 }
 
-/** Active published QA offers for the same server-authorized admin preview. */
+/** Active published QA offers for the same server-authorized preview. */
 export async function getAdminQaPreviewOffers(
   authorizedSuperAdmin: boolean,
   limit = 30,

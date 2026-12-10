@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { headers } from 'next/headers'
 import {
   getBusinessDetail,
   getAdminQaPreviewBusinessDetail,
@@ -22,6 +23,11 @@ import type { BusinessDetail } from '@/lib/data/business-detail'
 import { getUserSession } from '@/lib/data/user'
 import { getComments, getMyFollowingRootIds } from '@/lib/data/comments'
 import { SITE_URL } from '@/lib/site-config'
+import {
+  canPreviewQaHomepage,
+  isQaFixtureBusinessSlug,
+  shouldIncludeQaFixturesInLocalDemo,
+} from '@/lib/data/published-business-pool'
 import BusinessHero from '@/components/business-hero'
 import BusinessActions from '@/components/business-actions'
 import BusinessTabs from '@/components/business-tabs'
@@ -32,6 +38,21 @@ import { CrownGoldIcon, ArrowLeftIcon } from '@/components/icons'
 import styles from './business.module.css'
 
 export const dynamic = 'force-dynamic'
+
+async function isAuthorizedQaPreview(
+  slug: string,
+  requested: boolean,
+  role: string | null | undefined,
+): Promise<boolean> {
+  if (!isQaFixtureBusinessSlug(slug)) return false
+  const requestHeaders = await headers()
+  return canPreviewQaHomepage(
+    requested || shouldIncludeQaFixturesInLocalDemo(),
+    role,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    requestHeaders.get('host'),
+  )
+}
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -44,7 +65,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     searchParams,
     getUserSession().catch(() => null),
   ])
-  const isQaPreview = qaPreview === '1' && session?.role === 'super_admin'
+  const isQaPreview = await isAuthorizedQaPreview(slug, qaPreview === '1', session?.role ?? null)
   const detail = isQaPreview
     ? await getAdminQaPreviewBusinessDetail(slug, true)
     : await getBusinessDetail(slug)
@@ -151,7 +172,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     searchParams,
     getUserSession(),
   ])
-  const isQaPreview = qaPreview === '1' && session?.role === 'super_admin'
+  const isQaPreview = await isAuthorizedQaPreview(slug, qaPreview === '1', session?.role ?? null)
   const shouldOpenReviews = reviewQuery === '1' && !isQaPreview
 
   const detail = isQaPreview

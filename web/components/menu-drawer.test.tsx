@@ -172,7 +172,7 @@ describe('MenuDrawer QA preview navigation', () => {
 
   })
 
-  it('does not expose QA shortcuts to a visitor', () => {
+  it('does not expose QA shortcuts to a visitor when the private preview gate is closed', () => {
     navigationState.pathname = '/trust'
     navigationState.search = ''
 
@@ -192,6 +192,33 @@ describe('MenuDrawer QA preview navigation', () => {
 
     expect(screen.queryByText('معاينة البيانات التجريبية')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'اكتشف — بيانات الاختبار' })).not.toBeInTheDocument()
+  })
+
+  it('shows QA preview shortcuts to a visitor when the server authorizes the private preview', () => {
+    navigationState.pathname = '/trust'
+    navigationState.search = ''
+
+    render(
+      <MenuDrawer
+        open
+        onClose={vi.fn()}
+        session={null}
+        qaPreviewAvailable
+        contactLinks={{
+          enabled: false,
+          supportWhatsappUrl: null,
+          whatsappChannelUrl: null,
+          facebookUrl: null,
+        }}
+      />,
+    )
+
+    expect(screen.getByText('معاينة البيانات التجريبية')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
+      'href',
+      '/explore?qaPreview=1',
+    )
+    expect(screen.queryByText('معاينة إصدارات رمضان والعيد')).not.toBeInTheDocument()
   })
 })
 

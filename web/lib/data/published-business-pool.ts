@@ -64,10 +64,34 @@ export function onlyPublicBusinessRows<T extends object>(rows: T[] | null): T[] 
 }
 
 
-/** A query flag alone is never sufficient to expose QA data. */
+const PRIVATE_QA_PREVIEW_ORIGIN = 'https://main--eah-app.netlify.app'
+const PRIVATE_QA_PREVIEW_HOST = 'main--eah-app.netlify.app'
+
+/**
+ * A query flag is only a request. QA data is readable by an admin as before,
+ * by local development with its explicit local-only opt-in, or on the exact
+ * private Netlify main branch deploy whose configured origin and Host both match.
+ */
 export function canPreviewQaHomepage(
   requested: boolean,
   role: string | null | undefined,
+  configuredSiteUrl?: string,
+  requestHost?: string | null,
 ): boolean {
-  return requested && role === 'super_admin'
+  if (!requested) return false
+  if (role === 'super_admin' || shouldIncludeQaFixturesInLocalDemo()) return true
+  if (!configuredSiteUrl?.trim() || !requestHost?.trim()) return false
+
+  try {
+    const configuredUrl = new URL(configuredSiteUrl)
+    return (
+      configuredUrl.origin === PRIVATE_QA_PREVIEW_ORIGIN &&
+      configuredUrl.pathname === '/' &&
+      !configuredUrl.search &&
+      !configuredUrl.hash &&
+      requestHost.trim().toLowerCase() === PRIVATE_QA_PREVIEW_HOST
+    )
+  } catch {
+    return false
+  }
 }

@@ -13,6 +13,7 @@ export type { ContactOption } from './contact-options'
 import { isWhatsAppChannelAvailable } from './contact-availability-utils'
 import { isPromotionActive } from './promotion-status'
 import { filterPublicContactMethods, type PublicContactMethod } from './public-contacts'
+import { makeQaPreviewDetailReadOnly } from './qa-preview-safety'
 import {
   isQaFixtureBusinessSlug,
   shouldIncludeQaFixturesInLocalDemo,
@@ -221,16 +222,19 @@ async function readBusinessDetail(
       primaryLoc && Number.isFinite(primaryLoc.latitude) && Number.isFinite(primaryLoc.longitude)
         ? { lat: primaryLoc.latitude, lng: primaryLoc.longitude }
         : null
-    const [configuredWhatsAppIds, configuredInAppOrderIds] = await Promise.all([
-      getWhatsAppDestinationBusinessIds(supabase, [String(rawBiz.id)]),
-      getInAppOrderAvailableBusinessIds(supabase, [
-        toInAppOrderCandidate({
-          id: rawBiz.id,
-          accepts_online_orders: rawBiz.accepts_online_orders,
-          owner_profile_id: rawBiz.owner_profile_id,
-        }),
-      ]),
-    ])
+    const isQaFixture = isQaFixtureBusinessSlug(slug)
+    const [configuredWhatsAppIds, configuredInAppOrderIds] = isQaFixture
+      ? [new Set<string>(), new Set<string>()]
+      : await Promise.all([
+          getWhatsAppDestinationBusinessIds(supabase, [String(rawBiz.id)]),
+          getInAppOrderAvailableBusinessIds(supabase, [
+            toInAppOrderCandidate({
+              id: rawBiz.id,
+              accepts_online_orders: rawBiz.accepts_online_orders,
+              owner_profile_id: rawBiz.owner_profile_id,
+            }),
+          ]),
+        ])
     const acceptsOrders = configuredInAppOrderIds.has(String(rawBiz.id))
     const acceptsWhatsApp = isWhatsAppChannelAvailable(
       rawBiz.accepts_whatsapp_orders,
@@ -359,7 +363,7 @@ async function readBusinessDetail(
     const menu = media.filter((m) => m.media_type === 'menu')
     const gallery = media.filter((m) => m.media_type === 'gallery')
 
-    return {
+    const detail = {
       business,
       contacts,
       contactOptions,
@@ -372,6 +376,8 @@ async function readBusinessDetail(
       notice,
       openNowOverride,
     }
+
+    return isQaFixture ? makeQaPreviewDetailReadOnly(detail) : detail
 }
 
 export const getBusinessDetail = unstable_cache(
@@ -381,7 +387,7 @@ export const getBusinessDetail = unstable_cache(
   { revalidate: 60, tags: ['businesses'] },
 )
 
-/** No-store admin reader for explicitly requested, published QA activities. */
+/** No-store reader for explicitly requested, published QA activities after server authorization. */
 export async function getAdminQaPreviewBusinessDetail(
   slug: string,
   authorizedSuperAdmin: boolean,

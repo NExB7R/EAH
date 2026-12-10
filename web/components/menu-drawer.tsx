@@ -51,6 +51,7 @@ type Props = {
   onClose: () => void
   session: UserSession | null
   contactLinks: PublicContactLinks
+  qaPreviewAvailable?: boolean
 }
 
 const MENU_FOCUSABLE_SELECTOR = [
@@ -452,7 +453,13 @@ function MenuGroup({
   )
 }
 
-export default function MenuDrawer({ open, onClose, session, contactLinks }: Props) {
+export default function MenuDrawer({
+  open,
+  onClose,
+  session,
+  contactLinks,
+  qaPreviewAvailable = false,
+}: Props) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const activeHref = getActiveMenuHref(pathname, searchParams)
@@ -748,17 +755,22 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
               ))}
 
               <MenuGroup
-                label="معاينة البيانات التجريبية"
-                Icon={SparklesIcon}
-                items={ADMIN_QA_PREVIEW_ITEMS}
-                activeHref={activeHref}
-                onClose={onClose}
-              />
-
-              <MenuGroup
                 label="معاينة إصدارات رمضان والعيد"
                 Icon={GiftIcon}
                 items={ADMIN_SEASONAL_PREVIEW_ITEMS}
+                activeHref={activeHref}
+                onClose={onClose}
+              />
+            </>
+          )}
+
+          {(isAdmin || qaPreviewAvailable) && (
+            <>
+              <div className={styles.divider} />
+              <MenuGroup
+                label="معاينة البيانات التجريبية"
+                Icon={SparklesIcon}
+                items={ADMIN_QA_PREVIEW_ITEMS}
                 activeHref={activeHref}
                 onClose={onClose}
               />

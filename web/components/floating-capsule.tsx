@@ -21,9 +21,14 @@ import styles from './floating-capsule.module.css'
 type Props = {
   session: UserSession | null
   contactLinks: PublicContactLinks
+  qaPreviewAvailable?: boolean
 }
 
-export default function FloatingCapsule({ session, contactLinks }: Props) {
+export default function FloatingCapsule({
+  session,
+  contactLinks,
+  qaPreviewAvailable = false,
+}: Props) {
   const mounted = useMounted()
   const [scrolled, setScrolled] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -161,6 +166,7 @@ export default function FloatingCapsule({ session, contactLinks }: Props) {
         onClose={() => setDrawerOpen(false)}
         session={session}
         contactLinks={contactLinks}
+        qaPreviewAvailable={qaPreviewAvailable}
       />
     </>
   )
