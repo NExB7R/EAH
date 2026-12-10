@@ -47,11 +47,29 @@ describe('MobileAppNavigation', () => {
     expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers')
     expect(screen.queryByRole('link', { name: 'حسابي' })).not.toBeInTheDocument()
 
+    const menuButton = screen.getByRole('button', { name: 'فتح القائمة الرئيسية' })
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    expect(menuButton).not.toHaveAttribute('aria-controls')
+
     const openMenu = vi.fn()
     window.addEventListener('eah:open-menu', openMenu)
-    fireEvent.click(screen.getByRole('button', { name: 'فتح القائمة الرئيسية' }))
+    fireEvent.click(menuButton)
     window.removeEventListener('eah:open-menu', openMenu)
     expect(openMenu).toHaveBeenCalledTimes(1)
+
+    fireEvent(
+      window,
+      new CustomEvent('eah:menu-state', { detail: { open: true } }),
+    )
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+    expect(menuButton).toHaveAttribute('aria-controls', 'eah-menu-drawer')
+
+    fireEvent(
+      window,
+      new CustomEvent('eah:menu-state', { detail: { open: false } }),
+    )
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    expect(menuButton).not.toHaveAttribute('aria-controls')
   })
 
   it('uses dedicated admin destinations inside the admin workspace', () => {
