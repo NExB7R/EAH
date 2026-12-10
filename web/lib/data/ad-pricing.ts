@@ -23,32 +23,34 @@ export type AdminAdSlotPrice = ActiveAdSlotPrice & {
  * PostgREST key or let that expected denial fail the visitor's page.
  */
 export async function getActiveAdSlotPricing(): Promise<ActiveAdSlotPrice[]> {
-  let supabase: ReturnType<typeof createServiceClient>
   try {
-    supabase = createServiceClient()
-  } catch {
-    console.error('[ad-pricing] server pricing client unavailable')
+    const supabase = createServiceClient()
+    const { data, error } = await supabase
+      .from('ad_slot_pricing')
+      .select('slot_id, duration_days, price_egp')
+      .eq('is_active', true)
+      .order('duration_days', { ascending: true })
+
+    if (error) {
+      // The duration-pricing migration is staged separately and may not be applied yet.
+      console.error('[ad-pricing] public rates unavailable:', error.message)
+      return []
+    }
+
+    return (data ?? [])
+      .map((row) => ({
+        slot_id: row.slot_id,
+        duration_days: row.duration_days,
+        price_egp: Number(row.price_egp),
+      }))
+      .filter((row) => row.price_egp > 0 && [14, 30, 90].includes(row.duration_days))
+  } catch (error) {
+    console.error(
+      '[ad-pricing] public rate reader unavailable:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
     return []
   }
-  const { data, error } = await supabase
-    .from('ad_slot_pricing')
-    .select('slot_id, duration_days, price_egp')
-    .eq('is_active', true)
-    .order('duration_days', { ascending: true })
-
-  if (error) {
-    // The duration-pricing migration is staged separately and may not be applied yet.
-    console.error('[ad-pricing] public rates unavailable:', error.message)
-    return []
-  }
-
-  return (data ?? [])
-    .map((row) => ({
-      slot_id: row.slot_id,
-      duration_days: row.duration_days,
-      price_egp: Number(row.price_egp),
-    }))
-    .filter((row) => row.price_egp > 0 && [14, 30, 90].includes(row.duration_days))
 }
 
 export type AdminAdSlotPricingResult = {
