@@ -1,3 +1,35 @@
+## منظومة الحركة المتجاوبة ومراجعة الوصول — 2026-12-10
+
+### RESPONSIVE-MOTION-SYSTEM-01
+**الحالة: IMPLEMENTED IN CODE — QUALITY GATE PASS; MANUAL VISUAL REVIEW PENDING.**
+
+- أضيف غلاف route عبر Next.js `template.tsx` لإعادة دخول أول عنصر في الصفحة عند انتقال App Router، بدل تحريك شجرة المستند/الـlayout كاملة.
+- الحركة CSS-only باستخدام opacity/transform composited؛ مدة 280ms افتراضيًا و220ms على الهاتف. أضيف دخول الشريط السفلي ومؤثرات اختيارية للبطاقات والأزرار.
+- احترام `prefers-reduced-motion` صريح: تعطيل route/dock/stagger/enter والانتقالات والتحويلات الخاصة بعناصر الحركة عند اختيار `reduce`.
+- انتقالات الهيدر جرى تهذيبها لتغيير الخلفية والحدود والظل والشفافية، وليس موضع الحاوية.
+- لا يوجد JavaScript observers/timers/listeners مخصصة للحركة. الـprimitives اختيارية ولم تُفرض على جميع مكونات المنصة دفعة واحدة.
+- لم يتم فحص بصري عبر المتصفح بعد؛ يلزم فحص 320/360/390px وtablet/desktop، والتأكد من عدم وجود flicker أو CLS/تعارض مع sticky/fixed headers، مع تجربة إعداد reduce motion فعليًا.
+
+### QA-PREVIEW-OFFER-ID-BOUNDARY-01
+**الحالة: FIXED IN CODE — QUALITY GATE PASS; DATABASE/PRIVATE-HOST RUNTIME TEST PENDING.**
+
+- أصبحت IDs العروض تُستخرج من قائمة الأنشطة التي أعادتها قراءة المعاينة الخاصة واجتازت بوابة التصريح، بعد مطابقة بادئة QA.
+- استعلام عروض المعاينة يتطلب authorization flag وقائمة IDs غير فارغة، ويقيد `business_id.in(...)` مع كون النشاط والعرض منشورين وضمن الجدولة؛ ثم يطبق فحص العلاقة مرة أخرى دفاعيًا.
+- اختبار مساعد IDs يغطي uniqueness وdemo/qa/batch prefixes واستبعاد الأنشطة الحقيقية. اختبارات علاقة الـbusiness تغطي object/array.
+- فشل استعلام الأنشطة أو المرشحين لا يتحول إلى عرض عام؛ يرجع catalogue فارغًا داخل مسار المعاينة فقط.
+- **لم يتم تشغيل الـruntime على Netlify أو Supabase**؛ البوابة تعتمد أيضًا أن تكون Site Protection الخاصة فعالة وأن تطابق `NEXT_PUBLIC_SITE_URL` وHost المضبوطين. لا تغير Private access لتجربة هذا التعديل.
+
+### Verification — 2026-12-10
+- Quality Gate [48651798153]: **PASS — 674/674 اختبارًا عبر 122 ملفًا**؛ Webpack Build وTypeScript وESLint وPrettier وStylelint وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd PASS.
+- CodeQL [48651798232]: **IN PROGRESS عند آخر فحص**؛ انتظر نتيجته قبل وسمه PASS.
+- Invariants [48651798862] وContext Map [48651798248]: PASS.
+- ESLint: صفر errors و23 warnings غير حاجبة.
+- RLS/pgTAP: SKIPPED لعدم وجود قاعدة QA مستقلة؛ ليست PASS.
+- لا DB writes/migrations/seeds/cleanup، ولا Deploy أو تغييرات استضافة.
+- SHA الكودي: `c9d63f682b8ffcc408ecfb24b38845601a3a4a78`.
+
+---
+
 ## تحديث الإعلان ومعاينة بيانات العرض القديمة — 2026-12-10
 
 ### MERCHANT-AD-REQUEST-TOGGLE-A11Y-01
