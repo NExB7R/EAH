@@ -5,7 +5,7 @@ import { getAdminQaPreviewBusinesses, getAdminQaPreviewOffers } from './business
 import type { Business, Offer } from './businesses'
 import { canPreviewQaHomepage } from './published-business-pool'
 
-export { mergeQaPreviewById } from './admin-qa-preview-utils'
+export { getQaPreviewBusinessIds, mergeQaPreviewById } from './admin-qa-preview-utils'
 
 /**
  * Resolve an explicit QA preview request against the current session and Host.
@@ -34,10 +34,11 @@ export async function getAdminQaPreviewData(requested: boolean): Promise<QaPrevi
   )
   if (!enabled) return { enabled: false, businesses: [], offers: [] }
 
-  const [businesses, offers] = await Promise.all([
-    getAdminQaPreviewBusinesses(true, 100).catch((): Business[] => []),
-    getAdminQaPreviewOffers(true, 50).catch((): Offer[] => []),
-  ])
+  const businesses = await getAdminQaPreviewBusinesses(true, 100).catch((): Business[] => [])
+  const previewBusinessIds = getQaPreviewBusinessIds(businesses)
+  const offers = await getAdminQaPreviewOffers(true, previewBusinessIds, 50).catch(
+    (): Offer[] => [],
+  )
 
   return { enabled: true, businesses, offers }
 }

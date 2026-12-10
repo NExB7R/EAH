@@ -733,9 +733,11 @@ export async function getAdminQaPreviewBusinesses(
 /** Active published QA offers for the same server-authorized preview. */
 export async function getAdminQaPreviewOffers(
   authorizedSuperAdmin: boolean,
+  previewBusinessIds: readonly string[],
   limit = 30,
 ): Promise<Offer[]> {
-  if (!authorizedSuperAdmin) return []
+  const safeBusinessIds = [...new Set(previewBusinessIds.filter((id) => id.trim().length > 0))]
+  if (!authorizedSuperAdmin || safeBusinessIds.length === 0) return []
 
   const supabase = createServiceClient()
   const now = new Date().toISOString()
@@ -750,6 +752,7 @@ export async function getAdminQaPreviewOffers(
     )
     .eq('is_published', true)
     .eq('business.is_published', true)
+    .in('business_id', safeBusinessIds)
     .or(buildActiveOfferScheduleFilter(now))
     .order('created_at', { ascending: false })
     .limit(safeLimit)
