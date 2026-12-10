@@ -1,3 +1,39 @@
+## تحديث الإعلان ومعاينة بيانات العرض القديمة — 2026-12-10
+
+### MERCHANT-AD-REQUEST-TOGGLE-A11Y-01
+**الحالة: FIXED IN CODE — QUALITY GATE PASS.**
+
+- زر فتح نموذج طلب الإعلان كان يختفي عند الفتح، ويظل `aria-expanded=false` بينما النموذج ظاهر؛ وكانت `aria-controls` تشير إلى عنصر غير موجود عند الإغلاق.
+- الزر أصبح ثابتًا مع نص وأيقونة يتبدلان بحسب الحالة. `aria-expanded` متزامن، و`aria-controls` موجود فقط عند تركيب النموذج. الإغلاق من الزر الرئيسي أو زر الإغلاق الداخلي يعيد الحالة الصحيحة.
+- اختبارات تغطي الفتح، والإغلاق من المسارين، وتطابق وجود عنصر النموذج مع حالة ARIA.
+
+### ADMIN-AD-CREATIVE-PREVIEW-DUPLICATE-01
+**الحالة: FIXED IN CODE — QUALITY GATE PASS.**
+
+- بطاقة مراجعة الأدمن كانت تعرض عنوان الإعلان في العنوان الخارجي وداخل معاينة التصميم مرة أخرى.
+- أضيف `showTitle` للمعاينة المشتركة؛ يبقى عنوان البطاقة الدلالي في الأدمن مرة واحدة، وتبقى معاينة البايع تعرض العنوان كما سيبدو.
+- وُحد وصف المعاينة إلى «تصوّر تقريبي». المعاينة غير تفاعلية ولا تجعل روابط المعلن قابلة للنقر، مع رفض عناوين URL غير الآمنة.
+
+### QA-LEGACY-DEMO-FIXTURE-BOUNDARY-01
+**الحالة: IMPLEMENTED IN CODE — EXACT PRIVATE-HOST GATE; LIVE/DATABASE VERIFICATION NOT PERFORMED.**
+
+- أصبحت بادئة `demo-*` القديمة تصنّف كـQA fixture بجانب `qa-test-*` و`eah-qa-test-*`.
+- أضيفت مرشحات إلى مصادر البحث والاقتراحات والـsitemap والبيانات العامة والإحصاءات وصفحات الحساب/الإدارة حتى لا تدخل Fixtures القديمة ضمن الاكتشاف العام أو أرقام المنصة.
+- معاينة Fixtures تتطلب طلبًا صريحًا وHost يطابق `main--eah-app.netlify.app` مع `NEXT_PUBLIC_SITE_URL` مضبوطًا على الأصل نفسه، أو صلاحية الأدمن، أو opt-in تطوير محلي فقط. لا تتغير إعدادات Site Protection في هذا التعديل.
+- بيانات النشاط التجريبي في المعاينة تُعرض للقراءة فقط مع تعطيل وسائل التواصل والطلبات.
+- تم توحيد اختبار العلاقة المضمنة لعرض الـFixture حتى تشمل عروض `demo-*` القديمة أيضًا. لا توجد كتابات أو migrations على Supabase.
+- **شرط تشغيلي:** يجب أن تظل معاينة Netlify خاصة ومقصورة على فرع `main`؛ كود Host gate ليس بديلًا عن حماية الاستضافة.
+
+### Verification — 2026-12-10
+- Quality Gate [48649799781]: **PASS — 672/672 اختبارًا عبر 121 ملفًا**؛ TypeScript وESLint وPrettier وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit الكامل/الإنتاج (صفر ثغرات) وKnip وjscpd PASS.
+- CodeQL [48649799850] وInvariants [48649799756] وContext Map [48649799877]: **PASS**.
+- ESLint: صفر errors و23 warnings غير حاجبة.
+- RLS/pgTAP: **SKIPPED** لغياب قاعدة QA مستقلة؛ ليست PASS.
+- لا DB writes أو migrations أو seed/cleanup، ولا Deploy أو تغييرات استضافة.
+- HEAD: `11fc1ce166ed64e588166a0333c020967d096cb9`.
+
+---
+
 ## متابعة قائمة التنقل وربط المالك وقياسات الإحصاءات — 2026-12-10
 
 ### MENU-DRAWER-FOCUS-TRAP-01
