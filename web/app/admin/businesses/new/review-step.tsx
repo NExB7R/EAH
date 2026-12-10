@@ -45,8 +45,15 @@ function Item({
   )
 }
 
-export default function ReviewStep({ data, owners, ownerLinkAvailable, goTo }: Props) {
-  const owner = ownerLinkAvailable ? owners.find((o) => o.id === data.owner_user_id) : undefined
+export default function ReviewStep({
+  data,
+  owners,
+  ownerLinkAvailable,
+  goTo,
+}: Props) {
+  const owner = ownerLinkAvailable
+    ? owners.find((o) => o.id === data.owner_user_id)
+    : undefined
   const needsTypeApproval =
     data.business_type === 'misc' && data.custom_business_type.trim().length > 0
   const hasWhatsAppContact = data.contacts.some(
@@ -115,9 +122,11 @@ export default function ReviewStep({ data, owners, ownerLinkAvailable, goTo }: P
           label="طلبات أونلاين داخل EAH"
           value={
             onlineOrdersEnabled
-              ? owner
-                ? 'تم تحديدها — التفعيل النهائي من إعدادات الطلبات'
-                : 'تم تحديدها — يلزم ربط بايع وإكمال إعدادات الطلبات'
+              ? !ownerLinkAvailable
+                ? 'تم تحديدها مبدئيًا — يلزم تفعيل ربط البايع قبل تشغيل الطلبات'
+                : owner
+                  ? 'تم تحديدها — التفعيل النهائي من إعدادات الطلبات'
+                  : 'تم تحديدها — يلزم ربط بايع وإكمال إعدادات الطلبات'
               : 'غير مفعّلة'
           }
           step={2}
@@ -150,9 +159,7 @@ export default function ReviewStep({ data, owners, ownerLinkAvailable, goTo }: P
       )}
 
       <div style={{ marginTop: '20px' }} className={styles.draftBar}>
-        <span>
-          {draftSummary}
-        </span>
+        <span>{draftSummary}</span>
       </div>
     </div>
   )
