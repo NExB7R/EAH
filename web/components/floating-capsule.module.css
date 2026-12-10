@@ -448,3 +448,11 @@
     max-width: 80px;
   }
 }
+
+
+/* The mobile dock owns the More action; keep the header menu for desktop and detail pages. */
+@media (max-width: 768px) {
+  .mobileDockMenuButton {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes } from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import MobileAppNavigation from './mobile-app-navigation'
 import type { UserSession } from '@/lib/data/user'
@@ -35,10 +35,9 @@ const session = (role: string): UserSession =>
   }) as UserSession
 
 describe('MobileAppNavigation', () => {
-  it('exposes the five primary mobile destinations and marks the current page', () => {
+  it('shows four primary public destinations and one More action', () => {
     navigationState.pathname = '/explore'
     navigationState.search = ''
-
     render(<MobileAppNavigation session={null} />)
 
     expect(screen.getByRole('navigation', { name: 'التنقل السريع' })).toBeInTheDocument()
@@ -46,57 +45,58 @@ describe('MobileAppNavigation', () => {
     expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute('href', '/nearby')
     expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers')
-    expect(screen.getByRole('link', { name: 'دخول' })).toHaveAttribute('href', '/auth')
+    expect(screen.queryByRole('link', { name: 'حسابي' })).not.toBeInTheDocument()
+
+    const openMenu = vi.fn()
+    window.addEventListener('eah:open-menu', openMenu)
+    fireEvent.click(screen.getByRole('button', { name: 'فتح القائمة الرئيسية' }))
+    window.removeEventListener('eah:open-menu', openMenu)
+    expect(openMenu).toHaveBeenCalledTimes(1)
   })
 
-  it('preserves QA preview navigation for an authenticated super-admin only', () => {
-    navigationState.pathname = '/explore'
-    navigationState.search = 'qaPreview=1'
-
+  it('uses dedicated admin destinations inside the admin workspace', () => {
+    navigationState.pathname = '/admin/businesses/new'
+    navigationState.search = ''
     render(<MobileAppNavigation session={session('super_admin')} />)
 
-    expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute(
-      'href',
-      '/?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute(
-      'href',
-      '/explore?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute(
-      'href',
-      '/nearby?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute(
-      'href',
-      '/offers?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'الأدمن' })).toHaveAttribute('href', '/admin')
-    expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('navigation', { name: 'تنقل الأدمن السريع' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'لوحة التحكم' })).toHaveAttribute('href', '/admin')
+    expect(screen.getByRole('link', { name: 'الأنشطة' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'الطلبات' })).toHaveAttribute('href', '/admin/orders')
+    expect(screen.getByRole('link', { name: 'الإعلانات' })).toHaveAttribute('href', '/admin/ads')
   })
 
-  it('does not propagate the QA query to non-admin users', () => {
+  it('uses dedicated seller destinations inside the seller workspace', () => {
+    navigationState.pathname = '/merchant/orders/settings'
+    navigationState.search = ''
+    render(<MobileAppNavigation session={session('merchant')} />)
+
+    expect(screen.getByRole('navigation', { name: 'تنقل البايع السريع' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'مساحتي' })).toHaveAttribute('href', '/merchant')
+    expect(screen.getByRole('link', { name: 'النشاط' })).toHaveAttribute('href', '/merchant/business')
+    expect(screen.getByRole('link', { name: 'الطلبات' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'الإعلانات' })).toHaveAttribute('href', '/merchant/ads')
+  })
+
+  it('preserves QA preview queries for an authenticated admin browsing public pages', () => {
     navigationState.pathname = '/explore'
     navigationState.search = 'qaPreview=1'
+    render(<MobileAppNavigation session={session('super_admin')} />)
 
+    expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/?qaPreview=1')
+    expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('href', '/explore?qaPreview=1')
+    expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute('href', '/nearby?qaPreview=1')
+    expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers?qaPreview=1')
+  })
+
+  it('does not propagate QA preview queries to non-admin users', () => {
+    navigationState.pathname = '/explore'
+    navigationState.search = 'qaPreview=1'
     render(<MobileAppNavigation session={session('customer')} />)
 
     expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('href', '/explore')
     expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute('href', '/nearby')
     expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers')
-  })
-
-  it('routes the final destination to the correct workspace by role', () => {
-    navigationState.pathname = '/'
-
-    const { rerender } = render(<MobileAppNavigation session={session('customer')} />)
-    expect(screen.getByRole('link', { name: 'حسابي' })).toHaveAttribute('href', '/account')
-
-    rerender(<MobileAppNavigation session={session('merchant')} />)
-    expect(screen.getByRole('link', { name: 'البايع' })).toHaveAttribute('href', '/merchant')
-
-    rerender(<MobileAppNavigation session={session('super_admin')} />)
-    expect(screen.getByRole('link', { name: 'الأدمن' })).toHaveAttribute('href', '/admin')
   })
 })

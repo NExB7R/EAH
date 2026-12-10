@@ -13,7 +13,6 @@ import {
   BellIcon,
   BroadcastIcon,
   InfoIcon,
-  InstallIcon,
   LogoutIcon,
   CloseIcon,
   BadgeCheckIcon,
@@ -58,6 +57,7 @@ type MenuItem = {
   href: string
   label: string
   Icon: React.ComponentType<{ size?: number; className?: string }>
+  desktopOnly?: boolean
 }
 
 // ─── Public (للجميع) ───
@@ -91,7 +91,7 @@ const ACCOUNT_ITEMS: MenuItem[] = [
 
 // ─── مساحة عمل البايع: تطابق الروابط قائمة مساحة العمل ───
 const SELLER_SECTION: MenuItem[] = [
-  { href: '/merchant', label: 'نظرة عامة', Icon: LayoutDashboardIcon },
+  { href: '/merchant', label: 'نظرة عامة', Icon: LayoutDashboardIcon, desktopOnly: true },
   { href: '/merchant/business', label: 'بيانات النشاط', Icon: StoreIcon },
   { href: '/merchant/branches', label: 'الفروع', Icon: MapPinIcon },
   { href: '/merchant/orders', label: 'الطلبات', Icon: FileTextIcon },
@@ -115,7 +115,7 @@ const SELLER_ONBOARDING_ITEMS: MenuItem[] = [
 
 // ─── Admin ───
 const ADMIN_ITEMS: MenuItem[] = [
-  { href: '/admin', label: 'لوحة التحكم', Icon: LayoutDashboardIcon },
+  { href: '/admin', label: 'لوحة التحكم', Icon: LayoutDashboardIcon, desktopOnly: true },
   { href: '/admin/analytics', label: 'التحليلات', Icon: TrendingUpIcon },
   { href: '/admin/health', label: 'صحة النظام', Icon: ShieldCheckIcon },
   { href: '/admin/studio', label: 'الاستوديو', Icon: SparklesIcon },
@@ -212,10 +212,13 @@ function getActiveMenuHref(
   return matching[0]?.href ?? null
 }
 
+const MOBILE_PRIMARY_HREFS = ['/', '/explore', '/nearby', '/offers'] as const
 const PUBLIC_CORE_ITEMS = PUBLIC_ITEMS.filter(({ href }) =>
-  ['/', '/explore', '/nearby', '/offers', '/featured', '/trends'].includes(href),
+  MOBILE_PRIMARY_HREFS.includes(href as (typeof MOBILE_PRIMARY_HREFS)[number]),
 )
-const PUBLIC_MORE_ITEMS = PUBLIC_ITEMS.filter((item) => !PUBLIC_CORE_ITEMS.includes(item))
+const PUBLIC_MORE_ITEMS = PUBLIC_ITEMS.filter(
+  ({ href }) => !MOBILE_PRIMARY_HREFS.includes(href as (typeof MOBILE_PRIMARY_HREFS)[number]),
+)
 
 type MenuGroupDefinition = {
   key: string
@@ -230,7 +233,7 @@ const ACCOUNT_GROUPS: MenuGroupDefinition[] = [
     label: 'بياناتي وأماني',
     Icon: UserIcon,
     items: ACCOUNT_ITEMS.filter(({ href }) =>
-      ['/account', '/account/edit', '/account/security', '/account/verify'].includes(href),
+      ['/account/edit', '/account/security', '/account/verify'].includes(href),
     ),
   },
   {
@@ -305,9 +308,11 @@ const ADMIN_GROUPS: MenuGroupDefinition[] = [
   },
   {
     key: 'operations',
-    label: 'الطلبات والتشغيل',
+    label: 'الطلبات والإشعارات',
     Icon: FileTextIcon,
-    items: ADMIN_ITEMS.filter(({ href }) => href === '/admin/orders'),
+    items: ADMIN_ITEMS.filter(({ href }) =>
+      ['/admin/orders', '/admin/notifications'].includes(href),
+    ),
   },
   {
     key: 'marketing',
@@ -322,12 +327,6 @@ const ADMIN_GROUPS: MenuGroupDefinition[] = [
     items: ADMIN_ITEMS.filter(({ href }) =>
       ['/admin/moderation', '/admin/reports', '/admin/fraud', '/admin/audit'].includes(href),
     ),
-  },
-  {
-    key: 'communications',
-    label: 'التواصل وإعدادات الأدمن',
-    Icon: BellIcon,
-    items: ADMIN_ITEMS.filter(({ href }) => href === '/admin/notifications'),
   },
   {
     key: 'settings',
@@ -367,11 +366,11 @@ function MenuGroup({
         </span>
       </summary>
       <ul className={styles.groupList}>
-        {items.map(({ href, label: itemLabel, Icon: ItemIcon }) => (
+        {items.map(({ href, label: itemLabel, Icon: ItemIcon, desktopOnly }) => (
           <li key={href}>
             <Link
               href={href}
-              className={styles.groupItem}
+              className={`${styles.groupItem} ${desktopOnly ? styles.desktopOnlyMenuItem : ''}`}
               aria-current={activeHref === href ? 'page' : undefined}
               onClick={onClose}
             >
@@ -466,11 +465,6 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
   const canStartSellerOnboarding =
     isLoggedIn && !isAdmin && !hasSellerWorkspace && !session?.hasBusiness
 
-  const handleInstall = () => {
-    window.dispatchEvent(new CustomEvent('eah:show-install'))
-    onClose()
-  }
-
   const handleLogout = async () => {
     if (logoutPending) return
 
@@ -508,7 +502,7 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
     <>
       <div className={styles.backdrop} onClick={onClose} aria-hidden />
 
-      <aside ref={drawerRef} className={styles.drawer} role="dialog" aria-modal="true" aria-label="القائمة الرئيسية" tabIndex={-1}>
+      <aside id="eah-menu-drawer" ref={drawerRef} className={styles.drawer} role="dialog" aria-modal="true" aria-label="القائمة الرئيسية" tabIndex={-1}>
         <div className={styles.header}>
           <Link href="/" onClick={onClose} aria-label="EAH">
             <Logo size="xs" variant="compact" href={null} />
@@ -522,6 +516,7 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
           <Link
             href={isAdmin ? '/admin' : '/account'}
             className={styles.profileSection}
+            aria-current={pathname === (isAdmin ? '/admin' : '/account') ? 'page' : undefined}
             onClick={onClose}
           >
             <Avatar
@@ -560,11 +555,11 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
 
         <nav className={styles.nav}>
           {/* الوجهة العامة — واحدة للزائر والمشتري والبايع والأدمن */}
-          <div className={styles.sectionLabel}>
+          <div className={`${styles.sectionLabel} ${styles.desktopPrimarySectionLabel}`}>
             <CompassIcon size={14} />
-            <span>اكتشف EAH</span>
+            <span>الوجهات الرئيسية</span>
           </div>
-          <ul className={styles.list}>
+          <ul className={`${styles.list} ${styles.desktopPrimaryNav}`}>
             {PUBLIC_CORE_ITEMS.map(({ href, label, Icon }) => (
               <li key={href}>
                 <Link
@@ -582,7 +577,7 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
             ))}
           </ul>
           <MenuGroup
-            label="اكتشف المزيد"
+            label="وجهات إضافية"
             Icon={SparklesIcon}
             items={PUBLIC_MORE_ITEMS}
             activeHref={activeHref}
@@ -730,15 +725,6 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
                 </Link>
               </li>
             ))}
-
-            <li>
-              <button type="button" className={styles.item} onClick={handleInstall}>
-                <span className={styles.itemIcon}>
-                  <InstallIcon size={20} />
-                </span>
-                <span>ثبّت التطبيق</span>
-              </button>
-            </li>
 
             <li><GlobalShareAction className={styles.item} label="شارك المنصة ورمزها السريع" /></li>
           </ul>

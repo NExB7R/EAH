@@ -662,3 +662,18 @@
   cursor: wait;
   opacity: 0.7;
 }
+
+
+/* Primary destinations are presented once on mobile through the fixed dock. */
+.profileSection[aria-current='page'] {
+  border-color: rgba(232, 199, 154, 0.42);
+  background: linear-gradient(135deg, rgba(157, 78, 221, 0.18), rgba(232, 199, 154, 0.1));
+}
+
+@media (max-width: 768px) {
+  .desktopPrimarySectionLabel,
+  .desktopPrimaryNav,
+  .desktopOnlyMenuItem {
+    display: none;
+  }
+}

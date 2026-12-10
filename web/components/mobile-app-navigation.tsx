@@ -3,13 +3,15 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import {
+  CompassIcon,
+  FileTextIcon,
   GiftIcon,
+  HomeIcon,
   LayoutDashboardIcon,
   MapPinIcon,
-  SearchIcon,
+  MenuIcon,
   StoreIcon,
-  TargetIcon,
-  UserIcon,
+  TagIcon,
 } from './icons'
 import type { UserSession } from '@/lib/data/user'
 import styles from './mobile-app-navigation.module.css'
@@ -18,59 +20,99 @@ type Props = {
   session: UserSession | null
 }
 
+const PUBLIC_ITEMS = [
+  { href: '/', label: 'الرئيسية', Icon: HomeIcon },
+  { href: '/explore', label: 'اكتشف', Icon: CompassIcon },
+  { href: '/nearby', label: 'قريب منك', Icon: MapPinIcon },
+  { href: '/offers', label: 'العروض', Icon: GiftIcon },
+]
+
+const SELLER_ITEMS = [
+  { href: '/merchant', label: 'مساحتي', Icon: LayoutDashboardIcon },
+  { href: '/merchant/business', label: 'النشاط', Icon: StoreIcon },
+  { href: '/merchant/orders', label: 'الطلبات', Icon: FileTextIcon },
+  { href: '/merchant/ads', label: 'الإعلانات', Icon: TagIcon },
+]
+
+const ADMIN_ITEMS = [
+  { href: '/admin', label: 'لوحة التحكم', Icon: LayoutDashboardIcon },
+  { href: '/admin/businesses', label: 'الأنشطة', Icon: StoreIcon },
+  { href: '/admin/orders', label: 'الطلبات', Icon: FileTextIcon },
+  { href: '/admin/ads', label: 'الإعلانات', Icon: TagIcon },
+]
+
 export default function MobileAppNavigation({ session }: Props) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const isQaPreview = session?.role === 'super_admin' && searchParams.get('qaPreview') === '1'
+  const isAdminWorkspace = session?.role === 'super_admin' && pathname.startsWith('/admin')
+  const isSellerWorkspace =
+    session?.role === 'merchant' &&
+    pathname.startsWith('/merchant') &&
+    !pathname.startsWith('/merchant/apply')
+  const isQaPreview =
+    session?.role === 'super_admin' && searchParams.get('qaPreview') === '1' && !isAdminWorkspace
 
-  const accountItem = session?.role === 'super_admin'
-    ? { href: '/admin', label: 'الأدمن', Icon: LayoutDashboardIcon }
-    : session?.role === 'merchant'
-      ? { href: '/merchant', label: 'البايع', Icon: StoreIcon }
-      : session
-        ? { href: '/account', label: 'حسابي', Icon: UserIcon }
-        : { href: '/auth', label: 'دخول', Icon: UserIcon }
+  const destinations = isAdminWorkspace
+    ? ADMIN_ITEMS
+    : isSellerWorkspace
+      ? SELLER_ITEMS
+      : PUBLIC_ITEMS
+  const items = destinations.map((item) => ({
+    ...item,
+    href: isQaPreview ? `${item.href}?qaPreview=1` : item.href,
+  }))
 
-  const primaryItems = [
-    { href: '/', label: 'الرئيسية', Icon: TargetIcon },
-    { href: '/explore', label: 'اكتشف', Icon: SearchIcon },
-    { href: '/nearby', label: 'قريب منك', Icon: MapPinIcon },
-    { href: '/offers', label: 'العروض', Icon: GiftIcon },
-  ]
+  const activeHref = items
+    .map(({ href }) => href.split('?')[0] ?? href)
+    .filter((href) => {
+      if (href === '/' || href === '/admin' || href === '/merchant') {
+        return pathname === href
+      }
+      return pathname === href || pathname.startsWith(`${href}/`)
+    })
+    .sort((a, b) => b.length - a.length)[0] ?? null
 
-  const items = [
-    ...primaryItems.map((item) => ({
-      ...item,
-      href: isQaPreview ? `${item.href === '/' ? '/' : item.href}?qaPreview=1` : item.href,
-    })),
-    accountItem,
-  ]
+  const navigationLabel = isAdminWorkspace
+    ? 'تنقل الأدمن السريع'
+    : isSellerWorkspace
+      ? 'تنقل البايع السريع'
+      : 'التنقل السريع'
 
   return (
     <>
-      <nav className={styles.nav} aria-label="التنقل السريع">
+      <nav className={styles.nav} aria-label={navigationLabel}>
         {items.map(({ href, label, Icon }) => {
-          const destination = href.split('?')[0]
-          const active =
-            destination === '/'
-              ? pathname === '/'
-              : pathname === destination || pathname.startsWith(`${destination}/`)
+          const destination = href.split('?')[0] ?? href
+          const active = destination === activeHref
 
           return (
             <Link
               key={href}
               href={href}
               className={`${styles.item} ${active ? styles.active : ''}`}
-              aria-label={label}
               aria-current={active ? 'page' : undefined}
             >
               <span className={styles.iconWrap} aria-hidden="true">
-                <Icon size={20} />
+                <Icon size={21} />
               </span>
               <span className={styles.label}>{label}</span>
             </Link>
           )
         })}
+
+        <button
+          type="button"
+          className={`${styles.item} ${styles.moreItem} ${activeHref ? '' : styles.moreContext}`}
+          onClick={() => window.dispatchEvent(new CustomEvent('eah:open-menu'))}
+          aria-label="فتح القائمة الرئيسية"
+          aria-haspopup="dialog"
+          aria-controls="eah-menu-drawer"
+        >
+          <span className={styles.iconWrap} aria-hidden="true">
+            <MenuIcon size={21} />
+          </span>
+          <span className={styles.label}>المزيد</span>
+        </button>
       </nav>
       <div className={styles.bottomSpacer} aria-hidden="true" />
     </>

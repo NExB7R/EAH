@@ -30,6 +30,12 @@ export default function FloatingCapsule({ session, contactLinks }: Props) {
   const pathname = usePathname()
 
   useEffect(() => {
+    const openMenu = () => setDrawerOpen(true)
+    window.addEventListener('eah:open-menu', openMenu)
+    return () => window.removeEventListener('eah:open-menu', openMenu)
+  }, [])
+
+  useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0
       setScrolled(y > 80)
@@ -53,6 +59,7 @@ export default function FloatingCapsule({ session, contactLinks }: Props) {
   }
 
   const isLoggedIn = !!session
+  const isBusinessDetail = pathname === '/businesses' || pathname.startsWith('/businesses/')
 
   if (!mounted) return null
 
@@ -67,10 +74,11 @@ export default function FloatingCapsule({ session, contactLinks }: Props) {
           <div className={styles.right}>
             <button
               type="button"
-              className={`${styles.iconBtn} ${styles.iconPrimary}`}
+              className={`${styles.iconBtn} ${styles.iconPrimary} ${isBusinessDetail ? '' : styles.mobileDockMenuButton}`}
               onClick={() => setDrawerOpen(true)}
               aria-label="القائمة"
               aria-haspopup="dialog"
+              aria-controls="eah-menu-drawer"
               aria-expanded={drawerOpen}
             >
               <MenuIcon size={20} />

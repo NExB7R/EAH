@@ -1,3 +1,4 @@
+/* EAH mobile dock — four primary destinations and one More action. */
 .nav {
   display: none;
 }
@@ -9,65 +10,60 @@
 @media (max-width: 768px) {
   .nav {
     position: fixed;
-    inset-inline: 0;
-    bottom: 0;
+    inset-inline: max(8px, calc((100vw - 560px) / 2));
+    bottom: calc(8px + env(safe-area-inset-bottom));
     z-index: 110;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: stretch;
-    gap: 5px;
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-    border-top: 1px solid rgba(232, 199, 154, 0.16);
-    background:
-      linear-gradient(180deg, rgba(19, 8, 34, 0.96), rgba(7, 2, 13, 0.985)),
-      var(--bg-base);
+    gap: 4px;
+    min-height: 70px;
+    padding: 6px;
+    border: 1px solid rgba(232, 199, 154, 0.2);
+    border-radius: 23px;
+    background: rgba(12, 7, 22, 0.94);
     box-shadow:
-      0 -1px 0 rgba(168, 85, 247, 0.08),
-      0 -12px 34px rgba(0, 0, 0, 0.42);
-    -webkit-backdrop-filter: blur(24px) saturate(165%);
-    backdrop-filter: blur(24px) saturate(165%);
+      0 12px 34px rgba(0, 0, 0, 0.34),
+      0 2px 10px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+    backdrop-filter: blur(22px) saturate(155%);
   }
 
   .item {
-    position: relative;
     display: flex;
     min-width: 0;
-    min-height: 58px;
+    min-height: 56px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 5px 2px 4px;
+    padding: 4px 2px;
     border: 1px solid transparent;
-    border-radius: 15px;
+    border-radius: 16px;
     color: var(--text-tertiary);
+    background: transparent;
+    font-family: var(--font-body);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition:
-      color 160ms ease,
-      background 160ms ease,
-      border-color 160ms ease,
-      transform 160ms ease;
+      color 150ms ease,
+      background 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease;
   }
 
   .iconWrap {
     display: grid;
-    width: 34px;
-    height: 30px;
+    width: 27px;
+    height: 27px;
     place-items: center;
-    border: 1px solid transparent;
-    border-radius: 11px;
     color: inherit;
-    transition:
-      color 160ms ease,
-      background 160ms ease,
-      border-color 160ms ease,
-      transform 160ms ease;
   }
 
   .iconWrap svg {
-    width: 20px;
-    height: 20px;
+    width: 21px;
+    height: 21px;
   }
 
   .label {
@@ -75,10 +71,9 @@
     max-width: 100%;
     overflow: hidden;
     color: inherit;
-    font-family: var(--font-body);
-    font-size: 0.64rem;
+    font-size: 0.65rem;
     font-weight: 800;
-    line-height: 1.25;
+    line-height: 1.2;
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -86,7 +81,7 @@
 
   .item:hover {
     color: var(--text-primary);
-    background: rgba(168, 85, 247, 0.07);
+    background: rgba(168, 85, 247, 0.06);
   }
 
   .item:active {
@@ -94,18 +89,24 @@
   }
 
   .active {
-    border-color: rgba(232, 199, 154, 0.11);
+    border-color: rgba(232, 199, 154, 0.16);
     color: var(--gold-light);
-    background: rgba(168, 85, 247, 0.075);
+    background: linear-gradient(145deg, rgba(232, 199, 154, 0.105), rgba(168, 85, 247, 0.09));
   }
 
   .active .iconWrap {
-    border-color: rgba(232, 199, 154, 0.2);
     color: var(--gold-light);
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(232, 199, 154, 0.17), transparent 90%),
-      rgba(232, 199, 154, 0.07);
-    filter: drop-shadow(0 2px 8px rgba(232, 199, 154, 0.14));
+  }
+
+  .moreItem {
+    border-color: rgba(168, 85, 247, 0.1);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .moreContext {
+    color: var(--gold-light);
+    background: rgba(168, 85, 247, 0.105);
   }
 
   .item:focus-visible {
@@ -115,7 +116,7 @@
 
   .bottomSpacer {
     display: block;
-    height: calc(78px + env(safe-area-inset-bottom));
+    height: calc(94px + env(safe-area-inset-bottom));
     pointer-events: none;
   }
 }
@@ -123,27 +124,22 @@
 @media (max-width: 360px) {
   .nav {
     gap: 2px;
-    padding-inline: 5px;
+    padding: 5px;
+    border-radius: 20px;
   }
 
   .item {
-    min-height: 56px;
-    border-radius: 12px;
-  }
-
-  .iconWrap {
-    width: 31px;
-    height: 28px;
+    min-height: 54px;
+    border-radius: 14px;
   }
 
   .label {
-    font-size: 0.59rem;
+    font-size: 0.61rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item,
-  .iconWrap {
+  .item {
     transition: none;
   }
 }
