@@ -2,6 +2,7 @@ import 'server-only'
 import { chatCompletion } from './providers'
 import type { BusinessMetrics } from '@/lib/data/insights'
 import type { AnalysisResult } from './business-advisor'
+import { isNarrativeCopySafe } from './narrative-safety'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — AI Narrative Generator
@@ -27,11 +28,11 @@ function hourLabel(h: number): string {
   return `${h - 12} بالليل`
 }
 
-function pct(curr: number, prev: number): string {
-  if (prev === 0) return curr > 0 ? 'بدأ جديد' : 'مفيش'
-  const delta = ((curr - prev) / prev) * 100
-  const sign = delta >= 0 ? '+' : ''
-  return `${sign}${Math.round(delta)}%`
+function compareCounts(curr: number, prev: number): string {
+  if (prev === 0) return curr > 0 ? 'فيه نشاط مسجل بعد عدم وجوده في الفترة السابقة' : 'لا يوجد نشاط مسجل في الفترتين'
+  if (curr > prev) return 'أعلى من الفترة السابقة'
+  if (curr < prev) return 'أقل من الفترة السابقة'
+  return 'مثل الفترة السابقة'
 }
 
 function buildPrompt(metrics: BusinessMetrics, analysis: AnalysisResult): string {
@@ -43,10 +44,10 @@ function buildPrompt(metrics: BusinessMetrics, analysis: AnalysisResult): string
   return `أنت مستشار أعمال مصري خبير. اكتب تقرير موجز بالعامية المصرية عن نشاط تجاري.
 
 📊 الأرقام (آخر ${metrics.days} يوم):
-- زيارات: ${metrics.pageViews} (${pct(metrics.pageViews, metrics.prevPeriod.pageViews)} مقارنة بالفترة السابقة)
+- زيارات: ${metrics.pageViews} (${compareCounts(metrics.pageViews, metrics.prevPeriod.pageViews)} مقارنة بالفترة السابقة)
 - زوار فريدين: ${metrics.uniqueVisitors}
 - طلبات: ${metrics.ordersTotal} (مؤكد أو مسلّم: ${metrics.ordersConfirmed}، ملغي: ${metrics.ordersCancelled})
-- طلبات (مقارنة): ${pct(metrics.ordersTotal, metrics.prevPeriod.ordersTotal)}
+- طلبات (مقارنة): ${compareCounts(metrics.ordersTotal, metrics.prevPeriod.ordersTotal)}
 - متوسط التقييم: ${metrics.avgRating} (من ${metrics.reviewsTotal} تقييم)
 - متوسط الرد: ${metrics.avgResponseTimeMin !== null ? `${metrics.avgResponseTimeMin} دقيقة` : 'مفيش بيانات'}
 - متابعين: ${metrics.followsCount} | مفضلين: ${metrics.favoritesCount}
@@ -68,6 +69,11 @@ function buildPrompt(metrics: BusinessMetrics, analysis: AnalysisResult): string
 4. جملة تحفيزية قصيرة
 
 ⚠️ قواعد:
+- استخدم الأرقام والمؤشرات المعطاة فقط؛ ممنوع اختراع نسب أو إحصاءات سوقية أو توقعات.
+- ممنوع ذكر نسب مئوية أو ضمان زيادة المبيعات أو نسبة التحسن بسبب ميزة بعينها.
+- لا تنسب تغيرًا إلى سبب لم تثبته البيانات.
+- التوثيق بقرار الإدارة ومستقل عن الاشتراك؛ لا تربطهما.
+- لا تطلب تقييمًا إلا بعد تجربة حقيقية، ومن دون مكافأة أو خصم مقابل التقييم.
 - عامية مصرية حقيقية (مش فصحى)
 - أرقام محددة (مش كلام عام)
 - بدون إيموجي
@@ -95,7 +101,8 @@ export async function generateNarrative(
     if (!text) return null
 
     // نظف أي رموز غريبة
-    return text.replace(/^["'`]+|["'`]+$/g, '').slice(0, 600)
+    const cleaned = text.replace(/^["'`]+|["'`]+$/g, '').slice(0, 600)
+    return isNarrativeCopySafe(cleaned) ? cleaned : null
   } catch {
     return null
   }
