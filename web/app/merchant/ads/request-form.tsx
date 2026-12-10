@@ -5,19 +5,26 @@ import { useRouter } from 'next/navigation'
 import { PlusIcon, CloseIcon } from '@/components/icons'
 import { requestAd } from './actions'
 import type { SlotOption } from '@/lib/data/ads'
+import type { ActiveAdSlotPrice } from '@/lib/data/ad-pricing'
 import styles from './ads.module.css'
 
 type Props = {
   slots: SlotOption[]
+  durationPrices: ActiveAdSlotPrice[]
 }
 
-export default function RequestForm({ slots }: Props) {
+export default function RequestForm({ slots, durationPrices }: Props) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [selectedSlotId, setSelectedSlotId] = useState('')
   const [pending, startTransition] = useTransition()
   const formRef = useRef<HTMLFormElement>(null)
+  const selectedSlot = slots.find((slot) => slot.id === selectedSlotId) ?? null
+  const selectedSlotPrices = durationPrices
+    .filter((price) => price.slot_id === selectedSlotId)
+    .sort((a, b) => a.duration_days - b.duration_days)
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -35,6 +42,7 @@ export default function RequestForm({ slots }: Props) {
 
       if (result.ok) {
         formRef.current?.reset()
+        setSelectedSlotId('')
         setOpen(false)
         setSuccess('تم إرسال طلب الإعلان. تقدر تتابع حالته ومواعيده في القائمة أدناه.')
         router.refresh()
@@ -94,7 +102,13 @@ export default function RequestForm({ slots }: Props) {
 
           <div className={styles.field}>
             <label htmlFor="ad-slot">مكان الظهور *</label>
-            <select id="ad-slot" name="slotId" required defaultValue="">
+            <select
+              id="ad-slot"
+              name="slotId"
+              required
+              value={selectedSlotId}
+              onChange={(event) => setSelectedSlotId(event.target.value)}
+            >
               <option value="" disabled>اختر مكان الإعلان</option>
               {slots.map((slot) => {
                 const priceLabel =
@@ -113,6 +127,38 @@ export default function RequestForm({ slots }: Props) {
               السعة القصوى للمكان لا تعني وجود مكان شاغر في كل موعد؛ الإدارة تؤكد الإتاحة عند المراجعة.
             </span>
           </div>
+
+          {selectedSlot && (
+            <section className={styles.pricingSummary} aria-label={`أسعار مساحة ${selectedSlot.name_ar}`} aria-live="polite">
+              <div className={styles.pricingSummaryHead}>
+                <strong>أسعار المساحة المختارة</strong>
+                <span>للاسترشاد قبل إرسال الطلب</span>
+              </div>
+              <div className={styles.pricingPrices}>
+                {selectedSlot.base_price_egp > 0 ? (
+                  <div className={styles.pricingPrice}>
+                    <strong>{selectedSlot.base_price_egp.toLocaleString('ar-EG')} ج.م</strong>
+                    <span>7 أيام</span>
+                  </div>
+                ) : (
+                  <div className={styles.pricingPrice}>
+                    <strong>يُحدَّد مع الإدارة</strong>
+                    <span>7 أيام</span>
+                  </div>
+                )}
+                {selectedSlotPrices.map((price) => (
+                  <div key={price.duration_days} className={styles.pricingPrice}>
+                    <strong>{price.price_egp.toLocaleString('ar-EG')} ج.م</strong>
+                    <span>{price.duration_days} يومًا</span>
+                  </div>
+                ))}
+              </div>
+              <p className={styles.pricingDisclaimer}>
+                الأسعار المنشورة للاسترشاد؛ هذا الطلب لا يحجز المساحة ولا يثبت المبلغ. الإدارة تؤكد
+                توافر الموعد والقيمة النهائية قبل الدفع والتفعيل.
+              </p>
+            </section>
+          )}
 
           <div className={styles.field}>
             <label htmlFor="ad-title">عنوان الإعلان *</label>

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import RequestForm from './request-form'
 import { requestAd } from './actions'
 import type { SlotOption } from '@/lib/data/ads'
+import type { ActiveAdSlotPrice } from '@/lib/data/ad-pricing'
 
 const routerState = vi.hoisted(() => ({
   refresh: vi.fn(),
@@ -15,6 +16,11 @@ vi.mock('next/navigation', () => ({
 vi.mock('./actions', () => ({
   requestAd: vi.fn(),
 }))
+
+const durationPrices: ActiveAdSlotPrice[] = [
+  { slot_id: 'slot-1', duration_days: 14, price_egp: 720 },
+  { slot_id: 'slot-1', duration_days: 30, price_egp: 1350 },
+]
 
 const slots: SlotOption[] = [
   {
@@ -44,10 +50,27 @@ function openAndFillForm() {
 }
 
 describe('RequestForm reliability', () => {
+
+  it('shows the published rates for the selected placement before submission', () => {
+    render(<RequestForm slots={slots} durationPrices={durationPrices} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /طلب إعلان جديد/ }))
+    fireEvent.change(screen.getByLabelText('مكان الظهور *'), {
+      target: { value: 'slot-1' },
+    })
+
+    expect(screen.getByText(`400 ج.م`)).toBeInTheDocument()
+    expect(screen.getByText(`720 ج.م`)).toBeInTheDocument()
+    expect(screen.getByText(`1,350 ج.م`)).toBeInTheDocument()
+    expect(
+      screen.getByText(/هذا الطلب لا يحجز المساحة ولا يثبت المبلغ/),
+    ).toBeInTheDocument()
+  })
+
   it('keeps the form open and explains an unexpected server action failure', async () => {
     vi.mocked(requestAd).mockRejectedValueOnce(new Error('network unavailable'))
 
-    render(<RequestForm slots={slots} />)
+    render(<RequestForm slots={slots} durationPrices={durationPrices} />)
     openAndFillForm()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -60,7 +83,7 @@ describe('RequestForm reliability', () => {
   it('closes the form and refreshes the list only after server confirmation', async () => {
     vi.mocked(requestAd).mockResolvedValueOnce({ ok: true, id: 'ad-1' })
 
-    render(<RequestForm slots={slots} />)
+    render(<RequestForm slots={slots} durationPrices={durationPrices} />)
     openAndFillForm()
 
     await waitFor(() => expect(routerState.refresh).toHaveBeenCalledTimes(1))

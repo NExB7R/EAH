@@ -4,6 +4,7 @@ import { TagIcon } from '@/components/icons'
 import { getUserSession } from '@/lib/data/user'
 import { getMyBusiness } from '@/lib/data/merchant'
 import { getMyAds, getAdSlots } from '@/lib/data/ads'
+import { getActiveAdSlotPricing } from '@/lib/data/ad-pricing'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import RequestForm from './request-form'
@@ -19,7 +20,11 @@ export default async function MerchantAdsPage() {
   const business = await getMyBusiness(session.userId)
   if (!business) redirect('/merchant')
 
-  const [adsResult, slotsResult] = await Promise.all([getMyAds(business.id), getAdSlots()])
+  const [adsResult, slotsResult, durationPrices] = await Promise.all([
+    getMyAds(business.id),
+    getAdSlots(),
+    getActiveAdSlotPricing(),
+  ])
   const ads = adsResult.ok ? adsResult.data : []
   const slots = slotsResult.ok ? slotsResult.data : []
 
@@ -54,7 +59,7 @@ export default async function MerchantAdsPage() {
         </div>
       </section>
 
-      {adsResult.ok && slotsResult.ok && <RequestForm slots={slots} />}
+      {adsResult.ok && slotsResult.ok && <RequestForm slots={slots} durationPrices={durationPrices} />}
 
       {!slotsResult.ok && (
         <p className={styles.error} role="alert">
