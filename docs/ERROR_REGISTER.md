@@ -1,3 +1,28 @@
+## إغلاق خطأ Stylelint وتنظيف حركة زر التثبيت — 2026-12-10
+
+### STYLELINT-EMPTY-INSTALL-BLOCK-01
+**الحالة: FIXED IN CODE — QUALITY GATE PASS.**
+
+- بعد إزالة الحركة المستمرة من زر تثبيت التطبيق، بقي block فارغ `.installBtn {}` ثم قاعدة Reduced Motion منفصلة تشير إلى class لم يعد مستخدمًا.
+- أزيلت class `styles.installBtn` من JSX، والـblock الفارغ، والقاعدة اليتيمة؛ بقيت classes `iconBtn` و`iconGold` المسؤولة عن مظهر وسلوك الزر.
+- Stylelint الذي كان يفشل على CSS الفارغ نجح في التشغيل النهائي بعد التنظيف؛ لم نغيّر آلية تثبيت التطبيق.
+
+### STATUS-MOTION-REDUCTION-01
+**الحالة: FIXED IN CODE — QUALITY GATE PASS.**
+
+- أزيلت الحركة المستمرة من status/loading/notification/support/search shared states. Skeletons لا تنبض أو تتحرك باستمرار؛ حالات التحميل ثابتة.
+- بقيت انتقالات hover/press/entry قصيرة وهادئة، مع قواعد صريحة لتقليل الحركة. تم تهذيب hover scale والأزمنة المتبقية لتتطابق مع EAH timing.
+
+### Final verification — 2026-12-10
+- Quality Gate [48653378985]: **PASS — 674/674 اختبارًا عبر 122 ملفًا**؛ Webpack وTypeScript وESLint وPrettier وStylelint وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd PASS.
+- CodeQL [48653378996] وInvariants [48653379146] وContext Map [48653379222]: **PASS**.
+- ESLint: صفر errors و23 warnings غير حاجبة.
+- RLS/pgTAP: **SKIPPED** لعدم وجود قاعدة QA مستقلة؛ ليست PASS.
+- لا DB writes/migrations/seeds/cleanup أو Deploy/hosting changes.
+- HEAD الكودي: `600c3286714bd27bec7937384e126f96a9338a36`.
+
+---
+
 ## منظومة الحركة المتجاوبة ومراجعة الوصول — 2026-12-10
 
 ### RESPONSIVE-MOTION-SYSTEM-01
