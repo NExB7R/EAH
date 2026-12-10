@@ -53,6 +53,66 @@ type Props = {
   contactLinks: PublicContactLinks
 }
 
+const MENU_FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'area[href]',
+  'button:not(:disabled)',
+  'input:not(:disabled):not([type="hidden"])',
+  'select:not(:disabled)',
+  'textarea:not(:disabled)',
+  'summary',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ')
+
+/**
+ * Return the elements that participate in the drawer's actual keyboard tab order.
+ * Include native disclosure summaries, but exclude controls hidden by closed
+ * details, hidden/inert ancestors, CSS visibility, or disabled state.
+ */
+export function getMenuDrawerFocusableElements(drawer: HTMLElement | null): HTMLElement[] {
+  if (!drawer) return []
+
+  return Array.from(drawer.querySelectorAll<HTMLElement>(MENU_FOCUSABLE_SELECTOR)).filter(
+    (element) => {
+      if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') {
+        return false
+      }
+
+      if (
+        element.tagName !== 'SUMMARY' &&
+        element.closest('details:not([open])')
+      ) {
+        return false
+      }
+
+      let ancestor: HTMLElement | null = element
+      while (ancestor) {
+        if (
+          ancestor.hidden ||
+          ancestor.hasAttribute('inert') ||
+          ancestor.getAttribute('aria-hidden') === 'true'
+        ) {
+          return false
+        }
+
+        const style = window.getComputedStyle(ancestor)
+        if (
+          style.display === 'none' ||
+          style.visibility === 'hidden' ||
+          style.visibility === 'collapse'
+        ) {
+          return false
+        }
+
+        if (ancestor === drawer) break
+        ancestor = ancestor.parentElement
+      }
+
+      return true
+    },
+  )
+}
+
 type MenuItem = {
   href: string
   label: string
@@ -415,11 +475,7 @@ export default function MenuDrawer({ open, onClose, session, contactLinks }: Pro
     const drawer = drawerRef.current
     const previousBodyOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    const getFocusableElements = () =>
-      Array.from(drawer?.querySelectorAll<HTMLElement>(focusableSelector) ?? []).filter(
-        (element) => element.getAttribute('aria-disabled') !== 'true',
-      )
+    const getFocusableElements = () => getMenuDrawerFocusableElements(drawer)
 
     getFocusableElements()[0]?.focus()
 
