@@ -202,28 +202,11 @@
   height: 6px;
   border-radius: 50%;
   background: var(--purple-light);
-  animation: dotPulse 1.2s ease-in-out infinite;
 }
 
-.typing span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.typing span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes dotPulse {
-  0%,
-  60%,
-  100% {
-    opacity: 0.3;
-    transform: scale(1);
-  }
-  30% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
-}
+.typing span:nth-child(1) { opacity: 0.48; }
+.typing span:nth-child(2) { opacity: 0.72; }
+.typing span:nth-child(3) { opacity: 1; }
 
 .error {
   display: flex;

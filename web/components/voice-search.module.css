@@ -86,24 +86,10 @@
   opacity: 0;
 }
 
-.active .ring {
-  animation: ring 2s ease-out infinite;
-}
+.ring2 { inset: -14px; }
 
-.active .ring2 {
-  animation: ring 2s ease-out 0.7s infinite;
-}
-
-@keyframes ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(1.5);
-    opacity: 0;
-  }
-}
+.active .ring { opacity: 0.52; }
+.active .ring2 { opacity: 0.24; }
 
 /* ─── Labels ─── */
 .label {

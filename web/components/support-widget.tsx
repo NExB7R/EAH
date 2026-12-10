@@ -132,7 +132,7 @@ export default function SupportWidget() {
               <ShieldCheckIcon size={12} />
             </span>
             <div className={styles.bubble}>
-              <span className={styles.typing}>
+              <span className={styles.typing} role="status" aria-label="جاري الرد">
                 <span></span>
                 <span></span>
                 <span></span>
