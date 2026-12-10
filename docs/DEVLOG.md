@@ -1,3 +1,15 @@
+## [2026-12-10] EAH-012 — مزامنة حالة قائمة More في تنقل الهاتف
+
+- **النوع:** Mobile navigation accessibility + state synchronization + regression test.
+- **الخلل:** زر «المزيد» في الشريط السفلي كان يرسل حدث فتح القائمة، لكنه لا يعكس حالة الحوار الفعلية في `aria-expanded`، كما كان يعلن `aria-controls` حتى عندما تكون القائمة غير مركبة في DOM.
+- **الإصلاح:** `FloatingCapsule` ينشر حالة القائمة عبر حدث داخلي `eah:menu-state` عند الفتح والإغلاق. `MobileAppNavigation` يستمع للحالة ويحدّث `aria-expanded`، ولا يضع `aria-controls` إلا عند فتح القائمة.
+- **اختبار الانحدار:** تمت إضافة تغطية لحالات collapsed/open/closed في `mobile-app-navigation.test.tsx`.
+- **الملفات:** `web/components/floating-capsule.tsx`، `web/components/mobile-app-navigation.tsx`، `web/components/mobile-app-navigation.test.tsx`.
+- **التنفيذ:** على `main`، commits: `4db4006e`، `0c0f3f3b`، `9058f89f`.
+- **CI على HEAD `9058f89ffa0f73c909179a2278bdc65a62ffc296`:** Quality Gate `48640379638` ✅؛ 635/635 اختبارًا عبر 113 ملفًا، TypeScript، ESLint، Prettier للملفات المعدلة، Stylelint، Webpack build، QA fixture safety، production npm audit (0 vulnerabilities)، Knip وjscpd. CodeQL `48640379525` ✅، Invariants `48640379999` ✅، Context Map `48640379515` ✅.
+- **حدود التحقق:** RLS/pgTAP انتهى بتخطي خطوات إعداد قاعدة الاختبار والهجرات والاختبارات؛ SKIPPED وليس PASS لغياب قاعدة QA مستقلة. فحص Vercel الخارجي ما زال يعرض account deployment blocked؛ لا يعني فشل البناء. معاينة Netlify الخاصة لم تُفحص بصريًا هنا.
+- **الاستضافة والبيانات:** لا نشر Production أو Preview، ولا تغيير إعدادات Netlify/Vercel، ولا كتابة على Supabase أو تطبيق Migration.
+
 # DEVLOG — EAH
 
 > سجل تغييرات شامل لكل العمل على `main`.
