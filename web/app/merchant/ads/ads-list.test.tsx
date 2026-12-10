@@ -1,0 +1,48 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import AdsList from './ads-list'
+import { cancelMyAd } from './actions'
+import type { AdRow } from './types'
+
+vi.mock('./actions', () => ({
+  cancelMyAd: vi.fn(),
+}))
+
+const ad: AdRow = {
+  id: 'ad-1',
+  slot_id: 'slot-1',
+  slot_name: 'بانر الرئيسية',
+  slot_code: 'home_banner',
+  title: 'عرض افتتاح المتجر',
+  image_url: null,
+  link_url: null,
+  status: 'pending',
+  starts_at: null,
+  ends_at: null,
+  impressions: 0,
+  clicks: 0,
+  rejected_reason: null,
+  created_at: '2026-12-10T04:00:00.000Z',
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.mocked(cancelMyAd).mockReset()
+})
+
+describe('AdsList cancellation reliability', () => {
+  it('restores an optimistically hidden ad and shows an error when the action throws', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => true))
+    vi.mocked(cancelMyAd).mockRejectedValueOnce(new Error('network unavailable'))
+
+    render(<AdsList ads={[ad]} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /حذف الطلب/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'تعذر الاتصال بالخادم؛ لم يتم تأكيد حذف الطلب.',
+    )
+    expect(screen.getByRole('heading', { name: 'عرض افتتاح المتجر' })).toBeInTheDocument()
+    expect(cancelMyAd).toHaveBeenCalledWith('ad-1')
+  })
+})

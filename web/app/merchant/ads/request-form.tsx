@@ -25,7 +25,14 @@ export default function RequestForm({ slots }: Props) {
     const formData = new FormData(event.currentTarget)
 
     startTransition(async () => {
-      const result = await requestAd(formData)
+      let result: Awaited<ReturnType<typeof requestAd>>
+      try {
+        result = await requestAd(formData)
+      } catch {
+        setError('تعذر الاتصال بالخادم؛ لم يتم تأكيد إرسال الطلب. راجع قائمة إعلاناتك قبل إعادة المحاولة.')
+        return
+      }
+
       if (result.ok) {
         formRef.current?.reset()
         setOpen(false)

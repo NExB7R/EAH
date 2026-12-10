@@ -71,14 +71,23 @@ export default function AdsList({ ads }: Props) {
     setError(null)
     setRemovedIds((previous) => new Set([...previous, id]))
     startTransition(async () => {
-      const result = await cancelMyAd(id)
-      if (!result.ok) {
+      const restoreAd = () => {
         setRemovedIds((previous) => {
           const next = new Set(previous)
           next.delete(id)
           return next
         })
-        setError(result.error)
+      }
+
+      try {
+        const result = await cancelMyAd(id)
+        if (!result.ok) {
+          restoreAd()
+          setError(result.error)
+        }
+      } catch {
+        restoreAd()
+        setError('تعذر الاتصال بالخادم؛ لم يتم تأكيد حذف الطلب. حدّث القائمة وحاول مرة أخرى.')
       }
     })
   }
