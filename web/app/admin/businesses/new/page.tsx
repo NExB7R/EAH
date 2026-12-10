@@ -21,11 +21,11 @@ export default async function NewBusinessPage() {
 
   const ownerOptions: OwnerOption[] = ownerLinkAvailable
     ? ownerCandidates.owners.map((owner) => ({
-    id: owner.id,
-    display_name: owner.display_name,
-    phone: owner.phone,
-    role: owner.role,
-  }))
+        id: owner.id,
+        display_name: owner.display_name,
+        phone: owner.phone,
+        role: owner.role,
+      }))
     : []
 
   return (
