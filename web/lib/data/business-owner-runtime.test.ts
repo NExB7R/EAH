@@ -4,11 +4,15 @@ import {
   isBusinessOwnerLinkRuntimeReady,
 } from './business-owner-runtime'
 
-const { createServiceClientMock } = vi.hoisted(() => ({
+const { createServiceClientMock, requireAdminMock } = vi.hoisted(() => ({
   createServiceClientMock: vi.fn(),
+  requireAdminMock: vi.fn(),
 }))
 
 vi.mock('server-only', () => ({}))
+vi.mock('@/lib/auth/admin', () => ({
+  requireAdmin: requireAdminMock,
+}))
 vi.mock('@/lib/supabase/service', () => ({
   createServiceClient: createServiceClientMock,
 }))
@@ -42,6 +46,7 @@ function setupRuntime({
 describe('business owner-link runtime marker', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    requireAdminMock.mockResolvedValue({ ok: true, userId: 'admin-id' })
   })
 
   it('accepts only the exact enabled marker after legacy trigger removal', () => {
@@ -88,6 +93,13 @@ describe('business owner-link runtime marker', () => {
 
     setupRuntime({ reject: true })
     await expect(isBusinessOwnerLinkRuntimeReady()).resolves.toBe(false)
+  })
+
+
+  it('does not construct a service client when the caller is not an admin', async () => {
+    requireAdminMock.mockResolvedValue({ ok: false })
+    await expect(isBusinessOwnerLinkRuntimeReady()).resolves.toBe(false)
+    expect(createServiceClientMock).not.toHaveBeenCalled()
   })
 
   it('fails closed when the service client cannot be created', async () => {
