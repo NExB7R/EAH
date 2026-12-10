@@ -1,4 +1,5 @@
 import { createPublicClient } from '@/lib/supabase/public'
+import { mapSlotInventory, type SlotInventoryResult } from '@/lib/ads/slot-inventory'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Subscriptions Data
@@ -78,19 +79,32 @@ export async function getSubscriptionPlans(): Promise<SubscriptionPlan[]> {
   })) as SubscriptionPlan[]
 }
 
-export async function getAdSlots(): Promise<AdSlot[]> {
-  const supabase = createPublicClient()
-  const { data, error } = await supabase
-    .from('ad_slots')
-    .select('id, code, name_ar, description, base_price_egp, max_concurrent, display_order')
-    .eq('is_active', true)
-    .order('display_order', { ascending: true })
+export async function getAdSlots(): Promise<SlotInventoryResult<AdSlot>> {
+  try {
+    const supabase = createPublicClient()
+    const query = await supabase
+      .from('ad_slots')
+      .select('id, code, name_ar, description, base_price_egp, max_concurrent, display_order')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true })
 
-  if (error) return []
-  return (data ?? []).map((s) => ({
-    ...s,
-    base_price_egp: Number(s.base_price_egp),
-  })) as AdSlot[]
+    const result = mapSlotInventory(query, (slot) => ({
+      ...slot,
+      base_price_egp: Number(slot.base_price_egp),
+    })) as SlotInventoryResult<AdSlot>
+
+    if (!result.ok) {
+      console.error('[subscriptions] active ad slot read failed:', query.error?.message ?? 'unknown error')
+    }
+
+    return result
+  } catch (error) {
+    console.error(
+      '[subscriptions] public ad slot reader unavailable:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { ok: false }
+  }
 }
 
 // ─── Labels ───

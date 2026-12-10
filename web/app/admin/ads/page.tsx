@@ -39,11 +39,12 @@ export default async function AdminAdsPage({
   const statusFilter = params.status ?? 'all'
   const q = (params.q ?? '').trim().toLowerCase()
 
-  const [slots, adsResult, durationPricing] = await Promise.all([
+  const [slotsResult, adsResult, durationPricing] = await Promise.all([
     getAdSlots(),
     getAllAds(),
     getAdminAdSlotPricing(),
   ])
+  const slots = slotsResult.ok ? slotsResult.data : []
   const allAds = adsResult.ok ? adsResult.data : []
   const stats = computeStats(allAds)
   const approvedAdsBySlot = new Map<string, number>()
@@ -93,6 +94,13 @@ export default async function AdminAdsPage({
         </p>
       </section>
 
+      {!slotsResult.ok && (
+        <p className={styles.error} role="alert">
+          تعذر تحميل أماكن الإعلان؛ لذلك أوقفنا عرض إعدادات الأسعار والسعة بدل عرض أرقام غير مؤكدة.
+          حدّث الصفحة وحاول مرة أخرى.
+        </p>
+      )}
+
       {adsResult.ok ? (
         <>
           <section className={styles.statsGrid} aria-label="ملخص حالات الإعلانات">
@@ -118,7 +126,11 @@ export default async function AdminAdsPage({
             </div>
           </section>
 
-          {slots.length > 0 && (
+          {slotsResult.ok && slots.length === 0 && (
+            <p className={styles.emptyAds} role="note">لا توجد مساحات إعلانية نشطة حاليًا.</p>
+          )}
+
+          {slotsResult.ok && slots.length > 0 && (
             <section className={styles.slotsSection}>
               <h2 className={styles.sectionTitle}>
                 الأماكن الإعلانية وإعداد السعر ({slots.length})

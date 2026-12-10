@@ -19,8 +19,9 @@ export default async function MerchantAdsPage() {
   const business = await getMyBusiness(session.userId)
   if (!business) redirect('/merchant')
 
-  const [adsResult, slots] = await Promise.all([getMyAds(business.id), getAdSlots()])
+  const [adsResult, slotsResult] = await Promise.all([getMyAds(business.id), getAdSlots()])
   const ads = adsResult.ok ? adsResult.data : []
+  const slots = slotsResult.ok ? slotsResult.data : []
 
   return (
     <div>
@@ -53,7 +54,14 @@ export default async function MerchantAdsPage() {
         </div>
       </section>
 
-      {adsResult.ok && <RequestForm slots={slots} />}
+      {adsResult.ok && slotsResult.ok && <RequestForm slots={slots} />}
+
+      {!slotsResult.ok && (
+        <p className={styles.error} role="alert">
+          تعذر تحميل أماكن الإعلان؛ أوقفنا إرسال طلب جديد مؤقتًا بدل عرض المساحات كأنها غير متاحة.
+          حدّث الصفحة، وإذا استمرت المشكلة تواصل مع الإدارة.
+        </p>
+      )}
 
       <p className={styles.statsNotice} role="note">
         إحصاءات المشاهدات والنقرات غير متاحة حاليًا؛ لوحة الإعلانات تعرض حالات الطلب ومواعيده فقط.
@@ -69,9 +77,11 @@ export default async function MerchantAdsPage() {
           Icon={TagIcon}
           title="مفيش إعلانات لسه"
           description={
-            slots.length > 0
-              ? 'ابدأ بطلب إعلان من المساحات النشطة أعلى الصفحة.'
-              : 'تابع صفحة الإعلانات أو تواصل مع الإدارة لمعرفة موعد إتاحة المساحات.'
+            !slotsResult.ok
+              ? 'تعذر التحقق من إتاحة المساحات الآن؛ حدّث الصفحة أو تواصل مع الإدارة.'
+              : slots.length > 0
+                ? 'ابدأ بطلب إعلان من المساحات النشطة أعلى الصفحة.'
+                : 'تابع صفحة الإعلانات أو تواصل مع الإدارة لمعرفة موعد إتاحة المساحات.'
           }
         />
       ) : (

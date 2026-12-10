@@ -1,6 +1,7 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { getAdServingLimit } from '@/lib/ads/slot-capacity'
+import { mapSlotInventory, type SlotInventoryResult } from '@/lib/ads/slot-inventory'
 import { createServiceClient } from '@/lib/supabase/service'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/auth/admin'
@@ -55,7 +56,7 @@ export type AdminAd = MerchantAd & {
   business_id: string
 }
 
-export type AdsReadResult<T> = { ok: true; data: T[] } | { ok: false }
+export type AdsReadResult<T> = SlotInventoryResult<T>
 
 // ─── Public: إعلانات نشطة لـ slot معين ───
 
@@ -283,17 +284,31 @@ export type SlotOption = {
   max_concurrent: number
 }
 
-export async function getAdSlots(): Promise<SlotOption[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from('ad_slots')
-    .select('id, code, name_ar, description, base_price_egp, max_concurrent')
-    .eq('is_active', true)
-    .order('display_order', { ascending: true })
+export async function getAdSlots(): Promise<AdsReadResult<SlotOption>> {
+  try {
+    const supabase = await createClient()
+    const query = await supabase
+      .from('ad_slots')
+      .select('id, code, name_ar, description, base_price_egp, max_concurrent')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true })
 
-  return (data ?? []).map((slot) => ({
-    ...slot,
-    base_price_egp: Number(slot.base_price_egp ?? 0),
-    max_concurrent: Number(slot.max_concurrent ?? 1),
-  })) as SlotOption[]
+    const result = mapSlotInventory(query, (slot) => ({
+      ...slot,
+      base_price_egp: Number(slot.base_price_egp ?? 0),
+      max_concurrent: Number(slot.max_concurrent ?? 1),
+    })) as SlotInventoryResult<SlotOption>
+
+    if (!result.ok) {
+      console.error('[ads] active ad slot read failed:', query.error?.message ?? 'unknown error')
+    }
+
+    return result
+  } catch (error) {
+    console.error(
+      '[ads] active ad slot reader unavailable:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { ok: false }
+  }
 }

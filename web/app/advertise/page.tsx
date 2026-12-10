@@ -54,10 +54,11 @@ const BOOKING_STEPS = [
 ]
 
 export default async function AdvertisePage() {
-  const [slots, durationPrices] = await Promise.all([
+  const [slotsResult, durationPrices] = await Promise.all([
     getAdSlots(),
     getActiveAdSlotPricing(),
   ])
+  const slots = slotsResult.ok ? slotsResult.data : []
 
   return (
     <main className={styles.page}>
@@ -66,7 +67,7 @@ export default async function AdvertisePage() {
         title="أعلن معانا"
         Icon={TrendingUpIcon}
         tone="orange"
-        count={slots.length}
+        count={slotsResult.ok ? slots.length : undefined}
         countLabel="مساحة نشطة"
         showNav={false}
       />
@@ -99,10 +100,23 @@ export default async function AdvertisePage() {
               نعرض المساحات المفعّلة في النظام فقط. الإتاحة الفعلية للموعد تُؤكَّد عند مراجعة طلب البايع. لا نعرض أماكن مستقبلية أو أسعارًا غير معتمدة.
             </p>
           </div>
-          <span className={styles.inventoryCount}>{slots.length} مساحة</span>
+          <span className={styles.inventoryCount}>
+            {slotsResult.ok ? `${slots.length} مساحة` : 'الإتاحة غير متاحة مؤقتًا'}
+          </span>
         </div>
 
-        {slots.length > 0 ? (
+        {!slotsResult.ok ? (
+          <div className={styles.inventoryError} role="alert">
+            <h3>تعذر تحميل المساحات الإعلانية</h3>
+            <p>
+              لم نتمكن من قراءة الإتاحة الآن. هذا لا يعني أن المساحات غير متاحة؛ حدّث الصفحة أو
+              تواصل مع فريق EAH للتأكد من الحالة.
+            </p>
+            <Link href="/contact" className={styles.cardCta}>
+              تواصل معانا <ArrowLeftIcon size={14} />
+            </Link>
+          </div>
+        ) : slots.length > 0 ? (
           <div className={styles.grid}>
             {slots.map((slot) => {
               const Icon = SLOT_ICON[slot.code] ?? HomeIcon

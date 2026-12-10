@@ -595,3 +595,45 @@
     padding-inline-start: 18px;
   }
 }
+
+
+.inventoryError {
+  display: flex;
+  max-width: 620px;
+  min-height: 180px;
+  margin: 0 auto;
+  padding: 24px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid rgba(252, 165, 165, 0.28);
+  border-radius: var(--radius-20);
+  background: rgba(252, 165, 165, 0.045);
+  text-align: center;
+}
+
+.inventoryError h3,
+.inventoryError p {
+  margin: 0;
+}
+
+.inventoryError h3 {
+  color: #fca5a5;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.inventoryError p {
+  max-width: 480px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+  .inventoryError {
+    min-height: 0;
+    padding: 22px 16px;
+  }
+}
