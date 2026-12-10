@@ -74,9 +74,11 @@ export function getMenuDrawerFocusableElements(drawer: HTMLElement | null): HTML
 
   return Array.from(drawer.querySelectorAll<HTMLElement>(MENU_FOCUSABLE_SELECTOR)).filter(
     (element) => {
+      const explicitTabIndex = element.getAttribute('tabindex')
       if (
         element.matches(':disabled') ||
-        element.tabIndex < 0 ||
+        (explicitTabIndex !== null && Number(explicitTabIndex) < 0) ||
+        (element.tagName !== 'SUMMARY' && element.tabIndex < 0) ||
         element.getAttribute('aria-disabled') === 'true'
       ) {
         return false
