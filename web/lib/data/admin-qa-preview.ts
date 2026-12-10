@@ -2,6 +2,7 @@ import 'server-only'
 import { headers } from 'next/headers'
 import { getUserSession } from './user'
 import { getAdminQaPreviewBusinesses, getAdminQaPreviewOffers } from './businesses'
+import type { Business, Offer } from './businesses'
 import { canPreviewQaHomepage } from './published-business-pool'
 
 export { mergeQaPreviewById } from './admin-qa-preview-utils'
@@ -10,9 +11,15 @@ export { mergeQaPreviewById } from './admin-qa-preview-utils'
  * Resolve an explicit QA preview request against the current session and Host.
  * The service-role readers run only after the private preview gate passes.
  */
-export async function getAdminQaPreviewData(requested: boolean) {
+export type QaPreviewData = {
+  enabled: boolean
+  businesses: Business[]
+  offers: Offer[]
+}
+
+export async function getAdminQaPreviewData(requested: boolean): Promise<QaPreviewData> {
   if (!requested) {
-    return { enabled: false, businesses: [], offers: [] } as const
+    return { enabled: false, businesses: [], offers: [] }
   }
 
   const [session, requestHeaders] = await Promise.all([
@@ -25,13 +32,13 @@ export async function getAdminQaPreviewData(requested: boolean) {
     process.env.NEXT_PUBLIC_SITE_URL,
     requestHeaders.get('host'),
   )
-  if (!enabled) return { enabled: false, businesses: [], offers: [] } as const
+  if (!enabled) return { enabled: false, businesses: [], offers: [] }
 
   const [businesses, offers] = await Promise.all([
-    getAdminQaPreviewBusinesses(true, 100).catch(() => []),
-    getAdminQaPreviewOffers(true, 50).catch(() => []),
+    getAdminQaPreviewBusinesses(true, 100).catch((): Business[] => []),
+    getAdminQaPreviewOffers(true, 50).catch((): Offer[] => []),
   ])
 
-  return { enabled: true, businesses, offers } as const
+  return { enabled: true, businesses, offers }
 }
 
