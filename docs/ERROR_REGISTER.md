@@ -1290,3 +1290,14 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **SHA:** `fbfe43ea98da602bd22536ae91b3b5b16efef85a`. **Quality Gate [48539413784]:** 108 ملف اختبار / 610 اختبارات ناجحة؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وProduction/full-tree npm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48539413579] وInvariants [48539413865] وContext Map [48539413621]:** نجحت.
 - فحص Prettier لكامل المستودع ما زال يسجل formatting debt قديمًا لكنه informational؛ فحص الملفات المعدّلة ناجح. jscpd سجل 94 clone مع نجاح الخطوة، فلا يعني ذلك خلو المستودع من التكرار.
 - تخطت خطوات RLS/pgTAP الفعلية لعدم وجود قاعدة QA مستقلة، ولم يُنفذ Playwright أو تحقق المعاينة الخاصة. لا توجد كتابة على Supabase، ولا تغييرات في إعدادات Netlify/Vercel، ولا نشر؛ لا تُحوّل المعاينة إلى Public.
+
+## ADS-SLOT-INVENTORY-READ-FAILURE-01 — 2026-12-10
+
+**الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE + CODEQL + INVARIANTS + CONTEXT MAP PASSED; PRIVATE PREVIEW VERIFY PENDING.**
+
+- كانت قراءتا مخزون المساحات في `web/lib/data/ads.ts` و`web/lib/data/subscriptions.ts` تعيدان `[]` عند فشل استعلام `ad_slots`؛ كان ذلك يجعل الواجهات تخلط بين «لا توجد مساحات نشطة» وبين «تعذر قراءة المخزون».
+- أُضيف `web/lib/ads/slot-inventory.ts` لتوحيد النتيجة إلى نجاح مع قائمة (قد تكون فارغة) أو فشل واضح. أضيفت اختبارات للحالة الفارغة الناجحة، وفشل القراءة، وتحويل البيانات.
+- جرى تكييف الصفحات العامة وصفحة البداية ولوحتي البايع والأدمن. عند الفشل تظهر رسالة مناسبة، ويتوقف نموذج الطلب ومحرر الأسعار، وتُخفى مواضع الصفحة الرئيسية الاختيارية بدل إظهار مخزون غير مؤكد.
+- **SHA:** `fe507c75191692849ed4c920d8199c1f4517e69e`. **Quality Gate [48540682474]:** 109 ملفات / 613 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48540682400] وInvariants [48540682450] وContext Map [48540682510]:** نجحت.
+- Prettier لكامل المستودع ما زال يرصد formatting debt قديمًا غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone مع نجاح الخطوة.
+- تخطت RLS/pgTAP الفعلية لعدم وجود قاعدة QA مستقلة، ولم ينفذ Playwright أو التحقق البصري على المعاينة الخاصة. لا توجد تغييرات DB أو hosting أو deployment.
