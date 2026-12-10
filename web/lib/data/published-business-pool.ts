@@ -48,6 +48,13 @@ export function isQaFixtureBusinessSlug(slug: unknown): boolean {
   return typeof slug === 'string' && /^(?:demo-|(?:eah-)?qa-test-)/i.test(slug)
 }
 
+/** Recognize a QA activity returned through a PostgREST one-to-one or one-to-many relation. */
+export function isQaFixtureBusinessRelation(relation: unknown): boolean {
+  const business = Array.isArray(relation) ? relation[0] : relation
+  if (typeof business !== 'object' || business === null) return false
+  return isQaFixtureBusinessSlug((business as { slug?: unknown }).slug)
+}
+
 /** Defense in depth for public pools after the database-level slug filters. */
 export function withoutQaFixtureBusinessRows<T extends object>(rows: T[] | null): T[] {
   return (rows ?? []).filter(
