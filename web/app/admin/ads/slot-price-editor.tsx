@@ -69,16 +69,21 @@ export default function SlotPriceEditor({
     setFeedback(null)
     setFailed(false)
     startTransition(async () => {
-      const result = await updateAdSlotBasePrice(slot.id, nextPrice, reviewNote.trim())
-      if (!result.ok) {
-        setFailed(true)
-        setFeedback(result.error)
-        return
-      }
+      try {
+        const result = await updateAdSlotBasePrice(slot.id, nextPrice, reviewNote.trim())
+        if (!result.ok) {
+          setFailed(true)
+          setFeedback(result.error)
+          return
+        }
 
-      setSavedPrice(nextPrice)
-      setPrice(String(nextPrice))
-      setFeedback('تم حفظ السعر الأسبوعي وتسجيل مراجعته')
+        setSavedPrice(nextPrice)
+        setPrice(String(nextPrice))
+        setFeedback('تم حفظ السعر الأسبوعي وتسجيل مراجعته')
+      } catch {
+        setFailed(true)
+        setFeedback('تعذر الاتصال بالخادم؛ لم يتم تأكيد حفظ السعر. حدّث الصفحة وتحقق من السعر الحالي قبل إعادة المحاولة.')
+      }
     })
   }
 
@@ -101,31 +106,36 @@ export default function SlotPriceEditor({
     setDurationFailed(false)
     setDurationFeedback(null)
     startTransition(async () => {
-      const result = await updateAdSlotDurationPrice({
-        slotId: slot.id,
-        durationDays,
-        priceEgp: nextPrice,
-        reviewNote: reviewNote.trim(),
-      })
-      if (!result.ok) {
-        setDurationFailed(true)
-        setDurationFeedback(result.error)
-        return
-      }
+      try {
+        const result = await updateAdSlotDurationPrice({
+          slotId: slot.id,
+          durationDays,
+          priceEgp: nextPrice,
+          reviewNote: reviewNote.trim(),
+        })
+        if (!result.ok) {
+          setDurationFailed(true)
+          setDurationFeedback(result.error)
+          return
+        }
 
-      setDurationDrafts((previous) =>
-        previous.map((item) =>
-          item.durationDays === durationDays
-            ? {
-                ...item,
-                savedPrice: nextPrice,
-                isActive: true,
-                reviewedAt: new Date().toISOString(),
-              }
-            : item,
-        ),
-      )
-      setDurationFeedback(`تم حفظ سعر ${durationDays} يومًا وتسجيل المراجعة`)
+        setDurationDrafts((previous) =>
+          previous.map((item) =>
+            item.durationDays === durationDays
+              ? {
+                  ...item,
+                  savedPrice: nextPrice,
+                  isActive: true,
+                  reviewedAt: new Date().toISOString(),
+                }
+              : item,
+          ),
+        )
+        setDurationFeedback(`تم حفظ سعر ${durationDays} يومًا وتسجيل المراجعة`)
+      } catch {
+        setDurationFailed(true)
+        setDurationFeedback('تعذر الاتصال بالخادم؛ لم يتم تأكيد حفظ سعر المدة. حدّث الصفحة وتحقق من السعر قبل إعادة المحاولة.')
+      }
     })
   }
 
@@ -201,7 +211,7 @@ export default function SlotPriceEditor({
       </label>
 
       {feedback && (
-        <p className={failed ? styles.priceError : styles.priceSuccess} role="status">
+        <p className={failed ? styles.priceError : styles.priceSuccess} role={failed ? 'alert' : 'status'}>
           {failed ? <AlertIcon size={14} /> : <CheckIcon size={14} />}
           <span>{feedback}</span>
         </p>
@@ -268,7 +278,7 @@ export default function SlotPriceEditor({
             {durationFeedback && (
               <p
                 className={durationFailed ? styles.priceError : styles.priceSuccess}
-                role="status"
+                role={durationFailed ? 'alert' : 'status'}
               >
                 {durationFailed ? <AlertIcon size={14} /> : <CheckIcon size={14} />}
                 <span>{durationFeedback}</span>
@@ -277,7 +287,7 @@ export default function SlotPriceEditor({
           </>
         ) : (
           <p className={styles.durationUnavailable} role="status">
-            تسعير المدد الإضافية غير مفعّل بعد. يلزم تطبيق ترحيل التسعير واختباره على قاعدة غير إنتاجية قبل إتاحة التعديل.
+            تعذر تحميل إعدادات أسعار المدد الإضافية. لم نعرض أسعارًا تقديرية؛ حدّث الصفحة أو راجع جاهزية جدول التسعير قبل تعديل هذه المدد.
           </p>
         )}
       </details>

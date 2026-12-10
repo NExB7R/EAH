@@ -71,29 +71,36 @@ export async function getAdminAdSlotPricing(): Promise<AdminAdSlotPricingResult>
     return { available: false, prices: [] }
   }
 
-  const { data, error } = await supabase
-    .from('ad_slot_pricing')
-    .select('id, slot_id, duration_days, price_egp, is_active, reviewed_at, reviewed_by, review_note')
-    .order('slot_id', { ascending: true })
-    .order('duration_days', { ascending: true })
+  try {
+    const { data, error } = await supabase
+      .from('ad_slot_pricing')
+      .select('id, slot_id, duration_days, price_egp, is_active, reviewed_at, reviewed_by, review_note')
+      .order('slot_id', { ascending: true })
+      .order('duration_days', { ascending: true })
 
-  if (error) {
-    // Missing service-role grants indicate that the reviewed pricing migration is not applied.
-    console.error('[ad-pricing] admin rates unavailable:', error.message)
+    if (error) {
+      console.error('[ad-pricing] admin rates unavailable:', error.message)
+      return { available: false, prices: [] }
+    }
+
+    return {
+      available: true,
+      prices: (data ?? []).map((row) => ({
+        id: row.id,
+        slot_id: row.slot_id,
+        duration_days: row.duration_days,
+        price_egp: Number(row.price_egp),
+        is_active: row.is_active,
+        reviewed_at: row.reviewed_at,
+        reviewed_by: row.reviewed_by,
+        review_note: row.review_note,
+      })),
+    }
+  } catch (error) {
+    console.error(
+      '[ad-pricing] admin rate reader unavailable:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
     return { available: false, prices: [] }
-  }
-
-  return {
-    available: true,
-    prices: (data ?? []).map((row) => ({
-    id: row.id,
-    slot_id: row.slot_id,
-    duration_days: row.duration_days,
-    price_egp: Number(row.price_egp),
-    is_active: row.is_active,
-    reviewed_at: row.reviewed_at,
-    reviewed_by: row.reviewed_by,
-    review_note: row.review_note,
-    })),
   }
 }
