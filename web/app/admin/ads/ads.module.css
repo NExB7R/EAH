@@ -999,3 +999,12 @@
 .slotCapacity[data-at-capacity='true'] span:last-child {
   color: #fdba74;
 }
+
+
+.slotCapacityNote {
+  margin: -5px 0 13px;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.65;
+}

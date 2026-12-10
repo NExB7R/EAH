@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
 import { apiLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { resolveAdApprovalSchedule } from '@/lib/ads/approval-schedule'
+import { resolveAdSlotApprovalAvailability } from '@/lib/ads/slot-approval'
 import { createNotification } from '@/lib/notifications/server'
 import { parseCairoLocalDateTime } from '@/lib/utils/timezone'
 import { logAudit } from '@/lib/logging/audit'
@@ -303,7 +304,7 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
 
   const { data: existingAd, error: readError } = await auth.adminDb
     .from('ads')
-    .select('starts_at, ends_at')
+    .select('slot_id, starts_at, ends_at')
     .eq('id', parsedId.data)
     .eq('status', 'pending')
     .maybeSingle()
@@ -312,6 +313,25 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
     return { ok: false, error: 'تعذر قراءة مواعيد الطلب. حدّث الصفحة وحاول تاني.' }
   }
   if (!existingAd) return invalidTransition()
+
+  const { data: approvalSlot, error: slotReadError } = await auth.adminDb
+    .from('ad_slots')
+    .select('id, is_active')
+    .eq('id', existingAd.slot_id)
+    .maybeSingle()
+  const slotAvailability = resolveAdSlotApprovalAvailability({
+    slot: approvalSlot ? { is_active: approvalSlot.is_active } : null,
+    hasError: Boolean(slotReadError),
+  })
+  if (!slotAvailability.ok) {
+    return {
+      ok: false,
+      error:
+        slotAvailability.reason === 'read_error'
+          ? 'تعذر التحقق من حالة مساحة الإعلان. حدّث الصفحة وحاول مرة أخرى.'
+          : 'المساحة الإعلانية متوقفة أو غير موجودة. أعد تفعيلها قبل اعتماد الإعلان.',
+    }
+  }
 
   const schedule = resolveAdApprovalSchedule({
     requestedStart: parsed.data.startsAt,
@@ -339,6 +359,7 @@ export async function approveAd(id: string, formData: FormData): Promise<Result>
       rejected_reason: null,
     })
     .eq('id', parsedId.data)
+    .eq('slot_id', existingAd.slot_id)
     .eq('status', 'pending')
     .select('id')
     .maybeSingle()
@@ -448,7 +469,7 @@ export async function resumeAd(id: string, formData: FormData): Promise<Result> 
 
   const { data: pausedAd, error: readError } = await auth.adminDb
     .from('ads')
-    .select('starts_at, ends_at')
+    .select('slot_id, starts_at, ends_at')
     .eq('id', parsedId.data)
     .eq('status', 'paused')
     .maybeSingle()
@@ -457,6 +478,25 @@ export async function resumeAd(id: string, formData: FormData): Promise<Result> 
     return { ok: false, error: 'تعذر التحقق من موعد الإعلان. حدّث الصفحة وحاول تاني.' }
   }
   if (!pausedAd) return invalidTransition()
+
+  const { data: resumeSlot, error: slotReadError } = await auth.adminDb
+    .from('ad_slots')
+    .select('id, is_active')
+    .eq('id', pausedAd.slot_id)
+    .maybeSingle()
+  const slotAvailability = resolveAdSlotApprovalAvailability({
+    slot: resumeSlot ? { is_active: resumeSlot.is_active } : null,
+    hasError: Boolean(slotReadError),
+  })
+  if (!slotAvailability.ok) {
+    return {
+      ok: false,
+      error:
+        slotAvailability.reason === 'read_error'
+          ? 'تعذر التحقق من حالة مساحة الإعلان. حدّث الصفحة وحاول مرة أخرى.'
+          : 'المساحة الإعلانية متوقفة أو غير موجودة. أعد تفعيلها قبل استئناف الإعلان.',
+    }
+  }
 
   const schedule = resolveAdApprovalSchedule({
     requestedStart: parsed.data.startsAt,
@@ -482,6 +522,7 @@ export async function resumeAd(id: string, formData: FormData): Promise<Result> 
       ends_at: schedule.endsAt?.toISOString() ?? null,
     })
     .eq('id', parsedId.data)
+    .eq('slot_id', pausedAd.slot_id)
     .eq('status', 'paused')
 
   updateQuery = pausedAd.starts_at

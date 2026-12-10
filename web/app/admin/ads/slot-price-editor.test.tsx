@@ -79,6 +79,18 @@ describe('SlotPriceEditor reliability', () => {
     expect(durationInput).toHaveValue(720)
   })
 
+  it('labels the capacity figure as advisory rather than a reservation', () => {
+    renderEditor()
+
+    expect(screen.getByText('إعلانات بحالة نشطة')).toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'لا يحجز مواعيد ولا يتحقق من تداخل الفترات',
+    )
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'حماية ذرية على مستوى قاعدة البيانات',
+    )
+  })
+
   it('does not describe every pricing read failure as a missing migration', () => {
     renderEditor(false)
 

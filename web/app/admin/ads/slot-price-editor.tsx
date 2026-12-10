@@ -150,10 +150,14 @@ export default function SlotPriceEditor({
       {slot.description && <p className={styles.slotDesc}>{slot.description}</p>}
 
       <div className={styles.slotCapacity} data-at-capacity={liveAdsCount >= slot.max_concurrent}>
-        <span>الحجوزات المعتمدة</span>
+        <span>إعلانات بحالة نشطة</span>
         <strong>{liveAdsCount.toLocaleString('ar-EG')} / {slot.max_concurrent.toLocaleString('ar-EG')}</strong>
-        <span>{liveAdsCount >= slot.max_concurrent ? 'وصلت السعة المعتمدة' : 'توجد سعة اعتماد متبقية'}</span>
+        <span>{liveAdsCount >= slot.max_concurrent ? 'بلغ العدد الحد المسجل' : 'العدد أقل من الحد المسجل'}</span>
       </div>
+      <p className={styles.slotCapacityNote} role="note">
+        العدد إرشادي حسب حالة الإعلان فقط؛ لا يحجز مواعيد ولا يتحقق من تداخل الفترات. راجع جدول
+        المواعيد قبل الاعتماد. منع الاعتماد المتزامن فوق السعة يحتاج حماية ذرية على مستوى قاعدة البيانات.
+      </p>
 
       <div className={styles.slotPrice}>
         {savedPrice > 0 ? (
