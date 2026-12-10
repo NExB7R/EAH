@@ -1,3 +1,19 @@
+## QA-PRIVATE-FIXTURE-PREVIEW-01 — 2026-12-10
+
+**الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE / CODEQL / INVARIANTS / CONTEXT MAP PASS; PRIVATE PREVIEW VISUAL VERIFY PENDING.**
+
+- كانت معاينة Fixtures المنشورة في الصفحات العامة تتطلب دور `super_admin` داخل EAH، كما كانت روابط المعاينة مخفية من قائمة الزائر. هذا منع اختبار الواجهة كزائر/مشتري/بايع على بيئة المعاينة.
+- أضيفت بوابة server-side تتحقق من طلب `qaPreview=1` ومن تطابق العنوان المضبوط حرفيًا `https://main--eah-app.netlify.app` مع ترويسة Host `main--eah-app.netlify.app`. يظل مسار `super_admin` قائمًا، وتظل علامة التطوير المحلي محصورة في `NODE_ENV=development`.
+- تم جعل قارئ QA مركزيًا و`server-only`، ثم تمرير حالة إتاحة الروابط فقط كقيمة Boolean إلى القائمة. لا تكفي query string أو إظهار الروابط وحدهما لتجاوز البوابة في السيرفر.
+- إسقاط قراءة تفاصيل QA يزيل `contacts` و`contactOptions` ويوقف flags الطلب وWhatsApp والطلب الإلكتروني. صفحات المعاينة لا تعرض التقييمات أو التعليقات أو إجراءات التفاعل.
+- لا تغيير على RLS أو grants أو schema أو migrations أو خدمة الإعلانات العامة. إعلانات QA المرتبطة بأنشطة QA تظل مستبعدة. بيانات `demo-*` القديمة خارج النطاق الحالي ولم تُعرض.
+- أضيفت اختبارات regression للبوابة والمضيف والتفاصيل الآمنة والقائمة. تم إصلاح أخطاء TypeScript/أنواع القوائم خلال CI، وإزالة تكرار heading من معاينة الإعلان لتحسين بنية العناوين وإصلاح اختبار القائمة.
+- **Quality Gate [48644492022]:** PASS — 646/646 اختبارًا عبر 115 ملفًا. TypeScript وESLint وPrettier وStylelint وWebpack Build وQA fixture safety وnpm audit (0 ثغرات كاملة، وإنتاج ناجح) وKnip وjscpd نجحت. **CodeQL [48644491643] وInvariants [48644491858] وContext Map [48644491685]:** PASS.
+- **قيد تحقق:** خطوات RLS/pgTAP الفعلية SKIPPED لعدم وجود قاعدة QA غير إنتاجية مستقلة؛ لا تعتبر RLS PASS. التحقق البصري من رابط المعاينة الخاصة لم يُنفذ بعد. يلزم التأكد أن حماية Netlify ما زالت Private وعلى فرع main فقط.
+- **SHA:** `2d99c400b88aa29883a87c8153548edf5a1fda4c`. Vercel check الخارجي failure بسبب حظر الحساب، وليس فشل جودة الكود؛ لم يحدث deploy أو DB write.
+
+---
+
 ## MOBILE-DOCK-MENU-STATE-01 — 2026-12-10
 
 **الحالة: FIXED IN APPLICATION CODE — QUALITY GATE / CODEQL / INVARIANTS / CONTEXT MAP PASS.**
