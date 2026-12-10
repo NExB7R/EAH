@@ -1,3 +1,26 @@
+## MOBILE-DOCK-MENU-STATE-01 — 2026-12-10
+
+**الحالة: FIXED IN APPLICATION CODE — QUALITY GATE / CODEQL / INVARIANTS / CONTEXT MAP PASS.**
+
+- زر «المزيد» في الشريط السفلي كان يطلق حدث فتح القائمة لكن لا يعكس حالة الحوار الحقيقية في `aria-expanded`، كما كانت `aria-controls` تشير إلى عنصر لا يكون موجودًا عندما تكون القائمة مغلقة.
+- تم نشر حالة فتح/إغلاق القائمة من `FloatingCapsule` إلى `MobileAppNavigation` عبر حدث `eah:menu-state`. أصبح `aria-expanded` متزامنًا، وأصبح `aria-controls` مشروطًا بوجود القائمة.
+- أضيف اختبار regression يغطي الحالة المغلقة والمفتوحة والعودة للإغلاق.
+- Quality Gate `48640379638` ✅ — 635/635 اختبارًا عبر 113 ملفًا؛ CodeQL `48640379525` ✅؛ Invariants `48640379999` ✅؛ Context Map `48640379515` ✅.
+- لا تغيير على DB أو إعدادات الاستضافة. RLS/pgTAP تخطّى لغياب قاعدة QA مستقلة؛ لا يعتبر PASS.
+
+---
+
+## PWA-MANIFEST-401-01 — 2026-12-10
+
+**الحالة: SOURCE AUTH GUARD NOT RESPONSIBLE; HOST RESPONSE HEADERS REQUIRED.**
+
+- `web/app/manifest.ts` يولد مسار `/manifest.webmanifest`.
+- `web/middleware.ts` يحمي فقط بادئات `/account` و`/merchant` و`/admin` و`/notifications`. مسار Manifest عام، لذلك لا يدخل فرع فرض تسجيل الدخول ولا يستدعي `supabase.auth.getUser()`.
+- لا يوجد دليل من المصدر وحده يثبت الجهة التي أصدرت 401. حماية معاينة Netlify الخاصة احتمال قائم، لكنه غير مثبت دون Response Headers للطلب.
+- لا تعطّل Private preview ولا تغيّر إعدادات Site Protection. المطلوب قراءة Status + Response Headers للطلب `manifest.webmanifest` لتحديد طبقة الرفض.
+
+---
+
 ## LIVE-MERCHANT-ORDER-SETTINGS-READ-01 — 2026-12-09
 
 **الأولوية: P1 — LIVE POLICY TOO BROAD; FIX STAGED IN GIT; NO LIVE ROWS.**
