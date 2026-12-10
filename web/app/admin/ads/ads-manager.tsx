@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { AlertIcon, CheckIcon, CloseIcon } from '@/components/icons'
 import type { AdminAd } from '@/lib/data/ads'
+import { normalizePublicContactUrl } from '@/lib/data/public-contacts'
 import { approveAd, deleteAd, pauseAd, rejectAd, resumeAd } from './actions'
 import styles from './ads.module.css'
 
@@ -78,8 +79,12 @@ export default function AdsManager({ ads }: Props) {
   const run = (action: () => Promise<{ ok: boolean; error?: string }>) => {
     setError(null)
     startTransition(async () => {
-      const result = await action()
-      if (!result.ok) setError(result.error ?? 'تعذر تنفيذ الإجراء.')
+      try {
+        const result = await action()
+        if (!result.ok) setError(result.error ?? 'تعذر تنفيذ الإجراء.')
+      } catch {
+        setError('تعذر الاتصال بالخادم؛ لم يتم تأكيد تنفيذ الإجراء. حدّث الصفحة وتحقق من الحالة قبل إعادة المحاولة.')
+      }
     })
   }
 
@@ -96,11 +101,15 @@ export default function AdsManager({ ads }: Props) {
     const reason = String(formData.get('reason') ?? '').trim()
     setError(null)
     startTransition(async () => {
-      const result = await rejectAd(id, reason)
-      if (!result.ok) {
-        setError(result.error ?? 'تعذر رفض الإعلان.')
-      } else {
-        setRejectingId(null)
+      try {
+        const result = await rejectAd(id, reason)
+        if (!result.ok) {
+          setError(result.error ?? 'تعذر رفض الإعلان.')
+        } else {
+          setRejectingId(null)
+        }
+      } catch {
+        setError('تعذر الاتصال بالخادم؛ لم يتم تأكيد رفض الإعلان. حدّث الصفحة وتحقق من الحالة قبل إعادة المحاولة.')
       }
     })
   }
@@ -131,6 +140,8 @@ export default function AdsManager({ ads }: Props) {
         const tone = STATUS_TONE[ad.status]
         const statusLabel = STATUS_LABEL[ad.status]
         const statusTone = tone
+        const imageUrl = normalizePublicContactUrl(ad.image_url)
+        const destinationUrl = normalizePublicContactUrl(ad.link_url)
         const startsId = `ad-start-${ad.id}`
         const endsId = `ad-end-${ad.id}`
         const resumeStartsId = `ad-resume-start-${ad.id}`
@@ -154,21 +165,29 @@ export default function AdsManager({ ads }: Props) {
               </p>
             )}
 
-            {ad.image_url && (
+            {imageUrl ? (
               <p className={styles.adMeta}>
-                <a href={ad.image_url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                <a href={imageUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
                   فتح صورة الإعلان
                 </a>
               </p>
-            )}
+            ) : ad.image_url ? (
+              <p className={styles.adMeta} role="note">
+                رابط صورة الإعلان غير صالح؛ تم تعطيل فتحه.
+              </p>
+            ) : null}
 
-            {ad.link_url && (
+            {destinationUrl ? (
               <p className={styles.adMeta}>
-                <a href={ad.link_url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                <a href={destinationUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
                   معاينة رابط الوجهة
                 </a>
               </p>
-            )}
+            ) : ad.link_url ? (
+              <p className={styles.adMeta} role="note">
+                رابط الوجهة غير صالح؛ تم تعطيل فتحه.
+              </p>
+            ) : null}
 
             {ad.rejected_reason && (
               <p className={styles.rejection}>

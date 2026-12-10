@@ -28,6 +28,24 @@ const ad: AdRow = {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.mocked(cancelMyAd).mockReset()
+  it('keeps unsafe persisted creative URLs non-interactive', () => {
+    render(
+      <AdsList
+        ads={[
+          {
+            ...ad,
+            image_url: 'javascript:alert(1)',
+            link_url: 'data:text/html,unsafe',
+          },
+        ]}
+      />,
+    )
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getByText('رابط صورة الإعلان غير صالح؛ تم تعطيل فتحه.')).toBeInTheDocument()
+    expect(screen.getByText('رابط الوجهة غير صالح؛ تم تعطيل فتحه.')).toBeInTheDocument()
+  })
+
 })
 
 describe('AdsList cancellation reliability', () => {

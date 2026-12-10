@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from 'react'
 import { TagIcon, CloseIcon, CheckIcon, AlertIcon } from '@/components/icons'
 import { cancelMyAd } from './actions'
 import type { AdRow } from './types'
+import { normalizePublicContactUrl } from '@/lib/data/public-contacts'
 import styles from './ads.module.css'
 
 type Props = {
@@ -144,6 +145,8 @@ export default function AdsList({ ads }: Props) {
         <div className={styles.list}>
           {filtered.map((ad) => {
             const tone = STATUS_TONE[ad.status]
+            const imageUrl = normalizePublicContactUrl(ad.image_url)
+            const destinationUrl = normalizePublicContactUrl(ad.link_url)
             const canCancel = ad.status === 'pending' || ad.status === 'rejected'
 
             return (
@@ -162,21 +165,29 @@ export default function AdsList({ ads }: Props) {
 
                 <h3 className={styles.cardTitle}>{ad.title}</h3>
 
-                {ad.image_url && (
+                {imageUrl ? (
                   <p className={styles.cardMeta}>
-                    <a href={ad.image_url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                    <a href={imageUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
                       عرض صورة الإعلان
                     </a>
                   </p>
-                )}
+                ) : ad.image_url ? (
+                  <p className={styles.cardMeta} role="note">
+                    رابط صورة الإعلان غير صالح؛ تم تعطيل فتحه.
+                  </p>
+                ) : null}
 
-                {ad.link_url && (
+                {destinationUrl ? (
                   <p className={styles.cardMeta}>
-                    <a href={ad.link_url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                    <a href={destinationUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
                       فتح رابط الوجهة
                     </a>
                   </p>
-                )}
+                ) : ad.link_url ? (
+                  <p className={styles.cardMeta} role="note">
+                    رابط الوجهة غير صالح؛ تم تعطيل فتحه.
+                  </p>
+                ) : null}
 
                 {ad.rejected_reason && (
                   <p className={styles.rejection}>
