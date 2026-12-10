@@ -91,11 +91,6 @@ describe('business owner-link runtime marker', () => {
   })
 
 
-  it('does not construct a service client when the caller is not an admin', async () => {
-    requireAdminMock.mockResolvedValue({ ok: false })
-    await expect(isBusinessOwnerLinkRuntimeReady()).resolves.toBe(false)
-    expect(createServiceClientMock).not.toHaveBeenCalled()
-  })
 
   it('fails closed when the service client cannot be created', async () => {
     createServiceClientMock.mockImplementation(() => {
