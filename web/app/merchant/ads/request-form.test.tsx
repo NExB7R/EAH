@@ -71,7 +71,21 @@ describe('RequestForm reliability', () => {
       'aria-expanded',
       'false',
     )
-    expect(screen.getByRole('button', { name: 'طلب إعلان جديد' })).not.toHaveAttribute('aria-controls')
+    const reopenedToggle = screen.getByRole('button', { name: 'طلب إعلان جديد' })
+    expect(reopenedToggle).not.toHaveAttribute('aria-controls')
+    expect(document.getElementById('merchant-ad-request-form')).not.toBeInTheDocument()
+
+    fireEvent.click(reopenedToggle)
+    expect(screen.getByRole('button', { name: 'إغلاق نموذج طلب الإعلان' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'إغلاق النموذج' }))
+    expect(screen.getByRole('button', { name: 'طلب إعلان جديد' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
     expect(document.getElementById('merchant-ad-request-form')).not.toBeInTheDocument()
   })
 
