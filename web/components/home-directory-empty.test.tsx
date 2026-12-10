@@ -1,7 +1,10 @@
 import type { AnchorHTMLAttributes } from 'react'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import HomeDirectoryEmpty, { HomeSectionsFallback } from './home-directory-empty'
+import HomeDirectoryEmpty, {
+  HomeQaPreviewBanner,
+  HomeSectionsFallback,
+} from './home-directory-empty'
 
 vi.mock('next/link', () => ({
   default: ({
@@ -51,6 +54,36 @@ describe('HomeDirectoryEmpty', () => {
 
     expect(screen.getByRole('heading', { name: 'الدليل مش ظاهر بالكامل دلوقتي' })).toBeInTheDocument()
     expect(screen.getByText(/حصل تعذّر مؤقت أثناء تحميل الأنشطة/)).toBeInTheDocument()
+  })
+})
+
+describe('HomeQaPreviewBanner', () => {
+  it('gives visitors a public discovery link without exposing admin-only creation routes', () => {
+    render(<HomeQaPreviewBanner businessCount={12} offerCount={4} />)
+
+    expect(screen.getByText('12 نشاط · 4 عرض')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'استكشف الأنشطة الحقيقية' })).toHaveAttribute(
+      'href',
+      '/explore',
+    )
+    expect(screen.queryByRole('link', { name: 'أضف أول نشاط حقيقي' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'العودة للعرض العام' })).toHaveAttribute('href', '/')
+  })
+
+  it('shows the activity creation link only to an explicitly authorized admin view', () => {
+    render(
+      <HomeQaPreviewBanner
+        businessCount={12}
+        offerCount={4}
+        canManageBusinesses
+      />,
+    )
+
+    expect(screen.getByRole('link', { name: 'أضف أول نشاط حقيقي' })).toHaveAttribute(
+      'href',
+      '/admin/businesses/new',
+    )
+    expect(screen.queryByRole('link', { name: 'استكشف الأنشطة الحقيقية' })).not.toBeInTheDocument()
   })
 })
 

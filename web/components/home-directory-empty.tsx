@@ -194,9 +194,11 @@ export function HomeSectionsFallback() {
 export function HomeQaPreviewBanner({
   businessCount,
   offerCount,
+  canManageBusinesses = false,
 }: {
   businessCount: number
   offerCount: number
+  canManageBusinesses?: boolean
 }) {
   return (
     <aside className={styles.qaPreviewBanner} aria-label="وضع المعاينة التجريبية">
@@ -214,10 +216,17 @@ export function HomeQaPreviewBanner({
         </p>
       </div>
       <div className={styles.qaPreviewActions}>
-        <Link href="/admin/businesses/new" className={styles.qaPreviewPrimary}>
-          أضف أول نشاط حقيقي
-          <ArrowLeftIcon size={14} />
-        </Link>
+        {canManageBusinesses ? (
+          <Link href="/admin/businesses/new" className={styles.qaPreviewPrimary}>
+            أضف أول نشاط حقيقي
+            <ArrowLeftIcon size={14} />
+          </Link>
+        ) : (
+          <Link href="/explore" className={styles.qaPreviewPrimary}>
+            استكشف الأنشطة الحقيقية
+            <ArrowLeftIcon size={14} />
+          </Link>
+        )}
         <Link href="/" className={styles.qaPreviewSecondary}>
           العودة للعرض العام
         </Link>

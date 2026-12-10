@@ -258,6 +258,7 @@ async function HomeSections({
         <HomeQaPreviewBanner
           businessCount={qaPreviewBusinesses.length}
           offerCount={qaPreviewOffers.length}
+          canManageBusinesses={session?.role === 'super_admin'}
         />
       )}
       {allRaw.length === 0 && (
