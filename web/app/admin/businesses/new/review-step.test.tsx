@@ -47,6 +47,21 @@ describe('admin activity review while owner linking is paused', () => {
     expect(screen.getByText(/بدون مالك مرتبط/)).toBeInTheDocument()
   })
 
+  it('explains an owner-candidate lookup error without implying the runtime is paused', () => {
+    render(
+      <ReviewStep
+        data={data}
+        owners={[]}
+        ownerLoadError="تعذر تحميل الحسابات"
+        ownerLinkAvailable
+        goTo={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('تعذر تحميل حسابات الربط')).toBeInTheDocument()
+    expect(screen.getByText(/تعذر التحقق من حسابات الربط/)).toBeInTheDocument()
+  })
+
   it('shows the selected existing owner when the runtime is available', () => {
     render(
       <ReviewStep
