@@ -1281,10 +1281,12 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 
 ## ADS-MANAGEMENT-URL-AND-ACTION-RELIABILITY-01 — 2026-12-10
 
-**الأولوية: P2 — الحالة: FIXED IN CODE — CI REQUIRED; PRIVATE PREVIEW VERIFY PENDING.**
+**الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE + CODEQL + INVARIANTS + CONTEXT MAP PASSED; PRIVATE PREVIEW VERIFY PENDING.**
 
 - كانت روابط الصور والوجهات في بطاقات إعلانات البايع والأدمن تُمرر إلى عناصر الرابط مباشرة، بخلاف حد العرض العام الذي يعيد التحقق من HTTP/HTTPS. هذا قد يفعّل قيمة قديمة أو مستوردة لم تمر على التحقق الحالي.
 - أصبحت اللوحتان تستخدمان `normalizePublicContactUrl` قبل إنشاء أي رابط خارجي؛ القيم المرفوضة تظهر كملاحظة غير تفاعلية ولا تُفتح.
 - كانت إجراءات AdsManager تلتقط الرفض الصريح فقط، ولا تتعامل مع استثناء Server Action/الشبكة؛ أصبح التنفيذ العام والرفض يعرضان رسالة بأن النتيجة غير مؤكدة، دون ادعاء نجاح أو إغلاق نموذج الرفض.
 - أضيفت اختبارات للروابط المخزنة غير الآمنة، وفشل pause، وفشل reject مع بقاء نموذج الرفض ظاهرًا. اختبارات merchant AdsList تغطي الرابطين غير الآمنين كذلك.
-- لا توجد كتابة على Supabase، ولا تغييرات في إعدادات Netlify/Vercel. إغلاق التحقق يتطلب نجاح CI ومعاينة خاصة؛ لا تُحوّل المعاينة إلى Public.
+- **SHA:** `fbfe43ea98da602bd22536ae91b3b5b16efef85a`. **Quality Gate [48539413784]:** 108 ملف اختبار / 610 اختبارات ناجحة؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وProduction/full-tree npm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48539413579] وInvariants [48539413865] وContext Map [48539413621]:** نجحت.
+- فحص Prettier لكامل المستودع ما زال يسجل formatting debt قديمًا لكنه informational؛ فحص الملفات المعدّلة ناجح. jscpd سجل 94 clone مع نجاح الخطوة، فلا يعني ذلك خلو المستودع من التكرار.
+- تخطت خطوات RLS/pgTAP الفعلية لعدم وجود قاعدة QA مستقلة، ولم يُنفذ Playwright أو تحقق المعاينة الخاصة. لا توجد كتابة على Supabase، ولا تغييرات في إعدادات Netlify/Vercel، ولا نشر؛ لا تُحوّل المعاينة إلى Public.
