@@ -31,6 +31,14 @@ describe('AdCreativePreview', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
+  it('can omit the card title when the surrounding moderation card already names the ad', () => {
+    render(<AdCreativePreview title="عرض افتتاح الفرع" showTitle={false} />)
+
+    expect(screen.queryByText('عرض افتتاح الفرع')).not.toBeInTheDocument()
+    expect(screen.getByText('اسم النشاط')).toBeInTheDocument()
+    expect(screen.getByText('تصوّر تقريبي')).toBeInTheDocument()
+  })
+
   it('does not load unsafe image or destination URLs', () => {
     render(
       <AdCreativePreview
