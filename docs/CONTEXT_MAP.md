@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (110)
+## Components (111)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -136,6 +136,7 @@
 | `account-page-header.tsx` | AccountPageHeader | — |
 | `account/privacy-section.tsx` | PrivacySection | "admin" | "user" — يغير نبرة النصوص |
 | `account/two-factor-section.tsx` | TwoFactorSection | — |
+| `ad-placement.test.tsx` | — | — |
 | `ad-placement.tsx` | AdPlacement | — |
 | `ad-slot.test.tsx` | — | — |
 | `ad-slot.tsx` | AdSlot | Revalidate persisted URLs at the public rendering boundary. Older/imported rows |
