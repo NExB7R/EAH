@@ -1,3 +1,50 @@
+## متابعة قائمة التنقل وربط المالك وقياسات الإحصاءات — 2026-12-10
+
+### MENU-DRAWER-FOCUS-TRAP-01
+**الحالة: FIXED IN CODE — QUALITY GATE / CODEQL / INVARIANTS / CONTEXT MAP PASS.**
+
+- كانت مصيدة التركيز لا تطابق ترتيب Tab الحقيقي؛ لم تشمل كل عناصر HTML القابلة للتركيز، وقد تحتسب روابط داخل مجموعات `details` مغلقة.
+- أضيف `getMenuDrawerFocusableElements` لاستبعاد hidden/inert/aria-hidden وCSS المخفي والمعطل و`tabindex` السالب، مع الحفاظ على `summary` الأصلي القابل للفتح.
+- اختبار regression يغطي Escape وإعادة التركيز وقفل/استعادة scroll وحدود Tab وShift+Tab والعناصر المخفية والمعطلة.
+
+### ADMIN-OWNER-LINK-PAUSE-UX-01
+**الحالة: FIXED IN APPLICATION CODE — LIVE DATABASE GATE REMAINS CLOSED.**
+
+- واجهة إنشاء النشاط كانت تعرض اختيار حساب رغم أن `createBusiness` يرفض ربط المالك ما لم يكن runtime marker الآمن مفعّلًا لإزالة أثر الـlegacy trial trigger.
+- صفحة الأدمن لا تجلب مرشحي الربط إلا بعد `requireAdmin` وجاهزية marker. عند توقف المسار تُعرض رسالة واضحة، ويظل إنشاء مسودة بلا مالك ممكنًا.
+- أُضيف فصل صريح بين توقف runtime وتعذر تحميل قائمة المرشحين، مع retry. لا تُرسل IDs قديمة محفوظة في `useDraft`، ولا تُعرض على أنها مالك مرتبط في المراجعة.
+- بوابة `isBusinessOwnerLinkRuntimeReady` بقيت محايدة للأدوار لأنها مشتركة بين إجراءات الأدمن والبايع؛ التفويض يتم في صفحة الأدمن وإجراءاته، وفي إجراء البايع كلٌ بحسب دوره.
+- **لا تفعيل للـmarker ولا تطبيق Migration**؛ إزالة الـlegacy trigger وإثباتها يجب أن يحدثا في QA DB مستقلة أولًا.
+
+### MERCHANT-APPLICATION-PAUSE-UX-01
+**الحالة: FIXED IN APPLICATION CODE — RUNTIME AVAILABILITY STILL PENDING.**
+
+- نموذج تقديم نشاط البايع لم يعد يظهر عندما مسار ربط المالك غير جاهز. تظهر رسالة توقف مؤقت وتمنع إدخال بيانات سينتهي الإجراء برفضها.
+- لا تغيير في إجراء الحفظ أو الجلسات أو صلاحيات البايع أو قاعدة البيانات.
+
+### INSIGHTS-MENU-METRIC-01
+**الحالة: FIXED IN CODE — QUALITY GATE PASS.**
+
+- تم فصل عدد الصور المنشورة عن عدد صور `media_type=menu` المنشورة؛ إضافة صورة نشاط عادية لا تعني أن المنيو موجود.
+- حساب اكتمال النشاط لا يعاقب غير المطاعم لغياب المنيو، وتم توضيح أن المقارنة مع متوسط الأنشطة المنشورة من نفس النوع وليس «المنافسين».
+- أزيلت نسب uplift غير المسندة، وصُحح وصف الطلبات إلى مؤكد/مسلّم بدل الادعاء أن جميعها اكتملت.
+- اتجاهات الزيارات والطلبات تقارن إجمالي الفترتين، واتجاه التقييم يحتاج حدًا أدنى من العينات في الفترتين.
+
+### VOICE-SEARCH-CANCEL-01
+**الحالة: FIXED IN CODE — QUALITY GATE / CODEQL PASS.**
+
+- إلغاء البحث الصوتي يتخلص من التسجيل بدل تمرير جزء غير مكتمل إلى Whisper، ويفصل callbacks ويوقف مسارات الصوت ويلغي طلب النسخ إن كان جاريًا.
+- أضيفت اختبارات لتأكيد الإلغاء مقابل النسخ الطبيعي وإلغاء Web Speech Recognition دون قبول نتيجة متأخرة.
+
+### Verification — 2026-12-10
+- Quality Gate [48647989109]: **PASS — 664/664 اختبارًا عبر 120 ملفًا**؛ TypeScript وESLint وPrettier وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (صفر ثغرات كاملة وإنتاج) وKnip وjscpd نجحت.
+- CodeQL [48647989080] وInvariants [48647989145] وContext Map [48647989042]: **PASS**.
+- RLS/pgTAP: **SKIPPED** لغياب قاعدة QA مستقلة. لا تعتبرها PASS.
+- لا DB writes أو migrations/seeds/cleanup، ولا نشر أو تغيير إعدادات الاستضافة. Vercel status خارجي blocked على مستوى الحساب.
+- HEAD الكودي: `9d44507c8ca92a781819a959a9b49878c1c9ff07`.
+
+---
+
 ## QA-PRIVATE-FIXTURE-PREVIEW-01 — 2026-12-10
 
 **الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE / CODEQL / INVARIANTS / CONTEXT MAP PASS; PRIVATE PREVIEW VISUAL VERIFY PENDING.**
