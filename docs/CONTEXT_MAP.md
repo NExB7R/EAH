@@ -297,7 +297,7 @@
 | `data/admin-business-list.ts` | getAdminBusinessesPage | — |
 | `data/admin-business.ts` | getBusinessById, getBusinessOwnerCandidates | EAH — Admin Business Detail (Service Role — bypass RLS) |
 | `data/admin-orders.ts` | getAdminOrders, computeAdminOrdersStats, getAdminOrderFlowStats | Admin Orders — centralized view across businesses |
-| `data/admin-qa-preview-utils.ts` | mergeQaPreviewById | Merge public and privileged QA rows without mutating either source catalogue. |
+| `data/admin-qa-preview-utils.ts` | getQaPreviewBusinessIds, mergeQaPreviewById | Resolve unique IDs for synthetic businesses already approved by the private preview reader. |
 | `data/admin-qa-preview.ts` | getAdminQaPreviewData | Resolve an explicit QA preview request against the current session and Host. |
 | `data/admin-user-detail.ts` | getAdminUserDetail, getStandingEvents, getViolationStats | — |
 | `data/admin.ts` | getAdminStats, getBusinessesByStatus, getAdminRecent, getFeaturedBusinesses, getAdminFeaturedBusinesses, … | EAH — Admin Data |
