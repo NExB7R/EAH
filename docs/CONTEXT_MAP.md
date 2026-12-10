@@ -246,7 +246,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (182)
+## Lib (183)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -297,7 +297,7 @@
 | `data/admin-business.ts` | getBusinessById, getBusinessOwnerCandidates | EAH — Admin Business Detail (Service Role — bypass RLS) |
 | `data/admin-orders.ts` | getAdminOrders, computeAdminOrdersStats, getAdminOrderFlowStats | Admin Orders — centralized view across businesses |
 | `data/admin-qa-preview-utils.ts` | mergeQaPreviewById | Merge public and privileged QA rows without mutating either source catalogue. |
-| `data/admin-qa-preview.ts` | getAdminQaPreviewData | Resolve an explicit QA preview request against the current server session. |
+| `data/admin-qa-preview.ts` | getAdminQaPreviewData | Resolve an explicit QA preview request against the current session and Host. |
 | `data/admin-user-detail.ts` | getAdminUserDetail, getStandingEvents, getViolationStats | — |
 | `data/admin.ts` | getAdminStats, getBusinessesByStatus, getAdminRecent, getFeaturedBusinesses, getAdminFeaturedBusinesses, … | EAH — Admin Data |
 | `data/ads.ts` | getActiveAdsForSlot, getMyAds, getAllAds, getAdSlots | EAH — Ads Data |
@@ -348,6 +348,7 @@
 | `data/promotion-status.ts` | isPromotionActive | True when an enabled, optional time-bounded placement is still active. |
 | `data/public-contacts.ts` | normalizePublicContactUrl, filterPublicContactMethods | Accept only absolute HTTP(S) URLs for links rendered in public pages. |
 | `data/published-business-pool.ts` | shouldIncludeQaFixturesInLocalDemo, QA_DISCOVERY_CACHE_VARIANT, getPublishedBusinessLimit, onlyPublishedBusinessRows, isQaFixtureBusinessSlug, … | QA fixtures may be shown only in a local development server after an explicit opt-in. |
+| `data/qa-preview-safety.ts` | disableQaPreviewBusinessActions, makeQaPreviewDetailReadOnly | — |
 | `data/query-result.ts` | requireSuccessfulQuery | — |
 | `data/referrals.ts` | getReferralStats, getReferralList | EAH — Referral Data |
 | `data/reports-orders.ts` | getOrderMetricsForBusiness | Reports: orders + ETA + feedback aggregation |
