@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (111)
+## Components (113)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -136,6 +136,8 @@
 | `account-page-header.tsx` | AccountPageHeader | — |
 | `account/privacy-section.tsx` | PrivacySection | "admin" | "user" — يغير نبرة النصوص |
 | `account/two-factor-section.tsx` | TwoFactorSection | — |
+| `ad-creative-preview.test.tsx` | — | — |
+| `ad-creative-preview.tsx` | AdCreativePreview | Shared, non-interactive preview of an ad creative. |
 | `ad-placement.test.tsx` | — | — |
 | `ad-placement.tsx` | AdPlacement | — |
 | `ad-slot.test.tsx` | — | — |
