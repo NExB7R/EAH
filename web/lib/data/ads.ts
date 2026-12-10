@@ -8,7 +8,7 @@ import { requireAdmin } from '@/lib/auth/admin'
 import { requireMerchantBusiness } from '@/lib/auth/merchant'
 import { QA_DISCOVERY_CACHE_VARIANT } from './published-business-pool'
 import {
-  filterEligiblePublicAds,
+  collectEligiblePublicAds,
   type PublicActiveAd,
   type PublicAdCandidate,
 } from '@/lib/ads/public-serving'
@@ -81,48 +81,41 @@ export const getActiveAdsForSlot = unstable_cache(
 
     const now = new Date().toISOString()
     const safeLimit = getAdServingLimit(limit, Number(slot.max_concurrent ?? 1))
-    const pageSize = 30
-    const maxCandidates = 300
-    const eligibleAds: ActiveAd[] = []
+    const eligibleAds = await collectEligiblePublicAds(
+      async (offset, pageSize) => {
+        const { data, error } = await supabase
+          .from('ads')
+          .select(
+            `
+            id, title, image_url, link_url, business_id, target_business_id,
+            business:businesses!ads_business_id_fkey(slug, name, is_published),
+            target_business:businesses!ads_target_business_id_fkey(slug, name, is_published)
+          `,
+          )
+          .eq('slot_id', slot.id)
+          .eq('status', 'active')
+          .or(`starts_at.is.null,starts_at.lte.${now}`)
+          .or(`ends_at.is.null,ends_at.gt.${now}`)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(offset, offset + pageSize - 1)
 
-    // Page through a bounded candidate window so stale QA/draft references cannot
-    // occupy the first batch and hide newer eligible public advertisements.
-    for (
-      let offset = 0;
-      offset < maxCandidates && eligibleAds.length < safeLimit;
-      offset += pageSize
-    ) {
-      const { data, error } = await supabase
-        .from('ads')
-        .select(
-          `
-          id, title, image_url, link_url, business_id, target_business_id,
-          business:businesses!ads_business_id_fkey(slug, name, is_published),
-          target_business:businesses!ads_target_business_id_fkey(slug, name, is_published)
-        `,
-        )
-        .eq('slot_id', slot.id)
-        .eq('status', 'active')
-        .or(`starts_at.is.null,starts_at.lte.${now}`)
-        .or(`ends_at.is.null,ends_at.gt.${now}`)
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: true })
-        .range(offset, offset + pageSize - 1)
+        if (error) {
+          console.error('[data] getActiveAdsForSlot error:', error.message)
+          return { ok: false as const }
+        }
 
-      if (error) {
-        console.error('[data] getActiveAdsForSlot error:', error.message)
-        return []
-      }
-
-      const pageRows = (data ?? []) as unknown as PublicAdCandidate[]
-      eligibleAds.push(...filterEligiblePublicAds(pageRows, safeLimit - eligibleAds.length))
-
-      if (!data || data.length < pageSize) break
-    }
+        return {
+          ok: true as const,
+          data: (data ?? null) as unknown as PublicAdCandidate[] | null,
+        }
+      },
+      safeLimit,
+    )
 
     return eligibleAds
   },
-  ['ads-active-slot-v3', QA_DISCOVERY_CACHE_VARIANT],
+  ['ads-active-slot-v4', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['ads'] },
 )
 

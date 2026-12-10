@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { filterEligiblePublicAds, toPublicActiveAd, type PublicAdCandidate } from './public-serving'
+import {
+  collectEligiblePublicAds,
+  filterEligiblePublicAds,
+  toPublicActiveAd,
+  type PublicAdCandidate,
+} from './public-serving'
 
 const publishedBusiness = {
   slug: 'local-store',
@@ -100,6 +105,66 @@ describe('public ad eligibility', () => {
     ]
 
     expect(filterEligiblePublicAds(rows, 2).map((ad) => ad.id)).toEqual(['valid-1', 'valid-2'])
+  })
+
+  it('pages past an ineligible first batch to find eligible public ads', async () => {
+    const readPage = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true as const,
+        data: Array.from({ length: 30 }, (_, index) =>
+          candidate({
+            id: `qa-${index}`,
+            business_id: `qa-business-${index}`,
+            business: {
+              slug: `qa-test-${index}`,
+              name: 'نشاط تجريبي',
+              is_published: true,
+            },
+          }),
+        ),
+      })
+      .mockResolvedValueOnce({
+        ok: true as const,
+        data: [candidate({ id: 'real-ad' })],
+      })
+
+    const result = await collectEligiblePublicAds(readPage, 1)
+
+    expect(result.map((ad) => ad.id)).toEqual(['real-ad'])
+    expect(readPage.mock.calls).toEqual([
+      [0, 30],
+      [30, 30],
+    ])
+  })
+
+  it('stops safely when a later candidate page cannot be read', async () => {
+    const readPage = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true as const,
+        data: Array.from({ length: 30 }, (_, index) =>
+          candidate({
+            id: `qa-${index}`,
+            business_id: `qa-business-${index}`,
+            business: {
+              slug: `qa-test-${index}`,
+              name: 'نشاط تجريبي',
+              is_published: true,
+            },
+          }),
+        ),
+      })
+      .mockResolvedValueOnce({ ok: false as const })
+
+    expect(await collectEligiblePublicAds(readPage, 1)).toEqual([])
+    expect(readPage).toHaveBeenCalledTimes(2)
+  })
+
+  it('returns no rows when a page reader throws', async () => {
+    const readPage = vi.fn().mockRejectedValue(new Error('network unavailable'))
+
+    await expect(collectEligiblePublicAds(readPage, 1)).resolves.toEqual([])
   })
 
   it('returns no rows for an invalid or empty limit', () => {

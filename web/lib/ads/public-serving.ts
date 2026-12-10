@@ -69,3 +69,52 @@ export function filterEligiblePublicAds(
     .filter((ad): ad is PublicActiveAd => ad !== null)
     .slice(0, limit)
 }
+
+export type PublicAdPageResult =
+  | { ok: true; data: PublicAdCandidate[] | null }
+  | { ok: false }
+
+export type PublicAdPageReader = (
+  offset: number,
+  pageSize: number,
+) => Promise<PublicAdPageResult>
+
+/** Collect enough eligible creatives while scanning a bounded number of candidates. */
+export async function collectEligiblePublicAds(
+  readPage: PublicAdPageReader,
+  limit: number,
+  pageSize = 30,
+  maxCandidates = 300,
+): Promise<PublicActiveAd[]> {
+  if (
+    !Number.isInteger(limit) ||
+    limit <= 0 ||
+    !Number.isInteger(pageSize) ||
+    pageSize <= 0 ||
+    !Number.isInteger(maxCandidates) ||
+    maxCandidates <= 0
+  ) {
+    return []
+  }
+
+  const eligibleAds: PublicActiveAd[] = []
+  for (
+    let offset = 0;
+    offset < maxCandidates && eligibleAds.length < limit;
+    offset += pageSize
+  ) {
+    let result: PublicAdPageResult
+    try {
+      result = await readPage(offset, pageSize)
+    } catch {
+      return []
+    }
+
+    if (!result.ok) return []
+    const rows = result.data ?? []
+    eligibleAds.push(...filterEligiblePublicAds(rows, limit - eligibleAds.length))
+    if (rows.length < pageSize) break
+  }
+
+  return eligibleAds
+}
