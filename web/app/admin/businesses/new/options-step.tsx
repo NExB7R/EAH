@@ -9,10 +9,17 @@ type Props = {
   data: WizardData
   owners: OwnerOption[]
   ownerLoadError?: string | null
+  ownerLinkAvailable: boolean
   update: (patch: Partial<WizardData>) => void
 }
 
-export default function OptionsStep({ data, owners, ownerLoadError = null, update }: Props) {
+export default function OptionsStep({
+  data,
+  owners,
+  ownerLoadError = null,
+  ownerLinkAvailable,
+  update,
+}: Props) {
   const router = useRouter()
 
   return (
@@ -23,28 +30,6 @@ export default function OptionsStep({ data, owners, ownerLoadError = null, updat
       </div>
 
       <div className={styles.fields}>
-        <label className={styles.field}>
-          <span className={styles.label}>حساب البايع المرتبط (اختياري)</span>
-          <select
-            value={data.owner_user_id}
-            onChange={(e) => update({ owner_user_id: e.target.value })}
-            className={styles.input}
-          >
-            <option value="">— بدون بايع مرتبط —</option>
-            {owners.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.display_name}
-                {o.phone ? ` — ${o.phone}` : ''}
-                {o.role === 'merchant' ? ' — بايع' : ' — مشتري'}
-              </option>
-            ))}
-          </select>
-          <span className={styles.hint}>
-            <UserIcon size={11} /> ربط حساب البايع اختياري تمامًا؛ مش مطلوب رقم هاتف المالك الشخصي.
-            تقدر تختار مستخدمًا موجودًا أو تحفظ النشاط بدون مالك وتربطه لاحقًا من الإدارة.
-          </span>
-        </label>
-
         {ownerLoadError ? (
           <div className={styles.orderNotice} role="status" aria-live="polite">
             <div className={styles.orderNoticeBody}>
@@ -59,12 +44,50 @@ export default function OptionsStep({ data, owners, ownerLoadError = null, updat
               </button>
             </div>
           </div>
-        ) : owners.length === 0 ? (
-          <p className={styles.gpsHint}>
-            لا توجد حسابات مشتري أو بايع متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من غير بايع
-            مرتبط، وتربطه لاحقًا من الإدارة.
-          </p>
-        ) : null}
+        ) : ownerLinkAvailable ? (
+          <>
+            <label className={styles.field}>
+              <span className={styles.label}>حساب البايع المرتبط (اختياري)</span>
+              <select
+                value={data.owner_user_id}
+                onChange={(e) => update({ owner_user_id: e.target.value })}
+                className={styles.input}
+              >
+                <option value="">— بدون بايع مرتبط —</option>
+                {owners.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.display_name}
+                    {o.phone ? ` — ${o.phone}` : ''}
+                    {o.role === 'merchant' ? ' — بايع' : ' — مشتري'}
+                  </option>
+                ))}
+              </select>
+              <span className={styles.hint}>
+                <UserIcon size={11} /> ربط حساب البايع اختياري تمامًا؛ مش مطلوب رقم هاتف المالك الشخصي.
+                تقدر تختار مستخدمًا موجودًا أو تحفظ النشاط بدون مالك وتربطه لاحقًا من الإدارة.
+              </span>
+            </label>
+            {owners.length === 0 && (
+              <p className={styles.gpsHint}>
+                لا توجد حسابات مشتري أو بايع متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من غير بايع
+                مرتبط، وتربطه لاحقًا من الإدارة.
+              </p>
+            )}
+          </>
+        ) : (
+          <div className={styles.orderNotice} role="status" aria-live="polite">
+            <span className={styles.orderNoticeIcon}>
+              <UserIcon size={16} />
+            </span>
+            <div className={styles.orderNoticeBody}>
+              <strong className={styles.orderNoticeTitle}>ربط البايع متوقف مؤقتًا</strong>
+              <p className={styles.orderNoticeText}>
+                تقدر تنشئ النشاط الآن بدون مالك مرتبط. أوقفنا الربط مؤقتًا لحماية دورة الاشتراكات،
+                وسيظهر اختيار الحساب بعد إتاحة مسار الربط الآمن.
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className={styles.field}>
           <span className={styles.label}>الحالة الافتراضية</span>
