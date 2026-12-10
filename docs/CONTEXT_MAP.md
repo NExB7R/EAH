@@ -244,7 +244,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (181)
+## Lib (182)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -255,6 +255,7 @@
 | `ads/approval-schedule.ts` | resolveAdApprovalSchedule | Preserve the dates already submitted by the advertiser unless the admin |
 | `ads/placements.ts` | getAdSlotPlacement | — |
 | `ads/public-serving.ts` | toPublicActiveAd, filterEligiblePublicAds, collectEligiblePublicAds | Convert only ads whose populated business references are public-eligible. |
+| `ads/slot-approval.ts` | resolveAdSlotApprovalAvailability | Require an active placement before an admin can approve or resume its ad. |
 | `ads/slot-capacity.ts` | getAdServingLimit | Resolve how many approved creatives may be served in a placement. |
 | `ads/slot-inventory.ts` | mapSlotInventory | Keep a successfully empty inventory distinct from a failed inventory read. |
 | `ai/admin-diagnostics.ts` | buildAdminAdvisorSnapshot, sanitizeAdminIncident, buildAdminAdvisorMessages | — |
