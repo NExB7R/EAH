@@ -3,6 +3,7 @@ import {
   getPublishedBusinessLimit,
   isEligiblePublicBusinessReference,
   isQaFixtureBusinessSlug,
+  isQaFixtureBusinessRelation,
   onlyPublicBusinessRows,
   onlyPublishedBusinessRows,
   shouldIncludeQaFixturesInLocalDemo,
@@ -48,6 +49,14 @@ describe('published business discovery pool', () => {
     expect(isQaFixtureBusinessSlug('EAH-QA-TEST-restaurant-01')).toBe(true)
     expect(isQaFixtureBusinessSlug('real-restaurant-in-shibin')).toBe(false)
     expect(isQaFixtureBusinessSlug(null)).toBe(false)
+  })
+
+  it('recognizes QA offer business joins in object and array relation shapes', () => {
+    expect(isQaFixtureBusinessRelation({ slug: 'demo-featured-restaurant' })).toBe(true)
+    expect(isQaFixtureBusinessRelation([{ slug: 'eah-qa-test-restaurant-01' }])).toBe(true)
+    expect(isQaFixtureBusinessRelation({ slug: 'real-restaurant' })).toBe(false)
+    expect(isQaFixtureBusinessRelation([])).toBe(false)
+    expect(isQaFixtureBusinessRelation(null)).toBe(false)
   })
 
   it('keeps QA fixture rows out of public business pools by default', () => {
