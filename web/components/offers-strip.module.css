@@ -134,7 +134,7 @@
 
 .image {
   object-fit: cover;
-  transition: transform 500ms var(--ease);
+  transition: transform 240ms var(--ease);
 }
 
 .card:hover .image {

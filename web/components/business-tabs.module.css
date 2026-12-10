@@ -670,13 +670,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--teal);
-  box-shadow: none;
-  animation: openPulse 2s ease-in-out 4;
-}
-
-@keyframes openPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(0.9); }
+  box-shadow: 0 0 0 3px var(--teal-15);
 }
 
 /* ─── 24 hours display ─── */
