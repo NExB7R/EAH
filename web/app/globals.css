@@ -817,7 +817,6 @@ article li {
 
 :root {
   --eah-page-motion-duration: 280ms;
-  --eah-page-motion-offset: 7px;
   --eah-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -829,14 +828,8 @@ article li {
 }
 
 @keyframes eah-route-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, var(--eah-page-motion-offset), 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes eah-dock-enter {
@@ -911,8 +904,7 @@ article li {
 @media (max-width: 640px) {
   :root {
     --eah-page-motion-duration: 220ms;
-    --eah-page-motion-offset: 4px;
-  }
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

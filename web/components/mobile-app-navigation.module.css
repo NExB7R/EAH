@@ -140,6 +140,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nav {
+    animation: none;
+  }
+
   .item {
     transition: none;
   }
