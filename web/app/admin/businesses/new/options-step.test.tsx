@@ -76,6 +76,19 @@ describe('admin activity owner selection', () => {
     expect(update).toHaveBeenCalledWith({ owner_user_id: 'owner-1' })
   })
 
+  it('does not keep a stale draft owner that is missing from the current candidates', () => {
+    render(
+      <OptionsStep
+        data={{ ...data, owner_user_id: 'owner-no-longer-eligible' }}
+        owners={owners}
+        ownerLinkAvailable
+        update={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('combobox')).toHaveValue('')
+  })
+
   it('keeps owner assignment unavailable when candidate loading fails and supports retry', () => {
     render(
       <OptionsStep
