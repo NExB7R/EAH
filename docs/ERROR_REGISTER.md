@@ -1325,3 +1325,14 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **SHA:** `7412d721ee62977eb82ac7577a7a7e4559f82081`. **Quality Gate [48542586702]:** 110 ملفات / 617 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48542586687] وInvariants [48542586761] وContext Map [48542586590]:** نجحت.
 - Prettier للمستودع كاملًا ما زال يرصد formatting debt قديمًا غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone.
 - RLS/pgTAP وPlaywright والتحقق البصري على المعاينة الخاصة غير منفذة. لا توجد كتابة على Supabase أو تغيير استضافة أو نشر.
+
+## ADS-PUBLIC-PLACEMENT-AVAILABILITY-MESSAGING-01 — 2026-12-10
+
+**الأولوية: P3 — الحالة: FIXED IN CODE — QUALITY GATE + CODEQL + INVARIANTS + CONTEXT MAP PASSED; PRIVATE PREVIEW VERIFY PENDING.**
+
+- كان placeholder الإعلاني على الرئيسية يصف الموضع بأنه «مساحة متاحة للمعلنين» وCTA «أعلن هنا» بمجرد كون slot مفعّلًا، رغم أن ذلك لا يثبت وجود شاغر في التاريخ المطلوب أو عدم امتلاء السعة.
+- أصبحت الرسالة محايدة: «مساحة إعلانية داخل EAH» وزر «أماكن الإعلان والأسعار» إلى `/advertise`. حالة `isConfigured=false` توضّح أن المساحة غير مفعّلة، ولا يتم عرض CTA للحجز. الأكواد غير المعروفة لا تعرض placeholder.
+- أضيفت اختبارات regression للحالات الثلاث.
+- **SHA:** `a1cc4a749e2cd6a8f8a06327f8b258afc2f62164`. **Quality Gate [48543410821]:** 111 ملفات / 620 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48543410685] وInvariants [48543410708] وContext Map [48543410690]:** نجحت.
+- Prettier للمستودع كاملًا يظل يرصد تنسيق legacy قديمًا غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone.
+- RLS/pgTAP وPlaywright والتحقق البصري على المعاينة الخاصة غير منفذة. لا تغييرات DB أو استضافة أو نشر.
