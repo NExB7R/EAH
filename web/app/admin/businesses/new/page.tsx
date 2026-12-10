@@ -1,4 +1,5 @@
 import { getBusinessOwnerCandidates } from '@/lib/data/admin-business'
+import { isBusinessOwnerLinkRuntimeReady } from '@/lib/data/business-owner-runtime'
 import NewBusinessWizard, { type OwnerOption } from './new-business-wizard'
 import fsStyles from './fullscreen.module.css'
 
@@ -12,18 +13,28 @@ export const dynamic = 'force-dynamic'
 // ═══════════════════════════════════════════════════════════
 
 export default async function NewBusinessPage() {
-  const ownerCandidates = await getBusinessOwnerCandidates()
+  const ownerLinkRuntimeReady = await isBusinessOwnerLinkRuntimeReady()
+  const ownerCandidates = ownerLinkRuntimeReady
+    ? await getBusinessOwnerCandidates()
+    : { owners: [], error: null }
+  const ownerLinkAvailable = ownerLinkRuntimeReady && ownerCandidates.error === null
 
-  const ownerOptions: OwnerOption[] = ownerCandidates.owners.map((owner) => ({
+  const ownerOptions: OwnerOption[] = ownerLinkAvailable
+    ? ownerCandidates.owners.map((owner) => ({
     id: owner.id,
     display_name: owner.display_name,
     phone: owner.phone,
     role: owner.role,
   }))
+    : []
 
   return (
     <div className={fsStyles.container}>
-      <NewBusinessWizard owners={ownerOptions} ownerLoadError={ownerCandidates.error} />
+      <NewBusinessWizard
+        owners={ownerOptions}
+        ownerLoadError={ownerCandidates.error}
+        ownerLinkAvailable={ownerLinkAvailable}
+      />
     </div>
   )
 }
