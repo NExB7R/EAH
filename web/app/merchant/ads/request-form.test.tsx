@@ -52,7 +52,7 @@ function openAndFillForm() {
 describe('RequestForm reliability', () => {
 
   it('shows the published rates for the selected placement before submission', () => {
-    render(<RequestForm slots={slots} durationPrices={durationPrices} />)
+    render(<RequestForm slots={slots} durationPrices={durationPrices} businessName="نشاط تجريبي" />)
 
     fireEvent.click(screen.getByRole('button', { name: /طلب إعلان جديد/ }))
     fireEvent.change(screen.getByLabelText('مكان الظهور *'), {
@@ -70,7 +70,7 @@ describe('RequestForm reliability', () => {
   it('keeps the form open and explains an unexpected server action failure', async () => {
     vi.mocked(requestAd).mockRejectedValueOnce(new Error('network unavailable'))
 
-    render(<RequestForm slots={slots} durationPrices={durationPrices} />)
+    render(<RequestForm slots={slots} durationPrices={durationPrices} businessName="نشاط تجريبي" />)
     openAndFillForm()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -83,7 +83,7 @@ describe('RequestForm reliability', () => {
   it('closes the form and refreshes the list only after server confirmation', async () => {
     vi.mocked(requestAd).mockResolvedValueOnce({ ok: true, id: 'ad-1' })
 
-    render(<RequestForm slots={slots} durationPrices={durationPrices} />)
+    render(<RequestForm slots={slots} durationPrices={durationPrices} businessName="نشاط تجريبي" />)
     openAndFillForm()
 
     await waitFor(() => expect(routerState.refresh).toHaveBeenCalledTimes(1))

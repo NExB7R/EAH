@@ -40,7 +40,7 @@ import { fairOrder, fairOrderOffers } from '@/lib/fair-ranking'
 import { isOpenNow } from '@/lib/data/businesses'
 import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
 import { filterInAppOrderBusinesses } from '@/lib/search/online-orders'
-import type { Business } from '@/lib/data'
+import type { Business, Offer } from '@/lib/data'
 
 function HomeHeroSkeleton() {
   return <section className={styles.heroSkeleton} aria-hidden />
@@ -170,11 +170,13 @@ async function HomeSections({
     session
       ? getFavoriteIds(session.userId).catch(() => new Set<string>())
       : Promise.resolve(new Set<string>()),
-    getAdminQaPreviewData(qaPreviewRequested).catch(() => ({
-      enabled: false as const,
-      businesses: [],
-      offers: [],
-    })),
+    getAdminQaPreviewData(qaPreviewRequested).catch(
+      (): { enabled: boolean; businesses: Business[]; offers: Offer[] } => ({
+        enabled: false,
+        businesses: [],
+        offers: [],
+      }),
+    ),
   ])
   const showQaPreview = qaPreview.enabled
   const qaPreviewBusinesses = qaPreview.businesses
