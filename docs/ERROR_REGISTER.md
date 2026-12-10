@@ -1336,3 +1336,14 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **SHA:** `a1cc4a749e2cd6a8f8a06327f8b258afc2f62164`. **Quality Gate [48543410821]:** 111 ملفات / 620 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48543410685] وInvariants [48543410708] وContext Map [48543410690]:** نجحت.
 - Prettier للمستودع كاملًا يظل يرصد تنسيق legacy قديمًا غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone.
 - RLS/pgTAP وPlaywright والتحقق البصري على المعاينة الخاصة غير منفذة. لا تغييرات DB أو استضافة أو نشر.
+
+## ADS-READER-NETWORK-EXCEPTION-01 — 2026-12-10
+
+**الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE + CODEQL + INVARIANTS + CONTEXT MAP PASSED; PRIVATE PREVIEW VERIFY PENDING.**
+
+- كانت `getMyAds()` و`getAllAds()` تتعاملان مع أخطاء PostgREST المعادة فقط؛ الاستثناء الشبكي أثناء قراءة السجلات أو تحويلها قد يصل إلى الصفحة ويعطل العرض بدل استخدام حالة الخطأ المجهزة في الواجهة.
+- تمت إحاطة مرحلة الاستعلام والتحويل بـ try/catch وإرجاع `{ok:false}` عند الاستثناء. لم تتغير ضوابط الهوية أو النطاق: البايع مقيد بمعرّف النشاط والمالك، والأدمن مطالب باجتياز `requireAdmin()`.
+- تم الحفاظ على القيم الافتراضية الأصلية لحقول النشاط داخل لوحة الأدمن. لم يُضف اختبار وحدة مخصص لمحاكاة استثناء الاستعلام في هذه الدفعة، ولذلك لا يُدّعى وجود تغطية regression مباشرة لهذا المسار.
+- **SHA:** `74d750bac71b8121e5ccc83071037b687c43fa82`. **Quality Gate [48544602801]:** 111 ملفات / 620 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48544602783] وInvariants [48544602923] وContext Map [48544602841]:** نجحت.
+- Prettier للمستودع كاملًا يظل يبلغ عن تنسيق legacy قديم غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone.
+- تخطت RLS/pgTAP الفعلية لعدم وجود قاعدة QA مستقلة، ولم ينفذ Playwright أو التحقق البصري على المعاينة الخاصة. لا توجد كتابة DB أو تغييرات استضافة أو نشر.
