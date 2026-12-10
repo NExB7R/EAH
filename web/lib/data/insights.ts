@@ -421,6 +421,7 @@ export async function getCategoryComparison(businessId: string): Promise<Compari
     .select('id, rating_avg, rating_count')
     .eq('business_type', biz.business_type)
     .eq('is_published', true)
+    .not('slug', 'ilike', 'demo-%')
     .not('slug', 'ilike', 'qa-test-%')
     .not('slug', 'ilike', 'eah-qa-test-%')
     .neq('id', businessId)
