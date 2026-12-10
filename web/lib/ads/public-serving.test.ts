@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { filterEligiblePublicAds, toPublicActiveAd, type PublicAdCandidate } from './public-serving'
 
 const publishedBusiness = {
@@ -22,6 +22,10 @@ function candidate(overrides: Partial<PublicAdCandidate> = {}): PublicAdCandidat
 }
 
 describe('public ad eligibility', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   beforeEach(() => {
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('DEMO_BYPASS_QA_FILTER', '')
