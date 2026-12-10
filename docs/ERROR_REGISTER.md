@@ -1313,3 +1313,15 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **SHA:** `761019a1abcc9595c684734dac4ade55f05e877b`. **Quality Gate [48541727814]:** 109 ملفات / 614 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48541728029] وInvariants [48541727879] وContext Map [48541727949]:** نجحت.
 - Prettier للمستودع كاملًا يظل مبلّغًا عن تنسيق legacy قديم غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone.
 - RLS/pgTAP وPlaywright والمعاينة الخاصة المرئية لم تُختبر؛ لا كتابة على Supabase أو تغييرات استضافة أو نشر.
+
+## ADMIN-AD-PRICE-EDITOR-RELIABILITY-01 — 2026-12-10
+
+**الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE + CODEQL + INVARIANTS + CONTEXT MAP PASSED; PRIVATE PREVIEW VERIFY PENDING.**
+
+- كانت إجراءات السعر الأسبوعي وأسعار المدد داخل محرر المساحات تعتمد على نتيجة Server Action دون التقاط استثناءات الشبكة؛ قد يبقى التفاعل في حالة غير واضحة بعد فشل الاتصال.
+- أضيفت معالجة صريحة لفشل الاتصال لكل إجراء. لا يتم تحديث السعر المحفوظ محليًا إلا بعد `{ok:true}` من الخادم، وتبقى القيمة المدخلة ظاهرة مع رسالة تفيد أن الحفظ لم يتأكد.
+- أصبحت أخطاء الحفظ تُعرض بدور تنبيه، ورسالة تعذر قراءة أسعار المدد لا تفترض سببًا واحدًا مثل غياب الترحيل؛ كما تحولت قراءة الأسعار الإدارية إلى `available:false` عند استثناء القراءة بدل رميه إلى الصفحة.
+- أضيف `web/app/admin/ads/slot-price-editor.test.tsx` بثلاثة اختبارات regression.
+- **SHA:** `7412d721ee62977eb82ac7577a7a7e4559f82081`. **Quality Gate [48542586702]:** 110 ملفات / 617 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48542586687] وInvariants [48542586761] وContext Map [48542586590]:** نجحت.
+- Prettier للمستودع كاملًا ما زال يرصد formatting debt قديمًا غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone.
+- RLS/pgTAP وPlaywright والتحقق البصري على المعاينة الخاصة غير منفذة. لا توجد كتابة على Supabase أو تغيير استضافة أو نشر.
