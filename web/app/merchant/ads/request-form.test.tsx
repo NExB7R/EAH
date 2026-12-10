@@ -59,9 +59,9 @@ describe('RequestForm reliability', () => {
       target: { value: 'slot-1' },
     })
 
-    expect(screen.getByText(`400 ج.م`)).toBeInTheDocument()
-    expect(screen.getByText(`720 ج.م`)).toBeInTheDocument()
-    expect(screen.getByText(`1,350 ج.م`)).toBeInTheDocument()
+    expect(screen.getByText(`${(400).toLocaleString('ar-EG')} ج.م`)).toBeInTheDocument()
+    expect(screen.getByText(`${(720).toLocaleString('ar-EG')} ج.م`)).toBeInTheDocument()
+    expect(screen.getByText(`${(1350).toLocaleString('ar-EG')} ج.م`)).toBeInTheDocument()
     expect(
       screen.getByText(/هذا الطلب لا يحجز المساحة ولا يثبت المبلغ/),
     ).toBeInTheDocument()
