@@ -15,6 +15,7 @@ const TYPE_LABEL: Record<string, string> = {
 type Props = {
   data: WizardData
   owners: OwnerOption[]
+  ownerLinkAvailable: boolean
   goTo: (index: number) => void
 }
 
@@ -44,8 +45,8 @@ function Item({
   )
 }
 
-export default function ReviewStep({ data, owners, goTo }: Props) {
-  const owner = owners.find((o) => o.id === data.owner_user_id)
+export default function ReviewStep({ data, owners, ownerLinkAvailable, goTo }: Props) {
+  const owner = ownerLinkAvailable ? owners.find((o) => o.id === data.owner_user_id) : undefined
   const needsTypeApproval =
     data.business_type === 'misc' && data.custom_business_type.trim().length > 0
   const hasWhatsAppContact = data.contacts.some(
@@ -55,15 +56,17 @@ export default function ReviewStep({ data, owners, goTo }: Props) {
   const publishStatus = needsTypeApproval
     ? 'هيتحفظ كمسودة — النوع المخصص قيد المراجعة'
     : 'هيتحفظ كمسودة — جاهز للتحرير والنشر'
-  const draftSummary = needsTypeApproval
-    ? `هيتحفظ كمسودة غير منشورة في فئة «أخرى» لحد اعتماد النوع المخصص. ${
-        owner
-          ? 'حساب البايع المختار هيرتبط بالنشاط.'
-          : 'مش مطلوب ربط مالك الآن؛ تقدر تختاره لاحقًا من الإدارة.'
-      }`
-    : owner
-      ? 'هيتحفظ كمسودة غير منشورة ويرتبط بحساب البايع المختار. استكمل الصور وساعات العمل ثم راجع النشر.'
-      : 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. رقم التواصل هو رقم النشاط، وتقدر تربط مستخدمًا موجودًا لاحقًا.'
+  const draftSummary = !ownerLinkAvailable
+    ? 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. ربط البايع متوقف مؤقتًا لحماية دورة الاشتراكات، ويمكن استكماله بعد إتاحة المسار الآمن.'
+    : needsTypeApproval
+      ? `هيتحفظ كمسودة غير منشورة في فئة «أخرى» لحد اعتماد النوع المخصص. ${
+          owner
+            ? 'حساب البايع المختار هيرتبط بالنشاط.'
+            : 'مش مطلوب ربط مالك الآن؛ تقدر تختاره لاحقًا من الإدارة.'
+        }`
+      : owner
+        ? 'هيتحفظ كمسودة غير منشورة ويرتبط بحساب البايع المختار. استكمل الصور وساعات العمل ثم راجع النشر.'
+        : 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. رقم التواصل هو رقم النشاط، وتقدر تربط مستخدمًا موجودًا لاحقًا من الإدارة.'
 
   return (
     <div>
@@ -101,8 +104,8 @@ export default function ReviewStep({ data, owners, goTo }: Props) {
         />
         <Item
           label="حساب البايع"
-          value={owner?.display_name ?? null}
-          empty={!owner}
+          value={ownerLinkAvailable ? owner?.display_name ?? null : 'ربط البايع متوقف مؤقتًا'}
+          empty={!owner && ownerLinkAvailable}
           step={2}
           goTo={goTo}
         />
