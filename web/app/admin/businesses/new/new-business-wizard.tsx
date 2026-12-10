@@ -99,6 +99,11 @@ export default function NewBusinessWizard({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const ownerSelectionAvailable = ownerLinkAvailable && ownerLoadError === null
+  const selectedOwnerId =
+    ownerSelectionAvailable && owners.some((owner) => owner.id === data.owner_user_id)
+      ? data.owner_user_id
+      : ''
 
   const update = (patch: Partial<WizardData>) => {
     setData((d) => ({ ...d, ...patch }))
@@ -215,8 +220,8 @@ export default function NewBusinessWizard({
       )
       if (data.is_open) fd.set('is_open', 'on')
       if (data.accepts_online_orders) fd.set('accepts_online_orders', 'on')
-      if (ownerLinkAvailable && data.owner_user_id) {
-        fd.set('owner_profile_id', data.owner_user_id)
+      if (selectedOwnerId) {
+        fd.set('owner_profile_id', selectedOwnerId)
       }
       // Admin-created businesses start as drafts. Publish after completing
       // media/hours/location in the edit tab.
@@ -289,14 +294,15 @@ export default function NewBusinessWizard({
               data={data}
               owners={owners}
               ownerLoadError={ownerLoadError}
-              ownerLinkAvailable={ownerLinkAvailable}
+              ownerLinkAvailable={ownerSelectionAvailable}
               update={update}
             />
           )}
           {step === 3 && <ReviewStep
             data={data}
-            owners={ownerLinkAvailable ? owners : []}
-            ownerLinkAvailable={ownerLinkAvailable}
+            owners={ownerSelectionAvailable ? owners : []}
+            ownerLoadError={ownerLoadError}
+            ownerLinkAvailable={ownerSelectionAvailable}
             goTo={jumpTo}
           />}
         </div>
