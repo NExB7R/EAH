@@ -165,47 +165,55 @@ export async function getMyAds(
     return { ok: false }
   }
 
-  // The live ads table deliberately has no browser-role SELECT grant.
-  // Resolve the merchant's exact business first, then read only that owner's rows.
-  const { data, error } = await admin
-    .from('ads')
-    .select(
-      `
-      id, slot_id, title, image_url, link_url, status,
-      starts_at, ends_at, impressions, clicks, rejected_reason, created_at,
-      slot:ad_slots(code, name_ar)
-    `,
+  try {
+    // The live ads table deliberately has no browser-role SELECT grant.
+    // Resolve the merchant's exact business first, then read only that owner's rows.
+    const { data, error } = await admin
+      .from('ads')
+      .select(
+        `
+        id, slot_id, title, image_url, link_url, status,
+        starts_at, ends_at, impressions, clicks, rejected_reason, created_at,
+        slot:ad_slots(code, name_ar)
+      `,
+      )
+      .eq('business_id', auth.biz.id)
+      .eq('owner_profile_id', auth.userId)
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('[ads] merchant ad read failed:', error.message)
+      return { ok: false }
+    }
+
+    return {
+      ok: true,
+      data: (data ?? []).map((r) => {
+        const slot = r.slot as unknown as { code: string; name_ar: string } | null
+        return {
+          id: r.id,
+          slot_id: r.slot_id,
+          slot_name: slot?.name_ar ?? '—',
+          slot_code: slot?.code ?? '—',
+          title: r.title,
+          image_url: r.image_url,
+          link_url: r.link_url,
+          status: r.status as MerchantAd['status'],
+          starts_at: r.starts_at,
+          ends_at: r.ends_at,
+          impressions: r.impressions,
+          clicks: r.clicks,
+          rejected_reason: r.rejected_reason,
+          created_at: r.created_at,
+        }
+      }),
+    }
+  } catch (error) {
+    console.error(
+      '[ads] merchant ad reader threw:',
+      error instanceof Error ? error.message : 'unknown error',
     )
-    .eq('business_id', auth.biz.id)
-    .eq('owner_profile_id', auth.userId)
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    console.error('[ads] merchant ad read failed:', error.message)
     return { ok: false }
-  }
-
-  return {
-    ok: true,
-    data: (data ?? []).map((r) => {
-      const slot = r.slot as unknown as { code: string; name_ar: string } | null
-      return {
-        id: r.id,
-        slot_id: r.slot_id,
-        slot_name: slot?.name_ar ?? '—',
-        slot_code: slot?.code ?? '—',
-        title: r.title,
-        image_url: r.image_url,
-        link_url: r.link_url,
-        status: r.status as MerchantAd['status'],
-        starts_at: r.starts_at,
-        ends_at: r.ends_at,
-        impressions: r.impressions,
-        clicks: r.clicks,
-        rejected_reason: r.rejected_reason,
-        created_at: r.created_at,
-      }
-    }),
   }
 }
 
@@ -223,53 +231,65 @@ export async function getAllAds(): Promise<AdsReadResult<AdminAd>> {
     return { ok: false }
   }
 
-  // Admin reads are server-only because the live ads table has no direct SELECT
-  // grant to browser roles. The route and this data function both enforce admin.
-  const { data, error } = await admin
-    .from('ads')
-    .select(
-      `
-      id, slot_id, title, image_url, link_url, status,
-      starts_at, ends_at, impressions, clicks, rejected_reason, created_at,
-      slot:ad_slots(code, name_ar),
-      business:businesses!ads_business_id_fkey(id, slug, name),
-      target_business:businesses!ads_target_business_id_fkey(id, slug, name)
-    `,
+  try {
+    // Admin reads are server-only because the live ads table has no direct SELECT
+    // grant to browser roles. The route and this data function both enforce admin.
+    const { data, error } = await admin
+      .from('ads')
+      .select(
+        `
+        id, slot_id, title, image_url, link_url, status,
+        starts_at, ends_at, impressions, clicks, rejected_reason, created_at,
+        slot:ad_slots(code, name_ar),
+        business:businesses!ads_business_id_fkey(id, slug, name),
+        target_business:businesses!ads_target_business_id_fkey(id, slug, name)
+      `,
+      )
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('[ads] admin ad read failed:', error.message)
+      return { ok: false }
+    }
+
+    return {
+      ok: true,
+      data: (data ?? []).map((r) => {
+        const directBiz = r.business as unknown as { id: string; slug: string; name: string } | null
+        const targetBiz = r.target_business as unknown as {
+          id: string
+          slug: string
+          name: string
+        } | null
+        const biz = targetBiz ?? directBiz
+        const slot = r.slot as unknown as { code: string; name_ar: string } | null
+        return {
+          id: r.id,
+          slot_id: r.slot_id,
+          slot_name: slot?.name_ar ?? '—',
+          slot_code: slot?.code ?? '—',
+          title: r.title,
+          image_url: r.image_url,
+          link_url: r.link_url,
+          status: r.status as MerchantAd['status'],
+          starts_at: r.starts_at,
+          ends_at: r.ends_at,
+          impressions: r.impressions,
+          clicks: r.clicks,
+          rejected_reason: r.rejected_reason,
+          created_at: r.created_at,
+          business_name: biz?.name ?? 'نشاط محذوف',
+          business_slug: biz?.slug ?? '',
+          business_id: biz?.id ?? '',
+        }
+      }),
+    }
+  } catch (error) {
+    console.error(
+      '[ads] admin ad reader threw:',
+      error instanceof Error ? error.message : 'unknown error',
     )
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    console.error('[ads] admin ad read failed:', error.message)
     return { ok: false }
-  }
-
-  return {
-    ok: true,
-    data: (data ?? []).map((r) => {
-      const directBiz = r.business as unknown as { id: string; slug: string; name: string } | null
-      const targetBiz = r.target_business as unknown as { id: string; slug: string; name: string } | null
-      const biz = targetBiz ?? directBiz
-      const slot = r.slot as unknown as { code: string; name_ar: string } | null
-      return {
-        id: r.id,
-        slot_id: r.slot_id,
-        slot_name: slot?.name_ar ?? '—',
-        slot_code: slot?.code ?? '—',
-        title: r.title,
-        image_url: r.image_url,
-        link_url: r.link_url,
-        status: r.status as AdminAd['status'],
-        starts_at: r.starts_at,
-        ends_at: r.ends_at,
-        impressions: r.impressions,
-        clicks: r.clicks,
-        rejected_reason: r.rejected_reason,
-        created_at: r.created_at,
-        business_name: biz?.name ?? '—',
-        business_slug: biz?.slug ?? '—',
-        business_id: biz?.id ?? '—',
-      }
-    }),
   }
 }
 
