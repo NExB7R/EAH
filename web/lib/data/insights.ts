@@ -173,6 +173,12 @@ export async function getBusinessMetrics(businessId: string, days = 30): Promise
       .from('business_media')
       .select('id', { count: 'exact', head: true })
       .eq('business_id', businessId)
+      .eq('is_published', true),
+
+    supabase
+      .from('business_media')
+      .select('id', { count: 'exact', head: true })
+      .eq('business_id', businessId)
       .eq('is_published', true)
       .eq('media_type', 'menu'),
   ])
