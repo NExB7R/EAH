@@ -732,7 +732,7 @@
 
 .dot:hover {
   background: rgba(232, 199, 154, 0.5);
-  transform: scale(1.2);
+  transform: scale(1.08);
 }
 
 .dotActive {
