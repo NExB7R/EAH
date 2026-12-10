@@ -51,6 +51,30 @@ function openAndFillForm() {
 
 describe('RequestForm reliability', () => {
 
+  it('keeps the request toggle mounted and synchronizes its expanded state', () => {
+    render(<RequestForm slots={slots} durationPrices={durationPrices} businessName="نشاط تجريبي" />)
+
+    const openButton = screen.getByRole('button', { name: 'طلب إعلان جديد' })
+    expect(openButton).toHaveAttribute('aria-expanded', 'false')
+    expect(openButton).not.toHaveAttribute('aria-controls')
+
+    fireEvent.click(openButton)
+
+    const closeToggle = screen.getByRole('button', { name: 'إغلاق نموذج طلب الإعلان' })
+    expect(closeToggle).toHaveAttribute('aria-expanded', 'true')
+    expect(closeToggle).toHaveAttribute('aria-controls', 'merchant-ad-request-form')
+    expect(document.getElementById('merchant-ad-request-form')).toBeInTheDocument()
+
+    fireEvent.click(closeToggle)
+
+    expect(screen.getByRole('button', { name: 'طلب إعلان جديد' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(screen.getByRole('button', { name: 'طلب إعلان جديد' })).not.toHaveAttribute('aria-controls')
+    expect(document.getElementById('merchant-ad-request-form')).not.toBeInTheDocument()
+  })
+
   it('shows the published rates for the selected placement before submission', () => {
     render(<RequestForm slots={slots} durationPrices={durationPrices} businessName="نشاط تجريبي" />)
 
