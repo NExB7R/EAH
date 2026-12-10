@@ -1301,3 +1301,15 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **SHA:** `fe507c75191692849ed4c920d8199c1f4517e69e`. **Quality Gate [48540682474]:** 109 ملفات / 613 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48540682400] وInvariants [48540682450] وContext Map [48540682510]:** نجحت.
 - Prettier لكامل المستودع ما زال يرصد formatting debt قديمًا غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone مع نجاح الخطوة.
 - تخطت RLS/pgTAP الفعلية لعدم وجود قاعدة QA مستقلة، ولم ينفذ Playwright أو التحقق البصري على المعاينة الخاصة. لا توجد تغييرات DB أو hosting أو deployment.
+
+## MERCHANT-AD-PRICING-DISCLOSURE-01 — 2026-12-10
+
+**الأولوية: P2 — الحالة: FIXED IN CODE — QUALITY GATE + CODEQL + INVARIANTS + CONTEXT MAP PASSED; PRIVATE PREVIEW VERIFY PENDING.**
+
+- كانت صفحة `/advertise` تعرض سعر 7 أيام وأسعار المدد النشطة 14/30/90، بينما نموذج البايع يعرض سعر الأسبوع داخل قائمة الاختيار فقط ولا يعرض بقية أسعار المساحة المختارة.
+- أصبح نموذج الطلب يعرض ملخصًا مرتبطًا بالمساحة المختارة، ولا يعرض إلا السعر الأسبوعي المحفوظ وأسعار المدد النشطة المحملة من المصدر الخادمي. تم توضيح أن الطلب ليس حجزًا أو اعتمادًا للسعر، وأن الإدارة تؤكد القيمة النهائية والتوافر قبل الدفع والتفعيل.
+- تم تحصين قراءة أسعار المدد الإضافية من استثناءات الشبكة؛ فشل قراءة هذا الجزء الاختياري لا يمنع نموذج الطلب من العمل ولا ينتج سعرًا افتراضيًا.
+- اختبار جديد يغطي ظهور الأسعار المرتبطة بالمساحة المختارة والتنبيه الخاص بعدم تثبيت الحجز أو المبلغ.
+- **SHA:** `761019a1abcc9595c684734dac4ade55f05e877b`. **Quality Gate [48541727814]:** 109 ملفات / 614 اختبارًا ناجحًا؛ TypeScript وESLint وPrettier للملفات المعدّلة وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd اجتازت. **CodeQL [48541728029] وInvariants [48541727879] وContext Map [48541727949]:** نجحت.
+- Prettier للمستودع كاملًا يظل مبلّغًا عن تنسيق legacy قديم غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 94 clone.
+- RLS/pgTAP وPlaywright والمعاينة الخاصة المرئية لم تُختبر؛ لا كتابة على Supabase أو تغييرات استضافة أو نشر.
