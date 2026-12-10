@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import AdsList from './ads-list'
 import { cancelMyAd } from './actions'
 import type { AdRow } from './types'
@@ -28,6 +28,24 @@ const ad: AdRow = {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.mocked(cancelMyAd).mockReset()
+})
+
+describe('AdsList cancellation reliability and URL safety', () => {
+  it('restores an optimistically hidden ad and shows an error when the action throws', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => true))
+    vi.mocked(cancelMyAd).mockRejectedValueOnce(new Error('network unavailable'))
+
+    render(<AdsList ads={[ad]} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /حذف الطلب/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'تعذر الاتصال بالخادم؛ لم يتم تأكيد حذف الطلب.',
+    )
+    expect(screen.getByRole('heading', { name: 'عرض افتتاح المتجر' })).toBeInTheDocument()
+    expect(cancelMyAd).toHaveBeenCalledWith('ad-1')
+  })
+
   it('keeps unsafe persisted creative URLs non-interactive', () => {
     render(
       <AdsList
@@ -44,23 +62,5 @@ afterEach(() => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
     expect(screen.getByText('رابط صورة الإعلان غير صالح؛ تم تعطيل فتحه.')).toBeInTheDocument()
     expect(screen.getByText('رابط الوجهة غير صالح؛ تم تعطيل فتحه.')).toBeInTheDocument()
-  })
-
-})
-
-describe('AdsList cancellation reliability', () => {
-  it('restores an optimistically hidden ad and shows an error when the action throws', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => true))
-    vi.mocked(cancelMyAd).mockRejectedValueOnce(new Error('network unavailable'))
-
-    render(<AdsList ads={[ad]} />)
-
-    fireEvent.click(screen.getByRole('button', { name: /حذف الطلب/ }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'تعذر الاتصال بالخادم؛ لم يتم تأكيد حذف الطلب.',
-    )
-    expect(screen.getByRole('heading', { name: 'عرض افتتاح المتجر' })).toBeInTheDocument()
-    expect(cancelMyAd).toHaveBeenCalledWith('ad-1')
   })
 })
