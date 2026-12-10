@@ -39,14 +39,14 @@
 **الحالة: FIXED IN CODE — QUALITY GATE PASS; DATABASE/PRIVATE-HOST RUNTIME TEST PENDING.**
 
 - أصبحت IDs العروض تُستخرج من قائمة الأنشطة التي أعادتها قراءة المعاينة الخاصة واجتازت بوابة التصريح، بعد مطابقة بادئة QA.
-- استعلام عروض المعاينة يتطلب authorization flag وقائمة IDs غير فارغة، ويقيد `business_id.in(...)` مع كون النشاط والعرض منشورين وضمن الجدولة؛ ثم يطبق فحص العلاقة مرة أخرى دفاعيًا.
+- استعلام عروض المعاينة يتطلب authorization flag وقائمة IDs غير فارغة، ويقيد `business_id IN (fixture IDs)` مع كون النشاط والعرض منشورين وضمن الجدولة؛ ثم يطبق فحص العلاقة مرة أخرى دفاعيًا. هذا القيد يسبق حد النتائج، فلا تُفقد عروض Fixtures عند وجود عروض حقيقية أحدث أو كثيرة.
 - اختبار مساعد IDs يغطي uniqueness وdemo/qa/batch prefixes واستبعاد الأنشطة الحقيقية. اختبارات علاقة الـbusiness تغطي object/array.
 - فشل استعلام الأنشطة أو المرشحين لا يتحول إلى عرض عام؛ يرجع catalogue فارغًا داخل مسار المعاينة فقط.
 - **لم يتم تشغيل الـruntime على Netlify أو Supabase**؛ البوابة تعتمد أيضًا أن تكون Site Protection الخاصة فعالة وأن تطابق `NEXT_PUBLIC_SITE_URL` وHost المضبوطين. لا تغير Private access لتجربة هذا التعديل.
 
 ### Verification — 2026-12-10
 - Quality Gate [48651798153]: **PASS — 674/674 اختبارًا عبر 122 ملفًا**؛ Webpack Build وTypeScript وESLint وPrettier وStylelint وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd PASS.
-- CodeQL [48651798232]: **IN PROGRESS عند آخر فحص**؛ انتظر نتيجته قبل وسمه PASS.
+- CodeQL [48651798232] (#2688): **PASS**؛ اكتمل التحليل بعد تسجيل النسخة الأولى من هذا التوثيق، ونجحت بوابات CodeQL وInvariants وContext Map على HEAD `600c3286714bd27bec7937384e126f96a9338a36`.
 - Invariants [48651798862] وContext Map [48651798248]: PASS.
 - ESLint: صفر errors و23 warnings غير حاجبة.
 - RLS/pgTAP: SKIPPED لعدم وجود قاعدة QA مستقلة؛ ليست PASS.
@@ -146,7 +146,7 @@
 - أضيفت بوابة server-side تتحقق من طلب `qaPreview=1` ومن تطابق العنوان المضبوط حرفيًا `https://main--eah-app.netlify.app` مع ترويسة Host `main--eah-app.netlify.app`. يظل مسار `super_admin` قائمًا، وتظل علامة التطوير المحلي محصورة في `NODE_ENV=development`.
 - تم جعل قارئ QA مركزيًا و`server-only`، ثم تمرير حالة إتاحة الروابط فقط كقيمة Boolean إلى القائمة. لا تكفي query string أو إظهار الروابط وحدهما لتجاوز البوابة في السيرفر.
 - إسقاط قراءة تفاصيل QA يزيل `contacts` و`contactOptions` ويوقف flags الطلب وWhatsApp والطلب الإلكتروني. صفحات المعاينة لا تعرض التقييمات أو التعليقات أو إجراءات التفاعل.
-- لا تغيير على RLS أو grants أو schema أو migrations أو خدمة الإعلانات العامة. إعلانات QA المرتبطة بأنشطة QA تظل مستبعدة. بيانات `demo-*` القديمة خارج النطاق الحالي ولم تُعرض.
+- لا تغيير على RLS أو grants أو schema أو migrations أو خدمة الإعلانات العامة. إعلانات Fixtures المستهدفة تظل مستبعدة من العرض العام. بيانات `demo-*` القديمة أصبحت ضمن معاينة التطبيق الخاصة للقراءة فقط؛ هذا لا يثبت عزلها على مستوى PostgREST/RPC، ويتطلب QA DB مستقلة واختبارات pgTAP قبل إغلاق حد قاعدة البيانات.
 - أضيفت اختبارات regression للبوابة والمضيف والتفاصيل الآمنة والقائمة. تم إصلاح أخطاء TypeScript/أنواع القوائم خلال CI، وإزالة تكرار heading من معاينة الإعلان لتحسين بنية العناوين وإصلاح اختبار القائمة.
 - **Quality Gate [48644492022]:** PASS — 646/646 اختبارًا عبر 115 ملفًا. TypeScript وESLint وPrettier وStylelint وWebpack Build وQA fixture safety وnpm audit (0 ثغرات كاملة، وإنتاج ناجح) وKnip وjscpd نجحت. **CodeQL [48644491643] وInvariants [48644491858] وContext Map [48644491685]:** PASS.
 - **قيد تحقق:** خطوات RLS/pgTAP الفعلية SKIPPED لعدم وجود قاعدة QA غير إنتاجية مستقلة؛ لا تعتبر RLS PASS. التحقق البصري من رابط المعاينة الخاصة لم يُنفذ بعد. يلزم التأكد أن حماية Netlify ما زالت Private وعلى فرع main فقط.
