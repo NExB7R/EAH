@@ -191,7 +191,7 @@
 | `marquee.tsx` | Marquee | ============================================================ |
 | `menu-drawer.logout.test.tsx` | — | — |
 | `menu-drawer.test.tsx` | — | — |
-| `menu-drawer.tsx` | MenuDrawer | — |
+| `menu-drawer.tsx` | getMenuDrawerFocusableElements, MenuDrawer | — |
 | `menu-slider.tsx` | MenuSlider | EAH — Menu Slider (داخل OrderModal) |
 | `mobile-app-navigation.test.tsx` | — | — |
 | `mobile-app-navigation.tsx` | MobileAppNavigation | — |
