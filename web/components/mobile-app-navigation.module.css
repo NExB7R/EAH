@@ -28,6 +28,7 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.035);
     -webkit-backdrop-filter: blur(22px) saturate(155%);
     backdrop-filter: blur(22px) saturate(155%);
+    animation: eah-dock-enter 320ms var(--eah-motion-ease) both;
   }
 
   .item {
@@ -85,7 +86,7 @@
   }
 
   .item:active {
-    transform: scale(0.96);
+    transform: scale(0.985);
   }
 
   .active {
