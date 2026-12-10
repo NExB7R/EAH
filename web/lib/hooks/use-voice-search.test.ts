@@ -8,7 +8,7 @@ class MockMediaRecorder {
   static instance: MockMediaRecorder | null = null
   static isTypeSupported = vi.fn(() => true)
 
-  state: MediaRecorderState = 'inactive'
+  state: 'inactive' | 'recording' | 'paused' = 'inactive'
   ondataavailable: ((event: RecorderEvent) => void) | null = null
   onstop: (() => void) | null = null
 
@@ -70,17 +70,17 @@ describe('useVoiceSearch cancellation safety', () => {
     if (originalMediaDevices) {
       Object.defineProperty(navigator, 'mediaDevices', originalMediaDevices)
     } else {
-      delete (navigator as Navigator & { mediaDevices?: MediaDevices }).mediaDevices
+      Reflect.deleteProperty(navigator, 'mediaDevices')
     }
     if (originalPermissions) {
       Object.defineProperty(navigator, 'permissions', originalPermissions)
     } else {
-      delete (navigator as Navigator & { permissions?: Permissions }).permissions
+      Reflect.deleteProperty(navigator, 'permissions')
     }
     if (originalSpeechRecognition) {
       Object.defineProperty(window, 'SpeechRecognition', originalSpeechRecognition)
     } else {
-      delete (window as Window & { SpeechRecognition?: unknown }).SpeechRecognition
+      Reflect.deleteProperty(window, 'SpeechRecognition')
     }
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
@@ -131,7 +131,7 @@ describe('useVoiceSearch cancellation safety', () => {
       onerror: ((event: { error?: string }) => void) | null
       onend: (() => void) | null
     }
-    let recognition: MockRecognition | null = null
+    const recognitionInstances: MockRecognition[] = []
 
     class MockSpeechRecognition implements MockRecognition {
       lang = ''
@@ -145,7 +145,7 @@ describe('useVoiceSearch cancellation safety', () => {
       abort = abort
 
       constructor() {
-        recognition = this
+        recognitionInstances.push(this)
       }
     }
 
@@ -162,7 +162,7 @@ describe('useVoiceSearch cancellation safety', () => {
     act(() => result.current.cancel())
 
     expect(abort).toHaveBeenCalledTimes(1)
-    expect(recognition?.onresult).toBeNull()
+    expect(recognitionInstances[0]?.onresult).toBeNull()
     expect(onResult).not.toHaveBeenCalled()
   })
 })
