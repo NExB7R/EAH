@@ -71,22 +71,24 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
   return (
     <>
       {success && <p className={styles.success} role="status">{success}</p>}
-      {!open ? (
-        <button
-          type="button"
-          onClick={() => {
+      <button
+        type="button"
+        onClick={() => {
+          if (!open) {
             setError(null)
             setSuccess(null)
-            setOpen(true)
-          }}
-          className={styles.newBtn}
-          aria-expanded={false}
-          aria-controls="merchant-ad-request-form"
-        >
-          <PlusIcon size={16} />
-          <span>طلب إعلان جديد</span>
-        </button>
-      ) : (
+          }
+          setOpen(!open)
+        }}
+        className={styles.newBtn}
+        aria-expanded={open}
+        aria-controls={open ? 'merchant-ad-request-form' : undefined}
+      >
+        {open ? <CloseIcon size={16} /> : <PlusIcon size={16} />}
+        <span>{open ? 'إغلاق نموذج طلب الإعلان' : 'طلب إعلان جديد'}</span>
+      </button>
+
+      {open && (
         <form
           id="merchant-ad-request-form"
           ref={formRef}
