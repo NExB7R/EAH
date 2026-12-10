@@ -9,6 +9,7 @@ type Props = {
   linkUrl?: string | null
   businessName?: string
   placementName?: string
+  showTitle?: boolean
 }
 
 /**
@@ -22,6 +23,7 @@ export default function AdCreativePreview({
   linkUrl,
   businessName,
   placementName,
+  showTitle = true,
 }: Props) {
   const safeImageUrl = normalizePublicContactUrl(imageUrl)
   const safeLinkUrl = normalizePublicContactUrl(linkUrl)
@@ -36,7 +38,7 @@ export default function AdCreativePreview({
           <strong>معاينة المحتوى</strong>
           <span>{placementName ? `المساحة: ${placementName}` : 'شكل الإعلان'}</span>
         </div>
-        <span className={styles.previewHint}>معاينة مبدئية</span>
+        <span className={styles.previewHint}>تصوّر تقريبي</span>
       </div>
 
       <article className={styles.creative}>
@@ -63,7 +65,7 @@ export default function AdCreativePreview({
 
         <div className={styles.creativeBody}>
           <div className={styles.creativeCopy}>
-            <p className={styles.title}>{displayTitle}</p>
+            {showTitle && <p className={styles.title}>{displayTitle}</p>}
             <p className={styles.business}>{businessName?.trim() || 'اسم النشاط'}</p>
           </div>
           <span className={styles.destination}>
