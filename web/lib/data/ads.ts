@@ -6,10 +6,12 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/auth/admin'
 import { requireMerchantBusiness } from '@/lib/auth/merchant'
+import { QA_DISCOVERY_CACHE_VARIANT } from './published-business-pool'
 import {
-  isEligiblePublicBusinessReference,
-  QA_DISCOVERY_CACHE_VARIANT,
-} from './published-business-pool'
+  filterEligiblePublicAds,
+  type PublicActiveAd,
+  type PublicAdCandidate,
+} from '@/lib/ads/public-serving'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Ads Data
@@ -22,16 +24,7 @@ export type AdSlotCode =
   | 'category_banner'
   | 'trend_pin'
 
-export type ActiveAd = {
-  id: string
-  title: string
-  image_url: string | null
-  link_url: string | null
-  business: {
-    slug: string
-    name: string
-  } | null
-}
+export type ActiveAd = PublicActiveAd
 
 export type MerchantAd = {
   id: string
@@ -88,62 +81,46 @@ export const getActiveAdsForSlot = unstable_cache(
 
     const now = new Date().toISOString()
     const safeLimit = getAdServingLimit(limit, Number(slot.max_concurrent ?? 1))
-    const { data, error } = await supabase
-      .from('ads')
-      .select(
-        `
-        id, title, image_url, link_url, business_id, target_business_id,
-        business:businesses!ads_business_id_fkey(slug, name, is_published),
-        target_business:businesses!ads_target_business_id_fkey(slug, name, is_published)
-      `,
-      )
-      .eq('slot_id', slot.id)
-      .eq('status', 'active')
-      .or(`starts_at.is.null,starts_at.lte.${now}`)
-      .or(`ends_at.is.null,ends_at.gt.${now}`)
-      .order('created_at', { ascending: false })
-      .limit(Math.min(safeLimit * 3, 30))
+    const pageSize = 30
+    const maxCandidates = 300
+    const eligibleAds: ActiveAd[] = []
 
-    if (error) {
-      console.error('[data] getActiveAdsForSlot error:', error.message)
-      return []
+    // Page through a bounded candidate window so stale QA/draft references cannot
+    // occupy the first batch and hide newer eligible public advertisements.
+    for (
+      let offset = 0;
+      offset < maxCandidates && eligibleAds.length < safeLimit;
+      offset += pageSize
+    ) {
+      const { data, error } = await supabase
+        .from('ads')
+        .select(
+          `
+          id, title, image_url, link_url, business_id, target_business_id,
+          business:businesses!ads_business_id_fkey(slug, name, is_published),
+          target_business:businesses!ads_target_business_id_fkey(slug, name, is_published)
+        `,
+        )
+        .eq('slot_id', slot.id)
+        .eq('status', 'active')
+        .or(`starts_at.is.null,starts_at.lte.${now}`)
+        .or(`ends_at.is.null,ends_at.gt.${now}`)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(offset, offset + pageSize - 1)
+
+      if (error) {
+        console.error('[data] getActiveAdsForSlot error:', error.message)
+        return []
+      }
+
+      const pageRows = (data ?? []) as unknown as PublicAdCandidate[]
+      eligibleAds.push(...filterEligiblePublicAds(pageRows, safeLimit - eligibleAds.length))
+
+      if (!data || data.length < pageSize) break
     }
 
-    return (data ?? [])
-      .flatMap((r) => {
-        type RelatedBusiness = { slug: string; name: string; is_published: boolean }
-        const normalizeRelation = (
-          value: RelatedBusiness | RelatedBusiness[] | null,
-        ): RelatedBusiness | null => (Array.isArray(value) ? (value[0] ?? null) : value)
-
-        const business = normalizeRelation(r.business as RelatedBusiness | RelatedBusiness[] | null)
-        const targetBusiness = normalizeRelation(
-          r.target_business as RelatedBusiness | RelatedBusiness[] | null,
-        )
-
-        // The live schema has two separate business foreign keys. Validate every populated
-        // reference; otherwise a target_business_id QA ad can be mistaken for a standalone ad.
-        if (
-          (r.business_id && !isEligiblePublicBusinessReference(business)) ||
-          (r.target_business_id && !isEligiblePublicBusinessReference(targetBusiness))
-        ) {
-          return []
-        }
-
-        const linkedBusiness = targetBusiness ?? business
-        return [
-          {
-            id: r.id,
-            title: r.title,
-            image_url: r.image_url,
-            link_url: r.link_url,
-            business: linkedBusiness
-              ? { slug: linkedBusiness.slug, name: linkedBusiness.name }
-              : null,
-          },
-        ]
-      })
-      .slice(0, safeLimit)
+    return eligibleAds
   },
   ['ads-active-slot-v3', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['ads'] },
