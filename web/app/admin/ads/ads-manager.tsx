@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { AlertIcon, CheckIcon, CloseIcon } from '@/components/icons'
 import type { AdminAd } from '@/lib/data/ads'
 import { normalizePublicContactUrl } from '@/lib/data/public-contacts'
+import AdCreativePreview from '@/components/ad-creative-preview'
 import { approveAd, deleteAd, pauseAd, rejectAd, resumeAd } from './actions'
 import styles from './ads.module.css'
 
@@ -158,6 +159,14 @@ export default function AdsManager({ ads }: Props) {
             <p className={styles.adBiz}>
               {ad.business_name} — تاريخ الطلب: {formatDate(ad.created_at)}
             </p>
+
+            <AdCreativePreview
+              title={ad.title}
+              imageUrl={ad.image_url}
+              linkUrl={ad.link_url}
+              businessName={ad.business_name}
+              placementName={ad.slot_name}
+            />
 
             {(ad.starts_at || ad.ends_at) && (
               <p className={styles.adSchedule}>

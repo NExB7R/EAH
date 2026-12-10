@@ -59,7 +59,7 @@ export default async function MerchantAdsPage() {
         </div>
       </section>
 
-      {adsResult.ok && slotsResult.ok && <RequestForm slots={slots} durationPrices={durationPrices} />}
+      {adsResult.ok && slotsResult.ok && <RequestForm slots={slots} durationPrices={durationPrices} businessName={business.name} />}
 
       {!slotsResult.ok && (
         <p className={styles.error} role="alert">
@@ -90,7 +90,7 @@ export default async function MerchantAdsPage() {
           }
         />
       ) : (
-        <AdsList ads={ads} />
+        <AdsList ads={ads} businessName={business.name} />
       )}
     </div>
   )

@@ -6,19 +6,24 @@ import { PlusIcon, CloseIcon } from '@/components/icons'
 import { requestAd } from './actions'
 import type { SlotOption } from '@/lib/data/ads'
 import type { ActiveAdSlotPrice } from '@/lib/data/ad-pricing'
+import AdCreativePreview from '@/components/ad-creative-preview'
 import styles from './ads.module.css'
 
 type Props = {
   slots: SlotOption[]
   durationPrices: ActiveAdSlotPrice[]
+  businessName: string
 }
 
-export default function RequestForm({ slots, durationPrices }: Props) {
+export default function RequestForm({ slots, durationPrices, businessName }: Props) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [selectedSlotId, setSelectedSlotId] = useState('')
+  const [titleDraft, setTitleDraft] = useState('')
+  const [imageUrlDraft, setImageUrlDraft] = useState('')
+  const [linkUrlDraft, setLinkUrlDraft] = useState('')
   const [pending, startTransition] = useTransition()
   const formRef = useRef<HTMLFormElement>(null)
   const selectedSlot = slots.find((slot) => slot.id === selectedSlotId) ?? null
@@ -43,6 +48,9 @@ export default function RequestForm({ slots, durationPrices }: Props) {
       if (result.ok) {
         formRef.current?.reset()
         setSelectedSlotId('')
+        setTitleDraft('')
+        setImageUrlDraft('')
+        setLinkUrlDraft('')
         setOpen(false)
         setSuccess('تم إرسال طلب الإعلان. تقدر تتابع حالته ومواعيده في القائمة أدناه.')
         router.refresh()
@@ -171,18 +179,44 @@ export default function RequestForm({ slots, durationPrices }: Props) {
               maxLength={80}
               autoComplete="off"
               placeholder="مثال: عرض خاص لفترة محدودة"
+              value={titleDraft}
+              onChange={(event) => setTitleDraft(event.target.value)}
             />
           </div>
 
           <div className={styles.field}>
             <label htmlFor="ad-img">رابط صورة الإعلان (اختياري)</label>
-            <input id="ad-img" name="imageUrl" type="url" maxLength={500} placeholder="https://..." />
+            <input
+              id="ad-img"
+              name="imageUrl"
+              type="url"
+              maxLength={500}
+              placeholder="https://..."
+              value={imageUrlDraft}
+              onChange={(event) => setImageUrlDraft(event.target.value)}
+            />
           </div>
 
           <div className={styles.field}>
             <label htmlFor="ad-link">رابط الوجهة عند الضغط (اختياري)</label>
-            <input id="ad-link" name="linkUrl" type="url" maxLength={500} placeholder="https://..." />
+            <input
+              id="ad-link"
+              name="linkUrl"
+              type="url"
+              maxLength={500}
+              placeholder="https://..."
+              value={linkUrlDraft}
+              onChange={(event) => setLinkUrlDraft(event.target.value)}
+            />
           </div>
+
+          <AdCreativePreview
+            title={titleDraft}
+            imageUrl={imageUrlDraft}
+            linkUrl={linkUrlDraft}
+            businessName={businessName}
+            placementName={selectedSlot?.name_ar ?? 'اختر مساحة الإعلان'}
+          />
 
           <div className={styles.row}>
             <div className={styles.field}>

@@ -5,10 +5,12 @@ import { TagIcon, CloseIcon, CheckIcon, AlertIcon } from '@/components/icons'
 import { cancelMyAd } from './actions'
 import type { AdRow } from './types'
 import { normalizePublicContactUrl } from '@/lib/data/public-contacts'
+import AdCreativePreview from '@/components/ad-creative-preview'
 import styles from './ads.module.css'
 
 type Props = {
   ads: AdRow[]
+  businessName?: string
 }
 
 const STATUS_LABEL: Record<AdRow['status'], string> = {
@@ -42,7 +44,7 @@ function formatDate(iso: string | null): string {
   })
 }
 
-export default function AdsList({ ads }: Props) {
+export default function AdsList({ ads, businessName }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const [filter, setFilter] = useState<string>('all')
@@ -164,6 +166,14 @@ export default function AdsList({ ads }: Props) {
                 </div>
 
                 <h3 className={styles.cardTitle}>{ad.title}</h3>
+
+                <AdCreativePreview
+                  title={ad.title}
+                  imageUrl={ad.image_url}
+                  linkUrl={ad.link_url}
+                  businessName={businessName}
+                  placementName={ad.slot_name}
+                />
 
                 {imageUrl ? (
                   <p className={styles.cardMeta}>
