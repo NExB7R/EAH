@@ -21,7 +21,7 @@ export default function AdPlacement({ slot, ads, isConfigured = true }: Props) {
   return (
     <aside
       className={styles.placeholder}
-      aria-label={`مساحة متاحة للإعلان: ${slot.name_ar}`}
+      aria-label={`موضع إعلاني داخل EAH: ${slot.name_ar}`}
       data-ad-slot={slot.code}
       data-ad-placement={placement.displayCode}
     >
@@ -33,19 +33,19 @@ export default function AdPlacement({ slot, ads, isConfigured = true }: Props) {
         </span>
       </span>
       <div className={styles.copy}>
-        <span className={styles.eyebrow}>مساحة متاحة للمعلنين</span>
+        <span className={styles.eyebrow}>مساحة إعلانية داخل EAH</span>
         <strong className={styles.title}>{slot.name_ar}</strong>
         <span className={styles.description}>{placement.summary}</span>
         <span className={styles.meta}>{placement.placement}</span>
       </div>
       {isConfigured ? (
         <Link href="/advertise" className={styles.cta}>
-          أعلن هنا
+          أماكن الإعلان والأسعار
           <ArrowLeftIcon size={14} />
         </Link>
       ) : (
         <span className={styles.pending} role="status">
-          غير متاحة للحجز حاليًا
+          المساحة غير مفعّلة حاليًا
         </span>
       )}
     </aside>
