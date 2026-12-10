@@ -278,9 +278,9 @@ export async function getAllAds(): Promise<AdsReadResult<AdminAd>> {
           clicks: r.clicks,
           rejected_reason: r.rejected_reason,
           created_at: r.created_at,
-          business_name: biz?.name ?? 'نشاط محذوف',
-          business_slug: biz?.slug ?? '',
-          business_id: biz?.id ?? '',
+          business_name: biz?.name ?? '—',
+          business_slug: biz?.slug ?? '—',
+          business_id: biz?.id ?? '—',
         }
       }),
     }
