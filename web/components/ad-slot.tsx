@@ -2,6 +2,7 @@ import Link from 'next/link'
 import WmImage from './wm-image'
 import { ExternalLinkIcon, TagIcon } from './icons'
 import type { ActiveAd } from '@/lib/data/ads'
+import { normalizePublicContactUrl } from '@/lib/data/public-contacts'
 import styles from './ad-slot.module.css'
 
 type Props = {
@@ -11,13 +12,17 @@ type Props = {
 
 function AdCard({ ad, variant }: { ad: ActiveAd; variant: NonNullable<Props['variant']> }) {
   const className = `${styles.wrap} ${styles[variant]}`
+  // Revalidate persisted URLs at the public rendering boundary. Older/imported rows
+  // may predate the request-form schema and must never create executable anchors.
+  const safeImageUrl = normalizePublicContactUrl(ad.image_url)
+  const safeLinkUrl = normalizePublicContactUrl(ad.link_url)
 
   const inner = (
     <>
       <div className={styles.imageWrap}>
-        {ad.image_url ? (
+        {safeImageUrl ? (
           <WmImage
-            src={ad.image_url}
+            src={safeImageUrl}
             alt={ad.title}
             fill
             sizes="(max-width: 640px) 84vw, (max-width: 1024px) 46vw, 420px"
@@ -54,10 +59,10 @@ function AdCard({ ad, variant }: { ad: ActiveAd; variant: NonNullable<Props['var
     </>
   )
 
-  if (ad.link_url) {
+  if (safeLinkUrl) {
     return (
       <Link
-        href={ad.link_url}
+        href={safeLinkUrl}
         className={className}
         target="_blank"
         rel="noopener noreferrer sponsored"
