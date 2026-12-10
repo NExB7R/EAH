@@ -83,9 +83,11 @@ const DRAFT_VERSION = 1
 export default function NewBusinessWizard({
   owners,
   ownerLoadError = null,
+  ownerLinkAvailable = false,
 }: {
   owners: OwnerOption[]
   ownerLoadError?: string | null
+  ownerLinkAvailable?: boolean
 }) {
   const router = useRouter()
   const [step, setStep] = useState(0)
@@ -213,7 +215,7 @@ export default function NewBusinessWizard({
       )
       if (data.is_open) fd.set('is_open', 'on')
       if (data.accepts_online_orders) fd.set('accepts_online_orders', 'on')
-      if (data.owner_user_id) {
+      if (ownerLinkAvailable && data.owner_user_id) {
         fd.set('owner_profile_id', data.owner_user_id)
       }
       // Admin-created businesses start as drafts. Publish after completing
@@ -287,10 +289,16 @@ export default function NewBusinessWizard({
               data={data}
               owners={owners}
               ownerLoadError={ownerLoadError}
+              ownerLinkAvailable={ownerLinkAvailable}
               update={update}
             />
           )}
-          {step === 3 && <ReviewStep data={data} owners={owners} goTo={jumpTo} />}
+          {step === 3 && <ReviewStep
+            data={data}
+            owners={ownerLinkAvailable ? owners : []}
+            ownerLinkAvailable={ownerLinkAvailable}
+            goTo={jumpTo}
+          />}
         </div>
 
         {submitError && (
