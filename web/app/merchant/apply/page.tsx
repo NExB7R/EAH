@@ -6,6 +6,7 @@ import SecondaryHero from '@/components/secondary-hero'
 import { getUserSession } from '@/lib/data/user'
 import { createClient } from '@/lib/supabase/server'
 import { AREAS } from '@/lib/data/areas'
+import { isBusinessOwnerLinkRuntimeReady } from '@/lib/data/business-owner-runtime'
 import ApplyWizard from './apply-wizard'
 
 export const dynamic = 'force-dynamic'
@@ -42,6 +43,30 @@ export default async function MerchantApplyPage() {
             مش قادرين نتأكد دلوقتي إذا كان فيه نشاط مربوط بحسابك. حاول مرة تانية قبل إنشاء طلب جديد.
           </p>
           <Link href="/merchant">العودة للوحة النشاط</Link>
+        </section>
+      </main>
+    )
+  }
+
+  const ownerLinkReady = await isBusinessOwnerLinkRuntimeReady()
+  if (!ownerLinkReady) {
+    return (
+      <main>
+        <SecondaryHero
+          activeKey="merchant"
+          title="سجّل نشاطك"
+          Icon={StoreIcon}
+          tone="gold"
+          countLabel="مجاناً"
+          showNav={false}
+        />
+        <section style={{ padding: '24px 16px 60px', textAlign: 'center' }}>
+          <h1>التقديم على إضافة نشاط متوقف مؤقتًا</h1>
+          <p role="status" aria-live="polite">
+            بنجهّز مسار ربط آمن للحسابات والاشتراكات قبل استقبال طلبات جديدة. مش هتحتاج تملأ النموذج
+            أو تعيد إرسال بياناتك دلوقتي؛ التقديم هيرجع يظهر بعد اكتمال التحقق.
+          </p>
+          <Link href="/explore">استكشف الأنشطة الحالية</Link>
         </section>
       </main>
     )
