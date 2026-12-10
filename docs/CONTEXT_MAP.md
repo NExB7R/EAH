@@ -246,7 +246,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (183)
+## Lib (184)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -264,6 +264,7 @@
 | `ai/agent.ts` | runAgent | EAH — AI Agent (loop: chat → tools → chat → final) |
 | `ai/business-advisor.ts` | analyzeBusiness | EAH — AI Business Advisor (Analysis Engine) |
 | `ai/insight-period.ts` | getInsightDateRange | Normalize untrusted insight period input and derive one consistent time window. |
+| `ai/narrative-safety.ts` | isNarrativeCopySafe | Reject narrative output that turns advice into unsupported commercial claims. |
 | `ai/narrative.ts` | generateNarrative | EAH — AI Narrative Generator |
 | `ai/prompt-guard.ts` | hasPromptInjection | Detect common instruction-override attempts in user text or client history. |
 | `ai/providers.ts` | chatCompletion | EAH — AI Provider Router (Multi-Provider Fallback) |
