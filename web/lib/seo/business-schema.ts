@@ -1,6 +1,7 @@
 import type { Business } from '@/lib/data/businesses'
 import type { PublicContactMethod } from '@/lib/data/public-contacts'
 import { SITE_URL } from '@/lib/site-config'
+import { normalizeGoogleMapsUrl } from '@/lib/map-links'
 
 export type BusinessSeoData = Pick<
   Business,
@@ -68,7 +69,7 @@ export function buildBusinessJsonLd(
   const sameAs = [...new Set(contacts.map((item) => publicUrl(item.value))
     .filter((value): value is string => value !== null))]
   if (sameAs.length) schema.sameAs = sameAs
-  const hasMap = publicUrl(business.map_url)
+  const hasMap = normalizeGoogleMapsUrl(business.map_url)
   if (hasMap) schema.hasMap = hasMap
 
   const point = business.location

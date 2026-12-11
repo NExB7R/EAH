@@ -21,6 +21,7 @@ import type {
   ReviewStats,
 } from '@/lib/data/business-detail'
 import { buildOpenStreetMapUrl } from '@/lib/openstreetmap'
+import { buildGoogleMapsDirectionsUrl, normalizeGoogleMapsUrl } from '@/lib/map-links'
 import type { CommentNode } from '@/lib/data/comments'
 import styles from './business-tabs.module.css'
 
@@ -119,7 +120,8 @@ export default function BusinessTabs({
 
   const { business, contacts, branches, menu, gallery } = detail
   const osmMapUrl = buildOpenStreetMapUrl(business.location)
-  const googleMapUrl = business.map_url?.trim() || null
+  const googleMapUrl = normalizeGoogleMapsUrl(business.map_url)
+  const directionsMapUrl = buildGoogleMapsDirectionsUrl(business.location, business.address_text)
   const featured = business.is_featured
 
   const visibleBranches = branches.filter((branch) => {
@@ -358,33 +360,27 @@ export default function BusinessTabs({
           )}
 
           {/* Address */}
-          {(business.address_text || googleMapUrl || osmMapUrl) && (
+          {(business.address_text || googleMapUrl || osmMapUrl || directionsMapUrl) && (
             <div className={styles.block}>
               <h3 className={styles.blockTitle}>
                 <MapPinIcon size={14} />
                 العنوان والموقع
               </h3>
-              {business.address_text && (
-                <p className={styles.addressText}>{business.address_text}</p>
+              {business.address_text && <p className={styles.addressText}>{business.address_text}</p>}
+              {directionsMapUrl && (
+                <a href={directionsMapUrl} target="_blank" rel="noopener noreferrer" className={styles.mapBtn}>
+                  <MapPinIcon size={14} />
+                  <span>الاتجاهات للوصول عبر Google Maps</span>
+                </a>
               )}
               {googleMapUrl && (
-                <a
-                  href={googleMapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.mapBtn}
-                >
+                <a href={googleMapUrl} target="_blank" rel="noopener noreferrer" className={styles.mapBtn}>
                   <MapPinIcon size={14} />
-                  <span>افتح في Google Maps</span>
+                  <span>افتح رابط الخريطة المسجل</span>
                 </a>
               )}
               {osmMapUrl && (
-                <a
-                  href={osmMapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.mapBtn}
-                >
+                <a href={osmMapUrl} target="_blank" rel="noopener noreferrer" className={styles.mapBtn}>
                   <MapPinIcon size={14} />
                   <span>افتح على OpenStreetMap</span>
                 </a>
