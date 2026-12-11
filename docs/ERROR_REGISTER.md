@@ -5,7 +5,7 @@
 - Table-level `SELECT` privilege checks return false for both browser roles, but limited column-level SELECT grants are present. The live permissive `businesses_public_select` policy still targets `anon, authenticated` and checks publication only; it does not exclude synthetic prefixes. This is why a table-level privilege check alone missed the exposure.
 - The public `search_businesses` RPC does exclude synthetic prefixes, but that is not a substitute for direct PostgREST/RLS protection.
 - Staged migration: `web/supabase/migrations/20261211120000_restrict_direct_business_reads_to_public_anon.sql`. It replaces only `businesses_public_select` with an anon-only, published, three-prefix-excluding policy; owner/admin policies are retained and verified by a migration guard.
-- Regression coverage: 7 assertions in `business-direct-read-role-boundary.test.sql`, plus 2 direct parent-read assertions in the 95-assertion `public-qa-fixture-boundary.test.sql`. The migration and test are wired into CI.
+- Regression coverage: 7 assertions in `business-direct-read-role-boundary.test.sql`, plus 2 direct parent-read assertions in the 95-assertion `public-qa-fixture-boundary.test.sql`. CI on code SHA `a744e8d3` passed Quality Gate, CodeQL, Invariants and Context Map; RLS/pgTAP steps were skipped because no isolated QA URL exists.
 - The primary EAH database is forbidden as a QA target. No migration or write was performed; runtime remediation remains open until a dedicated non-production QA project passes the tests, and any later primary-database change is separately authorized.
 
 ---
