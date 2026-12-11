@@ -61,7 +61,7 @@ The following migrations were applied to the owner-authorized development/testin
 
 ## Historical development/testing database authorization — 2026-12-11 (superseded; do not execute)
 
-- The owner confirmed in this conversation that the existing EAH Supabase project is being used for development and testing, not production, and explicitly authorized use of this project for the current test cycle. This supersedes the earlier same-project QA prohibition in the historical notes below. The authorization is scoped to the current development stage; it does not authorize public release or production deployment.
+> Historical record only: the owner had temporarily authorized a limited test cycle on the connected EAH development database. That authorization was subsequently superseded on 2026-12-11 by the current QA boundary at the top of this file. It is not continuing permission for any QA writes, tests, cleanup, Registry DDL or migrations on the primary EAH project.
 - Project: `npmpiivmdksdirrumbmt` (PostgreSQL 17). No separate Supabase project or paid database branch was created.
 - Migration `20261211092523_business_owner_link_disable_legacy_auto_trial` was applied. It removed the legacy `public.businesses_grant_trial` trigger and `public.grant_trial_on_owner()` SECURITY DEFINER trigger function, then inserted the exact runtime marker:
   `{"enabled":true,"legacy_owner_trial_trigger_removed":true,"version":1}`.
