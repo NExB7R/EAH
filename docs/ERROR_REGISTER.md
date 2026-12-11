@@ -1660,3 +1660,6 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - أزيلت السياسة القديمة مع الإبقاء على `notif_types_admin_all` (بـ`USING` و`WITH CHECK`)، وعلى `notif_types_public_read`. وضعت migration assertion تمنع تسجيل الترحيل إذا تغيرت الشروط المتوقعة.
 - التحقق: سياسات public **232 → 231**؛ تحذير Multiple Permissive Policies **137 → 122**؛ لا جداول public بلا RLS؛ البيانات لم تتغير (**50 نشاطًا، 3 اشتراكات**).
 - تبقى المجموعات الأخرى ذات شروط ومسؤوليات مختلفة، وتحذيرات SECURITY DEFINER وLeaked Password Protection مفتوحة للمراجعة.
+
+
+- **قراءة عامة بعد الترحيل:** smoke tests بدور `anon` و`authenticated` غير الأدمن نجحت: 4 خانات إعلانية نشطة، 13 باقة نشطة، و33 نوع إشعار؛ صفر خانات/باقات غير نشطة مرئية. الاختبار read-only داخل معاملة منتهية بـ`ROLLBACK`.
