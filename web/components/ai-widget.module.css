@@ -430,16 +430,18 @@
   cursor: not-allowed;
 }
 
+/* The mobile dock owns EAH AI on regular routes. Business details hide the dock, */
+/* so keep one floating launcher above the fixed activity action bar. */
 @media (max-width: 768px) {
   .fab {
     display: none;
   }
-}
 
-/* The mobile dock owns EAH AI below 768px; avoid a duplicate floating launcher. */
-@media (max-width: 768px) {
-  .fab {
-    display: none;
+  .fabOnBusinessDetail {
+    display: inline-flex;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    inset-inline-start: 12px;
+    padding: 10px 14px;
   }
 }
 
@@ -455,12 +457,6 @@
     max-height: none;
     border-radius: var(--radius-20) var(--radius-20) 0 0;
     border-bottom: 0;
-  }
-
-  .fab {
-    bottom: calc(var(--mobile-dock-inset) + var(--mobile-dock-height) + var(--mobile-dock-clearance) + env(safe-area-inset-bottom));
-    inset-inline-start: 12px;
-    padding: 10px 14px;
   }
 
   .fabLabel {

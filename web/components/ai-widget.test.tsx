@@ -1,8 +1,35 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import AiWidget from './ai-widget'
+import styles from './ai-widget.module.css'
+
+const navigationState = vi.hoisted(() => ({ pathname: '/explore' }))
+
+vi.mock('next/navigation', () => ({ usePathname: () => navigationState.pathname }))
+
+afterEach(() => {
+  navigationState.pathname = '/explore'
+})
 
 describe('AiWidget focus management', () => {
+  it('keeps the mobile launcher available on activity details where the dock is hidden', () => {
+    navigationState.pathname = '/businesses/sample-activity'
+    render(<AiWidget />)
+
+    expect(screen.getByRole('button', { name: 'فتح EAH AI' })).toHaveClass(
+      styles.fabOnBusinessDetail,
+    )
+  })
+
+  it('does not add a second floating launcher on regular mobile routes', () => {
+    navigationState.pathname = '/explore'
+    render(<AiWidget />)
+
+    expect(screen.getByRole('button', { name: 'فتح EAH AI' })).not.toHaveClass(
+      styles.fabOnBusinessDetail,
+    )
+  })
+
   it('moves focus into the dialog without aria-hiding the focused launcher', () => {
     render(<AiWidget />)
 

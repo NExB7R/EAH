@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
+import { usePathname } from 'next/navigation'
 import {
   CrownGoldIcon,
   CloseIcon,
@@ -47,6 +48,8 @@ const SUGGESTIONS = [
 ]
 
 export default function AiWidget() {
+  const pathname = usePathname()
+  const isBusinessDetail = pathname === '/businesses' || pathname.startsWith('/businesses/')
   const [open, setOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [input, setInput] = useState('')
@@ -180,7 +183,7 @@ export default function AiWidget() {
     <>
       <button
         type="button"
-        className={`${styles.fab} ${open || menuOpen ? styles.fabHidden : ''}`}
+        className={`${styles.fab} ${isBusinessDetail ? styles.fabOnBusinessDetail : ''} ${open || menuOpen ? styles.fabHidden : ''}`}
         onClick={() => setOpen(true)}
         aria-label="فتح EAH AI"
         aria-haspopup="dialog"
