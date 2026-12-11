@@ -37,7 +37,7 @@ function printHelp() {
     '  npm run qa:fixtures -- cleanup --all',
     '  npm run qa:fixtures -- cleanup --all --confirm ' + QA_CLEANUP_CONFIRMATION, '',
     'Cleanup is preview-only unless the exact confirmation and EAH_QA_ALLOW_FIXTURE_CLEANUP=yes are supplied.',
-    'Production EAH fixture cleanup requires the explicit pre-launch mode, owner confirmation and a verified private backup.',
+    'The primary EAH project is never a fixture target. Seed/cleanup require a dedicated non-production QA project and its verified private backup.',
   ].join('\n'))
 }
 function requireQaEnvironment() {
