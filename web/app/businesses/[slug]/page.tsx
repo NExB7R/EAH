@@ -226,6 +226,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             businessId={business.id}
             businessSlug={business.slug}
             businessName={business.name}
+            shareUrl={SITE_URL + '/businesses/' + encodeURIComponent(business.slug)}
             isLoggedIn={!!session}
             ownerUserId={session?.userId ?? null}
             isOpen={isOpen}

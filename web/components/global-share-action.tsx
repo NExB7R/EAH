@@ -13,11 +13,13 @@ const getServerMountSnapshot = () => false
 type Props = {
   label?: string
   className?: string
+  canonicalUrl?: string
 }
 
 export default function GlobalShareAction({
   label = 'شارك المنصة ورمز الاستجابة السريعة',
   className = '',
+  canonicalUrl,
 }: Props) {
   const mounted = useSyncExternalStore(
     subscribeToMountState,
@@ -28,7 +30,7 @@ export default function GlobalShareAction({
   const [url, setUrl] = useState<string | null>(null)
 
   const openShare = () => {
-    setUrl(`${window.location.origin}/`)
+    setUrl(canonicalUrl || `${window.location.origin}/`)
     setOpen(true)
   }
 

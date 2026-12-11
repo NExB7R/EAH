@@ -53,6 +53,7 @@ type Props = {
   onClose: () => void
   session: UserSession | null
   contactLinks: PublicContactLinks
+  siteUrl: string
   qaPreviewAvailable?: boolean
 }
 
@@ -802,7 +803,7 @@ export default function MenuDrawer({
               </li>
             ))}
 
-            <li><GlobalShareAction className={styles.item} label="شارك المنصة ورمزها السريع" /></li>
+            <li><GlobalShareAction canonicalUrl={siteUrl} className={styles.item} label="شارك المنصة ورمزها السريع" /></li>
           </ul>
 
           {/* Legal */}

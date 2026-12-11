@@ -21,12 +21,14 @@ import styles from './floating-capsule.module.css'
 type Props = {
   session: UserSession | null
   contactLinks: PublicContactLinks
+  siteUrl: string
   qaPreviewAvailable?: boolean
 }
 
 export default function FloatingCapsule({
   session,
   contactLinks,
+  siteUrl,
   qaPreviewAvailable = false,
 }: Props) {
   const mounted = useMounted()
@@ -165,6 +167,7 @@ export default function FloatingCapsule({
         onClose={() => setDrawerOpen(false)}
         session={session}
         contactLinks={contactLinks}
+        siteUrl={siteUrl}
         qaPreviewAvailable={qaPreviewAvailable}
       />
     </>

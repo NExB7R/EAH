@@ -28,6 +28,7 @@ type Props = {
   businessId: string
   businessSlug: string
   businessName: string
+  shareUrl: string
   isLoggedIn: boolean
   ownerUserId: string | null
   isOpen: boolean
@@ -45,6 +46,7 @@ export default function BusinessActions({
   businessId,
   businessSlug,
   businessName,
+  shareUrl,
   isLoggedIn,
   ownerUserId,
   isOpen,
@@ -233,7 +235,7 @@ export default function BusinessActions({
   // ─── Share (opens modal — all platforms + QR) ───
   const handleShare = () => {
     if (typeof window !== 'undefined') {
-      setShareUrl(window.location.href)
+      setShareUrl(shareUrl)
       setShareOpen(true)
     }
   }

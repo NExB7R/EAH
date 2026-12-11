@@ -182,6 +182,7 @@ async function TopBar() {
       <FloatingCapsule
         session={session}
         contactLinks={contactLinks}
+        siteUrl={SITE_URL}
         qaPreviewAvailable={qaPreviewAvailable}
       />
       {flags.announcements_enabled && (
