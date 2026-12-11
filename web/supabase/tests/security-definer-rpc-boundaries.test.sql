@@ -125,8 +125,11 @@ RESET ROLE;
 
 -- Direct-call safety and concurrency guards for authenticated RPC entry points.
 SELECT ok(
-  position('public.is_public_non_qa_business' IN lower(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0,
-  'start_chat requires a published non-QA business, not just a published row'
+  position('is_published is true' IN lower(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0
+  AND position('slug not ilike ''demo-%''' IN lower(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0
+  AND position('slug not ilike ''qa-test-%''' IN lower(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0
+  AND position('slug not ilike ''eah-qa-test-%''' IN lower(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0,
+  'start_chat requires published status and excludes all demo/QA slug prefixes'
 );
 SELECT ok(
   position('FOR UPDATE' IN upper(pg_get_functiondef('public.accept_partner_invitation(uuid)'::regprocedure))) > 0,
