@@ -7,6 +7,10 @@ const MOBILE_NAV_CSS = readFileSync(
   join(__dirname, '..', 'components', 'mobile-app-navigation.module.css'),
   'utf-8',
 )
+const AI_WIDGET_CSS = readFileSync(
+  join(__dirname, '..', 'components', 'ai-widget.module.css'),
+  'utf-8',
+)
 
 const MOTION_START = GLOBAL_MOTION_CSS.indexOf('EAH — Unified Motion System')
 const MOTION_CSS = GLOBAL_MOTION_CSS.slice(MOTION_START)
@@ -52,6 +56,13 @@ describe('performance — motion and first paint contract', () => {
     expect(reduced).toContain('.eah-motion-stagger > *')
     expect(reduced).toContain('animation: none !important')
     expect(reduced).toContain('transition: none !important')
+  })
+
+  it('uses the dock as the only AI launcher wherever the mobile dock is visible', () => {
+    expect(MOBILE_NAV_CSS).toContain('.assistantItem')
+    expect(AI_WIDGET_CSS).toMatch(
+      /@media \(max-width: 768px\)\s*\{\s*\.fab\s*\{\s*display:\s*none;/,
+    )
   })
 
   it('keeps the fixed mobile dock visible during its short entrance and supports reduced motion', () => {
