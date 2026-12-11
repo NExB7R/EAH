@@ -275,7 +275,7 @@ test('public fixture pgTAP plan matches the actual assertion count', () => {
   const plan = Number(sql.match(/^\s*SELECT\s+plan\((\d+)\)/im)?.[1])
   const assertionCount = [...sql.matchAll(/^\s*SELECT\s+(?:ok|is|results_eq)\s*\(/gim)].length
   assert.equal(plan, assertionCount)
-  assert.equal(plan, 93)
+  assert.equal(plan, 95)
 })
 
 test('rejects a backup manifest reached through a symbolic-link parent', () => {
