@@ -249,7 +249,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (186)
+## Lib (187)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -316,7 +316,7 @@
 | `data/business-detail.ts` | computeIsOpenNow, isBusinessOwner, getBusinessDetail, getAdminQaPreviewBusinessDetail, getBusinessReviews, … | EAH — Business Detail (Full Page Data) |
 | `data/business-owner-constraint.ts` | isBusinessOwnerUniqueConflict | Identifies the database-level one-business-per-owner constraint. |
 | `data/business-owner-runtime.ts` | isBusinessOwnerLinkRuntimeMarkerReady, isBusinessOwnerLinkRuntimeReady | This is deliberately separate from the subscription RPC marker. |
-| `data/businesses.ts` | getPublishedBusinesses, getApprovedHomeCustomBusinessTypes, getPublishedBusinessCount, getFeaturedBusinesses, getNewBusinesses, … | EAH — Data Fetching Layer |
+| `data/businesses.ts` | getPublishedBusinesses, getPublishedBusinessesByArea, getApprovedHomeCustomBusinessTypes, getPublishedBusinessCount, getFeaturedBusinesses, … | EAH — Data Fetching Layer |
 | `data/catalogue-availability.ts` | isCatalogueReadUnavailable | Distinguish a real empty result from an unavailable read without discarding |
 | `data/comments-core.ts` | buildPublicCommentTree | — |
 | `data/comments.ts` | getComments, getRootCommentId, isFollowingThread, getThreadFollowers, getMyFollowingRootIds | EAH — Comments Data Layer |
@@ -413,6 +413,7 @@
 | `search/online-orders.ts` | canReceiveInAppOrders, filterInAppOrderBusinesses | The public in-app order flag is independent from direct WhatsApp contact. |
 | `search/synonyms.ts` | extractTypes | EAH — Synonyms Dictionary (Egyptian Dialect) |
 | `seasonal-edition.ts` | resolveSeasonalEdition | — |
+| `seo/area-directory.ts` | MIN_INDEXABLE_AREA_BUSINESSES, isIndexableAreaDirectory | — |
 | `seo/business-schema.ts` | normalizeSeoDescription, buildBusinessJsonLd | — |
 | `site-config.ts` | SITE_URL | — |
 | `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, isPendingSubscriptionRequestConflict, isMissingSellerTrialRpc, canStartSellerTrial, getSellerTrialDisplayDays | One-time seller trial policy shared by server actions and presentation. |
