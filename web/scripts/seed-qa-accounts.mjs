@@ -22,14 +22,11 @@ function requireQaEnvironment() {
   const serviceRoleKey = process.env.EAH_QA_SERVICE_ROLE_KEY
   const allowedProjectRef = process.env.EAH_QA_ALLOWED_PROJECT_REF
   const appSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  if (!appSupabaseUrl) throw new Error('Set NEXT_PUBLIC_SUPABASE_URL to the same EAH database before seeding.')
+  if (!appSupabaseUrl) throw new Error('Set NEXT_PUBLIC_SUPABASE_URL to the same dedicated non-production QA database before seeding.')
   assertQaProjectTarget({
     supabaseUrl,
     allowedProjectRef,
     appSupabaseUrl,
-    targetMode: process.env.EAH_QA_TARGET_MODE,
-    prelaunchConfirmation: process.env.EAH_PRELAUNCH_CONFIRMATION,
-    backupManifestPath: process.env.EAH_PRELAUNCH_BACKUP_MANIFEST,
   })
   if (!serviceRoleKey) throw new Error('Set EAH_QA_SERVICE_ROLE_KEY; generic service keys are not accepted.')
   return { supabaseUrl, serviceRoleKey }
