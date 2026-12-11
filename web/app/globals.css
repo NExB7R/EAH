@@ -806,29 +806,25 @@ article li {
    ═══════════════════════════════════════════════════════════ */
 
 :root {
-  --eah-page-motion-duration: 280ms;
   --eah-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The route template remounts this wrapper on navigation.
-   Animate the page root only; never animate the full document tree. */
-.eah-route-motion {
-  width: 100%;
-  min-width: 0;
-}
-
-@keyframes eah-route-enter {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes eah-dock-enter {
+/* Secondary, non-LCP UI only — never apply entrance motion to the hero or page root. */
+@keyframes eah-motion-enter-y {
   from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   to {
-    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* The mobile dock is fixed chrome, not page content or an LCP candidate. */
+@keyframes eah-dock-enter {
+  from {
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
     transform: translate3d(0, 0, 0);
   }
 }
@@ -862,26 +858,21 @@ article li {
   transition: transform var(--motion-fast) var(--eah-motion-ease);
 }
 
+/* Keep secondary UI visible from the first paint; transform never hides the content. */
 .eah-motion-enter {
-  animation: eah-fade-up 360ms var(--eah-motion-ease) both;
+  animation: eah-motion-enter-y 220ms var(--eah-motion-ease) both;
 }
 
 .eah-motion-stagger > * {
-  animation: eah-fade-up 360ms var(--eah-motion-ease) both;
+  animation: eah-motion-enter-y 220ms var(--eah-motion-ease) both;
 }
 
 .eah-motion-stagger > :nth-child(1) { animation-delay: 0ms; }
-.eah-motion-stagger > :nth-child(2) { animation-delay: 35ms; }
-.eah-motion-stagger > :nth-child(3) { animation-delay: 70ms; }
-.eah-motion-stagger > :nth-child(4) { animation-delay: 105ms; }
-.eah-motion-stagger > :nth-child(5) { animation-delay: 140ms; }
-.eah-motion-stagger > :nth-child(6) { animation-delay: 175ms; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .eah-route-motion > :first-child {
-    animation: eah-route-enter var(--eah-page-motion-duration) var(--eah-motion-ease) both;
-  }
-}
+.eah-motion-stagger > :nth-child(2) { animation-delay: 16ms; }
+.eah-motion-stagger > :nth-child(3) { animation-delay: 32ms; }
+.eah-motion-stagger > :nth-child(4) { animation-delay: 48ms; }
+.eah-motion-stagger > :nth-child(5) { animation-delay: 64ms; }
+.eah-motion-stagger > :nth-child(6) { animation-delay: 80ms; }
 
 @media (hover: hover) and (pointer: fine) {
   .eah-motion-lift:hover,
@@ -891,14 +882,7 @@ article li {
   }
 }
 
-@media (max-width: 640px) {
-  :root {
-    --eah-page-motion-duration: 220ms;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .eah-route-motion > :first-child,
   .eah-motion-enter,
   .eah-motion-stagger > * {
     animation: none !important;
