@@ -114,7 +114,7 @@ export default async function SiteFooter() {
       tone: styles.whatsapp,
       external: true,
     },
-  ].filter((c) => Boolean(c.href))
+]
 
   return (
     <footer className={styles.footer}>
@@ -129,7 +129,7 @@ export default async function SiteFooter() {
           className={styles.contacts}
           role="group"
           aria-label="قنوات التواصل الرسمية"
-          hidden={contactCards.length === 0}
+          hidden={!contacts.enabled}
         >
           {contactCards.map(({ key, href, title, description, Icon, tone, external }) => {
             const className = [styles.card, tone, !href && styles.disabledCard]
