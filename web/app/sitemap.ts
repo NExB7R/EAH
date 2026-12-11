@@ -2,8 +2,11 @@ import type { MetadataRoute } from 'next'
 import { createServiceClient } from '@/lib/supabase/service'
 import { SITE_URL } from '@/lib/site-config'
 import { getActiveOfferCount, getPublishedBusinessCount } from '@/lib/data/businesses'
-import { AREAS, getActiveAreas } from '@/lib/data/areas'
-import { getIndexableAreaDirectories } from '@/lib/seo/area-directory'
+import { getActiveAreas } from '@/lib/data/areas'
+import {
+  getIndexableAreaDirectories,
+  PHASE_ONE_LOCAL_SEO_AREAS,
+} from '@/lib/seo/area-directory'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Sitemap
@@ -56,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     inventoryEntries.push({ url: `${SITE_URL}/offers`, changeFrequency: 'daily', priority: 0.8 })
   }
 
-  const areaEntries: MetadataRoute.Sitemap = getIndexableAreaDirectories(activeAreas, AREAS)
+  const areaEntries: MetadataRoute.Sitemap = getIndexableAreaDirectories(activeAreas, PHASE_ONE_LOCAL_SEO_AREAS)
     .map((entry) => ({
       url: `${SITE_URL}/areas/${encodeURIComponent(entry.area)}`,
       changeFrequency: 'daily' as const,

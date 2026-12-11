@@ -14,6 +14,10 @@ Build discoverability from genuine local supply, not from keyword pages. Every i
 - `robots.txt` leaves private page routes crawlable so search engines can observe their `noindex` metadata; server-side redirects and authorization remain the security boundary. API routes remain disallowed.
 - Sitemap collection URLs are included only when eligible public inventory exists. QA fixtures are excluded and the activity count is kept below the single-file URL limit.
 
+## Phase-one locality allowlist
+
+The first `/areas/` pages are deliberately restricted to Shibin El-Qanater city and this EAH area-catalogue subset: شبين القناطر، الاحراز، الحزانية، الحسانية، الحصافة، الزهويين، السلمانية، الشوبك، العطارة، الغريري، القشيش، القلزم، الكوم الاحمر، المريج، عرب الصوالحة، كفر الدير، كفر الشرفا القبلى، كفر الشوبك، كفر الشيخة سالمة، كفر سعد بحيرى، كفر شبين، منشأة الكرام، منية شبين، نزلة عرب جهينة، نوى. This is a rollout allowlist, not a complete official locality master. It is based on the Egyptian Tax Authority's Shibin El-Qanater office coverage page, which names villages and administrative boundaries for the centre ([ETA](https://www.incometax.gov.eg/ar/node/945)); the State Information Service separately reported that the centre is served by 36 villages and affiliated areas ([SIS, 13 December 2025](https://mediadr.sis.gov.eg/handle/123456789/117029)). Existing EAH labels with unresolved spelling variants (including `طحا نوب`) remain excluded until their canonical locality label is reviewed. Other Qalyubia centres (including Toukh, Qalyub, and Qaha) remain phase two until a reviewed governorate/markaz/village hierarchy is available.
+
 ## Geographic rollout
 
 1. **Shibin El-Qanater and nearby villages:** establish clean, complete activity profiles first. Use each activity's verified area and locality in its title, description, visible address, and structured data. Add an area landing page only when it contains a useful, distinct selection of real activities plus locally useful context.

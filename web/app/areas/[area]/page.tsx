@@ -6,9 +6,12 @@ import SecondaryHero from '@/components/secondary-hero'
 import LoadMoreGrid from '@/components/load-more'
 import sectionStyles from '@/components/section-layout.module.css'
 import { getPublishedBusinessesByArea, getPublishedBusinessCount } from '@/lib/data/businesses'
-import { AREAS } from '@/lib/data/areas'
 import { getBusinessTypeLabel } from '@/lib/business-type-label'
-import { isIndexableAreaDirectory, MIN_INDEXABLE_AREA_BUSINESSES } from '@/lib/seo/area-directory'
+import {
+  isIndexableAreaDirectory,
+  MIN_INDEXABLE_AREA_BUSINESSES,
+  PHASE_ONE_LOCAL_SEO_AREAS,
+} from '@/lib/seo/area-directory'
 import { normalizeSeoDescription } from '@/lib/seo/business-schema'
 import { SITE_URL } from '@/lib/site-config'
 
@@ -29,14 +32,14 @@ function areaDescription(area: string, count: number): string {
 }
 
 async function getIndexableAreaCount(area: string): Promise<number | null> {
-  if (!AREAS.includes(area as (typeof AREAS)[number])) return null
+  if (!PHASE_ONE_LOCAL_SEO_AREAS.includes(area as (typeof PHASE_ONE_LOCAL_SEO_AREAS)[number])) return null
 
   const [count, sample] = await Promise.all([
     getPublishedBusinessCount({ area }),
     getPublishedBusinessesByArea(area, MIN_INDEXABLE_AREA_BUSINESSES),
   ])
 
-  return isIndexableAreaDirectory(area, count, AREAS) && sample.length >= MIN_INDEXABLE_AREA_BUSINESSES
+  return isIndexableAreaDirectory(area, count, PHASE_ONE_LOCAL_SEO_AREAS) && sample.length >= MIN_INDEXABLE_AREA_BUSINESSES
     ? count
     : null
 }

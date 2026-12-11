@@ -12,8 +12,11 @@ import { getPublishedBusinesses, getPublishedBusinessCount } from '@/lib/data/bu
 import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import { smartSearch } from '@/lib/search'
 import { parseFilters, applyFilters, resolveResultSort } from '@/lib/search/filters'
-import { AREAS, getActiveAreas } from '@/lib/data/areas'
-import { getIndexableAreaDirectories } from '@/lib/seo/area-directory'
+import { getActiveAreas } from '@/lib/data/areas'
+import {
+  getIndexableAreaDirectories,
+  PHASE_ONE_LOCAL_SEO_AREAS,
+} from '@/lib/seo/area-directory'
 import { getUserSession } from '@/lib/data/user'
 import { searchCustomerByPhoneAction } from '@/lib/actions/phone-search'
 import { PhoneResultCard } from '@/components/explore/phone-result-card'
@@ -120,7 +123,7 @@ export default async function ExplorePage({
     : null
   const customTypeCount = customCountResult.status === 'fulfilled' ? customCountResult.value : null
   const activeAreas = activeAreasResult.status === 'fulfilled' ? activeAreasResult.value : []
-  const indexableAreas = getIndexableAreaDirectories(activeAreas, AREAS)
+  const indexableAreas = getIndexableAreaDirectories(activeAreas, PHASE_ONE_LOCAL_SEO_AREAS)
   const categoryAds = categoryAdsResult.status === 'fulfilled' ? categoryAdsResult.value : []
 
   const selectedBusinesses = customType ? (customTypeBusinesses ?? []) : allBusinesses
