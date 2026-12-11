@@ -255,6 +255,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             currentUserId={isQaPreview ? null : (session?.userId ?? null)}
             followingRootIds={followingRootIds}
             offers={offers}
+            qaPreview={isQaPreview}
           />
         </div>
 
