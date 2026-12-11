@@ -85,7 +85,7 @@ export default async function AreaDirectoryPage({ params }: Props) {
   const { area } = await params
   const [count, businesses] = await Promise.all([
     getIndexableAreaCount(area),
-    AREAS.includes(area as (typeof AREAS)[number])
+    PHASE_ONE_LOCAL_SEO_AREAS.includes(area as (typeof PHASE_ONE_LOCAL_SEO_AREAS)[number])
       ? getPublishedBusinessesByArea(area, 200)
       : Promise.resolve([]),
   ])
