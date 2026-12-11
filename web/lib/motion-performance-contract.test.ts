@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -7,6 +7,28 @@ const MOBILE_NAV_CSS = readFileSync(
   join(__dirname, '..', 'components', 'mobile-app-navigation.module.css'),
   'utf-8',
 )
+
+const WORKSPACE_LOADING_CSS = readFileSync(
+  join(__dirname, '..', 'components', 'workspace-loading.module.css'),
+  'utf-8',
+)
+const PALESTINE_SUPPORT_CSS = readFileSync(
+  join(__dirname, '..', 'app', 'support-palestine', 'support-palestine.module.css'),
+  'utf-8',
+)
+
+function collectCssFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name)
+    if (entry.isDirectory()) return collectCssFiles(path)
+    return entry.isFile() && entry.name.endsWith('.css') ? [path] : []
+  })
+}
+
+const APPLICATION_CSS_FILES = [
+  ...collectCssFiles(join(__dirname, '..', 'app')),
+  ...collectCssFiles(join(__dirname, '..', 'components')),
+]
 const AI_WIDGET_CSS = readFileSync(
   join(__dirname, '..', 'components', 'ai-widget.module.css'),
   'utf-8',
@@ -78,4 +100,64 @@ describe('performance — motion and first paint contract', () => {
     expect(reduced).toContain('.nav')
     expect(reduced).toContain('animation: none')
   })
+  it('keeps all application CSS transitions property-scoped', () => {
+    const findings = APPLICATION_CSS_FILES.flatMap((path) => {
+      const css = readFileSync(path, 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
+      return /transition\s*:\s*all\b[^;]*;/i.test(css) ? [path] : []
+    })
+
+    expect(findings).toEqual([])
+  })
+
+  it('rejects looping or overlong CSS animations across app and components', () => {
+    const findings: string[] = []
+
+    for (const path of APPLICATION_CSS_FILES) {
+      const css = readFileSync(path, 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
+      for (const match of css.matchAll(/animation\s*:\s*([^;{}]+);/gi)) {
+        const declaration = match[1].trim()
+        if (/\binfinite\b/i.test(declaration)) {
+          findings.push(`${path}: infinite animation — ${declaration}`)
+          continue
+        }
+
+        if (declaration === 'none') continue
+        const duration = declaration.match(/(?:^|\s)(\d*\.?\d+)(ms|s)(?=\s|$)/i)
+        if (!duration) continue
+
+        const value = Number(duration[1]) * (duration[2].toLowerCase() === 's' ? 1000 : 1)
+        if (value > 400) findings.push(`${path}: ${value}ms animation — ${declaration}`)
+      }
+    }
+
+    expect(findings).toEqual([])
+  })
+
+  it('keeps workspace loading and decorative support visuals free of long motion', () => {
+    expect(WORKSPACE_LOADING_CSS).not.toMatch(/animation\s*:/i)
+    expect(WORKSPACE_LOADING_CSS).not.toContain('.skeleton::after')
+    expect(PALESTINE_SUPPORT_CSS).not.toContain('heartPulse')
+  })
+
+  it('keeps touch-first cards free of sticky hover transforms', () => {
+    const touchFiles = [
+      'offers-strip.module.css',
+      'featured-bento.module.css',
+      'plan-card.module.css',
+      'business-tabs.module.css',
+      'help/help.module.css',
+      'contact/contact.module.css',
+      'about-free-app.module.css',
+      'row-carousel.module.css',
+    ]
+    const missing = touchFiles.filter((file) => {
+      const path = file.includes('/')
+        ? join(__dirname, '..', 'app', file)
+        : join(__dirname, '..', 'components', file)
+      return !readFileSync(path, 'utf-8').includes('@media (hover: none) and (pointer: coarse)')
+    })
+
+    expect(missing).toEqual([])
+  })
+
 })
