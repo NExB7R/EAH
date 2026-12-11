@@ -7,32 +7,16 @@ import type { MediaItem } from '@/lib/data/business-detail'
 import type { BusinessType } from '@/lib/data/businesses'
 import styles from './qa-business-interactions.module.css'
 
-type Props = { businessName: string; businessType: BusinessType; gallery: MediaItem[] }
+type Props = { businessName: string; businessType: BusinessType; gallery: MediaItem[]; coverImageUrl: string | null; logoImageUrl: string | null }
 type Photo = { id: string; src: string; alt: string; label: string }
 type Review = { id: string; name: string; rating: number; body: string; date: string; reply: string | null }
 type Comment = { id: string; name: string; body: string; date: string; likes: number; replies: string[] }
 
 const PHOTOS: Record<BusinessType, Photo[]> = {
-  restaurant: [
-    { id: 'meal', src: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=900&h=680&fit=crop&q=80', alt: 'وجبة مصرية تجريبية', label: 'صورة الوجبة' },
-    { id: 'grill', src: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=900&h=680&fit=crop&q=80', alt: 'مشويات تجريبية', label: 'المشويات' },
-    { id: 'pizza', src: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&h=680&fit=crop&q=80', alt: 'بيتزا تجريبية', label: 'صورة إضافية' },
-  ],
-  pharmacy: [
-    { id: 'medicine', src: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=900&h=680&fit=crop&q=80', alt: 'منتجات صيدلية تجريبية', label: 'منتجات الصيدلية' },
-    { id: 'care', src: 'https://images.unsplash.com/photo-1576602976047-174e57a47881?w=900&h=680&fit=crop&q=80', alt: 'مستلزمات طبية تجريبية', label: 'مستلزمات طبية' },
-    { id: 'health', src: 'https://images.unsplash.com/photo-1631815588090-d1bcbe9a8c4d?w=900&h=680&fit=crop&q=80', alt: 'رعاية صحية تجريبية', label: 'الرعاية الصحية' },
-  ],
-  delivery_office: [
-    { id: 'delivery', src: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=900&h=680&fit=crop&q=80', alt: 'خدمة توصيل تجريبية', label: 'خدمة التوصيل' },
-    { id: 'shipping', src: 'https://images.unsplash.com/photo-1626576806156-88b35300430a?w=900&h=680&fit=crop&q=80', alt: 'شحن ومشاوير تجريبية', label: 'مشاوير وشحن' },
-    { id: 'handover', src: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&h=680&fit=crop&q=80', alt: 'تسليم تجريبي', label: 'التسليم' },
-  ],
-  misc: [
-    { id: 'service', src: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=900&h=680&fit=crop&q=80', alt: 'خدمة محلية تجريبية', label: 'صورة الخدمة' },
-    { id: 'place', src: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=900&h=680&fit=crop&q=80', alt: 'مكان النشاط تجريبي', label: 'المكان' },
-    { id: 'equipment', src: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900&h=680&fit=crop&q=80', alt: 'تجهيزات تجريبية', label: 'التجهيزات' },
-  ],
+  restaurant: [{ id: 'restaurant-qa-art', src: '/qa/eah-qa-restaurant.svg', alt: 'صورة توضيحية لمطعم اختباري', label: 'صورة توضيحية' }],
+  pharmacy: [{ id: 'pharmacy-qa-art', src: '/qa/eah-qa-pharmacy.svg', alt: 'صورة توضيحية لصيدلية اختبارية', label: 'صورة توضيحية' }],
+  delivery_office: [{ id: 'delivery-qa-art', src: '/qa/eah-qa-delivery.svg', alt: 'صورة توضيحية لخدمة توصيل اختبارية', label: 'صورة توضيحية' }],
+  misc: [{ id: 'misc-qa-art', src: '/qa/eah-qa-misc.svg', alt: 'صورة توضيحية لنشاط اختباري', label: 'صورة توضيحية' }],
 }
 
 const INITIAL_REVIEWS: Review[] = [
@@ -51,21 +35,20 @@ function Stars({ value }: { value: number }) {
   return <span className={styles.stars} aria-label={value + ' من 5 نجوم'}>{[1, 2, 3, 4, 5].map((star) => <StarIcon key={star} size={14} className={star <= value ? styles.starFilled : styles.starEmpty} />)}</span>
 }
 
-export default function QaBusinessInteractions({ businessName, businessType, gallery }: Props) {
+export default function QaBusinessInteractions({ businessName, businessType, gallery, coverImageUrl, logoImageUrl }: Props) {
   const photos = useMemo(() => {
-    const actual = gallery.map((item) => ({
-      id: item.id,
-      src: item.storage_path,
-      alt: item.alt_text?.trim() || businessName,
-      label: 'صورة مضافة للنشاط',
-    }))
+    const actual: Photo[] = [
+      ...(coverImageUrl ? [{ id: 'qa-cover', src: coverImageUrl, alt: 'غلاف ' + businessName, label: 'غلاف النشاط' }] : []),
+      ...gallery.map((item) => ({ id: item.id, src: item.storage_path, alt: item.alt_text?.trim() || businessName, label: 'صورة مضافة للنشاط' })),
+      ...(logoImageUrl ? [{ id: 'qa-logo', src: logoImageUrl, alt: 'شعار ' + businessName, label: 'شعار النشاط' }] : []),
+    ]
     const seen = new Set<string>()
     return [...actual, ...PHOTOS[businessType]].filter((item) => {
       if (!item.src || seen.has(item.src)) return false
       seen.add(item.src)
       return true
     }).slice(0, 6)
-  }, [businessName, businessType, gallery])
+  }, [businessName, businessType, gallery, coverImageUrl, logoImageUrl])
 
   const [reviews, setReviews] = useState(INITIAL_REVIEWS)
   const [comments, setComments] = useState(INITIAL_COMMENTS)
