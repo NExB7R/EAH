@@ -36,34 +36,20 @@
 
 لا تنسخ Connection Strings أو مفاتيح Service Role إلى Git أو الشات أو Netlify. لا تبدأ أي أمر QA ما لم يكن مشروع QA مستقلًا موجودًا ومتطابقًا في كل المتغيرات.
 
-## بوابة تسرب البيانات العامة — اكتشاف 2026-12-05
+## حدود اكتشاف الأنشطة والموارد العامة — اكتشاف تاريخي وتحقق حي 2026-12-11
 
-القراءة المباشرة لتعريف `public.search_businesses` في قاعدة EAH الحالية أثبتت أنه يرجع الأنشطة المنشورة دون استثناء `demo-*` أو `qa-test-*` أو `eah-qa-test-*`. بعض مسارات التطبيق كانت تخفي هذه البادئات في طبقة Next.js، لكن RPC مباشرة ظلت غير محمية. لذلك لا يجوز إنشاء أي Fixture منشور قبل تطبيق أربع migrations بالترتيب التالي داخل مشروع QA منفصل بعد Backup خاص به، ولا تُطبقها على قاعدة EAH الأساسية:
+- اكتُشف في 2026-12-05 أن RPC البحث العام كان يعرض الأنشطة التجريبية المنشورة مباشرة رغم إخفائها في بعض مسارات Next.js. عولجت هذه الثغرة سابقًا ضمن نافذة تغييرات قاعدة البيانات التي وافق عليها المالك، كما هو موثق في قسمَي `Public discovery and private configuration RPC hardening` و`Public child-resource privacy and parent visibility` داخل `docs/SECURITY.md`.
+- التحقق الحي للقراءة فقط في 2026-12-11 أكد أن تعريف `public.search_businesses` يستبعد `demo-*` و`qa-test-*` و`eah-qa-test-*`. واستدعاء RPC تحت دور `anon` أعاد صفر نشاط تجريبي من السجلات التاريخية الحالية. هذا دليل على مسار البحث فقط؛ لا يعتبر بديلًا عن pgTAP الشامل لكل جدول تابع أو دور.
+- لا تُعد تطبيق migrations القديمة على قاعدة EAH الأساسية. القاعدة الأساسية ممنوعة الآن كهدف QA؛ كل تشغيل Seeder/Cleanup/E2E/pgTAP أو migrations اختبارية يجب أن يكون على مشروع Supabase غير إنتاجي مستقل.
+- بالنسبة لمشروع QA جديد، راجع ترتيب migrations واختبارات الخصوصية في `docs/qa/README.md`. يجب تطبيق سلسلة الحدود العامة أولًا، ثم اختبارات `can-interact-scope` و`public-qa-fixture-boundary`، وبعدها Registry وSeeder فقط عند اجتياز كل البوابات.
+- أضيفت إلى Git فقط، ولم تُطبق على أي قاعدة في هذه المراجعة، ترحيلات `20261211113000_grant_server_reads_for_badges_and_standing_events.sql` و`20261211114000_index_reviewed_foreign_key_columns.sql` و`20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`. لكل منها اختبارات pgTAP مخصصة؛ تحقق منها على QA مستقل قبل اعتماد أي تطبيق على قاعدة المنتج.
+- امتداد `pgtap` غير مثبت على قاعدة EAH الأساسية حسب الفحص السابق؛ لا تثبته عليها بغرض الاختبار. ثبّته داخل QA المستقل فقط بعد Backup خاص به وتأكيد Project Ref.
+- اختبارات الحدود العامة يجب أن تغطي إخفاء البادئات الثلاث، ورفض القراءة المباشرة للبيانات الداخلية، وبقاء الأنشطة العامة الحقيقية قابلة للاكتشاف، وعدم تسرب العروض والوسائط وطرق التواصل والموارد التابعة. كل Sentinels تنشأ داخل Transaction وتنتهي بـ`ROLLBACK`.
+- فحص Seeder بعد نجاح pgTAP يعيد التحقق عبر المفتاح العام من `is_public_non_qa_business` وREST وRPC البحث والعروض والموارد التابعة قبل إنشاء الحسابات أو تسجيل دفعة الاختبار. هذا حاجز إضافي ولا يستبدل pgTAP.
 
-1. `docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql` — يقصر `can_interact(uuid)` على حساب المستدعي، ويمنع anon من التنفيذ، مع السماح لـservice_role بعد تفويض الخادم.
-2. `docs/migrations/2026-12-02-public-business-qa-boundary.sql` — ينشئ `is_public_non_qa_business` ويضبط سياسة قراءة النشاط الأب والعروض والوسائط وطرق التواصل العامة
-3. `docs/migrations/2026-12-02-public-child-qa-boundary.sql` — يضبط سياسات الفروع والمواقع والتعليقات والتقييمات والتفاعلات والبيانات التابعة
-4. `docs/migrations/2026-12-02-public-search-definer-hardening.sql` — يحدّث RPC البحث ويقوي صلاحيات ومسارات SECURITY DEFINER
+## فحص RPC والحدود العامة — سجل الاكتشاف التاريخي 2026-12-05
 
-امتداد `pgtap` متاح في المشروع لكنه غير مثبّت حاليًا. بعد Backup والمigrations، نفذ `CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions` مرة واحدة، ثم شغّل `web/supabase/tests/can-interact-scope.test.sql` و`web/supabase/tests/public-qa-fixture-boundary.test.sql` باستخدام `pg_prove`. يحتوي الاختبار الأول على 9 assertions والثاني على 88 assertion، ويغطي الاختبار الثاني البادئتين القديم والجديد، ورفض القراءة المباشرة لحساب authenticated من غير مالك، وإبقاء السجلات العامة الحقيقية ظاهرة، وحواجز RPC وحقول إشعار الرد على التقييم. جميع Sentinels تُنشأ في Transaction وتنتهي بـROLLBACK. لا تثبت Registry ولا تبدأ Seeder إذا فشل assertion واحد.
-
-بعد تركيب Registry، يكرر Seeder فحصًا حيًا عبر مفتاح anon/publishable: يجب أن ترجع دالة `is_public_non_qa_business` قيمة false لعينة QA تاريخية، ولا يظهر النشاط في REST، ولا يرجع RPC البحث صفًا يحمل أي بادئة QA، ولا تظهر العروض والموارد العامة التابعة. هذا الفحص للقراءة فقط ويحدث قبل تسجيل batch أو إنشاء حساب. لا يثبت هذا وحده كل جوانب RLS؛ pgTAP هو بوابة قاعدة البيانات، وفحص Seeder هو حاجز إضافي يمنع الخطأ التشغيلي.
-
-**الحالة وقت المراجعة:** هذه migrations ما زالت في Git فقط ولم تُطبق على EAH. لا Backup حي ولا Registry ولا Seed batch. لا تعتبر حد البحث العام أو حد الموارد التابعة مفعّلًا حتى تطبيق SQL وتشغيل الاختبار على قاعدة المشروع نفسها.
-
-## فحص RPC والحدود العامة المكتشف — 2026-12-05
-
-تعريف `public.search_businesses` الحي في قاعدة EAH كان يرجع الأعمال المنشورة دون استبعاد بادئتي `qa-test-*` و`eah-qa-test-*`. هذا خلل مستقل عن فلاتر صفحة Next.js، ويمنع Seed الأنشطة المنشورة حتى إصلاحه في قاعدة البيانات.
-
-الحل المخطط والملفات الموجودة في Git:
-1. `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
-2. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
-3. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
-
-جرى إصلاح `reply_to_review` داخل Migration البحث لتستخدم `notification_type` و`deep_link` و`review_reply` بدل أسماء أعمدة غير موجودة في جدول الإشعارات. واختبار pgTAP تم توسيعه ليتأكد من إخفاء البادئات الثلاث `demo-*` و`qa-test-*` و`eah-qa-test-*` معًا. لم تُطبق migrations على قاعدة EAH الأساسية. اختبارات قاعدة البيانات يجب أن تعمل على مشروع QA مستقل فقط. امتداد PGTAP غير مثبت وقت المراجعة.
-
-بعد تثبيتها، يتأكد Seeder قراءةً فقط أن `is_public_non_qa_business` ترجع false لعينة QA، وأن قراءة anon المباشرة للنشاط لا تعيد صفًا، وأن RPC البحث لا تعيد أي نشاط QA، وأن العروض المنشورة والموارد العامة التابعة مخفية. أي فشل يوقف الدفعة قبل التسجيل أو إنشاء الحسابات.
-
+- وصف الخلل الأصلي أعلاه هو سجل اكتشاف تاريخي، وليس وصفًا للحالة الحية الحالية. لا تزال بوابة QA المستقلة مطلوبة قبل اعتماد سلامة RLS كاملة أو بدء دورة الاختبار.
 ## سيناريوهات التحقق
 
 ### زائر
@@ -102,7 +88,7 @@
 
 الـ50 نشاطًا والـ10 عروض الموجودة قبل هذا المسار ليست جزءًا من Registry الجديد. لا تستخدم `docs/seeds/cleanup.sql` ولا أي batch cleanup لحذفها. تنظيفها، إن لزم قبل الإطلاق، يحتاج جرد علاقات منفصلًا وموافقة مستقلة، ولا يُستخدم غياب owner كشرط للحذف أو الإخفاء.
 
-## Live verification — 2026-12-06 (read-only; backup still blocked)
+## Live verification — 2026-12-06 (historical snapshot; superseded by the read-only review dated 2026-12-11)
 
 - Supabase connector confirmed project `npmpiivmdksdirrumbmt` is `ACTIVE_HEALTHY` on Postgres 17.6.1.166 in `eu-central-1`. The connector can inspect the database with read-only SQL, but does not expose a downloadable full logical-backup artifact; it is not a replacement for the required local dump.
 - The latest applied migration returned by Supabase is `20261106043104 rls_auth_initplan_optimization`. Later repository migrations dated 2026-11-20 through 2026-12-05 remain unapplied. Do not treat SQL files or CI checks as proof that live database protections are active.
