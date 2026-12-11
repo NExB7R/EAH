@@ -1,8 +1,13 @@
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { getUserSession } from '@/lib/data/user'
 import { getRoleContext, getRedirectForRole } from '@/lib/auth/roles'
 import styles from './merchant.module.css'
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
 
 export default async function MerchantLayout({ children }: { children: React.ReactNode }) {
   const pathname = (await headers()).get('x-pathname') ?? '/merchant'

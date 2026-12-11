@@ -7,7 +7,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/admin/', '/account/', '/merchant/', '/auth/', '/notifications/'],
+        // Private pages publish noindex metadata and retain server-side authorization.
+        // Allow crawlers to observe noindex; robots.txt is not an access-control boundary.
+        disallow: ['/api/'],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

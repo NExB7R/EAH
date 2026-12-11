@@ -10,6 +10,7 @@ import styles from './suggest.module.css'
 export const metadata: Metadata = {
   title: 'ترشيحات لك',
   description: 'ترشيحات على مزاجك — من قلب شبين القناطر',
+  robots: { index: false, follow: false },
 }
 
 export const dynamic = 'force-dynamic'
