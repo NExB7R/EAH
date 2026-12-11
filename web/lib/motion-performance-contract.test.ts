@@ -58,11 +58,17 @@ describe('performance — motion and first paint contract', () => {
 
   it('keeps the full stagger sequence at or below the Sacred 400ms limit', () => {
     const durations = [...MOTION_CSS.matchAll(/animation: eah-motion-enter-y (\d+)ms/g)].map(
-      (match) => Number(match[1]),
+      (match) => {
+        const value = match[1]
+        if (value === undefined) throw new Error('Motion duration capture is missing.')
+        return Number(value)
+      },
     )
-    const delays = [...MOTION_CSS.matchAll(/animation-delay: (\d+)ms/g)].map((match) =>
-      Number(match[1]),
-    )
+    const delays = [...MOTION_CSS.matchAll(/animation-delay: (\d+)ms/g)].map((match) => {
+      const value = match[1]
+      if (value === undefined) throw new Error('Motion delay capture is missing.')
+      return Number(value)
+    })
 
     expect(durations.length).toBeGreaterThan(0)
     expect(delays.length).toBe(6)
