@@ -4,7 +4,7 @@
 - Live read-only function inspection found `public.start_chat(uuid,text)` accepts any published business but does not enforce the published non-QA helper. A hidden, published QA fixture could therefore be targeted by a caller who knows its UUID, despite being absent from public search.
 - `public.request_promo_post(uuid,text,text)` verifies the caller is the owner and serializes requests, but the live definition does not require a published non-QA parent.
 - `public.reply_to_review(uuid,text)` verifies owner identity but does not require an approved review or an empty reply field before updating. The reviewed `docs/migrations/2026-12-02-public-search-definer-hardening.sql` adds those boundaries and is included in the isolated-QA CI migration chain.
-- Added `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` to require `private.is_public_non_qa_business` inside `start_chat`. Added `start-chat-qa-boundary.test.sql` (2 behavioural assertions); the existing 93-assertion public boundary suite verifies the broader RPC contracts.
+- Added `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` with an inline published/non-QA predicate for `start_chat`, matching all three synthetic slug prefixes without depending on the legacy public/private helper naming split. Added `start-chat-qa-boundary.test.sql` (2 behavioural assertions); the existing 93-assertion public boundary suite verifies the broader RPC contracts.
 - The new migration and the older reviewed RPC hardening migration have not been applied to the primary EAH database. They must be validated on a dedicated non-production QA project first. Do not call the current live RPC contracts fully fixed.
 
 ---
