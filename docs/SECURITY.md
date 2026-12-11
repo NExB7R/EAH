@@ -1,3 +1,9 @@
+## Current QA boundary — 2026-12-11 (supersedes older same-project authorization)
+
+- The primary EAH Supabase project is not a QA target. Do not use it for synthetic fixtures, Seeder/Cleanup, Playwright E2E, QA migrations, Registry DDL or pgTAP. The same-project exception and legacy confirmation flags are disabled in code.
+- Earlier owner-authorized development database changes recorded below are historical operations, not continuing permission for more writes or database tests on EAH. They do not replace isolated QA verification.
+- No dedicated non-production QA project is currently verified. Database mutation tests, isolated RLS/pgTAP and fixture journeys therefore remain BLOCKED/UNVERIFIED. Keep existing historical rows intact.
+
 ## Public discovery and private configuration RPC hardening — 2026-12-11
 
 - Applied `20261211100312_harden_public_discovery_and_private_configuration_rpcs`, `20261211100405_deduplicate_public_follower_count_inputs`, and `20261211100647_cap_follower_count_inputs_with_ordinality`.
