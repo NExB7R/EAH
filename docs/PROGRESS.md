@@ -1,3 +1,16 @@
+## جرد صلاحيات الجداول وإصلاح قراءة الشارات وسجل الالتزام — 2026-12-11
+
+- مراجعة PostgreSQL للقراءة فقط أكدت أن `public.badge_catalog` و`public.standing_events` عليهما RLS ولا توجد سياسات أو صلاحية SELECT لأي من anon/authenticated/service_role. قارئ الشارات يستخدم Service Client بعد تحقق هوية وملكية/أدمن، لكنه كان سيفشل بسبب غياب GRANT. قارئ سجل الالتزام كان يستخدم جلسة authenticated عادية، وبالتالي كان لا يستطيع قراءة السجل المحمي.
+- عُدّل `getStandingEvents` لاستخدام `createAdminServiceClient()` الذي يفرض تحقق الأدمن، مع التعامل fail-closed وإظهار unavailable عند رفض الوصول أو فشل الاستعلام.
+- أضيفت migration مصدرية فقط `20261211113000_grant_server_reads_for_badges_and_standing_events.sql` تمنح SELECT فقط لـ`service_role` على الجدولين، وتتحقق من بقاء anon/authenticated بلا SELECT وعدم منح INSERT/UPDATE/DELETE. وأضيف `web/supabase/tests/server-only-table-read-grants.test.sql` بخطة 14 assertion.
+- لم تُطبق migration ولم يُشغّل pgTAP؛ لا توجد قاعدة QA مستقلة متصلة. لا تطبقها على قاعدة EAH الأساسية قبل اختبارها على QA مستقل ومراجعة/موافقة منفصلة. لذلك الإصلاحات المصدرية **غير متحققة وقت التشغيل بعد**.
+- آخر كود تغيّر في `admin-user-detail.ts` عبر commit `a16a6e4f`؛ عليه نجحت Quality Gate وCodeQL وInvariants وContext Map. Quality Gate: TypeScript وESLint وWebpack وQA fixture safety وUnit Tests وproduction audit نجحت. وظيفة RLS/pgTAP نفسها **SKIPPED** بالكامل لعدم وجود قاعدة QA، ولا تسجل PASS.
+- Advisor الحالي في القراءة المباشرة: 114 تحذير Multiple Permissive Policies، و3 مفاتيح أجنبية دون فهرس تغطية (`business_subscriptions.approved_by`, `standing_events.admin_id`, `standing_events.user_id`)، و70 فهرسًا غير مستخدم، وتحذير Leaked Password Protection معطل. لم تُزل سياسات أو فهارس ولم نغير إعدادات Auth.
+- أظهر الجرد أن 50 نشاطًا تاريخيًا منشورًا كلها `qa-test-*` و10 عروض مرتبطة، ودور واحد فقط هو `super_admin`، ولا توجد حسابات بايع/مشتري أو Fixture Registry. اختبار `anon` read-only للبحث العام أعاد صفر نشاط تجريبي؛ لم نقرأ بيانات شخصية أو نغيّر أي صف.
+- لم يحدث Seed أو Cleanup أو DDL/DML على Supabase، ولم تتغير Auth أو Storage أو الأسرار أو الاستضافة، ولم يحدث Deploy. المعاينة البصرية وE2E تبقيان معلقتين حتى إتاحة بيئة مستقلة/معاينة خاصة قابلة للوصول.
+
+---
+
 ## تثبيت حدود بيئة QA وتوحيد تعليمات الأمان — 2026-12-11
 
 - كشفت المراجعة تعارضًا خطيرًا بين تعليمات قديمة ما زالت تسمح بـ`same-project-prelaunch` وبين السياسة الأحدث التي تمنع قاعدة EAH الأساسية نهائيًا كهدف QA.
