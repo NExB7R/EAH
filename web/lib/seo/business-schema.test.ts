@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildBusinessJsonLd, type BusinessSeoData } from './business-schema'
+import { buildBusinessJsonLd, normalizeSeoDescription, type BusinessSeoData } from './business-schema'
 
 const business: BusinessSeoData = {
   slug: 'test-restaurant', name: 'مطعم تجريبي', business_type: 'restaurant',
@@ -34,5 +34,18 @@ describe('buildBusinessJsonLd', () => {
     expect(data.geo).toBeUndefined()
     expect(data.aggregateRating).toBeUndefined()
     expect(data.openingHoursSpecification).toBeUndefined()
+  })
+})
+
+
+describe('normalizeSeoDescription', () => {
+  it('collapses real whitespace and trims the final description', () => {
+    expect(normalizeSeoDescription('  مطعم   ممتاز\\nفي شبين القناطر  ')).toBe(
+      'مطعم ممتاز في شبين القناطر',
+    )
+  })
+
+  it('limits Unicode text by code point without splitting surrogate pairs', () => {
+    expect(normalizeSeoDescription('مطعم 😀 ممتاز', 7)).toBe('مطعم 😀 ')
   })
 })

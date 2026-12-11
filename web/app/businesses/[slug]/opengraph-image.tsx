@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getBusinessDetail } from '@/lib/data/business-detail'
+import { getBusinessTypeLabel } from '@/lib/business-type-label'
 
 export const alt = 'EAH — نشاط'
 export const size = { width: 1200, height: 630 }
@@ -19,8 +20,8 @@ export default async function OG({ params }: { params: Promise<{ slug: string }>
     const biz = await getBusinessDetail(slug)
     if (biz) {
       name = biz.business.name ?? name
-      area = biz.business.area ?? ''
-      category = ''
+      area = biz.business.area ?? biz.business.city ?? ''
+      category = getBusinessTypeLabel(biz.business)
     }
   } catch {
     // fallback للأسماء الافتراضية

@@ -23,7 +23,7 @@ import type { BusinessDetail } from '@/lib/data/business-detail'
 import { getUserSession } from '@/lib/data/user'
 import { getComments, getMyFollowingRootIds } from '@/lib/data/comments'
 import { SITE_URL } from '@/lib/site-config'
-import { buildBusinessJsonLd } from '@/lib/seo/business-schema'
+import { buildBusinessJsonLd, normalizeSeoDescription } from '@/lib/seo/business-schema'
 import {
   canPreviewQaHomepage,
   isQaFixtureBusinessSlug,
@@ -80,9 +80,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     business.description?.trim() ||
     business.hook?.trim() ||
     `${business.name} — ${getBusinessTypeLabel(business)} في ${business.area ?? business.city ?? 'شبين القناطر'}`
-  const description = Array.from(rawDescription.replace(/\\s+/g, ' ').trim())
-    .slice(0, 160)
-    .join('')
+  const description = normalizeSeoDescription(rawDescription)
   const canonical = `${SITE_URL}/businesses/${encodeURIComponent(business.slug)}`
 
   if (isQaPreview) {
@@ -104,11 +102,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       url: canonical,
       title: business.name,
       description,
+      images: [{ url: `${canonical}/opengraph-image`, width: 1200, height: 630, alt: business.name }],
     },
     twitter: {
       card: 'summary_large_image',
       title: business.name,
       description,
+      images: [`${canonical}/opengraph-image`],
     },
   }
 }

@@ -34,6 +34,12 @@ function text(value: string | null): string | undefined {
   return value?.replace(/\s+/g, ' ').trim() || undefined
 }
 
+export function normalizeSeoDescription(value: string, maxLength = 160): string {
+  const normalized = value.replace(/\s+/g, ' ').trim()
+  const safeLength = Number.isFinite(maxLength) ? Math.max(0, Math.floor(maxLength)) : 160
+  return Array.from(normalized).slice(0, safeLength).join('')
+}
+
 export function buildBusinessJsonLd(
   business: BusinessSeoData,
   contacts: readonly PublicContactMethod[],
