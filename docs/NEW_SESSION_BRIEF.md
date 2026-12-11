@@ -1,6 +1,23 @@
 # EAH — New Session Brief
 
-## Latest verified code state — 2026-12-09
+## Live follow-up audit — 2026-12-11
+
+**Current code SHA checked:** `a744e8d3dd37d1265f7b0b3338dd7d2c6439701c`. At the time of this update, Quality Gate is still running after a retry of the QA fixture safety check; Invariants and Context Map have passed, CodeQL is still running. Check the current Actions state before treating this SHA as fully green.
+
+- The live public search RPC now excludes `demo-*`, `qa-test-*` and `eah-qa-test-*`; an anon RPC count returned zero historical QA businesses.
+- **Confirmed P1 still open:** direct column-scoped reads of `public.businesses.slug` returned all 50 published `qa-test-*` rows to both `anon` and an authenticated non-owner. Table-level SELECT privilege checks alone were misleading because column-level grants exist. The live `businesses_public_select` policy still includes both roles and lacks QA-prefix filters.
+- Staged fix: `web/supabase/migrations/20261211120000_restrict_direct_business_reads_to_public_anon.sql` narrows the public policy to anon only, excludes all three synthetic prefixes and preserves owner/admin policies. Coverage: `business-direct-read-role-boundary.test.sql` (7 assertions), plus 2 direct-read checks in `public-qa-fixture-boundary.test.sql` (95 total). The migration and tests are wired into the RLS CI job, but have **not** been applied or executed because no dedicated non-production QA project is configured.
+- Profiles are now self-readable only: live catalog shows `profiles_self_read` with `auth.uid() = id`, no `profiles_authenticated_read`, anon SELECT denied; `registered_account_only_profiles_update` is RESTRICTIVE. The old cross-account raw-profile read finding is fixed in live RLS.
+- The primary EAH database is prohibited as a QA target. No standalone QA project is verified. Do not run Seed/Cleanup/E2E/pgTAP or QA migrations there. No DB mutation, deployment, host setting, Auth/Storage setting or secret change occurred.
+- Live data snapshot: 50 historical published `qa-test-*` activities, 10 related published offers, one `super_admin`, no merchant/customer accounts and no Fixture Registry. Historical rows were not changed.
+- Other Git-only migrations staged in this review cover server-only reads for badge catalog/standing history, three FK indexes, chat/partner invitation hardening, and direct business-read isolation. They all require isolated QA and separate approval before any primary-database application.
+- CI RLS job still skips Supabase CLI, Postgres, pgTAP, migration application, regression tests and comprehensive RLS audit. **SKIPPED is not PASS.** Netlify preview and manifest 401 are not re-verified in a browser; no Production deployment was triggered.
+
+See `docs/HANDOFF.md`, `docs/SECURITY.md`, `docs/ERROR_REGISTER.md` and `docs/PROGRESS.md` for current evidence.
+
+---
+
+## Historical verified code snapshot — 2026-12-09 (superseded by live follow-up above)
 
 - Current code SHA: `49b6507b4e9fff33664266357f36e04a29d7b7c6`.
 - Quality Gate [48389096118](https://github.com/NExB7R/EAH/actions/runs/48389096118), CodeQL [48389095688](https://github.com/NExB7R/EAH/actions/runs/48389095688), Invariants [48389095717](https://github.com/NExB7R/EAH/actions/runs/48389095717), and Context Map [48389096090](https://github.com/NExB7R/EAH/actions/runs/48389096090) all passed on the same SHA.
@@ -60,7 +77,7 @@ This session then committed:
 
 On code commit `3e7988df`, Quality Gate `48383740460`, CodeQL `48383740401`, Invariants `48383740446` and Context Map `48383740299` all passed. The RLS job skipped CLI, pgTAP, migrations and RLS regression because no dedicated non-production database was configured. Several documentation-only commits followed that code verification; pull the current `origin/main` rather than relying on an earlier short SHA. Always query Actions again for the current `main` SHA before claiming success.
 
-## 4. Supabase state — read-only verification
+## 4. Supabase state — historical 9 December snapshot (corrected by live follow-up above)
 
 The connected EAH project is `npmpiivmdksdirrumbmt` in `eu-central-1` (PostgreSQL 17). It is the pre-launch working database, not a general-purpose QA database.
 
