@@ -3,10 +3,12 @@
 - تمت إضافة حارس QA يرفض قاعدة Supabase الأساسية لـEAH نهائيًا، حتى لو تطابق معها allow-list أو تم تمرير متغيرات same-project/Backup القديمة. أزيلت هذه المتغيرات من Seeder وCleanup وPlaywright E2E والأنواع.
 - migrations حدود النشاط الأب وRPC تستبعد الآن البادئات الثلاث من كل الفلاتر المقصودة: `demo-*` و`qa-test-*` و`eah-qa-test-*`. اختبار pgTAP يضيف sentinel للـdemo في النشاط والعرض والوسائط ووسيلة التواصل، ويختبر البحث العام والمقيد.
 - تصحيح pgTAP: الملف يعلن `plan(93)` بما يطابق 93 assertion فعلية. أضيفت اختبارات Node ثابتة للتحقق من parity بين شروط SQL الثلاثة ومن مطابقة plan لعدد assertions، واختبار يثبت رفض قاعدة EAH حتى مع allow-list مزيف.
-- **الكود:** آخر commit اختبارات/حارس حتى الآن `dc4a2e15b7a6a1fe0b26c103c1be10480e82fe78`. Quality Gate [48748363346] وCodeQL [48748363378] وInvariants [48748363531] بدأت، وما زالت قيد التشغيل وقت تسجيل هذه الملاحظة؛ لم أسجل نتيجة PASS قبل اكتمالها.
-- **قاعدة البيانات:** لا يوجد مشروع QA منفصل تم التحقق منه بعد. لذلك RLS/pgTAP على قاعدة حقيقية لم تُشغل، وmigrations وRegistry وSeed وCleanup لم تُطبق. هذا لا يغلق تسرب RPC/RLS الموجود حاليًا على EAH.
-- **الحركة/الأداء:** main يتضمن دفعة تعديلات اليوم لحصر انتقالات CSS داخل العناصر بدل حركة route wrapper العامة؛ اختبارات Invariants/Context Map للدفعات السابقة نجحت، والتحقق البصري اليدوي على Netlify الخاص لم يتم بعد.
-- لا تغييرات على Supabase أو Auth أو Storage أو إعدادات Netlify/Vercel، ولا Deploy أو نشر عام. Netlify يظل Private وVercel ما زال يعرض حظر الحساب.
+- **الكود الحالي على main:** `6d11a3a82e7d5370ea32687805707fee8d349b38`. يشمل حارس QA، معالجة بادئة `demo-*` في SQL المجهز، مساعد AI على تفاصيل النشاط، مجموعات روابط Footer للموبايل، وإخفاء قنوات التواصل بالكامل عندما يكون إعداد التواصل العام معطلًا.
+- **Quality Gate [48750184488]: PASS** على SHA أعلاه — `698/698` اختبارًا عبر `125` ملفًا. نجحت TypeScript وESLint وPrettier للملفات المعدلة وPrettier baseline وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit للإنتاج (0 vulnerabilities) وKnip وjscpd.
+- **CodeQL [48750184489] وInvariants [48750184472] وContext Map [48750184514]: PASS** على SHA الحالي.
+- **قاعدة البيانات:** Job الخاص بـRLS/pgTAP تخطّى إعداد Postgres وSupabase وتطبيق migrations وتشغيل الاختبارات لأن `SUPABASE_DB_URL` لقاعدة QA مستقلة غير متاحة. هذا SKIPPED وليس PASS. لا توجد QA مستقلة تم التحقق منها؛ migrations وRegistry وSeed وCleanup لم تُطبق، وتسرب RPC/RLS على EAH يظل مفتوحًا حتى التحقق والتطبيق المصرح به.
+- **الظهور/المعاينة:** لا Deploy تم تنفيذه، ولم يتم فحص Netlify بصريًا؛ لذلك نجاح GitHub CI لا يعني أن التغييرات ظهرت في المعاينة. Netlify يبقى Private، وVercel status ما زال `Account is blocked`.
+- لم يحدث أي تغيير على Supabase أو Auth أو Storage أو إعدادات Netlify/Vercel، ولم يحدث نشر عام.
 
 ---
 
