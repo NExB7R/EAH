@@ -23,6 +23,18 @@ const schema = z
         (v) => !v || isHttpsHost(v, ['facebook.com', 'fb.com']),
         'رابط فيسبوك لازم يكون HTTPS وعلى نطاق فيسبوك',
       ),
+    support_instagram_url: z.string().trim().max(300).refine(
+      (v) => !v || isHttpsHost(v, ['instagram.com']),
+      'رابط إنستجرام لازم يكون HTTPS وعلى نطاق إنستجرام',
+    ),
+    support_telegram_url: z.string().trim().max(300).refine(
+      (v) => !v || isHttpsHost(v, ['t.me', 'telegram.me']),
+      'رابط تيليجرام لازم يكون HTTPS وعلى نطاق تيليجرام',
+    ),
+    support_tiktok_url: z.string().trim().max(300).refine(
+      (v) => !v || isHttpsHost(v, ['tiktok.com']),
+      'رابط تيك توك لازم يكون HTTPS وعلى نطاق تيك توك',
+    ),
     whatsapp_channel_url: z
       .string()
       .trim()
@@ -42,6 +54,9 @@ const schema = z
       value.public_contacts_enabled &&
       !value.support_whatsapp &&
       !value.support_facebook_url &&
+      !value.support_instagram_url &&
+      !value.support_telegram_url &&
+      !value.support_tiktok_url &&
       !value.whatsapp_channel_url
     ) {
       context.addIssue({
@@ -72,6 +87,9 @@ export async function saveSettings(formData: FormData): Promise<Result> {
     site_name: String(formData.get('site_name') ?? '').trim(),
     support_whatsapp: String(formData.get('support_whatsapp') ?? '').trim(),
     support_facebook_url: String(formData.get('support_facebook_url') ?? '').trim(),
+    support_instagram_url: String(formData.get('support_instagram_url') ?? '').trim(),
+    support_telegram_url: String(formData.get('support_telegram_url') ?? '').trim(),
+    support_tiktok_url: String(formData.get('support_tiktok_url') ?? '').trim(),
     whatsapp_channel_url: String(formData.get('whatsapp_channel_url') ?? '').trim(),
     public_contacts_enabled: formData.get('public_contacts_enabled') === 'on',
     announcement_banner: String(formData.get('announcement_banner') ?? '').trim(),

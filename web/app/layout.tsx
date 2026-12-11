@@ -164,6 +164,9 @@ async function TopBar() {
         supportWhatsappUrl: null,
         whatsappChannelUrl: null,
         facebookUrl: null,
+        instagramUrl: null,
+        telegramUrl: null,
+        tiktokUrl: null,
       }
     }),
   ])

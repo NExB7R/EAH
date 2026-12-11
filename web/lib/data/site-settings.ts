@@ -7,6 +7,9 @@ export type SiteSettings = {
   site_name: string
   support_whatsapp: string
   support_facebook_url: string
+  support_instagram_url: string
+  support_telegram_url: string
+  support_tiktok_url: string
   whatsapp_channel_url: string
   public_contacts_enabled: boolean
   announcement_banner: string
@@ -20,12 +23,18 @@ export type PublicContactLinks = {
   supportWhatsappUrl: string | null
   whatsappChannelUrl: string | null
   facebookUrl: string | null
+  instagramUrl: string | null
+  telegramUrl: string | null
+  tiktokUrl: string | null
 }
 
 export const SITE_SETTINGS_DEFAULTS: SiteSettings = {
   site_name: 'EAH',
   support_whatsapp: '',
   support_facebook_url: '',
+  support_instagram_url: '',
+  support_telegram_url: '',
+  support_tiktok_url: '',
   whatsapp_channel_url: '',
   public_contacts_enabled: false,
   announcement_banner: '',
@@ -61,6 +70,12 @@ async function readStoredSettings(): Promise<{ settings: SiteSettings; updatedAt
       support_whatsapp: typeof raw.support_whatsapp === 'string' ? raw.support_whatsapp.trim() : '',
       support_facebook_url:
         typeof raw.support_facebook_url === 'string' ? raw.support_facebook_url.trim() : '',
+      support_instagram_url:
+        typeof raw.support_instagram_url === 'string' ? raw.support_instagram_url.trim() : '',
+      support_telegram_url:
+        typeof raw.support_telegram_url === 'string' ? raw.support_telegram_url.trim() : '',
+      support_tiktok_url:
+        typeof raw.support_tiktok_url === 'string' ? raw.support_tiktok_url.trim() : '',
       whatsapp_channel_url:
         typeof raw.whatsapp_channel_url === 'string' ? raw.whatsapp_channel_url.trim() : '',
       public_contacts_enabled: raw.public_contacts_enabled === true,
@@ -118,6 +133,9 @@ export const getPublicContactSettings = unstable_cache(
         supportWhatsappUrl: null,
         whatsappChannelUrl: null,
         facebookUrl: null,
+        instagramUrl: null,
+        telegramUrl: null,
+        tiktokUrl: null,
       }
     }
 
@@ -125,12 +143,21 @@ export const getPublicContactSettings = unstable_cache(
     const supportWhatsappUrl = digits ? `https://wa.me/${digits}` : null
     const whatsappChannelUrl = safeHttpsUrl(settings.whatsapp_channel_url, ['whatsapp.com'])
     const facebookUrl = safeHttpsUrl(settings.support_facebook_url, ['facebook.com', 'fb.com'])
+    const instagramUrl = safeHttpsUrl(settings.support_instagram_url, ['instagram.com'])
+    const telegramUrl = safeHttpsUrl(settings.support_telegram_url, ['t.me', 'telegram.me'])
+    const tiktokUrl = safeHttpsUrl(settings.support_tiktok_url, ['tiktok.com'])
 
     return {
-      enabled: Boolean(supportWhatsappUrl || whatsappChannelUrl || facebookUrl),
+      enabled: Boolean(
+        supportWhatsappUrl || whatsappChannelUrl || facebookUrl ||
+        instagramUrl || telegramUrl || tiktokUrl
+      ),
       supportWhatsappUrl,
       whatsappChannelUrl,
       facebookUrl,
+      instagramUrl,
+      telegramUrl,
+      tiktokUrl,
     }
   },
   ['public-site-contact-settings'],

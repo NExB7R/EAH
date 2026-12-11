@@ -20,6 +20,8 @@ import {
   ExternalLinkIcon,
   FacebookIcon,
   WhatsAppIcon,
+  GlobeIcon,
+  BroadcastIcon,
   ShieldIcon,
   FileTextIcon,
   CookieIcon,
@@ -828,6 +830,9 @@ export default function MenuDrawer({
             <ul className={styles.list} aria-label="قنوات التواصل الرسمية">
               {[
                 { key: 'facebook', label: 'فيسبوك', href: contactLinks.facebookUrl, Icon: FacebookIcon, external: true },
+                { key: 'instagram', label: 'إنستجرام', href: contactLinks.instagramUrl, Icon: GlobeIcon, external: true },
+                { key: 'telegram', label: 'تيليجرام', href: contactLinks.telegramUrl, Icon: BroadcastIcon, external: true },
+                { key: 'tiktok', label: 'تيك توك', href: contactLinks.tiktokUrl, Icon: GlobeIcon, external: true },
                 { key: 'whatsapp-channel', label: 'قناة واتساب', href: contactLinks.whatsappChannelUrl, Icon: WhatsAppIcon, external: true },
                 { key: 'support-whatsapp', label: 'تواصل مع الدعم', href: contactLinks.supportWhatsappUrl, Icon: WhatsAppIcon, external: true },
                 

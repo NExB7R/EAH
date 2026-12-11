@@ -21,6 +21,9 @@ type Props = {
     site_name: string
     support_whatsapp: string
     support_facebook_url: string
+    support_instagram_url: string
+    support_telegram_url: string
+    support_tiktok_url: string
     whatsapp_channel_url: string
     public_contacts_enabled: boolean
     announcement_banner: string
@@ -172,6 +175,23 @@ export default function SettingsForm({ initial }: Props) {
                 dir="ltr"
                 placeholder="https://whatsapp.com/channel/..."
               />
+            </label>
+          </div>
+          <div className={styles.row}>
+            <label className={styles.field}>
+              <span className={styles.label}>حساب إنستجرام الرسمي</span>
+              <input className={styles.input} name="support_instagram_url" type="url" defaultValue={initial.support_instagram_url} maxLength={300} dir="ltr" placeholder="https://instagram.com/..." />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>قناة تيليجرام الرسمية</span>
+              <input className={styles.input} name="support_telegram_url" type="url" defaultValue={initial.support_telegram_url} maxLength={300} dir="ltr" placeholder="https://t.me/..." />
+            </label>
+          </div>
+
+          <div className={styles.row}>
+            <label className={styles.field}>
+              <span className={styles.label}>حساب تيك توك الرسمي</span>
+              <input className={styles.input} name="support_tiktok_url" type="url" defaultValue={initial.support_tiktok_url} maxLength={300} dir="ltr" placeholder="https://tiktok.com/@..." />
             </label>
           </div>
 

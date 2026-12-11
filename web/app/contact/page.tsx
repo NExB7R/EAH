@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SecondaryHero from '@/components/secondary-hero'
-import { WhatsAppIcon, FacebookIcon, BroadcastIcon, PhoneIcon, FileTextIcon } from '@/components/icons'
+import { WhatsAppIcon, FacebookIcon, BroadcastIcon, PhoneIcon, FileTextIcon, GlobeIcon } from '@/components/icons'
 import { getPublicContactSettings } from '@/lib/data/site-settings'
 import styles from './contact.module.css'
 
@@ -55,7 +55,31 @@ export default async function ContactPage() {
                 <span className={styles.cardCta}>تابع الصفحة ←</span>
               </a>
             )}
-</div>
+            {contacts.instagramUrl && (
+              <a href={contacts.instagramUrl} target="_blank" rel="noopener noreferrer" className={styles.card}>
+                <span className={styles.cardIcon}><GlobeIcon size={22} /></span>
+                <h3 className={styles.cardTitle}>إنستجرام الرسمي</h3>
+                <p className={styles.cardBody}>صور وقصص وتحديثات EAH المنشورة على الحساب الرسمي.</p>
+                <span className={styles.cardCta}>افتح الحساب ←</span>
+              </a>
+            )}
+            {contacts.telegramUrl && (
+              <a href={contacts.telegramUrl} target="_blank" rel="noopener noreferrer" className={`${styles.card} ${styles.channel}`}>
+                <span className={styles.cardIcon}><BroadcastIcon size={22} /></span>
+                <h3 className={styles.cardTitle}>تيليجرام الرسمي</h3>
+                <p className={styles.cardBody}>تابع أخبار وتنبيهات المنصة عبر القناة الرسمية.</p>
+                <span className={styles.cardCta}>افتح تيليجرام ←</span>
+              </a>
+            )}
+            {contacts.tiktokUrl && (
+              <a href={contacts.tiktokUrl} target="_blank" rel="noopener noreferrer" className={styles.card}>
+                <span className={styles.cardIcon}><GlobeIcon size={22} /></span>
+                <h3 className={styles.cardTitle}>تيك توك الرسمي</h3>
+                <p className={styles.cardBody}>شاهد محتوى EAH القصير على الحساب الرسمي.</p>
+                <span className={styles.cardCta}>افتح تيك توك ←</span>
+              </a>
+            )}
+          </div>
         )}
 
         <section className={styles.helpSection}>
