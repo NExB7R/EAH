@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import WmImage from './wm-image'
 import { EyeIcon, HeartIcon, MessageCircleIcon, PhoneIcon, ShareIcon, StarIcon, StoreIcon, WhatsAppIcon } from './icons'
 import type { MediaItem } from '@/lib/data/business-detail'
@@ -65,14 +65,29 @@ export default function QaBusinessInteractions({ businessName, businessType, gal
   const [orderNote, setOrderNote] = useState('')
   const [feedback, setFeedback] = useState<string | null>(null)
   const [activePhoto, setActivePhoto] = useState<Photo | null>(null)
+  const lightboxCloseRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
     if (!activePhoto) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActivePhoto(null)
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    lightboxCloseRef.current?.focus()
+
+    const handleLightboxKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActivePhoto(null)
+      } else if (event.key === 'Tab') {
+        // The close button is the only focusable control inside this dialog.
+        event.preventDefault()
+        lightboxCloseRef.current?.focus()
+      }
     }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+
+    window.addEventListener('keydown', handleLightboxKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleLightboxKeyDown)
+      previouslyFocused?.focus()
+    }
   }, [activePhoto])
 
   const average = reviews.reduce((sum, item) => sum + item.rating, 0) / Math.max(reviews.length, 1)
@@ -258,8 +273,10 @@ export default function QaBusinessInteractions({ businessName, businessType, gal
 
       {activePhoto && (
         <div className={styles.lightbox} role="dialog" aria-modal="true" aria-label="عرض صورة تجريبية" onClick={() => setActivePhoto(null)}>
-          <button type="button" className={styles.lightboxClose} onClick={() => setActivePhoto(null)} aria-label="إغلاق الصورة">×</button>
-          <div className={styles.lightboxImage}><WmImage src={activePhoto.src} alt={activePhoto.alt} fill sizes="90vw" noWatermark /></div>
+          <button ref={lightboxCloseRef} type="button" className={styles.lightboxClose} onClick={() => setActivePhoto(null)} aria-label="إغلاق الصورة">×</button>
+          <div className={styles.lightboxImage} onClick={(event) => event.stopPropagation()}>
+            <WmImage src={activePhoto.src} alt={activePhoto.alt} fill sizes="90vw" noWatermark />
+          </div>
         </div>
       )}
     </section>
