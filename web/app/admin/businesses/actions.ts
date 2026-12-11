@@ -998,9 +998,9 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
     return { ok: true }
   }
 
-  // Updating owner_profile_id fires the legacy automatic-trial trigger in the live DB.
-  // Do not change ownership until a reviewed migration has removed it and published
-  // the dedicated business_owner_link_runtime marker.
+  // The reviewed database migration removed the legacy automatic-trial trigger/function.
+  // Keep this marker check fail-closed so ownership changes cannot run against a schema
+  // where the reviewed migration is missing; owner linking must never grant a trial.
   if (!(await isBusinessOwnerLinkRuntimeReady())) {
     return {
       ok: false,
