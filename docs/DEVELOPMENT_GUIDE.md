@@ -148,7 +148,7 @@ The owner-confirmed operating mode in `AGENTS.md` and `docs/CONSTITUTION.md` is 
 ### Rollback and database safety
 - For a bad code change, revert the exact commit with a new reviewed commit (for example, `git revert <sha>`). Do not rewrite shared history, force-push or use `git reset --hard` as rollback.
 - A code rollback does not undo a database migration. Prefer additive, backward-compatible migrations; test them on an isolated QA database before any approved production release.
-- Do not run SQL migrations, seeds, cleanup, RLS changes or test-data writes against the connected EAH production project during development.
+- Do not run SQL migrations, seeds, cleanup, RLS changes or test-data writes against the connected primary EAH project during development.
 - If isolated QA or hosted preview is unavailable, mark the affected verification as blocked. Do not replace a skipped test with an assumed pass.
 - Follow `docs/qa/README.md` for the registered fixture lifecycle. Use only a dedicated non-production QA project with distinct `EAH_QA_*` URL, Project Ref and service key; the guard must reject the primary EAH project. Preview the batch and require the exact cleanup confirmation before removing only records registered in that QA project's Fixture Registry.
 
