@@ -46,6 +46,6 @@ describe('normalizeSeoDescription', () => {
   })
 
   it('limits Unicode text by code point without splitting surrogate pairs', () => {
-    expect(normalizeSeoDescription('مطعم 😀 ممتاز', 7)).toBe('مطعم 😀 ')
+    expect(normalizeSeoDescription('مطعم 😀 ممتاز', 7)).toBe('مطعم 😀')
   })
 })

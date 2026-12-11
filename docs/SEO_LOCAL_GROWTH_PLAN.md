@@ -6,6 +6,14 @@
 
 Build discoverability from genuine local supply, not from keyword pages. Every indexable page must help a person choose or contact a real, published activity and must not expose QA fixtures, private contact data, or unpublished records.
 
+## Implemented technical baseline — 11 December 2026
+
+- Activity detail metadata now uses a unique title/description, stable canonical URL, and activity-specific Open Graph/Twitter image.
+- JSON-LD uses the most specific supported local business type and emits only validated, public data. Phone numbers and owner identifiers are excluded.
+- QA activity previews, search/filter variants, phone lookup, nearby personalization, account recovery, personalised suggestions, and private workspaces are not indexable.
+- `robots.txt` leaves private page routes crawlable so search engines can observe their `noindex` metadata; server-side redirects and authorization remain the security boundary. API routes remain disallowed.
+- Sitemap collection URLs are included only when eligible public inventory exists. QA fixtures are excluded and the activity count is kept below the single-file URL limit.
+
 ## Geographic rollout
 
 1. **Shibin El-Qanater and nearby villages:** establish clean, complete activity profiles first. Use each activity's verified area and locality in its title, description, visible address, and structured data. Add an area landing page only when it contains a useful, distinct selection of real activities plus locally useful context.
