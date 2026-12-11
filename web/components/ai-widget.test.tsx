@@ -18,18 +18,16 @@ describe('AiWidget focus management', () => {
     navigationState.pathname = '/businesses/sample-activity'
     render(<AiWidget />)
 
-    expect(screen.getByRole('button', { name: 'فتح EAH AI' })).toHaveClass(
-      businessDetailFabClass,
-    )
+    const launcher = screen.getByRole('button', { name: 'فتح EAH AI' })
+    expect(launcher.classList.contains(businessDetailFabClass)).toBe(true)
   })
 
   it('does not add a second floating launcher on regular mobile routes', () => {
     navigationState.pathname = '/explore'
     render(<AiWidget />)
 
-    expect(screen.getByRole('button', { name: 'فتح EAH AI' })).not.toHaveClass(
-      businessDetailFabClass,
-    )
+    const launcher = screen.getByRole('button', { name: 'فتح EAH AI' })
+    expect(launcher.classList.contains(businessDetailFabClass)).toBe(false)
   })
 
   it('moves focus into the dialog without aria-hiding the focused launcher', () => {
