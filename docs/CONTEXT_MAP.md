@@ -156,7 +156,7 @@
 | `business-card.tsx` | BusinessCard | — |
 | `business-hero.tsx` | BusinessHero | نستخدم hook كـ tagline فقط (مش address)، أو description |
 | `business-notice.tsx` | BusinessNotice | EAH — Business Notice Banner |
-| `business-share-modal.tsx` | BusinessShareModal | EAH — Business Share Modal |
+| `business-share-modal.tsx` | BusinessShareModal | — |
 | `business-tabs.tsx` | BusinessTabs | — |
 | `card-image.tsx` | CardImage | The cover is the card's primary image. The logo is a small brand marker, |
 | `category-chips.test.tsx` | — | — |
@@ -250,7 +250,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (188)
+## Lib (189)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -418,6 +418,7 @@
 | `seo/business-schema.ts` | normalizeSeoDescription, buildBusinessJsonLd | — |
 | `seo/public-indexing.ts` | isPublicSearchIndexingEnabled | Only identified production deployments may be indexed. |
 | `site-config.ts` | SITE_URL | — |
+| `social-share.ts` | buildSocialShareLinks | Build official web-share destinations. Instagram and TikTok use native sharing or copy fallback. |
 | `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, isPendingSubscriptionRequestConflict, isMissingSellerTrialRpc, canStartSellerTrial, getSellerTrialDisplayDays | One-time seller trial policy shared by server actions and presentation. |
 | `supabase/public.ts` | createPublicClient | عميل عام للقراءات بدون auth |
 | `supabase/server.ts` | createClient | عميل السيرفر مع cookies (auth-aware) |
