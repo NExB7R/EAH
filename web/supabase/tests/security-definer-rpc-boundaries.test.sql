@@ -118,7 +118,7 @@ SELECT set_config(
   true
 );
 SELECT lives_ok(
-  $SELECT public.get_my_loyalty()$,
+  $$SELECT public.get_my_loyalty()$$,
   'the authenticated loyalty wrapper remains compatible with the server-only points helper'
 );
 RESET ROLE;
