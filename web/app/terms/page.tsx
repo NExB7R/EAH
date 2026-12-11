@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import LegalPage, { type LegalSection } from '@/components/legal-page'
 
 export const metadata: Metadata = {
   title: 'الشروط والأحكام',
   description: 'شروط استخدام منصة EAH — للمشتري والبايع',
+  ...buildPublicPageSocialMetadata('/terms', 'الشروط والأحكام', 'شروط استخدام منصة EAH — للمشتري والبايع'),
 }
 
 export const revalidate = 86400

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import Link from 'next/link'
 import SecondaryHero from '@/components/secondary-hero'
 import PalestineHeart from '@/components/palestine-heart'
@@ -16,6 +17,7 @@ import styles from './support-palestine.module.css'
 export const metadata: Metadata = {
   title: 'فلسطين في القلب',
   description: 'موقف EAH الداعم لفلسطين ومبادئ الشفافية في أي مساهمات مالية مستقبلية.',
+  ...buildPublicPageSocialMetadata('/support-palestine', 'فلسطين في القلب', 'موقف EAH الداعم لفلسطين ومبادئ الشفافية في أي مساهمات مالية مستقبلية.'),
 }
 
 export const revalidate = 86400

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import LegalPage, { type LegalSection } from '@/components/legal-page'
 
 export const metadata: Metadata = {
   title: 'سياسة الكوكيز',
   description: 'تفاصيل ملفات الجلسة والتحليلات والتخزين المحلي في منصة EAH.',
+  ...buildPublicPageSocialMetadata('/cookies', 'سياسة الكوكيز', 'تفاصيل ملفات الجلسة والتحليلات والتخزين المحلي في منصة EAH.'),
 }
 
 export const revalidate = 86400

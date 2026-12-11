@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import Link from 'next/link'
 import SecondaryHero from '@/components/secondary-hero'
 import { UserIcon, StoreIcon, ShieldCheckIcon, GiftIcon, WhatsAppIcon } from '@/components/icons'
@@ -7,6 +8,7 @@ import styles from './faq.module.css'
 export const metadata: Metadata = {
   title: 'الأسئلة الشائعة',
   description: 'أسئلة متكررة عن EAH — للمشتري والبايع',
+  ...buildPublicPageSocialMetadata('/faq', 'الأسئلة الشائعة', 'أسئلة متكررة عن EAH — للمشتري والبايع'),
 }
 
 export const revalidate = 3600
