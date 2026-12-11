@@ -125,9 +125,6 @@ for (const configuredUrl of configuredSupabaseUrls) {
   assertQaProjectTarget({
     supabaseUrl: configuredUrl,
     allowedProjectRef,
-    targetMode: process.env.EAH_QA_TARGET_MODE,
-    prelaunchConfirmation: process.env.EAH_PRELAUNCH_CONFIRMATION,
-    backupManifestPath: process.env.EAH_PRELAUNCH_BACKUP_MANIFEST,
   })
 }
 
