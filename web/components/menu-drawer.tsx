@@ -134,7 +134,7 @@ type PublicChannelLink = {
   href: string
   label: string
   Icon: React.ComponentType<{ size?: number; className?: string }>
-  external: true
+  external: boolean
 }
 
 // ─── Public (للجميع) ───
