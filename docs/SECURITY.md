@@ -1,3 +1,12 @@
+## Current QA safety override — 2026-12-11 (supersedes older same-project notes)
+
+- The primary EAH Supabase project is categorically forbidden as a QA target. The old `same-project-prelaunch` exception and its confirmation/backup environment flags are disabled in code.
+- Seeder, fixture cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project with its own Project Ref, URL and keys.
+- No dedicated QA project is currently verified. Therefore no QA DB writes, migrations, seeds, cleanup or pgTAP execution are authorized or reported as passed.
+- The prepared SQL now excludes all three synthetic prefixes: `demo-*`, `qa-test-*`, and `eah-qa-test-*`. This is a repository change only; the live EAH database is unchanged and the prior RPC/RLS exposure remains open until independently tested and deployed under an approved database change.
+- The public Netlify preview remains private and does not provide database isolation. No hosting setting or deployment is changed by this update.
+
+
 # EAH — SECURITY.md
 
 ## تحديث الحالة الأمنية — 2026-12-09
