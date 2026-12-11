@@ -4,21 +4,21 @@
 
 # EAH — استراتيجية بيانات واختبارات ما قبل الإطلاق
 
-> **آخر مراجعة: 2026-12-05.** EAH لم تُطلق للجمهور بعد. قرار العمل الحالي: استخدام مشروع Supabase الحالي EAH للاختبار المحدود قبل الإطلاق، مع حراسة مستقلة وBackup محلي خاص. لا توجد بيئة Supabase QA منفصلة، ولا يتم إنشاء مشروع أو فرع مدفوع.
+> **تحديث أمني نافذ — 2026-12-11:** مشروع EAH الأساسي ممنوع تمامًا كهدف QA. أزيل استثناء `same-project-prelaunch` من الحارس؛ لا Backup أو عبارة تأكيد تفتح استثناءً. لا توجد حاليًا قاعدة QA مستقلة مؤكدة، لذلك تظل عمليات Seed وCleanup وmigrations وpgTAP متوقفة حتى تجهيز مشروع Supabase غير إنتاجي مستقل.
 >
 > **مهم:** لم يتم إنشاء أي حساب أو نشاط أو طلب أو سجل QA في قاعدة Supabase خلال تجهيز هذه التعديلات. الـRegistry لم يُنشأ على قاعدة البيانات بعد. لا تبدأ Seeder قبل Backup وتثبيت ملف Registry.
 
 ## القرار وحدود الأمان
 
 - حالة المنتج **Pre-launch** وليست منصة أُطلقت للجمهور. اسم المشروع وإعداداته التقنية لا يغيران هذه الحقيقة.
-- قاعدة العمل الوحيدة المتصلة هي EAH ذات Project Ref: `npmpiivmdksdirrumbmt`.
-- يسمح كود الاختبار باستخدام نفس Project Ref فقط عند توافر جميع الشروط: `EAH_QA_TARGET_MODE=same-project-prelaunch`، عبارة التأكيد الحرفية، ملف Backup حديث (7 أيام كحد أقصى)، ومجلدا الجذر والنسخة المؤرخة بصلاحيات `0700` حقيقيتين دون symlink، وملفات `0600` مع بصمات SHA-256 مطابقة.
+- قاعدة العمل الأساسية المتصلة هي EAH؛ تُستخدم للمنتج فقط وليست هدفًا لبيانات Fixtures أو اختبارات قاعدة البيانات. مشروع QA يجب أن يكون منفصلًا وله Project Ref ومفاتيح مستقلة.
+- يرفض كود الاختبار Project Ref الخاص بقاعدة EAH الأساسية دون أي استثناء؛ لا توجد صلاحية same-project ولا تسمح المتغيرات القديمة أو Backup بتجاوز الحظر. يسمح فقط بعنوان مشروع QA غير إنتاجي يطابق `EAH_QA_ALLOWED_PROJECT_REF` وعنوان التطبيق المحلي.
 - لا تُعطّل حارس Project Ref ولا تُعدّل Project Ref الثابتة لتجاوز التحقق.
 - الاختبار يضيف صفوفًا تجريبية جديدة فقط؛ لا يغيّر المستخدم أو النشاط أو المالك الحقيقي الموجود. لا ينظف سجلات QA التاريخية ذات البادئة `qa-test-` أو أي نشاط قديم.
 - كل سجل جديد يُسجل داخل `eah_qa_fixture_records` قبل الانتقال إلى العنصر التالي، والحذف اللاحق يتم فقط من Registry وبمفتاح فريد وبترتيب عكسي.
 - الأدوار الثلاثة فقط: الأدمن `super_admin`، البايع `merchant`، المشتري `customer`. الزائر حالة وصول لا دور.
 - لا توجد مكالمات أو رسائل SMS/WhatsApp/Push أو بريد خارجي من Seeder. عناوين الويب والسوشيال تستخدم `example.invalid`، ولا يتم رفع ملفات إلى Storage أو Cloudinary.
-- لا تشغّل `docs/seeds/cleanup.sql` أو أي سكريبت تاريخي على قاعدة EAH.
+- لا تشغّل `docs/seeds/cleanup.sql` أو أي Seed/Cleanup/Migration/Registry أو pgTAP على قاعدة EAH الأساسية.
 
 ## ما الذي يفعله Seeder؟
 
@@ -47,7 +47,7 @@
 npm run qa:backup:prelaunch
 ```
 
-يقرأ الأمر `SUPABASE_DB_URL` من البيئة المحلية، ويرفض أي مشروع لا يطابق EAH، ثم ينشئ مجلدًا خاصًا تحت `web/.eah-prelaunch-backups/` ويكتب:
+يقرأ الأمر `SUPABASE_DB_URL` من البيئة المحلية ويرفض أي مشروع لا يطابق EAH. هذه نسخة أمان محلية لقاعدة EAH الأساسية فقط؛ لا تجعلها هدفًا مسموحًا لSeeder أو Cleanup ولا تستخدمها لتجاوز حظر قاعدة EAH:
 
 - `roles.sql`
 - `schema.sql`
@@ -56,31 +56,28 @@ npm run qa:backup:prelaunch
 
 الـCLI يستبعد مخططات Supabase المُدارة مثل Auth وStorage؛ لذلك هذا **Backup لهيكل وبيانات التطبيق وليس نسخة كاملة ولا استعادة PITR مثبتة**. Seeder لا يرفع Storage objects ولا يعدل أي مستخدم Auth موجود أو حساب الأدمن؛ هو ينشئ فقط هويات QA جديدة ويضيفها إلى Registry لحذفها عند التنظيف. لا تعتمد على ملفات Backup هذه لاستعادة Auth أو Storage، وراجع Registry عند حدوث انقطاع جزئي. احتفظ بالمجلد محليًا ولا ترفعه إلى Git أو Library عامة أو مشاركات غير موثوقة.
 
-انسخ مسار `manifest.json` المطبوع في نهاية الأمر. الحارس سيفحص الملف نفسه، ومجلده، والتاريخ، وأحجام الملفات، وبصماتها قبل أي كتابة.
+احتفظ بمسار `manifest.json` محليًا كنسخة أمان للقاعدة الأساسية. هذا الـmanifest ليس تصريحًا للكتابة على EAH، والحارس الحالي يرفض EAH حتى مع Backup صحيح.
 
 ## المرحلة 2 — إعداد الحواجز وتثبيت Registry
 
 بعد نجاح Backup، اضبط المتغيرات محليًا في نافذة طرفية موثوقة. لا تضف القيم السرية إلى ملفات المشروع:
 
 ```bash
-export EAH_QA_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL"
+export EAH_QA_SUPABASE_URL="https://<dedicated-qa-project-ref>.supabase.co"
+export NEXT_PUBLIC_SUPABASE_URL="$EAH_QA_SUPABASE_URL"
 export SUPABASE_URL="$EAH_QA_SUPABASE_URL"
-export EAH_QA_ALLOWED_PROJECT_REF="npmpiivmdksdirrumbmt"
-export EAH_QA_TARGET_MODE="same-project-prelaunch"
-export EAH_PRELAUNCH_CONFIRMATION="I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB"
-export EAH_PRELAUNCH_BACKUP_MANIFEST="/absolute/path/to/manifest.json"
-export EAH_QA_SERVICE_ROLE_KEY="<the-current-EAH-service-role-key>"
+export EAH_QA_ALLOWED_PROJECT_REF="<same-dedicated-qa-project-ref>"
+export EAH_QA_SERVICE_ROLE_KEY="<dedicated-QA-service-role-key>"
 export SUPABASE_SERVICE_ROLE_KEY="$EAH_QA_SERVICE_ROLE_KEY"
-export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}}"
-: "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Set the current EAH publishable key (or legacy anon key) locally}"
-export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
+export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="<dedicated-QA-publishable-key>"
+export EAH_E2E_ADMIN_PHONE="<dedicated-QA-super-admin-phone>"
 ```
 
-- يجب أن يشير `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` إلى EAH نفسه؛ فحص التطبيق وهدف Seeder يجب أن يتطابقا. يتطلب فحص حدود القراءة العامة أيضًا `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (أو `NEXT_PUBLIC_SUPABASE_ANON_KEY` legacy) للقراءة فقط.
-- `EAH_QA_SERVICE_ROLE_KEY` مفتاح محلي فقط، ولا تستخدم متغيرًا عامًا يشير إلى مشروع آخر.
-- تأكد يدويًا من Project Ref داخل لوحة Supabase قبل تنفيذ أي SQL.
+- يجب أن تشير `EAH_QA_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` إلى مشروع QA غير إنتاجي واحد، وأن يطابقه `EAH_QA_ALLOWED_PROJECT_REF`. لا تستخدم عنوان EAH الأساسي أو مفاتيحه. فحص حدود القراءة العامة يتطلب مفتاح publishable/anon الخاص بمشروع QA للقراءة فقط.
+- `EAH_QA_SERVICE_ROLE_KEY` مفتاح Service Role لمشروع QA المنفصل فقط؛ لا تستخدم مفتاح EAH الأساسي ولا تضع المفتاح في Netlify أو Git.
+- تأكد يدويًا من Project Ref داخل لوحة Supabase قبل أي SQL، وتحقق أنه مشروع QA منفصل وليس `npmpiivmdksdirrumbmt`.
 
-بعد Backup فقط، راجع ثم طبّق ملفات أمان قاعدة البيانات بالترتيب التالي في مشروع EAH الصحيح. هذه تغييرات دائمة، ولا تطبقها قبل مراجعة Project Ref والـBackup:
+بعد Backup خاص بمشروع QA المنفصل وموافقة صريحة، راجع ثم طبّق ملفات أمان قاعدة البيانات بالترتيب التالي داخل مشروع QA فقط. لا تطبقها على EAH الأساسية أو من سياق CI غير معزول:
 
 1. `docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql` — يمنع `anon` من فحص أي مستخدم، ويقصر فحص `authenticated` على حسابه، مع إبقاء فحص الأهداف المصرح به لـ`service_role` فقط بعد تفويض الخادم.
 2. `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
@@ -88,18 +85,18 @@ export EAH_E2E_ADMIN_PHONE="<your-existing-admin-phone>"
 4. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
 5. `docs/migrations/2026-12-05-phone-search-server-only-privacy.sql` — مقترحة فقط لتقييد RPC الهاتف بالخادم وإزالة درجات السمعة/العدادات الشخصية. تتطلب موافقة المالك على عقد البحث قبل التطبيق.
 
-هذه migrations تخفي الأنشطة المنشورة ذات البادئتين `qa-test-*` و`eah-qa-test-*` من REST العام، وتطبق حد الأب على العروض والفروع والمواقع والوسائط وطرق التواصل وبقية الموارد التابعة، وتقوي صلاحيات RPC الحساسة. **القراءة المباشرة لجدول `businesses` عبر جلسة authenticated غير المالك أو الأدمن ستظل مقيدة** لحماية `owner_profile_id`; اكتشاف الأنشطة العامة للمشتري المسجل يتم عبر `search_businesses` وطبقة القراءة الخادمية، وليس عبر استعلام جدول خام من المتصفح.
+هذه migrations تخفي الأنشطة المنشورة ذات البادئات الثلاث `demo-*` و`qa-test-*` و`eah-qa-test-*` من REST العام، وتطبق حد الأب على العروض والفروع والمواقع والوسائط وطرق التواصل وبقية الموارد التابعة، وتقوي صلاحيات RPC الحساسة. **القراءة المباشرة لجدول `businesses` عبر جلسة authenticated غير المالك أو الأدمن ستظل مقيدة** لحماية `owner_profile_id`; اكتشاف الأنشطة العامة للمشتري المسجل يتم عبر `search_businesses` وطبقة القراءة الخادمية، وليس عبر استعلام جدول خام من المتصفح.
 
-فحص Supabase المباشر وجد أن امتداد `pgtap` متاح بالإصدار `1.3.3` لكنه غير مثبّت حاليًا. بعد Backup وتطبيق migrations، ثبّت الامتداد مرة واحدة في قاعدة EAH ثم شغّل الاختبار من جذر المشروع:
+فحص EAH الأساسي وجد أن امتداد `pgtap` متاح لكنه غير مثبّت. لا تثبّته على EAH. ثبّته في مشروع QA المنفصل فقط بعد مراجعة migrations وتأكيد أن الاتصال يشير إلى مشروع QA:
 
 ```bash
 psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;'
 pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/can-interact-scope.test.sql web/supabase/tests/public-qa-fixture-boundary.test.sql web/supabase/tests/phone-search-privacy.test.sql
 ```
 
-اختبار `can-interact-scope.test.sql` يحتوي 9 assertions ويغلق فحص standing لمستخدم آخر؛ واختبار `public-qa-fixture-boundary.test.sql` يحتوي 88 assertion تغطي أن `anon` لا يرى أيًا من بادئتي QA، وأن الجلسة المسجلة لا تقرأ جدول الأنشطة العام مباشرة، وأن العروض والموارد التابعة والـRPC العامة لا تكشف QA وتظل السجلات العامة الحقيقية متاحة. كل اختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته؛ الإجمالي 97 assertion لاختبارات standing وpublic RLS، إضافة إلى 9 assertions لخصوصية بحث الهاتف (106 إجمالًا). يجب أن تنجح كلها؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
+اختبار `can-interact-scope.test.sql` يحتوي 9 assertions؛ واختبار `public-qa-fixture-boundary.test.sql` يحتوي 93 assertion بعد تصحيح plan وإضافة Sentinel لبادئة `demo-*`. مع 12 assertion لاختبار خصوصية الهاتف يصبح مجموع هذه الملفات الثلاثة 114 assertion. كل اختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته. يجب أن تنجح كلها؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
 
-بعد نجاح RLS tests فقط، افتح SQL Editor في مشروع EAH الصحيح ونفذ الملف الإضافي `docs/qa/fixture-registry.sql` مرة واحدة. ينشئ جدولي Registry مع RLS، ويسحب صلاحيات `PUBLIC/anon/authenticated` ويمنح `service_role` فقط. لا ينشئ حسابات أو أنشطة ولا يحذف بيانات قائمة. تحقق من ظهور:
+بعد نجاح RLS tests فقط، افتح SQL Editor في مشروع QA المنفصل ونفذ الملف الإضافي `docs/qa/fixture-registry.sql` مرة واحدة. لا تنفذه على EAH الأساسية. ينشئ جدولي Registry مع RLS، ويسحب صلاحيات `PUBLIC/anon/authenticated` ويمنح `service_role` فقط. لا ينشئ حسابات أو أنشطة ولا يحذف بيانات قائمة. تحقق من ظهور:
 `public.eah_qa_fixture_batches` و`public.eah_qa_fixture_records`.
 
 لم تُطبق migrations أو Registry من جلسة تجهيز الكود هذه؛ لا تعتبر أي حماية أو Registry مفعلة في قاعدة Supabase حتى تطبيقها والتحقق منها فعليًا. كود إنشاء نشاط أدمن مع مالك، وربط/تغيير المالك، وتقديم البايع يشترط الآن Marker منفصلًا `app_settings.business_owner_link_runtime` بالقيم `{enabled: true, legacy_owner_trial_trigger_removed: true, version: 1}`. هذا الشرط مستقل عن Marker التجارب الذرية `subscription_trial_runtime` v3؛ لا يكفي تفعيل v3 لإثبات إزالة Trigger المالك. الـMarker الجديد غير موجود في القاعدة حسب آخر تدقيق، لذلك هذه المسارات مغلقة في التطبيق حاليًا، بينما يظل إنشاء نشاط أدمن بلا مالك متاحًا. لا تُدخل الـMarker يدويًا؛ يجب أن تكتبه Migration تمت مراجعتها بعد حذف `businesses_grant_trial` و`grant_trial_on_owner()`، ومعالجة أهلية التجربة التاريخية دون تعديل سجلات الاشتراك، ثم نجاح pgTAP وBackup وتطبيق مصرح به.
@@ -129,7 +126,7 @@ npm run qa:seed:accounts
 
 ## المرحلة 4 — اختبارات الواجهة
 
-شغّل التطبيق المحلي على قاعدة EAH نفسها. لا تستخدم عنوان نشر عامًا أو Vercel preview:
+شغّل التطبيق المحلي على مشروع QA المنفصل نفسه. تحقق من أن `NEXT_PUBLIC_SUPABASE_URL` لا يشير إلى EAH الأساسية. لا تستخدم عنوان نشر عامًا أو Vercel preview:
 
 ```bash
 export EAH_E2E_ALLOW_NONPROD="yes"
@@ -141,11 +138,11 @@ npm run test:e2e
 
 بيانات دخول الأدمن مطلوبة لاختبار لوحة الأدمن، وتبقى في البيئة المحلية فقط؛ لا يحفظها Seeder ولا ملف بيانات الاعتماد. رقم الهاتف مطلوب قبل تشغيل Seeder للتحقق من هوية الأدمن الحالي، وكلمة المرور تُضاف محليًا قبل Playwright فقط. اختبارات حسابات المشتري والبايع تقرأ بيانات الدفعة المحلية.
 
-تأكد أن التطبيق يعمل على `localhost` وأن `DEMO_BYPASS_QA_FILTER=true` موجود عند تشغيل `next dev`. لا يسمح هذا المتغير بتجاوز RLS على REST؛ إنه معاينة محلية للتطبيق فقط. الحارس يرفض النشر البعيد، ويشترط التأكيد وBackup عندما يكون Project Ref هو EAH.
+تأكد أن التطبيق يعمل على `localhost` وأن `DEMO_BYPASS_QA_FILTER=true` موجود عند تشغيل `next dev`. لا يسمح هذا المتغير بتجاوز RLS على REST؛ إنه معاينة محلية للتطبيق فقط. الحارس يرفض Project Ref لقاعدة EAH الأساسية ويرفض متغيرات same-project القديمة، ولا يسمح بالكتابة إلا إلى مشروع QA مستقل متطابق.
 
 ## المرحلة 5 — جرد وتنظيف دفعة الاختبار
 
-الجرد ومعاينة الحذف يتطلبان نفس متغيرات الحماية وBackup حديثًا:
+الجرد ومعاينة الحذف يتطلبان نفس متغيرات مشروع QA المنفصل ومفتاحه الخاص:
 
 ```bash
 npm run qa:fixtures -- list
@@ -159,7 +156,7 @@ export EAH_QA_ALLOW_FIXTURE_CLEANUP="yes"
 npm run qa:fixtures -- cleanup --batch <batch-code> --confirm CLEAN-EAH-QA-BATCH-<batch-code>
 ```
 
-الحذف محصور في سجلات تلك الدفعة المسجلة فقط، بعكس ترتيب الإنشاء، ويتطلب تطابق مفتاح فريد. يتضمن ذلك آثار الطلب وعداد الشهر؛ زيادة العداد تبقى محفوظة عمدًا لأن أرقام الطلبات الشهرية Monotonic ولا يجوز إعادة استخدامها بعد حذف الطلب التجريبي. يظل سجل الدفعة نفسه محفوظًا كأثر تدقيق. لا تستخدم `--all` في جلسة تنظيف عادية. لا تُحذف Fixtures التاريخية ذات البادئة `qa-test-` أو أي نشاط غير مسجل في Registry.
+الحذف محصور في سجلات تلك الدفعة المسجلة فقط، بعكس ترتيب الإنشاء، ويتطلب تطابق مفتاح فريد. يتضمن ذلك آثار الطلب وعداد الشهر؛ زيادة العداد تبقى محفوظة عمدًا لأن أرقام الطلبات الشهرية Monotonic ولا يجوز إعادة استخدامها بعد حذف الطلب التجريبي. يظل سجل الدفعة نفسه محفوظًا كأثر تدقيق. لا تستخدم `--all` في جلسة تنظيف عادية. لا تُحذف Fixtures التاريخية ذات البادئات `demo-*` و`qa-test-*` أو `eah-qa-test-*` أو أي نشاط غير مسجل في Registry.
 
 ## تغطية الاختبارات وحدودها
 
@@ -184,4 +181,4 @@ npm run qa:fixtures -- cleanup --batch <batch-code> --confirm CLEAN-EAH-QA-BATCH
 - صفحات تفاصيل Fixtures تعرض البيانات والصور والفروع الآمنة فقط؛ تُحذف وسائل الاتصال وخياراتها، وتتعطل الطلبات وWhatsApp. كما تظل التقييمات والتعليقات والمفضلات والمتابعات والتفاعلات غير قابلة للاستخدام من صفحة المعاينة. المعاينة للقراءة فقط ولا تنشئ أو تعدل صفوفًا.
 - إعلانات Fixtures المرتبطة بأنشطة تجريبية تظل مستبعدة من خدمة الإعلانات العامة. لا تستخدم `qaPreview` لتجاوز فلتر الإعلانات.
 - ملف `docs/seeds/demo-businesses.sql` هو المصدر التاريخي لبعض سجلات `demo-*`؛ إدراجها في المعاينة لا يعني تشغيل Seed جديدًا أو تنظيف أي صف موجود. لا تشغّل ذلك الـSeed ولا أي Cleanup على قاعدة EAH.
-- **حد قاعدة البيانات ما زال مفتوحًا:** هذه حواجز على مستوى التطبيق والمعاينة الخاصة، ولا تغيّر RLS أو grants أو دوال `SECURITY DEFINER`. لا تفترض أن إخفاء السجلات من الواجهة يمنع قراءتها عبر PostgREST أو RPC؛ تدقيق `search_businesses` السابق ما زال يحتاج Migration واختبارات pgTAP على قاعدة QA مستقلة قبل إغلاق بند التسريب.
+- **حد قاعدة البيانات ما زال مفتوحًا على EAH:** أضيفت استثناءات `demo-*` إلى migrations وpgTAP المجهز، لكن SQL لم يطبق بعد. هذه تغييرات Git فقط؛ لا تثبت أن RLS أو grants أو دوال `SECURITY DEFINER` في EAH أصبحت آمنة. لا تغلق بند التسريب قبل تطبيق واختبار سلسلة migrations داخل QA منفصلة، ثم إجراء نشر قاعدة بيانات مصرح به.
