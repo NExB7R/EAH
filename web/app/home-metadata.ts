@@ -42,11 +42,14 @@ export const organizationJsonLd = {
   url: SITE_URL,
   logo: `${SITE_URL}/icon-512.png`,
   description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
-  sameAs: [],
   areaServed: {
     '@type': 'City',
     name: 'شبين القناطر',
-    containedInPlace: { '@type': 'Country', name: 'Egypt' },
+    containedInPlace: {
+      '@type': 'AdministrativeArea',
+      name: 'القليوبية',
+      containedInPlace: { '@type': 'Country', name: 'مصر' },
+    },
   },
 }
 
