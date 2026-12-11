@@ -37,8 +37,8 @@ function buildCSP(nonce: string, isDev: boolean): string {
     // Images
     `img-src 'self' data: blob: https://${CLOUDINARY_HOST} https://${SUPABASE_HOST} https://images.unsplash.com https://scontent-iad3-2.xx.fbcdn.net`,
 
-    // Network
-    `connect-src 'self' https://${SUPABASE_HOST} wss://${SUPABASE_HOST} https://api.cloudinary.com https://${CLOUDINARY_HOST} https://${TURNSTILE_HOST} https://api.groq.com https://api.open-meteo.com`,
+    // Network: service-worker fetch() for public demo images is governed by connect-src too.
+    `connect-src 'self' https://${SUPABASE_HOST} wss://${SUPABASE_HOST} https://api.cloudinary.com https://${CLOUDINARY_HOST} https://${TURNSTILE_HOST} https://api.groq.com https://api.open-meteo.com https://images.unsplash.com`,
 
     // Fonts + Frames + Others
     "font-src 'self' data:",
