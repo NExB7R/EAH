@@ -6,6 +6,7 @@ import styles from './find.module.css'
 export const metadata: Metadata = {
   title: 'ابحث برقم',
   description: 'تحقق من تسجيل رقم في EAH',
+  robots: { index: false, follow: true },
 }
 
 export default function FindPage() {

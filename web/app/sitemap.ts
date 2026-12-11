@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { createServiceClient } from '@/lib/supabase/service'
 import { SITE_URL } from '@/lib/site-config'
+import { getActiveOfferCount, getPublishedBusinessCount } from '@/lib/data/businesses'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Sitemap
@@ -9,17 +10,9 @@ import { SITE_URL } from '@/lib/site-config'
 export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date()
-
   // static
   const staticPaths = [
     { url: '/', priority: 1.0, changeFrequency: 'daily' as const },
-    { url: '/explore', priority: 0.9, changeFrequency: 'daily' as const },
-    { url: '/featured', priority: 0.9, changeFrequency: 'daily' as const },
-    { url: '/trends', priority: 0.85, changeFrequency: 'daily' as const },
-    { url: '/offers', priority: 0.85, changeFrequency: 'daily' as const },
-    { url: '/new', priority: 0.8, changeFrequency: 'daily' as const },
-    { url: '/nearby', priority: 0.8, changeFrequency: 'weekly' as const },
     { url: '/about', priority: 0.6, changeFrequency: 'monthly' as const },
     { url: '/help', priority: 0.6, changeFrequency: 'monthly' as const },
     { url: '/roadmap', priority: 0.5, changeFrequency: 'monthly' as const },
@@ -35,7 +28,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticEntries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
     url: `${SITE_URL}${p.url}`,
-    lastModified: now,
     changeFrequency: p.changeFrequency,
     priority: p.priority,
   }))
@@ -53,14 +45,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .order('rating_count', { ascending: false })
     .order('rating_avg', { ascending: false })
     .order('successful_orders', { ascending: false })
-    .limit(5000)
+    .limit(50000)
+
+  const [publishedCount, featuredCount, newCount, offersCount] = await Promise.all([
+    getPublishedBusinessCount(),
+    getPublishedBusinessCount({ featuredOnly: true }),
+    getPublishedBusinessCount({ newOnly: true }),
+    getActiveOfferCount(),
+  ])
+
+  const inventoryEntries: MetadataRoute.Sitemap = []
+  if (publishedCount !== null && publishedCount > 0) {
+    inventoryEntries.push({ url: `${SITE_URL}/explore`, changeFrequency: 'daily', priority: 0.9 })
+  }
+  if (featuredCount !== null && featuredCount > 0) {
+    inventoryEntries.push({ url: `${SITE_URL}/featured`, changeFrequency: 'daily', priority: 0.8 })
+  }
+  if (newCount !== null && newCount > 0) {
+    inventoryEntries.push({ url: `${SITE_URL}/new`, changeFrequency: 'daily', priority: 0.75 })
+  }
+  if (offersCount !== null && offersCount > 0) {
+    inventoryEntries.push({ url: `${SITE_URL}/offers`, changeFrequency: 'daily', priority: 0.8 })
+  }
 
   const bizEntries: MetadataRoute.Sitemap = (businesses ?? []).map((b) => ({
-    url: `${SITE_URL}/businesses/${b.slug}`,
-    lastModified: b.updated_at ? new Date(b.updated_at) : now,
+    url: `${SITE_URL}/businesses/${encodeURIComponent(b.slug)}`,
+    ...(b.updated_at ? { lastModified: new Date(b.updated_at) } : {}),
     changeFrequency: 'weekly' as const,
     priority: 0.7,
   }))
 
-  return [...staticEntries, ...bizEntries]
+  return [...staticEntries, ...inventoryEntries, ...bizEntries]
 }

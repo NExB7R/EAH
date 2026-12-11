@@ -9,12 +9,25 @@ import SecondaryHero from '@/components/secondary-hero'
 import LoadMoreGrid from '@/components/load-more'
 import styles from './featured.module.css'
 
-export const dynamic = 'force-dynamic'
+import { SITE_URL } from '@/lib/site-config'
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ qaPreview?: string }>
+}): Promise<Metadata> {
+  const params = await searchParams
+  const count = await (getPublishedBusinessCount({ featuredOnly: true }))
+  const indexable = params.qaPreview !== '1' && count !== null && count > 0
 
-export const metadata: Metadata = {
-  title: 'EAH المميز',
-  description: 'الأنشطة المميزة في شبين القناطر والقرى حواليها',
+  return {
+    title: 'EAH المميز',
+    description: 'الأنشطة المميزة المعتمدة في شبين القناطر والقرى القريبة.',
+    alternates: { canonical: `${SITE_URL}/featured` },
+    robots: { index: indexable, follow: true },
+  }
 }
+
+export const dynamic = 'force-dynamic'
 
 export default async function FeaturedPage({
   searchParams,

@@ -6,12 +6,25 @@ import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
 import { SunriseIcon } from '@/components/icons'
 import SectionLayout from '@/components/section-layout'
 
-export const dynamic = 'force-dynamic'
+import { SITE_URL } from '@/lib/site-config'
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ qaPreview?: string }>
+}): Promise<Metadata> {
+  const params = await searchParams
+  const count = await (getPublishedBusinessCount({ newOnly: true }))
+  const indexable = params.qaPreview !== '1' && count !== null && count > 0
 
-export const metadata: Metadata = {
-  title: 'الجديد',
-  description: 'مشاريع لسه فاتحة في شبين القناطر والقرى حواليها — ادعمهم',
+  return {
+    title: 'الجديد',
+    description: 'المشاريع والأنشطة الجديدة المنشورة في شبين القناطر والقرى القريبة.',
+    alternates: { canonical: `${SITE_URL}/new` },
+    robots: { index: indexable, follow: true },
+  }
 }
+
+export const dynamic = 'force-dynamic'
 
 export default async function NewPage({
   searchParams,

@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'قريب منك',
   description: 'الأنشطة الأقرب لموقعك في شبين القناطر والقرى حواليها',
+  robots: { index: false, follow: true },
 }
 
 export default async function NearbyPage({

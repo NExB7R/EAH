@@ -10,12 +10,25 @@ import { OfferCard } from '@/components/offers-strip'
 import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import styles from './offers-page.module.css'
 
-export const dynamic = 'force-dynamic'
+import { SITE_URL } from '@/lib/site-config'
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ qaPreview?: string }>
+}): Promise<Metadata> {
+  const params = await searchParams
+  const count = await (getActiveOfferCount())
+  const indexable = params.qaPreview !== '1' && count !== null && count > 0
 
-export const metadata: Metadata = {
-  title: 'العروض',
-  description: 'أحدث العروض في شبين القناطر والقرى حواليها',
+  return {
+    title: 'العروض',
+    description: 'العروض السارية من الأنشطة المنشورة في شبين القناطر والقرى القريبة.',
+    alternates: { canonical: `${SITE_URL}/offers` },
+    robots: { index: indexable, follow: true },
+  }
 }
+
+export const dynamic = 'force-dynamic'
 
 export default async function OffersPage({
   searchParams,

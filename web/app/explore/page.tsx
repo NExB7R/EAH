@@ -19,11 +19,7 @@ import { PhoneResultCard } from '@/components/explore/phone-result-card'
 import type { PhoneSearchResult } from '@/lib/types/phone-search'
 import styles from './explore.module.css'
 import { isExploreCatalogueUnavailable } from '@/lib/search/explore-state'
-
-export const metadata: Metadata = {
-  title: 'اكتشف',
-  description: 'اكتشف أحسن الأماكن حواليك في شبين القناطر والقرى',
-}
+import { SITE_URL } from '@/lib/site-config'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,6 +40,24 @@ type SearchParams = {
   verified?: string
   suggest?: string
   qaPreview?: string
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>
+}): Promise<Metadata> {
+  const params = await searchParams
+  const hasQueryState = Object.values(params).some((value) => Boolean(value?.trim()))
+  const count = await getPublishedBusinessCount()
+  const indexable = !hasQueryState && count !== null && count > 0
+
+  return {
+    title: 'اكتشف',
+    description: 'اكتشف الأنشطة والخدمات المحلية في شبين القناطر والقرى القريبة.',
+    alternates: { canonical: `${SITE_URL}/explore` },
+    robots: { index: indexable, follow: true },
+  }
 }
 
 const TYPE_TITLES: Record<string, string> = {

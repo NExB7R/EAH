@@ -8,13 +8,16 @@ import SectionLayout from '@/components/section-layout'
 import AdSlot from '@/components/ad-slot'
 import { getActiveAdsForSlot } from '@/lib/data/ads'
 import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
-
-export const dynamic = 'force-dynamic'
+import { SITE_URL } from '@/lib/site-config'
 
 export const metadata: Metadata = {
   title: 'الترند',
-  description: 'الأنشطة الأكثر تفاعلاً في شبين القناطر والقرى حواليها',
+  description: 'الأنشطة الأكثر تفاعلاً في شبين القناطر والقرى القريبة.',
+  alternates: { canonical: `${SITE_URL}/trends` },
+  robots: { index: false, follow: true },
 }
+
+export const dynamic = 'force-dynamic'
 
 export default async function TrendsPage({
   searchParams,
