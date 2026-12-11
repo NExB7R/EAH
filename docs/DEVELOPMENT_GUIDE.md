@@ -86,7 +86,7 @@ The repository-wide `npm run format:check` still includes the historical formatt
 
 ## 5. Database and test-data policy
 
-The connected Supabase project named EAH is production. Do not use it for demo accounts, fake activities, destructive tests, test uploads or unreviewed migrations.
+The connected Supabase project named EAH is the primary application database and contains canonical project data. It is not a QA database. Do not use it for demo accounts, fake activities, destructive tests, test uploads, fixture cleanup, pgTAP or QA migrations.
 
 The GitHub RLS job requires a separate `SUPABASE_DB_URL` and explicitly rejects the production project ref. That guard must stay enabled. After a dedicated QA database or Supabase branch is approved and configured, use it for:
 
