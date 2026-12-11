@@ -12,8 +12,8 @@ describe('QA business interaction sandbox', () => {
       <QaBusinessInteractions businessName="نشاط اختبار" businessType="restaurant" gallery={[]} coverImageUrl={null} logoImageUrl={null} />,
     )
 
-    expect(screen.getByText('0100 000 1234')).toBeInTheDocument()
-    expect(screen.getByText('0100 000 5678')).toBeInTheDocument()
+    expect(screen.getByText('0100 XXX XXXX')).toBeInTheDocument()
+    expect(screen.getByText('0101 XXX XXXX')).toBeInTheDocument()
     expect(container.querySelector('a[href^="tel:"]')).toBeNull()
     expect(container.querySelector('a[href*="wa.me"]')).toBeNull()
 
