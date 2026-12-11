@@ -79,10 +79,22 @@ describe('QA business interaction sandbox', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'عرض صورة توضيحية' }))
-    expect(screen.getByRole('dialog', { name: 'عرض صورة تجريبية' })).toBeInTheDocument()
+    const photoTrigger = screen.getByRole('button', { name: 'عرض صورة توضيحية' })
+    photoTrigger.focus()
+    fireEvent.click(photoTrigger)
+    const dialog = screen.getByRole('dialog', { name: 'عرض صورة تجريبية' })
+    const closeButton = screen.getByRole('button', { name: 'إغلاق الصورة' })
+    expect(dialog).toBeInTheDocument()
+    expect(closeButton).toHaveFocus()
+
+    fireEvent.click(screen.getByRole('img', { name: 'صورة توضيحية لنشاط اختباري' }))
+    expect(dialog).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Tab' })
+    expect(closeButton).toHaveFocus()
+
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: 'عرض صورة تجريبية' })).not.toBeInTheDocument()
+    expect(photoTrigger).toHaveFocus()
 
     fireEvent.click(screen.getByRole('button', { name: '3 إعجاب' }))
     expect(screen.getByRole('button', { name: '4 إعجاب' })).toHaveAttribute('aria-pressed', 'true')
