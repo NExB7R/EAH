@@ -439,3 +439,15 @@
   }
 }
 
+
+
+/* A subtle glass app bar keeps primary actions legible from the first frame on phones. */
+@media (max-width: 640px) {
+  .capsule[data-scrolled='false'] .inner {
+    border-color: rgba(168, 85, 247, 0.16);
+    background: rgba(12, 7, 22, 0.62);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+    backdrop-filter: blur(14px) saturate(145%);
+  }
+}

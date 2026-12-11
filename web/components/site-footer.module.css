@@ -467,3 +467,118 @@
     transition: none;
   }
 }
+
+
+/* Mobile navigation: keep all destinations discoverable without a long link wall. */
+.mobileColumns {
+  display: none;
+}
+
+.mobileNavTitle {
+  margin: 0 0 2px;
+  color: var(--text-tertiary);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.mobileGroup {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-purple-soft);
+  border-radius: var(--radius-14);
+  background: rgba(16, 10, 27, 0.48);
+}
+
+.mobileGroupSummary {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobileGroupSummary::-webkit-details-marker {
+  display: none;
+}
+
+.mobileGroupSummary:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: -3px;
+}
+
+.mobileGroupIcon {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-purple-soft);
+  border-radius: 10px;
+  color: var(--gold-light);
+  background: var(--gold-06);
+}
+
+.mobileGroupTitle {
+  min-width: 0;
+  flex: 1;
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.mobileGroupSummary::after {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-inline-end: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  content: '';
+  transform: rotate(45deg);
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.mobileGroup[open] .mobileGroupSummary {
+  border-bottom: 1px solid var(--border-purple-soft);
+}
+
+.mobileGroup[open] .mobileGroupSummary::after {
+  border-color: var(--gold-light);
+  transform: rotate(225deg);
+}
+
+.mobileGroup .colList {
+  padding: 6px 8px 10px;
+}
+
+.mobileGroup .colLink {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 10px;
+}
+
+@media (max-width: 640px) {
+  .columns {
+    display: none;
+  }
+
+  .mobileColumns {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 0;
+    border-block: 1px solid var(--border-purple-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileGroupSummary::after {
+    transition: none;
+  }
+}

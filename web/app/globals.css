@@ -896,3 +896,14 @@ article li {
     transform: none !important;
   }
 }
+
+
+/* Keep anchor targets visible between the fixed app bar and mobile dock. */
+@media (max-width: 768px) {
+  html {
+    scroll-padding-block-start: calc(72px + env(safe-area-inset-top));
+    scroll-padding-block-end: calc(
+      var(--mobile-dock-height) + var(--mobile-dock-inset) + env(safe-area-inset-bottom) + 12px
+    );
+  }
+}

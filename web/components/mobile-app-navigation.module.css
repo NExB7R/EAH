@@ -72,7 +72,7 @@
     max-width: 100%;
     overflow: hidden;
     color: inherit;
-    font-size: 0.65rem;
+    font-size: 0.67rem;
     font-weight: 800;
     line-height: 1.2;
     text-align: center;
@@ -151,7 +151,7 @@
   }
 
   .label {
-    font-size: 0.61rem;
+    font-size: 0.64rem;
   }
 }
 

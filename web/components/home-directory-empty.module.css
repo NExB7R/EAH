@@ -560,3 +560,40 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Wider phones: prioritize discovery, then pair the two secondary actions. */
+@media (min-width: 390px) and (max-width: 699px) {
+  .quickLinks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .quickCard:first-child {
+    grid-column: 1 / -1;
+    min-height: 108px;
+    align-items: center;
+  }
+
+  .quickCard:not(:first-child) {
+    min-height: 148px;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 13px;
+  }
+
+  .quickCard:not(:first-child) .quickIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .quickCard:not(:first-child) .quickText {
+    width: 100%;
+  }
+
+  .quickCard:not(:first-child) .quickAction {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+}

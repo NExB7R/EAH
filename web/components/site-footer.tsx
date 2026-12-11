@@ -190,6 +190,30 @@ export default async function SiteFooter() {
           ))}
         </nav>
 
+        <nav className={styles.mobileColumns} aria-label="روابط المنصة">
+          <h2 className={styles.mobileNavTitle}>روابط المنصة</h2>
+          {COLUMNS.map(({ key, title, Icon, links }) => (
+            <details key={key} className={styles.mobileGroup}>
+              <summary className={styles.mobileGroupSummary}>
+                <span className={styles.mobileGroupIcon} aria-hidden="true">
+                  <Icon size={16} />
+                </span>
+                <span className={styles.mobileGroupTitle}>{title}</span>
+              </summary>
+              <ul className={styles.colList}>
+                {links.map(({ href, label, Icon: LIcon }) => (
+                  <li key={href}>
+                    <Link href={href} className={styles.colLink}>
+                      <LIcon size={12} />
+                      <span>{label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </nav>
+
         <div className={styles.palestine}>
           <PalestineHeart />
         </div>
