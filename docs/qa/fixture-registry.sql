@@ -1,6 +1,6 @@
 -- EAH QA fixture registry.
--- Install on EAH pre-launch only AFTER creating and verifying the private local app-data backup and confirming Project Ref.
--- A dedicated non-production Supabase project is also supported. Never run this file before reviewing the target.
+-- Install only on a dedicated non-production Supabase QA project after its private backup is verified.
+-- The primary EAH project is categorically forbidden as a QA target; no same-project exception exists.
 
 BEGIN;
 
