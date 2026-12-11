@@ -129,6 +129,14 @@ type MenuItem = {
   desktopOnly?: boolean
 }
 
+type PublicChannelLink = {
+  key: string
+  href: string
+  label: string
+  Icon: React.ComponentType<{ size?: number; className?: string }>
+  external: true
+}
+
 // ─── Public (للجميع) ───
 const PUBLIC_ITEMS: MenuItem[] = [
   { href: '/', label: 'الرئيسية', Icon: HomeIcon },
@@ -469,6 +477,15 @@ export default function MenuDrawer({
   const router = useRouter()
   const [logoutPending, setLogoutPending] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
+
+  const publicChannelLinks: PublicChannelLink[] = [
+    { key: 'facebook', label: 'فيسبوك', href: contactLinks.facebookUrl ?? '', Icon: FacebookIcon, external: true },
+    { key: 'instagram', label: 'إنستجرام', href: contactLinks.instagramUrl ?? '', Icon: GlobeIcon, external: true },
+    { key: 'telegram', label: 'تيليجرام', href: contactLinks.telegramUrl ?? '', Icon: BroadcastIcon, external: true },
+    { key: 'tiktok', label: 'تيك توك', href: contactLinks.tiktokUrl ?? '', Icon: GlobeIcon, external: true },
+    { key: 'whatsapp-channel', label: 'قناة واتساب', href: contactLinks.whatsappChannelUrl ?? '', Icon: WhatsAppIcon, external: true },
+    { key: 'support-whatsapp', label: 'تواصل مع الدعم', href: contactLinks.supportWhatsappUrl ?? '', Icon: WhatsAppIcon, external: true },
+  ].filter(({ href }) => href.length > 0)
 
   const drawerRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
@@ -826,41 +843,22 @@ export default function MenuDrawer({
             ))}
           </ul>
 
-          <>
-            <div className={styles.divider} />
-            <ul className={styles.list} aria-label="قنوات التواصل الرسمية">
-              {[
-                { key: 'facebook', label: 'فيسبوك', href: contactLinks.facebookUrl, Icon: FacebookIcon, external: true },
-                { key: 'instagram', label: 'إنستجرام', href: contactLinks.instagramUrl, Icon: GlobeIcon, external: true },
-                { key: 'telegram', label: 'تيليجرام', href: contactLinks.telegramUrl, Icon: BroadcastIcon, external: true },
-                { key: 'tiktok', label: 'تيك توك', href: contactLinks.tiktokUrl, Icon: GlobeIcon, external: true },
-                { key: 'whatsapp-channel', label: 'قناة واتساب', href: contactLinks.whatsappChannelUrl, Icon: WhatsAppIcon, external: true },
-                { key: 'support-whatsapp', label: 'تواصل مع الدعم', href: contactLinks.supportWhatsappUrl, Icon: WhatsAppIcon, external: true },
-                
-              ].map(({ key, label, href, Icon, external }) => (
-                <li key={key}>
-                  {href ? (
-                    <a
-                      href={href}
-                      target={external ? '_blank' : undefined}
-                      rel={external ? 'noopener noreferrer' : undefined}
-                      className={styles.item}
-                    >
+          {publicChannelLinks.length > 0 && (
+            <>
+              <div className={styles.divider} />
+              <ul className={styles.list} aria-label="قنوات التواصل الرسمية">
+                {publicChannelLinks.map(({ key, label, href, Icon, external }) => (
+                  <li key={key}>
+                    <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} className={styles.item}>
                       <span className={styles.itemIcon}><Icon size={20} /></span>
                       <span>{label}</span>
                       {external && <span className={styles.externalIcon}><ExternalLinkIcon size={14} /></span>}
                     </a>
-                  ) : (
-                    <div className={`${styles.item} ${styles.itemDisabled}`} aria-disabled="true">
-                      <span className={styles.itemIcon}><Icon size={20} /></span>
-                      <span>{label}</span>
-                      <span className={styles.availabilityHint}>قريبًا</span>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           {/* Login/Logout */}
           {isLoggedIn ? (
