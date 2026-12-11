@@ -1,3 +1,17 @@
+## HOST-NETLIFY-NO-BASE-CHANGE-01 — 2026-12-12
+**الأولوية: P3 — الحالة: ROOT CAUSE CONFIRMED; FIRST MAIN BRANCH DEPLOY READY; TEMPORARY OVERRIDE REMOVED.**
+
+- **العَرَض:** أظهرت سجلات Netlify: `Failed during stage 'checking build content for changes': Canceled build due to no content change` ثم `No changes detected in base directory. Returning early from build.` ولم تبدأ مراحل Building أو Deploying في هذه المحاولات.
+- **السبب الجذري المؤكد:** ملف `netlify.toml` يحدد `base = "web"`. الـCommit `7705cf64` الذي ظهر في سجل Netlify غيّر `docs/NEW_SESSION_BRIEF.md` فقط، ولم يغيّر أي ملف داخل `web/`. لذلك اكتشف Netlify عدم وجود محتوى جديد ضمن مجلد التطبيق وتخطى البناء عمدًا. لم يكن هذا خطأ TypeScript أو npm أو Next.js أو Netlify Next.js Runtime، ولم يكن فشلًا في تجميع التطبيق.
+- **تصحيح التصنيف:** عبارة `Canceled` وحدها لا تكفي لتصنيف العملية كفشل بناء. عندما يوضح السبب `No content change` تكون العملية no-op متوقعة. البحث في Netlify عن SHA `f47a617a` لم يعرض Deploy مطابقًا؛ لا يجوز اختراع سجل نشر أو اعتبار عدم ظهوره دليلًا على نجاح بصري.
+- **إثبات مسار البناء:** أضيف مؤقتًا `ignore = "false"` داخل `[context.branch-deploy]` فقط في commit `3fa073cc` لاختبار أول Branch Deploy خاص. أظهرت لوحة Netlify أن النشر أصبح **Ready**، Deploy ID `6b1c8b2532dcd33497230163`، واكتملت مراحل Initializing وBuilding وDeploying وCleanup وPost-processing. أظهر فحص Netlify عدم اكتشاف أسرار مكشوفة.
+- **إزالة المعالجة المؤقتة:** حُذف `ignore = "false"` في commit `78477ad5`. الإعداد الحالي يعيد اكتشاف تغييرات المحتوى افتراضيًا؛ لم تتغير قواعد تخطي Production أو Deploy Preview، ولم يحدث نشر Production.
+- **قاعدة منع التكرار:** قبل Retry أو تعديل إعدادات البناء، افحص سبب الإلغاء والـCommit المعني وقارن الملفات المتغيرة بمجلد الأساس الفعلي (`web/`). لا تنشئ commit فارغًا أو تعدّل README/Docs لمجرد إجبار Netlify على البناء، ولا تحتفظ بـ`ignore = "false"` كإعداد دائم. عند الحاجة الحقيقية لاختبار إعداد استضافة أو Runtime لأول مرة، يكون أي تجاوز مؤقتًا داخل Branch Deploy فقط، موثقًا بوضوح، ويُزال بعد أول تحقق ناجح. لا تمس قواعد Production ولا تخفف حماية المعاينة.
+- **ما لم يُثبت:** حالة Ready تثبت اكتمال مسار Build/Deploy للمعاينة فقط. لا تثبت سلامة التصفح الفعلي أو تسجيل الدخول أو رفع الملفات أو manifest أو تجربة الهاتف. اختبارات RLS/pgTAP ما زالت متخطاة لعدم وجود قاعدة QA منفصلة؛ لا يوجد أي إذن لتطبيق migrations على قاعدة EAH الأساسية.
+- **المراجع:** `netlify.toml`؛ commits `3fa073cc` و`78477ad5`؛ Deploy ID `6b1c8b2532dcd33497230163`؛ سجل التغيير في `docs/DEVLOG.md` ومعيار التوثيق في `AGENTS.md`.
+
+---
+
 ## DB-CHILD-BRANCH-LOCATION-07 — 2026-12-11
 **الأولوية: P2 — POLICY HARDENING STAGED; NO CURRENT CHILD ROWS; QA RUNTIME TEST BLOCKED.**
 

@@ -1,3 +1,15 @@
+## تشخيص تخطي Netlify وإثبات أول معاينة خاصة — 2026-12-12
+
+- تزامن المالك محليًا مع `origin/main` بعد commit `78477ad5` وأكد أن `git status -sb` نظيف.
+- سبب الإلغاءات السابقة مؤكد: Netlify يبني من `web/`، بينما commit `7705cf64` كان توثيقيًا فقط خارج مجلد الأساس؛ رسالة `No changes detected in base directory` تعني تخطيًا متوقعًا ولا تعني فشل Next.js. التفاصيل والقاعدة الوقائية في `docs/ERROR_REGISTER.md` تحت `HOST-NETLIFY-NO-BASE-CHANGE-01`.
+- تحقق أول Branch Deploy على `main` بعد تجاوز مؤقت ومحصور في سياق Branch Deploy: commit `3fa073cc`، Deploy ID `6b1c8b2532dcd33497230163`، الحالة **Ready**، وكل مراحل Netlify مكتملة. فحص الأسرار لم يعثر على أسرار مكشوفة.
+- أزيل `ignore = "false"` المؤقت في `78477ad5`؛ الإعداد الحالي يعيد اكتشاف التغييرات بصورة طبيعية. لم تتغير قواعد تخطي Production وDeploy Preview، ولم يحدث Production deploy.
+- **حدود التحقق:** لم يجرِ بعد اختبار المتصفح الفعلي أو الفحص البصري للهاتف/سطح المكتب أو التحقق من Routes/Auth/Uploads/Manifest. لا تعتبر Ready إثباتًا لهذه المسارات. ما زالت اختبارات RLS/pgTAP متخطاة لعدم وجود QA DB منفصلة؛ لا migrations أو كتابات قاعدة بيانات في هذه العملية.
+- **CI على HEAD `78477ad5` وقت آخر قراءة:** CodeQL وInvariants وContext Map مكتملة بنجاح. Quality Gate `48900725566` كانت قيد التشغيل؛ TypeScript وESLint وPrettier للملفات المعدلة وStylelint وWebpack Build اكتملت بنجاح، وكانت Unit Tests قيد التشغيل. RLS job أنهت بنجاح تشغيليًا مع تخطي جميع خطوات Supabase/pgTAP/migrations/database tests لغياب قاعدة QA مستقلة؛ SKIPPED وليس PASS.
+- تم تثبيت قاعدة توثيق تلقائي للحوادث الجوهرية في `AGENTS.md` و`docs/DEVELOPMENT_GUIDE.md`، مع سجل الحادث في Error Register وDevlog والتسليم الحالي.
+
+---
+
 ## جرد صلاحيات الجداول وإصلاح قراءة الشارات وسجل الالتزام — 2026-12-11
 
 - مراجعة PostgreSQL للقراءة فقط أكدت أن `public.badge_catalog` و`public.standing_events` عليهما RLS ولا توجد سياسات أو صلاحية SELECT لأي من anon/authenticated/service_role. قارئ الشارات يستخدم Service Client بعد تحقق هوية وملكية/أدمن، لكنه كان سيفشل بسبب غياب GRANT. قارئ سجل الالتزام كان يستخدم جلسة authenticated عادية، وبالتالي كان لا يستطيع قراءة السجل المحمي.

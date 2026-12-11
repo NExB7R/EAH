@@ -20,6 +20,20 @@
 
 # EAH — Handoff
 
+## Current hosting and documentation hand-off — 2026-12-12
+
+- **Latest main:** `78477ad5531b3b2d80cad67edf2568c36d7d908a`. The owner confirmed a fast-forward pull and clean local status after this commit.
+- **Netlify:** first `main` Branch Deploy is Ready on commit `3fa073cc`, Deploy ID `6b1c8b2532dcd33497230163`; Initializing, Building, Deploying, Cleanup and Post-processing all completed. Secret scan reported no exposed secrets.
+- **Root cause of earlier cancellations:** `netlify.toml` uses `base = "web"`; commit `7705cf64` changed only `docs/NEW_SESSION_BRIEF.md`. Netlify correctly skipped the build because there was no content change in `web/`. This was not a Next.js compile failure.
+- **Temporary override lifecycle:** `ignore = "false"` existed only under `[context.branch-deploy]` in `3fa073cc` to validate the first private branch deploy; it was removed in `78477ad5`. Normal change detection is restored. Production and Deploy Preview skip guards remain intact. No Production deploy occurred.
+- **Next verification:** perform browser/runtime and visual QA on the private branch deploy (home, explore, business detail, images, search, admin and merchant routes). Check auth, uploads and the outstanding manifest 401 using actual Network response headers/Request ID. Do not weaken Site Protection.
+- **Database boundary:** no dedicated non-production Supabase QA project is verified. RLS/pgTAP/migration tests remain skipped/blocked; do not use the primary EAH database for QA or apply the staged migrations.
+- **CI:** on `78477ad5`, CodeQL, Invariants and Context Map passed; Quality Gate was still running at last observation (Webpack build passed; Unit Tests were running). The RLS workflow completed while explicitly skipping DB tests because isolated QA is absent.
+- **Permanent logging rule:** significant incidents, root causes, attempted workarounds and prevention rules are now required project documentation, without a separate owner prompt. See `AGENTS.md`, `docs/DEVELOPMENT_GUIDE.md`, `docs/ERROR_REGISTER.md` (`HOST-NETLIFY-NO-BASE-CHANGE-01`) and `docs/DEVLOG.md` (EAH-014).
+
+---
+
+
 ## Latest order-settings privacy review — 2026-12-09
 
 - Read-only catalog inspection found `mos_select_authenticated` on `merchant_order_settings` with `SELECT TO authenticated USING (true)`. The table currently has zero rows, but if populated this policy exposes seller operational settings, missed-order counters and suspension details to every signed-in account.

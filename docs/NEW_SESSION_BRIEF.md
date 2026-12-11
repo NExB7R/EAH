@@ -1,19 +1,29 @@
 # EAH — New Session Brief
 
-## Live follow-up audit — 2026-12-11
+## Current operational hand-off — 2026-12-12
 
-**Current code SHA checked:** `f47a617a84954b416b6237a00ba11ab593bc1af3`. Quality Gate `48861982533`, CodeQL `48861982620`, Invariants `48861982448` and Context Map `48861982637` have all completed successfully. The RLS job skipped database execution as no dedicated QA database is configured.
+**Latest main SHA:** `78477ad5531b3b2d80cad67edf2568c36d7d908a`. The owner pulled it fast-forward and confirmed a clean local tree.
 
-- The live public search RPC now excludes `demo-*`, `qa-test-*` and `eah-qa-test-*`; an anon RPC count returned zero historical QA businesses.
-- **Confirmed P1 still open:** direct column-scoped reads of `public.businesses.slug` returned all 50 published `qa-test-*` rows to both `anon` and an authenticated non-owner. Table-level SELECT privilege checks alone were misleading because column-level grants exist. The live `businesses_public_select` policy still includes both roles and lacks QA-prefix filters.
-- Staged fix: `web/supabase/migrations/20261211120000_restrict_direct_business_reads_to_public_anon.sql` narrows the public policy to anon only, excludes all three synthetic prefixes and preserves owner/admin policies. Coverage: `business-direct-read-role-boundary.test.sql` (7 assertions), plus 2 direct-read checks in `public-qa-fixture-boundary.test.sql` (95 total). The migration and tests are wired into the RLS CI job, but have **not** been applied or executed because no dedicated non-production QA project is configured.
-- Profiles are now self-readable only: live catalog shows `profiles_self_read` with `auth.uid() = id`, no `profiles_authenticated_read`, anon SELECT denied; `registered_account_only_profiles_update` is RESTRICTIVE. The old cross-account raw-profile read finding is fixed in live RLS. Live `merchant_order_settings` has no broad authenticated read policy, only owner/admin scope, and the table is empty.
-- The primary EAH database is prohibited as a QA target. No standalone QA project is verified. Do not run Seed/Cleanup/E2E/pgTAP or QA migrations there. No DB mutation, deployment, host setting, Auth/Storage setting or secret change occurred.
-- Live data snapshot: 50 historical published `qa-test-*` activities, 10 related published offers, one `super_admin`, no merchant/customer accounts and no Fixture Registry. Historical rows were not changed.
-- Other Git-only migrations staged in this review cover server-only reads for badge catalog/standing history, three FK indexes, chat/partner invitation hardening, direct business-read isolation, and branch/location parent visibility. The branch/location tables currently contain zero rows and no exposure was confirmed. The branch owner `ALL` policy is narrowed to authenticated callers while retaining owner/admin checks. All staged changes require isolated QA and separate approval before any primary-database application.
-- CI RLS job still skips Supabase CLI, Postgres, pgTAP, migration application, regression tests and comprehensive RLS audit. **SKIPPED is not PASS.** Netlify preview and manifest 401 are not re-verified in a browser; no Production deployment was triggered.
+### Netlify private branch deploy
 
-See `docs/HANDOFF.md`, `docs/SECURITY.md`, `docs/ERROR_REGISTER.md` and `docs/PROGRESS.md` for current evidence.
+- First `main` Branch Deploy: commit `3fa073cc`, Deploy ID `6b1c8b2532dcd33497230163`, status **Ready**. Initializing, Building, Deploying, Cleanup and Post-processing completed; Netlify secret scan found no exposed secrets.
+- Cause of earlier canceled builds: repository-root `netlify.toml` sets `base = "web"`; commit `7705cf64` modified only `docs/NEW_SESSION_BRIEF.md`. Netlify had no changed content inside the configured base directory and correctly returned early. This was an expected no-op, not a build/compiler failure.
+- A one-time `ignore = "false"` override was used only in `[context.branch-deploy]` in commit `3fa073cc` to validate the initial branch deploy. It was removed in `78477ad5`; standard change detection is restored. Production and Deploy Preview skip guards remain. No Production deploy was triggered.
+- The deploy proves the Netlify Build/Deploy path only. Browser runtime, route/auth/upload checks, mobile/desktop visual QA and manifest response verification remain open. Keep Site Protection enabled and the project private.
+
+### Current code and CI status
+
+- The latest application code present in the successful deploy is the code through `f47a617a`; later commits through `78477ad5` changed documentation/hosting configuration rather than application files.
+- On exact HEAD `78477ad5`, CodeQL, Invariants and Context Map completed successfully. Quality Gate `48900725566` was still running at last observation: TypeScript, ESLint, Prettier on changed files, Stylelint and Webpack Build had completed successfully; Unit Tests were running. The RLS job skipped Supabase CLI, pgTAP, migrations and RLS checks because no dedicated non-production QA DB is configured. This is **SKIPPED, not PASS**.
+- GitHub's Vercel commit status reports an account-level deployment block; that is separate from the successful Netlify branch deploy and not evidence of a source build failure.
+
+### Mandatory safety and next actions
+
+- Do not deploy/publish Production, change DNS, weaken Netlify Site Protection, change secrets, or run database migrations.
+- Next: browser/runtime and visual QA against the private branch deploy; inspect `/manifest.webmanifest` response headers and Request ID if the 401 recurs; verify home, explore, business detail, images, search, admin and merchant paths.
+- RLS/pgTAP and data-mutating QA remain blocked until a dedicated non-production Supabase project exists and is approved. The primary EAH project is not a QA target.
+- Material incidents, failed approaches, temporary workarounds and prevention rules must be recorded automatically in the project docs without waiting for an owner prompt. See `AGENTS.md`, `docs/DEVELOPMENT_GUIDE.md`, `docs/ERROR_REGISTER.md` (`HOST-NETLIFY-NO-BASE-CHANGE-01`) and `docs/DEVLOG.md` (EAH-014).
+
 
 ---
 

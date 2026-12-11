@@ -25,6 +25,18 @@
 
 # DEVLOG — EAH
 
+## [2026-12-12] EAH-014 — تشخيص Netlify no-content-change وتثبيت تسجيل الحوادث
+
+- **النوع:** Hosting/deployment diagnosis + incident documentation policy.
+- **العَرَض:** Netlify ألغى Branch Deploy في مرحلة فحص تغييرات المحتوى برسالة `Canceled build due to no content change` و`No changes detected in base directory`.
+- **السبب:** `netlify.toml` يحدد `base = "web"`، بينما commit `7705cf64` عدّل ملف توثيق خارج `web/` فقط. Netlify تخطى بناءً لا يحتوي على تغييرات في مصدر التطبيق؛ لم يحدث فشل في compiler أو Next.js.
+- **التجربة المحدودة:** أضيف `ignore = "false"` مؤقتًا في سياق `branch-deploy` فقط في `3fa073cc` لإجبار أول تحقق فعلي للمعاينة. Netlify سجّل Deploy ID `6b1c8b2532dcd33497230163` بحالة Ready واكتمال كل مراحل البناء والنشر والتنظيف والمعالجة اللاحقة، دون اكتشاف أسرار مكشوفة.
+- **إرجاع الإعداد الطبيعي:** أزيل التجاوز المؤقت في `78477ad5`. سياقا Production وDeploy Preview ظلا محميين، ولم يحدث نشر إنتاجي.
+- **التحقق وحدوده:** نجاح Netlify يثبت مسار Build/Deploy فقط. الفحص البصري وRoutes/Auth/Uploads/Manifest لم يكتمل؛ وRLS/pgTAP ما زالت SKIPPED لغياب قاعدة QA منفصلة. Quality Gate على `78477ad5` كان ما زال قيد التنفيذ عند آخر قراءة؛ TypeScript وESLint وPrettier للملفات المعدلة وStylelint وWebpack Build كانت قد اكتملت بنجاح، وكانت Unit Tests قيد التشغيل. CodeQL وInvariants وContext Map اكتملت بنجاح.
+- **قاعدة مستقبلية:** لا يُعامل `No changes detected in base directory` كفشل تطبيق. افحص diff مقابل `web/` أولًا. لا تستخدم force-build مستمرًا ولا commits فارغة. لاختبار استضافة أولي فقط، يجوز تجاوز مؤقت ومحصور في Branch Deploy، ثم يُزال مباشرة بعد نجاح التحقق. التفاصيل في `docs/ERROR_REGISTER.md` و`docs/DEVELOPMENT_GUIDE.md`.
+- **قاعدة توثيق أوسع:** أضيفت إلى `AGENTS.md` و`docs/DEVELOPMENT_GUIDE.md` تعليمات تلزم كل مساعد/مطور بتسجيل الحوادث الجوهرية والأسباب الجذرية والمحاولات الفاشلة والتغييرات الوقائية في سجلات المشروع تلقائيًا، دون انتظار طلب مستقل من المالك.
+
+
 > سجل تغييرات شامل لكل العمل على `main`.
 > الترتيب: الأحدث فوق. معرّف كل تغيير: `EAH-NNN`.
 >
@@ -37,6 +49,7 @@
 2. أي تغيير يتسجل هنا **قبل** التنفيذ، ويتحدث **بعد** التحقق.
 3. الفروع المؤقتة تتحذف بعد الدمج. `main` هو المصدر الوحيد للحقيقة.
 4. `web/package-lock.json` هو الوحيد المعتبر. ممنوع `package-lock.json` في الجذر.
+5. كل عطل جوهري أو إنذار مضلل أو فشل/تخطٍ في CI أو البناء/النشر أو قرار تشغيلي مؤثر يُسجل تلقائيًا في `ERROR_REGISTER.md` و`DEVLOG.md`، وتُحدّث حالة `PROGRESS.md` والتسليم عند الحاجة؛ لا تنتظر طلب المالك.
 
 ---
 

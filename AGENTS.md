@@ -54,6 +54,18 @@ Canonical product, permission and security decisions live in the linked document
 - Do not add a custom domain, alter DNS, expose the preview publicly, upgrade a plan, buy credits, or enable a paid add-on. The Free plan has a hard credit cap; monitor consumption and stop testing before exhaustion.
 - The 16 December 2026 reminder is a review checkpoint only. It is not authorization to migrate back, deploy, change DNS, or enable Production. Wait for the owner's explicit instruction.
 
+## Automatic incident and decision capture (required)
+
+Documentation of material incidents is part of the task, not an optional follow-up. The owner does not need to ask for it.
+
+- Automatically record meaningful defects, regressions, misleading failures, CI/build/deploy incidents, security/privacy findings, data-integrity risks, failed approaches, near misses, and operational decisions that affect future work.
+- Use the project records consistently: `docs/ERROR_REGISTER.md` for symptoms, root cause, severity/status, evidence, remediation and prevention; `docs/DEVLOG.md` for the chronological change and verification record; `docs/PROGRESS.md` for the current state and open blockers; `docs/HANDOFF.md` and `docs/NEW_SESSION_BRIEF.md` when the next session needs current state or next actions. Update `docs/DEVELOPMENT_GUIDE.md` and this file when a lesson becomes a reusable operating rule.
+- Record the finding in the same task once evidence supports it. Include the date, affected scope, exact commit/run/deploy IDs, relevant log evidence, confirmed root cause versus hypothesis, fix or rejected workaround, regression/prevention rule, verification performed, and anything still unverified.
+- Record failed or temporary mitigations too, including why they were used and when/how they were removed. Do not leave a risky temporary override undocumented.
+- Distinguish a real code/build failure from a provider's intentional skip, cancellation, rate limit, account block, or missing test environment. `SKIPPED`, `CANCELED` and `UNVERIFIED` are not synonyms for a passing check.
+- Preserve historical entries; add dated records and mark superseded status explicitly rather than silently rewriting the history. Never include secrets, tokens, private keys, credential values or private personal data in documentation.
+- Small routine edits do not need an incident entry, but every material operational/security/quality lesson must be captured without waiting for a separate owner request.
+
 ## Engineering contract
 
 - TypeScript strict mode. Do not introduce `any`, ignored errors, casual type assertions, swallowed write failures or untracked fire-and-forget mutations.
@@ -69,7 +81,7 @@ Canonical product, permission and security decisions live in the linked document
 3. Run TypeScript, ESLint, Prettier, Stylelint, unit tests, build, production dependency audit and dead-code/duplication checks.
 4. Review the diff for authorization bypass, private-data exposure, race conditions, failed writes, mobile overflow, keyboard access and reduced-motion support.
 5. Inspect GitHub Actions on the exact commit. Separate runner/setup failures from real test/build failures.
-6. Update the relevant docs and regenerate the context map after structural changes.
+6. Update the relevant docs automatically: log material incidents and decisions in the Error Register/Devlog, refresh Progress and hand-off state when affected, and regenerate the context map after structural changes.
 7. Report the exact SHA, changes, checks, unverified areas and safe test environment.
 
 A task is not done just because code was written. It is done after the relevant automated checks and isolated runtime/database checks pass.
