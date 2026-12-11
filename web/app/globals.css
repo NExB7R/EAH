@@ -60,6 +60,11 @@
   --space-12: 48px;
   --space-16: 64px;
 
+  /* Shared geometry for the mobile dock and floating assistant. */
+  --mobile-dock-height: 70px;
+  --mobile-dock-inset: 8px;
+  --mobile-dock-clearance: 16px;
+
   /* Radius */
   --radius-sm: 8px;
   --radius-base: 12px;

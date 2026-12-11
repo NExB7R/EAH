@@ -48,6 +48,7 @@ const SUGGESTIONS = [
 
 export default function AiWidget() {
   const [open, setOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<Msg[]>([])
   const [pending, startTransition] = useTransition()
@@ -61,6 +62,16 @@ export default function AiWidget() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   }, [messages, pending])
+
+  useEffect(() => {
+    const syncMenuState = (event: Event) => {
+      const detail = (event as CustomEvent<{ open?: boolean }>).detail
+      setMenuOpen(detail?.open === true)
+    }
+
+    window.addEventListener('eah:menu-state', syncMenuState)
+    return () => window.removeEventListener('eah:menu-state', syncMenuState)
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -159,13 +170,14 @@ export default function AiWidget() {
     <>
       <button
         type="button"
-        className={`${styles.fab} ${open ? styles.fabHidden : ''}`}
+        className={`${styles.fab} ${open || menuOpen ? styles.fabHidden : ''}`}
         onClick={() => setOpen(true)}
         aria-label="فتح EAH AI"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls="eah-ai-dialog"
-        tabIndex={open ? -1 : 0}
+        aria-controls={open ? "eah-ai-dialog" : undefined}
+        aria-hidden={menuOpen || undefined}
+        tabIndex={open || menuOpen ? -1 : 0}
       >
         <CrownGoldIcon size={22} />
         <span className={styles.fabLabel}>EAH AI</span>

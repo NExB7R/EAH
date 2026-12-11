@@ -2,7 +2,7 @@
   position: fixed;
   bottom: 22px;
   inset-inline-start: 22px;
-  z-index: 9997;
+  z-index: 109;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -445,9 +445,9 @@
   }
 
   .fab {
-    bottom: calc(18px + env(safe-area-inset-bottom));
-    inset-inline-start: 18px;
-    padding: 11px 16px;
+    bottom: calc(var(--mobile-dock-inset) + var(--mobile-dock-height) + var(--mobile-dock-clearance) + env(safe-area-inset-bottom));
+    inset-inline-start: 12px;
+    padding: 10px 14px;
   }
 
   .fabLabel {

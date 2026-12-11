@@ -11,13 +11,13 @@
   .nav {
     position: fixed;
     inset-inline: max(8px, calc((100vw - 560px) / 2));
-    bottom: calc(8px + env(safe-area-inset-bottom));
+    bottom: calc(var(--mobile-dock-inset) + env(safe-area-inset-bottom));
     z-index: 110;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: stretch;
     gap: 4px;
-    min-height: 70px;
+    min-height: var(--mobile-dock-height);
     padding: 6px;
     border: 1px solid rgba(232, 199, 154, 0.2);
     border-radius: 23px;
@@ -117,7 +117,7 @@
 
   .bottomSpacer {
     display: block;
-    height: calc(94px + env(safe-area-inset-bottom));
+    height: calc(var(--mobile-dock-height) + var(--mobile-dock-inset) + var(--mobile-dock-clearance) + env(safe-area-inset-bottom));
     pointer-events: none;
   }
 }
