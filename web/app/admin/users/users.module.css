@@ -743,7 +743,7 @@
   font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .bulkToggleAll:hover {
@@ -795,7 +795,7 @@
   background: linear-gradient(135deg, rgba(232, 199, 154, 0.2), var(--gold-08));
   border: 1px solid rgba(232, 199, 154, 0.4);
   color: var(--gold-light);
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .goldBtn:hover {
@@ -866,7 +866,7 @@
   background: rgba(10, 7, 20, 0.8);
   border: 1.5px solid rgba(168, 85, 247, 0.3);
   cursor: pointer;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .cardCheckbox:hover {
@@ -1019,7 +1019,7 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .roleBtn:hover:not(:disabled) {

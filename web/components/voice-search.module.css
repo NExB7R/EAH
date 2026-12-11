@@ -49,7 +49,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .close:hover {
@@ -69,7 +69,7 @@
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.3), var(--purple-2-15));
   border: 2px solid rgba(168, 85, 247, 0.4);
   color: var(--purple-light);
-  transition: all 200ms var(--ease);
+  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
 }
 
 .micWrap.active {
@@ -121,7 +121,7 @@
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .retry:hover {
