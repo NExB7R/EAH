@@ -1,6 +1,7 @@
 -- Structural regression checks for the legacy automatic-trial side effect.
--- Run only after the paired owner-link trigger-removal migration on an isolated QA database.
+-- Run after the paired owner-link trigger-removal migration in the owner-authorized development/test database.
 BEGIN;
+SET LOCAL search_path TO extensions, public;
 
 SELECT plan(3);
 

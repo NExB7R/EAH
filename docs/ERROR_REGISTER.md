@@ -1,3 +1,14 @@
+## BUSINESS-OWNER-LINK-AUTO-TRIAL-TRIGGER-01 — 2026-12-11
+**الأولوية: P1 — الحالة: FIXED IN DEVELOPMENT DATABASE — DATABASE REGRESSION 3/3 PASS; SELLER END-TO-END LINKING PENDING.**
+
+- كان Trigger `public.businesses_grant_trial` يشغّل الدالة `public.grant_trial_on_owner()` بصلاحية `SECURITY DEFINER` عند إنشاء النشاط أو تغيير `owner_profile_id`. الدالة كانت تنشئ اشتراك `trial` تلقائيًا، وتختار أول باقة نشطة، دون مسار موافقة صريح أو تحقق كافٍ من استحقاق التجربة.
+- أُزيل الـTrigger والدالة بترحيل `20261211092523_business_owner_link_disable_legacy_auto_trial`، وأُضيف runtime marker مضبوط الأنواع في `public.app_settings` حتى لا تُفتح واجهات وإجراءات ربط المالك إلا بعد إزالة الأثر القديم.
+- فُعّل pgTAP 1.3.3 في schema `extensions` بترحيل `20261211092634_enable_pgtap_for_development_database_tests`. اختبار `web/supabase/tests/business-owner-trial-trigger-removal.test.sql` نجح **3/3**: لا Trigger قديم، لا دالة قديمة، وقيمة marker صحيحة بالأنواع الدقيقة.
+- اختبار إضافي داخل معاملة مؤقتة غيّر مالك نشاط مؤهل إلى ملف موجود، وتحقق من عدم إنشاء اشتراك، ثم نفذ `ROLLBACK`. لم يُحفظ ربط مالك تجريبي.
+- بصمات قبل/بعد الترحيل متطابقة: 50 صفًا في `businesses` و3 في `business_subscriptions`. لم يتم حذف/تنظيف/تعديل أي نشاط أو اشتراك، ولم يتم إنشاء تجربة لأي نشاط.
+- لا يوجد حتى الآن حساب بايع حقيقي في `user_roles`؛ الموجود الوحيد `super_admin`. لذلك اختبار مسار اختيار بايع حقيقي من لوحة الأدمن ما زال مطلوبًا، ولا يُسجل كاختبار واجهة ناجح.
+- المراجعة الحالية لا تغلق تنبيهات Supabase Advisor الأخرى أو اختبارات RLS/عزل البيانات الشاملة. لا يوجد نشر عام أو تغيير لقفل Netlify/Vercel.
+
 ## إغلاق خطأ Stylelint وتنظيف حركة زر التثبيت — 2026-12-10
 
 ### STYLELINT-EMPTY-INSTALL-BLOCK-01

@@ -1,14 +1,18 @@
-## Current QA safety override — 2026-12-11 (supersedes older same-project notes)
+## Development/testing database authorization and current state — 2026-12-11
 
-- The primary EAH Supabase project is categorically forbidden as a QA target. The old `same-project-prelaunch` exception and its confirmation/backup environment flags are disabled in code.
-- Seeder, fixture cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project with its own Project Ref, URL and keys.
-- No dedicated QA project is currently verified. Therefore no QA DB writes, migrations, seeds, cleanup or pgTAP execution are authorized or reported as passed.
-- A fresh read-only audit of live EAH on 2026-12-11 reconfirmed `businesses_grant_trial` is enabled (`O`) on `public.businesses`, calling `public.grant_trial_on_owner()` as `SECURITY DEFINER` with `search_path=public`; `business_owner_link_runtime` is absent. No live DDL/DML was run.
-- The same read-only snapshot returned 50 businesses with zero linked owners and three live-state subscription rows, all with `plan_id IS NULL`; one is a trial attached to an ownerless business. These records are historical/operational data and must remain unchanged until a separate reconciliation is reviewed. The app's owner-link paths therefore remain fail-closed.
-- Supabase reports no existing development branches. A branch quote returned USD 0.01344/hour; no branch was provisioned because this incurs recurring cost and needs explicit approval. The primary project remains disallowed for QA.
-- Added `web/supabase/tests/business-owner-trial-trigger-removal.test.sql` as a QA-only structural regression test. It has not been run; pgTAP/DDL verification remains blocked until an isolated QA database exists.
-- The prepared SQL now excludes all three synthetic prefixes: `demo-*`, `qa-test-*`, and `eah-qa-test-*`. This is a repository change only; the live EAH database is unchanged and the prior RPC/RLS exposure remains open until independently tested and deployed under an approved database change.
-- The public Netlify preview remains private and does not provide database isolation. No hosting setting or deployment is changed by this update.
+- The owner confirmed in this conversation that the existing EAH Supabase project is being used for development and testing, not production, and explicitly authorized use of this project for the current test cycle. This supersedes the earlier same-project QA prohibition in the historical notes below. The authorization is scoped to the current development stage; it does not authorize public release or production deployment.
+- Project: `npmpiivmdksdirrumbmt` (PostgreSQL 17). No separate Supabase project or paid database branch was created.
+- Migration `20261211092523_business_owner_link_disable_legacy_auto_trial` was applied. It removed the legacy `public.businesses_grant_trial` trigger and `public.grant_trial_on_owner()` SECURITY DEFINER trigger function, then inserted the exact runtime marker:
+  `{"enabled":true,"legacy_owner_trial_trigger_removed":true,"version":1}`.
+- Migration `20261211092634_enable_pgtap_for_development_database_tests` enabled pgTAP 1.3.3 in the `extensions` schema so the structural database regression test can run in this development database.
+- Database assertions passed: no legacy trigger remains; the legacy function is absent; the marker is a JSON object with exact boolean/number types. pgTAP reported **3/3 passing assertions**.
+- A transactional owner-link regression check updated one eligible ownerless business to an existing profile only inside a transaction, confirmed no subscription was created, and rolled back. No persistent owner link was added.
+- Before/after data fingerprints match exactly: **50 businesses** and **3 business_subscriptions** rows are unchanged. No cleanup, backfill, subscription rewrite, or trial grant was performed.
+- Only one role-bearing profile (`super_admin`) exists at the time of the test; there is no real seller account yet. End-to-end linking of an eligible seller through the admin wizard remains pending creation of a proper seller test account.
+- The source tree now records the two newly applied migrations. Historical database migration SQL from earlier schema changes was not present in this repository; migration-history reconciliation remains a separate maintenance task before relying on `supabase db push` from a fresh clone.
+- Existing unrelated Supabase Advisor findings remain open and were not changed by this fix. The Netlify production/deploy-preview locks remain in place; the Vercel status failure is still an account restriction, not a result of this database change.
+
+
 
 
 # EAH — SECURITY.md
