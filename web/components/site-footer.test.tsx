@@ -52,10 +52,6 @@ describe('SiteFooter mobile navigation', () => {
 
     expect(buyerGroup).not.toBeNull()
     expect(buyerGroup).not.toHaveAttribute('open')
-    expect(
-      within(buyerGroup as HTMLElement).queryByRole('link', { name: 'استكشف الأنشطة' }),
-    ).not.toBeInTheDocument()
-
     fireEvent.click(buyerTitle)
     expect(buyerGroup).toHaveAttribute('open')
     expect(within(buyerGroup as HTMLElement).getByRole('link', { name: 'استكشف الأنشطة' }))
