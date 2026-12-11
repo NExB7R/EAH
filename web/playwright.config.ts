@@ -3,8 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 loadEnvConfig(process.cwd())
 
-// EAH E2E runs locally against a dedicated QA project or the owner-approved,
-// backup-guarded same-project pre-launch mode. Remote app targets remain rejected.
+// EAH E2E must use a dedicated non-production QA project. The primary EAH
+// project and remote app targets are rejected by the fixture/runtime guards.
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000'
 
 export default defineConfig({
