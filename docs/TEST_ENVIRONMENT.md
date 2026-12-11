@@ -1,60 +1,44 @@
 # EAH — بيئة الاختبار قبل الإطلاق
 
-> **تحديث الحالة — 2026-12-09:** الحالة الحية الأحدث والنتائج المؤكدة موجودة في `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`. بعض ملاحظات الفحص أدناه تاريخية ولم تعد تصف الوضع الحالي بالكامل: إصلاحات EAH-003 إلى EAH-008 تحققت مباشرة في سياسات/صلاحيات EAH، لكن حدود ظهور أنشطة QA عبر `search_businesses` والموارد التابعة ما زالت غير مطبقة. pgTAP غير مثبت، ولا يوجد Backup خاص متحقق منه أو Registry أو Seed. لا تُجرِ أي كتابة أو Migration من هذا التوثيق وحده.
+> **قرار أمني نافذ — 2026-12-11:** قاعدة Supabase الأساسية الخاصة بـEAH ليست بيئة QA. Seeder وCleanup وE2E وملفات RLS/pgTAP يجب أن تستهدف مشروع Supabase منفصلًا غير إنتاجي. حارس الكود يرفض Project Ref الأساسي بلا استثناء، حتى مع Backup أو متغيرات الموافقة القديمة. لا توجد حتى الآن قاعدة QA مستقلة مؤكدة؛ لذلك تظل كل عمليات الكتابة وmigrations وRLS tests متوقفة.
 
+## الواقع المسجل لقاعدة EAH الأساسية
 
-> **آخر مراجعة: 2026-12-05.** EAH لم تُطلق للجمهور بعد. تم اعتماد الاختبار المحدود على مشروع Supabase الحالي نفسه بدل إنشاء مشروع أو فرع جديد مدفوع. حارس Same-project prelaunch يمنع أي كتابة قبل Backup محلي خاص، مطابقة Project Ref، وعبارة موافقة صريحة.
+- آخر قراءة موثقة: Project Ref الأساسي هو `npmpiivmdksdirrumbmt` وحالته `ACTIVE_HEALTHY`.
+- القراءة السابقة سجلت 50 نشاطًا و10 عروض؛ الأنشطة الموجودة تاريخية وتجريبية. لا تعتبرها دفعات QA جديدة ولا تحذفها أو تعدلها بناءً على البادئة.
+- جدولا Registry `public.eah_qa_fixture_batches` و`public.eah_qa_fixture_records` لم يكونا موجودين وقت آخر فحص.
+- لم تُطبق migrations الخاصة بحدود QA/RLS، ولم يُثبت تشغيل pgTAP، ولم تُنشأ دفعة Fixtures جديدة. لا تُعامل أي ملفات SQL في Git على أنها حماية مطبقة على EAH.
+- فحوص السياسات السابقة وجدت دوال `SECURITY DEFINER` وسياسات عامة أوسع من المقصود. تظل هذه المخاطر قائمة في Runtime إلى أن تُختبر migrations على قاعدة QA منفصلة ثم يتم اعتماد إجراء قاعدة البيانات المناسب.
+- لا توجد عملية Backup مكتملة وموثقة تصلح أساسًا لتغيير قاعدة EAH. ملف `qa:backup:prelaunch` خاص بنسخة أمان من EAH ولا يسمح باستعمال EAH كهدف Seeder أو Cleanup.
 
-## الواقع الحالي من القراءة المباشرة
+## هدف QA المسموح
 
-- يوجد مشروع Supabase متصل واحد باسم EAH، Project Ref `npmpiivmdksdirrumbmt`، وحالته `ACTIVE_HEALTHY`.
-- قاعدة العمل تحتوي على 50 نشاطًا و10 عروض، ومستخدم واحد فقط بدور `super_admin`، بالإضافة إلى بيانات إعدادات واشتراكات وسجلات تدقيق قائمة.
-- هذه الـ50 نشاطًا الموجودين مسبقًا ذات بادئة QA تاريخية؛ لا تُعتبرهم الدفعات الجديدة ولا تحذفهم بناءً على الاسم أو البادئة.
-- جدولا `public.eah_qa_fixture_batches` و`public.eah_qa_fixture_records` غير موجودين وقت الفحص. يجب تثبيتهما بعد إنشاء Backup فقط.
-- لم يُنشأ أو يُعدّل أو يُحذف أي حساب أو نشاط أو طلب أو صورة أو سجل Supabase أثناء تجهيز مسار Same-project. لم تُطبق migrations أو تعديلات RLS أو إعدادات Auth أو Storage.
-- كل جداول `public` التي تم جردها كانت RLS مفعلة، لكن ذلك لا يعني أن السياسات آمنة. فحص Supabase المباشر أظهر 14 تحذيرًا لدوال `SECURITY DEFINER` متاحة لـanon و69 للمستخدمين المسجلين، وتحذير Leaked Password Protection معطّل، وتحذيرات أداء وسياسات متعددة. هذه الملفات/المسارات تحتاج معالجة مستقلة.
-- قراءة تعريف الدالة أكدت أن `can_interact(uuid)` تسمح بفحص standing لمستخدم آخر عبر EXECUTE واسع، وأن `check_trigger_status(text,text)` و`expire_standings()` لديهما صلاحيات تنفيذ أوسع من المطلوب. لا تُجرِ هذه الإصلاحات على القاعدة الحالية دون مراجعة migration واختبار أثرها.
-
-## القرار الحالي وطريقة العزل
-
-اختبار EAH على نفس القاعدة مقبول فقط لأنه لم يدخل السوق بعد، وبالشروط التالية:
-
-1. توليد Backup محلي لهيكل وبيانات التطبيق باستخدام `npm run qa:backup:prelaunch`، مع `SUPABASE_DB_URL` محليًا.
-2. حراسة Project Ref ثابتة: `npmpiivmdksdirrumbmt`، ومطابقة `EAH_QA_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_URL` و`EAH_QA_ALLOWED_PROJECT_REF`.
-3. تفعيل `EAH_QA_TARGET_MODE=same-project-prelaunch` وتأكيد المالك الحرفي: `I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB`.
-4. إدخال مسار `manifest.json` من Backup حديث (7 أيام كحد أقصى). يتحقق الحارس من صلاحيات الملف والمجلد، ومحتوى manifest، وحجم وبصمة SHA-256 للملفات.
-5. بعد Backup فقط، تطبيق migration `2026-11-20-can-interact-scope-authenticated-user.sql` أولًا، ثم migrations حدود النشاط الأب والموارد التابعة وRPC البحث بالترتيب الموضح في `docs/qa/README.md`. ثبّت امتداد `pgtap` في schema `extensions` ثم اجتز اختبار `can-interact-scope.test.sql` (9 assertions) واختبار `public-qa-fixture-boundary.test.sql` (88 assertions)، بإجمالي 97 assertion. لا تثبيت Registry ولا Seed قبل نجاحهما.
-6. بعد نجاح pgTAP، تثبيت `docs/qa/fixture-registry.sql` والتحقق من وجود الجدولين وRLS وservice_role grants.
-7. لا يكتب Seeder إلا بيانات batch جديدة. لا يستخدم حساب الأدمن الحالي كFixture ولا يغير بياناته؛ يطابق هاتف الأدمن المحلي مع Profile وAuth وRPC قبل استعماله كفاعل.
-8. جميع أنشطة QA تستخدم `eah-qa-test-<batch>-...`، وتظهر في التطوير المحلي فقط مع `NODE_ENV=development` و`DEMO_BYPASS_QA_FILTER=true`. قبل أي كتابة، يختبر Seeder عبر anon/publishable key أن helper العام وREST وRPC البحث والعروض والموارد التابعة لا تكشف عينة QA تاريخية. وبعد إنشاء الدفعة كاملة يعيد الفحص على كل نشاط جديد وعروضه وكل موارده التابعة قبل تحويل batch إلى `ready`؛ أي تسرب يحولها إلى `cleanup_failed`.
-9. التنظيف محصور بالـIDs المسجلة في Registry وبعبارة تأكيد خاصة بالدفعة؛ لا يمس سجلات QA التاريخية أو الأنشطة الحقيقية. زيادة `order_counters` تبقى محفوظة عمدًا ولا تُخفض أبدًا.
-
-### حدود Backup
-
-أداة Supabase CLI تستبعد المخططات المُدارة مثل Auth وStorage؛ Backup الناتج يغطي schema/roles/data الخاصة بالتطبيق، لكنه ليس نسخة كاملة ولا استعادة Point-in-Time مثبتة. Seeder الحالي لا يرفع Storage objects ولا يغير حساب الأدمن، لكنه ينشئ هويات Auth جديدة فقط ويُسجلها بالدفعة لحذفها لاحقًا. لا تستخدم Backup هذا كخطة استعادة كاملة لمحتوى Auth أو Storage.
+1. يجب توفير مشروع Supabase مستقل غير إنتاجي، مع Project Ref وعنوان URL ومفاتيح منفصلة تمامًا عن EAH.
+2. يجب أن يتطابق `EAH_QA_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` و`EAH_QA_ALLOWED_PROJECT_REF` مع مشروع QA نفسه.
+3. الحارس يرفض مشروع EAH الأساسي `npmpiivmdksdirrumbmt` حتى لو تطابق معه allow-list أو وُجد Backup. تم إلغاء `same-project-prelaunch` وعبارات التأكيد القديمة نهائيًا.
+4. قبل أي DDL/DML في QA، احفظ نسخة احتياطية خاصة من مشروع QA نفسه. لا تستخدم نسخة EAH أو مفاتيحها لتجاوز الحارس.
+5. طبّق migrations بالترتيب الوارد في `docs/qa/README.md` على QA فقط، وثبّت pgTAP في QA فقط، ثم اجتز الاختبارات قبل Registry أو Seed.
+6. لا تثبّت Registry أو تنشئ حسابات أو أنشطة إلا بعد مراجعة Project Ref والـBackup، نجاح RLS/pgTAP، وموافقة صريحة على تشغيل دفعة الاختبار.
+7. معاينة Netlify الخاصة ليست قاعدة بيانات مستقلة. لا تغيّر Site Protection ولا تضف مفاتيح QA أو متغيرات bypass إلى الاستضافة.
 
 ## متغيرات التشغيل المحلية
 
-- `SUPABASE_DB_URL`: اتصال PostgreSQL المستخدم لأمر Backup فقط.
-- `EAH_QA_SUPABASE_URL`: عنوان Supabase للهدف الحالي.
-- `EAH_QA_ALLOWED_PROJECT_REF=npmpiivmdksdirrumbmt`.
-- `EAH_QA_SERVICE_ROLE_KEY`: مفتاح Service Role محلي لـSeeder/Cleanup؛ لا تحفظه في Git ولا تشاركه.
-- `SUPABASE_SERVICE_ROLE_KEY`: يجب أن يساوي نفس المفتاح محليًا حتى تستخدم صفحات التطبيق ومسارات السيرفر نفس قاعدة EAH.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: مفتاح عام للقراءة فقط يستخدمه Seeder لاختبار حدود anon قبل الكتابة.
-- `NEXT_PUBLIC_SUPABASE_URL`: يجب أن يطابق الهدف نفسه.
-- `EAH_QA_TARGET_MODE=same-project-prelaunch`.
-- `EAH_PRELAUNCH_CONFIRMATION=I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB`.
-- `EAH_PRELAUNCH_BACKUP_MANIFEST`: المسار المحلي المطلق لملف manifest الذي أنشأته أداة Backup.
-- `EAH_ALLOW_QA_ACCOUNT_SEED=yes`: تفعيل Seeder بعد تحقق جميع الشروط.
-- `EAH_QA_ALLOW_FIXTURE_CLEANUP=yes`: السماح بالتنظيف الحقيقي فقط مع عبارة تأكيد الدفعة.
-- `DEMO_BYPASS_QA_FILTER=true`: معاينة الأنشطة المنشورة التجريبية داخل خادم development المحلي فقط.
-- `EAH_E2E_ADMIN_PHONE` و`EAH_E2E_ADMIN_PASSWORD`: بيانات دخول الأدمن الحالي للاختبار المحلي فقط؛ لا تخزن في Git أو ملف بيانات الاعتماد.
+- `EAH_QA_SUPABASE_URL`: عنوان مشروع QA غير الإنتاجي فقط.
+- `EAH_QA_ALLOWED_PROJECT_REF`: Project Ref نفسه لمشروع QA المنفصل.
+- `EAH_QA_SERVICE_ROLE_KEY`: مفتاح Service Role الخاص بمشروع QA فقط.
+- `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL`: يجب أن يشيرا إلى مشروع QA أثناء تشغيل Seeder/E2E.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: المفتاح العام لمشروع QA لاختبارات القراءة.
+- `SUPABASE_SERVICE_ROLE_KEY`: يساوي مفتاح QA المحلي فقط عند الحاجة إلى server actions في بيئة QA.
+- `EAH_ALLOW_QA_ACCOUNT_SEED=yes`: opt-in محلي بعد اجتياز الحواجز.
+- `EAH_QA_ALLOW_FIXTURE_CLEANUP=yes`: opt-in محلي لتنظيف batch مسجل فقط.
+- `DEMO_BYPASS_QA_FILTER=true`: تطوير محلي فقط، ولا يتجاوز RLS أو قيود قاعدة البيانات.
+- `EAH_E2E_ADMIN_PHONE` و`EAH_E2E_ADMIN_PASSWORD`: حساب أدمن اختباري في مشروع QA فقط؛ لا تستخدم بيانات دخول أدمن EAH الأساسية.
 
-التفاصيل والأوامر خطوة بخطوة في `docs/qa/README.md`.
+لا تنسخ Connection Strings أو مفاتيح Service Role إلى Git أو الشات أو Netlify. لا تبدأ أي أمر QA ما لم يكن مشروع QA مستقلًا موجودًا ومتطابقًا في كل المتغيرات.
 
 ## بوابة تسرب البيانات العامة — اكتشاف 2026-12-05
 
-القراءة المباشرة لتعريف `public.search_businesses` في قاعدة EAH الحالية أثبتت أنه يرجع الأنشطة المنشورة دون استثناء `qa-test-*` أو `eah-qa-test-*`. بعض مسارات التطبيق كانت تخفي هذه البادئات في طبقة Next.js، لكن RPC مباشرة ظلت غير محمية. لذلك لا يجوز إنشاء أي Fixture منشور قبل تطبيق أربع migrations بالترتيب التالي على نفس EAH بعد Backup:
+القراءة المباشرة لتعريف `public.search_businesses` في قاعدة EAH الحالية أثبتت أنه يرجع الأنشطة المنشورة دون استثناء `demo-*` أو `qa-test-*` أو `eah-qa-test-*`. بعض مسارات التطبيق كانت تخفي هذه البادئات في طبقة Next.js، لكن RPC مباشرة ظلت غير محمية. لذلك لا يجوز إنشاء أي Fixture منشور قبل تطبيق أربع migrations بالترتيب التالي داخل مشروع QA منفصل بعد Backup خاص به، ولا تُطبقها على قاعدة EAH الأساسية:
 
 1. `docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql` — يقصر `can_interact(uuid)` على حساب المستدعي، ويمنع anon من التنفيذ، مع السماح لـservice_role بعد تفويض الخادم.
 2. `docs/migrations/2026-12-02-public-business-qa-boundary.sql` — ينشئ `is_public_non_qa_business` ويضبط سياسة قراءة النشاط الأب والعروض والوسائط وطرق التواصل العامة
@@ -76,7 +60,7 @@
 2. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
 3. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
 
-جرى إصلاح `reply_to_review` داخل Migration البحث لتستخدم `notification_type` و`deep_link` و`review_reply` بدل أسماء أعمدة غير موجودة في جدول الإشعارات. واختبار pgTAP تم توسيعه ليتأكد من إخفاء البادئتين معًا. لم تُطبق migrations على قاعدة EAH حتى الآن. امتداد PGTAP غير مثبت وقت المراجعة.
+جرى إصلاح `reply_to_review` داخل Migration البحث لتستخدم `notification_type` و`deep_link` و`review_reply` بدل أسماء أعمدة غير موجودة في جدول الإشعارات. واختبار pgTAP تم توسيعه ليتأكد من إخفاء البادئات الثلاث `demo-*` و`qa-test-*` و`eah-qa-test-*` معًا. لم تُطبق migrations على قاعدة EAH الأساسية. اختبارات قاعدة البيانات يجب أن تعمل على مشروع QA مستقل فقط. امتداد PGTAP غير مثبت وقت المراجعة.
 
 بعد تثبيتها، يتأكد Seeder قراءةً فقط أن `is_public_non_qa_business` ترجع false لعينة QA، وأن قراءة anon المباشرة للنشاط لا تعيد صفًا، وأن RPC البحث لا تعيد أي نشاط QA، وأن العروض المنشورة والموارد العامة التابعة مخفية. أي فشل يوقف الدفعة قبل التسجيل أو إنشاء الحسابات.
 
