@@ -342,7 +342,7 @@
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .periodBtn:hover {
@@ -418,7 +418,7 @@
   font-weight: 900;
   cursor: pointer;
   text-decoration: none;
-  transition: all 200ms var(--ease);
+  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
 }
 
 .tab:hover {

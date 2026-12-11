@@ -141,7 +141,7 @@
   border: 1px solid rgba(168, 85, 247, 0.2);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 140ms ease;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, opacity 140ms ease;
 }
 
 .issueBtn:hover:not(:disabled) {

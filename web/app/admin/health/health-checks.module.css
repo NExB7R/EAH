@@ -227,7 +227,7 @@
   font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms ease;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
 }
 
 .fixBtn:hover:not(:disabled) {

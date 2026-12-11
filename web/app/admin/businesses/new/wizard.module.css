@@ -54,7 +54,7 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 180ms var(--ease-out);
+  transition: color 180ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
 }
 
 .step:disabled {
@@ -292,7 +292,7 @@
   color: var(--text-secondary);
   font-family: inherit;
   cursor: pointer;
-  transition: all 180ms var(--ease-out);
+  transition: color 180ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
 }
 
 .visuallyHiddenControl {
@@ -365,7 +365,7 @@
   font-size: 0.76rem;
   font-weight: 900;
   cursor: pointer;
-  transition: all 160ms var(--ease-out);
+  transition: color 160ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
 }
 
 .gpsBtn:hover:not(:disabled) {
@@ -518,7 +518,7 @@
   font-weight: 900;
   cursor: pointer;
   border: 1px solid;
-  transition: all 180ms var(--ease-out);
+  transition: color 180ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
   min-height: 44px;
 }
 
@@ -855,7 +855,7 @@
   border: 1px solid rgba(252, 165, 165, 0.3);
   color: #fca5a5;
   cursor: pointer;
-  transition: all 150ms var(--ease-out);
+  transition: color 150ms var(--ease-out), background 150ms var(--ease-out), border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
 }
 
 .contactRemove:hover {
@@ -886,7 +886,7 @@
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 150ms var(--ease-out);
+  transition: color 150ms var(--ease-out), background 150ms var(--ease-out), border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
 }
 
 .addContactBtn:hover {

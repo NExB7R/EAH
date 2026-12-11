@@ -99,7 +99,7 @@
   background: linear-gradient(135deg, #55e7d1, #2bb8a4);
   text-decoration: none;
   box-shadow: 0 0 22px rgba(85, 231, 209, 0.5);
-  transition: all 200ms var(--ease);
+  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
 }
 
 .btnPrimary:hover {
@@ -120,7 +120,7 @@
   background: transparent;
   border: 1px solid rgba(168, 85, 247, 0.3);
   text-decoration: none;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .btnGhost:hover {
