@@ -4,8 +4,9 @@
 - **السبب:** سياسة `img-src` كانت تسمح بعرض صور `images.unsplash.com`، لكن `connect-src` لم يسمح بطلبات `fetch()` التي ينفذها Service Worker لتخزين الصور؛ نتج عن ذلك رفض الطلبات وأخطاء Workbox من نوع `no-response`.
 - **الإصلاح:** أضيف النطاق الدقيق `https://images.unsplash.com` إلى `connect-src` فقط، دون wildcard أو فتح نطاقات أخرى. رُفع مخزن صور PWA من `eah-public-images-v2` إلى `v3` لضمان تغيّر حزمة العامل وإعادة تثبيته تحت سياسة CSP الجديدة، مع حذف المخزن السابق عند التفعيل.
 - **الاختبار:** أضيف اختبار قبول صريح لرابط Unsplash ضمن قائمة الصور العامة المسموح بتخزينها في `service-worker-policy.test.ts`.
-- **الملفات:** `web/middleware.ts`، `web/app/sw.ts`، `web/lib/offline/service-worker-policy.test.ts`.
-- **Commits:** `6e72dab7`، `ad378a16`، `da67c199`.
+- **الملفات:** `web/middleware.ts`، `web/app/sw.ts`، `web/lib/offline/service-worker-policy.test.ts`، `web/components/sw-register.tsx`.
+- **تحسين التحديث:** تسجيل العامل يستخدم `updateViaCache: 'none'` لإعادة التحقق من ملف العامل والموارد المستوردة دون الاعتماد على نسخ CDN/HTTP القديمة.
+- **Commits:** `6e72dab7`، `ad378a16`، `da67c199`، `c0d06fbb`.
 - **التحقق:** فحوص Quality Gate وCodeQL قيد التنفيذ عند تسجيل هذا الإدخال؛ Invariants وContext Map نجحا على التغييرات الأساسية السابقة. نتيجة Vercel منفصلة وما زالت `account deployment blocked`؛ لا تُعامل كفشل في بناء Netlify.
 - **حدود المعالجة:** لم تتغير حماية Netlify ولم يُفتح الموقع للعامة. مسار manifest عام في Middleware ولا يطلب مصادقة Supabase؛ مصدر `401` لم يُحسم دون Response Headers/Request ID، ويُفحص عبر `Netlify-Site-Protection-Expires-In`. لا نشر Production ولا تغييرات DB/Auth/Storage.
 
