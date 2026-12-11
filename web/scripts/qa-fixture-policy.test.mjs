@@ -69,6 +69,11 @@ test('blocks the primary EAH project even with legacy consent and a verified bac
       prelaunchConfirmation: 'I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB',
       backupManifestPath: backup.manifestPath,
     }), /primary EAH Supabase project is never an allowed QA target/)
+    assert.throws(() => assertQaProjectTarget({
+      supabaseUrl: eahUrl,
+      allowedProjectRef: 'abcdefghijklmnopqrst',
+      appSupabaseUrl: 'https://abcdefghijklmnopqrst.supabase.co',
+    }), /primary EAH Supabase project is never an allowed QA target/)
   } finally {
     rmSync(backup.root, { recursive: true, force: true })
   }
