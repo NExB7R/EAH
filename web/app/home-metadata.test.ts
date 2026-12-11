@@ -19,8 +19,9 @@ describe('homepage organization structured data', () => {
       'https://facebook.com/eah',
       'https://instagram.com/eah',
       'javascript:alert(1)',
+      'https://scammer.example/eah',
       null,
-      'https://facebook.com/eah',
+      'https://facebook.com/eah'
     ]).sameAs).toEqual(['https://facebook.com/eah', 'https://instagram.com/eah'])
   })
 

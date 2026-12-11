@@ -60,7 +60,9 @@ export function buildOrganizationJsonLd(
     if (!value?.trim()) return []
     try {
       const url = new URL(value)
-      return url.protocol === 'https:' && url.hostname ? [url.toString()] : []
+      const approvedHosts = ['facebook.com', 'fb.com', 'instagram.com', 't.me', 'telegram.me', 'tiktok.com', 'whatsapp.com']
+      const approvedHost = approvedHosts.some((host) => url.hostname === host || url.hostname.endsWith('.' + host))
+      return url.protocol === 'https:' && approvedHost ? [url.toString()] : []
     } catch {
       return []
     }
