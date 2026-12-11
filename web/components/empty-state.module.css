@@ -51,7 +51,6 @@
   background: var(--purple-2-08);
   border: 1px solid var(--purple-2-25);
   color: var(--purple-light);
-  animation: iconFloat 3s ease-in-out 3;
 }
 
 .icon-glow {
@@ -97,11 +96,6 @@
 
 .icon-info .iconGlow {
   background: radial-gradient(circle, rgba(110, 168, 255, 0.2), transparent 70%);
-}
-
-@keyframes iconFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
 }
 
 /* ─── Text ─── */
@@ -241,9 +235,6 @@
 /* ─── Reduced motion ─── */
 @media (prefers-reduced-motion: reduce) {
   .wrap {
-    animation: none;
-  }
-  .icon {
     animation: none;
   }
   .cta {
