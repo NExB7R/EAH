@@ -23,6 +23,7 @@ import type { BusinessDetail } from '@/lib/data/business-detail'
 import { getUserSession } from '@/lib/data/user'
 import { getComments, getMyFollowingRootIds } from '@/lib/data/comments'
 import { SITE_URL } from '@/lib/site-config'
+import { buildBusinessJsonLd } from '@/lib/seo/business-schema'
 import {
   canPreviewQaHomepage,
   isQaFixtureBusinessSlug,
@@ -75,95 +76,41 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   }
 
   const { business } = detail
+  const rawDescription =
+    business.description?.trim() ||
+    business.hook?.trim() ||
+    `${business.name} — ${getBusinessTypeLabel(business)} في ${business.area ?? business.city ?? 'شبين القناطر'}`
+  const description = Array.from(rawDescription.replace(/\\s+/g, ' ').trim())
+    .slice(0, 160)
+    .join('')
+  const canonical = `${SITE_URL}/businesses/${encodeURIComponent(business.slug)}`
+
+  if (isQaPreview) {
+    return {
+      title: business.name,
+      description: 'معاينة نشاط تجريبي — بيانات للعرض والاختبار فقط.',
+      robots: { index: false, follow: false },
+    }
+  }
+
   return {
     title: business.name,
-    description:
-      business.description ??
-      business.hook ??
-      `${business.name} — ${getBusinessTypeLabel(business)} في ${business.area ?? 'شبين القناطر'}`,
-    ...(isQaPreview ? { robots: { index: false, follow: false } } : {}),
-  }
-}
-
-// ═══════════════════════════════════════════════════════════
-// JSON-LD Schema (LocalBusiness) — لـ SEO
-// ═══════════════════════════════════════════════════════════
-
-function buildJsonLd(
-  business: BusinessDetail['business'],
-  contacts: BusinessDetail['contacts'],
-) {
-  const url = `${SITE_URL}/businesses/${business.slug}`
-
-  const sameAs: string[] = []
-  for (const c of contacts) {
-    if (c.method_type === 'facebook' || c.method_type === 'instagram') sameAs.push(c.value)
-  }
-
-  const schema: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    '@id': url,
-    name: business.name,
-    url,
-    description: business.description ?? business.hook ?? undefined,
-    image: business.cover_image_url ?? undefined,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: business.area ?? 'شبين القناطر',
-      addressRegion: 'القليوبية',
-      addressCountry: 'EG',
-      streetAddress: business.address_text ?? undefined,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: 'website',
+      locale: 'ar_EG',
+      siteName: 'EAH',
+      url: canonical,
+      title: business.name,
+      description,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: business.name,
+      description,
     },
   }
-
-  if (sameAs.length > 0) schema.sameAs = sameAs
-
-  if (business.location) {
-    schema.geo = {
-      '@type': 'GeoCoordinates',
-      latitude: business.location.lat,
-      longitude: business.location.lng,
-    }
-  }
-
-  if (business.rating_count > 0) {
-    schema.aggregateRating = {
-      '@type': 'AggregateRating',
-      ratingValue: business.rating_avg,
-      reviewCount: business.rating_count,
-      bestRating: 5,
-      worstRating: 1,
-    }
-  }
-
-  const hours = business.working_hours
-  if (hours && typeof hours === 'object') {
-    const dayMap: Record<string, string> = {
-      sun: 'Sunday',
-      mon: 'Monday',
-      tue: 'Tuesday',
-      wed: 'Wednesday',
-      thu: 'Thursday',
-      fri: 'Friday',
-      sat: 'Saturday',
-    }
-    const spec: Record<string, unknown>[] = []
-    for (const [day, h] of Object.entries(hours)) {
-      if (!h || typeof h !== 'object') continue
-      const dayObj = h as { open?: string; close?: string }
-      if (!dayObj.open || !dayObj.close) continue
-      spec.push({
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: `https://schema.org/${dayMap[day] ?? 'Monday'}`,
-        opens: dayObj.open,
-        closes: dayObj.close,
-      })
-    }
-    if (spec.length > 0) schema.openingHoursSpecification = spec
-  }
-
-  return schema
 }
 
 export default async function BusinessPage({ params, searchParams }: Props) {
@@ -238,7 +185,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             // escape < → \\u003c يمنع XSS لو اسم النشاط فيه </script>
-            __html: JSON.stringify(buildJsonLd(business, contacts)).replace(/</g, '\\\\u003c'),
+            __html: JSON.stringify(buildBusinessJsonLd(business, contacts)).replace(/</g, '\\\\u003c'),
           }}
         />
       )}
