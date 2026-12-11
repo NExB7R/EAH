@@ -47,3 +47,11 @@
 - Confirmed there is no application RPC callsite. Current badge reads use the authenticated server data layer after `canReadBadgeTarget()`.
 - Fixed search_path and revoked direct EXECUTE from PUBLIC, anon, authenticated, and service_role.
 - pgTAP: **5/5 pass**. Advisor counts now 8 anon SECURITY DEFINER findings and 65 authenticated SECURITY DEFINER findings.
+
+## Merchant order settings RLS and ACL repair
+- Applied migration `20261211094514_scope_merchant_order_settings_rls_and_grants`.
+- Removed the broad authenticated SELECT policy `mos_select_authenticated USING (true)`.
+- Kept SELECT/UPDATE limited to owner/admin RLS predicates. Authenticated UPDATE is column-limited to offline state and delivery ETA fields; full order-enable writes remain server-only.
+- Revoked all anon table/column access and granted server-only CRUD to service_role without TRUNCATE.
+- pgTAP **9/9 pass**. RLS remains enabled and table row count remains 0.
+- Performance advisor multiple-permissive-policy count: 149 → 148.

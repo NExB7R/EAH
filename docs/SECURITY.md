@@ -1,3 +1,12 @@
+## Merchant order settings RLS and column-grant hardening — 2026-12-11
+
+- Applied migration `20261211094514_scope_merchant_order_settings_rls_and_grants`.
+- Removed `mos_select_authenticated USING (true)`, which allowed every signed-in account to read any seller's order settings.
+- Kept `mos_select_own` and `mos_update_own` restricted to the authenticated business owner or admin.
+- Anonymous role has no table/column privileges. Authenticated users can SELECT through scoped RLS and UPDATE only `offline_mode`, `offline_until`, `delivery_eta_minutes`, and `updated_at`. Enabling/disabling orders, full settings writes, and administrative operations remain on the service-role server path.
+- pgTAP passed **9/9**. RLS remains enabled; `merchant_order_settings` had **0 rows** before and after, so no data rows were changed.
+- Performance advisor multiple-permissive-policy findings decreased from 149 to 148. The remaining set is still under table-by-table review.
+
 ## Role and RPC privacy hardening — 2026-12-11
 - Migration `20261211094310_lock_unused_user_badges_rpc` fixed the search_path and revoked direct execution of the unused legacy `get_user_badges(uuid)` RPC from PUBLIC/anon/authenticated/service_role. The application reads earned badges only via the authenticated server data layer after `canReadBadgeTarget()`; pgTAP passed **5/5**. Advisor anonymous SECURITY DEFINER warnings are now **8** and authenticated warnings **65**.
 
@@ -10,7 +19,7 @@ The following migrations were applied to the owner-authorized development/testin
 - The four trigger functions remain attached to their original tables. Only direct PostgREST invocation was revoked; normal trigger execution remains intact.
 - pgTAP passed **9/9** caller-scoping assertions using realistic `request.jwt.claims` payloads, and **29/29** maintenance/trigger permission assertions.
 - Supabase security advisor warnings for anonymous SECURITY DEFINER functions decreased from 14 to 8, and mutable search-path warnings decreased from 5 to 0. The unused legacy `get_user_badges(uuid)` RPC is also locked; remaining public discovery/aggregate RPCs require individual review, not batch revocation.
-- Remaining warnings include 65 authenticated SECURITY DEFINER functions, leaked-password protection disabled, 4 RLS init-plan findings, and 149 multiple-permissive-policy findings. These remain open and should be handled individually.
+- Remaining warnings include 65 authenticated SECURITY DEFINER functions, leaked-password protection disabled, 4 RLS init-plan findings, and 148 multiple-permissive-policy findings. These remain open and should be handled individually.
 - Current full-row fingerprints remain unchanged: 50 businesses (`30385aa095bb5df0317d1ec24e77649f`) and 3 subscriptions (`407254bb66106b8d6823bb98eeae2ef8`).
 
 ## Development/testing database authorization and current state — 2026-12-11
