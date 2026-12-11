@@ -64,9 +64,10 @@ SELECT ok(
   'referral incentive settings are server-only');
 SELECT ok(
   (SELECT proconfig @> ARRAY['search_path=pg_catalog, public'] FROM pg_proc WHERE oid='public.get_active_ad(text,text,uuid,uuid)'::regprocedure)
-  AND has_function_privilege('anon','public.get_active_ad(text,text,uuid,uuid)','EXECUTE')
-  AND has_function_privilege('authenticated','public.get_active_ad(text,text,uuid,uuid)','EXECUTE'),
-  'public ad delivery remains available with a pinned search_path');
+  AND NOT has_function_privilege('anon','public.get_active_ad(text,text,uuid,uuid)','EXECUTE')
+  AND NOT has_function_privilege('authenticated','public.get_active_ad(text,text,uuid,uuid)','EXECUTE')
+  AND NOT has_function_privilege('service_role','public.get_active_ad(text,text,uuid,uuid)','EXECUTE'),
+  'legacy ad delivery RPC is disabled for API roles; current ads use the server-side data path');
 SELECT ok(
   has_function_privilege('anon','public.auth_is_admin()','EXECUTE')
   AND has_function_privilege('authenticated','public.auth_is_admin()','EXECUTE')
