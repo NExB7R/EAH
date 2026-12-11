@@ -414,7 +414,7 @@
 | `search/online-orders.ts` | canReceiveInAppOrders, filterInAppOrderBusinesses | The public in-app order flag is independent from direct WhatsApp contact. |
 | `search/synonyms.ts` | extractTypes | EAH — Synonyms Dictionary (Egyptian Dialect) |
 | `seasonal-edition.ts` | resolveSeasonalEdition | — |
-| `seo/area-directory.ts` | MIN_INDEXABLE_AREA_BUSINESSES, isIndexableAreaDirectory, getIndexableAreaDirectories | — |
+| `seo/area-directory.ts` | PHASE_ONE_LOCAL_SEO_AREAS, MIN_INDEXABLE_AREA_BUSINESSES, isIndexableAreaDirectory, getIndexableAreaDirectories | Phase-one local SEO scope: Shibin El-Qanater city and matching names in EAH's |
 | `seo/business-schema.ts` | normalizeSeoDescription, buildBusinessJsonLd | — |
 | `site-config.ts` | SITE_URL | — |
 | `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, isPendingSubscriptionRequestConflict, isMissingSellerTrialRpc, canStartSellerTrial, getSellerTrialDisplayDays | One-time seller trial policy shared by server actions and presentation. |
