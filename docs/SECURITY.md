@@ -59,7 +59,7 @@ The following migrations were applied to the owner-authorized development/testin
 - Remaining warnings include 65 authenticated SECURITY DEFINER functions, leaked-password protection disabled, 0 RLS init-plan findings, and 139 multiple-permissive-policy findings. These remain open and should be handled individually.
 - Current full-row fingerprints remain unchanged: 50 businesses (`30385aa095bb5df0317d1ec24e77649f`) and 3 subscriptions (`407254bb66106b8d6823bb98eeae2ef8`).
 
-## Development/testing database authorization and current state — 2026-12-11
+## Historical development/testing database authorization — 2026-12-11 (superseded; do not execute)
 
 - The owner confirmed in this conversation that the existing EAH Supabase project is being used for development and testing, not production, and explicitly authorized use of this project for the current test cycle. This supersedes the earlier same-project QA prohibition in the historical notes below. The authorization is scoped to the current development stage; it does not authorize public release or production deployment.
 - Project: `npmpiivmdksdirrumbmt` (PostgreSQL 17). No separate Supabase project or paid database branch was created.
