@@ -32,8 +32,8 @@
   - `check_trigger_status`: server health checks using service role after admin authentication.
   - `admin_manage_standing`: authenticated admin RPC invoked only after server action authorization.
 - Verified the review notification, trust autopilot, contact privacy, and 2FA timestamp triggers remain attached.
-- Advisor deltas: anonymous SECURITY DEFINER warnings 14 → 9; mutable search_path warnings 5 → 0.
-- Remaining: 66 authenticated SECURITY DEFINER findings, leaked-password protection disabled, 4 auth RLS init-plan findings, and 149 multiple permissive policy findings. These require individual review.
+- Advisor deltas: anonymous SECURITY DEFINER warnings 14 → 8; mutable search_path warnings 5 → 0.
+- Remaining: 65 authenticated SECURITY DEFINER findings, leaked-password protection disabled, 4 auth RLS init-plan findings, and 149 multiple permissive policy findings. These require individual review.
 - Data unchanged: 50 businesses / fingerprint `30385aa095bb5df0317d1ec24e77649f`; 3 subscriptions / fingerprint `407254bb66106b8d6823bb98eeae2ef8`.
 
 ## Follow-up
@@ -41,3 +41,9 @@
 - Review the 66 authenticated SECURITY DEFINER functions by actual application call sites before changing grants.
 - Review Auth leaked-password protection settings separately from SQL migrations.
 - Revisit the 4 RLS init-plan and 149 multiple-permissive-policy findings with table-specific regression tests.
+
+## Legacy user badges RPC lockdown
+- Applied migration `20261211094310_lock_unused_user_badges_rpc`.
+- Confirmed there is no application RPC callsite. Current badge reads use the authenticated server data layer after `canReadBadgeTarget()`.
+- Fixed search_path and revoked direct EXECUTE from PUBLIC, anon, authenticated, and service_role.
+- pgTAP: **5/5 pass**. Advisor counts now 8 anon SECURITY DEFINER findings and 65 authenticated SECURITY DEFINER findings.

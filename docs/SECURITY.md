@@ -1,4 +1,6 @@
 ## Role and RPC privacy hardening — 2026-12-11
+- Migration `20261211094310_lock_unused_user_badges_rpc` fixed the search_path and revoked direct execution of the unused legacy `get_user_badges(uuid)` RPC from PUBLIC/anon/authenticated/service_role. The application reads earned badges only via the authenticated server data layer after `canReadBadgeTarget()`; pgTAP passed **5/5**. Advisor anonymous SECURITY DEFINER warnings are now **8** and authenticated warnings **65**.
+
 
 The following migrations were applied to the owner-authorized development/testing project `npmpiivmdksdirrumbmt`. They do not change business or subscription rows.
 
@@ -7,8 +9,8 @@ The following migrations were applied to the owner-authorized development/testin
 - `20261211093651_can_interact_use_verified_role_claim` was an intermediate compatibility revision. It is superseded by the final JWT-claims implementation in `20261211093925_can_interact_validate_service_jwt_claims`, which uses the signed Supabase JWT claims via `auth.jwt() ->> 'role'`.
 - The four trigger functions remain attached to their original tables. Only direct PostgREST invocation was revoked; normal trigger execution remains intact.
 - pgTAP passed **9/9** caller-scoping assertions using realistic `request.jwt.claims` payloads, and **29/29** maintenance/trigger permission assertions.
-- Supabase security advisor warnings for anonymous SECURITY DEFINER functions decreased from 14 to 9, and mutable search-path warnings decreased from 5 to 0. Remaining public discovery/aggregate RPCs require individual review; do not revoke them as a batch.
-- Remaining warnings include 66 authenticated SECURITY DEFINER functions, leaked-password protection disabled, 4 RLS init-plan findings, and 149 multiple-permissive-policy findings. These remain open and should be handled individually.
+- Supabase security advisor warnings for anonymous SECURITY DEFINER functions decreased from 14 to 8, and mutable search-path warnings decreased from 5 to 0. The unused legacy `get_user_badges(uuid)` RPC is also locked; remaining public discovery/aggregate RPCs require individual review, not batch revocation.
+- Remaining warnings include 65 authenticated SECURITY DEFINER functions, leaked-password protection disabled, 4 RLS init-plan findings, and 149 multiple-permissive-policy findings. These remain open and should be handled individually.
 - Current full-row fingerprints remain unchanged: 50 businesses (`30385aa095bb5df0317d1ec24e77649f`) and 3 subscriptions (`407254bb66106b8d6823bb98eeae2ef8`).
 
 ## Development/testing database authorization and current state — 2026-12-11

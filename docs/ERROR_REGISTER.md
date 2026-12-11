@@ -1,3 +1,10 @@
+## USER-BADGES-LEGACY-RPC-03 — 2026-12-11
+**الأولوية: P2 — الحالة: FIXED IN DEVELOPMENT DATABASE — pgTAP 5/5 PASS.**
+
+- كان `public.get_user_badges(uuid)` مكشوفًا كـSECURITY DEFINER RPC ويمكن طلب شارات أي UUID مباشرة. لم يوجد أي استدعاء له في التطبيق؛ مسار الشارات الحالي في `web/lib/data/badges.ts` يتحقق من `canReadBadgeTarget()` ثم يقرأ عبر Service Client من جهة الخادم.
+- طبّقنا `20261211094310_lock_unused_user_badges_rpc`: fixed search_path وسحب EXECUTE من PUBLIC وanon وauthenticated وservice_role، مع إبقاء تعريف الدالة للتوافق/التدقيق.
+- اختبارات pgTAP **5/5** ناجحة. انخفضت تحذيرات anon SECURITY DEFINER إلى 8، وauthenticated إلى 65. لم تتغير الأنشطة أو الاشتراكات.
+
 ## STANDING-RPC-PRIVACY-02 — 2026-12-11
 **الأولوية: P1 — الحالة: FIXED IN DEVELOPMENT DATABASE — pgTAP 38/38 PASS.**
 
@@ -5,7 +12,7 @@
 - طبّقنا `20261211093457_can_interact_caller_scope` ثم تصحيح اختبار الدور ثم `20261211093925_can_interact_validate_service_jwt_claims`؛ النسخة النهائية تتحقق من `auth.jwt()->>'role'` باستخدام JWT claims الفعلية.
 - طبّقنا `20261211093517_tighten_standing_and_trigger_rpc_permissions`: صيانة انتهاء العقوبات وفحص Trigger أصبحت خدمة خادم فقط، ودالة إدارة الالتزام تتحقق من الأدمن والحساب المستهدف وحالة الإجراء وتستخدم row lock، ودوال الـTriggers لم تعد قابلة للاستدعاء المباشر من المتصفح.
 - pgTAP: **9/9** لاختبار خصوصية `can_interact` (بما في ذلك own account / other account / valid service-role JWT) و**29/29** لاختبار صلاحيات الصيانة والدوال وبقاء الـTriggers متصلة.
-- Supabase Advisor: تحذيرات anon SECURITY DEFINER انخفضت من 14 إلى 9، وتحذيرات mutable search_path من 5 إلى 0. لا تزال 66 وظيفة SECURITY DEFINER متاحة للمستخدم المسجل، ويجب تدقيقها حسب الاستخدام بدل سحب صلاحياتها دفعة واحدة.
+- Supabase Advisor: تحذيرات anon SECURITY DEFINER انخفضت من 14 إلى 8، وتحذيرات mutable search_path من 5 إلى 0. لا تزال 65 وظيفة SECURITY DEFINER متاحة للمستخدم المسجل، ويجب تدقيقها حسب الاستخدام بدل سحب صلاحياتها دفعة واحدة.
 - المتبقي: leaked-password protection disabled، و4 auth RLS init-plan warnings، و149 multiple permissive-policy warnings. لا نسجلها كإصلاحات مكتملة.
 - لم تتغير بيانات الأنشطة أو الاشتراكات: 50 نشاطًا و3 اشتراكات، مع تطابق البصمة الكاملة قبل/بعد.
 - CI المحدث بعد إضافة ملفات هذه الترحيلات والاختبارات لم يُنفّذ بعد. لا يوجد Deploy أو تعديل أقفال الاستضافة.
