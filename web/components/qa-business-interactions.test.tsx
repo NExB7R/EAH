@@ -67,4 +67,35 @@ describe('QA business interaction sandbox', () => {
     fireEvent.click(screen.getByRole('button', { name: 'متابعة النشاط' }))
     expect(screen.getByRole('button', { name: 'تتابعه' })).toHaveAttribute('aria-pressed', 'true')
   })
+
+  it('supports photo preview, comment likes and replies, and safe share simulation', () => {
+    render(
+      <QaBusinessInteractions
+        businessName="نشاط اختبار"
+        businessType="misc"
+        gallery={[]}
+        coverImageUrl={null}
+        logoImageUrl={null}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'عرض صورة توضيحية' }))
+    expect(screen.getByRole('dialog', { name: 'عرض صورة تجريبية' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'عرض صورة تجريبية' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '3 إعجاب' }))
+    expect(screen.getByRole('button', { name: '4 إعجاب' })).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'رد' })[0]!)
+    fireEvent.change(screen.getByLabelText('اكتب ردًا تجريبيًا'), {
+      target: { value: 'تم تسجيل الرد للاختبار فقط.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'إرسال الرد التجريبي' }))
+    expect(screen.getByText('تم تسجيل الرد للاختبار فقط.')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'مشاركة' }))
+    expect(screen.getByRole('status')).toHaveTextContent('لم يتم فتح تطبيق خارجي')
+  })
+
 })
