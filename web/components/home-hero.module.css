@@ -197,7 +197,6 @@
   width: 100%;
 }
 
-
 /* ─── Mobile: constrain logo + reduce hero height ─── */
 @media (max-width: 640px) {
   .logoWrap {
