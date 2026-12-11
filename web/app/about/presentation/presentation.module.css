@@ -74,7 +74,7 @@
   background: rgba(20, 14, 34, 0.7);
   border: 1px solid var(--purple-2-25);
   cursor: pointer;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   backdrop-filter: none;
 }
 
@@ -660,7 +660,7 @@
   background: rgba(168, 85, 247, 0.1);
   border: 1.5px solid rgba(168, 85, 247, 0.4);
   text-decoration: none;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .btnSecondary:hover {
@@ -727,7 +727,7 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  transition: all 240ms var(--ease);
+  transition: color 240ms var(--ease), background 240ms var(--ease), border-color 240ms var(--ease), box-shadow 240ms var(--ease), transform 240ms var(--ease), opacity 240ms var(--ease);
 }
 
 .dot:hover {
@@ -758,7 +758,7 @@
   background: rgba(20, 14, 34, 0.7);
   border: 1.5px solid rgba(232, 199, 154, 0.3);
   cursor: pointer;
-  transition: all 200ms var(--ease);
+  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
   opacity: 0.5;
 }
 
