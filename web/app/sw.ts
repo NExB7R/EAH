@@ -21,6 +21,7 @@ const LEGACY_CACHE_NAMES = new Set([
   'eah-api',
   'eah-images',
   'eah-assets',
+  'eah-public-images-v2',
   'google-fonts-webfonts',
   'google-fonts-stylesheets',
   'static-font-assets',
@@ -77,7 +78,7 @@ const serwist = new Serwist({
           'npmpiivmdksdirrumbmt.supabase.co',
         ),
       handler: new CacheFirst({
-        cacheName: 'eah-public-images-v2',
+        cacheName: 'eah-public-images-v3',
         plugins: [new ExpirationPlugin({ maxAgeSeconds: 2592000, maxEntries: 300 })],
       }),
     },
