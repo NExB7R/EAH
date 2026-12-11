@@ -34,7 +34,7 @@ export function verifyPrelaunchBackupManifest({
   now = Date.now(),
   maxAgeMs = EAH_PRELAUNCH_BACKUP_MAX_AGE_MS,
 }) {
-  if (!manifestPath) throw new Error('A verified local backup manifest is required before same-project QA writes.')
+  if (!manifestPath) throw new Error('A verified local backup manifest is required before legacy same-project QA checks.')
   const fullManifestPath = resolve(manifestPath)
   const manifestStat = lstatSync(fullManifestPath)
   if (!manifestStat.isFile() || (manifestStat.mode & 0o077) !== 0) {
