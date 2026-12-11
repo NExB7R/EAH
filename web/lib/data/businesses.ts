@@ -244,6 +244,47 @@ export const getPublishedBusinesses = unstable_cache(
   { revalidate: 60, tags: ['businesses'] },
 )
 
+/** Public activities for one allowlisted locality; never includes drafts or QA fixtures. */
+export const getPublishedBusinessesByArea = unstable_cache(
+  async (area: string, requestedLimit = 200): Promise<Business[]> => {
+    const cleanArea = area.trim()
+    if (!cleanArea || cleanArea.length > 120) return []
+
+    const supabase = createServiceClient()
+    let query = supabase
+      .from('businesses')
+      .select(BUSINESS_COLUMNS)
+      .eq('is_published', true)
+      .eq('area', cleanArea)
+
+    if (!shouldIncludeQaFixturesInLocalDemo()) {
+      query = query
+        .not('slug', 'ilike', 'demo-%')
+        .not('slug', 'ilike', 'qa-test-%')
+        .not('slug', 'ilike', 'eah-qa-test-%')
+    }
+
+    const { data, error } = await query
+      .order('is_verified', { ascending: false })
+      .order('rating_count', { ascending: false })
+      .order('rating_avg', { ascending: false })
+      .order('successful_orders', { ascending: false })
+      .order('id', { ascending: true })
+      .limit(getPublishedBusinessLimit(requestedLimit))
+
+    if (error) {
+      console.error('[data] getPublishedBusinessesByArea error:', error.message)
+      return []
+    }
+
+    const publishedRows = onlyPublicBusinessRows(data)
+    const normalized = await normalizeBusinesses(publishedRows, supabase)
+    return normalized.sort((a, b) => getBusinessReputationScore(b) - getBusinessReputationScore(a))
+  },
+  ['businesses-published-by-area-v1', QA_DISCOVERY_CACHE_VARIANT],
+  { revalidate: 60, tags: ['businesses'] },
+)
+
 const HOME_CATEGORY_PAGE_SIZE = 500
 
 /**
@@ -301,6 +342,7 @@ export const getApprovedHomeCustomBusinessTypes = unstable_cache(
 
 export type PublishedBusinessCountOptions = {
   approvedCustomType?: string
+  area?: string
   newOnly?: boolean
   featuredOnly?: boolean
 }
@@ -329,6 +371,11 @@ export const getPublishedBusinessCount = unstable_cache(
           .eq('business_type', 'misc')
           .eq('business_type_status', 'approved')
           .eq('custom_business_type', cleanType)
+      }
+      if (options.area !== undefined) {
+        const cleanArea = options.area.trim()
+        if (!cleanArea || cleanArea.length > 120) return 0
+        query = query.eq('area', cleanArea)
       }
 
       const now = new Date().toISOString()
