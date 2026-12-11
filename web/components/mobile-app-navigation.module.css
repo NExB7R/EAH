@@ -117,7 +117,7 @@
 
   .bottomSpacer {
     display: block;
-    height: calc(var(--mobile-dock-height) + var(--mobile-dock-inset) + var(--mobile-dock-clearance) + env(safe-area-inset-bottom));
+    height: calc(var(--mobile-dock-height) + var(--mobile-dock-inset) + var(--mobile-dock-clearance) + var(--mobile-assistant-height) + env(safe-area-inset-bottom));
     pointer-events: none;
   }
 }
