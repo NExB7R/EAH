@@ -7,8 +7,9 @@
 - **الملفات:** `web/middleware.ts`، `web/app/sw.ts`، `web/lib/offline/service-worker-policy.test.ts`، `web/components/sw-register.tsx`.
 - **تحسين التحديث:** تسجيل العامل يستخدم `updateViaCache: 'none'` لإعادة التحقق من ملف العامل والموارد المستوردة دون الاعتماد على نسخ CDN/HTTP القديمة.
 - **Commits:** `6e72dab7`، `ad378a16`، `da67c199`، `c0d06fbb`.
-- **التحقق:** فحوص Quality Gate وCodeQL قيد التنفيذ عند تسجيل هذا الإدخال؛ Invariants وContext Map نجحا على التغييرات الأساسية السابقة. نتيجة Vercel منفصلة وما زالت `account deployment blocked`؛ لا تُعامل كفشل في بناء Netlify.
-- **حدود المعالجة:** لم تتغير حماية Netlify ولم يُفتح الموقع للعامة. مسار manifest عام في Middleware ولا يطلب مصادقة Supabase؛ مصدر `401` لم يُحسم دون Response Headers/Request ID، ويُفحص عبر `Netlify-Site-Protection-Expires-In`. لا نشر Production ولا تغييرات DB/Auth/Storage.
+- **CI على الكود SHA `c0d06fbbcd3330a41ed4b2455bd9892a02a9b408`:** Quality Gate [48787439627] ✅؛ 730/730 اختبارًا عبر 133 ملفًا، TypeScript، ESLint (0 أخطاء / 28 تحذيرًا)، Prettier للملفات المعدلة، Stylelint، Webpack build، QA fixture safety، production npm audit (0 vulnerabilities)، Knip وjscpd. CodeQL [48787439606] ✅، Invariants [48787439675] ✅، Context Map [48787439605] ✅.
+- **دين الجودة والتحقق المتبقي:** فحص Prettier الشامل رصد 409 ملفات قديمة غير منسقة؛ فحص الملفات المعدلة نجح. jscpd رصد 99 clone ضمن الفحص غير الحاجب. وظيفة RLS/pgTAP تخطّت إعداد قاعدة QA المستقلة وتطبيق الهجرات والاختبارات؛ SKIPPED وليس PASS.
+- **حدود المعالجة:** لم تتغير حماية Netlify ولم يُفتح الموقع للعامة. مسار manifest عام في Middleware ولا يطلب مصادقة Supabase؛ مصدر `401` لم يُحسم دون Response Headers/Request ID، ويُفحص عبر `Netlify-Site-Protection-Expires-In`. لا يوجد تأكيد لظهور Branch Deploy بعد هذه التغييرات، ولم يُفحص بصريًا. لا نشر Production ولا تغييرات DB/Auth/Storage.
 
 ## [2026-12-10] EAH-012 — مزامنة حالة قائمة More في تنقل الهاتف
 
