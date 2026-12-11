@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .order('rating_count', { ascending: false })
     .order('rating_avg', { ascending: false })
     .order('successful_orders', { ascending: false })
-    .limit(50000)
+    .limit(49900)
 
   const [publishedCount, featuredCount, newCount, offersCount] = await Promise.all([
     getPublishedBusinessCount(),
