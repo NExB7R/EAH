@@ -84,6 +84,8 @@ SELECT ok(
       AND tablename = 'business_branches'
       AND policyname = 'branches_owner_write'
       AND cmd = 'ALL'
+      AND roles @> ARRAY['authenticated']::name[]
+      AND NOT roles @> ARRAY['anon']::name[]
   ) AND EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public'
