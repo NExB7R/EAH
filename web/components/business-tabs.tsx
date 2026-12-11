@@ -40,6 +40,7 @@ type Props = {
   currentUserId: string | null
   followingRootIds?: string[]
   offers?: BusinessOfferSimple[]
+  qaPreview?: boolean
 }
 
 // Treat punctuation-only values (for example ":" or "(:") as empty UI data.
@@ -86,6 +87,7 @@ export default function BusinessTabs({
   currentUserId,
   followingRootIds = [],
   offers = [],
+  qaPreview = false,
 }: Props) {
   const [tab, setTab] = useState<Tab>(initialTab)
   const [lightbox, setLightbox] = useState<string | null>(null)
@@ -226,19 +228,21 @@ export default function BusinessTabs({
             {reviewStats.count > 0 && <span className={styles.tabCount}>{reviewStats.count}</span>}
           </button>
         )}
-        <button
-          role="tab"
-          aria-controls="business-tabpanel"
-          tabIndex={tab === 'comments' ? 0 : -1}
-          aria-selected={tab === 'comments'}
-          className={`${styles.tab} ${tab === 'comments' ? styles.active : ''}`}
-          onClick={() => setTab('comments')}
-          id="comments-section"
-        >
-          <MessageCircleIcon size={15} />
-          <span>التعليقات</span>
-          {comments.length > 0 && <span className={styles.tabCount}>{comments.length}</span>}
-        </button>
+        {!qaPreview && (
+          <button
+            role="tab"
+            aria-controls="business-tabpanel"
+            tabIndex={tab === 'comments' ? 0 : -1}
+            aria-selected={tab === 'comments'}
+            className={`${styles.tab} ${tab === 'comments' ? styles.active : ''}`}
+            onClick={() => setTab('comments')}
+            id="comments-section"
+          >
+            <MessageCircleIcon size={15} />
+            <span>التعليقات</span>
+            {comments.length > 0 && <span className={styles.tabCount}>{comments.length}</span>}
+          </button>
+        )}
       </div>
 
       {/* ─── Info Tab ─── */}
@@ -568,7 +572,7 @@ export default function BusinessTabs({
       )}
 
       {/* ─── Comments Tab ─── */}
-      {tab === 'comments' && (
+      {!qaPreview && tab === 'comments' && (
         <div
           className={styles.content}
           role="tabpanel"
