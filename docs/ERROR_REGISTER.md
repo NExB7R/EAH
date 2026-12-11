@@ -1,3 +1,11 @@
+## AUDIT-PHONE-SEARCH-RLS-INITPLAN-05 — 2026-12-11
+**الأولوية: P3 — الحالة: FIXED IN DEVELOPMENT DATABASE — pgTAP 4/4 PASS.**
+
+- أربع سياسات SELECT في `audit_events` و`phone_search_log` كانت تستدعي `auth.uid()` مباشرة داخل predicate.
+- تم تحويلها إلى `(SELECT auth.uid())` مع الحفاظ على نفس نطاق الوصول (الأدمن الأعلى يرى الكل، والمستخدم يرى سجلاته فقط).
+- pgTAP **4/4** PASS. تحذير Supabase Advisor `auth_rls_initplan` انخفض من 4 إلى **0**.
+- تحذير multiple permissive policies ما زال 148 ويُراجع بشكل منفصل.
+
 ## MERCHANT-ORDER-SETTINGS-PRIVACY-04 — 2026-12-11
 **الأولوية: P1 — الحالة: FIXED IN DEVELOPMENT DATABASE — pgTAP 9/9 PASS.**
 

@@ -1,3 +1,11 @@
+## Audit and phone-search RLS initplan optimization — 2026-12-11
+
+- Applied migration `20261211094655_optimize_audit_and_phone_search_rls_uid_initplans`.
+- Optimized the four SELECT policies on `audit_events` and `phone_search_log` to evaluate `auth.uid()` as a scalar initplan (`(SELECT auth.uid())`) instead of invoking it per row.
+- The authorization predicates are unchanged: super-admins retain all-row access; each user retains access only to their own audit/search records.
+- pgTAP passed **4/4**. Supabase Advisor `auth_rls_initplan` warnings decreased from 4 to **0**.
+- `multiple_permissive_policies` remains at 148 and continues under targeted review.
+
 ## Merchant order settings RLS and column-grant hardening — 2026-12-11
 
 - Applied migration `20261211094514_scope_merchant_order_settings_rls_and_grants`.

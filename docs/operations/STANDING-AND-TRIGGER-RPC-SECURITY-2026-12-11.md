@@ -55,3 +55,8 @@
 - Revoked all anon table/column access and granted server-only CRUD to service_role without TRUNCATE.
 - pgTAP **9/9 pass**. RLS remains enabled and table row count remains 0.
 - Performance advisor multiple-permissive-policy count: 149 → 148.
+
+## Audit and phone-search RLS initplan optimization
+- Applied migration `20261211094655_optimize_audit_and_phone_search_rls_uid_initplans`.
+- Converted four audit_events/phone_search_log SELECT policies to scalar initplan auth.uid() calls without changing authorization predicates.
+- pgTAP **4/4 pass**. Advisor auth_rls_initplan count: 4 → 0. Multiple permissive policy findings remain 148.
