@@ -3,8 +3,6 @@ import { lstatSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
 export const EAH_PRODUCTION_PROJECT_REF = 'npmpiivmdksdirrumbmt'
-export const EAH_PRELAUNCH_TARGET_MODE = 'same-project-prelaunch'
-export const EAH_PRELAUNCH_CONFIRMATION = 'I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB'
 export const EAH_PRELAUNCH_BACKUP_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 export const QA_CLEANUP_CONFIRMATION = 'REMOVE-ALL-EAH-QA-FIXTURES'
 export const QA_FIXTURE_TABLES = Object.freeze([
@@ -118,12 +116,18 @@ export function assertQaProjectTarget({
   targetMode,
   prelaunchConfirmation,
   backupManifestPath,
-  productionProjectRef = EAH_PRODUCTION_PROJECT_REF,
 }) {
   if (!supabaseUrl || !allowedProjectRef) {
-    throw new Error('Set the exact EAH_QA_SUPABASE_URL and EAH_QA_ALLOWED_PROJECT_REF before QA writes.')
+    throw new Error('Set the dedicated EAH_QA_SUPABASE_URL and EAH_QA_ALLOWED_PROJECT_REF before QA writes.')
   }
+
   const targetRef = getSupabaseProjectRef(supabaseUrl)
+  if (targetRef === EAH_PRODUCTION_PROJECT_REF) {
+    throw new Error('Blocked: the primary EAH Supabase project is never an allowed QA target. Use a dedicated non-production project.')
+  }
+  if (targetMode || prelaunchConfirmation || backupManifestPath) {
+    throw new Error('Blocked: legacy same-project QA controls are disabled. QA must use a dedicated non-production project.')
+  }
   if (targetRef !== allowedProjectRef.trim()) {
     throw new Error('Blocked: Supabase URL does not match EAH_QA_ALLOWED_PROJECT_REF.')
   }
@@ -131,23 +135,6 @@ export function assertQaProjectTarget({
     throw new Error('Blocked: the local app and fixture runner point to different Supabase projects.')
   }
 
-  if (targetRef === productionProjectRef) {
-    if (targetMode !== EAH_PRELAUNCH_TARGET_MODE) {
-      throw new Error('Blocked: EAH needs the explicit same-project pre-launch QA mode.')
-    }
-    if (prelaunchConfirmation !== EAH_PRELAUNCH_CONFIRMATION) {
-      throw new Error('Blocked: explicit same-project pre-launch confirmation is missing.')
-    }
-    verifyPrelaunchBackupManifest({
-      manifestPath: backupManifestPath,
-      expectedProjectRef: productionProjectRef,
-    })
-    return targetRef
-  }
-
-  if (targetMode === EAH_PRELAUNCH_TARGET_MODE) {
-    throw new Error('Blocked: same-project pre-launch mode is reserved for the exact EAH project.')
-  }
   return targetRef
 }
 export function buildFixtureSlug(batchCode, suffix) {
