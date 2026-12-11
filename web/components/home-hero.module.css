@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    EAH — Home Hero
-   Fills viewport, centered, responsive, staggered entrance
+   Responsive first paint; preserve stable LCP candidates.
    ═══════════════════════════════════════════════════════════ */
 
 .hero {
@@ -96,7 +96,6 @@
   width: 100%;
   /* Give the logo visual breathing room beyond the shared stack gap. */
   margin: 30px 0 30px;
-  animation: eahHeroIn 240ms var(--ease-out) 0ms both;
 }
 
 /* ─── Hook ─── */
@@ -113,7 +112,6 @@
   color: var(--text-primary);
   letter-spacing: -0.02em;
   margin: 0;
-  animation: eahHeroIn 240ms var(--ease-out) 80ms both;
 }
 
 @media (min-width: 640px) {
@@ -177,7 +175,6 @@
     radial-gradient(ellipse at 50% 0%, var(--gold-10), transparent 76%),
     linear-gradient(135deg, rgba(232, 199, 154, 0.07), rgba(168, 85, 247, 0.045));
   box-shadow: 0 0 18px rgba(232, 199, 154, 0.07), inset 0 0 0 1px var(--gold-06);
-  animation: eahHeroIn 240ms var(--ease-out) 0ms both;
 }
 
 .signIcon {
@@ -198,31 +195,8 @@
 /* ─── Search wrapper ─── */
 .searchWrap {
   width: 100%;
-  animation: eahHeroIn 240ms var(--ease-out) 120ms both;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   Entrance keyframe — LCP-safe (starts at 0.88, never 0)
-   ═══════════════════════════════════════════════════════════ */
-@keyframes eahHeroIn {
-  from {
-    opacity: 0.92;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logoWrap,
-  .shibinSign,
-  .hook,
-  .searchWrap {
-    animation: none;
-  }
-}
 
 /* ─── Mobile: constrain logo + reduce hero height ─── */
 @media (max-width: 640px) {

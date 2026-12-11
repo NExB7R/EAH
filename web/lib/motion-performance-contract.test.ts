@@ -8,6 +8,11 @@ const MOBILE_NAV_CSS = readFileSync(
   'utf-8',
 )
 
+const HOME_HERO_CSS = readFileSync(
+  join(__dirname, '..', 'components', 'home-hero.module.css'),
+  'utf-8',
+)
+
 const WORKSPACE_LOADING_CSS = readFileSync(
   join(__dirname, '..', 'components', 'workspace-loading.module.css'),
   'utf-8',
@@ -38,6 +43,12 @@ const MOTION_START = GLOBAL_MOTION_CSS.indexOf('EAH — Unified Motion System')
 const MOTION_CSS = GLOBAL_MOTION_CSS.slice(MOTION_START)
 
 describe('performance — motion and first paint contract', () => {
+  it('keeps the home hero first paint animation-free and preserves the approved logo spacing', () => {
+    expect(HOME_HERO_CSS).not.toMatch(/\\banimation\\s*:/i)
+    expect(HOME_HERO_CSS).not.toContain('@keyframes eahHeroIn')
+    expect(HOME_HERO_CSS).toContain('margin: 30px 0 30px;')
+  })
+
   it('does not hide or animate the shared route root', () => {
     expect(GLOBAL_MOTION_CSS).not.toContain('.eah-route-motion')
     expect(GLOBAL_MOTION_CSS).not.toContain('eah-route-enter')
