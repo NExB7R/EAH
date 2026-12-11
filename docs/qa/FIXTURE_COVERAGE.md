@@ -20,7 +20,7 @@
 - كل رقم أو عنوان أو رابط في Fixtures اصطناعي. لا رسائل أو مكالمات أو Push أو بريد، ولا رفع Storage أو Cloudinary.
 - Registry محصور في `service_role` وRLS مفعّل. الحذف لا يقرأ أو يلمس أي سجل غير مسجل، ويشترط مفتاحًا يطابق صفًا واحدًا فقط.
 - سجل الدفعة يبقى بعد التنظيف كأثر تدقيق.
-- لا تُشغّل `qa:seed:accounts` أو `qa:fixtures cleanup` على EAH قبل Backup وتأكيد same-project ووجود Registry.
+- لا تُشغّل `qa:seed:accounts` أو `qa:fixtures cleanup` على مشروع EAH الأساسي مطلقًا. التشغيل مسموح فقط على QA مستقل غير إنتاجي بعد Backup خاص بذلك المشروع، واجتياز Project guard ووجود Registry المعتمد.
 
 ## الحزمة التي يبنيها الكود
 
