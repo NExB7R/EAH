@@ -250,7 +250,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (187)
+## Lib (188)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -416,6 +416,7 @@
 | `seasonal-edition.ts` | resolveSeasonalEdition | — |
 | `seo/area-directory.ts` | PHASE_ONE_LOCAL_SEO_AREAS, MIN_INDEXABLE_AREA_BUSINESSES, isIndexableAreaDirectory, getIndexableAreaDirectories | Phase-one local SEO scope: Shibin El-Qanater city and matching names in EAH's |
 | `seo/business-schema.ts` | normalizeSeoDescription, buildBusinessJsonLd | — |
+| `seo/public-indexing.ts` | isPublicSearchIndexingEnabled | Only identified production deployments may be indexed. |
 | `site-config.ts` | SITE_URL | — |
 | `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, isPendingSubscriptionRequestConflict, isMissingSellerTrialRpc, canStartSellerTrial, getSellerTrialDisplayDays | One-time seller trial policy shared by server actions and presentation. |
 | `supabase/public.ts` | createPublicClient | عميل عام للقراءات بدون auth |
