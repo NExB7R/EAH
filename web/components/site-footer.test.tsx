@@ -1,7 +1,12 @@
 import type { AnchorHTMLAttributes } from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SiteFooter from './site-footer'
+
+const { getPublicContactSettingsMock } = vi.hoisted(() => ({
+  getPublicContactSettingsMock: vi.fn(),
+}))
+
 
 vi.mock('next/link', () => ({
   default: ({
@@ -25,12 +30,17 @@ vi.mock('@/lib/data/app-texts', () => ({
   getAppTexts: vi.fn(async () => ({ footer_copyright: 'حقوق النشر EAH' })),
 }))
 vi.mock('@/lib/data/site-settings', () => ({
-  getPublicContactSettings: vi.fn(async () => ({
+  getPublicContactSettings: getPublicContactSettingsMock,
+}))
+
+beforeEach(() => {
+  getPublicContactSettingsMock.mockResolvedValue({
+    enabled: false,
     whatsappChannelUrl: null,
     facebookUrl: null,
     supportWhatsappUrl: null,
-  })),
-}))
+  })
+})
 
 describe('SiteFooter mobile navigation', () => {
   it('keeps every footer destination available in collapsible mobile groups', async () => {
@@ -50,6 +60,44 @@ describe('SiteFooter mobile navigation', () => {
     expect(buyerGroup).toHaveAttribute('open')
     expect(within(buyerGroup as HTMLElement).getByRole('link', { name: 'استكشف الأنشطة' }))
       .toHaveAttribute('href', '/explore')
+  })
+
+  it('shows unconfigured channels as disabled placeholders when public contacts are enabled', async () => {
+    getPublicContactSettingsMock.mockResolvedValue({
+      enabled: true,
+      whatsappChannelUrl: 'https://whatsapp.com/channel/eah',
+      facebookUrl: null,
+      supportWhatsappUrl: null,
+    })
+
+    render(await SiteFooter())
+
+    const contacts = screen.getByRole('group', { name: 'قنوات التواصل الرسمية' })
+    expect(contacts).not.toHaveAttribute('hidden')
+    expect(within(contacts).getAllByText('قريبًا')).toHaveLength(2)
+    expect(within(contacts).getByRole('link', { name: /قناة واتساب الرسمية/ })).toHaveAttribute(
+      'href',
+      'https://whatsapp.com/channel/eah',
+    )
+    expect(within(contacts).getByRole('link', { name: /قناة واتساب الرسمية/ })).toHaveAttribute(
+      'rel',
+      'noopener noreferrer',
+    )
+  })
+
+  it('hides all contact channels when the public contact setting is disabled', async () => {
+    getPublicContactSettingsMock.mockResolvedValue({
+      enabled: false,
+      whatsappChannelUrl: null,
+      facebookUrl: null,
+      supportWhatsappUrl: null,
+    })
+
+    const { container } = render(await SiteFooter())
+    const contacts = container.querySelector('[aria-label="قنوات التواصل الرسمية"]')
+
+    expect(contacts).toHaveAttribute('hidden')
+    expect(contacts).toBeEmptyDOMElement()
   })
 
   it('retains the full desktop link navigation for wider layouts', async () => {
