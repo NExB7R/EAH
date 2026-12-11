@@ -40,7 +40,7 @@ describe('buildBusinessJsonLd', () => {
 
 describe('normalizeSeoDescription', () => {
   it('collapses real whitespace and trims the final description', () => {
-    expect(normalizeSeoDescription('  مطعم   ممتاز\\nفي شبين القناطر  ')).toBe(
+    expect(normalizeSeoDescription('  مطعم   ممتاز\nفي شبين القناطر  ')).toBe(
       'مطعم ممتاز في شبين القناطر',
     )
   })
