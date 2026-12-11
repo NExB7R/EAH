@@ -125,12 +125,12 @@ export default async function SiteFooter() {
       </div>
 
       <div className={styles.container}>
-        <div
-          className={styles.contacts}
-          role="group"
-          aria-label="قنوات التواصل الرسمية"
-          hidden={!contacts.enabled}
-        >
+        {contacts.enabled && (
+          <div
+            className={styles.contacts}
+            role="group"
+            aria-label="قنوات التواصل الرسمية"
+          >
           {contactCards.map(({ key, href, title, description, Icon, tone, external }) => {
             const className = [styles.card, tone, !href && styles.disabledCard]
               .filter(Boolean)
@@ -165,7 +165,8 @@ export default async function SiteFooter() {
               </div>
             )
           })}
-        </div>
+          </div>
+        )}
 
         <nav className={styles.columns} aria-label="روابط الفوتر">
           {COLUMNS.map(({ key, title, Icon, links }) => (

@@ -92,8 +92,7 @@ describe('SiteFooter mobile navigation', () => {
     const { container } = render(await SiteFooter())
     const contacts = container.querySelector('[aria-label="قنوات التواصل الرسمية"]')
 
-    expect(contacts).toHaveAttribute('hidden')
-    expect(contacts).toBeEmptyDOMElement()
+    expect(contacts).toBeNull()
   })
 
   it('retains the full desktop link navigation for wider layouts', async () => {
