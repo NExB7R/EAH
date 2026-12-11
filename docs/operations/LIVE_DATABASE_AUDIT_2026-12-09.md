@@ -3,6 +3,8 @@
 **Audit date:** 9 December 2026  
 **Purpose:** Establish the actual pre-launch state after the latest project-editing session. This is a read-only audit record, not approval to deploy or mutate Supabase.
 
+> **Superseded operational note — read-only follow-up 11 December 2026:** This file remains the 9 December historical snapshot. Current live evidence differs in key places: `search_businesses` now excludes the three QA/demo prefixes and an anon call returned zero QA rows; `profiles_authenticated_read` is absent and `profiles_self_read` limits SELECT to `auth.uid() = id`; however, direct column-scoped reads of `businesses.slug` still returned all 50 published `qa-test-*` rows for both anon and an authenticated non-owner. A corrective anon-only policy migration and pgTAP coverage are staged in Git/CI but not applied. The primary EAH database is categorically forbidden as a QA target; no dedicated QA project is configured. See current evidence in `docs/HANDOFF.md`, `docs/SECURITY.md`, `docs/ERROR_REGISTER.md` and `docs/PROGRESS.md`. Do not use unresolved statements below as current verification without rechecking those records.
+
 ## Executive status
 
 - EAH remains **pre-launch**. The platform is not open to public customers or sellers.
