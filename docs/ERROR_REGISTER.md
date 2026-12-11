@@ -1,3 +1,15 @@
+## DB-SERVER-READ-PRIVILEGES-02 — 2026-12-11
+**الأولوية: P1 — الحالة: FIXED IN SOURCE; MIGRATION STAGED; RUNTIME/PGTAP BLOCKED BY ISOLATED QA.**
+
+- فحص كتالوج PostgreSQL للقراءة فقط أكد أن `public.badge_catalog` و`public.standing_events` عليهما RLS ولا توجد سياسات، ولا يملك anon أو authenticated أو service_role صلاحية SELECT. لم تُقرأ صفوف حساسة.
+- `getBadgeCatalogWithStatus()` يستخدم Service Client بعد تحقق هوية المستدعي وأن الهدف هو الحساب نفسه أو أدمن؛ لكن صلاحية SELECT على `badge_catalog` غير موجودة، لذا فشل القراءة يتحول إلى خطأ عبر `requireSuccessfulQuery`.
+- `getStandingEvents()` كان يستخدم عميل authenticated عاديًا على `standing_events` الذي لا يمنح هذا الدور SELECT. عُدل المصدر لاستخدام `createAdminServiceClient()` مع حارس الأدمن والتعامل fail-closed.
+- أضيفت migration `20261211113000_grant_server_reads_for_badges_and_standing_events.sql` لإعطاء SELECT فقط إلى service_role على الجدولين، مع إبقاء anon/authenticated بلا SELECT ومنع منح DML. أضيف اختبار pgTAP `server-only-table-read-grants.test.sql` بخطة 14 assertion.
+- Migration واختبار SQL موجودان في Git فقط ولم يُطبقا أو يُشغلا. لا توجد قاعدة QA مستقلة متصلة؛ لا يجوز اختبارهما على قاعدة EAH الأساسية. يلزم QA منفصل ثم موافقة منفصلة لأي تطبيق لاحق على قاعدة المنتج.
+- CI على commit الكود `a16a6e4f`: Quality Gate وCodeQL وInvariants وContext Map PASS؛ وظيفة RLS/pgTAP SKIPPED بالكامل. لا تسجل مشكلة صلاحيات قاعدة البيانات كإصلاح runtime مكتمل.
+
+---
+
 ## DOC-QA-SAFETY-POLICY-01 — 2026-12-11
 **الأولوية: P1 — الحالة: FIXED IN DOCUMENTATION; ISOLATED QA DATABASE STILL BLOCKED.**
 
