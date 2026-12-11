@@ -156,17 +156,31 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
 }
 
 export async function getStandingEvents(userId: string): Promise<StandingEventsResult> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('standing_events')
-    .select(`
-      id, action, previous_standing, new_standing, reason, expires_at, created_at,
-      admin:admin_id(display_name)
-    `)
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
+  try {
+    // Standing history is an admin-only projection. Do not query it with an
+    // ordinary authenticated client because the table intentionally has no
+    // browser-facing SELECT policy or grant.
+    const supabase = await createAdminServiceClient()
+    const { data, error } = await supabase
+      .from('standing_events')
+      .select(`
+        id, action, previous_standing, new_standing, reason, expires_at, created_at,
+        admin:admin_id(display_name)
+      `)
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
 
-  return buildStandingEventsResult(data, error !== null)
+    if (error) {
+      console.error('[admin-user-detail] standing history read failed:', error.message)
+    }
+    return buildStandingEventsResult(data, error !== null)
+  } catch (error) {
+    console.error(
+      '[admin-user-detail] standing history access rejected:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return buildStandingEventsResult(null, true)
+  }
 }
 
 export async function getViolationStats(userId: string): Promise<ViolationStats> {
