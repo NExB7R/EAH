@@ -1,3 +1,16 @@
+## Role and RPC privacy hardening — 2026-12-11
+
+The following migrations were applied to the owner-authorized development/testing project `npmpiivmdksdirrumbmt`. They do not change business or subscription rows.
+
+- `20261211093457_can_interact_caller_scope`: restricts `public.can_interact(uuid)` to the signed-in caller's own account; only a verified `service_role` JWT may perform cross-account checks after server-side authorization. Anonymous execution is revoked.
+- `20261211093517_tighten_standing_and_trigger_rpc_permissions`: restricts `expire_standings()` to `service_role`; restricts `check_trigger_status(text,text)` to `service_role`; hardens `admin_manage_standing(...)` with admin validation, self/protected-super-admin rejection, strict action/state mapping, bounded reason text, and row locking; removes direct browser execution from trigger-only functions.
+- `20261211093651_can_interact_use_verified_role_claim` was an intermediate compatibility revision. It is superseded by the final JWT-claims implementation in `20261211093925_can_interact_validate_service_jwt_claims`, which uses the signed Supabase JWT claims via `auth.jwt() ->> 'role'`.
+- The four trigger functions remain attached to their original tables. Only direct PostgREST invocation was revoked; normal trigger execution remains intact.
+- pgTAP passed **9/9** caller-scoping assertions using realistic `request.jwt.claims` payloads, and **29/29** maintenance/trigger permission assertions.
+- Supabase security advisor warnings for anonymous SECURITY DEFINER functions decreased from 14 to 9, and mutable search-path warnings decreased from 5 to 0. Remaining public discovery/aggregate RPCs require individual review; do not revoke them as a batch.
+- Remaining warnings include 66 authenticated SECURITY DEFINER functions, leaked-password protection disabled, 4 RLS init-plan findings, and 149 multiple-permissive-policy findings. These remain open and should be handled individually.
+- Current full-row fingerprints remain unchanged: 50 businesses (`30385aa095bb5df0317d1ec24e77649f`) and 3 subscriptions (`407254bb66106b8d6823bb98eeae2ef8`).
+
 ## Development/testing database authorization and current state — 2026-12-11
 
 - The owner confirmed in this conversation that the existing EAH Supabase project is being used for development and testing, not production, and explicitly authorized use of this project for the current test cycle. This supersedes the earlier same-project QA prohibition in the historical notes below. The authorization is scoped to the current development stage; it does not authorize public release or production deployment.

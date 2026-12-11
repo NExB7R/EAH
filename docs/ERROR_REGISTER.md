@@ -1,3 +1,15 @@
+## STANDING-RPC-PRIVACY-02 — 2026-12-11
+**الأولوية: P1 — الحالة: FIXED IN DEVELOPMENT DATABASE — pgTAP 38/38 PASS.**
+
+- كانت `public.can_interact(uuid)` تقبل UUID أي مستخدم وترجع حالة الالتزام وسبب التقييد وموعد انتهائه، مع EXECUTE للزائر والمستخدم المسجل. تم تقييدها بحيث المستخدم المسجل لا يفحص إلا حسابه، و`service_role` فقط يستطيع فحص حساب آخر بعد تحقق الخادم.
+- طبّقنا `20261211093457_can_interact_caller_scope` ثم تصحيح اختبار الدور ثم `20261211093925_can_interact_validate_service_jwt_claims`؛ النسخة النهائية تتحقق من `auth.jwt()->>'role'` باستخدام JWT claims الفعلية.
+- طبّقنا `20261211093517_tighten_standing_and_trigger_rpc_permissions`: صيانة انتهاء العقوبات وفحص Trigger أصبحت خدمة خادم فقط، ودالة إدارة الالتزام تتحقق من الأدمن والحساب المستهدف وحالة الإجراء وتستخدم row lock، ودوال الـTriggers لم تعد قابلة للاستدعاء المباشر من المتصفح.
+- pgTAP: **9/9** لاختبار خصوصية `can_interact` (بما في ذلك own account / other account / valid service-role JWT) و**29/29** لاختبار صلاحيات الصيانة والدوال وبقاء الـTriggers متصلة.
+- Supabase Advisor: تحذيرات anon SECURITY DEFINER انخفضت من 14 إلى 9، وتحذيرات mutable search_path من 5 إلى 0. لا تزال 66 وظيفة SECURITY DEFINER متاحة للمستخدم المسجل، ويجب تدقيقها حسب الاستخدام بدل سحب صلاحياتها دفعة واحدة.
+- المتبقي: leaked-password protection disabled، و4 auth RLS init-plan warnings، و149 multiple permissive-policy warnings. لا نسجلها كإصلاحات مكتملة.
+- لم تتغير بيانات الأنشطة أو الاشتراكات: 50 نشاطًا و3 اشتراكات، مع تطابق البصمة الكاملة قبل/بعد.
+- CI المحدث بعد إضافة ملفات هذه الترحيلات والاختبارات لم يُنفّذ بعد. لا يوجد Deploy أو تعديل أقفال الاستضافة.
+
 ## BUSINESS-OWNER-LINK-AUTO-TRIAL-TRIGGER-01 — 2026-12-11
 **الأولوية: P1 — الحالة: FIXED IN DEVELOPMENT DATABASE — DATABASE REGRESSION 3/3 PASS; SELLER END-TO-END LINKING PENDING.**
 

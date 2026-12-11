@@ -1,6 +1,7 @@
 -- Regression coverage for caller-scoped can_interact(uuid).
--- Run only on the dedicated non-production database used by the RLS workflow.
+-- Run after the can_interact migrations in the owner-authorized development/test database.
 BEGIN;
+SET LOCAL search_path TO extensions, public;
 
 SELECT plan(9);
 
@@ -38,13 +39,18 @@ SELECT ok(
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) > 0
   AND position('auth.uid()' IN
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) > 0
+  AND position('auth.role()' IN
+    pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) = 0
   AND position('user_roles' IN
     pg_get_functiondef('public.can_interact(uuid)'::regprocedure)) = 0,
-  'only the caller or trusted service_role can inspect a target'
+  'only the caller or trusted service_role JWT can inspect a target'
 );
 
-SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
-SELECT set_config('request.jwt.claim.role', 'authenticated', true);
+SELECT set_config(
+  'request.jwt.claims',
+  '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}',
+  true
+);
 SET LOCAL ROLE authenticated;
 
 SELECT lives_ok(
@@ -61,13 +67,12 @@ SELECT throws_ok(
 
 RESET ROLE;
 
-SELECT set_config('request.jwt.claim.sub', '', true);
-SELECT set_config('request.jwt.claim.role', 'service_role', true);
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 SET LOCAL ROLE service_role;
 
 SELECT lives_ok(
   $$ SELECT public.can_interact('33333333-3333-4333-8333-333333333333'::uuid) $$,
-  'the trusted service role may inspect a target for server-side health checks'
+  'a valid service_role JWT may inspect a target for server-side checks'
 );
 
 RESET ROLE;
