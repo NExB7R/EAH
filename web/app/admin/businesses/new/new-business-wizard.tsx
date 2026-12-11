@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeftIcon, AlertIcon, CheckCircleIcon } from '@/components/icons'
 import { useDraft } from '@/lib/hooks/use-draft'
+import { getPreferredScrollBehavior } from '@/lib/utils/motion'
 import { isEgyptianMobileNumber } from '@/lib/phone-validation'
 import { createBusiness } from '../actions'
 import BasicsStep from './basics-step'
@@ -154,12 +155,12 @@ export default function NewBusinessWizard({
   const next = () => {
     if (!validateStep(step)) return
     setStep((s) => Math.min(s + 1, STEPS.length - 1))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() })
   }
 
   const back = () => {
     setStep((s) => Math.max(0, s - 1))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() })
   }
 
   const jumpTo = (index: number) => {

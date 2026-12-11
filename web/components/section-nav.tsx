@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { NAV_ITEMS } from '@/lib/nav-items'
+import { getPreferredScrollBehavior } from '@/lib/utils/motion'
 import styles from './section-nav.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -22,7 +23,7 @@ export default function SectionNav({ activeKey }: Props) {
     if (!el || !nav) return
     // scroll active into center of nav (بدون animation دائمة)
     const target = el.offsetLeft - nav.clientWidth / 2 + el.clientWidth / 2
-    nav.scrollTo({ left: target, behavior: 'smooth' })
+    nav.scrollTo({ left: target, behavior: getPreferredScrollBehavior() })
   }, [activeKey])
 
   return (

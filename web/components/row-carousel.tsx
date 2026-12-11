@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMounted, useMediaQuery } from '@/lib/hooks/use-mounted'
+import { getPreferredScrollBehavior } from '@/lib/utils/motion'
 import { ChevronLeftIcon, ChevronRightIcon } from './icons'
 import styles from './row-carousel.module.css'
 
@@ -58,7 +59,7 @@ export default function RowCarousel({ children, accent, intervalMs = 10000 }: Pr
     const amount = el.clientWidth * 0.85
     const isRTL = getComputedStyle(el).direction === 'rtl'
     const sign = isRTL ? -1 : 1
-    el.scrollBy({ left: dir * sign * amount, behavior: 'smooth' })
+    el.scrollBy({ left: dir * sign * amount, behavior: getPreferredScrollBehavior() })
   }, [])
 
   const autoStep = useCallback(() => {
@@ -68,7 +69,7 @@ export default function RowCarousel({ children, accent, intervalMs = 10000 }: Pr
     if (max < 4) return
     const current = Math.abs(el.scrollLeft)
     if (current >= max - 10) {
-      el.scrollTo({ left: 0, behavior: 'smooth' })
+      el.scrollTo({ left: 0, behavior: getPreferredScrollBehavior() })
     } else {
       step(1)
     }

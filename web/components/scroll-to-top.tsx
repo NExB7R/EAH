@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { ChevronLeftIcon } from './icons'
+import { getPreferredScrollBehavior } from '@/lib/utils/motion'
 import styles from './scroll-to-top.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -25,7 +26,7 @@ export default function ScrollToTop() {
   }, [])
 
   const scrollUp = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() })
   }
 
   return (

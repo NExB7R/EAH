@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { CheckCircleIcon, AlertIcon, PhoneIcon, WhatsAppIcon, ClockIcon, ShieldCheckIcon } from '@/components/icons'
 import { updateOrderStatus } from './actions'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
+import { getPreferredScrollBehavior } from '@/lib/utils/motion'
 import styles from './orders.module.css'
 import OrderAttachments from '@/components/order-attachments'
 
@@ -132,7 +133,7 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
 
   useEffect(() => {
     if (isHighlighted && ref.current) {
-      ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      ref.current.scrollIntoView({ behavior: getPreferredScrollBehavior(), block: 'center' })
     }
   }, [isHighlighted])
 

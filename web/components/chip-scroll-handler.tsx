@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { getPreferredScrollBehavior } from '@/lib/utils/motion'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Chip Scroll Handler
@@ -47,9 +48,8 @@ export default function ChipScrollHandler({ target }: Props) {
 
       completed = true
       stopWatching()
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       element.scrollIntoView({
-        behavior: reduceMotion ? 'auto' : 'smooth',
+        behavior: getPreferredScrollBehavior(),
         block: 'start',
       })
       return true

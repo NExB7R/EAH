@@ -15,6 +15,7 @@ import OrderModal from './order-modal'
 import BusinessShareModal from './business-share-modal'
 import { toggleFollow, toggleFavorite } from '@/app/activities/actions'
 import { enqueue } from '@/lib/offline/queue'
+import { getPreferredScrollBehavior } from '@/lib/utils/motion'
 import type { ContactOption } from '@/lib/data/business-detail'
 import { normalizePhoneDestination, normalizeWhatsAppDestination } from '@/lib/data/contact-availability-utils'
 import styles from './business-actions.module.css'
@@ -226,7 +227,7 @@ export default function BusinessActions({
 
     if (!target) return
     target.click()
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    target.scrollIntoView({ behavior: getPreferredScrollBehavior(), block: 'center' })
   }
 
   // ─── Share (opens modal — all platforms + QR) ───
