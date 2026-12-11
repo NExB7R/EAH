@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import QaBusinessInteractions from './qa-business-interactions'
 
@@ -87,7 +87,7 @@ describe('QA business interaction sandbox', () => {
     expect(dialog).toBeInTheDocument()
     expect(closeButton).toHaveFocus()
 
-    fireEvent.click(screen.getByRole('img', { name: 'صورة توضيحية لنشاط اختباري' }))
+    fireEvent.click(within(dialog).getByRole('img', { name: 'صورة توضيحية لنشاط اختباري' }))
     expect(dialog).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'Tab' })
     expect(closeButton).toHaveFocus()
