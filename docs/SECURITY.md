@@ -1,8 +1,8 @@
 ## Public discovery and private configuration RPC hardening — 2026-12-11
 
-- Applied `20261211100312_harden_public_discovery_and_private_configuration_rpcs` and `20261211100405_deduplicate_public_follower_count_inputs`.
+- Applied `20261211100312_harden_public_discovery_and_private_configuration_rpcs`, `20261211100405_deduplicate_public_follower_count_inputs`, and `20261211100647_cap_follower_count_inputs_with_ordinality`.
 - Public `search_businesses(...)` has pinned `pg_catalog, public` search_path and returns only published businesses excluding `qa-test-*`, `demo-*`, and `eah-qa-test-*`.
-- Follower-count RPCs only count published non-QA businesses. Batch input is capped at 100 IDs, nulls are ignored, duplicate IDs are removed.
+- Follower-count RPCs only count published non-QA businesses. Batch input is capped at 100 IDs by ordinality (without assuming array lower bounds), nulls are ignored, and duplicate IDs are removed.
 - `has_feature(uuid,text)` and `get_referral_settings()` had no application call sites and expose subscription/incentive configuration. Direct browser EXECUTE was revoked; service_role retains access.
 - `get_active_ad(...)` remains public for ad delivery, with pinned search_path. `auth_is_admin()` and `is_admin()` remain callable because existing public-targeted RLS policies use them; they return only authorization state.
 - pgTAP passed **12/12** against the development database.

@@ -86,7 +86,7 @@ Verification:
 
 
 ## Public discovery and configuration RPC hardening
-- Applied `20261211100312_harden_public_discovery_and_private_configuration_rpcs` and `20261211100405_deduplicate_public_follower_count_inputs`.
+- Applied `20261211100312_harden_public_discovery_and_private_configuration_rpcs`, `20261211100405_deduplicate_public_follower_count_inputs`, and `20261211100647_cap_follower_count_inputs_with_ordinality`.
 - Public search/follower-count functions exclude unpublished and QA/demo businesses; batch follower counts deduplicate IDs and cap processing at 100.
 - Unused `has_feature(uuid,text)` and `get_referral_settings()` RPCs are now service-role only. Public ad delivery remains available but uses a pinned search_path.
 - pgTAP **12/12 pass**. Data remains 50 businesses (fingerprint `30385aa095bb5df0317d1ec24e77649f`) and 3 subscriptions (fingerprint `407254bb66106b8d6823bb98eeae2ef8`).
