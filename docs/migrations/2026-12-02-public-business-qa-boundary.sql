@@ -1,7 +1,6 @@
 -- Public visibility boundary for parent activities, offers, media and contact methods.
--- Apply only after a verified private backup and exact project confirmation.
--- Accepted target: dedicated QA, or owner-approved same-project EAH pre-launch mode.
--- Do not apply through CI to the EAH primary database.
+-- Apply only to a dedicated non-production QA database after its backup and approval.
+-- The primary EAH database is never a QA target; no same-project exception is allowed.
 BEGIN;
 
 -- Boolean-only parent visibility helper. It reveals no owner or business columns
@@ -19,6 +18,7 @@ AS $function$
     FROM public.businesses AS b
     WHERE b.id = p_business_id
       AND b.is_published IS TRUE
+      AND b.slug NOT ILIKE 'demo-%'
       AND b.slug NOT ILIKE 'qa-test-%'
       AND b.slug NOT ILIKE 'eah-qa-test-%'
   );
@@ -39,6 +39,7 @@ FOR SELECT
 TO anon
 USING (
   is_published = true
+  AND slug NOT ILIKE 'demo-%'
   AND slug NOT ILIKE 'qa-test-%'
   AND slug NOT ILIKE 'eah-qa-test-%'
 );
