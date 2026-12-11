@@ -1,3 +1,16 @@
+## متابعة PWA ومعاينة Netlify — 2026-12-11
+
+- **آخر كود:** `c0d06fbbcd3330a41ed4b2455bd9892a02a9b408`؛ تليه وثيقة التوثيق `3dcd2f9faffb1181bc7ea349f4d25c69413b761e`.
+- أُصلحت سياسة الصور: `https://images.unsplash.com` مضاف إلى `connect-src` بنطاق دقيق، ومخزن صور الـService Worker انتقل من v2 إلى v3 مع حذف القديم عند التفعيل.
+- أضيف اختبار لقبول Unsplash في قائمة الصور العامة، وأصبح تسجيل Service Worker يستخدم `updateViaCache: 'none'` لإعادة التحقق من ملف العامل وعدم الاعتماد على كاش قديم.
+- **CI على كود SHA أعلاه:** TypeScript وESLint وPrettier للملفات المعدلة وStylelint PASS؛ CodeQL وInvariants وContext Map PASS. Webpack Build ما زال قيد التنفيذ عند آخر مراجعة.
+- وظيفة `rls-tests` اكتملت ولكن إعداد Supabase/pgTAP وتطبيق migrations واختبارات RLS تم **SKIPPED** لعدم توفر قاعدة QA منفصلة. لا تعتبر اختبارات DB ناجحة.
+- **Manifest 401:** لا يوجد دليل على أنه من Middleware؛ المسار عام خارج بادئات المصادقة. Netlify يوثق انتهاء جلسة SSO بعد ساعة وترويسة `Netlify-Site-Protection-Expires-In`. يجب فحص Response Headers/Request ID من جلسة المتصفح المحمية قبل تقرير السبب. لا تغيّر Site Protection ولا تفتح المعاينة.
+- اختبار الوصول الخارجي إلى رابط المعاينة غير متاح من بيئة الفحص الحالية، ولم يُؤكد أن Netlify أنهى Branch Deploy بعد هذه الـcommits. لا يوجد نشر يدوي أو Production deploy.
+- لا تغييرات على Supabase أو Auth أو Storage أو بياناتها.
+
+---
+
 ## استكمال مراجعة العزل والواجهة — 2026-12-11
 
 - تمت إضافة حارس QA يرفض قاعدة Supabase الأساسية لـEAH نهائيًا، حتى لو تطابق معها allow-list أو تم تمرير متغيرات same-project/Backup القديمة. أزيلت هذه المتغيرات من Seeder وCleanup وPlaywright E2E والأنواع.
