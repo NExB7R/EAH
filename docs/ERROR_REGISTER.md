@@ -1,3 +1,14 @@
+## DB-CHILD-BRANCH-LOCATION-07 — 2026-12-11
+**الأولوية: P2 — POLICY HARDENING STAGED; NO CURRENT CHILD ROWS; QA RUNTIME TEST BLOCKED.**
+
+- Live policy catalog inspection found `business_branches.branches_public_read` and `business_locations.bl_read_public` relied on a published-parent check but did not explicitly use `private.is_public_non_qa_business`, unlike the active offer, media, contact, review and comment policies.
+- Read-only row counts showed `business_branches = 0` and `business_locations = 0`, including zero QA-linked rows. An anonymous direct branch query failed closed with a parent-table permission error; no branch/location disclosure was established. Do not classify this as a confirmed live data leak.
+- Added Git-only migration `web/supabase/migrations/20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`. It scopes public reads to the shared non-QA parent helper, keeps branch reads active-only, and preserves owner/admin private reads and writes.
+- Added `web/supabase/tests/branch-location-qa-visibility.test.sql` (12 assertions) for anon/authenticated visibility, genuine public rows, synthetic prefixes and owner/admin policy preservation.
+- CI migration chain now includes `20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql` before migrations depending on its private helper, plus the new branch/location migration and test. The RLS job still skips all database execution because no dedicated non-production QA project is configured. Neither migration nor test has been applied/run.
+
+---
+
 ## DB-BUSINESSES-DIRECT-SELECT-06 — 2026-12-11
 **الأولوية: P1 — CONFIRMED LIVE ROW EXPOSURE; FIX STAGED; RUNTIME VERIFICATION BLOCKED BY ISOLATED QA.**
 
