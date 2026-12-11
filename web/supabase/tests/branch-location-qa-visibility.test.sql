@@ -1,7 +1,7 @@
 -- Branch and location rows must inherit the published, non-QA parent boundary.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(10);
+SELECT plan(12);
 
 DO $$
 DECLARE
@@ -140,6 +140,20 @@ SELECT is(
    WHERE business_id = ANY(current_setting('test.eah_branch_location_qa_ids')::uuid[])),
   0,
   'authenticated non-owners cannot read locations under QA/demo parents'
+);
+SELECT is(
+  (SELECT count(id)::integer
+   FROM public.business_branches
+   WHERE business_id = current_setting('test.eah_branch_location_public_id')::uuid),
+  1,
+  'authenticated buyers retain branch reads for genuine public parents'
+);
+SELECT is(
+  (SELECT count(id)::integer
+   FROM public.business_locations
+   WHERE business_id = current_setting('test.eah_branch_location_public_id')::uuid),
+  1,
+  'authenticated buyers retain location reads for genuine public parents'
 );
 
 SELECT * FROM finish();
