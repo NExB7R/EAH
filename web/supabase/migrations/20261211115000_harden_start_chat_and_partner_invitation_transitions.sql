@@ -21,7 +21,15 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'reason', 'invalid_body');
   END IF;
 
-  IF NOT public.is_public_non_qa_business(p_business_id) THEN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.businesses AS business_row
+    WHERE business_row.id = p_business_id
+      AND business_row.is_published IS TRUE
+      AND business_row.slug NOT ILIKE 'demo-%'
+      AND business_row.slug NOT ILIKE 'qa-test-%'
+      AND business_row.slug NOT ILIKE 'eah-qa-test-%'
+  ) THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'business_not_found');
   END IF;
 
