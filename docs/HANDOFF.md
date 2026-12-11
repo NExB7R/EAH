@@ -45,7 +45,7 @@ See `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md` for the full audit and o
 ## أحدث تسليم — الموردون، الخرائط، AI والجودة — 2026-12-05
 
 - آخر SHA للكود اجتاز Quality Gate وCodeQL وInvariants وContext Map هو `c4b0472af2b20b3c63bef75f9573846e248e8131`: Quality Gate [47561974006](https://github.com/NExB7R/EAH/actions/runs/47561974006)، CodeQL [47561974080](https://github.com/NExB7R/EAH/actions/runs/47561974080)، Invariants [47561974001](https://github.com/NExB7R/EAH/actions/runs/47561974001)، وContext Map [47561974072](https://github.com/NExB7R/EAH/actions/runs/47561974072) نجحت. الـmain الأحدث `a449f91b2004285399b9cbc18fa5a4db720a85de` يحتوي تعديلًا لاحقًا لتقليل حقول بحث الهاتف؛ Quality Gate [47562232713](https://github.com/NExB7R/EAH/actions/runs/47562232713) وCodeQL [47562232739](https://github.com/NExB7R/EAH/actions/runs/47562232739) كانا قيد التشغيل عند آخر مراجعة، وInvariants [47562232743](https://github.com/NExB7R/EAH/actions/runs/47562232743) وContext Map [47562232728](https://github.com/NExB7R/EAH/actions/runs/47562232728) كانا queued. لا تنسب نتائج SHA سابق إلى الأحدث.
-- وظيفة rls-tests في CI ما زالت تتخطى CLI وpgTAP وmigrations وRLS audit عند غياب SUPABASE_DB_URL المستهدف؛ هذا التخطي ليس نجاحًا لاختبارات قاعدة البيانات. خطة Same-project prelaunch تعمل محليًا بعد Backup وتطبيق migrations وpgTAP فقط.
+- وظيفة rls-tests في CI ما زالت تتخطى CLI وpgTAP وmigrations وRLS audit عند غياب SUPABASE_DB_URL المستهدف؛ هذا التخطي ليس نجاحًا لاختبارات قاعدة البيانات. تم إلغاء خطة same-project-prelaunch في 2026-12-11؛ كل اختبارات وكتابات قاعدة البيانات تتطلب مشروع QA منفصلًا كما هو موضح في أحدث قسم أعلى هذا الملف.
 - تحديثات سياسة الموردين والصفحة العامة والخصوصية بعد ذلك موجودة على main؛ تحقق دائمًا من طرف الفرع وأحدث CI قبل اعتماد أي تغيير.
 - الكود يسمح فقط بمزودي AI مباشرين (Groq أو Cerebras)؛ Gemini وOpenRouter ومضيف OpenRouter في CSP محذوفون. خرائط الأنشطة تُبنى من الإحداثيات عبر OpenStreetMap؛ لا Google Maps URL نشط في التطبيق.
 - جرد Vercel project-level في 2026-12-05 وجد `OPENROUTER_API_KEY` في Production/Preview/Development، ولم يجد `GROQ_API_KEY` أو `CEREBRAS_API_KEY` أو `GEMINI_API_KEY`. هذا لا يشمل متغيرات الفريق المشتركة أو ملفات المالك المحلية أو GitHub Actions secrets؛ لا نجزم بحالة runtime قبل مراجعتها. لم نقرأ أي قيم سرية.
@@ -56,7 +56,9 @@ See `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md` for the full audit and o
 
 ---
 
-## قرار اختبار ما قبل الإطلاق على Supabase الحالي — 2026-12-05
+## سجل تاريخي ملغى: قرار اختبار ما قبل الإطلاق على Supabase الحالي — 2026-12-05
+
+> **للتوثيق التاريخي فقط — لا تُنفّذ خطوات هذا القسم.** أُلغي قرار same-project-prelaunch في 2026-12-11. قاعدة EAH الأساسية ممنوعة كهدف QA؛ لا Seed أو Cleanup أو E2E أو Migration أو Registry أو pgTAP عليها. القاعدة الحالية تتطلب مشروع Supabase غير إنتاجي مستقلًا، ولا يوجد مشروع QA متصل حاليًا.
 
 - EAH لم تدخل السوق بعد؛ استخدام مشروع Supabase الحالي للاختبار المحدود قرار متعمد لتجنب مشروع أو فرع مدفوع، وليس ادعاءً بوجود بيئة Production عامة.
 - Project Ref الحالي: `npmpiivmdksdirrumbmt`. هناك مشروع واحد فقط متصل.
@@ -170,7 +172,7 @@ See `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md` for the full audit and o
 2. أكمل تحديث أسماء الأدوار في `users-list.tsx` و`user-detail-actions.tsx` ورسائل Server Actions وreviews وorder modal، ملفًا واحدًا لكل patch. حافظ على role keys كما هي.
 3. ملفات مثل `help/page.tsx` و`roadmap/page.tsx` و`menu-drawer.tsx` و`about/presentation/presentation-client.tsx` و`api/admin/export/route.ts` وملفات admin المحددة ضمن خط أساس Prettier؛ لا تغيّرها قبل أن يمر فحص التنسيق للملف المتغير.
 4. خفّض دين Prettier الشامل من 171 ملفًا حتى الصفر على دفعات صغيرة؛ لا تُعطّل الفحص ولا تخفِ النتائج.
-5. أكمل إعداد same-project pre-launch الموثق: أنشئ Backup خاصًا، ثبّت Registry بعده، شغّل QA batch جديدة، ثم اختبر دورة النشاط ونظف الدفعة المسجلة فقط. لا تُنفذ pgTAP/RLS migrations غير المراجعة.
+5. لا تنفذ أي Seed أو Cleanup أو E2E أو Migration أو Registry أو pgTAP على قاعدة EAH الأساسية. لا توجد QA مستقلة مؤكدة؛ تبقى هذه الاختبارات BLOCKED حتى اعتماد مشروع QA غير إنتاجي منفصل وتشغيل بواباته.
 6. استكمل E2E على QA: إنشاء نشاط بلا مالك وبمالك اختياري، الصور والـrollback، المسودة والنشر، البحث والصفحة العامة وتجربة الهاتف.
 7. راجع الأسرار التاريخية مع مالك المشروع. أعد تقييم Vercel بعد 2026-12-15 ولا تنشر قبل إغلاق بوابات الجودة والاختبار.
 
@@ -179,7 +181,7 @@ See `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md` for the full audit and o
 1. اقرأ AGENTS.md وCONSTITUTION.md وHANDOFF.md وQUALITY_GATES.md.
 2. تحقق من آخر SHA على main وسجل commits والـworkflow runs الفعلية.
 3. راجع الملفات المتأثرة كاملة وسياق callsites والاختبارات قبل كتابة الكود.
-4. لا تنفذ أي كتابة Supabase خارج حارس same-project pre-launch وBackup وRegistry؛ لا تنشر على Vercel قبل 2026-12-15.
+4. لا تنفذ أي كتابة أو اختبار قاعدة بيانات على EAH الأساسية؛ استخدم مشروع QA منفصلًا بعد موافقته واجتياز Backup/RLS/pgTAP. لا تنشر على أي مزود دون طلب صريح من المالك.
 5. نفّذ الفحوص على SHA المراد اعتماده وسجل النتائج الحقيقية.
 6. حدّث PROGRESS.md وERROR_REGISTER.md عند تغييرات الحالة.
 
