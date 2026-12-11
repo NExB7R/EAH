@@ -83,3 +83,11 @@ Verification:
 - Existing rows are unchanged. Businesses 50 / hash `30385aa095bb5df0317d1ec24e77649f`; subscriptions 3 / hash `407254bb66106b8d6823bb98eeae2ef8`; site_designs 1 with draft_data; all affected content/reaction child tables remain at 0 rows.
 - Advisor: anonymous SECURITY DEFINER 8; authenticated SECURITY DEFINER 65; mutable search_path 0; auth RLS initplan 0; multiple permissive policies 139. Leaked-password protection remains an account plan setting and is not changed here.
 
+
+
+## Public discovery and configuration RPC hardening
+- Applied `20261211100312_harden_public_discovery_and_private_configuration_rpcs` and `20261211100405_deduplicate_public_follower_count_inputs`.
+- Public search/follower-count functions exclude unpublished and QA/demo businesses; batch follower counts deduplicate IDs and cap processing at 100.
+- Unused `has_feature(uuid,text)` and `get_referral_settings()` RPCs are now service-role only. Public ad delivery remains available but uses a pinned search_path.
+- pgTAP **12/12 pass**. Data remains 50 businesses (fingerprint `30385aa095bb5df0317d1ec24e77649f`) and 3 subscriptions (fingerprint `407254bb66106b8d6823bb98eeae2ef8`).
+- Advisor: anon SECURITY DEFINER 6; authenticated SECURITY DEFINER 63; mutable search_path 0; RLS initplan 0; multiple permissive policies 139.

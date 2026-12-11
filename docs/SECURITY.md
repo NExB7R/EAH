@@ -1,3 +1,14 @@
+## Public discovery and private configuration RPC hardening — 2026-12-11
+
+- Applied `20261211100312_harden_public_discovery_and_private_configuration_rpcs` and `20261211100405_deduplicate_public_follower_count_inputs`.
+- Public `search_businesses(...)` has pinned `pg_catalog, public` search_path and returns only published businesses excluding `qa-test-*`, `demo-*`, and `eah-qa-test-*`.
+- Follower-count RPCs only count published non-QA businesses. Batch input is capped at 100 IDs, nulls are ignored, duplicate IDs are removed.
+- `has_feature(uuid,text)` and `get_referral_settings()` had no application call sites and expose subscription/incentive configuration. Direct browser EXECUTE was revoked; service_role retains access.
+- `get_active_ad(...)` remains public for ad delivery, with pinned search_path. `auth_is_admin()` and `is_admin()` remain callable because existing public-targeted RLS policies use them; they return only authorization state.
+- pgTAP passed **12/12** against the development database.
+- Current database contains 50 published QA fixtures and 0 genuine public business rows; public search correctly excludes all fixtures until a real business is published.
+- Advisor: anonymous SECURITY DEFINER **6**, authenticated SECURITY DEFINER **63**, mutable search_path **0**, auth RLS initplan **0**, multiple permissive policies **139**.
+
 ## Public child-resource privacy and parent visibility — 2026-12-11
 
 - Applied migrations `20261211095233_scope_public_child_resources_and_hide_site_design_drafts`, `20261211095336_grant_server_read_for_comment_projection_and_notifications`, `20261211095426_revoke_public_execution_of_private_media_helpers`, and `20261211095509_preserve_self_removal_for_hidden_business_engagements`.
