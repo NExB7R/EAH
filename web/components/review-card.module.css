@@ -101,7 +101,7 @@
   padding: 5px 12px;
   border-radius: var(--radius-8);
   cursor: pointer;
-  transition: all 180ms ease;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
   font-family: inherit;
 }
 

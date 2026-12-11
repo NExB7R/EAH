@@ -490,7 +490,7 @@
   font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 150ms var(--ease);
+  transition: color 150ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 150ms var(--ease), opacity 150ms var(--ease);
 }
 
 .filterTab:hover {

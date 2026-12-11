@@ -71,7 +71,7 @@
   font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
   flex-shrink: 0;
 }
 

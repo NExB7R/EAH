@@ -11,7 +11,7 @@
   border-radius: var(--radius-22);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.7), rgba(10, 7, 20, 0.9));
   border: 1.5px solid var(--purple-2-22);
-  transition: all 240ms var(--ease);
+  transition: color 240ms var(--ease), background 240ms var(--ease), border-color 240ms var(--ease), box-shadow 240ms var(--ease), transform 240ms var(--ease), opacity 240ms var(--ease);
 }
 
 .card:hover {
@@ -182,7 +182,7 @@
   background: linear-gradient(135deg, var(--purple-light), var(--purple-primary));
   text-decoration: none;
   box-shadow: 0 0 18px rgba(168, 85, 247, 0.4);
-  transition: all 200ms var(--ease);
+  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
   margin-top: auto;
 }
 
