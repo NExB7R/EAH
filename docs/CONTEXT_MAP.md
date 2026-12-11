@@ -383,7 +383,7 @@
 | `logging/audit.ts` | logAudit | EAH — Audit Log Helper (Admin actions) |
 | `logging/client.ts` | reportError | EAH — Client-side error reporter |
 | `logging/errors.ts` | logError, captureException | EAH — System Error Logging |
-| `map-links.ts` | normalizeGoogleMapsUrl, buildGoogleMapsDirectionsUrl | Accept only actual Google Maps destinations; arbitrary map URLs are not rendered. |
+| `map-links.ts` | normalizeGoogleMapsUrl, buildGoogleMapsDirectionsUrl | Accept only recognizable Google Maps links; never trust arbitrary goo.gl short links. |
 | `nav-items.ts` | NAV_ITEMS | EAH — Section Nav Items |
 | `navigation/public-chrome.ts` | shouldRenderPublicChrome | — |
 | `notifications/admin-health-alerts.ts` | buildAdminHealthAlert | — |
