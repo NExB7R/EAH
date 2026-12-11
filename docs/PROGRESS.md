@@ -1,3 +1,13 @@
+## تثبيت حدود بيئة QA وتوحيد تعليمات الأمان — 2026-12-11
+
+- كشفت المراجعة تعارضًا خطيرًا بين تعليمات قديمة ما زالت تسمح بـ`same-project-prelaunch` وبين السياسة الأحدث التي تمنع قاعدة EAH الأساسية نهائيًا كهدف QA.
+- تم توحيد التعليمات في `AGENTS.md` (commit `cc6842fb`)، و`docs/HANDOFF.md` (`09b727e8`)، و`docs/SECURITY.md` (`b1bf3bcf`)، و`docs/TEST_ENVIRONMENT.md` (`b2db668e`). احتُفظ بالتغييرات السابقة كسجل تاريخي مع منع تنفيذها.
+- القاعدة الحالية: لا Seeder أو Cleanup أو Playwright E2E أو QA migrations أو Fixture Registry أو pgTAP على قاعدة EAH الأساسية. كل ذلك يتطلب مشروع Supabase منفصلًا غير إنتاجي بهوية ومفاتيح مستقلة وBackup واختبارات RLS/pgTAP وموافقة المالك.
+- لا توجد قاعدة QA مستقلة مؤكدة حاليًا؛ لذلك تظل هذه العمليات BLOCKED/UNVERIFIED. لم تُنفذ أي كتابة أو Migration أو Seed أو Cleanup على Supabase خلال هذه المراجعة، ولم تتغير Auth أو Storage أو الأسرار أو إعدادات الاستضافة.
+- آخر كود تطبيق ما زال `c0d06fbbcd3330a41ed4b2455bd9892a02a9b408`، وCI السابق عليه PASS: 730/730 اختبارًا، مع نجاح CodeQL وInvariants وContext Map. وظيفة RLS/pgTAP في CI ظلت SKIPPED لغياب QA مستقلة. التحديثات الأربعة أعلاه توثيقية فقط، ولم تُرجع GitHub Actions تشغيلًا جديدًا على آخر commit توثيقي عند الفحص.
+
+---
+
 ## متابعة PWA ومعاينة Netlify — 2026-12-11
 
 - **آخر كود:** `c0d06fbbcd3330a41ed4b2455bd9892a02a9b408`؛ تليه وثيقة التوثيق `3dcd2f9faffb1181bc7ea349f4d25c69413b761e`.
