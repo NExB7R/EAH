@@ -1,21 +1,25 @@
 import { isValidMapCoordinates, type MapCoordinates } from './openstreetmap'
 
-const GOOGLE_MAP_HOSTS = ['google.com', 'google.com.eg', 'goo.gl']
+const GOOGLE_DOMAINS = ['google.com', 'google.com.eg']
 
-/** Accept only actual Google Maps destinations; arbitrary map URLs are not rendered. */
+/** Accept only recognizable Google Maps links; never trust arbitrary goo.gl short links. */
 export function normalizeGoogleMapsUrl(value: string | null | undefined): string | null {
   if (!value?.trim()) return null
   try {
     const url = new URL(value.trim())
     const hostname = url.hostname.toLowerCase()
-    const trusted = GOOGLE_MAP_HOSTS.some((host) => hostname === host || hostname.endsWith('.' + host))
-    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || !trusted || url.username || url.password) return null
+    const googleDomain = GOOGLE_DOMAINS.find((domain) => hostname === domain || hostname.endsWith('.' + domain))
+    const isMapsSubdomain = Boolean(googleDomain && hostname.startsWith('maps.'))
+    const isMapsPath = Boolean(googleDomain && (hostname === googleDomain || hostname === 'www.' + googleDomain) && url.pathname.startsWith('/maps'))
+    const isMapsShortLink = hostname === 'goo.gl' && /^\/maps(?:\/|$)/.test(url.pathname)
+    const isAppMapsShortLink = hostname === 'maps.app.goo.gl'
+    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || !(isMapsSubdomain || isMapsPath || isMapsShortLink || isAppMapsShortLink) || url.username || url.password) return null
     url.protocol = 'https:'
     return url.toString()
   } catch { return null }
 }
 
-/** Prefer exact coordinates; use the published address only when coordinates are absent. */
+/** Prefer exact coordinates; use a published address only when coordinates are absent. */
 export function buildGoogleMapsDirectionsUrl(coordinates: MapCoordinates | null | undefined, address: string | null | undefined): string | null {
   const destination = isValidMapCoordinates(coordinates)
     ? String(coordinates.lat) + ',' + String(coordinates.lng)

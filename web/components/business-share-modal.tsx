@@ -69,8 +69,14 @@ export default function BusinessShareModal({ open, onClose, url, title }: Props)
   const handleNativeShare = async () => {
     if (!links) { setShareStatus('رابط المشاركة غير صالح.'); return }
     if (typeof navigator.share !== 'function') {
-      await handleCopy()
-      setShareStatus('قائمة مشاركة الجهاز غير متاحة؛ تم نسخ الرابط لتشاركه يدويًا.')
+      try {
+        await copyText(links.copyText)
+        setCopied(true)
+        setShareStatus('قائمة مشاركة الجهاز غير متاحة؛ تم نسخ الرابط لتشاركه يدويًا.')
+      } catch {
+        setCopied(false)
+        setShareStatus('قائمة مشاركة الجهاز غير متاحة والنسخ لم ينجح. انسخ الرابط يدويًا.')
+      }
       return
     }
     try {

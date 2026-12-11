@@ -13,13 +13,17 @@ describe('Google Maps links', () => {
     expect(buildGoogleMapsDirectionsUrl(null, ' ')).toBeNull()
     expect(buildGoogleMapsDirectionsUrl({ lat: 95, lng: 31 }, null)).toBeNull()
   })
-  it('accepts Google Maps hosts and upgrades old HTTP links', () => {
+  it('accepts Google Maps URLs and upgrades old HTTP links', () => {
     expect(normalizeGoogleMapsUrl('http://maps.google.com/maps?q=shibin')).toBe('https://maps.google.com/maps?q=shibin')
+    expect(normalizeGoogleMapsUrl('https://www.google.com/maps/place/Shibin')).toBe('https://www.google.com/maps/place/Shibin')
     expect(normalizeGoogleMapsUrl('https://maps.app.goo.gl/example')).toBe('https://maps.app.goo.gl/example')
+    expect(normalizeGoogleMapsUrl('https://goo.gl/maps/example')).toBe('https://goo.gl/maps/example')
   })
-  it('rejects unsafe or non-Google destinations', () => {
+  it('rejects unsafe, non-map, and arbitrary short-link destinations', () => {
     expect(normalizeGoogleMapsUrl('https://attacker.example/map')).toBeNull()
     expect(normalizeGoogleMapsUrl('https://google.com.attacker.example/maps')).toBeNull()
+    expect(normalizeGoogleMapsUrl('https://goo.gl/anything')).toBeNull()
+    expect(normalizeGoogleMapsUrl('https://google.com/search?q=maps')).toBeNull()
     expect(normalizeGoogleMapsUrl('javascript:alert(1)')).toBeNull()
     expect(normalizeGoogleMapsUrl('https://user:pass@maps.google.com')).toBeNull()
   })

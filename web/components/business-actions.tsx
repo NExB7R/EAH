@@ -117,7 +117,8 @@ export default function BusinessActions({
         setContactMessage('رقم واتساب غير صحيح.')
         return
       }
-      window.location.href = `https://wa.me/${normalized}`
+      const message = `السلام عليكم، وصلت لكم من منصة EAH بخصوص ${businessName}.`
+      window.location.href = `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`
     } catch {
       setContactMessage('تعذر جلب بيانات التواصل. جرّب تاني.')
     } finally {

@@ -140,7 +140,9 @@ export const getPublicContactSettings = unstable_cache(
     }
 
     const digits = normalizeWhatsAppNumber(settings.support_whatsapp)
-    const supportWhatsappUrl = digits ? `https://wa.me/${digits}` : null
+    const supportWhatsappUrl = digits
+      ? `https://wa.me/${digits}?text=${encodeURIComponent('مرحبًا، أحتاج مساعدة بخصوص منصة EAH.')}`
+      : null
     const whatsappChannelUrl = safeHttpsUrl(settings.whatsapp_channel_url, ['whatsapp.com'])
     const facebookUrl = safeHttpsUrl(settings.support_facebook_url, ['facebook.com', 'fb.com'])
     const instagramUrl = safeHttpsUrl(settings.support_instagram_url, ['instagram.com'])
