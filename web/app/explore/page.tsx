@@ -24,6 +24,7 @@ import type { PhoneSearchResult } from '@/lib/types/phone-search'
 import styles from './explore.module.css'
 import { isExploreCatalogueUnavailable } from '@/lib/search/explore-state'
 import { SITE_URL } from '@/lib/site-config'
+import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,7 +55,7 @@ export async function generateMetadata({
   const params = await searchParams
   const hasQueryState = Object.keys(params).length > 0
   const count = await getPublishedBusinessCount()
-  const indexable = !hasQueryState && count !== null && count > 0
+  const indexable = isPublicSearchIndexingEnabled() && !hasQueryState && count !== null && count > 0
 
   return {
     title: 'اكتشف',

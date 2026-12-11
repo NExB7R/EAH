@@ -10,6 +10,7 @@ import LoadMoreGrid from '@/components/load-more'
 import styles from './featured.module.css'
 
 import { SITE_URL } from '@/lib/site-config'
+import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 export async function generateMetadata({
   searchParams,
 }: {
@@ -17,7 +18,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams
   const count = await (getPublishedBusinessCount({ featuredOnly: true }))
-  const indexable = params.qaPreview !== '1' && count !== null && count > 0
+  const indexable = isPublicSearchIndexingEnabled() && params.qaPreview !== '1' && count !== null && count > 0
 
   return {
     title: 'EAH المميز',

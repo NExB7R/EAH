@@ -7,6 +7,7 @@ import { SunriseIcon } from '@/components/icons'
 import SectionLayout from '@/components/section-layout'
 
 import { SITE_URL } from '@/lib/site-config'
+import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 export async function generateMetadata({
   searchParams,
 }: {
@@ -14,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams
   const count = await (getPublishedBusinessCount({ newOnly: true }))
-  const indexable = params.qaPreview !== '1' && count !== null && count > 0
+  const indexable = isPublicSearchIndexingEnabled() && params.qaPreview !== '1' && count !== null && count > 0
 
   return {
     title: 'الجديد',
