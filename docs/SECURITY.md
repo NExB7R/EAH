@@ -4,6 +4,16 @@
 - Earlier owner-authorized development database changes recorded below are historical operations, not continuing permission for more writes or database tests on EAH. They do not replace isolated QA verification.
 - No dedicated non-production QA project is currently verified. Database mutation tests, isolated RLS/pgTAP and fixture journeys therefore remain BLOCKED/UNVERIFIED. Keep existing historical rows intact.
 
+## Server-only table read boundary review — 2026-12-11
+
+- Read-only PostgreSQL catalog inspection found `public.badge_catalog` and `public.standing_events` with RLS enabled, zero policies and no SELECT privilege for anon, authenticated or service_role. The badge reader was already behind application identity/target checks but could not query the catalog; admin standing history queried with a normal authenticated client and therefore could not read its protected table.
+- Source fix: `getStandingEvents()` now uses `createAdminServiceClient()`, which independently requires admin authorization and fails closed on errors.
+- Staged, Git-only migration: `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`. It grants SELECT only to service_role on those two tables, retains no browser SELECT grants, and does not grant INSERT/UPDATE/DELETE. Regression file: `web/supabase/tests/server-only-table-read-grants.test.sql` (14 assertions).
+- Neither migration nor pgTAP was applied/run. They require a dedicated non-production QA database; the primary EAH database remains forbidden as a QA target. Do not mark these table reads fixed at runtime until QA verification and separately approved application.
+- Live Advisor snapshot: 114 multiple-permissive-policy findings, 3 uncovered foreign keys (`business_subscriptions.approved_by`, `standing_events.admin_id`, `standing_events.user_id`), 70 unused-index findings and Leaked Password Protection disabled. No policies or indexes were removed, and Auth settings were not changed.
+- SQL inventory: 143 public and 15 private SECURITY DEFINER functions have fixed function-level search_path. Five public functions are executable by anon and 43 by authenticated; each requires its own caller/data-exposure review. The private schema's actual Data API exposure setting was not confirmed from the project dashboard, so do not assume it is or is not exposed based only on SQL catalog visibility.
+
+
 ## Public discovery and private configuration RPC hardening — 2026-12-11
 
 - Applied `20261211100312_harden_public_discovery_and_private_configuration_rpcs`, `20261211100405_deduplicate_public_follower_count_inputs`, and `20261211100647_cap_follower_count_inputs_with_ordinality`.
