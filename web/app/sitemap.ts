@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import { createServiceClient } from '@/lib/supabase/service'
 import { SITE_URL } from '@/lib/site-config'
 import { getActiveOfferCount, getPublishedBusinessCount } from '@/lib/data/businesses'
+import { AREAS, getActiveAreas } from '@/lib/data/areas'
+import { isIndexableAreaDirectory } from '@/lib/seo/area-directory'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Sitemap
@@ -32,26 +34,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: p.priority,
   }))
 
-  // businesses
-  const supabase = createServiceClient()
-  const { data: businesses } = await supabase
-    .from('businesses')
-    .select('slug, updated_at')
-    .eq('is_published', true)
-    .not('slug', 'ilike', 'demo-%')
-    .not('slug', 'ilike', 'qa-test-%')
-    .not('slug', 'ilike', 'eah-qa-test-%')
-    .order('is_verified', { ascending: false })
-    .order('rating_count', { ascending: false })
-    .order('rating_avg', { ascending: false })
-    .order('successful_orders', { ascending: false })
-    .limit(49900)
-
-  const [publishedCount, featuredCount, newCount, offersCount] = await Promise.all([
+  const [publishedCount, featuredCount, newCount, offersCount, activeAreas] = await Promise.all([
     getPublishedBusinessCount(),
     getPublishedBusinessCount({ featuredOnly: true }),
     getPublishedBusinessCount({ newOnly: true }),
     getActiveOfferCount(),
+    getActiveAreas(),
   ])
 
   const inventoryEntries: MetadataRoute.Sitemap = []
@@ -68,6 +56,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     inventoryEntries.push({ url: `${SITE_URL}/offers`, changeFrequency: 'daily', priority: 0.8 })
   }
 
+  const areaEntries: MetadataRoute.Sitemap = activeAreas
+    .filter((entry) => isIndexableAreaDirectory(entry.area, entry.count, AREAS))
+    .map((entry) => ({
+      url: `${SITE_URL}/areas/${encodeURIComponent(entry.area)}`,
+      changeFrequency: 'daily' as const,
+      priority: 0.8,
+    }))
+
+  // Keep one sitemap below the protocol's 50,000-URL ceiling, including new area pages.
+  const businessUrlLimit = Math.max(
+    0,
+    49900 - staticEntries.length - inventoryEntries.length - areaEntries.length,
+  )
+  const supabase = createServiceClient()
+  const { data: businesses } = await supabase
+    .from('businesses')
+    .select('slug, updated_at')
+    .eq('is_published', true)
+    .not('slug', 'ilike', 'demo-%')
+    .not('slug', 'ilike', 'qa-test-%')
+    .not('slug', 'ilike', 'eah-qa-test-%')
+    .order('is_verified', { ascending: false })
+    .order('rating_count', { ascending: false })
+    .order('rating_avg', { ascending: false })
+    .order('successful_orders', { ascending: false })
+    .limit(businessUrlLimit)
+
   const bizEntries: MetadataRoute.Sitemap = (businesses ?? []).map((b) => ({
     url: `${SITE_URL}/businesses/${encodeURIComponent(b.slug)}`,
     ...(b.updated_at ? { lastModified: new Date(b.updated_at) } : {}),
@@ -75,5 +90,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  return [...staticEntries, ...inventoryEntries, ...bizEntries]
+  return [...staticEntries, ...inventoryEntries, ...areaEntries, ...bizEntries]
 }
