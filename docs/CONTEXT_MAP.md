@@ -128,7 +128,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (115)
+## Components (116)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -215,6 +215,7 @@
 | `profile/profile-tabs.tsx` | ProfileTabs | — |
 | `profile/security-tab.tsx` | SecurityTab | — |
 | `push-toggle.tsx` | PushToggle | — |
+| `qa-business-interactions.test.tsx` | — | — |
 | `qa-business-interactions.tsx` | QaBusinessInteractions | — |
 | `review-card.tsx` | ReviewCard | — |
 | `review-form.tsx` | ReviewForm | — |
