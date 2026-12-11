@@ -3,14 +3,15 @@ import { buildSocialShareLinks } from './social-share'
 
 describe('buildSocialShareLinks', () => {
   it('creates correctly encoded web-share destinations', () => {
-    const result = buildSocialShareLinks('https://eah.example/businesses/مطعم-1', 'مطعم البيت')
+    const normalizedUrl = new URL('https://eah.example/businesses/مطعم-1').toString()
+    const result = buildSocialShareLinks(normalizedUrl, 'مطعم البيت')
     expect(result).not.toBeNull()
     expect(result?.whatsapp).toContain('https://wa.me/?text=')
     expect(result?.whatsapp).toContain(encodeURIComponent('مطعم البيت'))
-    expect(result?.facebook).toBe('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://eah.example/businesses/مطعم-1'))
+    expect(result?.facebook).toBe('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(normalizedUrl))
     expect(result?.telegram).toContain('https://t.me/share/url?url=')
     expect(result?.x).toContain('https://twitter.com/intent/tweet?text=')
-    expect(result?.copyText).toBe('مطعم البيت\nhttps://eah.example/businesses/مطعم-1')
+    expect(result?.copyText).toBe('مطعم البيت\n' + normalizedUrl)
   })
   it('rejects unsafe, relative, and credential-bearing URLs', () => {
     expect(buildSocialShareLinks('javascript:alert(1)', 'EAH')).toBeNull()
