@@ -75,6 +75,7 @@ export EAH_E2E_ADMIN_PHONE="<dedicated-QA-super-admin-phone>"
 3. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
 4. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
 5. `docs/migrations/2026-12-05-phone-search-server-only-privacy.sql` — مقترحة فقط لتقييد RPC الهاتف بالخادم وإزالة درجات السمعة/العدادات الشخصية. تتطلب موافقة المالك على عقد البحث قبل التطبيق.
+6. `web/supabase/migrations/20261211113000_grant_server_reads_for_badges_and_standing_events.sql` — يمنح `service_role` صلاحية SELECT فقط على كتالوج الشارات وسجل العقوبات بعد حواجز هوية الأدمن/صاحب الحساب في طبقة الخادم، دون منح أي صلاحية قراءة للمتصفح أو صلاحية كتابة.
 
 هذه migrations تخفي الأنشطة المنشورة ذات البادئات الثلاث `demo-*` و`qa-test-*` و`eah-qa-test-*` من REST العام، وتطبق حد الأب على العروض والفروع والمواقع والوسائط وطرق التواصل وبقية الموارد التابعة، وتقوي صلاحيات RPC الحساسة. **القراءة المباشرة لجدول `businesses` عبر جلسة authenticated غير المالك أو الأدمن ستظل مقيدة** لحماية `owner_profile_id`; اكتشاف الأنشطة العامة للمشتري المسجل يتم عبر `search_businesses` وطبقة القراءة الخادمية، وليس عبر استعلام جدول خام من المتصفح.
 
@@ -82,10 +83,10 @@ export EAH_E2E_ADMIN_PHONE="<dedicated-QA-super-admin-phone>"
 
 ```bash
 psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;'
-pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/can-interact-scope.test.sql web/supabase/tests/public-qa-fixture-boundary.test.sql web/supabase/tests/phone-search-privacy.test.sql
+pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/can-interact-scope.test.sql web/supabase/tests/public-qa-fixture-boundary.test.sql web/supabase/tests/server-only-table-read-grants.test.sql
 ```
 
-اختبار `can-interact-scope.test.sql` يحتوي 9 assertions؛ واختبار `public-qa-fixture-boundary.test.sql` يحتوي 93 assertion بعد تصحيح plan وإضافة Sentinel لبادئة `demo-*`. مع 12 assertion لاختبار خصوصية الهاتف يصبح مجموع هذه الملفات الثلاثة 114 assertion. كل اختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته. يجب أن تنجح كلها؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
+اختبار `can-interact-scope.test.sql` يحتوي 9 assertions؛ واختبار `public-qa-fixture-boundary.test.sql` يحتوي 93 assertion بعد تصحيح plan وإضافة Sentinel لبادئة `demo-*`؛ واختبار `server-only-table-read-grants.test.sql` يحتوي 14 assertion لحدود قراءة الجداول عبر الخادم. المجموع المطلوب لهذه المجموعة هو 116 assertion. اختبار `phone-search-privacy.test.sql` (12 assertion) اختياري ولا يضاف إلا بعد اعتماد عقد خصوصية البحث بالهاتف ومراجعة migration المقترحة؛ عند اعتماده يصبح الإجمالي 128. كل اختبار ينشئ Sentinels داخل Transaction وينفذ `ROLLBACK` في نهايته. يجب أن تنجح جميع الاختبارات المطلوبة؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
 
 بعد نجاح RLS tests فقط، افتح SQL Editor في مشروع QA المنفصل ونفذ الملف الإضافي `docs/qa/fixture-registry.sql` مرة واحدة. لا تنفذه على EAH الأساسية. ينشئ جدولي Registry مع RLS، ويسحب صلاحيات `PUBLIC/anon/authenticated` ويمنح `service_role` فقط. لا ينشئ حسابات أو أنشطة ولا يحذف بيانات قائمة. تحقق من ظهور:
 `public.eah_qa_fixture_batches` و`public.eah_qa_fixture_records`.
