@@ -729,3 +729,16 @@
     transition: none;
   }
 }
+
+@media (hover: none) and (pointer: coarse) {
+  .contactItem:hover,
+  .mapBtn:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .galleryItem:hover .galleryImg,
+  .menuItem:hover .menuImg {
+    transform: none;
+  }
+}

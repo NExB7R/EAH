@@ -224,3 +224,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (hover: none) and (pointer: coarse) {
+  .card:hover {
+    transform: none;
+  }
+}

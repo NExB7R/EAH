@@ -278,4 +278,14 @@
   }
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .viewAll:hover,
+  .card:hover {
+    transform: none;
+    box-shadow: none;
+  }
 
+  .card:hover .image {
+    transform: none;
+  }
+}

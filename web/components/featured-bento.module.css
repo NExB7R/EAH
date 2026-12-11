@@ -278,4 +278,20 @@
   }
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .viewAll:hover {
+    transform: none;
+    box-shadow: none;
+  }
 
+  .arrow:hover {
+    transform: translateY(-50%) scale(1);
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 640px) and (hover: none) and (pointer: coarse) {
+  .arrow:hover {
+    transform: none;
+  }
+}

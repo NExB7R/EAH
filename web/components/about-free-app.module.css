@@ -230,3 +230,11 @@
     transform: none;
   }
 }
+
+@media (hover: none) and (pointer: coarse) {
+  .card:hover,
+  .btnPrimary:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
