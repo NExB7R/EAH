@@ -1650,3 +1650,13 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - تحقق ما بعد التطبيق: إجمالي سياسات public **234 → 232**؛ تحذير Multiple Permissive Policies **139 → 137**؛ لا توجد جداول public بلا RLS؛ البيانات ثابتة عند **50 نشاطًا و3 اشتراكات**.
 - لا تُدمج بقية السياسات المتداخلة آليًا؛ بعضها يفصل عمدًا بين وصول الأدمن والمالك وصاحب السجل والقراءة العامة. يجب تدقيق كل مجموعة وفق نموذج ملكية البيانات واختبارات السلوك.
 - لا يغلق هذا البند تحذيرات SECURITY DEFINER أو إعداد Leaked Password Protection أو اختبارات RLS الشاملة.
+
+
+## RLS-DUPLICATE-NOTIFICATION-ADMIN-01 — 2026-12-11
+
+**الأولوية: P3 — الحالة: FIXED IN DEVELOPMENT DATABASE + MIGRATION COMMITTED.**
+
+- أثبت فحص تعريفات الدوال أن `private.is_admin()` تستخدم `private.has_role(auth.uid(), 'super_admin')`، وهو نفس شرط دور المشرف الأعلى الذي كانت تنفذه سياسة `nt admin write`.
+- أزيلت السياسة القديمة مع الإبقاء على `notif_types_admin_all` (بـ`USING` و`WITH CHECK`)، وعلى `notif_types_public_read`. وضعت migration assertion تمنع تسجيل الترحيل إذا تغيرت الشروط المتوقعة.
+- التحقق: سياسات public **232 → 231**؛ تحذير Multiple Permissive Policies **137 → 122**؛ لا جداول public بلا RLS؛ البيانات لم تتغير (**50 نشاطًا، 3 اشتراكات**).
+- تبقى المجموعات الأخرى ذات شروط ومسؤوليات مختلفة، وتحذيرات SECURITY DEFINER وLeaked Password Protection مفتوحة للمراجعة.
