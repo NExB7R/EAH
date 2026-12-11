@@ -23,6 +23,7 @@ import { DEFAULT_FLAGS, getFeatureFlags } from '@/lib/features'
 import { getActiveAnnouncements } from '@/lib/data/announcements'
 import { getAllLiveStats } from '@/lib/data/live-stats'
 import { SITE_URL } from '@/lib/site-config'
+import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 import { getPublicContactSettings } from '@/lib/data/site-settings'
 import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
 import './globals.css'
@@ -30,6 +31,15 @@ import './globals.css'
 export const dynamic = 'force-dynamic'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
+const PUBLIC_INDEXING_ENABLED = isPublicSearchIndexingEnabled()
+const searchVerification: NonNullable<Metadata['verification']> = {
+  ...(process.env.GOOGLE_SITE_VERIFICATION?.trim()
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION.trim() }
+    : {}),
+  ...(process.env.BING_SITE_VERIFICATION?.trim()
+    ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION.trim() } }
+    : {}),
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -39,6 +49,8 @@ export const metadata: Metadata = {
   },
   description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
   manifest: '/manifest.webmanifest',
+  robots: PUBLIC_INDEXING_ENABLED ? { index: true, follow: true } : { index: false, follow: false },
+  ...(Object.keys(searchVerification).length > 0 ? { verification: searchVerification } : {}),
   appleWebApp: {
     capable: true,
     title: 'EAH',

@@ -3,7 +3,8 @@ import { headers } from 'next/headers'
 import styles from './home-sections.module.css'
 import EmptyState from '@/components/empty-state'
 import { StoreIcon } from '@/components/icons'
-import { homeMetadata, organizationJsonLd, websiteJsonLd } from './home-metadata'
+import { homeMetadata, buildOrganizationJsonLd, websiteJsonLd } from './home-metadata'
+import { getPublicContactSettings } from '@/lib/data/site-settings'
 import HomeHero from '@/components/home-hero'
 import SeasonalEditionBanner from '@/components/seasonal-edition-banner'
 import { resolveSeasonalEdition } from '@/lib/seasonal-edition'
@@ -62,6 +63,14 @@ type Props = {
 
 export default async function Home({ searchParams }: Props) {
   const params = await searchParams
+  const publicContacts = await getPublicContactSettings().catch(() => null)
+  const organizationData = buildOrganizationJsonLd([
+    publicContacts?.facebookUrl,
+    publicContacts?.instagramUrl,
+    publicContacts?.telegramUrl,
+    publicContacts?.tiktokUrl,
+    publicContacts?.whatsappChannelUrl,
+  ])
   const wantsCampaignPreview =
     params.campaignPreview === 'ramadan-2027' || params.campaignPreview === 'eid-fitr-2027'
   const previewSession =
@@ -87,7 +96,7 @@ export default async function Home({ searchParams }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c'),
+          __html: JSON.stringify(organizationData).replace(/</g, '\\u003c'),
         }}
       />
       <script

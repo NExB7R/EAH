@@ -53,15 +53,26 @@ export const organizationJsonLd = {
   },
 }
 
+export function buildOrganizationJsonLd(
+  socialProfiles: readonly (string | null | undefined)[] = [],
+) {
+  const sameAs = [...new Set(socialProfiles.flatMap((value) => {
+    if (!value?.trim()) return []
+    try {
+      const url = new URL(value)
+      return url.protocol === 'https:' && url.hostname ? [url.toString()] : []
+    } catch {
+      return []
+    }
+  }))]
+
+  return sameAs.length > 0 ? { ...organizationJsonLd, sameAs } : organizationJsonLd
+}
+
 export const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'EAH',
   url: SITE_URL,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: `${SITE_URL}/explore?q={search_term_string}`,
-    'query-input': 'required name=search_term_string',
-  },
   inLanguage: 'ar-EG',
 }

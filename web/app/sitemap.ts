@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { createServiceClient } from '@/lib/supabase/service'
 import { SITE_URL } from '@/lib/site-config'
+import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 import { getActiveOfferCount, getPublishedBusinessCount } from '@/lib/data/businesses'
 import { getActiveAreas } from '@/lib/data/areas'
 import {
@@ -15,6 +16,8 @@ import {
 export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!isPublicSearchIndexingEnabled()) return []
+
   // static
   const staticPaths = [
     { url: '/', priority: 1.0, changeFrequency: 'daily' as const },
