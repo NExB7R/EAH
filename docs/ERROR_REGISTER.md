@@ -36,7 +36,7 @@
 - `getStandingEvents()` كان يستخدم عميل authenticated عاديًا على `standing_events` الذي لا يمنح هذا الدور SELECT. عُدل المصدر لاستخدام `createAdminServiceClient()` مع حارس الأدمن والتعامل fail-closed.
 - أضيفت migration `20261211113000_grant_server_reads_for_badges_and_standing_events.sql` لإعطاء SELECT فقط إلى service_role على الجدولين، مع إبقاء anon/authenticated بلا SELECT ومنع منح DML. أضيف اختبار pgTAP `server-only-table-read-grants.test.sql` بخطة 14 assertion.
 - Migration واختبار SQL موجودان في Git فقط ولم يُطبقا أو يُشغلا. لا توجد قاعدة QA مستقلة متصلة؛ لا يجوز اختبارهما على قاعدة EAH الأساسية. يلزم QA منفصل ثم موافقة منفصلة لأي تطبيق لاحق على قاعدة المنتج.
-- CI على commit الكود/Workflow `57f5942a`: Quality Gate `48856021959` وCodeQL `48856021990` وInvariants `48856021955` PASS؛ وظيفة RLS/pgTAP تخطّت Supabase CLI وPostgreSQL وpgTAP وmigrations والاختبارات بسبب عدم وجود QA منفصلة. لا تسجل مشكلة صلاحيات قاعدة البيانات كإصلاح runtime مكتمل.
+- CI على كود SHA `42797a79`: Quality Gate `48857336019` وCodeQL `48857336042` وInvariants `48857335982` وContext Map `48857335978` PASS؛ وظيفة RLS/pgTAP تخطّت Supabase CLI وPostgreSQL وpgTAP وmigrations والاختبارات بسبب عدم وجود QA منفصلة. لا تسجل مشكلة صلاحيات قاعدة البيانات كإصلاح runtime مكتمل.
 
 ---
 
