@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(30);
+SELECT plan(33);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -122,6 +122,20 @@ SELECT lives_ok(
   'the authenticated loyalty wrapper remains compatible with the server-only points helper'
 );
 RESET ROLE;
+
+-- Direct-call safety and concurrency guards for authenticated RPC entry points.
+SELECT ok(
+  position('private.is_public_non_qa_business' IN lower(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0,
+  'start_chat requires a published non-QA business, not just a published row'
+);
+SELECT ok(
+  position('FOR UPDATE' IN upper(pg_get_functiondef('public.accept_partner_invitation(uuid)'::regprocedure))) > 0,
+  'accept_partner_invitation locks the pending invitation before state transition'
+);
+SELECT ok(
+  position('FOR UPDATE' IN upper(pg_get_functiondef('public.reject_partner_invitation(uuid)'::regprocedure))) > 0,
+  'reject_partner_invitation locks the pending invitation before state transition'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
