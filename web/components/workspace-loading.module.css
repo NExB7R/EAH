@@ -84,9 +84,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton,
-  .skeleton::after {
-    animation: none;
-  }
-}

@@ -115,7 +115,8 @@ describe('performance — motion and first paint contract', () => {
     for (const path of APPLICATION_CSS_FILES) {
       const css = readFileSync(path, 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
       for (const match of css.matchAll(/animation\s*:\s*([^;{}]+);/gi)) {
-        const declaration = match[1].trim()
+        const declaration = match[1]?.trim()
+        if (!declaration) continue
         if (/\binfinite\b/i.test(declaration)) {
           findings.push(`${path}: infinite animation — ${declaration}`)
           continue
@@ -123,9 +124,11 @@ describe('performance — motion and first paint contract', () => {
 
         if (declaration === 'none') continue
         const duration = declaration.match(/(?:^|\s)(\d*\.?\d+)(ms|s)(?=\s|$)/i)
-        if (!duration) continue
+        const amount = duration?.[1]
+        const unit = duration?.[2]
+        if (!amount || !unit) continue
 
-        const value = Number(duration[1]) * (duration[2].toLowerCase() === 's' ? 1000 : 1)
+        const value = Number(amount) * (unit.toLowerCase() === 's' ? 1000 : 1)
         if (value > 400) findings.push(`${path}: ${value}ms animation — ${declaration}`)
       }
     }
