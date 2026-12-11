@@ -250,3 +250,9 @@
   padding: 8px;
   line-height: 1.5;
 }
+
+.nativeShare { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border-radius: var(--radius-10); color: var(--gold-light); background: rgba(232, 199, 154, 0.08); border: 1px solid rgba(232, 199, 154, 0.42); font: inherit; font-weight: 800; cursor: pointer; }
+.instagram { color: #e9a1d1; border-color: rgba(233, 161, 209, 0.32); }
+.tiktok { color: #8fe9e5; border-color: rgba(143, 233, 229, 0.32); }
+.shareHint, .shareStatus { margin: 10px 0 0; color: var(--text-secondary); font-size: 0.74rem; line-height: 1.65; text-align: center; }
+.shareStatus { color: var(--gold-light); font-weight: 800; }
