@@ -1304,7 +1304,7 @@ async function main() {
         fixture_version: 4,
         seeding_failed: true,
         registered_record_count: registry.count,
-        next_step: 'Review and clean batch ' + batchCode + ' after inspecting the EAH pre-launch fixture registry.',
+        next_step: 'Review and clean batch ' + batchCode + ' only on the dedicated non-production QA project after checking its Fixture Registry.',
       })
     } catch {
       // Preserve the original failure; the batch remains visible as seeding.
