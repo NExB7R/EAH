@@ -3,7 +3,7 @@
 -- The primary EAH database is forbidden. This test rolls back every sentinel.
 BEGIN;
 
-SELECT plan(93);
+SELECT plan(95);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -104,9 +104,22 @@ SELECT results_eq(
   'anon: SECURITY DEFINER discovery RPC excludes QA fixtures'
 );
 SELECT results_eq(
-  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE slug LIKE 'public-rls-boundary-%'$$,
+  $SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE slug LIKE 'public-rls-boundary-%'$,
   ARRAY[1]::int[],
   'anon: SECURITY DEFINER discovery RPC keeps real public records'
+);
+
+-- Column-level SELECT grants can permit direct REST reads even when the role
+-- lacks table-level SELECT. Assert the actual row visibility, not only the grant catalog.
+SELECT results_eq(
+  $SELECT count(slug)::int FROM public.businesses WHERE (slug LIKE 'demo-rls-boundary-%' OR slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$,
+  ARRAY[0]::int[],
+  'anon: direct column-scoped parent reads cannot expose any synthetic prefix'
+);
+SELECT results_eq(
+  $SELECT count(slug)::int FROM public.businesses WHERE slug LIKE 'public-rls-boundary-%'$,
+  ARRAY[1]::int[],
+  'anon: direct column-scoped parent reads retain real public businesses'
 );
 
 RESET ROLE;
@@ -115,7 +128,7 @@ SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SET LOCAL ROLE authenticated;
 
 SELECT results_eq(
-  $$SELECT count(slug)::int FROM public.businesses WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
+  $$SELECT count(slug)::int FROM public.businesses WHERE (slug LIKE 'demo-rls-boundary-%' OR slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
   ARRAY[0]::int[],
   'authenticated without ownership: QA fixture businesses stay hidden'
 );
