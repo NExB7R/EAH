@@ -167,7 +167,7 @@
   font-weight: 900;
   border: none;
   cursor: pointer;
-  transition: all var(--motion-fast) var(--ease);
+  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
 }
 
 .primaryBtnSm:disabled {
@@ -189,7 +189,7 @@
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all var(--motion-fast) var(--ease);
+  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
   flex-shrink: 0;
 }
 
@@ -214,7 +214,7 @@
   border: 1px solid rgba(168, 85, 247, 0.2);
   color: var(--text-tertiary);
   cursor: pointer;
-  transition: all var(--motion-fast) var(--ease);
+  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
 }
 
 .ghostBtn:hover {
@@ -233,7 +233,7 @@
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all var(--motion-fast) var(--ease);
+  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
   width: fit-content;
 }
 

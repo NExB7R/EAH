@@ -19,7 +19,7 @@
   border: 1px solid var(--purple-2-12);
   text-decoration: none;
   color: inherit;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 .card:hover {
   border-color: rgba(168, 85, 247, 0.35);

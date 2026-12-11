@@ -141,7 +141,7 @@
   font-weight: 800;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all 180ms ease;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
 }
 
 .okBtn {
@@ -318,7 +318,7 @@
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .tab:hover {

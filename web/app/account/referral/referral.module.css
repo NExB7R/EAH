@@ -64,7 +64,7 @@
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .btnPrimary {
