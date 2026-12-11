@@ -1,5 +1,5 @@
 ## PWA-MANIFEST-401-01 + PWA-UNSPLASH-CSP-02 — 2026-12-11
-**الأولوية: P2 — الحالة: UNSPLASH CSP FIXED IN CODE; MANIFEST 401 INVESTIGATION BLOCKED ON NETLIFY RESPONSE HEADERS.**
+**الأولوية: P2 — الحالة: UNSPLASH CSP FIXED + CI VERIFIED; MANIFEST 401 OPEN — REQUIRES NETLIFY RESPONSE HEADERS.**
 
 - Chrome سجّل `GET /manifest.webmanifest → 401` على معاينة `main--eah-app.netlify.app`. Route manifest في `web/app/manifest.ts`، والـMiddleware يحمي فقط بادئات `/account` و`/merchant` و`/admin` و`/notifications`؛ manifest ليس محميًا بمصادقة التطبيق.
 - مصدر 401 لا يُحسم من Console وحده. Netlify يوثق أن SSO token ينتهي بعد ساعة ويقدم `Netlify-Site-Protection-Expires-In` لقياس الوقت المتبقي. يجب فحص Response Headers وRequest ID من Network داخل جلسة Netlify الفعلية.
@@ -7,7 +7,7 @@
 - **تحديث PWA:** `SwRegister` يستخدم `updateViaCache: 'none'` حتى يعيد المتصفح التحقق من ملف العامل بدل الاحتفاظ بنسخة قديمة.
 - **Commits:** `6e72dab7`، `ad378a16`، `da67c199`، `c0d06fbb`.
 - لا تضعف حماية Netlify، ولا تستثنِ manifest من Site Protection، ولا تفتح المعاينة للعامة لمجرد إزالة 401. لم يحدث Deploy يدوي أو Production deploy.
-- **التحقق:** على SHA `c0d06fbb`: TypeScript وESLint وPrettier للملفات المعدلة وStylelint وCodeQL وInvariants وContext Map نجحت؛ Webpack Build كان قيد التنفيذ عند آخر قراءة. RLS/pgTAP في CI **SKIPPED** لعدم وجود قاعدة QA مستقلة، وليس PASS.
+- **التحقق:** Quality Gate [48787439627] PASS على SHA `c0d06fbb`: 730/730 اختبارًا عبر 133 ملفًا، Webpack Build وTypeScript وESLint وPrettier للملفات المعدلة وStylelint وQA fixture safety وnpm audit للإنتاج (0 vulnerabilities) وKnip وjscpd PASS. CodeQL [48787439606] وInvariants [48787439675] وContext Map [48787439605] PASS. Prettier الشامل رصد 409 ملفات ضمن الدين التاريخي غير الحاجب، وESLint سجل 28 تحذيرًا دون أخطاء. RLS/pgTAP في CI **SKIPPED** لعدم وجود QA DB مستقلة، وليس PASS.
 - **المتبقي:** تأكيد Branch Deploy تلقائيًا على Netlify، ثم التحقق من صور Unsplash وعدم وجود Workbox `no-response`، وفحص ترويسة حماية Netlify لتحديد سبب manifest 401.
 
 ---
