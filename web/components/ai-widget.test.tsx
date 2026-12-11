@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import AiWidget from './ai-widget'
 import styles from './ai-widget.module.css'
 
+const businessDetailFabClass = styles.fabOnBusinessDetail ?? 'fabOnBusinessDetail'
+
 const navigationState = vi.hoisted(() => ({ pathname: '/explore' }))
 
 vi.mock('next/navigation', () => ({ usePathname: () => navigationState.pathname }))
@@ -17,7 +19,7 @@ describe('AiWidget focus management', () => {
     render(<AiWidget />)
 
     expect(screen.getByRole('button', { name: 'فتح EAH AI' })).toHaveClass(
-      styles.fabOnBusinessDetail,
+      businessDetailFabClass,
     )
   })
 
@@ -26,7 +28,7 @@ describe('AiWidget focus management', () => {
     render(<AiWidget />)
 
     expect(screen.getByRole('button', { name: 'فتح EAH AI' })).not.toHaveClass(
-      styles.fabOnBusinessDetail,
+      businessDetailFabClass,
     )
   })
 
