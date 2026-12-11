@@ -6,7 +6,7 @@
 - `getStandingEvents()` كان يستخدم عميل authenticated عاديًا على `standing_events` الذي لا يمنح هذا الدور SELECT. عُدل المصدر لاستخدام `createAdminServiceClient()` مع حارس الأدمن والتعامل fail-closed.
 - أضيفت migration `20261211113000_grant_server_reads_for_badges_and_standing_events.sql` لإعطاء SELECT فقط إلى service_role على الجدولين، مع إبقاء anon/authenticated بلا SELECT ومنع منح DML. أضيف اختبار pgTAP `server-only-table-read-grants.test.sql` بخطة 14 assertion.
 - Migration واختبار SQL موجودان في Git فقط ولم يُطبقا أو يُشغلا. لا توجد قاعدة QA مستقلة متصلة؛ لا يجوز اختبارهما على قاعدة EAH الأساسية. يلزم QA منفصل ثم موافقة منفصلة لأي تطبيق لاحق على قاعدة المنتج.
-- CI على commit الكود `a16a6e4f`: Quality Gate وCodeQL وInvariants وContext Map PASS؛ وظيفة RLS/pgTAP SKIPPED بالكامل. لا تسجل مشكلة صلاحيات قاعدة البيانات كإصلاح runtime مكتمل.
+- CI على commit الكود `43b0f21d`: Quality Gate `48854477436` وCodeQL `48854477419` وInvariants `48854477475` وContext Map `48854477380` كلها PASS؛ وظيفة RLS/pgTAP SKIPPED بالكامل. لا تسجل مشكلة صلاحيات قاعدة البيانات كإصلاح runtime مكتمل.
 
 ---
 
