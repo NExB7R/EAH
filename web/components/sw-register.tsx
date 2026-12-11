@@ -12,8 +12,10 @@ export default function SwRegister() {
     if (typeof window === 'undefined') return
     if (!('serviceWorker' in navigator)) return
 
-    // تسجيل
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})
+    // Always revalidate the worker script so a CDN/browser cache cannot keep an old CSP policy.
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+      .catch(() => {})
 
     // استقبل رسائل من SW → flush queue
     const onMessage = (event: MessageEvent) => {
