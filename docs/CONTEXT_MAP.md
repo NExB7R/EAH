@@ -246,7 +246,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (184)
+## Lib (185)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -422,6 +422,7 @@
 | `utils/business-cta.ts` | shouldRenderFixedBusinessCta | Keep the page's reserved bottom space in sync with FixedCta's render conditions. |
 | `utils/csv.ts` | buildCsv, csvResponse | EAH — CSV Builder (UTF-8 with BOM for Arabic in Excel) |
 | `utils/distance.ts` | distanceKm, formatDistance, distanceMeters | EAH — Distance Utility |
+| `utils/motion.ts` | getPreferredScrollBehavior | Resolve imperative scroll behavior from the user's motion preference. |
 | `utils/nearby.ts` | filterAndRankNearbyBusinesses | Use real coordinates when the visitor has granted location access. |
 | `utils/published-business-href.ts` | getPublishedBusinessHref | Return the public business route only after the business is published. |
 | `utils/seeded-shuffle.ts` | seededShuffle | — |
