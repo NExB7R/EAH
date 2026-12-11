@@ -1,3 +1,15 @@
+## توحيد التمرير البرمجي مع تفضيل تقليل الحركة — 2026-12-11
+
+- أضيف helper مشترك `web/lib/utils/motion.ts` باسم `getPreferredScrollBehavior()`: يختار `auto` عند تفعيل `prefers-reduced-motion: reduce`، ويستخدم `smooth` فقط عندما لا يطلب المستخدم تقليل الحركة. غياب `matchMedia` أو فشل قراءته أو العمل في SSR يرجع إلى `auto` كخيار آمن.
+- تم توحيد كل استدعاءات التمرير البرمجي المحددة في المراجعة عبر helper واحد: RowCarousel اليدوي والالتفاف التلقائي، SectionNav، ScrollToTop، BusinessActions، ChipScrollHandler، Merchant OrderRow، والانتقال بين خطوات إنشاء النشاط للأدمن.
+- أضيف `web/lib/utils/motion.test.ts`: يختبر reduce وno-preference وغياب/تعطل `matchMedia`، ويتحقق من أن مواضع الاستخدام السبعة لا تفرض `smooth` مباشرة.
+- **Quality Gate [48746407233]: PASS على SHA `d7db7a1b677d5015b4e8e872fd8d45a4de0f8f13` — 685/685 اختبارًا عبر 124 ملفًا.** نجحت TypeScript وESLint وPrettier للملفات المعدلة والفحص الشامل وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit للإنتاج وKnip وjscpd.
+- **CodeQL [48746407178] وInvariants [48746407241] وContext Map [48746407194]: PASS** على SHA الإصلاح نفسه.
+- RLS/pgTAP الفعلية وكل خطوات DB بقيت **SKIPPED** لعدم وجود قاعدة QA مستقلة غير إنتاجية؛ ليست PASS. لم يحدث أي DB write أو Migration أو Seed أو Cleanup.
+- لم يحدث Deploy أو تغيير استضافة. لم يتم فحص Netlify بصريًا عبر متصفح؛ تجربة إعداد تقليل الحركة على أجهزة فعلية ما زالت مطلوبة.
+- تحديث First Paint المتزامن أزال لاحقًا غلاف Route العام `web/app/template.tsx`؛ النسخة الحالية لا تعتمد على تحريك جذر الصفحة عند كل انتقال.
+
+---
 ## إغلاق مراجعة الجودة على آخر كود — 2026-12-10
 
 - آخر SHA كودي تم التحقق منه: `33eac6bbb4bc7d2cd3f2ece6411ede6d0594a4d2`. الـHEAD الحالي `3ebd9e32d1f892bc9fc281f8a8112eb7f240ecb8` يضيف توثيق QA فقط ولا يغيّر ملفات التطبيق.
