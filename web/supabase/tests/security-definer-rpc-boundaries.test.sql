@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against the EAH development database or a dedicated QA database.
 BEGIN;
-SELECT plan(32);
+SELECT plan(30);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -106,8 +106,19 @@ SELECT lives_ok(
   $$SELECT public.is_business_owner('00000000-0000-0000-0000-000000000001'::uuid, '00000000-0000-0000-0000-000000000222'::uuid)$$,
   'service_role can use the ownership helper in trusted server workflows'
 );
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  jsonb_build_object(
+    'sub', (SELECT user_id::text FROM public.user_roles WHERE role::text = 'super_admin' LIMIT 1),
+    'role', 'authenticated'
+  )::text,
+  true
+);
 SELECT lives_ok(
-  $$SELECT public.get_my_loyalty()$$,
+  $SELECT public.get_my_loyalty()$,
   'the authenticated loyalty wrapper remains compatible with the server-only points helper'
 );
 RESET ROLE;
