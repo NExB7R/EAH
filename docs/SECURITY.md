@@ -634,3 +634,7 @@ upgrade-insecure-requests
 
 
 - Smoke test بعد الترحيل باستخدام `SET LOCAL ROLE`: كل من `anon` و`authenticated` غير الأدمن قرأ 4 خانات إعلان نشطة و13 باقة نشطة و33 نوع إشعار؛ لم تظهر أي خانة أو باقة غير نشطة (0). نُفذ الاختبار داخل معاملة ثم `ROLLBACK` دون كتابة بيانات.
+
+
+- **CI verification for the policy-cleanup migrations:** Quality Gate run `3989` passed, including Webpack Build, QA fixture safety, unit tests, production npm audit, Knip, and jscpd. CodeQL `2748`, Invariants `2472`, and Context Map `2296` also passed on the migration commit `d30aaee2db7655d4c044732c23118d9aaa383a17`.
+- RLS/pgTAP CI remained **skipped**, not passed, because no separate QA database URL is configured. Direct read-policy smoke tests and migration assertions were executed against the current development database.
