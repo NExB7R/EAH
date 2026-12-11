@@ -57,6 +57,7 @@ describe('business owner-link runtime marker', () => {
     { enabled: false, legacy_owner_trial_trigger_removed: true, version: 1 },
     { enabled: true, version: 1 },
     { enabled: true, legacy_owner_trial_trigger_removed: false, version: 1 },
+    { enabled: true, legacy_owner_trial_trigger_removed: true, version: '1' },
     { enabled: true, legacy_owner_trial_trigger_removed: true, version: 2 },
   ])('rejects missing, malformed, or incomplete marker: %j', (value) => {
     expect(isBusinessOwnerLinkRuntimeMarkerReady(value)).toBe(false)

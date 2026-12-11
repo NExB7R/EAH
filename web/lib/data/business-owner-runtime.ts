@@ -17,7 +17,7 @@ export function isBusinessOwnerLinkRuntimeMarkerReady(value: unknown): boolean {
   return (
     marker.enabled === true &&
     marker.legacy_owner_trial_trigger_removed === true &&
-    Number(marker.version) === 1
+    marker.version === 1
   )
 }
 

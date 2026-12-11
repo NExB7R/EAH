@@ -3,6 +3,10 @@
 - The primary EAH Supabase project is categorically forbidden as a QA target. The old `same-project-prelaunch` exception and its confirmation/backup environment flags are disabled in code.
 - Seeder, fixture cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project with its own Project Ref, URL and keys.
 - No dedicated QA project is currently verified. Therefore no QA DB writes, migrations, seeds, cleanup or pgTAP execution are authorized or reported as passed.
+- A fresh read-only audit of live EAH on 2026-12-11 reconfirmed `businesses_grant_trial` is enabled (`O`) on `public.businesses`, calling `public.grant_trial_on_owner()` as `SECURITY DEFINER` with `search_path=public`; `business_owner_link_runtime` is absent. No live DDL/DML was run.
+- The same read-only snapshot returned 50 businesses with zero linked owners and three live-state subscription rows, all with `plan_id IS NULL`; one is a trial attached to an ownerless business. These records are historical/operational data and must remain unchanged until a separate reconciliation is reviewed. The app's owner-link paths therefore remain fail-closed.
+- Supabase reports no existing development branches. A branch quote returned USD 0.01344/hour; no branch was provisioned because this incurs recurring cost and needs explicit approval. The primary project remains disallowed for QA.
+- Added `web/supabase/tests/business-owner-trial-trigger-removal.test.sql` as a QA-only structural regression test. It has not been run; pgTAP/DDL verification remains blocked until an isolated QA database exists.
 - The prepared SQL now excludes all three synthetic prefixes: `demo-*`, `qa-test-*`, and `eah-qa-test-*`. This is a repository change only; the live EAH database is unchanged and the prior RPC/RLS exposure remains open until independently tested and deployed under an approved database change.
 - The public Netlify preview remains private and does not provide database isolation. No hosting setting or deployment is changed by this update.
 
