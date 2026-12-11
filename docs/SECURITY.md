@@ -2,6 +2,7 @@
 
 - The primary EAH Supabase project is not a QA target. Do not use it for synthetic fixtures, Seeder/Cleanup, Playwright E2E, QA migrations, Registry DDL or pgTAP. The same-project exception and legacy confirmation flags are disabled in code.
 - Earlier owner-authorized development database changes recorded below are historical operations, not continuing permission for more writes or database tests on EAH. They do not replace isolated QA verification.
+- Current direct parent-table audit found a live P1 exposure: direct column-scoped SELECT returned all 50 published `qa-test-*` rows to both `anon` and an authenticated non-owner. `businesses_public_select` still targets `anon, authenticated`; the approved SQL migration narrows it to anon and excludes all QA prefixes, but remains Git-only pending isolated QA.
 - No dedicated non-production QA project is currently verified. Database mutation tests, isolated RLS/pgTAP and fixture journeys therefore remain BLOCKED/UNVERIFIED. Keep existing historical rows intact.
 
 ## Server-only table read boundary review — 2026-12-11
