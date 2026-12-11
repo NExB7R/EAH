@@ -1,9 +1,9 @@
 -- Public data visibility and sensitive SECURITY DEFINER RPC regression tests.
--- Run only after the three 2026-12-02 boundary migrations, a verified private backup and exact pre-launch target confirmation.
--- Approved target: dedicated QA or owner-approved same-project EAH pre-launch mode. This test rolls back all sentinels.
+-- Run only after the reviewed boundary migrations on a dedicated non-production QA database with a verified backup.
+-- The primary EAH database is forbidden. This test rolls back every sentinel.
 BEGIN;
 
-SELECT plan(95);
+SELECT plan(93);
 
 -- The QA and public sentinels are created transactionally and rolled back at the end.
 DO $$
@@ -11,30 +11,35 @@ DECLARE
   v_suffix text := replace(gen_random_uuid()::text, '-', '');
   v_qa_id uuid := gen_random_uuid();
   v_eah_qa_id uuid := gen_random_uuid();
+  v_demo_id uuid := gen_random_uuid();
   v_public_id uuid := gen_random_uuid();
 BEGIN
   INSERT INTO public.businesses (id, name, slug, business_type, source, is_published)
   VALUES
     (v_qa_id, 'EAH RLS boundary sentinel QA ' || v_suffix, 'qa-test-rls-boundary-' || v_suffix, 'misc', 'admin', true),
     (v_eah_qa_id, 'EAH RLS boundary sentinel QA ' || v_suffix, 'eah-qa-test-rls-boundary-' || v_suffix, 'misc', 'admin', true),
+    (v_demo_id, 'EAH RLS boundary sentinel QA ' || v_suffix, 'demo-rls-boundary-' || v_suffix, 'misc', 'admin', true),
     (v_public_id, 'EAH RLS boundary sentinel public ' || v_suffix, 'public-rls-boundary-' || v_suffix, 'misc', 'admin', true);
 
   INSERT INTO public.offers (business_id, title, is_published)
   VALUES
     (v_qa_id, 'QA RLS boundary sentinel ' || v_suffix, true),
     (v_eah_qa_id, 'QA RLS boundary sentinel ' || v_suffix, true),
+    (v_demo_id, 'QA RLS boundary sentinel ' || v_suffix, true),
     (v_public_id, 'Public RLS boundary sentinel ' || v_suffix, true);
 
   INSERT INTO public.business_media (business_id, media_type, storage_path, sort_order, is_published)
   VALUES
     (v_qa_id, 'gallery', 'qa-rls-boundary-sentinel/' || v_suffix || '.webp', 1, true),
     (v_eah_qa_id, 'gallery', 'qa-rls-boundary-sentinel/eah-' || v_suffix || '.webp', 2, true),
+    (v_demo_id, 'gallery', 'qa-rls-boundary-sentinel/demo-' || v_suffix || '.webp', 3, true),
     (v_public_id, 'gallery', 'public-rls-boundary-sentinel/' || v_suffix || '.webp', 1, true);
 
   INSERT INTO public.business_contact_methods (business_id, method_type, value, is_public)
   VALUES
     (v_qa_id, 'website', 'https://qa-rls-boundary.invalid/' || v_suffix, true),
     (v_eah_qa_id, 'website', 'https://qa-rls-boundary.invalid/eah-' || v_suffix, true),
+    (v_demo_id, 'website', 'https://qa-rls-boundary.invalid/demo-' || v_suffix, true),
     (v_public_id, 'website', 'https://public-rls-boundary.invalid/' || v_suffix, true);
 END;
 $$;
@@ -54,6 +59,7 @@ SELECT ok(
       AND permissive = 'PERMISSIVE'
       AND roles @> ARRAY['anon']::name[]
       AND NOT roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%demo-%'
       AND qual ILIKE '%qa-test-%'
       AND qual ILIKE '%eah-qa-test-%'
   ),
@@ -93,7 +99,7 @@ SELECT results_eq(
   'anon: public contact methods linked to public businesses remain visible'
 );
 SELECT results_eq(
-  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE (slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
+  $$SELECT count(*)::int FROM public.search_businesses('EAH RLS boundary sentinel', NULL, NULL, 'relevance', 100, 0) WHERE (slug LIKE 'demo-rls-boundary-%' OR slug LIKE 'qa-test-rls-boundary-%' OR slug LIKE 'eah-qa-test-rls-boundary-%')$$,
   ARRAY[0]::int[],
   'anon: SECURITY DEFINER discovery RPC excludes QA fixtures'
 );
@@ -482,6 +488,8 @@ SELECT ok(
 SELECT ok(
   position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
     pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
+    pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0
   AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
     pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0
   AND position('is_published' IN
@@ -492,6 +500,8 @@ SELECT ok(
 SELECT ok(
   position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
     pg_get_functiondef('public.get_follower_counts(uuid[])'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
+    pg_get_functiondef('public.get_follower_counts(uuid[])'::regprocedure)) > 0
   AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
     pg_get_functiondef('public.get_follower_counts(uuid[])'::regprocedure)) > 0
   AND position('is_published' IN
@@ -501,6 +511,8 @@ SELECT ok(
 
 SELECT ok(
   position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
     pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0
   AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
     pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0
@@ -543,6 +555,8 @@ SELECT is(
 SELECT ok(
   position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
     pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
+    pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0
   AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
     pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0
   AND position('is_published' IN
@@ -553,6 +567,8 @@ SELECT ok(
 SELECT ok(
   position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
     pg_get_functiondef('public.request_promo_post(uuid, text, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
+    pg_get_functiondef('public.request_promo_post(uuid, text, text)'::regprocedure)) > 0
   AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
     pg_get_functiondef('public.request_promo_post(uuid, text, text)'::regprocedure)) > 0
   AND position('v_owner IS DISTINCT FROM v_user' IN
@@ -562,6 +578,8 @@ SELECT ok(
 
 SELECT ok(
   position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
+    pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
     pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
   AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
     pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0
@@ -639,11 +657,13 @@ SELECT ok(
 SELECT ok(
   position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
     pg_get_functiondef('public.is_public_non_qa_business(uuid)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
+    pg_get_functiondef('public.is_public_non_qa_business(uuid)'::regprocedure)) > 0
   AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
     pg_get_functiondef('public.is_public_non_qa_business(uuid)'::regprocedure)) > 0
   AND position('is_published' IN
     pg_get_functiondef('public.is_public_non_qa_business(uuid)'::regprocedure)) > 0,
-  'public parent visibility helper checks publication and both QA fixture prefixes'
+  'public parent visibility helper checks publication and all three fixture prefixes'
 );
 
 SELECT ok(
