@@ -6,6 +6,16 @@
 - The prepared SQL now excludes all three synthetic prefixes: `demo-*`, `qa-test-*`, and `eah-qa-test-*`. This is a repository change only; the live EAH database is unchanged and the prior RPC/RLS exposure remains open until independently tested and deployed under an approved database change.
 - The public Netlify preview remains private and does not provide database isolation. No hosting setting or deployment is changed by this update.
 
+## Current source/database audit — 2026-12-11
+
+- Latest application-code verification: commit `a16a6e4f`; Quality Gate, CodeQL, Invariants and Context Map completed successfully. Quality Gate passed TypeScript, ESLint, Webpack build, QA fixture safety and unit tests. Its `rls-tests` job reported success only because Supabase CLI, pgTAP, migrations and RLS regression steps were skipped without a dedicated QA database.
+- Live read-only catalog review found missing SELECT grants on `badge_catalog` and `standing_events`. A source fix now guards standing-history reads with `createAdminServiceClient()`. Migration `20261211113000_grant_server_reads_for_badges_and_standing_events.sql` and a 14-assertion pgTAP test are staged in Git only; neither is applied/run.
+- Current data snapshot: 50 published `qa-test-*` business fixtures, 10 related published offers, one `super_admin` role and no merchant/customer accounts or fixture Registry. Anonymous public-search RPC returned zero fixture rows in a read-only role check. Historical fixture rows remain untouched.
+- Live Advisor snapshot: 114 multiple-permissive-policy findings; 3 foreign-key indexes missing; 70 unused-index findings; leaked-password protection disabled. Do not batch-drop policies/indexes or change Auth settings without per-object regression review.
+- The latest script/documentation-only QA-safety updates followed the tested code SHA; check their current Quality Gate status before assuming they have been validated. No database write, deployment, hosting change, Auth/Storage change or secret access occurred.
+- Next: finish table/RPC caller audit, run full application checks on latest code, obtain isolated QA, then fixture/role/E2E tests. Visual QA remains after code/DB readiness and must use the private preview or a local browser without changing hosting visibility.
+
+
 
 # EAH — Handoff
 
