@@ -436,6 +436,13 @@
   }
 }
 
+/* The mobile dock owns EAH AI below 768px; avoid a duplicate floating launcher. */
+@media (max-width: 768px) {
+  .fab {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .panel {
     top: env(safe-area-inset-top);
