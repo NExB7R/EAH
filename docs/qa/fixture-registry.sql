@@ -83,7 +83,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.eah_qa_fixture_records TO service
 
 COMMIT;
 
--- Read-only verification on the explicitly approved EAH pre-launch or non-production QA project:
+-- Read-only verification on the dedicated non-production QA project only:
 -- SELECT tablename, rowsecurity FROM pg_tables
 -- WHERE schemaname = 'public' AND tablename LIKE 'eah_qa_fixture_%'
 -- ORDER BY tablename;
