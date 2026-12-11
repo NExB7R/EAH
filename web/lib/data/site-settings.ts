@@ -23,9 +23,9 @@ export type PublicContactLinks = {
   supportWhatsappUrl: string | null
   whatsappChannelUrl: string | null
   facebookUrl: string | null
-  instagramUrl: string | null
-  telegramUrl: string | null
-  tiktokUrl: string | null
+  instagramUrl?: string | null
+  telegramUrl?: string | null
+  tiktokUrl?: string | null
 }
 
 export const SITE_SETTINGS_DEFAULTS: SiteSettings = {

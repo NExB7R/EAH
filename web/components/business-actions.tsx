@@ -72,7 +72,7 @@ export default function BusinessActions({
   const [orderOpen, setOrderOpen] = useState(false)
   const [orderKey, setOrderKey] = useState(0)
   const [shareOpen, setShareOpen] = useState(false)
-  const [shareUrl, setShareUrl] = useState('')
+  const [shareTargetUrl, setShareTargetUrl] = useState('')
 
   const requireAuth = (action: string, hint?: string) => {
     if (isLoggedIn) return false
@@ -235,7 +235,7 @@ export default function BusinessActions({
   // ─── Share (opens modal — all platforms + QR) ───
   const handleShare = () => {
     if (typeof window !== 'undefined') {
-      setShareUrl(shareUrl)
+      setShareTargetUrl(shareUrl)
       setShareOpen(true)
     }
   }
@@ -353,7 +353,7 @@ export default function BusinessActions({
       <BusinessShareModal
         open={shareOpen}
         onClose={() => setShareOpen(false)}
-        url={shareUrl}
+        url={shareTargetUrl}
         title={businessName}
       />
 

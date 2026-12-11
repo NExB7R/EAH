@@ -55,7 +55,7 @@ export const organizationJsonLd = {
 
 export function buildOrganizationJsonLd(
   socialProfiles: readonly (string | null | undefined)[] = [],
-) {
+): typeof organizationJsonLd & { sameAs?: string[] } {
   const sameAs = [...new Set(socialProfiles.flatMap((value) => {
     if (!value?.trim()) return []
     try {

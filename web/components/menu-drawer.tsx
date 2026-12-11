@@ -21,7 +21,6 @@ import {
   FacebookIcon,
   WhatsAppIcon,
   GlobeIcon,
-  BroadcastIcon,
   ShieldIcon,
   FileTextIcon,
   CookieIcon,
@@ -461,6 +460,7 @@ export default function MenuDrawer({
   onClose,
   session,
   contactLinks,
+  siteUrl,
   qaPreviewAvailable = false,
 }: Props) {
   const pathname = usePathname()
