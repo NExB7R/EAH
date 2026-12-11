@@ -112,7 +112,7 @@ const configuredSupabaseUrls = [
 ].filter((value): value is string => Boolean(value?.trim()))
 
 if (!['localhost', '127.0.0.1'].includes(target.hostname)) {
-  throw new Error('EAH E2E refuses remote targets. Run the app on localhost against the explicitly approved EAH pre-launch or QA database.')
+  throw new Error('EAH E2E refuses remote targets. Run localhost only against a dedicated non-production QA Supabase project; the primary EAH project is never an E2E target.')
 }
 if (process.env.EAH_E2E_ALLOW_NONPROD !== 'yes') {
   throw new Error('Set EAH_E2E_ALLOW_NONPROD=yes only after confirming the target project and its backup.')
