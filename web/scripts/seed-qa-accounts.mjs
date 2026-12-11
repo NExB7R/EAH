@@ -1052,7 +1052,7 @@ async function setBatchStatus(supabase, batchId, status, summary) {
 async function main() {
   loadEnvConfig(webDirectory)
   if (process.env.EAH_ALLOW_QA_ACCOUNT_SEED !== 'yes') {
-    throw new Error('Seeding is disabled. Set EAH_ALLOW_QA_ACCOUNT_SEED=yes only after the EAH backup and same-project confirmation checks pass.')
+    throw new Error('Seeding is disabled. Set EAH_ALLOW_QA_ACCOUNT_SEED=yes only for an approved dedicated non-production QA project; the primary EAH project and legacy same-project confirmation mode are prohibited.')
   }
 
   const { supabaseUrl, serviceRoleKey } = requireQaEnvironment()
