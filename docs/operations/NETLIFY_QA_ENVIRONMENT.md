@@ -54,7 +54,6 @@ The auth form now reads `NEXT_PUBLIC_TURNSTILE_SITE_KEY` with the existing publi
 These are local-only pre-launch safety, backup, fixture, or browser-test variables and must remain on the owner's local machine:
 
 - `SUPABASE_DB_URL`, `EAH_QA_SUPABASE_URL`, `EAH_QA_ALLOWED_PROJECT_REF`, `EAH_QA_SERVICE_ROLE_KEY`.
-- `EAH_QA_TARGET_MODE`, `EAH_PRELAUNCH_CONFIRMATION`, `EAH_PRELAUNCH_BACKUP_MANIFEST`.
 - `EAH_ALLOW_QA_ACCOUNT_SEED`, `EAH_QA_ALLOW_FIXTURE_CLEANUP`, `DEMO_BYPASS_QA_FILTER`.
 - `EAH_E2E_BATCH_CODE`, `EAH_E2E_ADMIN_PHONE`, `EAH_E2E_ADMIN_PASSWORD`, `PLAYWRIGHT_BASE_URL`.
 
@@ -68,7 +67,7 @@ Do not run Seeder, Cleanup, Playwright E2E, Supabase migrations, or cron schedul
 4. Keep Production branch as `netlify-prod-lock`; the project must not publish from `main` to its Production URL.
 5. In Netlify Branch deploy controls, allow `main` only (not All branches). This was completed on 2026-12-06; the stale `netlify-qa` entry was removed. Do not merge or sync the stale `netlify-qa` branch.
 6. Verify the first branch build, stable preview URL `https://main--eah-app.netlify.app`, and exact commit SHA. Test read-only pages first.
-7. Before testing any DB-writing action, complete the same-project pre-launch Backup, migration, RLS/pgTAP, and fixture-registry gates in `docs/TEST_ENVIRONMENT.md`. A private preview does not isolate or clone Supabase data.
+7. Before any DB-writing action, configure and verify a dedicated non-production Supabase QA project, back up that QA database, apply reviewed migrations there, pass RLS/pgTAP and install its fixture Registry. The primary EAH database is rejected by code; a private Netlify preview does not isolate or clone Supabase data.
 
 ## Build/publish guardrails
 
