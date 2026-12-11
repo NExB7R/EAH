@@ -146,7 +146,7 @@ async function main() {
     console.log('  ' + file.name + ': ' + file.bytes + ' bytes; SHA-256 ' + file.sha256)
   }
   console.log('Important: Auth users and Storage objects are excluded by the Supabase CLI dump.')
-  console.log('Use this manifest only for the same EAH project and keep the backup directory private.')
+  console.log('This manifest is a private backup record for the primary EAH project only; it is not a QA backup and never authorizes EAH as a fixture, E2E, migration or cleanup target.')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
