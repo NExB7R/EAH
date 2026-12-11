@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import Link from 'next/link'
 import Logo from '@/components/logo'
 import {
@@ -33,6 +34,7 @@ import styles from './about.module.css'
 export const metadata: Metadata = {
   title: 'من نحن',
   description: 'EAH — منصة اكتشاف محلية مصرية. مجانية للمشتري، بدون عمولة على البايع.',
+  ...buildPublicPageSocialMetadata('/about', 'من نحن', 'EAH — منصة اكتشاف محلية مصرية. مجانية للمشتري، بدون عمولة على البايع.'),
 }
 
 export default async function AboutPage() {

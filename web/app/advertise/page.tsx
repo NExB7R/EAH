@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import Link from 'next/link'
 import {
   TrendingUpIcon,
@@ -20,6 +21,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'أعلن معانا',
   description: 'تعرف على أماكن الإعلان المتاحة وطريقة الحجز والمراجعة داخل EAH',
+  ...buildPublicPageSocialMetadata('/advertise', 'أعلن معانا', 'تعرف على أماكن الإعلان المتاحة وطريقة الحجز والمراجعة داخل EAH'),
 }
 
 const SLOT_ICON: Record<string, typeof HomeIcon> = {

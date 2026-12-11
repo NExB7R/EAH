@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import Link from 'next/link'
 import {
   GiftIcon,
@@ -22,6 +23,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'الباقات',
   description: 'قارن أسعار ومدد ومزايا باقات EAH للأنشطة المحلية.',
+  ...buildPublicPageSocialMetadata('/pricing', 'الباقات', 'قارن أسعار ومدد ومزايا باقات EAH للأنشطة المحلية.'),
 }
 
 export default async function PricingPage() {

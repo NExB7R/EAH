@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import Link from 'next/link'
 import SecondaryHero from '@/components/secondary-hero'
 import {
@@ -24,6 +25,7 @@ import PointsGuide from '../account/points-guide/points-guide'
 export const metadata: Metadata = {
   title: 'المساعدة',
   description: 'دليل استخدام EAH — للمشتري والبايع',
+  ...buildPublicPageSocialMetadata('/help', 'المساعدة', 'دليل استخدام EAH — للمشتري والبايع'),
 }
 
 export const revalidate = 3600

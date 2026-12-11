@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import Link from 'next/link'
 import SecondaryHero from '@/components/secondary-hero'
 import { WhatsAppIcon, FacebookIcon, BroadcastIcon, PhoneIcon, FileTextIcon, GlobeIcon } from '@/components/icons'
@@ -8,6 +9,7 @@ import styles from './contact.module.css'
 export const metadata: Metadata = {
   title: 'تواصل معانا',
   description: 'قنوات التواصل الرسمية ومركز المساعدة لمنصة EAH',
+  ...buildPublicPageSocialMetadata('/contact', 'تواصل معانا', 'قنوات التواصل الرسمية ومركز المساعدة لمنصة EAH'),
 }
 
 export const revalidate = 3600

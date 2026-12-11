@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import SecondaryHero from '@/components/secondary-hero'
 import {
   CheckCircleIcon,
@@ -13,6 +14,7 @@ import styles from './roadmap.module.css'
 export const metadata: Metadata = {
   title: 'خطتنا',
   description: 'اللي خلص، اللي جاي، والرؤية الطويلة',
+  ...buildPublicPageSocialMetadata('/roadmap', 'خطتنا', 'اللي خلص، اللي جاي، والرؤية الطويلة'),
 }
 
 export const revalidate = 3600
