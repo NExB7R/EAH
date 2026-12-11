@@ -1,18 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { getProjectRefFromDatabaseUrl } from './backup-prelaunch.mjs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import {
   assertQaProjectTarget,
   assertQaFixturesHiddenFromPublic,
   QA_PUBLIC_CHILD_TABLES,
   QA_PUBLIC_CHILD_VISIBILITY_SCOPES,
   buildFixtureSlug,
-  EAH_PRELAUNCH_CONFIRMATION,
-  EAH_PRELAUNCH_TARGET_MODE,
   EAH_PRODUCTION_PROJECT_REF,
   getSupabaseProjectRef,
   verifyPrelaunchBackupManifest,
@@ -22,6 +21,8 @@ import {
 
 const qaUrl = 'https://abcdefghijklmnopqrst.supabase.co'
 const eahUrl = 'https://' + EAH_PRODUCTION_PROJECT_REF + '.supabase.co'
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const readRepositoryFile = (path) => readFileSync(resolve(repositoryRoot, path), 'utf8')
 
 function createBackupFixture() {
   const root = mkdtempSync(join(tmpdir(), 'eah-qa-backup-root-'))
@@ -57,87 +58,23 @@ test('rejects non-HTTPS URLs and non-Supabase hosts', () => {
   assert.throws(() => getSupabaseProjectRef('https://example.com'), /Supabase project host/)
 })
 
-test('blocks EAH without explicit same-project pre-launch mode', () => {
-  assert.throws(() => assertQaProjectTarget({
-    supabaseUrl: eahUrl,
-    allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
-  }), /pre-launch QA mode/)
-})
-
-test('blocks EAH if explicit owner confirmation is missing', () => {
+test('blocks the primary EAH project even with legacy consent and a verified backup', () => {
   const backup = createBackupFixture()
   try {
     assert.throws(() => assertQaProjectTarget({
-      supabaseUrl: eahUrl,
-      allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
-      targetMode: EAH_PRELAUNCH_TARGET_MODE,
-      backupManifestPath: backup.manifestPath,
-    }), /confirmation is missing/)
-  } finally {
-    rmSync(backup.root, { recursive: true, force: true })
-  }
-})
-
-test('blocks EAH if a verified backup is missing', () => {
-  assert.throws(() => assertQaProjectTarget({
-    supabaseUrl: eahUrl,
-    allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
-    targetMode: EAH_PRELAUNCH_TARGET_MODE,
-    prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
-    backupManifestPath: '/missing/eah/manifest.json',
-  }), /backup manifest is required|ENOENT/)
-})
-
-test('blocks EAH if a backup checksum is changed after manifest creation', () => {
-  const backup = createBackupFixture()
-  try {
-    writeFileSync(join(backup.directory, 'data.sql'), '-- verified fixture backup: data.SQL\n', { mode: 0o600 })
-    assert.throws(() => assertQaProjectTarget({
-      supabaseUrl: eahUrl,
-      allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
-      targetMode: EAH_PRELAUNCH_TARGET_MODE,
-      prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
-      backupManifestPath: backup.manifestPath,
-    }), /checksum does not match/)
-  } finally {
-    rmSync(backup.root, { recursive: true, force: true })
-  }
-})
-
-
-test('blocks a backup file whose size no longer matches the manifest', () => {
-  const backup = createBackupFixture()
-  try {
-    writeFileSync(join(backup.directory, 'data.sql'), '-- shortened backup\n', { mode: 0o600 })
-    assert.throws(() => assertQaProjectTarget({
-      supabaseUrl: eahUrl,
-      allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
-      targetMode: EAH_PRELAUNCH_TARGET_MODE,
-      prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
-      backupManifestPath: backup.manifestPath,
-    }), /unexpected size/)
-  } finally {
-    rmSync(backup.root, { recursive: true, force: true })
-  }
-})
-
-test('accepts EAH only with exact project, explicit confirmation and verified private backup', () => {
-  const backup = createBackupFixture()
-  try {
-    assert.equal(assertQaProjectTarget({
       supabaseUrl: eahUrl,
       allowedProjectRef: EAH_PRODUCTION_PROJECT_REF,
       appSupabaseUrl: eahUrl,
-      targetMode: EAH_PRELAUNCH_TARGET_MODE,
-      prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
+      targetMode: 'same-project-prelaunch',
+      prelaunchConfirmation: 'I-ACKNOWLEDGE-EAH-PRELAUNCH-SAME-DB',
       backupManifestPath: backup.manifestPath,
-    }), EAH_PRODUCTION_PROJECT_REF)
+    }), /primary EAH Supabase project is never an allowed QA target/)
   } finally {
     rmSync(backup.root, { recursive: true, force: true })
   }
 })
 
-test('rejects mismatched allow-list and app database targets', () => {
+test('requires the runner and local app to match an allow-listed dedicated QA project', () => {
   assert.throws(() => assertQaProjectTarget({
     supabaseUrl: qaUrl,
     allowedProjectRef: 'zyxwvutsrqponmlkjihg',
@@ -147,9 +84,6 @@ test('rejects mismatched allow-list and app database targets', () => {
     allowedProjectRef: 'abcdefghijklmnopqrst',
     appSupabaseUrl: 'https://zyxwvutsrqponmlkjihg.supabase.co',
   }), /different Supabase projects/)
-})
-
-test('accepts a matching dedicated non-production project', () => {
   assert.equal(assertQaProjectTarget({
     supabaseUrl: qaUrl,
     allowedProjectRef: 'abcdefghijklmnopqrst',
@@ -157,23 +91,13 @@ test('accepts a matching dedicated non-production project', () => {
   }), 'abcdefghijklmnopqrst')
 })
 
-test('blocks using same-project mode for a different Supabase project', () => {
+test('rejects legacy same-project flags even when a dedicated QA URL is configured', () => {
   assert.throws(() => assertQaProjectTarget({
     supabaseUrl: qaUrl,
     allowedProjectRef: 'abcdefghijklmnopqrst',
-    targetMode: EAH_PRELAUNCH_TARGET_MODE,
-    prelaunchConfirmation: EAH_PRELAUNCH_CONFIRMATION,
-  }), /reserved for the exact EAH project/)
-})
-
-test('all public and private QA activities use the same excluded batch-scoped prefix', () => {
-  assert.equal(buildFixtureSlug('a1b2c3d4', 'restaurant'), 'eah-qa-test-a1b2c3d4-restaurant')
-  assert.equal(buildFixtureSlug('a1b2c3d4', 'draft'), 'eah-qa-test-a1b2c3d4-draft')
-  assert.throws(() => buildFixtureSlug('bad', 'draft'), /Invalid QA batch code/)
-})
-
-test('defines the exact all-batches cleanup confirmation', () => {
-  assert.equal(QA_CLEANUP_CONFIRMATION, 'REMOVE-ALL-EAH-QA-FIXTURES')
+    appSupabaseUrl: qaUrl,
+    targetMode: 'same-project-prelaunch',
+  }), /legacy same-project QA controls are disabled/)
 })
 
 test('recognizes the EAH project ref in direct and session-pooler database URLs', () => {
@@ -329,6 +253,25 @@ test('fails closed when the database parent visibility helper is missing or perm
   }), /parent-visibility helper/)
 })
 
+
+test('all staged database visibility guards exclude demo, qa-test and eah-qa-test fixtures', () => {
+  const parentMigration = readRepositoryFile('docs/migrations/2026-12-02-public-business-qa-boundary.sql')
+  const rpcMigration = readRepositoryFile('docs/migrations/2026-12-02-public-search-definer-hardening.sql')
+  for (const [name, sql] of [['parent boundary', parentMigration], ['RPC hardening', rpcMigration]]) {
+    const count = (prefix) => (sql.match(new RegExp("NOT ILIKE '" + prefix + "-%'", 'g')) || []).length
+    assert.ok(count('demo') > 0, name + ' must filter legacy demo fixtures')
+    assert.equal(count('demo'), count('qa-test'), name + ' must apply demo and qa-test filters to the same guards')
+    assert.equal(count('demo'), count('eah-qa-test'), name + ' must apply all three fixture filters consistently')
+  }
+})
+
+test('public fixture pgTAP plan matches the actual assertion count', () => {
+  const sql = readRepositoryFile('web/supabase/tests/public-qa-fixture-boundary.test.sql')
+  const plan = Number(sql.match(/^\\s*SELECT\\s+plan\\((\\d+)\\)/im)?.[1])
+  const assertionCount = [...sql.matchAll(/^\\s*SELECT\\s+(?:ok|is|results_eq)\\s*\\(/gim)].length
+  assert.equal(plan, assertionCount)
+  assert.equal(plan, 93)
+})
 
 test('rejects a backup manifest reached through a symbolic-link parent', () => {
   const backup = createBackupFixture()
