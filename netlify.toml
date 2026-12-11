@@ -22,6 +22,9 @@
 # Only explicitly enabled non-production branch deploys can build.
 [context.branch-deploy]
   command = "npm run build"
+  # TEMPORARY: bypass Netlify's no-content-change short-circuit for the first private QA build.
+  # Remove after one successful main branch deploy so normal change detection resumes.
+  ignore = "false"
 
 # main is the single application source and the private QA branch deploy.
 # Keep the canonical origin aligned with Netlify's stable branch-deploy URL.
