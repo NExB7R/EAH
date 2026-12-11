@@ -6,7 +6,7 @@ CREATE OR REPLACE FUNCTION public.start_chat(p_business_id uuid, p_body text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $function$
 DECLARE
   v_user uuid := auth.uid();
@@ -21,7 +21,7 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'reason', 'invalid_body');
   END IF;
 
-  IF NOT private.is_public_non_qa_business(p_business_id) THEN
+  IF NOT public.is_public_non_qa_business(p_business_id) THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'business_not_found');
   END IF;
 
@@ -49,7 +49,7 @@ CREATE OR REPLACE FUNCTION public.accept_partner_invitation(p_partner_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $function$
 DECLARE
   v_caller uuid := auth.uid();
@@ -96,7 +96,7 @@ CREATE OR REPLACE FUNCTION public.reject_partner_invitation(p_partner_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $function$
 DECLARE
   v_caller uuid := auth.uid();
