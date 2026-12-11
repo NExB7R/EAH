@@ -414,7 +414,7 @@
 | `search/online-orders.ts` | canReceiveInAppOrders, filterInAppOrderBusinesses | The public in-app order flag is independent from direct WhatsApp contact. |
 | `search/synonyms.ts` | extractTypes | EAH — Synonyms Dictionary (Egyptian Dialect) |
 | `seasonal-edition.ts` | resolveSeasonalEdition | — |
-| `seo/area-directory.ts` | MIN_INDEXABLE_AREA_BUSINESSES, isIndexableAreaDirectory | — |
+| `seo/area-directory.ts` | MIN_INDEXABLE_AREA_BUSINESSES, isIndexableAreaDirectory, getIndexableAreaDirectories | — |
 | `seo/business-schema.ts` | normalizeSeoDescription, buildBusinessJsonLd | — |
 | `site-config.ts` | SITE_URL | — |
 | `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, isPendingSubscriptionRequestConflict, isMissingSellerTrialRpc, canStartSellerTrial, getSellerTrialDisplayDays | One-time seller trial policy shared by server actions and presentation. |
