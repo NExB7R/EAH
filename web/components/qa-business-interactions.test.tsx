@@ -28,8 +28,8 @@ describe('QA business interaction sandbox', () => {
       <QaBusinessInteractions businessName="صيدلية اختبار" businessType="pharmacy" gallery={[]} coverImageUrl={null} logoImageUrl={null} />,
     )
 
-    expect(screen.getByRole('button', { name: 'عرض منتجات الصيدلية' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'عرض مستلزمات طبية' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'عرض صورة توضيحية' })).toBeInTheDocument()
+    expect(screen.getByAltText('صورة توضيحية لصيدلية اختبارية')).toBeInTheDocument()
   })
 
   it('keeps submitted reviews and comments inside local preview state', () => {
