@@ -9,7 +9,7 @@ vi.mock('./wm-image', () => ({
 describe('QA business interaction sandbox', () => {
   it('shows fake numbers without phone or WhatsApp destinations', () => {
     const { container } = render(
-      <QaBusinessInteractions businessName="نشاط اختبار" businessType="restaurant" gallery={[]} />,
+      <QaBusinessInteractions businessName="نشاط اختبار" businessType="restaurant" gallery={[]} coverImageUrl={null} logoImageUrl={null} />,
     )
 
     expect(screen.getByText('0100 000 1234')).toBeInTheDocument()
@@ -25,7 +25,7 @@ describe('QA business interaction sandbox', () => {
 
   it('uses images appropriate to the selected activity type', () => {
     render(
-      <QaBusinessInteractions businessName="صيدلية اختبار" businessType="pharmacy" gallery={[]} />,
+      <QaBusinessInteractions businessName="صيدلية اختبار" businessType="pharmacy" gallery={[]} coverImageUrl={null} logoImageUrl={null} />,
     )
 
     expect(screen.getByRole('button', { name: 'عرض منتجات الصيدلية' })).toBeInTheDocument()
@@ -34,7 +34,7 @@ describe('QA business interaction sandbox', () => {
 
   it('keeps submitted reviews and comments inside local preview state', () => {
     render(
-      <QaBusinessInteractions businessName="نشاط اختبار" businessType="restaurant" gallery={[]} />,
+      <QaBusinessInteractions businessName="نشاط اختبار" businessType="restaurant" gallery={[]} coverImageUrl={null} logoImageUrl={null} />,
     )
 
     fireEvent.change(screen.getByLabelText('اكتب تقييمًا تجريبيًا'), {
@@ -54,7 +54,7 @@ describe('QA business interaction sandbox', () => {
 
   it('simulates order and engagement buttons without creating a database request', () => {
     render(
-      <QaBusinessInteractions businessName="نشاط اختبار" businessType="delivery_office" gallery={[]} />,
+      <QaBusinessInteractions businessName="نشاط اختبار" businessType="delivery_office" gallery={[]} coverImageUrl={null} logoImageUrl={null} />,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'تجربة الطلب' }))
