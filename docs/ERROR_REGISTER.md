@@ -1663,3 +1663,6 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 
 
 - **قراءة عامة بعد الترحيل:** smoke tests بدور `anon` و`authenticated` غير الأدمن نجحت: 4 خانات إعلانية نشطة، 13 باقة نشطة، و33 نوع إشعار؛ صفر خانات/باقات غير نشطة مرئية. الاختبار read-only داخل معاملة منتهية بـ`ROLLBACK`.
+
+
+- **CI:** Quality Gate `3989` passed (build, QA fixture safety, unit tests, production npm audit, Knip, jscpd); CodeQL `2748`, Invariants `2472`, Context Map `2296` passed. RLS/pgTAP CI was explicitly skipped because no separate QA database is configured; do not report the full RLS suite as passed.
