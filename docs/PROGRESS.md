@@ -7,7 +7,7 @@
 - **Quality Gate [48750184488]: PASS** على SHA أعلاه — `698/698` اختبارًا عبر `125` ملفًا. نجحت TypeScript وESLint وPrettier للملفات المعدلة وPrettier baseline وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit للإنتاج (0 vulnerabilities) وKnip وjscpd.
 - **CodeQL [48750184489] وInvariants [48750184472] وContext Map [48750184514]: PASS** على SHA الحالي.
 - **قاعدة البيانات:** Job الخاص بـRLS/pgTAP تخطّى إعداد Postgres وSupabase وتطبيق migrations وتشغيل الاختبارات لأن `SUPABASE_DB_URL` لقاعدة QA مستقلة غير متاحة. هذا SKIPPED وليس PASS. لا توجد QA مستقلة تم التحقق منها؛ migrations وRegistry وSeed وCleanup لم تُطبق، وتسرب RPC/RLS على EAH يظل مفتوحًا حتى التحقق والتطبيق المصرح به.
-- **الظهور/المعاينة:** لا Deploy تم تنفيذه، ولم يتم فحص Netlify بصريًا؛ لذلك نجاح GitHub CI لا يعني أن التغييرات ظهرت في المعاينة. Netlify يبقى Private، وVercel status ما زال `Account is blocked`.
+- **الظهور/المعاينة:** لم أنفذ Deploy يدويًا أو أغيّر إعدادات الاستضافة. لا أملك تأكيدًا لحالة Branch Deploy التلقائي في Netlify، ولم يتم فحص المعاينة بصريًا؛ لذلك نجاح GitHub CI لا يعني أن التغييرات ظهرت عند المستخدم. Netlify يبقى Private، وVercel status ما زال `Account is blocked`.
 - لم يحدث أي تغيير على Supabase أو Auth أو Storage أو إعدادات Netlify/Vercel، ولم يحدث نشر عام.
 
 ---
