@@ -1,6 +1,6 @@
 -- Public discovery RPC and SECURITY DEFINER execution hardening.
--- Apply after the parent and child boundary migrations, with a verified private backup and exact project confirmation.
--- Accepted target: dedicated QA, or owner-approved same-project EAH pre-launch mode.
+-- Apply only to a dedicated non-production QA database after its backup and approval.
+-- Never apply to the primary EAH database; no same-project exception is allowed.
 BEGIN;
 -- The public SECURITY DEFINER search RPC must enforce the same boundary itself.
 CREATE OR REPLACE FUNCTION public.search_businesses(
@@ -49,6 +49,7 @@ BEGIN
     END AS rank
   FROM public.businesses b
   WHERE b.is_published = true
+    AND b.slug NOT ILIKE 'demo-%'
     AND b.slug NOT ILIKE 'qa-test-%'
     AND b.slug NOT ILIKE 'eah-qa-test-%'
     AND (p_type IS NULL OR b.business_type = p_type)
@@ -181,6 +182,7 @@ AS $function$
   LEFT JOIN public.business_follows AS f ON f.business_id = b.id
   WHERE b.id = p_business
     AND b.is_published IS TRUE
+    AND b.slug NOT ILIKE 'demo-%'
     AND b.slug NOT ILIKE 'qa-test-%'
     AND b.slug NOT ILIKE 'eah-qa-test-%';
 $function$;
@@ -197,6 +199,7 @@ AS $function$
   JOIN public.businesses AS b ON b.id = requested.id
   LEFT JOIN public.business_follows AS f ON f.business_id = b.id
   WHERE b.is_published IS TRUE
+    AND b.slug NOT ILIKE 'demo-%'
     AND b.slug NOT ILIKE 'qa-test-%'
     AND b.slug NOT ILIKE 'eah-qa-test-%'
   GROUP BY b.id;
@@ -215,6 +218,7 @@ AS $function$
     JOIN public.businesses AS b ON b.id = feature.business_id
     WHERE b.id = p_business_id
       AND b.is_published IS TRUE
+      AND b.slug NOT ILIKE 'demo-%'
       AND b.slug NOT ILIKE 'qa-test-%'
       AND b.slug NOT ILIKE 'eah-qa-test-%'
       AND feature.feature_key = p_feature
@@ -248,6 +252,7 @@ BEGIN
     FROM public.businesses
     WHERE id = p_business_id
       AND is_published IS TRUE
+      AND slug NOT ILIKE 'demo-%'
       AND slug NOT ILIKE 'qa-test-%'
       AND slug NOT ILIKE 'eah-qa-test-%'
   ) THEN
@@ -309,6 +314,7 @@ BEGIN
   FROM public.businesses
   WHERE id = p_business
     AND is_published IS TRUE
+    AND slug NOT ILIKE 'demo-%'
     AND slug NOT ILIKE 'qa-test-%'
     AND slug NOT ILIKE 'eah-qa-test-%'
   FOR UPDATE;
@@ -381,6 +387,7 @@ BEGIN
     AND r.status = 'approved'
     AND r.merchant_reply IS NULL
     AND b.is_published IS TRUE
+    AND b.slug NOT ILIKE 'demo-%'
     AND b.slug NOT ILIKE 'qa-test-%'
     AND b.slug NOT ILIKE 'eah-qa-test-%';
 
