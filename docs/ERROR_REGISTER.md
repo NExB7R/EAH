@@ -1,3 +1,13 @@
+## DB-FOREIGN-KEY-INDEXES-03 — 2026-12-11
+**الأولوية: P2 — الحالة: MIGRATION AND TEST STAGED; LIVE ADVISOR FINDINGS REMAIN UNTIL ISOLATED QA.**
+
+- Supabase Advisor identified missing supporting indexes for `business_subscriptions.approved_by`, `standing_events.admin_id` and `standing_events.user_id`. Read-only constraint/index catalog review confirmed the FK definitions and no obvious matching index.
+- Added `web/supabase/migrations/20261211114000_index_reviewed_foreign_key_columns.sql` with additive B-tree indexes only; no existing index is dropped or changed.
+- Added `web/supabase/tests/foreign-key-indexes.test.sql` with 3 assertions for valid, ready indexes.
+- The migration and pgTAP file are Git-only and have not been applied or run. The live advisor warning remains open until the migration is validated on a dedicated non-production QA database and any later database application is separately approved.
+
+---
+
 ## DB-SERVER-READ-PRIVILEGES-02 — 2026-12-11
 **الأولوية: P1 — الحالة: FIXED IN SOURCE; MIGRATION STAGED; RUNTIME/PGTAP BLOCKED BY ISOLATED QA.**
 
