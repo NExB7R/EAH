@@ -245,7 +245,7 @@ function SlideCover() {
   return (
     <div className={styles.slide}>
       <div className={styles.coverLogo}>
-        <Logo size="lg" />
+        <Logo size="lg" highPriority />
       </div>
       <span className={styles.coverBadge}>
         <MapPinIcon size={12} />

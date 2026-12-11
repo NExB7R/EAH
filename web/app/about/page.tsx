@@ -47,7 +47,7 @@ export default async function AboutPage() {
 
         <div className={styles.heroContent}>
           <div className={styles.heroLogo}>
-            <Logo size="lg" />
+            <Logo size="lg" highPriority />
           </div>
 
           <span className={styles.heroBadge}>

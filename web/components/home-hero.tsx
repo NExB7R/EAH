@@ -31,7 +31,7 @@ export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = fa
         </div>
 
         <div className={styles.logoWrap}>
-          <Logo size="lg" />
+          <Logo size="lg" highPriority />
         </div>
 
         <h1 className={styles.hook} elementtiming="hero-h1">
