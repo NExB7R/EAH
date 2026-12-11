@@ -12,7 +12,8 @@ import { getPublishedBusinesses, getPublishedBusinessCount } from '@/lib/data/bu
 import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import { smartSearch } from '@/lib/search'
 import { parseFilters, applyFilters, resolveResultSort } from '@/lib/search/filters'
-import { getActiveAreas } from '@/lib/data/areas'
+import { AREAS, getActiveAreas } from '@/lib/data/areas'
+import { getIndexableAreaDirectories } from '@/lib/seo/area-directory'
 import { getUserSession } from '@/lib/data/user'
 import { searchCustomerByPhoneAction } from '@/lib/actions/phone-search'
 import { PhoneResultCard } from '@/components/explore/phone-result-card'
@@ -79,6 +80,7 @@ export default async function ExplorePage({
   const customType = params.customType ?? ''
   const customTypeLabel = customType.trim().replace(/\s+/g, ' ')
   const suggest = params.suggest === '1'
+  const hasSearchOrFilterState = Object.values(params).some((value) => Boolean(value?.trim()))
   const filters = parseFilters(params as Record<string, string | undefined>)
   const resultSort = resolveResultSort(Boolean(q), params.sort, filters)
   const hasCategoryContext = Boolean(customType || filters.types.length === 1)
@@ -118,6 +120,7 @@ export default async function ExplorePage({
     : null
   const customTypeCount = customCountResult.status === 'fulfilled' ? customCountResult.value : null
   const activeAreas = activeAreasResult.status === 'fulfilled' ? activeAreasResult.value : []
+  const indexableAreas = getIndexableAreaDirectories(activeAreas, AREAS)
   const categoryAds = categoryAdsResult.status === 'fulfilled' ? categoryAdsResult.value : []
 
   const selectedBusinesses = customType ? (customTypeBusinesses ?? []) : allBusinesses
@@ -221,6 +224,32 @@ export default async function ExplorePage({
             hasQuery={Boolean(q)}
           />
         </Suspense>
+
+        {!hasSearchOrFilterState && !preview.enabled && indexableAreas.length > 0 && (
+          <section className={styles.areaDirectory} aria-labelledby="area-directory-title">
+            <div className={styles.areaDirectoryHeader}>
+              <h2 id="area-directory-title" className={styles.areaDirectoryTitle}>
+                دليل الأنشطة حسب المنطقة
+              </h2>
+              <p className={styles.areaDirectoryIntro}>
+                اختار منطقتك وشوف الأنشطة والخدمات المنشورة والمتاحة فيها.
+              </p>
+            </div>
+            <ul className={styles.areaDirectoryList}>
+              {indexableAreas.map(({ area, count }) => (
+                <li key={area}>
+                  <Link
+                    href={`/areas/${encodeURIComponent(area)}`}
+                    className={styles.areaDirectoryLink}
+                  >
+                    <span>{area}</span>
+                    <span className={styles.areaDirectoryCount}>{count} أنشطة</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {phoneResult && phoneResult.ok && phoneResult.found && (
           <PhoneResultCard result={phoneResult} />

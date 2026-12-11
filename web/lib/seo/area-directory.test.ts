@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { isIndexableAreaDirectory, MIN_INDEXABLE_AREA_BUSINESSES } from './area-directory'
+import {
+  getIndexableAreaDirectories,
+  isIndexableAreaDirectory,
+  MIN_INDEXABLE_AREA_BUSINESSES,
+} from './area-directory'
 
 const allowedAreas = ['شبين القناطر', 'طحا نوب']
 
@@ -15,5 +19,24 @@ describe('area directory indexability', () => {
     expect(isIndexableAreaDirectory('شبين القناطر', 4, allowedAreas)).toBe(false)
     expect(isIndexableAreaDirectory('شبين القناطر', null, allowedAreas)).toBe(false)
     expect(isIndexableAreaDirectory(' ', 10, allowedAreas)).toBe(false)
+  })
+})
+
+describe('indexable area directory links', () => {
+  it('returns only allowlisted areas with the minimum genuine public inventory', () => {
+    expect(
+      getIndexableAreaDirectories(
+        [
+          { area: 'شبين القناطر', count: 8 },
+          { area: 'طحا نوب', count: 4 },
+          { area: 'منطقة غير معتمدة', count: 20 },
+          { area: 'طحا نوب', count: 5 },
+        ],
+        allowedAreas,
+      ),
+    ).toEqual([
+      { area: 'شبين القناطر', count: 8 },
+      { area: 'طحا نوب', count: 5 },
+    ])
   })
 })

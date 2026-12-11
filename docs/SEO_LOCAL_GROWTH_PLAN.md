@@ -24,6 +24,7 @@ Build discoverability from genuine local supply, not from keyword pages. Every i
 
 - Public activity detail pages: index only when the activity is published and not a QA/demo fixture.
 - Search results with query/filter/location parameters, phone-lookup pages, and user-geolocated nearby pages: keep out of the index.
+- Locality directories under `/areas/` are linked from the unfiltered public catalogue and included in the sitemap only for approved localities with at least five published, non-QA activities.
 - Empty collection pages (featured, new, trends, offers): noindex and omit from the sitemap until they contain eligible public inventory.
 - Informational pages can remain indexable when their content is complete and useful.
 - Canonical URLs must use the approved site origin and a stable activity slug; query parameters must not create duplicate indexable documents.

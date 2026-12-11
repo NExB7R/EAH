@@ -14,3 +14,17 @@ export function isIndexableAreaDirectory(
       count >= MIN_INDEXABLE_AREA_BUSINESSES,
   )
 }
+
+export type ActiveAreaDirectoryCandidate = {
+  area: string
+  count: number
+}
+
+export function getIndexableAreaDirectories(
+  activeAreas: readonly ActiveAreaDirectoryCandidate[],
+  approvedAreas: readonly string[],
+): ActiveAreaDirectoryCandidate[] {
+  return activeAreas.filter((entry) =>
+    isIndexableAreaDirectory(entry.area, entry.count, approvedAreas),
+  )
+}

@@ -231,3 +231,87 @@
     margin: 12px 0 16px;
   }
 }
+
+
+/* Verified local directories — rendered only on the unfiltered public catalogue. */
+.areaDirectory {
+  margin: 18px 0 24px;
+  padding: 18px;
+  border: 1px solid var(--border-purple-soft);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.07), rgba(20, 14, 34, 0.45));
+}
+
+.areaDirectoryHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.areaDirectoryTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  font-weight: 900;
+}
+
+.areaDirectoryIntro {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.areaDirectoryList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 14px 0 0;
+  list-style: none;
+}
+
+.areaDirectoryList li {
+  min-width: 0;
+}
+
+.areaDirectoryLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--purple-2-22);
+  border-radius: var(--radius-base);
+  color: var(--text-secondary);
+  background: rgba(10, 5, 20, 0.28);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: border-color 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
+}
+
+.areaDirectoryLink:hover {
+  border-color: var(--purple-light);
+  color: var(--text-primary);
+  background: var(--purple-2-08);
+}
+
+.areaDirectoryLink:focus-visible {
+  outline: 2px solid var(--purple-light);
+  outline-offset: 3px;
+}
+
+.areaDirectoryCount {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .areaDirectoryLink {
+    transition: none;
+  }
+}

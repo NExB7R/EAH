@@ -3,7 +3,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { SITE_URL } from '@/lib/site-config'
 import { getActiveOfferCount, getPublishedBusinessCount } from '@/lib/data/businesses'
 import { AREAS, getActiveAreas } from '@/lib/data/areas'
-import { isIndexableAreaDirectory } from '@/lib/seo/area-directory'
+import { getIndexableAreaDirectories } from '@/lib/seo/area-directory'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Sitemap
@@ -56,8 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     inventoryEntries.push({ url: `${SITE_URL}/offers`, changeFrequency: 'daily', priority: 0.8 })
   }
 
-  const areaEntries: MetadataRoute.Sitemap = activeAreas
-    .filter((entry) => isIndexableAreaDirectory(entry.area, entry.count, AREAS))
+  const areaEntries: MetadataRoute.Sitemap = getIndexableAreaDirectories(activeAreas, AREAS)
     .map((entry) => ({
       url: `${SITE_URL}/areas/${encodeURIComponent(entry.area)}`,
       changeFrequency: 'daily' as const,
