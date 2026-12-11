@@ -32,6 +32,7 @@ import {
 import BusinessHero from '@/components/business-hero'
 import BusinessActions from '@/components/business-actions'
 import BusinessTabs from '@/components/business-tabs'
+import QaBusinessInteractions from '@/components/qa-business-interactions'
 import BusinessCache from '@/components/business-cache'
 import FixedCta from '@/components/fixed-cta'
 import BusinessCard from '@/components/business-card'
@@ -194,7 +195,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
           <aside className={styles.qaPreviewNotice} role="status">
             <strong>معاينة نشاط تجريبي — للعرض فقط</strong>
             <span>
-              التقييمات والتعليقات والطلبات والتواصل الخارجي معطّلة هنا. هذه البيانات لا تمثل نشاطًا حقيقيًا.
+              بيانات وصور وتقييمات وأرقام تجريبية. التفاعلات محاكاة داخل المتصفح فقط؛ لا يتم اتصال أو إرسال رسائل أو حفظ بيانات.
             </span>
             <Link href="/?qaPreview=1">العودة إلى معاينة الأنشطة</Link>
           </aside>
@@ -256,6 +257,14 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             offers={offers}
           />
         </div>
+
+        {isQaPreview && (
+          <QaBusinessInteractions
+            businessName={business.name}
+            businessType={business.business_type}
+            gallery={detail.gallery}
+          />
+        )}
 
         {/* ─── Similar ─── */}
         {seededSimilar.length > 0 && (
