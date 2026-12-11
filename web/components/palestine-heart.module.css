@@ -11,7 +11,7 @@
   font-family: var(--font-body);
   font-size: 0.88rem;
   font-weight: 900;
-  transition: all 240ms var(--ease-out);
+  transition: color 240ms var(--ease-out), background 240ms var(--ease-out), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out), transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
 }
 
 .wrap:hover,
