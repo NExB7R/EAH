@@ -9,7 +9,7 @@
 
 ---
 
-## Routes (114)
+## Routes (115)
 
 | Route | File |
 |-------|------|
@@ -87,6 +87,7 @@
 | `/api/track-contact` | `app/api/track-contact/route.ts` |
 | `/api/upload/avatar` | `app/api/upload/avatar/route.ts` |
 | `/api/upload/comment-image` | `app/api/upload/comment-image/route.ts` |
+| `/areas/[area]` | `app/areas/[area]/page.tsx` |
 | `/auth` | `app/auth/page.tsx` |
 | `/auth/logout` | `app/auth/logout/route.ts` |
 | `/auth/recover` | `app/auth/recover/page.tsx` |
