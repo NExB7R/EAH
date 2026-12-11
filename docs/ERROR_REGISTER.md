@@ -1,3 +1,23 @@
+## DB-LEGACY-SELF-SERVICE-RPC-04 — 2026-12-11
+**الأولوية: P1 — الحالة: HARDENING MIGRATION AND REGRESSION COVERAGE STAGED; LIVE PRIMARY PROJECT UNCHANGED.**
+
+- Live read-only function inspection found `public.start_chat(uuid,text)` accepts any published business but does not enforce the published non-QA helper. A hidden, published QA fixture could therefore be targeted by a caller who knows its UUID, despite being absent from public search.
+- `public.request_promo_post(uuid,text,text)` verifies the caller is the owner and serializes requests, but the live definition does not require a published non-QA parent.
+- `public.reply_to_review(uuid,text)` verifies owner identity but does not require an approved review or an empty reply field before updating. The reviewed `docs/migrations/2026-12-02-public-search-definer-hardening.sql` adds those boundaries and is included in the isolated-QA CI migration chain.
+- Added `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` to require `private.is_public_non_qa_business` inside `start_chat`. Added `start-chat-qa-boundary.test.sql` (2 behavioural assertions); the existing 93-assertion public boundary suite verifies the broader RPC contracts.
+- The new migration and the older reviewed RPC hardening migration have not been applied to the primary EAH database. They must be validated on a dedicated non-production QA project first. Do not call the current live RPC contracts fully fixed.
+
+---
+
+## DB-PARTNER-INVITATION-RACE-05 — 2026-12-11
+**الأولوية: P2 — الحالة: SOURCE MIGRATION STAGED; RUNTIME TEST BLOCKED BY ISOLATED QA.**
+
+- Live definitions of `accept_partner_invitation(uuid)` and `reject_partner_invitation(uuid)` read a pending row without `FOR UPDATE`, then change its status. Concurrent accept/reject requests can both observe the pending state and attempt conflicting transitions.
+- The staged migration `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` locks the invitation row, rechecks pending status after the lock, and uses a conditional update.
+- Three static assertions were added to `security-definer-rpc-boundaries.test.sql`. CI now includes this test and migration, but the RLS job skipped DB execution because no isolated QA URL is configured.
+
+---
+
 ## DB-FOREIGN-KEY-INDEXES-03 — 2026-12-11
 **الأولوية: P2 — الحالة: MIGRATION AND TEST STAGED; LIVE ADVISOR FINDINGS REMAIN UNTIL ISOLATED QA.**
 
@@ -16,7 +36,7 @@
 - `getStandingEvents()` كان يستخدم عميل authenticated عاديًا على `standing_events` الذي لا يمنح هذا الدور SELECT. عُدل المصدر لاستخدام `createAdminServiceClient()` مع حارس الأدمن والتعامل fail-closed.
 - أضيفت migration `20261211113000_grant_server_reads_for_badges_and_standing_events.sql` لإعطاء SELECT فقط إلى service_role على الجدولين، مع إبقاء anon/authenticated بلا SELECT ومنع منح DML. أضيف اختبار pgTAP `server-only-table-read-grants.test.sql` بخطة 14 assertion.
 - Migration واختبار SQL موجودان في Git فقط ولم يُطبقا أو يُشغلا. لا توجد قاعدة QA مستقلة متصلة؛ لا يجوز اختبارهما على قاعدة EAH الأساسية. يلزم QA منفصل ثم موافقة منفصلة لأي تطبيق لاحق على قاعدة المنتج.
-- CI على commit الكود `43b0f21d`: Quality Gate `48854477436` وCodeQL `48854477419` وInvariants `48854477475` وContext Map `48854477380` كلها PASS؛ وظيفة RLS/pgTAP SKIPPED بالكامل. لا تسجل مشكلة صلاحيات قاعدة البيانات كإصلاح runtime مكتمل.
+- CI على commit الكود/Workflow `57f5942a`: Quality Gate `48856021959` وCodeQL `48856021990` وInvariants `48856021955` PASS؛ وظيفة RLS/pgTAP تخطّت Supabase CLI وPostgreSQL وpgTAP وmigrations والاختبارات بسبب عدم وجود QA منفصلة. لا تسجل مشكلة صلاحيات قاعدة البيانات كإصلاح runtime مكتمل.
 
 ---
 
