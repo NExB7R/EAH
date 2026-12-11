@@ -250,7 +250,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (190)
+## Lib (191)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -418,6 +418,7 @@
 | `seo/area-directory.ts` | PHASE_ONE_LOCAL_SEO_AREAS, MIN_INDEXABLE_AREA_BUSINESSES, isIndexableAreaDirectory, getIndexableAreaDirectories | Phase-one local SEO scope: Shibin El-Qanater city and matching names in EAH's |
 | `seo/business-schema.ts` | normalizeSeoDescription, buildBusinessJsonLd | — |
 | `seo/public-indexing.ts` | isPublicSearchIndexingEnabled | Only identified production deployments may be indexed. |
+| `seo/static-page-metadata.ts` | buildPublicPageSocialMetadata | Add one stable canonical and route-specific social preview to public static pages. |
 | `site-config.ts` | SITE_URL | — |
 | `social-share.ts` | buildSocialShareLinks | Build official web-share destinations. Instagram and TikTok use native sharing or copy fallback. |
 | `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, isPendingSubscriptionRequestConflict, isMissingSellerTrialRpc, canStartSellerTrial, getSellerTrialDisplayDays | One-time seller trial policy shared by server actions and presentation. |
