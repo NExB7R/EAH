@@ -154,7 +154,7 @@
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .close:hover {
@@ -417,7 +417,7 @@
   background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
   color: #1a0f2e;
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .sendBtn:hover:not(:disabled) {

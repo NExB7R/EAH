@@ -64,7 +64,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: all var(--motion-fast) var(--ease);
+  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
 }
 
  .closeBtn:hover {
@@ -243,7 +243,7 @@
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.1), rgba(232, 199, 154, 0.05));
   border: 1px solid rgba(168, 85, 247, 0.2);
   text-decoration: none;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .profileSection:hover {
@@ -365,7 +365,7 @@
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .socialItem:hover {

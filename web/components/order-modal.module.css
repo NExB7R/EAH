@@ -44,7 +44,7 @@
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
   z-index: 2;
 }
 
@@ -186,7 +186,7 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .submitBtn:hover:not(:disabled) {
@@ -298,7 +298,7 @@
   color: var(--text-secondary);
   cursor: pointer;
   min-height: 44px;
-  transition: all 160ms ease;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
 }
 
 .methodTab:hover:not(:disabled) {
@@ -397,7 +397,7 @@
   cursor: pointer;
   text-align: start;
   font-family: var(--font-body);
-  transition: all 160ms ease;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
   min-height: 56px;
 }
 
