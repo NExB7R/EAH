@@ -52,7 +52,7 @@ type Props = {
   onClose: () => void
   session: UserSession | null
   contactLinks: PublicContactLinks
-  siteUrl: string
+  siteUrl?: string
   qaPreviewAvailable?: boolean
 }
 
