@@ -28,8 +28,8 @@ const INITIAL_COMMENTS: Comment[] = [
   { id: 'comment-1', name: 'مستخدم تجريبي ١', body: 'هل الخدمة أو الطلب متاح خلال الفترة المسائية؟', date: 'منذ ساعة', likes: 3, replies: ['أيوه، دي معلومة تجريبية للرد من البايع.'] },
   { id: 'comment-2', name: 'مستخدم تجريبي ٢', body: 'ياريت يتم إضافة صور أكتر وتحديث المواعيد باستمرار.', date: 'منذ 3 ساعات', likes: 1, replies: [] },
 ]
-const FAKE_PHONE = '0100 000 1234'
-const FAKE_WHATSAPP = '0100 000 5678'
+const FAKE_PHONE = '0100 XXX XXXX'
+const FAKE_WHATSAPP = '0101 XXX XXXX'
 
 function Stars({ value }: { value: number }) {
   return <span className={styles.stars} aria-label={value + ' من 5 نجوم'}>{[1, 2, 3, 4, 5].map((star) => <StarIcon key={star} size={14} className={star <= value ? styles.starFilled : styles.starEmpty} />)}</span>
