@@ -13,6 +13,18 @@
 - أزيلت الحركة المستمرة من status/loading/notification/support/search shared states. Skeletons لا تنبض أو تتحرك باستمرار؛ حالات التحميل ثابتة.
 - بقيت انتقالات hover/press/entry قصيرة وهادئة، مع قواعد صريحة لتقليل الحركة. تم تهذيب hover scale والأزمنة المتبقية لتتطابق مع EAH timing.
 
+### A11Y-PROGRAMMATIC-SCROLL-REDUCED-MOTION-01
+**الحالة: FIXED IN CODE — QUALITY GATE PASS ON IMPLEMENTATION SHA; MANUAL DEVICE REVIEW PENDING.**
+
+- كانت عدة مواضع تمرير برمجي تفرض `behavior: 'smooth'` مباشرة، فتتجاوز تفضيل تقليل الحركة في المتصفح رغم وجود قاعدة CSS عامة لـ`prefers-reduced-motion`.
+- أضيف `getPreferredScrollBehavior()` في `web/lib/utils/motion.ts` لقراءة تفضيل النظام مركزيًا؛ يعيد `auto` عند طلب تقليل الحركة أو عند عدم توفر `matchMedia`/فشل قراءتها، ولا يعيد `smooth` إلا عند عدم طلب التقليل.
+- تم توصيله بمواضع التمرير السبعة: RowCarousel (scrollBy/scrollTo)، SectionNav، ScrollToTop، BusinessActions، ChipScrollHandler، Merchant OrderRow، وAdmin New Business Wizard.
+- `web/lib/utils/motion.test.ts` يغطي تفضيلات الحركة وحالات fallback، بالإضافة إلى contract check يضمن استخدام helper في المستهلكين السبعة وعدم رجوع فرض `smooth` المباشر.
+- **Quality Gate [48746407233]: PASS — 685/685 اختبارًا عبر 124 ملفًا** على SHA `d7db7a1b677d5015b4e8e872fd8d45a4de0f8f13`. TypeScript وESLint وPrettier وStylelint وWebpack Build وQA fixture safety وVitest وnpm audit للإنتاج وKnip وjscpd PASS.
+- **CodeQL [48746407178] وInvariants [48746407241] وContext Map [48746407194]: PASS.**
+- RLS/pgTAP: **SKIPPED** لغياب قاعدة QA مستقلة؛ لا يُسجل ذلك كنجاح لاختبارات قاعدة البيانات. لا DB writes أو تغييرات استضافة أو Deploy.
+- يبقى التحقق اليدوي عبر المتصفح من reduce/no-preference ومقاسات 320/360/390px وtablet/desktop مطلوبًا.
+
 ### Final verification — 2026-12-10
 - Quality Gate [48653378985]: **PASS — 674/674 اختبارًا عبر 122 ملفًا**؛ Webpack وTypeScript وESLint وPrettier وStylelint وQA fixture safety وVitest وnpm audit (0 vulnerabilities) وKnip وjscpd PASS.
 - CodeQL [48653378996] وInvariants [48653379146] وContext Map [48653379222]: **PASS**.
