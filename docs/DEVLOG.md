@@ -1,3 +1,16 @@
+# DEVLOG — EAH
+
+## [2026-12-12] EAH-014 — تشخيص Netlify no-content-change وتثبيت تسجيل الحوادث
+
+- **النوع:** Hosting/deployment diagnosis + incident documentation policy.
+- **العَرَض:** Netlify ألغى Branch Deploy في مرحلة فحص تغييرات المحتوى برسالة `Canceled build due to no content change` و`No changes detected in base directory`.
+- **السبب:** `netlify.toml` يحدد `base = "web"`، بينما commit `7705cf64` عدّل ملف توثيق خارج `web/` فقط. Netlify تخطى بناءً لا يحتوي على تغييرات في مصدر التطبيق؛ لم يحدث فشل في compiler أو Next.js.
+- **التجربة المحدودة:** أضيف `ignore = "false"` مؤقتًا في سياق `branch-deploy` فقط في `3fa073cc` لإجبار أول تحقق فعلي للمعاينة. Netlify سجّل Deploy ID `6b1c8b2532dcd33497230163` بحالة Ready واكتمال كل مراحل البناء والنشر والتنظيف والمعالجة اللاحقة، دون اكتشاف أسرار مكشوفة.
+- **إرجاع الإعداد الطبيعي:** أزيل التجاوز المؤقت في `78477ad5`. سياقا Production وDeploy Preview ظلا محميين، ولم يحدث نشر إنتاجي.
+- **التحقق وحدوده:** نجاح Netlify يثبت مسار Build/Deploy فقط. الفحص البصري وRoutes/Auth/Uploads/Manifest لم يكتمل؛ وRLS/pgTAP ما زالت SKIPPED لغياب قاعدة QA منفصلة. على commit `78477ad5` اكتملت Quality Gate `48900725566` وCodeQL `48900725547` وInvariants `48900725588` وContext Map `48900725598` بنجاح. شملت Quality Gate TypeScript وESLint وPrettier للملفات المعدلة وStylelint وWebpack Build وQA fixture safety وUnit Tests وproduction npm audit وKnip وjscpd. RLS job تخطت كل اختبارات قاعدة البيانات لغياب QA مستقلة. أحدث remote main الآن `12030d11` ويحتوي توثيقًا فقط؛ لا يتوقع تشغيل build جديد لتغيير خارج `web/`.
+- **قاعدة مستقبلية:** لا يُعامل `No changes detected in base directory` كفشل تطبيق. افحص diff مقابل `web/` أولًا. لا تستخدم force-build مستمرًا ولا commits فارغة. لاختبار استضافة أولي فقط، يجوز تجاوز مؤقت ومحصور في Branch Deploy، ثم يُزال مباشرة بعد نجاح التحقق. التفاصيل في `docs/ERROR_REGISTER.md` و`docs/DEVELOPMENT_GUIDE.md`.
+- **قاعدة توثيق أوسع:** أضيفت إلى `AGENTS.md` و`docs/DEVELOPMENT_GUIDE.md` تعليمات تلزم كل مساعد/مطور بتسجيل الحوادث الجوهرية والأسباب الجذرية والمحاولات الفاشلة والتغييرات الوقائية في سجلات المشروع تلقائيًا، دون انتظار طلب مستقل من المالك.
+
 ## [2026-12-11] EAH-013 — إصلاح CSP وتحديث Service Worker لصور المعاينة
 
 - **النوع:** CSP hardening + PWA runtime cache rollout + regression coverage.
@@ -22,20 +35,6 @@
 - **CI على HEAD `9058f89ffa0f73c909179a2278bdc65a62ffc296`:** Quality Gate `48640379638` ✅؛ 635/635 اختبارًا عبر 113 ملفًا، TypeScript، ESLint، Prettier للملفات المعدلة، Stylelint، Webpack build، QA fixture safety، production npm audit (0 vulnerabilities)، Knip وjscpd. CodeQL `48640379525` ✅، Invariants `48640379999` ✅، Context Map `48640379515` ✅.
 - **حدود التحقق:** RLS/pgTAP انتهى بتخطي خطوات إعداد قاعدة الاختبار والهجرات والاختبارات؛ SKIPPED وليس PASS لغياب قاعدة QA مستقلة. فحص Vercel الخارجي ما زال يعرض account deployment blocked؛ لا يعني فشل البناء. معاينة Netlify الخاصة لم تُفحص بصريًا هنا.
 - **الاستضافة والبيانات:** لا نشر Production أو Preview، ولا تغيير إعدادات Netlify/Vercel، ولا كتابة على Supabase أو تطبيق Migration.
-
-# DEVLOG — EAH
-
-## [2026-12-12] EAH-014 — تشخيص Netlify no-content-change وتثبيت تسجيل الحوادث
-
-- **النوع:** Hosting/deployment diagnosis + incident documentation policy.
-- **العَرَض:** Netlify ألغى Branch Deploy في مرحلة فحص تغييرات المحتوى برسالة `Canceled build due to no content change` و`No changes detected in base directory`.
-- **السبب:** `netlify.toml` يحدد `base = "web"`، بينما commit `7705cf64` عدّل ملف توثيق خارج `web/` فقط. Netlify تخطى بناءً لا يحتوي على تغييرات في مصدر التطبيق؛ لم يحدث فشل في compiler أو Next.js.
-- **التجربة المحدودة:** أضيف `ignore = "false"` مؤقتًا في سياق `branch-deploy` فقط في `3fa073cc` لإجبار أول تحقق فعلي للمعاينة. Netlify سجّل Deploy ID `6b1c8b2532dcd33497230163` بحالة Ready واكتمال كل مراحل البناء والنشر والتنظيف والمعالجة اللاحقة، دون اكتشاف أسرار مكشوفة.
-- **إرجاع الإعداد الطبيعي:** أزيل التجاوز المؤقت في `78477ad5`. سياقا Production وDeploy Preview ظلا محميين، ولم يحدث نشر إنتاجي.
-- **التحقق وحدوده:** نجاح Netlify يثبت مسار Build/Deploy فقط. الفحص البصري وRoutes/Auth/Uploads/Manifest لم يكتمل؛ وRLS/pgTAP ما زالت SKIPPED لغياب قاعدة QA منفصلة. على commit `78477ad5` اكتملت Quality Gate `48900725566` وCodeQL `48900725547` وInvariants `48900725588` وContext Map `48900725598` بنجاح. شملت Quality Gate TypeScript وESLint وPrettier للملفات المعدلة وStylelint وWebpack Build وQA fixture safety وUnit Tests وproduction npm audit وKnip وjscpd. RLS job تخطت كل اختبارات قاعدة البيانات لغياب QA مستقلة. أحدث remote main الآن `12030d11` ويحتوي توثيقًا فقط؛ لا يتوقع تشغيل build جديد لتغيير خارج `web/`.
-- **قاعدة مستقبلية:** لا يُعامل `No changes detected in base directory` كفشل تطبيق. افحص diff مقابل `web/` أولًا. لا تستخدم force-build مستمرًا ولا commits فارغة. لاختبار استضافة أولي فقط، يجوز تجاوز مؤقت ومحصور في Branch Deploy، ثم يُزال مباشرة بعد نجاح التحقق. التفاصيل في `docs/ERROR_REGISTER.md` و`docs/DEVELOPMENT_GUIDE.md`.
-- **قاعدة توثيق أوسع:** أضيفت إلى `AGENTS.md` و`docs/DEVELOPMENT_GUIDE.md` تعليمات تلزم كل مساعد/مطور بتسجيل الحوادث الجوهرية والأسباب الجذرية والمحاولات الفاشلة والتغييرات الوقائية في سجلات المشروع تلقائيًا، دون انتظار طلب مستقل من المالك.
-
 
 > سجل تغييرات شامل لكل العمل على `main`.
 > الترتيب: الأحدث فوق. معرّف كل تغيير: `EAH-NNN`.

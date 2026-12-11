@@ -22,13 +22,13 @@
 
 ## Current hosting and documentation hand-off — 2026-12-12
 
-- **Latest remote main:** `12030d115f407a596bfb8a4e45ad188361a905cb` (documentation-only). The owner last confirmed the local tree clean at `78477ad5`; pull the new documentation commit before further local edits.
+- **Latest remote main:** documentation-only follow-up commits exist after `78477ad5`. The owner last confirmed the local tree clean at `78477ad5`; fetch and fast-forward to the current `origin/main` before further local edits.
 - **Netlify:** first `main` Branch Deploy is Ready on commit `3fa073cc`, Deploy ID `6b1c8b2532dcd33497230163`; Initializing, Building, Deploying, Cleanup and Post-processing all completed. Secret scan reported no exposed secrets.
 - **Root cause of earlier cancellations:** `netlify.toml` uses `base = "web"`; commit `7705cf64` changed only `docs/NEW_SESSION_BRIEF.md`. Netlify correctly skipped the build because there was no content change in `web/`. This was not a Next.js compile failure.
 - **Temporary override lifecycle:** `ignore = "false"` existed only under `[context.branch-deploy]` in `3fa073cc` to validate the first private branch deploy; it was removed in `78477ad5`. Normal change detection is restored. Production and Deploy Preview skip guards remain intact. No Production deploy occurred.
 - **Next verification:** perform browser/runtime and visual QA on the private branch deploy (home, explore, business detail, images, search, admin and merchant routes). Check auth, uploads and the outstanding manifest 401 using actual Network response headers/Request ID. Do not weaken Site Protection.
 - **Database boundary:** no dedicated non-production Supabase QA project is verified. RLS/pgTAP/migration tests remain skipped/blocked; do not use the primary EAH database for QA or apply the staged migrations.
-- **CI on code/config SHA `78477ad5`:** Quality Gate `48900725566`, CodeQL `48900725547`, Invariants `48900725588` and Context Map `48900725598` all passed. The RLS job skipped database setup, migrations, pgTAP and RLS tests because isolated QA is absent; **SKIPPED is not PASS**. The current remote HEAD `12030d11` changes documentation only, so no application rebuild is expected.
+- **CI on code/config SHA `78477ad5`:** Quality Gate `48900725566`, CodeQL `48900725547`, Invariants `48900725588` and Context Map `48900725598` all passed. The RLS job skipped database setup, migrations, pgTAP and RLS tests because isolated QA is absent; **SKIPPED is not PASS**. The follow-up commits after `78477ad5` change documentation only, so no application rebuild is expected.
 - **Permanent logging rule:** significant incidents, root causes, attempted workarounds and prevention rules are now required project documentation, without a separate owner prompt. See `AGENTS.md`, `docs/DEVELOPMENT_GUIDE.md`, `docs/ERROR_REGISTER.md` (`HOST-NETLIFY-NO-BASE-CHANGE-01`) and `docs/DEVLOG.md` (EAH-014).
 
 ---

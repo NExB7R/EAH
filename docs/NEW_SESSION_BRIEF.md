@@ -2,7 +2,7 @@
 
 ## Current operational hand-off — 2026-12-12
 
-**Latest remote main SHA:** `12030d115f407a596bfb8a4e45ad188361a905cb` (documentation-only). The owner last confirmed a clean local tree at `78477ad5`; pull this new documentation commit before local edits.
+**Latest remote main:** documentation-only follow-up commits exist after `78477ad5`. The owner last confirmed a clean local tree at `78477ad5`; fetch and fast-forward to the current `origin/main` before local edits.
 
 ### Netlify private branch deploy
 
@@ -14,7 +14,7 @@
 ### Current code and CI status
 
 - The latest application code present in the successful deploy is the code through `f47a617a`; later commits through `78477ad5` changed documentation/hosting configuration rather than application files.
-- On code/config SHA `78477ad5`, Quality Gate `48900725566`, CodeQL `48900725547`, Invariants `48900725588` and Context Map `48900725598` all completed successfully. Quality Gate passed TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, QA fixture safety tests, Unit Tests, production npm audit, Knip and jscpd. The RLS job skipped Supabase CLI, pgTAP, migrations and RLS checks because no dedicated non-production QA DB is configured. This is **SKIPPED, not PASS**. Current remote HEAD `12030d11` changes docs only; no application build is expected.
+- On code/config SHA `78477ad5`, Quality Gate `48900725566`, CodeQL `48900725547`, Invariants `48900725588` and Context Map `48900725598` all completed successfully. Quality Gate passed TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, QA fixture safety tests, Unit Tests, production npm audit, Knip and jscpd. The RLS job skipped Supabase CLI, pgTAP, migrations and RLS checks because no dedicated non-production QA DB is configured. This is **SKIPPED, not PASS**. The documentation follow-ups after `78477ad5` do not change the application or Netlify base directory; no application build is expected for them.
 - GitHub's Vercel commit status reports an account-level deployment block; that is separate from the successful Netlify branch deploy and not evidence of a source build failure.
 
 ### Mandatory safety and next actions

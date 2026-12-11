@@ -1,15 +1,15 @@
 ## تشخيص تخطي Netlify وإثبات أول معاينة خاصة — 2026-12-12
 
-- **آخر توثيق على main:** `12030d115f407a596bfb8a4e45ad188361a905cb` (تعديل وثائق فقط؛ لا يحتاج إعادة بناء تطبيق).
+- **حالة المزامنة:** توجد تحديثات توثيقية فقط على `main` بعد آخر تأكيد من المالك بأن نسخته المحلية كانت نظيفة على `78477ad5`. اسحب أحدث `origin/main` قبل أي تعديل محلي.
 
 - تزامن المالك محليًا مع `origin/main` بعد commit `78477ad5` وأكد أن `git status -sb` نظيف.
 - سبب الإلغاءات السابقة مؤكد: Netlify يبني من `web/`، بينما commit `7705cf64` كان توثيقيًا فقط خارج مجلد الأساس؛ رسالة `No changes detected in base directory` تعني تخطيًا متوقعًا ولا تعني فشل Next.js. التفاصيل والقاعدة الوقائية في `docs/ERROR_REGISTER.md` تحت `HOST-NETLIFY-NO-BASE-CHANGE-01`.
 - تحقق أول Branch Deploy على `main` بعد تجاوز مؤقت ومحصور في سياق Branch Deploy: commit `3fa073cc`، Deploy ID `6b1c8b2532dcd33497230163`، الحالة **Ready**، وكل مراحل Netlify مكتملة. فحص الأسرار لم يعثر على أسرار مكشوفة.
 - أزيل `ignore = "false"` المؤقت في `78477ad5`؛ الإعداد الحالي يعيد اكتشاف التغييرات بصورة طبيعية. لم تتغير قواعد تخطي Production وDeploy Preview، ولم يحدث Production deploy.
 - **حدود التحقق:** لم يجرِ بعد اختبار المتصفح الفعلي أو الفحص البصري للهاتف/سطح المكتب أو التحقق من Routes/Auth/Uploads/Manifest. لا تعتبر Ready إثباتًا لهذه المسارات. ما زالت اختبارات RLS/pgTAP متخطاة لعدم وجود QA DB منفصلة؛ لا migrations أو كتابات قاعدة بيانات في هذه العملية.
-- **أحدث remote main:** `12030d115f407a596bfb8a4e45ad188361a905cb`، وهو Commit توثيقي فقط. المالك أكد أن النسخة المحلية كانت نظيفة ومتزامنة على `78477ad5` قبل هذا التحديث، ويلزم سحب commit التوثيق الحالي.
+- **حالة النسخة المحلية:** آخر حالة أكدها المالك كانت نظيفة ومتزامنة على `78477ad5` قبل دفعات التوثيق اللاحقة. اسحب أحدث `origin/main` قبل أي تعديل محلي.
 - **CI على آخر commit للكود/إعداد الاستضافة `78477ad5`:** Quality Gate `48900725566` **PASS**؛ TypeScript وESLint وPrettier للملفات المعدلة وStylelint وWebpack Build وQA fixture safety وUnit Tests وproduction npm audit وKnip وjscpd كلها نجحت. CodeQL `48900725547` وInvariants `48900725588` وContext Map `48900725598` **PASS**.
-- وظيفة RLS في Quality Gate اكتملت تشغيليًا، لكن جميع خطوات Supabase CLI/Postgres/pgTAP/migrations/RLS tests/audit تم تخطيها لغياب قاعدة QA مستقلة؛ هذا **SKIPPED وليس PASS**. commit `12030d11` يغيّر ملفات Markdown فقط ولا يغير التطبيق أو مجلد Netlify base.
+- وظيفة RLS في Quality Gate اكتملت تشغيليًا، لكن جميع خطوات Supabase CLI/Postgres/pgTAP/migrations/RLS tests/audit تم تخطيها لغياب قاعدة QA مستقلة؛ هذا **SKIPPED وليس PASS**. التحديثات اللاحقة على هذا السجل تغيّر ملفات Markdown فقط ولا تغيّر التطبيق أو مجلد Netlify base.
 - تم تثبيت قاعدة توثيق تلقائي للحوادث الجوهرية في `AGENTS.md` و`docs/DEVELOPMENT_GUIDE.md`، مع سجل الحادث في Error Register وDevlog والتسليم الحالي.
 
 ---
