@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CloseIcon, ShareIcon, CheckCircleIcon, WhatsAppIcon } from './icons'
 import { buildSocialShareLinks } from '@/lib/social-share'
 import styles from './business-share-modal.module.css'
@@ -25,6 +25,7 @@ async function copyText(value: string): Promise<void> {
 }
 
 export default function BusinessShareModal({ open, onClose, url, title }: Props) {
+  const dialogRef = useRef<HTMLDivElement>(null)
   const [tab, setTab] = useState<Tab>('share')
   const [copied, setCopied] = useState(false)
   const [shareStatus, setShareStatus] = useState<string | null>(null)
@@ -43,9 +44,41 @@ export default function BusinessShareModal({ open, onClose, url, title }: Props)
 
   useEffect(() => {
     if (!open) return
-    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const focusFrame = window.requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLElement>(
+        'button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      )?.focus()
+    })
+    const focusableSelector = 'button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])'
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableSelector) ?? [])
+      if (focusable.length === 0) {
+        event.preventDefault()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.cancelAnimationFrame(focusFrame)
+      document.removeEventListener('keydown', handleKeyDown)
+      previouslyFocused?.focus()
+    }
   }, [open, onClose])
 
   if (!open) return null
@@ -90,7 +123,7 @@ export default function BusinessShareModal({ open, onClose, url, title }: Props)
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
-      <div className={styles.modal} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={'مشاركة ' + title}>
+      <div ref={dialogRef} className={styles.modal} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={'مشاركة ' + title}>
         <header className={styles.header}>
           <h2 className={styles.title}>شارك {title}</h2>
           <button type="button" className={styles.close} onClick={onClose} aria-label="إغلاق"><CloseIcon size={18} /></button>

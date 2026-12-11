@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { buildPublicPageSocialMetadata } from '@/lib/seo/static-page-metadata'
 import Link from 'next/link'
 import SecondaryHero from '@/components/secondary-hero'
 import { ShieldCheckIcon, StoreIcon, StarIcon, CheckCircleIcon, AlertIcon, UserIcon } from '@/components/icons'
@@ -7,6 +8,7 @@ import styles from './trust.module.css'
 export const metadata: Metadata = {
   title: 'معايير الثقة والتوثيق',
   description: 'شرح معايير توثيق الأنشطة والتقييمات وسجل التعاملات، والحدود التي تمنع استنتاج سمعة بلا دليل على EAH.',
+  ...buildPublicPageSocialMetadata('/trust', 'معايير الثقة والتوثيق', 'شرح معايير توثيق الأنشطة والتقييمات وسجل التعاملات، والحدود التي تمنع استنتاج سمعة بلا دليل على EAH.'),
 }
 
 const sellerSignals = [
