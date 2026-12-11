@@ -420,9 +420,9 @@ export async function createBusiness(formData: FormData): Promise<Result> {
     return { ok: false, error: 'فيه أرقام تواصل مكررة — راجعها قبل الحفظ' }
   }
 
-  // Linking an owner invokes a legacy database trigger on INSERT as well as UPDATE.
-  // Keep this path closed until an explicit DB marker confirms that trigger removal was
-  // applied and verified. Ownerless admin-created drafts remain supported.
+  // Owner links are enabled only after the reviewed database migration marker is present.
+  // The legacy auto-trial trigger was removed; linking an owner must not create or modify
+  // subscription rows. Ownerless admin-created drafts remain supported.
   if (d.owner_profile_id && !(await isBusinessOwnerLinkRuntimeReady())) {
     return {
       ok: false,
