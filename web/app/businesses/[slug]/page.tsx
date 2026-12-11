@@ -262,7 +262,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
           <QaBusinessInteractions
             businessName={business.name}
             businessType={business.business_type}
-            gallery={detail.gallery}
+            gallery={detail.media}
+            coverImageUrl={business.cover_image_url}
+            logoImageUrl={business.logo_url}
           />
         )}
 
