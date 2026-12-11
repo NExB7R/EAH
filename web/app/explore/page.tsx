@@ -52,7 +52,7 @@ export async function generateMetadata({
   searchParams: Promise<SearchParams>
 }): Promise<Metadata> {
   const params = await searchParams
-  const hasQueryState = Object.values(params).some((value) => Boolean(value?.trim()))
+  const hasQueryState = Object.keys(params).length > 0
   const count = await getPublishedBusinessCount()
   const indexable = !hasQueryState && count !== null && count > 0
 
@@ -83,7 +83,7 @@ export default async function ExplorePage({
   const customType = params.customType ?? ''
   const customTypeLabel = customType.trim().replace(/\s+/g, ' ')
   const suggest = params.suggest === '1'
-  const hasSearchOrFilterState = Object.values(params).some((value) => Boolean(value?.trim()))
+  const hasSearchOrFilterState = Object.keys(params).length > 0
   const filters = parseFilters(params as Record<string, string | undefined>)
   const resultSort = resolveResultSort(Boolean(q), params.sort, filters)
   const hasCategoryContext = Boolean(customType || filters.types.length === 1)
