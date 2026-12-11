@@ -60,3 +60,26 @@
 - Applied migration `20261211094655_optimize_audit_and_phone_search_rls_uid_initplans`.
 - Converted four audit_events/phone_search_log SELECT policies to scalar initplan auth.uid() calls without changing authorization predicates.
 - pgTAP **4/4 pass**. Advisor auth_rls_initplan count: 4 → 0. Multiple permissive policy findings remain 148.
+
+
+## Public child-resource privacy, private site design, and server-side comment permissions
+
+Applied:
+- `20261211095233_scope_public_child_resources_and_hide_site_design_drafts`
+  - Adds `private.is_public_non_qa_business(uuid)` (empty search_path) for published/non-QA parent checks.
+  - Scopes comments, reviews, menu/category reads, activity inserts, comment likes and thread-follows to public parent businesses.
+  - Makes likes/follows readable by their owner only.
+  - Removes public read on `site_designs` and retains authenticated admin-only RLS.
+- `20261211095336_grant_server_read_for_comment_projection_and_notifications`
+  - Grants service_role SELECT only on `business_comments` and `comment_thread_follows` for server-side projection/notifications.
+- `20261211095426_revoke_public_execution_of_private_media_helpers`
+  - Revokes browser EXECUTE from private media-maintenance functions while preserving their trigger.
+- `20261211095509_preserve_self_removal_for_hidden_business_engagements`
+  - Preserves user ability to delete their own comments, saved activities, likes and follows after a parent becomes unpublished.
+
+Verification:
+- pgTAP: **30/30 pass**.
+- Service-side comment/follower tables are read-only for service_role; client-side likes remain owner-scoped.
+- Existing rows are unchanged. Businesses 50 / hash `30385aa095bb5df0317d1ec24e77649f`; subscriptions 3 / hash `407254bb66106b8d6823bb98eeae2ef8`; site_designs 1 with draft_data; all affected content/reaction child tables remain at 0 rows.
+- Advisor: anonymous SECURITY DEFINER 8; authenticated SECURITY DEFINER 65; mutable search_path 0; auth RLS initplan 0; multiple permissive policies 139. Leaked-password protection remains an account plan setting and is not changed here.
+

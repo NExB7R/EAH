@@ -1,10 +1,22 @@
+## Public child-resource privacy and parent visibility — 2026-12-11
+
+- Applied migrations `20261211095233_scope_public_child_resources_and_hide_site_design_drafts`, `20261211095336_grant_server_read_for_comment_projection_and_notifications`, `20261211095426_revoke_public_execution_of_private_media_helpers`, and `20261211095509_preserve_self_removal_for_hidden_business_engagements`.
+- Added `private.is_public_non_qa_business(uuid)` with `SECURITY DEFINER` and empty search_path. It returns true only for published businesses whose slugs do not match QA/demo prefixes. It lives in the private schema (not a public RPC) and is executable only by the roles needed for RLS.
+- Removed broad read policies from `comment_likes` and `comment_thread_follows`; authenticated users can read only their own rows. Insert/update requires a registered account and a published non-QA parent comment/business. Users can still remove their own reactions/follows after a parent is unpublished.
+- Scoped approved comments, reviews, food categories, menu items, and business activity writes to published non-QA parent businesses. Comment/review/activity creators retain the ability to remove their own content/activity when the parent is later hidden.
+- Removed public SELECT from `site_designs` because its single existing home row contains `draft_data`. Authenticated access remains behind the admin-only RLS policy. No site-design row was changed.
+- Granted `service_role` **SELECT only** on `business_comments` and `comment_thread_follows`, which the server comment projection/follower notification code reads. No service-role write privilege was added. Personal like-state reads remain on the signed-in owner client.
+- Revoked direct browser EXECUTE on the two private business-media maintenance functions; their PostgreSQL trigger remains installed.
+- pgTAP passed **30/30**. Existing rows are unchanged: 50 businesses, 3 subscriptions, 1 site-design row with a draft, and zero rows in comments, likes, thread follows, reviews, menu items, food categories, and activity events.
+- Advisor counts after this batch: anonymous SECURITY DEFINER functions **8**, authenticated SECURITY DEFINER functions **65**, mutable search_path **0**, auth RLS initplan **0**, multiple permissive policies **139** (down from 149). Leaked-password protection is still disabled on the current Free plan and remains an account-level follow-up, not a schema migration.
+
 ## Audit and phone-search RLS initplan optimization — 2026-12-11
 
 - Applied migration `20261211094655_optimize_audit_and_phone_search_rls_uid_initplans`.
 - Optimized the four SELECT policies on `audit_events` and `phone_search_log` to evaluate `auth.uid()` as a scalar initplan (`(SELECT auth.uid())`) instead of invoking it per row.
 - The authorization predicates are unchanged: super-admins retain all-row access; each user retains access only to their own audit/search records.
 - pgTAP passed **4/4**. Supabase Advisor `auth_rls_initplan` warnings decreased from 4 to **0**.
-- `multiple_permissive_policies` remains at 148 and continues under targeted review.
+- `multiple_permissive_policies` is now 139 and continues under targeted review.
 
 ## Merchant order settings RLS and column-grant hardening — 2026-12-11
 
@@ -13,7 +25,7 @@
 - Kept `mos_select_own` and `mos_update_own` restricted to the authenticated business owner or admin.
 - Anonymous role has no table/column privileges. Authenticated users can SELECT through scoped RLS and UPDATE only `offline_mode`, `offline_until`, `delivery_eta_minutes`, and `updated_at`. Enabling/disabling orders, full settings writes, and administrative operations remain on the service-role server path.
 - pgTAP passed **9/9**. RLS remains enabled; `merchant_order_settings` had **0 rows** before and after, so no data rows were changed.
-- Performance advisor multiple-permissive-policy findings decreased from 149 to 148. The remaining set is still under table-by-table review.
+- Performance advisor multiple-permissive-policy findings decreased from 149 to 139. The remaining set is still under table-by-table review.
 
 ## Role and RPC privacy hardening — 2026-12-11
 - Migration `20261211094310_lock_unused_user_badges_rpc` fixed the search_path and revoked direct execution of the unused legacy `get_user_badges(uuid)` RPC from PUBLIC/anon/authenticated/service_role. The application reads earned badges only via the authenticated server data layer after `canReadBadgeTarget()`; pgTAP passed **5/5**. Advisor anonymous SECURITY DEFINER warnings are now **8** and authenticated warnings **65**.
@@ -27,7 +39,7 @@ The following migrations were applied to the owner-authorized development/testin
 - The four trigger functions remain attached to their original tables. Only direct PostgREST invocation was revoked; normal trigger execution remains intact.
 - pgTAP passed **9/9** caller-scoping assertions using realistic `request.jwt.claims` payloads, and **29/29** maintenance/trigger permission assertions.
 - Supabase security advisor warnings for anonymous SECURITY DEFINER functions decreased from 14 to 8, and mutable search-path warnings decreased from 5 to 0. The unused legacy `get_user_badges(uuid)` RPC is also locked; remaining public discovery/aggregate RPCs require individual review, not batch revocation.
-- Remaining warnings include 65 authenticated SECURITY DEFINER functions, leaked-password protection disabled, 4 RLS init-plan findings, and 148 multiple-permissive-policy findings. These remain open and should be handled individually.
+- Remaining warnings include 65 authenticated SECURITY DEFINER functions, leaked-password protection disabled, 0 RLS init-plan findings, and 139 multiple-permissive-policy findings. These remain open and should be handled individually.
 - Current full-row fingerprints remain unchanged: 50 businesses (`30385aa095bb5df0317d1ec24e77649f`) and 3 subscriptions (`407254bb66106b8d6823bb98eeae2ef8`).
 
 ## Development/testing database authorization and current state — 2026-12-11
