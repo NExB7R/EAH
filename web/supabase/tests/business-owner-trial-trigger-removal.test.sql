@@ -40,9 +40,12 @@ SELECT ok(
     FROM public.app_settings AS setting
     WHERE setting.key = 'business_owner_link_runtime'
       AND jsonb_typeof(setting.value) = 'object'
-      AND setting.value ->> 'enabled' = 'true'
-      AND setting.value ->> 'legacy_owner_trial_trigger_removed' = 'true'
-      AND setting.value ->> 'version' = '1'
+      AND jsonb_typeof(setting.value -> 'enabled') = 'boolean'
+      AND setting.value -> 'enabled' = 'true'::jsonb
+      AND jsonb_typeof(setting.value -> 'legacy_owner_trial_trigger_removed') = 'boolean'
+      AND setting.value -> 'legacy_owner_trial_trigger_removed' = 'true'::jsonb
+      AND jsonb_typeof(setting.value -> 'version') = 'number'
+      AND setting.value -> 'version' = '1'::jsonb
   ),
   'the dedicated owner-link runtime marker is written only with the reviewed version'
 );
