@@ -69,7 +69,7 @@
   border-radius: var(--radius-full);
   background: rgba(157, 78, 221, 0.08);
   border: 1px solid rgba(157, 78, 221, 0.32);
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   flex-shrink: 0;
 }
 

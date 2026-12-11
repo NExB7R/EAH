@@ -319,7 +319,7 @@
 }
 .galleryImg {
   object-fit: cover;
-  transition: transform 300ms var(--ease);
+  transition: transform 240ms var(--ease);
 }
 .galleryItem:hover .galleryImg {
   transform: scale(1.08);

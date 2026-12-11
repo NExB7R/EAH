@@ -13,7 +13,7 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
-  transition: transform 300ms var(--ease-out), opacity 300ms var(--ease-out);
+  transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
 }
 
 .inner {
@@ -58,7 +58,7 @@
 .left {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 300ms var(--ease-out);
+  transition: opacity 240ms var(--ease-out);
 }
 
 .right {
