@@ -302,7 +302,7 @@ async function ensureRegistry(supabase) {
     supabase.from('eah_qa_fixture_records').select('id', { count: 'exact', head: true }),
   ])
   if (checks.some((result) => result.error)) {
-    throw new Error('The QA fixture registry is missing. Install docs/qa/fixture-registry.sql only after the pre-launch backup and public RLS boundary tests pass.')
+    throw new Error('The QA fixture registry is missing. Install docs/qa/fixture-registry.sql only on the dedicated non-production QA project after its private backup and public RLS boundary tests pass.')
   }
 }
 
