@@ -1,3 +1,14 @@
+## DOC-QA-SAFETY-POLICY-01 — 2026-12-11
+**الأولوية: P1 — الحالة: FIXED IN DOCUMENTATION; ISOLATED QA DATABASE STILL BLOCKED.**
+
+- كانت `AGENTS.md` و`docs/HANDOFF.md` تحتويان تعليمات قديمة قابلة للتنفيذ لمسار `same-project-prelaunch`، رغم أن كود الحارس ووثائق QA الأحدث ألغت هذا الاستثناء.
+- تم توحيد تعليمات الأمان في `AGENTS.md` و`docs/HANDOFF.md` و`docs/SECURITY.md` و`docs/TEST_ENVIRONMENT.md`. النصوص القديمة بقيت كسجل تاريخي مع وسمها بوضوح بأنها ملغاة وغير قابلة للتنفيذ.
+- الحظر الحالي يشمل Seeder وCleanup وPlaywright E2E وQA migrations وFixture Registry وpgTAP على قاعدة EAH الأساسية. الهدف الوحيد المسموح هو مشروع QA منفصل غير إنتاجي وموافق عليه.
+- تحققت قراءة الملفات بعد التحديث. آخر CI للكود على SHA `c0d06fbb`: Quality Gate 730/730، CodeQL وInvariants وContext Map PASS. RLS/pgTAP في CI SKIPPED؛ لا يُسجل نجاحًا. لا يوجد مشروع QA منفصل مؤكد بعد.
+- لا تغييرات على الكود أو قاعدة البيانات أو بياناتها أو الأسرار أو Netlify/Vercel؛ لم يُنفذ Deploy.
+
+---
+
 ## PWA-MANIFEST-401-01 + PWA-UNSPLASH-CSP-02 — 2026-12-11
 **الأولوية: P2 — الحالة: UNSPLASH CSP FIXED + CI VERIFIED; MANIFEST 401 OPEN — REQUIRES NETLIFY RESPONSE HEADERS.**
 
