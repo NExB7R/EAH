@@ -1638,3 +1638,15 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - Prettier للمستودع كاملًا ما زال يرصد formatting debt قديمًا غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 95 clone.
 - **لا يغلق هذا الحارس مشكلة السعة الذرية:** الفحص ثم التحديث عمليتان منفصلتان، ولا يمنع اعتمادين متزامنين من تجاوز `max_concurrent`. هذا القيد ما زال مفتوحًا في `ADS-SLOT-SERVING-CAPACITY-01` ويتطلب حماية/معاملة قاعدة بيانات واختبارات QA مستقلة. لا توجد تغييرات DDL/DML أو كتابة على Supabase.
 - RLS/pgTAP الفعلية وPlaywright والتحقق البصري على المعاينة الخاصة لم تُنفذ. لم تُغير إعدادات Netlify/Vercel ولم يحدث نشر.
+
+
+## RLS-DUPLICATE-PUBLIC-READ-01 — 2026-12-11
+
+**الأولوية: P3 — الحالة: FIXED IN DEVELOPMENT DATABASE + MIGRATION COMMITTED.**
+
+- كشف التدقيق عن سياستين متطابقتين في كل من `ad_slots` و`subscription_plans`: نفس الأمر SELECT، ونفس الدورين `anon` و`authenticated`، ونفس الشرط `is_active = true`.
+- أُزيلت النسختان الزائدتان فقط: `public_read_slots` و`public_read_plans`. بقيت `ads_slots_read` و`plans_public_read`، كما بقيت سياستا كتابة/إدارة الأدمن على الجدولين دون تعديل.
+- أضيفت assertions داخل migration `20261211101642_deduplicate_identical_public_read_policies` للتحقق من استمرار سياسات القراءة العامة وسياسات الإدارة قبل اعتبار الترحيل ناجحًا.
+- تحقق ما بعد التطبيق: إجمالي سياسات public **234 → 232**؛ تحذير Multiple Permissive Policies **139 → 137**؛ لا توجد جداول public بلا RLS؛ البيانات ثابتة عند **50 نشاطًا و3 اشتراكات**.
+- لا تُدمج بقية السياسات المتداخلة آليًا؛ بعضها يفصل عمدًا بين وصول الأدمن والمالك وصاحب السجل والقراءة العامة. يجب تدقيق كل مجموعة وفق نموذج ملكية البيانات واختبارات السلوك.
+- لا يغلق هذا البند تحذيرات SECURITY DEFINER أو إعداد Leaked Password Protection أو اختبارات RLS الشاملة.
