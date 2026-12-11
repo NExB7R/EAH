@@ -1,5 +1,5 @@
 -- Regression coverage for legacy SECURITY DEFINER RPC lockdown.
--- Run on the EAH development database or a dedicated QA database.
+-- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
 SELECT plan(30);
 
