@@ -15,6 +15,17 @@ describe('AiWidget focus management', () => {
     expect(screen.getByPlaceholderText('اكتب سؤالك…')).toHaveFocus()
   })
 
+  it('opens EAH AI from the mobile dock action', () => {
+    render(<AiWidget />)
+
+    act(() => {
+      window.dispatchEvent(new CustomEvent('eah:open-ai'))
+    })
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('اكتب سؤالك…')).toHaveFocus()
+  })
+
   it('hides the launcher from pointer and keyboard access while the main menu is open', () => {
     render(<AiWidget />)
 

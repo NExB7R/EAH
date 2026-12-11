@@ -430,6 +430,12 @@
   cursor: not-allowed;
 }
 
+@media (max-width: 768px) {
+  .fab {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .panel {
     top: env(safe-area-inset-top);

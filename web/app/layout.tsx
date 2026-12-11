@@ -195,10 +195,13 @@ async function AnnouncementsSlot() {
 
 async function MobileAppNavigationSlot() {
   if (!(await shouldRenderPublicChrome())) return null
-  const session = await getUserSession().catch(() => null)
+  const [session, flags] = await Promise.all([
+    getUserSession().catch(() => null),
+    getFeatureFlags().catch(() => DEFAULT_FLAGS),
+  ])
   return (
     <SiteChromeGate scope="mobile">
-      <MobileAppNavigation session={session} />
+      <MobileAppNavigation session={session} aiEnabled={flags.ai_agent_enabled} />
     </SiteChromeGate>
   )
 }

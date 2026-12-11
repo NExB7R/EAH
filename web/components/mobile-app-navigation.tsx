@@ -10,7 +10,7 @@ import {
   HomeIcon,
   LayoutDashboardIcon,
   MapPinIcon,
-  MenuIcon,
+  CrownGoldIcon,
   StoreIcon,
   TagIcon,
 } from './icons'
@@ -19,6 +19,7 @@ import styles from './mobile-app-navigation.module.css'
 
 type Props = {
   session: UserSession | null
+  aiEnabled?: boolean
 }
 
 const PUBLIC_ITEMS = [
@@ -42,19 +43,19 @@ const ADMIN_ITEMS = [
   { href: '/admin/ads', label: 'الإعلانات', Icon: TagIcon },
 ]
 
-export default function MobileAppNavigation({ session }: Props) {
+export default function MobileAppNavigation({ session, aiEnabled = true }: Props) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const [menuExpanded, setMenuExpanded] = useState(false)
+  const [assistantOpen, setAssistantOpen] = useState(false)
 
   useEffect(() => {
-    const syncMenuState = (event: Event) => {
+    const syncAssistantState = (event: Event) => {
       const detail = (event as CustomEvent<{ open?: boolean }>).detail
-      setMenuExpanded(detail?.open === true)
+      setAssistantOpen(detail?.open === true)
     }
 
-    window.addEventListener('eah:menu-state', syncMenuState)
-    return () => window.removeEventListener('eah:menu-state', syncMenuState)
+    window.addEventListener('eah:ai-state', syncAssistantState)
+    return () => window.removeEventListener('eah:ai-state', syncAssistantState)
   }, [])
   const isAdminWorkspace = session?.role === 'super_admin' && pathname.startsWith('/admin')
   const isSellerWorkspace =
@@ -92,7 +93,7 @@ export default function MobileAppNavigation({ session }: Props) {
 
   return (
     <>
-      <nav className={styles.nav} aria-label={navigationLabel}>
+      <nav className={aiEnabled ? styles.nav : [styles.nav, styles.navWithoutAssistant].join(" ")} aria-label={navigationLabel}>
         {items.map(({ href, label, Icon }) => {
           const destination = href.split('?')[0] ?? href
           const active = destination === activeHref
@@ -112,20 +113,22 @@ export default function MobileAppNavigation({ session }: Props) {
           )
         })}
 
-        <button
-          type="button"
-          className={`${styles.item} ${styles.moreItem} ${activeHref ? '' : styles.moreContext}`}
-          onClick={() => window.dispatchEvent(new CustomEvent('eah:open-menu'))}
-          aria-label="فتح القائمة الرئيسية"
-          aria-haspopup="dialog"
-          aria-controls={menuExpanded ? 'eah-menu-drawer' : undefined}
-          aria-expanded={menuExpanded}
-        >
-          <span className={styles.iconWrap} aria-hidden="true">
-            <MenuIcon size={21} />
-          </span>
-          <span className={styles.label}>المزيد</span>
-        </button>
+        {aiEnabled && (
+          <button
+            type="button"
+            className={[styles.item, styles.assistantItem].join(' ')}
+            onClick={() => window.dispatchEvent(new CustomEvent('eah:open-ai'))}
+            aria-label="فتح EAH AI"
+            aria-haspopup="dialog"
+            aria-controls={assistantOpen ? 'eah-ai-dialog' : undefined}
+            aria-expanded={assistantOpen}
+          >
+            <span className={styles.iconWrap} aria-hidden="true">
+              <CrownGoldIcon size={21} />
+            </span>
+            <span className={styles.label}>EAH AI</span>
+          </button>
+        )}
       </nav>
       <div className={styles.bottomSpacer} aria-hidden="true" />
     </>

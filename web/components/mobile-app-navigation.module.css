@@ -1,4 +1,4 @@
-/* EAH mobile dock — four primary destinations and one More action. */
+/* EAH mobile dock — four role-aware destinations and one optional EAH AI action. */
 .nav {
   display: none;
 }
@@ -99,15 +99,31 @@
     color: var(--gold-light);
   }
 
-  .moreItem {
-    border-color: rgba(168, 85, 247, 0.1);
-    color: var(--text-secondary);
+  .assistantItem {
+    border-color: rgba(232, 199, 154, 0.5);
+    color: var(--bg-base);
+    background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+    box-shadow: 0 4px 14px rgba(232, 199, 154, 0.18);
     cursor: pointer;
   }
 
-  .moreContext {
-    color: var(--gold-light);
-    background: rgba(168, 85, 247, 0.105);
+  .assistantItem .iconWrap,
+  .assistantItem .label {
+    color: var(--bg-base);
+  }
+
+  .assistantItem:hover {
+    color: var(--bg-base);
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-primary));
+  }
+
+  .assistantItem[aria-expanded='true'] {
+    outline: 2px solid rgba(232, 199, 154, 0.58);
+    outline-offset: -3px;
+  }
+
+  .navWithoutAssistant {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .item:focus-visible {
@@ -117,7 +133,7 @@
 
   .bottomSpacer {
     display: block;
-    height: calc(var(--mobile-dock-height) + var(--mobile-dock-inset) + var(--mobile-dock-clearance) + var(--mobile-assistant-height) + env(safe-area-inset-bottom));
+    height: calc(var(--mobile-dock-height) + var(--mobile-dock-inset) + var(--mobile-dock-clearance) + env(safe-area-inset-bottom));
     pointer-events: none;
   }
 }

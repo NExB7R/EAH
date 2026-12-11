@@ -68,7 +68,6 @@ export default function FloatingCapsule({
   }
 
   const isLoggedIn = !!session
-  const isBusinessDetail = pathname === '/businesses' || pathname.startsWith('/businesses/')
 
   if (!mounted) return null
 
@@ -83,7 +82,7 @@ export default function FloatingCapsule({
           <div className={styles.right}>
             <button
               type="button"
-              className={`${styles.iconBtn} ${styles.iconPrimary} ${isBusinessDetail ? '' : styles.mobileDockMenuButton}`}
+              className={`${styles.iconBtn} ${styles.iconPrimary}`}
               onClick={() => setDrawerOpen(true)}
               aria-label="القائمة"
               aria-haspopup="dialog"

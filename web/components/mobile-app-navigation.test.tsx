@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import MobileAppNavigation from './mobile-app-navigation'
 import type { UserSession } from '@/lib/data/user'
@@ -35,7 +35,7 @@ const session = (role: string): UserSession =>
   }) as UserSession
 
 describe('MobileAppNavigation', () => {
-  it('shows four primary public destinations and one More action', () => {
+  it('shows four public destinations and a single EAH AI action', () => {
     navigationState.pathname = '/explore'
     navigationState.search = ''
     render(<MobileAppNavigation session={null} />)
@@ -47,29 +47,39 @@ describe('MobileAppNavigation', () => {
     expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers')
     expect(screen.queryByRole('link', { name: 'حسابي' })).not.toBeInTheDocument()
 
-    const menuButton = screen.getByRole('button', { name: 'فتح القائمة الرئيسية' })
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
-    expect(menuButton).not.toHaveAttribute('aria-controls')
+    const assistantButton = screen.getByRole('button', { name: 'فتح EAH AI' })
+    expect(assistantButton).toHaveAttribute('aria-expanded', 'false')
+    expect(assistantButton).not.toHaveAttribute('aria-controls')
 
-    const openMenu = vi.fn()
-    window.addEventListener('eah:open-menu', openMenu)
-    fireEvent.click(menuButton)
-    window.removeEventListener('eah:open-menu', openMenu)
-    expect(openMenu).toHaveBeenCalledTimes(1)
+    const openAssistant = vi.fn()
+    window.addEventListener('eah:open-ai', openAssistant)
+    fireEvent.click(assistantButton)
+    window.removeEventListener('eah:open-ai', openAssistant)
+    expect(openAssistant).toHaveBeenCalledTimes(1)
 
-    fireEvent(
-      window,
-      new CustomEvent('eah:menu-state', { detail: { open: true } }),
-    )
-    expect(menuButton).toHaveAttribute('aria-expanded', 'true')
-    expect(menuButton).toHaveAttribute('aria-controls', 'eah-menu-drawer')
+    act(() => {
+      window.dispatchEvent(new CustomEvent('eah:ai-state', { detail: { open: true } }))
+    })
+    expect(assistantButton).toHaveAttribute('aria-expanded', 'true')
+    expect(assistantButton).toHaveAttribute('aria-controls', 'eah-ai-dialog')
 
-    fireEvent(
-      window,
-      new CustomEvent('eah:menu-state', { detail: { open: false } }),
-    )
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
-    expect(menuButton).not.toHaveAttribute('aria-controls')
+    act(() => {
+      window.dispatchEvent(new CustomEvent('eah:ai-state', { detail: { open: false } }))
+    })
+    expect(assistantButton).toHaveAttribute('aria-expanded', 'false')
+    expect(assistantButton).not.toHaveAttribute('aria-controls')
+  })
+
+  it('hides the AI action and fills four columns when the feature is disabled', () => {
+    navigationState.pathname = '/'
+    navigationState.search = ''
+    render(<MobileAppNavigation session={null} aiEnabled={false} />)
+
+    expect(screen.queryByRole('button', { name: 'فتح EAH AI' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'الرئيسية' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'اكتشف' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'قريب منك' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'العروض' })).toBeInTheDocument()
   })
 
   it('uses dedicated admin destinations inside the admin workspace', () => {

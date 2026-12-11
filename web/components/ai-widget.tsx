@@ -64,6 +64,16 @@ export default function AiWidget() {
   }, [messages, pending])
 
   useEffect(() => {
+    const openFromDock = () => setOpen(true)
+    window.addEventListener('eah:open-ai', openFromDock)
+    return () => window.removeEventListener('eah:open-ai', openFromDock)
+  }, [])
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('eah:ai-state', { detail: { open } }))
+  }, [open])
+
+  useEffect(() => {
     const syncMenuState = (event: Event) => {
       const detail = (event as CustomEvent<{ open?: boolean }>).detail
       setMenuOpen(detail?.open === true)
