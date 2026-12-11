@@ -1288,7 +1288,7 @@ async function main() {
       ],
     })
 
-    console.log('QA fixture batch ' + batchCode + ' is ready on the EAH pre-launch project.')
+    console.log('QA fixture batch ' + batchCode + ' is ready on the dedicated non-production QA project.')
     console.log('Anonymous public visibility verified for ' + publicVisibilityReport.length + ' QA businesses and ' + publicVisibilityReport[0]?.checkedChildTables + ' child-resource tables per business.')
     console.log('Created ' + accounts.length + ' accounts, ' + activities.length + ' activities, ' +
       branches.length + ' branches, ' + locations.length + ' map locations, ' + media.length + ' media links, ' + contacts.length + ' public social links, ' + offers.length + ' offers, ' + comments.length + ' comments and ' + orders.length + ' orders and ' + notifications.length + ' in-app notifications and ' + announcements.length + ' banner announcements and ' + businessActivities.length + ' favorite/follow interactions.')
