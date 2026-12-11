@@ -52,7 +52,7 @@
   cursor: pointer;
   color: var(--text-muted);
   background: transparent;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .close:hover {
@@ -107,7 +107,7 @@
   background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
   text-decoration: none;
   flex-shrink: 0;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .cta:hover {

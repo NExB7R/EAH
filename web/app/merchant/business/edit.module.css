@@ -116,7 +116,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--purple-line);
-  transition: all 220ms;
+  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
 }
 
 .toggleTrack::after {
@@ -128,7 +128,7 @@
   height: 16px;
   border-radius: 50%;
   background: var(--text-tertiary);
-  transition: all 220ms;
+  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
 }
 
 .checkbox:checked + .toggleTrack {
@@ -205,7 +205,7 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .submit:hover:not(:disabled) {
@@ -253,7 +253,7 @@
   background: rgba(10, 7, 20, 0.4);
   cursor: pointer;
   overflow: hidden;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -363,7 +363,7 @@
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   width: fit-content;
 }
 

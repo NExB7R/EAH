@@ -83,7 +83,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 160ms var(--ease);
+  transition: color 160ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 160ms var(--ease), opacity 160ms var(--ease);
   z-index: 2;
 }
 .close:hover {
@@ -198,7 +198,7 @@
   background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
   text-decoration: none;
   box-shadow: 0 0 22px rgba(232, 199, 154, 0.5);
-  transition: all 200ms var(--ease);
+  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
 }
 .primary:hover {
   transform: translateY(-2px);
@@ -215,7 +215,7 @@
   background: transparent;
   border: 1px solid var(--purple-2-25);
   cursor: pointer;
-  transition: all 160ms var(--ease);
+  transition: color 160ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 160ms var(--ease), opacity 160ms var(--ease);
 }
 .ghost:hover {
   color: var(--purple-light);

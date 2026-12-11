@@ -11,7 +11,7 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .newBtn:hover {
@@ -68,7 +68,7 @@
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .formClose:hover {
@@ -149,7 +149,7 @@
   font-weight: 800;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .submitBtn {
@@ -290,7 +290,7 @@
   font-size: 0.7rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 180ms;
+  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
 }
 
 .miniBtn:hover:not(:disabled) {
@@ -457,7 +457,7 @@
   font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 150ms var(--ease);
+  transition: color 150ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 150ms var(--ease), opacity 150ms var(--ease);
 }
 
 .filterTab:hover {

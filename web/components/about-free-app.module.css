@@ -79,7 +79,7 @@
   border-radius: var(--radius-18);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.85));
   border: 1px solid rgba(232, 199, 154, 0.2);
-  transition: all 200ms var(--ease);
+  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
 }
 
 .card:hover {
@@ -164,7 +164,7 @@
   background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
   text-decoration: none;
   box-shadow: 0 0 22px rgba(232, 199, 154, 0.5);
-  transition: all 200ms var(--ease);
+  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
 }
 
 .btnPrimary:hover {
@@ -185,7 +185,7 @@
   background: transparent;
   border: 1px solid rgba(168, 85, 247, 0.3);
   text-decoration: none;
-  transition: all 180ms var(--ease);
+  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
 .btnGhost:hover {
