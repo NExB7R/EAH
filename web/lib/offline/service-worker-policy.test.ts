@@ -74,6 +74,13 @@ describe('public image cache allowlist', () => {
   it('allows explicit public image services and public Supabase storage only', () => {
     expect(
       isCacheablePublicImageUrl(
+        'https://images.unsplash.com/photo-1626576806156-88b35300430a?w=800&h=600&fit=crop&q=80',
+        APP_ORIGIN,
+        SUPABASE_HOST,
+      ),
+    ).toBe(true)
+    expect(
+      isCacheablePublicImageUrl(
         'https://res.cloudinary.com/eah/image/upload/businesses/cover.webp',
         APP_ORIGIN,
         SUPABASE_HOST,
