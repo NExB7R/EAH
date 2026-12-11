@@ -100,8 +100,9 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
     return { ok: false, error: 'الحساب غير مؤهل لتقديم طلب نشاط' }
   }
 
-  // Creating a business with owner_profile_id set fires the legacy automatic-trial
-  // trigger. Fail closed until the database explicitly confirms its removal.
+  // The reviewed database migration removed the legacy automatic-trial trigger.
+  // Retain this marker check as a fail-closed guard against schema drift or an
+  // environment that has not received the owner-link migration yet.
   if (!(await isBusinessOwnerLinkRuntimeReady())) {
     return {
       ok: false,
