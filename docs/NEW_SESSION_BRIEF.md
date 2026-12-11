@@ -2,7 +2,7 @@
 
 ## Live follow-up audit — 2026-12-11
 
-**Current code SHA checked:** `a744e8d3dd37d1265f7b0b3338dd7d2c6439701c`. Quality Gate `48859889375`, CodeQL `48859889355`, Invariants `48859889599` and Context Map `48859889380` have all completed successfully. The RLS job skipped database execution as no dedicated QA database is configured.
+**Current code SHA checked:** `f47a617a84954b416b6237a00ba11ab593bc1af3`. Quality Gate `48861982533`, CodeQL `48861982620`, Invariants `48861982448` and Context Map `48861982637` have all completed successfully. The RLS job skipped database execution as no dedicated QA database is configured.
 
 - The live public search RPC now excludes `demo-*`, `qa-test-*` and `eah-qa-test-*`; an anon RPC count returned zero historical QA businesses.
 - **Confirmed P1 still open:** direct column-scoped reads of `public.businesses.slug` returned all 50 published `qa-test-*` rows to both `anon` and an authenticated non-owner. Table-level SELECT privilege checks alone were misleading because column-level grants exist. The live `businesses_public_select` policy still includes both roles and lacks QA-prefix filters.
