@@ -14,12 +14,12 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAA
 
 type UserResult = {
   display_name: string
-  alias: string | null
   avatar_url: string | null
-  is_premium: boolean
   is_business: boolean
   business_slug: string | null
   business_name: string | null
+  privacy_mode: 'full' | 'trust_only' | 'anonymous'
+  privacy_note: string
 }
 
 type State =
@@ -27,7 +27,7 @@ type State =
   | { type: 'loading' }
   | { type: 'found'; user: UserResult }
   | { type: 'not-found'; message: string }
-  | { type: 'error'; message: string }
+  | { type: 'error'; message: string; needsLogin?: boolean }
 
 export default function FindByPhone() {
   const [phone, setPhone] = useState('')
@@ -54,7 +54,11 @@ export default function FindByPhone() {
       const data = await res.json()
 
       if (!res.ok) {
-        setState({ type: 'error', message: data.error ?? 'حصل خطأ' })
+        setState({
+          type: 'error',
+          message: data.error ?? 'حصل خطأ',
+          needsLogin: res.status === 401 || data.code === 'AUTH_REQUIRED',
+        })
         return
       }
 
@@ -120,6 +124,11 @@ export default function FindByPhone() {
         <div className={`${styles.result} ${styles.error}`}>
           <AlertIcon size={20} />
           <p>{state.message}</p>
+          {state.needsLogin && (
+            <Link href="/auth?next=/find" className={styles.businessBtn}>
+              سجّل دخولك للمتابعة
+            </Link>
+          )}
         </div>
       )}
 
@@ -146,8 +155,7 @@ export default function FindByPhone() {
 
             <div className={styles.userInfo}>
               <h3 className={styles.userName}>
-                {state.user.alias ?? state.user.display_name}
-                {state.user.is_premium && <span className={styles.premium}>⭐</span>}
+                {state.user.display_name}
               </h3>
               <div className={styles.userMeta}>
                 <span className={styles.profileNote}>ملف مستخدم على EAH</span>
@@ -155,9 +163,7 @@ export default function FindByPhone() {
             </div>
           </div>
 
-          <p className={styles.privacyNote}>
-            بيانات السمعة والتعاملات لا تظهر عبر البحث برقم الهاتف. لا يمكن الحكم على موثوقية شخص من بيانات الملف وحدها.
-          </p>
+          <p className={styles.privacyNote}>{state.user.privacy_note}</p>
 
           {state.user.is_business && state.user.business_slug && (
             <Link href={`/businesses/${state.user.business_slug}`} className={styles.businessBtn}>
