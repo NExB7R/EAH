@@ -1,3 +1,15 @@
+## SECURITY-PRIVATE-HMAC-RLS-01 — 2026-12-13
+**الأولوية: P2 — الحالة: OPEN / REVIEWED, NO DATABASE CHANGE.**
+
+- Supabase inventory reports RLS disabled on private.phone_search_hmac_keys (relrowsecurity=false). Treat the advisor as a real policy-hardening warning; do not silently dismiss it.
+- Read-only ACL evidence: owner postgres; table ACL grants only postgres. Direct SELECT/INSERT/UPDATE checks for anon, authenticated and service_role all returned false. private schema USAGE by itself does not provide table access.
+- Only application function found referencing the key is public.search_customer_by_phone(text, uuid): SECURITY DEFINER, fixed search_path pg_catalog/public, key table fully schema-qualified, EXECUTE restricted to postgres/service_role.
+- web/lib/actions/phone-search.ts verifies the current session with auth.getUser(), rejects missing/anonymous sessions, and supplies user.id from that verified session to the service-role RPC. No direct API-role table access was demonstrated.
+- **Decision:** no RLS SQL or policy change applied. A policy decision still requires deliberate review of the SECURITY DEFINER owner, BYPASSRLS behavior and service-only invocation. Do not grant anon/authenticated direct access to the key table.
+- **Verification:** read-only table ACL and function ACL/definition inspection only; no data values, HMAC key secret, SQL writes or migrations were accessed/performed.
+
+---
+
 ## PUBLIC-ROUTE-LANDMARKS-02 — 2026-12-13
 **الأولوية: P2 (accessibility / route-title completeness) — الحالة: CLOSED AND VERIFIED.**
 

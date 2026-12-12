@@ -1,3 +1,12 @@
+## [2026-12-13] EAH-020 — مراجعة تنبيه RLS لجدول مفاتيح HMAC الخاص بالبحث بالهاتف
+
+- أداة Supabase سجلت advisory بدرجة critical لأن private.phone_search_hmac_keys لا يفعّل RLS.
+- التحقق read-only من ACL أظهر أن المالك postgres وحده يملك صلاحيات الجدول؛ لا توجد صلاحية SELECT/INSERT/UPDATE مباشرة لـanon أو authenticated أو service_role. صلاحية USAGE على schema private لا تمنح صلاحية على الجدول.
+- الدالة الوحيدة التي عُثر عليها تشير إلى الجدول هي public.search_customer_by_phone(text, uuid). الدالة SECURITY DEFINER مع search_path ثابت، وEXECUTE محصور في postgres/service_role.
+- Server Action يتحقق من user عبر auth.getUser()، يرفض anonymous، ويمرر user.id المستخرج من الجلسة إلى RPC عبر الخدمة. لذلك لم يثبت تسرب مباشر من Data API إلى anon/authenticated.
+- النتيجة: إبقاء advisory مفتوحًا كمراجعة تقوية RLS؛ لم يتم تطبيق ALTER TABLE أو policy أو أي grant. لا تمنح client roles وصولًا إلى المفتاح السري. لا بد من مراجعة owner/SECURITY DEFINER/BYPASSRLS قبل قرار التغيير.
+- لا SQL writes، ولا قراءة قيمة HMAC secret، ولا migration أو تغيير في Supabase الأساسي.
+
 ## [2026-12-13] EAH-019 — إصلاح دلالات صفحات العرض والبحث واستكمال 23 اختبار UI
 
 - **SHA:** f1e02f2e6a0b57ca841aaaf613299ce47819abcf.

@@ -1,3 +1,11 @@
+## Supabase security advisory — private phone-search key table
+
+- Supabase inventory flags private.phone_search_hmac_keys because RLS is disabled. A read-only ACL check found no direct SELECT/INSERT/UPDATE privilege for anon, authenticated or service_role; only postgres owns the table. Schema USAGE does not grant table access.
+- The only application SECURITY DEFINER function referencing it is public.search_customer_by_phone(text, uuid), with fixed search_path and EXECUTE for service_role only. Its Server Action first validates the active user session, rejects anonymous users and passes the session-derived user ID.
+- Direct API-role exposure was not proven, but the RLS-disabled advisor remains open. No RLS SQL, grants, policies, migrations or key access was changed. Review owner/BYPASSRLS semantics before making a policy decision.
+
+---
+
 ## Latest public UI and quality verification — 2026-12-13
 
 - Latest verified application SHA: f1e02f2e6a0b57ca841aaaf613299ce47819abcf.

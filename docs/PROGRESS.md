@@ -1,3 +1,14 @@
+## Phone-search HMAC table RLS advisory review — 2026-12-13
+
+- Supabase's project inventory reports a critical RLS-disabled advisory for private.phone_search_hmac_keys. The warning is real at the schema-property level: relrowsecurity=false and relforcerowsecurity=false.
+- A read-only ACL check found the table owner is postgres and its table ACL contains only postgres; anon, authenticated and service_role have no direct SELECT/INSERT/UPDATE privileges. Both anon and authenticated have schema USAGE on private, but schema USAGE alone does not grant table access. No direct API-role table exposure was demonstrated by the privilege check.
+- The only application function found that references the table is public.search_customer_by_phone(text, uuid). It is SECURITY DEFINER, has a fixed search_path of pg_catalog/public, reads the key via an explicitly qualified private table reference, and its EXECUTE ACL is postgres/service_role only (not PUBLIC, anon or authenticated).
+- The server action web/lib/actions/phone-search.ts calls auth.getUser(), rejects missing or anonymous users, and supplies the searcher ID from the verified session before calling the service-role-only RPC. The key table is therefore accessed through the privileged server function rather than direct client table grants.
+- **Disposition:** this evidence does not prove direct anon/authenticated access to the key table, but it does not erase the RLS-disabled advisor. Keep the advisory open for a deliberate policy-hardening decision. Do not blindly enable RLS or add client grants; review SECURITY DEFINER ownership/bypass semantics and the required service access first.
+- No SQL, migration, grants, policies, secrets or data were changed during this audit. The separate EAH primary database remains read-only in this work.
+
+---
+
 ## Public route smoke: 23/23 PASS and semantic fixes — 2026-12-13
 
 - **App/source SHA:** f1e02f2e6a0b57ca841aaaf613299ce47819abcf.

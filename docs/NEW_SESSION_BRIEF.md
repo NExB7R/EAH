@@ -1,3 +1,9 @@
+## Security note: private phone-search key table
+
+- Supabase reports an RLS-disabled advisory on private.phone_search_hmac_keys.
+- Read-only privilege checks show no direct SELECT/INSERT/UPDATE to anon/authenticated/service_role; only postgres owns the table. The related SECURITY DEFINER search RPC is service_role-only and the Server Action authenticates the user and derives the searcher ID from that session.
+- This does not prove direct API exposure, but the RLS advisory remains open for a careful policy decision. No SQL or DB changes made; do not grant client access to the HMAC secret.
+
 ## Latest verified source and UI test status — 2026-12-13
 
 - Verified application commit: f1e02f2e6a0b57ca841aaaf613299ce47819abcf.
