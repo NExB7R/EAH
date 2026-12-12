@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getCategoryComparison } from './insights'
+import { getCategoryComparison, hasPublishedMenu } from './insights'
 
 const { createClientMock, createServiceClientMock } = vi.hoisted(() => ({
   createClientMock: vi.fn(),
@@ -139,5 +139,14 @@ describe('getCategoryComparison', () => {
       avgOrders: 0,
       totalInCategory: 0,
     })
+  })
+})
+
+describe('business menu metrics', () => {
+  it('requires a published menu record, not merely any business image', () => {
+    expect(hasPublishedMenu(1)).toBe(true)
+    expect(hasPublishedMenu(0)).toBe(false)
+    expect(hasPublishedMenu(null)).toBe(false)
+    expect(hasPublishedMenu(Number.NaN)).toBe(false)
   })
 })
