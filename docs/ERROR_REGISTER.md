@@ -1,3 +1,18 @@
+## PUBLIC-ROUTE-LANDMARKS-02 — 2026-12-13
+**الأولوية: P2 (accessibility / route-title completeness) — الحالة: CLOSED AND VERIFIED.**
+
+- **النطاق:** صفحات EAH العامة /about/presentation و/find. تم كشف الحالتين في Public UI Smoke run 49033099005 على SHA 92485c6c2ff15dbe8738c19c5eafb50523346f3f؛ اجتازت 21 صفحة وفشل اختباران.
+- **الخلل الأول — العرض التقديمي:** مكوّن PresentationClient كان يرجع جذرًا من نوع div فقط، رغم أن الصفحة تمثل المحتوى الرئيسي الكامل. لم يكن هناك main landmark في الصفحة، وهو نقص دلالي/إتاحة حقيقي وليس افتراض اختبار.
+- **الإصلاح الأول:** تغيّر العنصر الجذر من div إلى main مع الحفاظ على className وref ومعالجات الحركة نفسها. CSS الخاص بـ.presentation لم يتغير.
+- **الخلل الثاني — البحث بالرقم:** FindPage مرر title="ابحث برقم" إلى SecondaryHero بدون Icon. عقد المكوّن يرسم SectionTitle فقط عندما يوجد الاثنان، لذلك كان عنوان القسم غائبًا فعليًا.
+- **الإصلاح الثاني:** استيراد SearchIcon وتمريره إلى SecondaryHero، فأصبح العنوان ظاهرًا ومتاحًا لقارئ الشاشة.
+- **تعديل الاختبار:** يتحقق الآن من main landmark على العرض التقديمي، ومن heading بعنوان «ابحث برقم» بدل البحث عن نص كان غير موجود.
+- **التحقق النهائي:** SHA f1e02f2e6a0b57ca841aaaf613299ce47819abcf؛ Playwright run 49033566237 **PASS — 23 passed in 2.2m**. Quality Gate 49033566313، CodeQL 49033566302، Invariants 49033566281، Context Map 49033566253 كلها **PASS**.
+- **الوقاية:** أي صفحة تستخدم SecondaryHero مع title يجب أن تزود Icon أيضًا، أو تستخدم PageHeader.title إذا كان ذلك هو النمط المقصود. صفحات العرض/الشرائح كاملة الشاشة يجب أن توفر landmark رئيسيًا مناسبًا. لا تعتمد اختبارات الوصول على محددات غير متحققة من عقد DOM.
+- **الحدود:** RLS/pgTAP وباقي DB tests بقيت SKIPPED لغياب قاعدة QA معزولة. لا تم اختبار تسجيل الدخول أو الأدوار أو العمليات الحقيقية، ولم تُكتب بيانات في Supabase الأساسي.
+
+---
+
 ## QA-PUBLIC-SMOKE-HARNESS-01 — 2026-12-13
 **الأولوية: P3 — الحالة: CLOSED (TEST HARNESS CORRECTED; SECOND RUN PASSED 7/7).**
 

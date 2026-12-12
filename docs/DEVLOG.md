@@ -1,3 +1,14 @@
+## [2026-12-13] EAH-019 — إصلاح دلالات صفحات العرض والبحث واستكمال 23 اختبار UI
+
+- **SHA:** f1e02f2e6a0b57ca841aaaf613299ce47819abcf.
+- **الملاحظات من التشغيل الموسّع:** Public UI Smoke run 49033099005 مرر 21 اختبارًا وكشف نقصًا حقيقيًا في /about/presentation (لا يوجد main landmark) و/find (عنوان القسم مفقود لأن SecondaryHero يتطلب Icon مع title).
+- **تغيير التطبيق:** web/app/about/presentation/presentation-client.tsx استبدل wrapper الخارجي من div إلى main دون تغيير قواعد CSS أو سلوك التفاعل. web/app/find/page.tsx يمرر SearchIcon إلى SecondaryHero لإظهار heading «ابحث برقم».
+- **تغيير الاختبارات:** .github/eah-public-no-db.spec.ts يتحقق من heading صفحة البحث صراحةً.
+- **نتيجة UI النهائية:** Public UI Smoke run [49033566237](https://github.com/NExB7R/EAH/actions/runs/49033566237) **PASS — 23 passed in 2.2m**. الاختبارات تغطي 23 سيناريو: الصفحة الرئيسية، 20 route عامة/ثابتة أو no-DB fallback، PWA manifest، responsive overflow على خمسة عروض. لا توجد حسابات أو DB/Storage writes.
+- **CI على SHA نفسه:** Quality Gate [49033566313](https://github.com/NExB7R/EAH/actions/runs/49033566313) **PASS**: TypeScript، ESLint (0 errors / 28 warnings)، changed-file Prettier، Stylelint، Webpack Build، QA fixture safety، 133 test files / 736 Vitest tests، production npm audit (0 vulnerabilities)، Knip وjscpd. CodeQL [49033566302](https://github.com/NExB7R/EAH/actions/runs/49033566302)، Invariants [49033566281](https://github.com/NExB7R/EAH/actions/runs/49033566281) وContext Map [49033566253](https://github.com/NExB7R/EAH/actions/runs/49033566253) كلها PASS.
+- **Database:** RLS job اكتملت فقط عبر guard ثم تخطت اتصال Supabase CLI/Postgres/pgTAP والمigrations وRLS regression/audit بسبب غياب QA DB معزولة. الحالة SKIPPED/BLOCKED وليست PASS. لم يحدث تغيير في قاعدة EAH أو Auth أو Storage أو fixtures.
+- **الخطوة التالية:** متابعة مراجعة/تطوير المسارات العامة ثم مسارات الأدمن والبايع والمشتري من المصدر واختبارات الوحدة، مع بقاء اختبارات الدور والكتابة وRLS معلّقة حتى توفر بيئة DB مستقلة دون تكلفة؛ لا تستخدم قاعدة الإنتاج كبديل.
+
 ## [2026-12-13] EAH-018 — إنشاء وتشغيل Public UI Smoke معزول بلا Supabase
 
 - **الهدف:** توسيع تحقق الواجهة دون طلب Docker أو موارد من جهاز المالك، ودون الاتصال بقاعدة بيانات EAH أو إنشاء مشروع/فرع Supabase مدفوع.

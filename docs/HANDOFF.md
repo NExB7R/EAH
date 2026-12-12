@@ -1,3 +1,16 @@
+## Latest public UI and quality verification — 2026-12-13
+
+- Latest verified application SHA: f1e02f2e6a0b57ca841aaaf613299ce47819abcf.
+- Public UI Smoke [run 49033566237](https://github.com/NExB7R/EAH/actions/runs/49033566237) **PASS — 23 passed in 2.2m**. GitHub-hosted Chrome; Supabase URL points to closed local port http://127.0.0.1:9 and keys are placeholders. Coverage: Home, About/Privacy/Terms/Palestine pages, presentation, cookies, FAQ, help, roadmap, trust, phone-search, contact, advertise, pricing, explore, featured, offers, nearby, new, trends, PWA manifest and responsive widths 320–1280px.
+- Fixed two product defects surfaced by the expanded test: presentation now uses semantic main; phone-search now passes SearchIcon to SecondaryHero so its heading renders.
+- Quality Gate [run 49033566313](https://github.com/NExB7R/EAH/actions/runs/49033566313), CodeQL [49033566302](https://github.com/NExB7R/EAH/actions/runs/49033566302), Invariants [49033566281](https://github.com/NExB7R/EAH/actions/runs/49033566281) and Context Map [49033566253](https://github.com/NExB7R/EAH/actions/runs/49033566253) all **PASS**. Quality Gate: 133 files / 736 Vitest tests; TypeScript, ESLint (0 errors/28 warnings), changed-file Prettier, Stylelint, Webpack Build, QA fixture safety, production npm audit (0 vulnerabilities), Knip and jscpd.
+- **Database still blocked:** RLS job skips Supabase CLI/Postgres/pgTAP, migrations, RLS regression tests and comprehensive audit because no dedicated QA database exists. SKIPPED/BLOCKED, not PASS. No DB/Auth/Storage write or fixture seed/cleanup occurred on primary EAH.
+- The expanded run before semantic fixes [49033099005](https://github.com/NExB7R/EAH/actions/runs/49033099005) had 21 passes and 2 failures; both failures exposed the two product defects fixed above. The final 23/23 run passed.
+- No local setup required from the owner, no Docker/CLI on the owner's device, no paid Supabase branch/project, and no Production deployment.
+- **Still open:** true authenticated role/ownership checks, DB/RLS/pgTAP, business create/link/publish/search journey, order lifecycle, uploads, advertiser/admin authenticated flows, private Netlify browser/visual QA, manifest 401 headers and Service Worker offline/push behavior.
+
+---
+
 ## Public UI and CI verification hand-off — 2026-12-13
 
 - Latest EAH source SHA: `2d1b1e43a40b669a2e2f04b2b3b2a80523c656cb`.

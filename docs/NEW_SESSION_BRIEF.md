@@ -1,3 +1,14 @@
+## Latest verified source and UI test status — 2026-12-13
+
+- Verified application commit: f1e02f2e6a0b57ca841aaaf613299ce47819abcf.
+- Public UI Smoke [run 49033566237](https://github.com/NExB7R/EAH/actions/runs/49033566237) **PASS — 23/23 tests in 2.2m**. Covers Home fallback, About/Privacy/Terms/Palestine, presentation, cookies, FAQ, help, roadmap, trust, phone-search, contact, advertiser information, pricing, discovery, featured, offers, nearby, new, trends, PWA manifest and responsive widths 320/360/390/768/1280.
+- Two product issues discovered by the expanded run and fixed: /about/presentation now has a semantic main root; /find passes SearchIcon so SecondaryHero renders its missing heading.
+- Quality Gate [49033566313](https://github.com/NExB7R/EAH/actions/runs/49033566313), CodeQL [49033566302](https://github.com/NExB7R/EAH/actions/runs/49033566302), Invariants [49033566281](https://github.com/NExB7R/EAH/actions/runs/49033566281), Context Map [49033566253](https://github.com/NExB7R/EAH/actions/runs/49033566253): all PASS. Quality Gate has 133 test files / 736 Vitest tests; TypeScript, ESLint (0 errors/28 warnings), changed-file Prettier, Stylelint, Webpack Build, QA fixture safety, production npm audit (0 vulnerabilities), Knip and jscpd passed.
+- RLS/pgTAP/migration tests remain SKIPPED/BLOCKED because no isolated QA DB exists. Do not interpret successful completion of the guard-only RLS job as tests passing.
+- Owner will not install local Docker/CLI or supply setup from a weak device, and has permanently refused paid Supabase branches/projects. Do not ask again. Primary EAH DB remains categorically forbidden as QA target.
+- No Production deployment or Supabase DB/Auth/Storage mutation occurred.
+- Still open: real authenticated role/ownership tests, true RLS/pgTAP, activity create/link/publish/search, orders, media upload, advertiser/admin authenticated journeys, Netlify private-preview visual/runtime QA, manifest 401 response headers and active Service Worker/offline/push.
+
 ## Latest no-database UI smoke and CI status — 2026-12-13
 
 - Current remote `main` SHA: `2d1b1e43a40b669a2e2f04b2b3b2a80523c656cb`.

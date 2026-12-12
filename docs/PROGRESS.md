@@ -1,3 +1,18 @@
+## Public route smoke: 23/23 PASS and semantic fixes — 2026-12-13
+
+- **App/source SHA:** f1e02f2e6a0b57ca841aaaf613299ce47819abcf.
+- **Playwright:** run [49033566237](https://github.com/NExB7R/EAH/actions/runs/49033566237) **PASS — 23 passed in 2.2m**. It uses GitHub-hosted Chrome and a closed Supabase loopback endpoint (http://127.0.0.1:9) with placeholder keys only. No Supabase Project Ref, secret or live endpoint is configured.
+- **Coverage:** Home fallback; About, Privacy, Terms, Palestine support; presentation, cookies, FAQ, help, roadmap, trust, phone-search page, contact, advertiser info, subscription plans, explore, featured, offers, nearby, new, trends; PWA manifest; and responsive overflow at 320/360/390/768/1280px. Data-backed public routes verify the safe unavailable state instead of pretending an empty catalogue is a real zero-result state.
+- **Product defects found and fixed:** /find supplied a title to SecondaryHero without an Icon, while that component only renders its section title when both exist; the heading was missing. Added SearchIcon to make the page title visible. The immersive /about/presentation root was a div without a main landmark; changed the root to semantic main without altering its layout/CSS behavior.
+- **Earlier expanded run:** 49033099005 reached 21 passes / 2 failures. The failures precisely exposed the missing presentation main landmark and missing phone-search heading; both were corrected in f1e02f2, then all 23 tests passed.
+- **Quality Gate:** run [49033566313](https://github.com/NExB7R/EAH/actions/runs/49033566313) **PASS**. TypeScript, ESLint (0 errors / 28 warnings), changed-file Prettier, Stylelint, Webpack Build, QA fixture safety, **133 test files / 736 Vitest tests**, production npm audit (0 vulnerabilities), Knip and jscpd succeeded. Full-repository Prettier remains informational baseline only.
+- **Additional checks:** CodeQL [49033566302](https://github.com/NExB7R/EAH/actions/runs/49033566302), Invariants [49033566281](https://github.com/NExB7R/EAH/actions/runs/49033566281), Context Map [49033566253](https://github.com/NExB7R/EAH/actions/runs/49033566253) all **PASS** on the same SHA.
+- **Database boundary:** Quality Gate's RLS job completed only after confirming SUPABASE_DB_URL was absent and skipping Supabase CLI/Postgres/pgTAP, migration application, database regression tests and RLS audit. This remains **SKIPPED/BLOCKED, not PASS**. No primary EAH DB/Auth/Storage write, migration, Registry, fixture seed or cleanup was performed.
+- **Hosting:** No Production deployment or hosting setting change was requested/performed as part of this verification. Keep all existing private-preview/Production locks.
+- **Still unverified:** real Auth login, RLS/pgTAP, three-role isolation, activity create/link/publish/search, order lifecycle, uploads, advertiser/admin authenticated workflows, private Netlify preview runtime/visual QA, manifest 401 response headers and Service Worker activation/offline/push.
+
+---
+
 ## Public UI smoke without database — 2026-12-13
 
 - أضيف مسار GitHub Actions مستقل في `.github/workflows/public-smoke.yml` مع سيناريو Playwright في `.github/eah-public-no-db.spec.ts`. التشغيل يتم على GitHub-hosted runner؛ لا يحتاج جهاز المالك أو Docker محليًا أو إعداد مفاتيح.
