@@ -1,5 +1,15 @@
 # DEVLOG — EAH
 
+## [2026-12-12] EAH-015 — توافق تقارير البايع مع RLS للأنشطة العامة
+
+- النوع: RLS read-path compatibility + service-side projection + unit regression coverage.
+- الفجوة: getCategoryComparison كان يستعلم عن الأنشطة المنافسة عبر جلسة المستخدم نفسها. عقد RLS المرحلي يجعل قراءة جدول businesses العامة المباشرة مقتصرة على anon، مع إبقاء صف النشاط المستهدف متاحًا للمالك والأدمن؛ لذلك كانت مقارنة الفئة لدى البايع ستصبح فارغة بعد تطبيق الترحيل.
+- الإصلاح: يتحقق المسار أولًا من إمكانية جلسة المستخدم قراءة النشاط الهدف عبر RLS، ثم يستخدم Service Client من الخادم لقراءة ثلاثة حقول عامة فقط من الأنشطة المنشورة غير التجريبية. إذا فشل التحقق لا يُنشأ Service Client أصلًا؛ وإذا فشل استعلام المنافسين يُرجع مقارنة فارغة آمنة.
+- الملفات: web/lib/data/insights.ts، web/lib/data/insights.test.ts، وسجلات ERROR_REGISTER.md وPROGRESS.md.
+- الاختبارات المضافة: تغطي تفويض قراءة النشاط أولًا، عدم إنشاء Service Client عند رفض RLS، استبعاد الأنشطة غير المنشورة والبادئات demo-/qa-test-/eah-qa-test-، حساب المتوسط، والتعامل الآمن مع فشل القراءة.
+- حالة التنفيذ: Source + regression test staged together on main. CI وNetlify Branch Deploy ما زالا pending وقت التسجيل؛ لم يُشغّل الاختبار محليًا في هذه البيئة. ترحيل قاعدة البيانات لم يُطبق، والمعاينة لم تُراجع بصريًا.
+- السلامة: لا DB writes أو migrations أو seed/cleanup، لا تعديل Auth/Storage/Secrets، ولا Production deploy.
+
 ## [2026-12-12] EAH-014 — تشخيص Netlify no-content-change وتثبيت تسجيل الحوادث
 
 - **النوع:** Hosting/deployment diagnosis + incident documentation policy.

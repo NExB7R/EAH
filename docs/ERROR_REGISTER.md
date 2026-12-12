@@ -1,3 +1,14 @@
+## INSIGHTS-CATEGORY-RLS-COMPAT-01 — 2026-12-12
+**الأولوية: P2 — الحالة: SOURCE FIX + UNIT REGRESSION TEST ADDED; CI/PRIVATE DEPLOY PENDING; DATABASE MIGRATION NOT APPLIED.**
+
+- الفجوة المكتشفة: getCategoryComparison في web/lib/data/insights.ts كان يقرأ النشاط المستهدف ثم الأنشطة المنافسة عبر عميل جلسة المستخدم نفسه. بعد تطبيق عقد businesses_public_select الذي يحصر القراءة العامة المباشرة في anon، يستطيع مالك النشاط/الأدمن قراءة نشاطه المستهدف عبر RLS لكن لن يستطيع البايع قراءة صفوف الأنشطة المنافسة؛ كانت المقارنة ستظهر صفر نشاطات ومتوسط فئة صفرًا في صفحة تقارير البايع وتوليد التقرير الذكي.
+- نطاق التأثير الحالي: هذا تعارض مستقبلي مع Migration 20261211120000_restrict_direct_business_reads_to_public_anon.sql؛ الترحيل لا يزال Git-only ولم يُطبق على قاعدة EAH الأساسية. لذلك لم نسجل عطل تشغيل حي ناتجًا عن هذا التغيير.
+- الإصلاح المصدرّي: صار التحقق من حق جلسة المستخدم في قراءة النشاط المطلوب يتم أولًا عبر عميل الجلسة/RLS. فقط بعد نجاح هذا التحقق، يقرأ عميل الخادم الحقول العامة اللازمة للمقارنة (id, rating_avg, rating_count) من الأنشطة المنشورة ويستبعد بادئات QA الثلاث. لم يعد هناك اعتماد على قراءة صفوف المنافسين بدور authenticated، ولم تُضف حقول مالك أو بيانات خاصة إلى الإسقاط.
+- اختبار الانحدار: أضيف web/lib/data/insights.test.ts لاختبار نجاح التحقق قبل إنشاء Service Client، منع استخدامه عند رفض RLS، تصفية النشر وبادئات QA، حساب المتوسط، وسلوك الفشل المغلق.
+- حدود التحقق: التعديل والاختبار أضيفا إلى المصدر فقط في هذا الـcommit. لم يتم تشغيل Vitest محليًا هنا؛ ننتظر GitHub Quality Gate ونتيجة Branch Deploy الخاصة. لا اختبار Runtime أو pgTAP، ولا تعديل DB/Auth/Storage أو نشر Production.
+
+---
+
 ## HOST-NETLIFY-NO-BASE-CHANGE-01 — 2026-12-12
 **الأولوية: P3 — الحالة: ROOT CAUSE CONFIRMED; FIRST MAIN BRANCH DEPLOY READY; TEMPORARY OVERRIDE REMOVED.**
 

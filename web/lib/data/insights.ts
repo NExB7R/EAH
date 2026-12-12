@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { getCairoDateParts } from '@/lib/utils/timezone'
 
 // ═══════════════════════════════════════════════════════════
@@ -406,27 +407,51 @@ export type ComparisonData = {
 }
 
 export async function getCategoryComparison(businessId: string): Promise<ComparisonData | null> {
-  const supabase = await createClient()
-
-  const { data: biz } = await supabase
+  // First prove that this session may read the requested business as its owner or admin.
+  // The anon-only public policy intentionally prevents authenticated non-owners from
+  // selecting the wide businesses table directly after the RLS boundary migration.
+  const sessionClient = await createClient()
+  const { data: business, error: businessError } = await sessionClient
     .from('businesses')
-    .select('business_type, area')
+    .select('business_type')
     .eq('id', businessId)
-    .single()
+    .maybeSingle()
 
-  if (!biz) return null
+  if (businessError || !business) {
+    if (businessError) {
+      console.error('[insights] category comparison access check failed:', businessError.message)
+    }
+    return null
+  }
 
-  const { data: peers } = await supabase
-    .from('businesses')
-    .select('id, rating_avg, rating_count')
-    .eq('business_type', biz.business_type)
-    .eq('is_published', true)
-    .not('slug', 'ilike', 'demo-%')
-    .not('slug', 'ilike', 'qa-test-%')
-    .not('slug', 'ilike', 'eah-qa-test-%')
-    .neq('id', businessId)
+  // RLS on the session lookup above authorizes the target business. Fetch only public,
+  // aggregate-safe peer fields through the server-only client; never expose owner fields.
+  let peers: Array<{ id: string; rating_avg: number; rating_count: number }> = []
+  try {
+    const { data, error } = await createServiceClient()
+      .from('businesses')
+      .select('id, rating_avg, rating_count')
+      .eq('business_type', business.business_type)
+      .eq('is_published', true)
+      .not('slug', 'ilike', 'demo-%')
+      .not('slug', 'ilike', 'qa-test-%')
+      .not('slug', 'ilike', 'eah-qa-test-%')
+      .neq('id', businessId)
 
-  if (!peers || peers.length === 0) {
+    if (error) {
+      console.error('[insights] category comparison peer lookup failed:', error.message)
+      return { avgRating: 0, avgPageViews: 0, avgOrders: 0, totalInCategory: 0 }
+    }
+    peers = data ?? []
+  } catch (error) {
+    console.error(
+      '[insights] category comparison service lookup failed:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { avgRating: 0, avgPageViews: 0, avgOrders: 0, totalInCategory: 0 }
+  }
+
+  if (peers.length === 0) {
     return { avgRating: 0, avgPageViews: 0, avgOrders: 0, totalInCategory: 0 }
   }
 
