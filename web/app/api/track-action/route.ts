@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { createServiceClient } from '@/lib/supabase/service'
 import { createHash } from 'crypto'
 import { strictLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
+import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
 const schema = z.object({
   action: z.enum(['phone_reveal', 'whatsapp', 'review', 'comment']),
@@ -46,6 +47,27 @@ export async function POST(req: NextRequest) {
     }
 
     const supabase = createServiceClient()
+    const { data: business, error: businessError } = await supabase
+      .from('businesses')
+      .select('slug, is_published')
+      .eq('id', parsed.data.businessId)
+      .maybeSingle()
+
+    if (businessError) {
+      console.error('[track-action] public business lookup failed:', businessError.message)
+      return NextResponse.json({ ok: false, error: 'تعذر التحقق من النشاط' }, { status: 503 })
+    }
+
+    // This endpoint is public, but it must never create activity against a draft,
+    // archived-by-publication, demo or historical QA fixture.
+    if (
+      !business ||
+      business.is_published !== true ||
+      isQaFixtureBusinessSlug(business.slug)
+    ) {
+      return NextResponse.json({ ok: false, error: 'النشاط غير متاح' }, { status: 404 })
+    }
+
     const { error } = await supabase.from('engagement_events').insert({
       business_id: parsed.data.businessId,
       action: parsed.data.action,
