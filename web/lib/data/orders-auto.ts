@@ -1,5 +1,9 @@
 import { createNotification } from '@/lib/notifications/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import {
+  getFeedbackReminderProcessedIds,
+  getNewAutoDeliveryReactionIds,
+} from './orders-auto-core'
 
 // ═══════════════════════════════════════════════════════════════════
 // Lazy housekeeping — no cron needed.
@@ -31,7 +35,7 @@ export async function autoDeliverDueOrders(): Promise<number> {
     now.getTime() + FEEDBACK_DELAY_MS + FEEDBACK_REMINDER_DELAY_MS,
   ).toISOString()
 
-  const { error } = await supabase
+  const { data: updatedOrders, error } = await supabase
     .from('order_requests')
     .update({
       status: 'delivered',
@@ -42,32 +46,47 @@ export async function autoDeliverDueOrders(): Promise<number> {
     })
     .in('id', ids)
     .in('status', ['accepted', 'preparing', 'on_way']) // ← race-safe guard
+    .select('id')
 
   if (error) return 0
 
-  // Audit reactions (dedupe — race-safe)
-  const { data: existing } = await supabase
+  // Use only rows returned by the guarded UPDATE. A concurrent request may have
+  // already transitioned some of the initially selected orders.
+  const updatedIds = (updatedOrders ?? []).map((order) => order.id)
+  if (updatedIds.length === 0) return 0
+
+  // Preserve existing audit rows, but never infer a transition from the initial SELECT.
+  const { data: existing, error: existingError } = await supabase
     .from('order_reactions')
     .select('order_id')
-    .in('order_id', ids)
+    .in('order_id', updatedIds)
     .eq('action', 'auto_delivered')
 
-  const existingSet = new Set((existing ?? []).map((r) => r.order_id))
-  const newReactions = ids
-    .filter((id) => !existingSet.has(id))
-    .map((id) => ({
-      order_id: id,
-      actor_type: 'system' as const,
-      actor_id: null,
-      action: 'auto_delivered',
-      metadata: { reason: 'past_expected_delivery_at' },
-    }))
-
-  if (newReactions.length > 0) {
-    await supabase.from('order_reactions').insert(newReactions)
+  if (existingError) {
+    console.error('[orders-auto] auto-delivery audit lookup failed:', existingError.message)
+    return updatedIds.length
   }
 
-  return ids.length
+  const newReactionIds = getNewAutoDeliveryReactionIds(
+    updatedIds,
+    (existing ?? []).map((reaction) => reaction.order_id),
+  )
+  const newReactions = newReactionIds.map((id) => ({
+    order_id: id,
+    actor_type: 'system' as const,
+    actor_id: null,
+    action: 'auto_delivered',
+    metadata: { reason: 'past_expected_delivery_at' },
+  }))
+
+  if (newReactions.length > 0) {
+    const { error: auditError } = await supabase.from('order_reactions').insert(newReactions)
+    if (auditError) {
+      console.error('[orders-auto] auto-delivery audit insert failed:', auditError.message)
+    }
+  }
+
+  return updatedIds.length
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -90,20 +109,44 @@ export async function sendFeedbackReminders(): Promise<number> {
 
   if (!due || due.length === 0) return 0
 
+  const successfullyNotifiedOrderIds: string[] = []
+
   for (const o of due) {
-    if (o.customer_profile_id) {
-      await createNotification({
+    if (!o.customer_profile_id) continue
+
+    try {
+      const notification = await createNotification({
         userId: o.customer_profile_id,
         type: 'system',
         title: `رأيك يهمنا — طلب #${o.order_code}`,
         body: 'كيف كانت تجربتك؟ رأيك يساعدنا نحسّن الخدمة',
         deepLink: '/account/orders',
       })
+      if (notification.ok) successfullyNotifiedOrderIds.push(o.id)
+    } catch (notificationError) {
+      console.error(
+        '[orders-auto] feedback reminder delivery failed:',
+        notificationError instanceof Error ? notificationError.message : 'unknown error',
+      )
     }
   }
 
-  const ids = due.map((o) => o.id)
-  await supabase.from('order_requests').update({ feedback_reminder_sent_at: nowIso }).in('id', ids)
+  // A failed notification stays eligible for retry. Orders without a linked
+  // customer account are marked as processed because there is no recipient.
+  const processedIds = getFeedbackReminderProcessedIds(due, successfullyNotifiedOrderIds)
+  if (processedIds.length === 0) return 0
 
-  return ids.length
+  const { data: processed, error: updateError } = await supabase
+    .from('order_requests')
+    .update({ feedback_reminder_sent_at: nowIso })
+    .in('id', processedIds)
+    .is('feedback_reminder_sent_at', null)
+    .select('id')
+
+  if (updateError) {
+    console.error('[orders-auto] feedback reminder status update failed:', updateError.message)
+    return 0
+  }
+
+  return processed?.length ?? 0
 }
