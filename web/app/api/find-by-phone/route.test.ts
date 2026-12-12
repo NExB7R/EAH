@@ -26,11 +26,6 @@ vi.mock('@/lib/rate-limit', () => ({
 const USER_ID = '11111111-1111-4111-8111-111111111111'
 const PHONE = '01012345678'
 
-type RpcResult = {
-  data: unknown
-  error?: { message: string } | null
-}
-
 function setup({
   user = { id: USER_ID, is_anonymous: false },
   authError = null,
@@ -43,20 +38,15 @@ function setup({
     avatar_url: 'https://images.example/avatar.webp',
     business: null,
   },
+  rpcError = null,
 }: {
   user?: { id: string; is_anonymous: boolean } | null
   authError?: { message: string } | null
-  rpcResult?: RpcResult | unknown
+  rpcResult?: unknown
+  rpcError?: { message: string } | null
 } = {}) {
   const getUser = vi.fn().mockResolvedValue({ data: { user }, error: authError })
-  const rpc = vi.fn().mockResolvedValue({
-    data: rpcResult && typeof rpcResult === 'object' && 'data' in rpcResult
-      ? (rpcResult as RpcResult).data
-      : rpcResult,
-    error: rpcResult && typeof rpcResult === 'object' && 'error' in rpcResult
-      ? (rpcResult as RpcResult).error
-      : null,
-  })
+  const rpc = vi.fn().mockResolvedValue({ data: rpcResult, error: rpcError })
 
   createClientMock.mockResolvedValue({ auth: { getUser } })
   createServiceClientMock.mockReturnValue({ rpc })
@@ -239,7 +229,7 @@ describe('POST /api/find-by-phone privacy boundary', () => {
     const invalidResponse = await POST(makeRequest())
     expect(invalidResponse.status).toBe(503)
 
-    setup({ rpcResult: { data: null, error: { message: 'SQL detail must stay private' } } })
+    setup({ rpcResult: null, rpcError: { message: 'SQL detail must stay private' } })
     const databaseError = await POST(makeRequest())
     expect(databaseError.status).toBe(503)
     expect((await databaseError.json()).error).toBe('البحث غير متاح مؤقتًا')
