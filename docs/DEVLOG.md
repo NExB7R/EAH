@@ -1,3 +1,14 @@
+## [2026-12-13] EAH-018 — إنشاء وتشغيل Public UI Smoke معزول بلا Supabase
+
+- **الهدف:** توسيع تحقق الواجهة دون طلب Docker أو موارد من جهاز المالك، ودون الاتصال بقاعدة بيانات EAH أو إنشاء مشروع/فرع Supabase مدفوع.
+- **التنفيذ:** أضيف `.github/workflows/public-smoke.yml` و`.github/eah-public-no-db.spec.ts`. يعمل الاختبار على GitHub-hosted runner باستخدام Node 24 وChrome. عنوان Supabase مضبوط على `http://127.0.0.1:9` المغلق ومفاتيح placeholder؛ لا Secrets أو Project Ref أو DB writes. ينسخ Workflow ملف السيناريو مؤقتًا إلى `web/e2e/` أثناء التشغيل ثم يحذفه عبر trap.
+- **التشغيل الأول:** commit `c1cc60a55d6668ab14d2a76de7aca18454e23bec`، run `49032042783` فشل 4/7 assertions بسبب المحددات وتكرار page.goto في الاختبار؛ تم تسجيل الأسباب في Error Register (`QA-PUBLIC-SMOKE-HARNESS-01`). لم يتغير كود التطبيق.
+- **التصحيح وإعادة التشغيل:** commit `2d1b1e43a40b669a2e2f04b2b3b2a80523c656cb`؛ run `49032478836` نجح **7/7 في 40.8 ثانية**: Home fallback، about/privacy/terms/support-palestine، PWA manifest، responsive widths 320/360/390/768/1280.
+- **Quality Gate على SHA نفسه:** run `49032480573` **PASS**. TypeScript، ESLint (0 errors / 28 warnings)، Prettier المعدل، Stylelint، Webpack Build، QA fixture safety، **736 Vitest tests / 133 files**، production npm audit (0 vulnerabilities)، Knip وjscpd كلها اكتملت دون فشل. CodeQL `49032478739` وInvariants `49032478922` وContext Map `49032478741` PASS.
+- **حد البيانات:** وظيفة RLS اكتملت فقط لأن guard رفض DB URL غير متوفر، ثم تخطت كل خطوات Supabase CLI/Postgres/pgTAP/migrations/RLS tests/audit. تُسجل SKIPPED/BLOCKED لا PASS. لا DB writes، Auth/Storage mutations، migrations، Registry، seed أو cleanup.
+- **الاستضافة:** التغييرات في `.github/` وسجلات Markdown فقط؛ لم يتغير أي ملف داخل `web/`، ولم يحدث Production deploy أو تغيير إعدادات استضافة.
+- **المتبقي:** اختبارات DB/RLS وأدوار الأدمن والبايع والمشتري ودورة إنشاء وربط ونشر النشاط والطلبات والرفع والإعلانات ما زالت غير مثبتة. فحص المتصفح على Netlify private preview والـmanifest response headers وService Worker ما زال مفتوحًا.
+
 # DEVLOG — EAH
 
 ## [2026-12-13] EAH-017 — تأكيد نشر Netlify الخاص ومراجعة تحذيرات Next/PWA

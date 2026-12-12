@@ -1,3 +1,17 @@
+## Public UI smoke without database — 2026-12-13
+
+- أضيف مسار GitHub Actions مستقل في `.github/workflows/public-smoke.yml` مع سيناريو Playwright في `.github/eah-public-no-db.spec.ts`. التشغيل يتم على GitHub-hosted runner؛ لا يحتاج جهاز المالك أو Docker محليًا أو إعداد مفاتيح.
+- **نجاح التشغيل:** `Public UI Smoke (no database)` run `49032478836` على commit `2d1b1e43a40b669a2e2f04b2b3b2a80523c656cb` اكتمل **PASS — 7 passed in 40.8s**. شمل الصفحة الرئيسية في حالة تعذر الدليل، الصفحات العامة الأربع (about/privacy/terms/support-palestine)، `/manifest.webmanifest`، وعدم وجود horizontal overflow عند 320/360/390/768/1280px.
+- **العزل:** الحارس يثبت أن `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` يوجهان إلى `http://127.0.0.1:9` المغلق، وأن المفاتيح placeholders فقط. لا يوجد Supabase secret/Project Ref في Workflow، ولا إنشاء حسابات أو بيانات أو كتابة Auth/Storage/DB.
+- **Quality Gate على SHA نفسه:** run `49032480573` **PASS**. TypeScript وESLint وPrettier المعدل وStylelint وWebpack Build وQA fixture safety وVitest وproduction npm audit وKnip وjscpd اكتملت بلا فشل. Vitest: **133 files / 736 tests passed**؛ الإنتاج npm audit وfull dependency-tree audit أظهرا **0 vulnerabilities**. ESLint سجل 28 warnings و0 errors؛ Prettier full-repo baseline ما زال فحصًا informational منفصلًا عن فحص الملفات المعدلة.
+- **بقية الفحوص:** CodeQL `49032478739` وInvariants `49032478922` وContext Map `49032478741` كلها **PASS** على SHA نفسه.
+- **حد قاعدة البيانات:** وظيفة RLS في Quality Gate أنهت بنجاح تشغيليًا لأنها تحققت من غياب `SUPABASE_DB_URL` ثم تخطت Supabase CLI/PostgreSQL/pgTAP وتطبيق migrations واختبارات RLS وRLS Audit. النتيجة **SKIPPED/BLOCKED وليست PASS**؛ لم تُنفذ أي قاعدة بيانات أو Auth/Storage mutations. لا توجد بيئة QA DB مجانية مكتملة ومثبتة حتى الآن.
+- **التصحيح أثناء العمل:** أول Smoke run `49032042783` فشل في أربعة assertions بسبب افتراضات غير مطابقة لعقد DOM (اسم accessible للكارت، عناوين قانونية تستخدم h2، وإعادة تحميل الصفحة خمس مرات). لم يكن ذلك فشلًا في التطبيق. تم تصحيح المحددات وتقليل التنقلات في commit `2d1b1e4` ثم نجح التشغيل الثاني 7/7. تقرير المحاولة الأولى محفوظ في Artifact `16641397382`.
+- **الاستضافة:** التغييرات تخص `.github/` وملفات التوثيق خارج مجلد Netlify base `web/`؛ لم يتغير مصدر التطبيق ولم يتم تشغيل Production deploy أو تغيير Netlify/Vercel أو Site Protection.
+- **ما لم يُثبت:** RLS/pgTAP، تسجيل الدخول الحقيقي، صلاحيات الأدمن/البايع/المشتري، حدود ملكية الأنشطة، إنشاء/ربط/نشر نشاط، الطلبات، رفع الملفات، الإعلانات المدفوعة، Service Worker على نطاق Netlify، أو الفحص البصري للمعاينة الخاصة. لا تُسجل هذه الرحلات ناجحة بناءً على Smoke الاختبارية.
+
+---
+
 ## Netlify main Branch Deploy — 2026-12-13
 
 - سجل Netlify المرسل أكد `branch-deploy` على `main`، Build ID `6b1dbd9292c0f358d66a3b11` وDeploy ID `6b1dbd9292c0f358d66a3b13`، و`Site is live`.

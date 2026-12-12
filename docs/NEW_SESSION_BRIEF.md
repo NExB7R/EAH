@@ -1,3 +1,14 @@
+## Latest no-database UI smoke and CI status — 2026-12-13
+
+- Current remote `main` SHA: `2d1b1e43a40b669a2e2f04b2b3b2a80523c656cb`.
+- Added GitHub-hosted public UI smoke: `Public UI Smoke (no database)` [run 49032478836](https://github.com/NExB7R/EAH/actions/runs/49032478836) **PASS — 7/7 tests in 40.8s**. Uses a closed local Supabase port and placeholders only; no real project URL or Supabase secret.
+- Covers Home when public directory requests fail safely, About, Privacy, Terms, Palestine support, PWA manifest, and horizontal overflow at 320/360/390/768/1280px. No authenticated or mutation routes are claimed as tested.
+- Quality Gate [49032480573](https://github.com/NExB7R/EAH/actions/runs/49032480573), CodeQL [49032478739](https://github.com/NExB7R/EAH/actions/runs/49032478739), Invariants [49032478922](https://github.com/NExB7R/EAH/actions/runs/49032478922), Context Map [49032478741](https://github.com/NExB7R/EAH/actions/runs/49032478741) all PASS. Quality Gate includes 133 files / 736 unit tests, webpack build, changed-file formatting, production npm audit (0 vulnerabilities), Knip and jscpd. ESLint reports 0 errors and 28 warnings.
+- RLS/pgTAP/migration test steps remain SKIPPED/BLOCKED because no isolated QA database exists. Do not interpret the RLS job's successful completion as database tests passing.
+- User has categorically refused paid Supabase branches/projects and will not run local Docker/CLI on a weak device. Do not ask them to install tooling or prepare a local database. Do not test on the primary EAH database.
+- No production deploy, hosting setting change, DB write, migration, seed, Auth or Storage mutation happened in this work.
+- Open: authenticated role/ownership tests, true DB/RLS and business/order lifecycle, uploads, advertiser/admin workflows, Netlify private-preview browser/visual QA, manifest 401 response analysis and Service Worker runtime behavior.
+
 # EAH — New Session Brief
 
 ## Latest source/test and deployment status — 2026-12-13

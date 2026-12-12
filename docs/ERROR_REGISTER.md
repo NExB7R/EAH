@@ -1,3 +1,16 @@
+## QA-PUBLIC-SMOKE-HARNESS-01 — 2026-12-13
+**الأولوية: P3 — الحالة: CLOSED (TEST HARNESS CORRECTED; SECOND RUN PASSED 7/7).**
+
+- **النطاق:** أول تشغيل لمسار `Public UI Smoke (no database)` على GitHub Actions run `49032042783`، commit `c1cc60a55d6668ab14d2a76de7aca18454e23bec`.
+- **العَرَض:** فشل 4 assertions من 7 بينما 3 اجتازت. لم تظهر مشكلة في تهيئة Runner أو تثبيت الحزم أو Chrome؛ كل هذه الخطوات انتهت بنجاح.
+- **الأسباب المؤكدة في الاختبار:** (1) استخدم الاختبار exact accessible name لعبارة CTA قصيرة بينما الرابط يحتوي اسم الكارت الكامل. (2) افترض وجود `main h1` في صفحات الخصوصية والشروط، لكن مكوّن LegalPage يعرض عنوان القسم عبر SectionTitle بعنوان h2. (3) أعاد الاختبار التنقل إلى الصفحة الرئيسية خمس مرات لقياس العروض المختلفة، ما أدى إلى تنقلات متكررة ومهلات غير ضرورية.
+- **الإصلاح:** تعديل `.github/eah-public-no-db.spec.ts` في commit `2d1b1e43a40b669a2e2f04b2b3b2a80523c656cb`: مطابقة accessible name للكارت بالعنوان الفعلي، التحقق من محتوى قانوني ثابت مع ظهور main بدل فرض h1، وتحميل Home مرة واحدة ثم تغيير viewport.
+- **التحقق بعد الإصلاح:** run `49032478836` **PASS — 7 passed in 40.8s**. يغطي Home، أربع صفحات عامة، PWA manifest، وقياس العرض من 320 إلى 1280px. Artifact المحاولة الأولى `16641397382` محفوظ لمدة 7 أيام.
+- **الوقاية:** اختبارات الواجهة تتحقق من عقد DOM الفعلي وإمكانية الوصول بدل فرض نوع heading موحد على صفحات مختلفة؛ لا تعِد page navigation عند قياس responsive layout إن كان تغيير viewport يكفي.
+- **حدود مهمة:** هذا تصحيح للاختبار وليس إصلاحًا لخلل في كود المنتج. الـWorkflow يستخدم عنوان Supabase مغلقًا ومفاتيح وهمية؛ لا يختبر البيانات أو RLS/Auth أو أدوار المستخدمين. وظيفة pgTAP ما زالت SKIPPED لغياب DB QA مستقلة. لا تغيرات أو كتابات على مشروع EAH الأساسي ولا نشر إنتاجي.
+
+---
+
 ## HOST-NETLIFY-MAIN-BRANCH-DEPLOY-02 — 2026-12-13
 **الأولوية: P3 — الحالة: BUILD + BRANCH DEPLOY SUCCESS CONFIRMED BY SUPPLIED NETLIFY LOG; BROWSER/RUNTIME QA OPEN.**
 

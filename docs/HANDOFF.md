@@ -1,3 +1,16 @@
+## Public UI and CI verification hand-off — 2026-12-13
+
+- Latest EAH source SHA: `2d1b1e43a40b669a2e2f04b2b3b2a80523c656cb`.
+- Public UI Smoke run [49032478836](https://github.com/NExB7R/EAH/actions/runs/49032478836) **PASS — 7 passed in 40.8s**. It runs on GitHub-hosted runner without database credentials: closed loopback Supabase URL `http://127.0.0.1:9`, dummy keys. It covers Home with data-unavailable fallback, About, Privacy, Terms, Palestine support page, PWA manifest and responsive widths 320–1280px.
+- Quality Gate [49032480573](https://github.com/NExB7R/EAH/actions/runs/49032480573), CodeQL [49032478739](https://github.com/NExB7R/EAH/actions/runs/49032478739), Invariants [49032478922](https://github.com/NExB7R/EAH/actions/runs/49032478922) and Context Map [49032478741](https://github.com/NExB7R/EAH/actions/runs/49032478741) all **PASS**. Quality Gate: 133 test files / 736 Vitest tests; TypeScript, ESLint (0 errors / 28 warnings), changed-file Prettier, Stylelint, Webpack, QA fixture safety, production npm audit (0 vulnerabilities), Knip and jscpd.
+- **Database remains blocked:** the RLS job deliberately skipped Supabase CLI, PostgreSQL, pgTAP, migrations, RLS regression tests and comprehensive RLS audit because there is no approved QA database. This is SKIPPED/BLOCKED, not PASS. No write, migration, Auth/Storage change or fixture seed/cleanup was run on primary EAH.
+- First Playwright run [49032042783](https://github.com/NExB7R/EAH/actions/runs/49032042783) failed because of test harness assumptions; the selectors/navigation were corrected in `2d1b1e4`, then the second run passed 7/7. The initial report was uploaded as artifact `16641397382`.
+- No user's device setup, Docker install, paid Supabase branch/project, public production deployment, Netlify/Vercel setting change, or real-data mutation.
+- **Still open:** real Auth/RLS role isolation and ownership boundaries, activity create/link/publish/search, orders, uploads, advertiser/admin paths, true database-backed journeys, browser/visual QA of private Netlify preview, manifest response headers/401 and active Service Worker. Do not infer their success from public no-DB smoke.
+- Next: continue source-level review and expand no-DB UI coverage where safe; keep DB/runtime role tests explicitly unverified and do not switch to primary database as a QA target.
+
+---
+
 ## Latest Netlify deployment and runtime hand-off — 2026-12-13
 
 - Successful private branch deployment recorded by owner: `main` / `branch-deploy`, Build ID `6b1dbd9292c0f358d66a3b11`, Deploy ID `6b1dbd9292c0f358d66a3b13`. `next build --webpack` compiled on Next.js `16.5.0`; Netlify reported Site is live. Secret scan: 4,099 files, no secrets. The supplied log does not include a source SHA.
