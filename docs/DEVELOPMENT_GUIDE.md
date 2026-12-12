@@ -66,6 +66,13 @@ Classify provider behavior accurately. For example, a Netlify log that says `No 
 
 For commits that change documentation only and do not modify `web/`, `netlify.toml`, dependencies or other Netlify build inputs, include `[skip netlify]` in the commit message. This uses Netlify's documented commit-message skip mechanism to prevent unnecessary branch-build attempts. Never add the token to a commit that changes application/build inputs; normal validation and deploy behavior must remain enabled for those commits. In a multi-commit push, the marker on the most recent commit skips the entire pushed group; the next unmarked commit triggers a deploy containing all skipped commits. Use the marker only when the whole pushed group is documentation-only, and never leave it on HEAD while an application change is waiting for deployment.
 
+## 2.3 Next.js 16 request-boundary and service-worker runtime rules
+
+- Current EAH request/session boundary lives in `web/middleware.ts`: per-request nonce CSP, Supabase session-cookie refresh and protected-prefix redirects. The successful Netlify build bundles middleware as an Edge Function.
+- Next.js 16 deprecates the `middleware.ts` convention in favor of `proxy.ts`, but Proxy runs on Node.js by default and does not support a runtime override. Netlify documents its Next.js Middleware path as an Edge Function. **Do not run `middleware-to-proxy` codemod or rename the file as a cleanup-only change.** First prove adapter/runtime compatibility and test CSP nonce forwarding, Supabase cookie refresh, redirect behavior, public routes, and protected account/admin/seller routes on private QA. References: https://nextjs.org/docs/app/api-reference/file-conventions/proxy and https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/.
+- Serwist currently uses `register: false` intentionally. `web/components/sw-register.tsx` is mounted by `app/layout.tsx` and registers `/sw.js` through the browser Service Worker API with `updateViaCache: 'none'`; preserve that update behavior unless a replacement is explicitly tested. The Serwist build notice means automatic registration is disabled, not that the project lacks a registration component. Browser QA must still confirm active/controlling worker, offline document fallback, public image cache restrictions, and Web Push.
+- Netlify log `Outdated plugins: @netlify/plugin-nextjs` is a maintenance notice, not a failed build. Update the runtime only in a separate dependency change, with package-lock synchronized and a new private branch build plus route/auth/ISR smoke tests.
+
 ## 3. Local development
 
 From `web/`:

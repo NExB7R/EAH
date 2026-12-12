@@ -1,13 +1,14 @@
 # EAH — New Session Brief
 
-## Latest source/test and deployment status — 2026-12-12
+## Latest source/test and deployment status — 2026-12-13
 
-- Application code/test SHA: `8702044a9f22c718c85bd8375f1c7f70214cc384`. `getCategoryComparison()` checks session/RLS access to the target activity before using the server-only client for public peer aggregate fields; the regression tests include allowed/denied access, no peers and error handling, while preserving `hasPublishedMenu` coverage.
-- CI on `8702044`: Quality Gate `49028981604`, CodeQL `49028981525`, Invariants `49028981566` and Context Map `49028981625` all **PASS**. Quality Gate completed TypeScript, ESLint, Prettier, Stylelint, Webpack Build, QA fixture safety, Unit Tests, production npm audit, Knip and jscpd.
-- RLS job skipped Supabase CLI/Postgres/pgTAP/migrations and RLS tests because no dedicated QA project exists; this is **SKIPPED, not PASS**. No database writes or migrations were performed.
-- Commit `3706bb2c` accidentally carried `[skip netlify]` while changing a file in `web/`. Unmarked commit `8702044` followed and is intended to trigger the private Branch Deploy for skipped changes. No new Ready deployment is yet confirmed. Keep Site Protection enabled; last confirmed Ready deploy is `6b1c8b2532dcd33497230163`.
-- GitHub combined status still reports only the known Vercel account-level deployment block; this is separate from Quality Gate and Netlify.
-- Do not apply the staged RLS migrations to the primary EAH Supabase project. Next: confirm private Netlify Ready state, then browser/runtime/visual QA and manifest 401 Network-header check.
+- Application code/test SHA: `8702044a9f22c718c85bd8375f1c7f70214cc384`; Quality Gate `49028981604`, CodeQL `49028981525`, Invariants `49028981566` and Context Map `49028981625` all **PASS**. `getCategoryComparison()` now verifies the target activity by user session/RLS before reading only public aggregate fields for peers through the server.
+- Owner-supplied Netlify log confirms `main` Branch Deploy: Build ID `6b1dbd9292c0f358d66a3b11`, Deploy ID `6b1dbd9292c0f358d66a3b13`. Next.js `16.5.0` compiled successfully, secret scan found no secrets across 4,099 files, and Netlify reported `Site is live`. The log does not include the source SHA; do not infer it. This is `branch-deploy`, not Production.
+- RLS job skipped Supabase CLI/Postgres/pgTAP/migrations and RLS regression because no dedicated QA database exists; **SKIPPED, not PASS**. No database writes or migrations were performed.
+- Build warnings reviewed: do not migrate `middleware.ts` to `proxy.ts` blindly; Next 16 Proxy uses Node.js runtime while Netlify documents Middleware through Edge Functions. Serwist registration is manual via `SwRegister` and needs browser confirmation. Plugin `5.16.10` is one patch behind `5.16.11`; upgrade deferred as separate maintenance.
+- Browser/visual QA remains open because the preview domain could not be fetched by the web tool. The earlier `manifest.webmanifest` 401 has not been diagnosed from actual response headers/Request ID. Keep Site Protection enabled and Production locked.
+- GitHub still shows the known account-level Vercel block; it is separate from the passed Quality Gate and successful Netlify branch deployment.
+- Owner-confirmed local `main` before this documentation follow-up: `25dfe64b`. Fast-forward to remote `main` before local changes. Do not apply staged RLS migrations to the primary EAH Supabase project.
 ## Current operational hand-off — 2026-12-12
 
 **Latest source-validation SHA:** `8702044a9f22c718c85bd8375f1c7f70214cc384` passed all code quality workflows. Remote `main` now also contains documentation-only CI/handoff updates; the owner's last confirmed local SHA is `7609a3a3`. Fast-forward to current `origin/main` before local edits.

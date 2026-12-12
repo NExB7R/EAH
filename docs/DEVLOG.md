@@ -1,5 +1,16 @@
 # DEVLOG — EAH
 
+## [2026-12-13] EAH-017 — تأكيد نشر Netlify الخاص ومراجعة تحذيرات Next/PWA
+
+- **الفرع والسياق:** Netlify `branch-deploy` على `refs/heads/main`. Build ID `6b1dbd9292c0f358d66a3b11`؛ Deploy ID `6b1dbd9292c0f358d66a3b13`. سجل المالك أكد `Site is live` ونجاح بدء النشر.
+- **البناء:** Node `22.24.0`، npm `10.9.9`، Next.js `16.5.0`، Netlify Next.js Runtime `5.16.10`. `next build --webpack` compiled successfully، TypeScript انتهى، 22 صفحة static ولّدت، وكل App routes عُرضت في route manifest. Next build 33.1s وNetlify build 50.9s.
+- **الأمان/النشر:** Secret scan مر على 4,099 ملفًا بلا أسرار؛ 5 ملفات جديدة و1 function رُفعت. السياق `branch-deploy` وليس Production، وحواجز Production/Deploy Preview في `netlify.toml` باقية. السجل المرسل لا يتضمن commit SHA صريحًا.
+- **المراجعة:** تحذير middleware convention مرتبط بوجود `web/middleware.ts`؛ لم نُجر rename إلى `proxy.ts` لأن Proxy في Next 16 يعمل افتراضيًا بـNode runtime، بينما Netlify يوثق Middleware كـEdge Function. يلزم اختبار adapter/runtime قبل الهجرة، لا codemod أعمى.
+- **PWA:** `register: false` يفسر رسالة Serwist عن تعطيل auto-registration. `SwRegister` في root layout موجود ويستدعي native `navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })`. هذا يثبت وجود مسار التسجيل في المصدر فقط، لا أن العامل أصبح active/controlling في المتصفح بعد النشر.
+- **Plugin:** سجل Netlify وصف `@netlify/plugin-nextjs@5.16.10` بأنه أقدم من `5.16.11`. أبقينا lockfile كما هو في هذه المهمة؛ التحديث غير عاجل بعد نجاح النشر، ويجب اختباره مستقلًا.
+- **حدود التحقق:** لا يوجد حتى الآن Browser/visual QA لأن web browser لا يستطيع الوصول إلى نطاق المعاينة الخاصة. `/manifest.webmanifest` السابق كان 401 في تجربة قديمة، ولم تصل ترويسات Response/Request ID لإثبات السبب أو إعادة الاختبار بعد هذا النشر. RLS/pgTAP لا تزال SKIPPED لعدم وجود QA Supabase منفصلة؛ لم تحدث DB writes/migrations، ولا Production deployment.
+- **القرار:** النشر ناجح حسب سجل Netlify؛ لا نعيد البناء لمجرد التحذيرات. المرحلة التالية smoke test في متصفح المستخدم: manifest، service worker، home/explore/detail، ثم مسارات الأدمن والبايع مع الحماية الخاصة مفعلة.
+
 ## [2026-12-12] EAH-016 — استكمال التحقق وتأكيد حدود Netlify skip
 
 - اكتملت جودة commit التطبيق `8702044a9f22c718c85bd8375f1c7f70214cc384`: Quality Gate `49028981604`, CodeQL `49028981525`, Invariants `49028981566`, Context Map `49028981625` كلها PASS.

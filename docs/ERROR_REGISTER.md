@@ -1,5 +1,17 @@
+## HOST-NETLIFY-MAIN-BRANCH-DEPLOY-02 — 2026-12-13
+**الأولوية: P3 — الحالة: BUILD + BRANCH DEPLOY SUCCESS CONFIRMED BY SUPPLIED NETLIFY LOG; BROWSER/RUNTIME QA OPEN.**
+
+- **دليل النشر:** سجل Netlify المرسل من المالك يحدد `Context = branch-deploy` و`refs/heads/main`، `Build ID = 6b1dbd9292c0f358d66a3b11` و`Deploy ID = 6b1dbd9292c0f358d66a3b13`. انتهى `next build --webpack` على Next.js `16.5.0` بنجاح (33.1 ثانية)، واكتمل Netlify Build (50.9 ثانية)، ثم سُجل `Site is live` و`Site deploy was successfully initiated`.
+- **دليل الأمان:** فحص Netlify عدد 4,099 ملفًا ولم يعثر على أسرار مكشوفة. تم تجميع Next.js Server Function وEdge Function؛ أظهر سجل رفع الموقع 5 ملفات جديدة ووظيفة واحدة جديدة. لا يحتوي النص المرسل على SHA commit صريح، لذلك لا نربط Deploy بتجزئة محددة دون دليل.
+- **حد الإنتاج:** السياق هو `branch-deploy`، وليس `production`. إعدادات `netlify.toml` ما زالت تحتوي حواجز Production وDeploy Preview. لا يعني `Site is live` أن الموقع نُشر إنتاجيًا أو أن فحص جميع الصفحات اكتمل.
+- **تحذير Next.js:** ظهر أن `middleware.ts` convention deprecated في Next.js 16. الكود الحالي `web/middleware.ts` يجمع nonce CSP وتحديث جلسة Supabase والتحكم في بادئات `/account`, `/merchant`, `/admin`, `/notifications`. توثيق Next.js يوضح أن `proxy.ts` يعمل افتراضيًا على Node.js ولا يتيح اختيار runtime؛ وتوثيق Netlify يصف Middleware بأنه يُنفذ عبر Edge Functions. لذلك لا تشغّل codemod أو rename آليًا قبل اختبار تكافؤ runtime على Netlify، خصوصًا CSP nonce وcookies وredirects والحماية. المرجع: https://nextjs.org/docs/app/api-reference/file-conventions/proxy وhttps://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/.
+- **تحذير Serwist:** سجل البناء يقول إن التسجيل التلقائي غير مفعل بسبب `register: false`. لكن الكود يحتوي `web/components/sw-register.tsx` داخل `app/layout.tsx` ويسجل `/sw.js` يدويًا عبر `navigator.serviceWorker.register` مع `updateViaCache: 'none'`؛ المسار موجود، لكن لا نعتبر PWA runtime مكتملًا قبل فحص `navigator.serviceWorker.controller`، التفعيل، offline fallback، وWeb Push من متصفح فعلي. المرجع: https://serwist.pages.dev/docs/next/configuring/register.
+- **إصدار إضافة Netlify:** البناء استخدم `@netlify/plugin-nextjs@5.16.10` وسجل أن `5.16.11` أحدث. هذا تحذير تحديث غير حاجب؛ لم يُغير package/lockfile في هذه المهمة لأن البناء نجح، ويُراجع كتحديث مستقل بعد تثبيت smoke test للمعاينة.
+- **المتبقي:** زيارة معاينة `main--eah-app.netlify.app` عبر جلسة المستخدم، وفحص الصفحة الرئيسية/الاستكشاف/تفاصيل النشاط ومسارات البايع والأدمن، وحالة Service Worker و`/manifest.webmanifest` مع Response Headers/Request ID. تعذر على أداة الويب الوصول إلى نطاق المعاينة الخاصة؛ لا تُعطل Site Protection لحل ذلك.
+
+---
 ## INSIGHTS-CATEGORY-RLS-COMPAT-01 — 2026-12-12
-**الأولوية: P2 — الحالة: SOURCE FIX + UNIT REGRESSION TESTS; QUALITY GATES PASS; NETLIFY DEPLOY UNVERIFIED; DATABASE MIGRATION NOT APPLIED.**
+**الأولوية: P2 — الحالة: SOURCE FIX + UNIT REGRESSION TESTS; QUALITY GATES PASS; PRIVATE MAIN BRANCH DEPLOY CONFIRMED; RUNTIME QA AND DATABASE MIGRATION STILL OPEN.**
 
 - الفجوة المكتشفة: getCategoryComparison في web/lib/data/insights.ts كان يقرأ النشاط المستهدف ثم الأنشطة المنافسة عبر عميل جلسة المستخدم نفسه. بعد تطبيق عقد businesses_public_select الذي يحصر القراءة العامة المباشرة في anon، يستطيع مالك النشاط/الأدمن قراءة نشاطه المستهدف عبر RLS لكن لن يستطيع البايع قراءة صفوف الأنشطة المنافسة؛ كانت المقارنة ستظهر صفر نشاطات ومتوسط فئة صفرًا في صفحة تقارير البايع وتوليد التقرير الذكي.
 - نطاق التأثير الحالي: هذا تعارض مستقبلي مع Migration 20261211120000_restrict_direct_business_reads_to_public_anon.sql؛ الترحيل لا يزال Git-only ولم يُطبق على قاعدة EAH الأساسية. لذلك لم نسجل عطل تشغيل حي ناتجًا عن هذا التغيير.

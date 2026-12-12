@@ -1,3 +1,15 @@
+## Netlify main Branch Deploy — 2026-12-13
+
+- سجل Netlify المرسل أكد `branch-deploy` على `main`، Build ID `6b1dbd9292c0f358d66a3b11` وDeploy ID `6b1dbd9292c0f358d66a3b13`، و`Site is live`.
+- Next.js `16.5.0` compiled successfully؛ TypeScript و22 static pages وroute manifest وfunction/edge bundling اكتملت. إجمالي Netlify Build `50.9s`؛ secret scan فحص 4,099 ملفًا دون كشف أسرار.
+- هذا Branch Deploy وليس Production. `netlify.toml` ما زال يمنع Production وDeploy Preview.
+- تحذير middleware-to-proxy لم يُطبّق آليًا: Proxy في Next 16 يعمل بـNode runtime بينما Netlify يوضح تنفيذ Middleware عبر Edge Functions؛ يجب اختبار توافق runtime وCSP/auth على QA قبل الهجرة.
+- تحذير Serwist auto-register ليس دليلًا على عدم وجود التسجيل؛ `SwRegister` في root layout يسجل `/sw.js` يدويًا مع `updateViaCache: 'none'`. يلزم browser verification للعامل النشط/offline/push.
+- إضافة Netlify runtime `5.16.10` أقدم من `5.16.11` حسب سجل البناء؛ لم يحدث upgrade لأن البناء نجح، وسيُعالج كتحديث منفصل بعد smoke tests.
+- فحص المعاينة عبر أداة الويب تعذر بسبب الوصول إلى نطاق خاص؛ لا تزال visual QA والـmanifest 401 response headers وNetwork inspection مطلوبة. لا نوقف Site Protection.
+- RLS/pgTAP غير منفذة؛ لا QA Supabase منفصلة ولا DB writes/migrations. لا نشر Production.
+
+---
 ## توافق تقارير البايع مع حدود RLS — 2026-12-12
 
 - فحص استدعاءات businesses بعد تجهيز سياسة anon-only كشف أن getCategoryComparison في web/lib/data/insights.ts كان يجلب الأنشطة المنافسة بجلسة البايع؛ بعد تطبيق الترحيل المرحلي ستصبح المقارنة فارغة بسبب سياسة القراءة المباشرة المقيدة.

@@ -29,7 +29,7 @@ const serverActionOrigins = [
   .map(toHostname)
   .filter((origin): origin is string => Boolean(origin))
 
-// CSP moved to proxy.ts (per-request nonce)
+// Per-request nonce CSP and Supabase session refresh are implemented in middleware.ts.
 const nextConfig: NextConfig = {
   experimental: {
     serverActions: {

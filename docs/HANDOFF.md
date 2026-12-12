@@ -1,10 +1,19 @@
+## Latest Netlify deployment and runtime hand-off — 2026-12-13
+
+- Successful private branch deployment recorded by owner: `main` / `branch-deploy`, Build ID `6b1dbd9292c0f358d66a3b11`, Deploy ID `6b1dbd9292c0f358d66a3b13`. `next build --webpack` compiled on Next.js `16.5.0`; Netlify reported Site is live. Secret scan: 4,099 files, no secrets. The supplied log does not include a source SHA.
+- Build warnings reviewed: keep `middleware.ts` for now. Next.js 16 Proxy defaults to Node.js; Netlify documents Middleware execution through Edge Functions. Do not run the middleware-to-proxy codemod until adapter runtime, nonce CSP, Supabase cookie refresh and route guards pass a dedicated private QA test.
+- Serwist has auto-register disabled, but `SwRegister` is mounted by root layout and manually registers `/sw.js` with `updateViaCache: 'none'`. Still validate active/controlling worker, offline fallback and Web Push in the browser.
+- Netlify plugin `5.16.10` is one patch behind `5.16.11`; non-blocking and deferred to a separate tested dependency update.
+- **Next:** user-browser QA: confirm page load with Site Protection, inspect `/manifest.webmanifest` Network response (status, response headers, request ID), check `navigator.serviceWorker.controller`, then home/explore/business detail and admin/merchant flows. Keep Production locked.
+
+---
 ## Latest implementation and CI hand-off — 2026-12-12
 
 - **Source fix:** commit `59c4b09ba50c6e9e844ff1182a3c19f9be8fc879` updates `getCategoryComparison()` to verify the target business using the signed-in session/RLS first, then load only public peer aggregate fields server-side. No owner/private peer fields are exposed.
 - **Tests:** commit `3706bb2c` added the category-comparison regression suite and retained the pre-existing `hasPublishedMenu` test; commit `8702044` added the no-eligible-peers case and corrected the skip-marker process/documentation.
 - **CI final on application SHA `8702044a9f22c718c85bd8375f1c7f70214cc384`:** Quality Gate `49028981604`, CodeQL `49028981525`, Invariants `49028981566` and Context Map `49028981625` all **PASS**. Quality Gate passed TypeScript, ESLint, changed-file and full-baseline Prettier, Stylelint, Webpack, QA fixture safety, Unit Tests, production npm audit, Knip and jscpd.
 - **Database tests:** the RLS job skipped Supabase CLI, PostgreSQL, pgTAP, migration application, RLS regression and comprehensive audit because a dedicated QA Supabase project is not configured. SKIPPED is not PASS. The primary EAH database remains forbidden as a QA target; no DB write/migration took place.
-- **Netlify:** unmarked commit `8702044` is intended to trigger the private Branch Deploy including previously skipped source/test commits, but no new Ready deploy has been confirmed from the Netlify dashboard. Keep Site Protection enabled; last proven Ready deploy remains `6b1c8b2532dcd33497230163`.
+- **Netlify:** owner-supplied log confirms a successful `main` **Branch Deploy**: Build ID `6b1dbd9292c0f358d66a3b11`, Deploy ID `6b1dbd9292c0f358d66a3b13`; Next.js `16.5.0` built successfully, 4,099 files scanned with no secrets, and Netlify reported `Site is live`. The log does not include the source commit SHA; do not assume one. This is `branch-deploy`, not Production. Browser/runtime/visual QA is still open.
 - **Vercel:** combined GitHub status reports an account-level deployment block. This is separate from passed source quality checks and does not determine Netlify state.
 - **Next:** verify new Netlify branch deploy status, then browser/runtime/visual QA (home, explore, business detail, images, search, seller/admin flows) and investigate manifest 401 with actual response headers/Request ID. Do not expose preview or publish Production.
 
