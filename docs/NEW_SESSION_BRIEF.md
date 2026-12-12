@@ -1,3 +1,12 @@
+## Latest security work — phone lookup endpoint
+
+- Latest main SHA: `5377f3e2a0cb8f157d96366ad8891e037e32bfc4`.
+- Fixed phone-search privacy issue: public API required only CAPTCHA while invoking legacy service-role `find_by_phone`. It now requires verified non-anonymous session, calls privacy-aware `search_customer_by_phone` with session-derived user ID, enforces privacy modes, allowlists output fields, hides premium/phone/role/profile ID/bio/trust fields, and sets no-store.
+- Added 8 API tests. Corrected one test-double bug in commit `5377f3e`.
+- Latest CI: Quality Gate [49036164878](https://github.com/NExB7R/EAH/actions/runs/49036164878) PASS (135 files / 749 tests); Playwright [49036164841](https://github.com/NExB7R/EAH/actions/runs/49036164841) PASS 23/23; CodeQL, Invariants, Context Map all PASS.
+- Legacy DB RPC still exists with EXECUTE only for postgres/service_role; app no longer calls it. Do not apply SQL to primary. Plan a separate migration to retire it only after isolated QA verifies callers.
+- Database RLS/pgTAP remains untested (SKIPPED/BLOCKED), no seed/users/DB writes/production deploy performed.
+
 ## Security note: private phone-search key table
 
 - Supabase reports an RLS-disabled advisory on private.phone_search_hmac_keys.

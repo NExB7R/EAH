@@ -1,3 +1,13 @@
+## [2026-12-13] EAH-021 — إغلاق مسار كشف هوية الهاتف عبر API عام
+
+- **الاكتشاف:** `/api/find-by-phone` كان يستدعي RPC قديمًا `find_by_phone(text)` باستخدام service role. رغم أن قاعدة البيانات لا تسمح لـanon/authenticated بتنفيذ الدالة مباشرة، فإن API العام كان يعمل كوكيل مميز بعد CAPTCHA، والدالة القديمة لا تطبق إعدادات خصوصية البحث بالهاتف.
+- **التصحيح:** إضافة تحقق جلسة `auth.getUser()` ورفض الحساب غير المسجل/anonymous، وتمرير هوية البحث من جلسة الخادم فقط إلى `search_customer_by_phone(text, uuid)`. هذا هو RPC الحالي الذي يحترم `phone_lookup_mode` و`display_name_mode` و`hide_avatar` وحدود البحث لكل حساب.
+- **تقليل الاستجابة:** schema allowlist، no-store، حذف premium/phone/role/profile ID/bio/trust fields، وعرض رسالة عامة عند missing privacy mode. واجهة البحث تعرض ملاحظة وضع الخصوصية ورابط تسجيل الدخول لمن لا يملك جلسة.
+- **الاختبارات:** 8 حالات API تغطي المصادقة، anonymous، session-derived ID، الحقول الآمنة، anonymous/trust-only، privacy-mode غائب، rate limiting، وأخطاء قاعدة البيانات. تم إصلاح خطأ في helper الاختبار كان يخلط بين payload `error` وخطأ RPC transport.
+- **نتيجة CI:** SHA `5377f3e2a0cb8f157d96366ad8891e037e32bfc4`; Quality Gate [49036164878] PASS (135 ملفات / 749 اختبار)، Playwright [49036164841] PASS (23/23)، CodeQL [49036164935], Invariants [49036164843], Context Map [49036164880] PASS.
+- **تنبيه:** لا تزال دالة DB القديمة موجودة بصلاحية EXECUTE لـservice_role فقط؛ الكود لم يعد يستدعيها. إزالتها مؤجلة لترحيل معزول بعد التأكد من عدم وجود مستهلك آخر. لا تغييرات SQL/DB على المشروع الأساسي.
+- **أعمال مرتبطة:** `/api/track-action` أصبح يرفض الأنشطة غير المنشورة وFixtures قبل تسجيل engagement events، واختباراته ضمن Quality Gate.
+
 ## [2026-12-13] EAH-020 — مراجعة تنبيه RLS لجدول مفاتيح HMAC الخاص بالبحث بالهاتف
 
 - أداة Supabase سجلت advisory بدرجة critical لأن private.phone_search_hmac_keys لا يفعّل RLS.

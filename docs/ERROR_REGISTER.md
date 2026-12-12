@@ -1,3 +1,16 @@
+## SEC-PHONE-LOOKUP-PRIVACY-01 — 2026-12-13
+**الأولوية: P1 — الحالة: CLOSED IN APPLICATION CODE; LEGACY DB RPC RETIREMENT DEFERRED.**
+
+- **المشكلة:** public `POST /api/find-by-phone` used a server-side service-role call to legacy `public.find_by_phone(text)` after IP rate limiting and Cloudflare Turnstile, but without a verified user session. The legacy SECURITY DEFINER lookup returned identity fields regardless of the target profile's phone-lookup privacy mode, display-name mode or avatar-hide setting. Turnstile is an abuse control, not authorization.
+- **DB evidence:** read-only inspection found direct EXECUTE privileges on the old function for postgres/service_role only; anon/authenticated direct EXECUTE were false. However, the public Next.js route itself used the service role to invoke it, so the app proxy still exposed the lookup.
+- **Correction:** require `auth.getUser()` with a non-anonymous user before creating the service client; derive searcher ID exclusively from that session; invoke only `search_customer_by_phone(text, uuid)`, which checks the searcher profile, applies per-user limits and implements anonymous/trust-only/full privacy modes. Use a response allowlist, generic fallback on absent privacy mode, no premium/phone/role/profile ID/bio/trust fields, and `private, no-store` caching headers. Add a sign-in prompt to the UI when the endpoint returns 401.
+- **Verification:** 8 dedicated route tests, plus complete Quality Gate [49036164878](https://github.com/NExB7R/EAH/actions/runs/49036164878) **PASS — 749 tests / 135 files**; Public UI Smoke [49036164841](https://github.com/NExB7R/EAH/actions/runs/49036164841) **PASS 23/23**; CodeQL, Invariants and Context Map PASS on SHA `5377f3e`.
+- **First test run:** commit `0cbf742` showed one failing assertion because the test double confused the RPC payload's domain `error` value with the transport `error`. Fixed in `5377f3e`; the application route did not need a behavior change for this test-only correction.
+- **Deferred database cleanup:** old `public.find_by_phone(text)` function still exists but is no longer called by the application. Do not drop it or modify privileges on the primary DB. Prepare an isolated-DB migration only after reviewing the remaining callers and running the appropriate pgTAP suite.
+- **No DB writes, migrations, grants, Auth/Storage updates or production deployment were performed.**
+
+---
+
 ## SECURITY-PRIVATE-HMAC-RLS-01 — 2026-12-13
 **الأولوية: P2 — الحالة: OPEN / REVIEWED, NO DATABASE CHANGE.**
 

@@ -1,3 +1,15 @@
+## Phone lookup privacy remediation — latest
+
+- Latest source SHA: `5377f3e2a0cb8f157d96366ad8891e037e32bfc4`.
+- The public phone-search API previously called the legacy service-role-only SECURITY DEFINER RPC through a public route after Turnstile, bypassing user privacy preferences. Direct anon/authenticated DB EXECUTE grants were false; the exposure was the server proxy using service role.
+- Fixed: require a verified non-anonymous Supabase user session, derive searcher ID from that session, call only the privacy-aware `search_customer_by_phone(text, uuid)` RPC, validate/allowlist output, return generic anonymous/trust-only representations, omit premium/phone/role/profile ID/bio/trust details and set private no-store headers.
+- Added 8 API tests across authentication, session-derived user identity, field allowlist, privacy modes, missing privacy mode, rate limits and errors. The first test run had one test helper error (RPC result `error` payload mistaken for transport error); corrected in `5377f3e`.
+- Quality Gate [49036164878](https://github.com/NExB7R/EAH/actions/runs/49036164878) **PASS — 135 files / 749 tests**, Playwright [49036164841](https://github.com/NExB7R/EAH/actions/runs/49036164841) **PASS — 23 tests**, CodeQL [49036164935](https://github.com/NExB7R/EAH/actions/runs/49036164935), Invariants [49036164843](https://github.com/NExB7R/EAH/actions/runs/49036164843), Context Map [49036164880](https://github.com/NExB7R/EAH/actions/runs/49036164880) all PASS.
+- Legacy `public.find_by_phone(text)` remains in DB, direct EXECUTE only postgres/service_role. App no longer calls it. Retire through staged migration only after a separate QA DB confirms there are no remaining consumers. No SQL or primary DB writes happened.
+- RLS/pgTAP remains SKIPPED/BLOCKED without isolated DB; do not count the guard-only job as a database test PASS.
+
+---
+
 ## Supabase security advisory — private phone-search key table
 
 - Supabase inventory flags private.phone_search_hmac_keys because RLS is disabled. A read-only ACL check found no direct SELECT/INSERT/UPDATE privilege for anon, authenticated or service_role; only postgres owns the table. Schema USAGE does not grant table access.
