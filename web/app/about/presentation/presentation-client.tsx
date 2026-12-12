@@ -108,7 +108,7 @@ export default function PresentationClient() {
   const progress = ((index + 1) / TOTAL_SLIDES) * 100
 
   return (
-    <div
+    <main
       ref={containerRef}
       className={styles.presentation}
       onTouchStart={onTouchStart}
@@ -201,7 +201,7 @@ export default function PresentationClient() {
       >
         <ArrowLeftIcon size={20} />
       </button>
-    </div>
+    </main>
   )
 }
 

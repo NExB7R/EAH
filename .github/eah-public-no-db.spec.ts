@@ -63,7 +63,7 @@ const ADDITIONAL_PUBLIC_PAGES = [
   { path: '/help', expectedContent: /إزاي تستخدم EAH/ },
   { path: '/roadmap', expectedContent: /الطريق لـ EAH الكامل/ },
   { path: '/trust', expectedContent: /معلومات مبنية على/ },
-  { path: '/find', expectedContent: /ابحث برقم/ },
+  { path: '/find', expectedHeading: 'ابحث برقم' },
   { path: '/contact', expectedContent: /إحنا هنا عشان نساعدك/ },
   { path: '/advertise', expectedContent: /خلّي نشاطك أقرب للمشترين/ },
   { path: '/pricing', expectedContent: /ابدأ بنشاطك/ },
@@ -86,7 +86,13 @@ for (const route of ADDITIONAL_PUBLIC_PAGES) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('main').first()).toBeVisible()
-    await expect(page.getByText(route.expectedContent).first()).toBeVisible()
+    if ('expectedHeading' in route) {
+      await expect(
+        page.getByRole('heading', { name: route.expectedHeading, exact: true }),
+      ).toBeVisible()
+    } else {
+      await expect(page.getByText(route.expectedContent).first()).toBeVisible()
+    }
     expect(pageErrors).toEqual([])
   })
 }
