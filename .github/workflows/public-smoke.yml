@@ -1,0 +1,90 @@
+name: Public UI Smoke (no database)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/eah-public-no-db.spec.ts'
+      - '.github/workflows/public-smoke.yml'
+      - 'web/app/**'
+      - 'web/components/**'
+      - 'web/lib/**'
+      - 'web/public/**'
+      - 'web/middleware.ts'
+      - 'web/next.config.ts'
+      - 'web/proxy.ts'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - 'web/playwright.config.ts'
+  workflow_dispatch:
+
+concurrency:
+  group: public-ui-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  public-ui-smoke:
+    name: Public routes and responsive shell without Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9
+      SUPABASE_URL: http://127.0.0.1:9
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: eah-no-database-smoke-placeholder
+      SUPABASE_SERVICE_ROLE_KEY: eah-no-database-smoke-placeholder
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Enforce no-database test target
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$NEXT_PUBLIC_SUPABASE_URL" == "http://127.0.0.1:9" ]]
+          [[ "$SUPABASE_URL" == "http://127.0.0.1:9" ]]
+          [[ "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" == "eah-no-database-smoke-placeholder" ]]
+          [[ "$SUPABASE_SERVICE_ROLE_KEY" == "eah-no-database-smoke-placeholder" ]]
+          echo "Public smoke target is a deliberately closed local port; no Supabase project or credentials are configured."
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+
+      - name: Run public UI smoke suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp ../.github/eah-public-no-db.spec.ts e2e/public-no-database.smoke.spec.ts
+          trap 'rm -f e2e/public-no-database.smoke.spec.ts' EXIT
+          npx playwright test e2e/public-no-database.smoke.spec.ts --reporter=list,html
+
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-ui-smoke-${{ github.run_id }}
+          path: |
+            web/test-results/
+            web/playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
