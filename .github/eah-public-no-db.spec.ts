@@ -56,6 +56,41 @@ for (const route of PUBLIC_PAGES) {
   })
 }
 
+const ADDITIONAL_PUBLIC_PAGES = [
+  { path: '/about/presentation', expectedContent: /شبيك لبيك/ },
+  { path: '/cookies', expectedContent: /يعني إيه كوكيز/ },
+  { path: '/faq', expectedContent: /كل اللي محتاج تعرفه عن EAH/ },
+  { path: '/help', expectedContent: /إزاي تستخدم EAH/ },
+  { path: '/roadmap', expectedContent: /الطريق لـ EAH الكامل/ },
+  { path: '/trust', expectedContent: /معلومات مبنية على/ },
+  { path: '/find', expectedContent: /ابحث برقم/ },
+  { path: '/contact', expectedContent: /إحنا هنا عشان نساعدك/ },
+  { path: '/advertise', expectedContent: /خلّي نشاطك أقرب للمشترين/ },
+  { path: '/pricing', expectedContent: /ابدأ بنشاطك/ },
+  { path: '/explore', expectedContent: /تعذّر تحميل الدليل/ },
+  { path: '/featured', expectedContent: /تعذّر تحميل الأنشطة المميزة/ },
+  { path: '/offers', expectedContent: /تعذّر تحميل العروض/ },
+  { path: '/nearby', expectedContent: /تعذّر تحميل الأنشطة/ },
+  { path: '/new', expectedContent: /تعذّر تحميل القسم/ },
+  { path: '/trends', expectedContent: /تعذّر تحميل القسم/ },
+] as const
+
+for (const route of ADDITIONAL_PUBLIC_PAGES) {
+  test(`public route ${route.path} degrades safely without Supabase`, async ({ page }) => {
+    const pageErrors: string[] = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
+
+    const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' })
+
+    expect(response?.status(), `${route.path} HTTP response`).toBe(200)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.locator('main').first()).toBeVisible()
+    await expect(page.getByText(route.expectedContent).first()).toBeVisible()
+    expect(pageErrors).toEqual([])
+  })
+}
+
 test('PWA manifest is served as valid Arabic RTL JSON', async ({ page }) => {
   const response = await page.request.get('/manifest.webmanifest')
 
