@@ -250,7 +250,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (191)
+## Lib (192)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -345,6 +345,7 @@
 | `data/order-attachments.ts` | toOrderAttachmentPreviews | — |
 | `data/order-availability.ts` | canAcceptInAppOrders | In-platform ordering requires both an enabled setting and a linked platform owner. |
 | `data/order-status-transitions.ts` | MERCHANT_ORDER_STATUS_TRANSITIONS, canTransitionMerchantOrderStatus | Valid state transitions for a merchant-managed order. |
+| `data/orders-auto-core.ts` | getNewAutoDeliveryReactionIds, getFeedbackReminderProcessedIds | — |
 | `data/orders-auto.ts` | autoDeliverDueOrders, sendFeedbackReminders | Lazy housekeeping — no cron needed. |
 | `data/orders-expire.ts` | expireStaleOrders | Lazy expire — no cron needed. |
 | `data/orders-settings.ts` | getMerchantOrderSettings, getOrderSettingsForAdmin, isOrderAcceptanceActive | EAH — Orders Settings: data access |
