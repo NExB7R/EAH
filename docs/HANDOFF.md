@@ -9,6 +9,9 @@
 - **Next:** verify new Netlify branch deploy status, then browser/runtime/visual QA (home, explore, business detail, images, search, seller/admin flows) and investigate manifest 401 with actual response headers/Request ID. Do not expose preview or publish Production.
 
 ---
+
+## Current QA safety override — 2026-12-11 (supersedes older same-project notes)
+
 - The primary EAH Supabase project is categorically forbidden as a QA target. The old `same-project-prelaunch` exception and its confirmation/backup environment flags are disabled in code.
 - Seeder, fixture cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project with its own Project Ref, URL and keys.
 - No dedicated QA project is currently verified. Therefore no QA DB writes, migrations, seeds, cleanup or pgTAP execution are authorized or reported as passed.

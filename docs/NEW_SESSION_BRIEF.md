@@ -10,7 +10,7 @@
 - Do not apply the staged RLS migrations to the primary EAH Supabase project. Next: confirm private Netlify Ready state, then browser/runtime/visual QA and manifest 401 Network-header check.
 ## Current operational hand-off — 2026-12-12
 
-**Latest remote main:** documentation-only follow-up commits exist after `78477ad5`. The owner last confirmed a clean local tree at `78477ad5`; fetch and fast-forward to the current `origin/main` before local edits.
+**Latest source-validation SHA:** `8702044a9f22c718c85bd8375f1c7f70214cc384` passed all code quality workflows. Remote `main` now also contains documentation-only CI/handoff updates; the owner's last confirmed local SHA is `7609a3a3`. Fast-forward to current `origin/main` before local edits.
 
 ### Netlify private branch deploy
 
