@@ -1,3 +1,13 @@
+## Latest implementation and CI hand-off — 2026-12-12
+
+- **Source fix:** `59c4b09ba50c6e9e844ff1182a3c19f9be8fc879` updates `getCategoryComparison()` to verify the target business using the signed-in session/RLS first, then load only public peer aggregate fields server-side. It is specifically compatible with the staged anon-only direct-read boundary; no owner/private peer fields are exposed.
+- **Test coverage:** `3706bb2c716e46eb1b78692505d1104d89c6056e` adds the category-comparison regression suite and retains the pre-existing `hasPublishedMenu` test. This follow-up accidentally carried `[skip netlify]` despite touching a test under `web/`; the current unmarked commit is intended to trigger a private Branch Deploy containing the skipped application/test changes, per Netlify's documented behavior.
+- **CI observed on the preceding source/test SHA:** Invariants `49028792026` and Context Map `49028791975` passed. Quality Gate `49028791978` and CodeQL `49028792066` were in progress at last inspection. The RLS job skipped every database-related step because no dedicated QA Supabase is configured; SKIPPED is not PASS.
+- **Deployment/runtime:** no new successful Netlify deployment has been confirmed yet. The preview remains private; Site Protection is not disabled. The last confirmed Ready deployment remains `6b1c8b2532dcd33497230163`. Verify the dashboard status for the new unmarked commit before browser QA.
+- **Database boundary:** `20261211120000_restrict_direct_business_reads_to_public_anon.sql` and dependent security migrations remain staged in Git. Do not apply them to the primary EAH database; isolated QA is still missing. No database writes, migrations, seed, cleanup, or pgTAP were executed.
+- **Next:** inspect the fresh Quality Gate/CodeQL runs and Netlify private Branch Deploy triggered by the unmarked commit; only then continue visual route QA and the remaining caller/RLS review.
+
+---
 ## Current QA safety override — 2026-12-11 (supersedes older same-project notes)
 
 - The primary EAH Supabase project is categorically forbidden as a QA target. The old `same-project-prelaunch` exception and its confirmation/backup environment flags are disabled in code.

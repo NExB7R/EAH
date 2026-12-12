@@ -103,6 +103,19 @@ describe('getCategoryComparison', () => {
     expect(mocks.peerNeq).toHaveBeenCalledWith('id', 'business-1')
   })
 
+  it('returns an empty comparison when there are no eligible peers', async () => {
+    const mocks = setup({ peers: [] })
+
+    await expect(getCategoryComparison('business-1')).resolves.toEqual({
+      avgRating: 0,
+      avgPageViews: 0,
+      avgOrders: 0,
+      totalInCategory: 0,
+    })
+
+    expect(mocks.peerNeq).toHaveBeenCalledWith('id', 'business-1')
+  })
+
   it('does not create a service client when RLS denies access to the requested business', async () => {
     const mocks = setup({ business: null })
 

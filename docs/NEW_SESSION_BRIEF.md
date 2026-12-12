@@ -1,5 +1,12 @@
 # EAH — New Session Brief
 
+## Latest source/test and deployment status — 2026-12-12
+
+- Source correction commit: `59c4b09ba50c6e9e844ff1182a3c19f9be8fc879`; it fixes the merchant category-comparison read path for the staged anon-only RLS contract.
+- Test follow-up: `3706bb2c716e46eb1b78692505d1104d89c6056e` adds the targeted test suite and retains the existing published-menu test. Its commit message accidentally included `[skip netlify]` despite changing a file within `web/`. The current latest commit is intentionally unmarked to let Netlify deploy all skipped changes as documented.
+- CI observed on the preceding SHA: Invariants `49028792026` and Context Map `49028791975` passed; Quality Gate `49028791978` and CodeQL `49028792066` were in progress. The RLS job skipped CLI, pgTAP, migrations and DB audits because no isolated QA database exists.
+- No new Netlify Ready deploy is confirmed at this point. Keep the project private and Site Protection enabled. The last confirmed Ready deploy is `6b1c8b2532dcd33497230163`; check the next Branch Deploy before browser QA.
+- Do not apply the staged RLS migrations to the primary EAH Supabase project. No DB write or migration was performed in this work.
 ## Current operational hand-off — 2026-12-12
 
 **Latest remote main:** documentation-only follow-up commits exist after `78477ad5`. The owner last confirmed a clean local tree at `78477ad5`; fetch and fast-forward to the current `origin/main` before local edits.
