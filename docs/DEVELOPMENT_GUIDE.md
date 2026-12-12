@@ -64,6 +64,8 @@ Every record should make it possible for a new maintainer to answer: what happen
 
 Classify provider behavior accurately. For example, a Netlify log that says `No changes detected in base directory` with a cancelled build is an intentional no-op when the commit contains no changed files under the configured base directory; it is not a Next.js build failure. Check the exact commit diff against the configured build base before retrying, changing configuration, or creating a workaround. Do not keep `ignore = "false"` as a permanent branch-deploy setting merely to force builds on documentation-only commits.
 
+For commits that change documentation only and do not modify `web/`, `netlify.toml`, dependencies or other Netlify build inputs, include `[skip netlify]` in the commit message. This uses Netlify's documented commit-message skip mechanism to prevent unnecessary branch-build attempts. Never add the token to a commit that changes application/build inputs; normal validation and deploy behavior must remain enabled for those commits.
+
 ## 3. Local development
 
 From `web/`:
