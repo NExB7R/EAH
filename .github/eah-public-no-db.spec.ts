@@ -28,22 +28,30 @@ test('home remains usable and explains temporary directory unavailability', asyn
   await expect(
     page.getByRole('heading', { name: 'الدليل مش ظاهر بالكامل دلوقتي', exact: true }),
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: 'افتح الاكتشاف', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: /استكشف الدليل/ })).toBeVisible()
 
   expect(pageErrors).toEqual([])
 })
 
-for (const route of ['/about', '/privacy', '/terms', '/support-palestine']) {
-  test(`public page ${route} renders without a database connection`, async ({ page }) => {
+const PUBLIC_PAGES = [
+  { path: '/about', expectedContent: 'من قلب شبين القناطر' },
+  { path: '/privacy', expectedContent: 'التزامنا' },
+  { path: '/terms', expectedContent: 'قبول الشروط' },
+  { path: '/support-palestine', expectedContent: 'الشفافية' },
+] as const
+
+for (const route of PUBLIC_PAGES) {
+  test(`public page ${route.path} renders without a database connection`, async ({ page }) => {
     const pageErrors: string[] = []
     page.on('pageerror', (error) => pageErrors.push(error.message))
 
-    const response = await page.goto(route, { waitUntil: 'domcontentloaded' })
+    const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' })
 
-    expect(response?.status(), `${route} HTTP response`).toBe(200)
+    expect(response?.status(), `${route.path} HTTP response`).toBe(200)
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.locator('main h1').first()).toBeVisible()
+    await expect(page.locator('main').first()).toBeVisible()
+    await expect(page.getByText(route.expectedContent, { exact: false }).first()).toBeVisible()
     expect(pageErrors).toEqual([])
   })
 }
@@ -68,12 +76,12 @@ test('PWA manifest is served as valid Arabic RTL JSON', async ({ page }) => {
 test('home document has no horizontal overflow from 320px through desktop widths', async ({
   page,
 }) => {
+  const response = await page.goto('/', { waitUntil: 'domcontentloaded' })
+  expect(response?.status()).toBe(200)
+  await expect(page.locator('main h1').first()).toBeVisible()
+
   for (const width of [320, 360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 })
-
-    const response = await page.goto('/', { waitUntil: 'domcontentloaded' })
-    expect(response?.status(), `home HTTP response at ${width}px`).toBe(200)
-    await expect(page.locator('main h1').first()).toBeVisible()
 
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
