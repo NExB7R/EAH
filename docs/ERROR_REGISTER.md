@@ -1,13 +1,15 @@
 ## INSIGHTS-CATEGORY-RLS-COMPAT-01 — 2026-12-12
-**الأولوية: P2 — الحالة: SOURCE FIX + UNIT REGRESSION TEST ADDED; CI/PRIVATE DEPLOY PENDING; DATABASE MIGRATION NOT APPLIED.**
+**الأولوية: P2 — الحالة: SOURCE FIX + UNIT REGRESSION TESTS; QUALITY GATES PASS; NETLIFY DEPLOY UNVERIFIED; DATABASE MIGRATION NOT APPLIED.**
 
 - الفجوة المكتشفة: getCategoryComparison في web/lib/data/insights.ts كان يقرأ النشاط المستهدف ثم الأنشطة المنافسة عبر عميل جلسة المستخدم نفسه. بعد تطبيق عقد businesses_public_select الذي يحصر القراءة العامة المباشرة في anon، يستطيع مالك النشاط/الأدمن قراءة نشاطه المستهدف عبر RLS لكن لن يستطيع البايع قراءة صفوف الأنشطة المنافسة؛ كانت المقارنة ستظهر صفر نشاطات ومتوسط فئة صفرًا في صفحة تقارير البايع وتوليد التقرير الذكي.
 - نطاق التأثير الحالي: هذا تعارض مستقبلي مع Migration 20261211120000_restrict_direct_business_reads_to_public_anon.sql؛ الترحيل لا يزال Git-only ولم يُطبق على قاعدة EAH الأساسية. لذلك لم نسجل عطل تشغيل حي ناتجًا عن هذا التغيير.
 - الإصلاح المصدرّي: صار التحقق من حق جلسة المستخدم في قراءة النشاط المطلوب يتم أولًا عبر عميل الجلسة/RLS. فقط بعد نجاح هذا التحقق، يقرأ عميل الخادم الحقول العامة اللازمة للمقارنة (id, rating_avg, rating_count) من الأنشطة المنشورة ويستبعد بادئات QA الثلاث. لم يعد هناك اعتماد على قراءة صفوف المنافسين بدور authenticated، ولم تُضف حقول مالك أو بيانات خاصة إلى الإسقاط.
 - اختبار الانحدار: أضيف web/lib/data/insights.test.ts لاختبار نجاح التحقق قبل إنشاء Service Client، منع استخدامه عند رفض RLS، استبعاد عدم وجود أنشطة مقارنة مؤهلة، تصفية النشر وبادئات QA، حساب المتوسط، وسلوك الفشل المغلق. تم الاحتفاظ أيضًا باختبار hasPublishedMenu الموجود قبل التعديل.
 - **تصحيح مسار Netlify أثناء التنفيذ:** commit الاختبارات `3706bb2c` حمل `[skip netlify]` بالخطأ رغم أنه عدّل ملف اختبار داخل `web/`. وطبقًا لتوثيق Netlify، الوسم على آخر commit يتخطى Deploy للمجموعة كلها؛ لذلك سيُدفع commit مصدر/اختبار جديد دون الوسم لبدء Deploy يشمل كل التغييرات المتخطاة. لم يتم تعديل `netlify.toml` أو إضعاف حماية Production/المعاينة.
-- **حالة الفحوص على SHA السابق `3706bb2c`:** Invariants run `49028792026` وContext Map run `49028791975` نجحا؛ Quality Gate run `49028791978` وCodeQL run `49028792066` كانا قيد التشغيل عند آخر قراءة. RLS job تخطت كل خطوات Supabase/pgTAP/migrations لعدم توفر QA منفصلة؛ SKIPPED وليس PASS.
-- حدود التحقق: التعديل والاختبار أضيفا إلى المصدر فقط في هذا الـcommit. لم يتم تشغيل Vitest محليًا هنا؛ ننتظر GitHub Quality Gate ونتيجة Branch Deploy الخاصة. لا اختبار Runtime أو pgTAP، ولا تعديل DB/Auth/Storage أو نشر Production.
+- **CI النهائي على SHA التطبيق `8702044a9f22c718c85bd8375f1c7f70214cc384`:** Quality Gate `49028981604` وCodeQL `49028981525` وInvariants `49028981566` وContext Map `49028981625` كلها **PASS**. نجحت TypeScript وESLint وPrettier للملفات المعدلة وPrettier الشامل (informational) وStylelint وWebpack Build وQA fixture safety وUnit Tests وproduction npm audit وKnip وjscpd. RLS job تخطت Supabase CLI/Postgres/pgTAP/migrations/RLS Audit لغياب مشروع QA مستقل؛ **SKIPPED وليس PASS**.
+- **Netlify:** commit `8702044` غير موسوم بـ`[skip netlify]` وأُرسل بعد commit الاختبارات الموسوم؛ توثيق Netlify يقول إن commit غير الموسوم التالي يبدأ Deploy يتضمن التغييرات التي تم تخطيها. لم نتمكن من قراءة لوحة Netlify أو تأكيد Deploy جديد بحالة Ready؛ المعاينة لا تزال خاصة، وآخر Ready موثق هو `6b1c8b2532dcd33497230163`. لا تعتبر Trigger متوقعًا إثبات نشر ناجح.
+- **Vercel:** حالة GitHub الوحيدة الظاهرة على SHA `8702044` هي Failure من سياق Vercel بسبب حظر نشر على مستوى الحساب. هذا ليس فشلًا في Quality Gate أو دليلًا على فشل Netlify.
+- حدود التحقق: لم يتم تشغيل Vitest محليًا هنا؛ اختبارات الوحدة نجحت في CI. لا اختبار RLS/pgTAP أو Runtime/Browser/Visual QA، ولا تعديل DB/Auth/Storage أو نشر Production.
 
 ---
 

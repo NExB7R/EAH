@@ -1,5 +1,14 @@
 # DEVLOG — EAH
 
+## [2026-12-12] EAH-016 — استكمال التحقق وتأكيد حدود Netlify skip
+
+- اكتملت جودة commit التطبيق `8702044a9f22c718c85bd8375f1c7f70214cc384`: Quality Gate `49028981604`, CodeQL `49028981525`, Invariants `49028981566`, Context Map `49028981625` كلها PASS.
+- Quality Gate نجحت TypeScript وESLint وPrettier للملفات المعدلة والشامل (informational) وStylelint وWebpack Build وQA fixture safety وUnit Tests وproduction npm audit وKnip وjscpd.
+- RLS job تخطت Supabase CLI وPostgres وpgTAP وتطبيق migrations واختبارات/audit قاعدة البيانات لغياب QA project مستقل. هذا SKIPPED وليس PASS؛ لم تحدث DB writes أو migrations.
+- تم تصحيح خطأ skip-marker في commit `3706bb2c` بإنشاء commit `8702044` غير موسوم؛ Netlify توثق أن commit التالي بلا marker يستأنف deploy ويتضمن التغييرات التي تم تخطيها. مع ذلك لا توجد قراءة من لوحة Netlify تثبت أن Deploy أصبح Ready؛ آخر Ready مثبت يظل `6b1c8b2532dcd33497230163`.
+- GitHub combined status يعرض Vercel failure account-level فقط. لا يُخلط هذا مع نجاح Quality Gate أو حالة Netlify.
+- **التحقق المتبقي:** Netlify private Branch Deploy، browser/runtime/visual QA، والتحقق من manifest 401 عبر Network headers/Request ID. Site Protection تبقى مفعلة؛ لا Production deploy.
+
 ## [2026-12-12] EAH-015 — توافق تقارير البايع مع RLS للأنشطة العامة
 
 - النوع: RLS read-path compatibility + service-side projection + unit regression coverage.

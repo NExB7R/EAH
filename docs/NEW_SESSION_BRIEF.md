@@ -2,11 +2,12 @@
 
 ## Latest source/test and deployment status — 2026-12-12
 
-- Source correction commit: `59c4b09ba50c6e9e844ff1182a3c19f9be8fc879`; it fixes the merchant category-comparison read path for the staged anon-only RLS contract.
-- Test follow-up: `3706bb2c716e46eb1b78692505d1104d89c6056e` adds the targeted test suite and retains the existing published-menu test. Its commit message accidentally included `[skip netlify]` despite changing a file within `web/`. The current latest commit is intentionally unmarked to let Netlify deploy all skipped changes as documented.
-- CI observed on the preceding SHA: Invariants `49028792026` and Context Map `49028791975` passed; Quality Gate `49028791978` and CodeQL `49028792066` were in progress. The RLS job skipped CLI, pgTAP, migrations and DB audits because no isolated QA database exists.
-- No new Netlify Ready deploy is confirmed at this point. Keep the project private and Site Protection enabled. The last confirmed Ready deploy is `6b1c8b2532dcd33497230163`; check the next Branch Deploy before browser QA.
-- Do not apply the staged RLS migrations to the primary EAH Supabase project. No DB write or migration was performed in this work.
+- Application code/test SHA: `8702044a9f22c718c85bd8375f1c7f70214cc384`. `getCategoryComparison()` checks session/RLS access to the target activity before using the server-only client for public peer aggregate fields; the regression tests include allowed/denied access, no peers and error handling, while preserving `hasPublishedMenu` coverage.
+- CI on `8702044`: Quality Gate `49028981604`, CodeQL `49028981525`, Invariants `49028981566` and Context Map `49028981625` all **PASS**. Quality Gate completed TypeScript, ESLint, Prettier, Stylelint, Webpack Build, QA fixture safety, Unit Tests, production npm audit, Knip and jscpd.
+- RLS job skipped Supabase CLI/Postgres/pgTAP/migrations and RLS tests because no dedicated QA project exists; this is **SKIPPED, not PASS**. No database writes or migrations were performed.
+- Commit `3706bb2c` accidentally carried `[skip netlify]` while changing a file in `web/`. Unmarked commit `8702044` followed and is intended to trigger the private Branch Deploy for skipped changes. No new Ready deployment is yet confirmed. Keep Site Protection enabled; last confirmed Ready deploy is `6b1c8b2532dcd33497230163`.
+- GitHub combined status still reports only the known Vercel account-level deployment block; this is separate from Quality Gate and Netlify.
+- Do not apply the staged RLS migrations to the primary EAH Supabase project. Next: confirm private Netlify Ready state, then browser/runtime/visual QA and manifest 401 Network-header check.
 ## Current operational hand-off — 2026-12-12
 
 **Latest remote main:** documentation-only follow-up commits exist after `78477ad5`. The owner last confirmed a clean local tree at `78477ad5`; fetch and fast-forward to the current `origin/main` before local edits.

@@ -1,15 +1,14 @@
 ## Latest implementation and CI hand-off — 2026-12-12
 
-- **Source fix:** `59c4b09ba50c6e9e844ff1182a3c19f9be8fc879` updates `getCategoryComparison()` to verify the target business using the signed-in session/RLS first, then load only public peer aggregate fields server-side. It is specifically compatible with the staged anon-only direct-read boundary; no owner/private peer fields are exposed.
-- **Test coverage:** `3706bb2c716e46eb1b78692505d1104d89c6056e` adds the category-comparison regression suite and retains the pre-existing `hasPublishedMenu` test. This follow-up accidentally carried `[skip netlify]` despite touching a test under `web/`; the current unmarked commit is intended to trigger a private Branch Deploy containing the skipped application/test changes, per Netlify's documented behavior.
-- **CI observed on the preceding source/test SHA:** Invariants `49028792026` and Context Map `49028791975` passed. Quality Gate `49028791978` and CodeQL `49028792066` were in progress at last inspection. The RLS job skipped every database-related step because no dedicated QA Supabase is configured; SKIPPED is not PASS.
-- **Deployment/runtime:** no new successful Netlify deployment has been confirmed yet. The preview remains private; Site Protection is not disabled. The last confirmed Ready deployment remains `6b1c8b2532dcd33497230163`. Verify the dashboard status for the new unmarked commit before browser QA.
-- **Database boundary:** `20261211120000_restrict_direct_business_reads_to_public_anon.sql` and dependent security migrations remain staged in Git. Do not apply them to the primary EAH database; isolated QA is still missing. No database writes, migrations, seed, cleanup, or pgTAP were executed.
-- **Next:** inspect the fresh Quality Gate/CodeQL runs and Netlify private Branch Deploy triggered by the unmarked commit; only then continue visual route QA and the remaining caller/RLS review.
+- **Source fix:** commit `59c4b09ba50c6e9e844ff1182a3c19f9be8fc879` updates `getCategoryComparison()` to verify the target business using the signed-in session/RLS first, then load only public peer aggregate fields server-side. No owner/private peer fields are exposed.
+- **Tests:** commit `3706bb2c` added the category-comparison regression suite and retained the pre-existing `hasPublishedMenu` test; commit `8702044` added the no-eligible-peers case and corrected the skip-marker process/documentation.
+- **CI final on application SHA `8702044a9f22c718c85bd8375f1c7f70214cc384`:** Quality Gate `49028981604`, CodeQL `49028981525`, Invariants `49028981566` and Context Map `49028981625` all **PASS**. Quality Gate passed TypeScript, ESLint, changed-file and full-baseline Prettier, Stylelint, Webpack, QA fixture safety, Unit Tests, production npm audit, Knip and jscpd.
+- **Database tests:** the RLS job skipped Supabase CLI, PostgreSQL, pgTAP, migration application, RLS regression and comprehensive audit because a dedicated QA Supabase project is not configured. SKIPPED is not PASS. The primary EAH database remains forbidden as a QA target; no DB write/migration took place.
+- **Netlify:** unmarked commit `8702044` is intended to trigger the private Branch Deploy including previously skipped source/test commits, but no new Ready deploy has been confirmed from the Netlify dashboard. Keep Site Protection enabled; last proven Ready deploy remains `6b1c8b2532dcd33497230163`.
+- **Vercel:** combined GitHub status reports an account-level deployment block. This is separate from passed source quality checks and does not determine Netlify state.
+- **Next:** verify new Netlify branch deploy status, then browser/runtime/visual QA (home, explore, business detail, images, search, seller/admin flows) and investigate manifest 401 with actual response headers/Request ID. Do not expose preview or publish Production.
 
 ---
-## Current QA safety override — 2026-12-11 (supersedes older same-project notes)
-
 - The primary EAH Supabase project is categorically forbidden as a QA target. The old `same-project-prelaunch` exception and its confirmation/backup environment flags are disabled in code.
 - Seeder, fixture cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project with its own Project Ref, URL and keys.
 - No dedicated QA project is currently verified. Therefore no QA DB writes, migrations, seeds, cleanup or pgTAP execution are authorized or reported as passed.

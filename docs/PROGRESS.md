@@ -3,7 +3,10 @@
 - فحص استدعاءات businesses بعد تجهيز سياسة anon-only كشف أن getCategoryComparison في web/lib/data/insights.ts كان يجلب الأنشطة المنافسة بجلسة البايع؛ بعد تطبيق الترحيل المرحلي ستصبح المقارنة فارغة بسبب سياسة القراءة المباشرة المقيدة.
 - تم إصلاح التسلسل: تحقق RLS بجلسة المستخدم على النشاط المطلوب أولًا، ثم قراءة أقل مجموعة حقول عامة من الأنشطة المنشورة وغير QA عبر Service Client الخادمي.
 - أضيف web/lib/data/insights.test.ts بستة اختبارات جديدة للمسار المصرح، الرفض، عدم وجود منافسين، حدود الاستعلام، وحالات فشل الخادم؛ واحتُفظ باختبار hasPublishedMenu السابق.
-- الحالة: الكود والاختبارات والسجلات مضافة على main. Invariants وContext Map نجحا على SHA 3706bb2c؛ Quality Gate وCodeQL كانا قيد التشغيل في آخر فحص. RLS job تخطت DB steps لغياب QA مستقلة. commit الاختبارات السابق حمل skip marker بالخطأ؛ هذا الـcommit التالي دون marker لإعادة تفعيل Deploy لكل التغييرات المتخطاة. لم نشغّل Vitest محليًا هنا. لا تغييرات في قاعدة البيانات، والترحيل الأمني ما زال غير مطبق.
+- الحالة النهائية على SHA التطبيق `8702044a9f22c718c85bd8375f1c7f70214cc384`: Quality Gate `49028981604` وCodeQL `49028981525` وInvariants `49028981566` وContext Map `49028981625` كلها **PASS**. TypeScript وESLint وPrettier المعدل والشامل وStylelint وWebpack Build وQA fixture safety وUnit Tests وproduction npm audit وKnip وjscpd نجحت.
+- RLS job تخطت كل اختبارات DB/migrations/pgTAP لعدم توفر Supabase QA منفصلة؛ **SKIPPED/BLOCKED وليس PASS**. لا migrations أو كتابات DB على EAH الأساسية.
+- commit `8702044` غير موسوم بـ`[skip netlify]` ويُتوقع أن يعيد تشغيل Netlify على تغييرات التطبيق التي سبقتها commits متخطاة؛ لا يوجد بعد إثبات Deploy Ready من لوحة Netlify. آخر Deploy Ready مؤكد `6b1c8b2532dcd33497230163`.
+- GitHub combined status يعرض Vercel account-level deployment block فقط؛ هذا منفصل عن Quality Gate ولا يثبت فشل Netlify. لم نشغّل Vitest محليًا. لا تغييرات في قاعدة البيانات، والترحيل الأمني ما زال غير مطبق.
 - مراجعة المعاينة: رابط Deploy الخاص لم يكن قابلًا للوصول عبر أداة التصفح المستخدمة؛ لم نتجاوز Site Protection. الفحص البصري/Routes/Auth/Manifest ما زال مفتوحًا.
 - استعلامات صفحات البايع التي تستهدف نشاطه نفسه تظل عبر جلسة RLS مع owner_profile_id؛ صفحات الأدمن محمية بـ requireAdmin(). أدوات AI والقراءات العامة الخادمية تستخدم Service Client مع فلاتر نشر وQA.
 
