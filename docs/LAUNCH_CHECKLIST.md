@@ -1,12 +1,12 @@
 # EAH — قائمة اعتماد الإطلاق
 
-**آخر مراجعة:** 2026-12-08  
+**آخر مراجعة:** 2026-12-13  
 **الحالة:** `NOT READY — P0 BLOCKERS OPEN`  
 **خطة التنفيذ التفصيلية:** [LAUNCH_PLAN.md](./LAUNCH_PLAN.md)
 
 > هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
 
-**آخر SHA كودي اجتاز كل بوابات GitHub:** `03eb6135f6c9dbcdf9b68652954dec8ddf97e088` — Quality Gate [47933493474](https://github.com/NExB7R/EAH/actions/runs/47933493474)، CodeQL [47933493270](https://github.com/NExB7R/EAH/actions/runs/47933493270)، Invariants [47933493109](https://github.com/NExB7R/EAH/actions/runs/47933493109)، Context Map [47933493341](https://github.com/NExB7R/EAH/actions/runs/47933493341). شملت الجودة 102 ملف اختبار و587 اختبارًا ناجحًا. RLS/pgTAP متخطية لغياب قاعدة QA مستقلة؛ لا تمثل PASS لقاعدة البيانات. Vercel ما زال يعيد `Account is blocked` ولم يحدث نشر.
+**آخر SHA كودي اجتاز بوابات GitHub:** `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526` — Quality Gate [49039658651](https://github.com/NExB7R/EAH/actions/runs/49039658651)، Public UI Smoke بلا قاعدة بيانات [49039658636](https://github.com/NExB7R/EAH/actions/runs/49039658636)، CodeQL [49039658644](https://github.com/NExB7R/EAH/actions/runs/49039658644)، Invariants [49039658659](https://github.com/NExB7R/EAH/actions/runs/49039658659)، Context Map [49039658614](https://github.com/NExB7R/EAH/actions/runs/49039658614) كلها `success`. RLS/pgTAP لم تنفذ لعدم وجود قاعدة QA مستقلة؛ `SKIPPED` ليست PASS. هذا فحص للكود على ذلك SHA، وليس إثباتًا لنجاح رحلات قاعدة البيانات أو المعاينة البصرية.
 
 ## موردون والمقاطعة — بوابة قبل الإطلاق
 
@@ -57,20 +57,34 @@
 - [ ] الزائر/المشتري/البايع المالك/البايع غير المالك/الحساب المقيد تم اختبارهم.
 - [ ] لا أرقام خاصة أو معلومات حسابات أو مسودات في HTML/JSON-LD/cache العام.
 
-### 5. تشغيل الإنتاج
+### 5. الاستضافة والنقل من Netlify إلى Vercel
 
-> **قرار المالك 2026-12-05:** لا نشر Production أو رابط عام على Netlify أو Vercel أو أي مزود حتى يطلب المالك ذلك صراحة. عودة Vercel المتوقعة في 15 ديسمبر لا تمنح إذن نشر.
+> **قرار المالك:** لا Production أو رابط عام أو DNS أو promotion على أي مزود دون طلب صريح منفصل. موعد عودة Vercel المتوقع **15 ديسمبر 2026 الساعة 00:00 بتوقيت القاهرة** هو فحص Usage والحالة فقط، وليس إذن Preview أو Deploy أو Migration.
 
-- [ ] Netlify branch preview خاص لفرع `main` فقط؛ تحقق من أن project visibility = Private، وProduction context وDeploy Preview context متوقفان.
-- [ ] `netlify.toml` skip guard لم يتم التحقق منه بعملية Build حية بعد؛ لا تعتبره Verified قبل اختبار Netlify branch deploy.
-- [ ] Vercel auto Git deployments disabled for all branches عبر `web/vercel.json`; تحقق من عدم ظهور Deployment جديد بعد أي commit.
-- [ ] لا Cron/جدولة فعالة على Netlify branch preview؛ افحص وظائف التذكير بعد نشر Production بموافقة المالك فقط.
-- [ ] النشر العام، DNS، custom domain، promotion أو إزالة release guard تتطلب طلبًا صريحًا مستقلًا من المالك.
+**Netlify — الحالة الموثقة حتى 13 ديسمبر**
+- [x] سجل المالك يؤكد Branch Deploy خاصًا من `main`، Build ID `6b1dbd9292c0f358d66a3b11` وDeploy ID `6b1dbd9292c0f358d66a3b13`، وNext.js build نجح. الـSHA الدقيق غير موجود في السجل.
+- [x] إعداد المستودع `netlify.toml` يحدد `web/` ويوقف سياقي `production` و`deploy-preview`.
+- [x] إعدادات المالك المؤكدة: `netlify-prod-lock` كفرع Production الخامل، `main` كفرع QA، الموقع Private/only-you، وPR previews متوقفة.
+- [ ] تحقق بصري/تشغيلي من المتصفح: manifest، Service Worker، الاستجابة والتحميل، تسجيل الدخول، صلاحيات الأدوار والرفع. Build success لا يغلق هذه الاختبارات.
+- [ ] إعادة قراءة Netlify Usage/Activity قبل أي Build آخر؛ لا تكرر Builds لمجرد فحص ملفات لا تغيّر التطبيق.
 
-- [ ] إعادة التحقق من أن Vercel يسمح بالنشر؛ آخر حالة موثقة كانت `Account is blocked`.
-- [ ] متغيرات Production والدومين وSSL والإعدادات راجعت دون كشف الأسرار.
-- [ ] خطة rollback للكود وخطة مستقلة لاستعادة قاعدة البيانات جاهزتان.
-- [ ] Preview راجع فعليًا بعد السماح، ثم موافقة المالك قبل Production.
+**Vercel — الحالة الموثقة حتى 13 ديسمبر**
+- [x] `web/vercel.json` يعطل Git auto-deployment وGitHub Deploy Hooks؛ لا تزل أي قفل.
+- [x] المشروع `eah` على Hobby، وواجهة API أعادت `live=false`. أحدث Deployment مسترجع Production READY بتاريخ 14 نوفمبر 2026؛ لا يوجد Deployment أحدث في السجل الذي تمت مراجعته.
+- [x] توثيق حادثة Deployment quota التاريخية منفصلًا عن إيقاف Fluid Active CPU الحالي.
+- [ ] بعد 15 ديسمبر 00:00: أعد قراءة حالة الإيقاف وكل عدادات Usage/limits؛ لا تنشئ Deployment.
+- [ ] راجع Dashboard يدويًا: Root Directory = `web/`، Node/build/install settings، Ignored Build Step، Deployment Protection، Cron configuration.
+- [ ] عالج مانع الأسرار: جرد 13 ديسمبر أظهر أن `SUPABASE_SERVICE_ROLE_KEY` يستهدف Production وPreview وDevelopment. لا Preview قبل مشروع Supabase QA مستقل ومفتاح QA منفصل. لم تُقرأ أي قيمة سرية.
+- [ ] راجع قيمة/نطاق `NEXT_PUBLIC_SITE_URL` بسرية؛ التطبيق يعطيها أولوية على متغيرات Vercel النظامية.
+- [ ] قرار واعتماد سلوك QA fixtures: السماح الحالي للمشتري/البايع مربوط بمضيف Netlify الخاص؛ يظل مغلقًا على Vercel إلى أن تتوفر قاعدة QA معزولة.
+- [ ] أثبت حماية عدد Deployments وFunction Active CPU من بيانات Usage الفعلية، لا من الافتراضات. لا CLI deploy أو Preview أو redeploy أو Deploy Hook للاختبار.
+- [ ] اختبر middleware/nonce CSP، Supabase cookie refresh، manifest وService Worker في معاينة خاصة بعد حل العزل وموافقة المالك.
+
+**المتبقي قبل النقل**
+- [ ] قاعدة QA مستقلة معزولة، واختبارات RLS/pgTAP/الأدوار تحت anon وauthenticated وservice_role.
+- [ ] تحقق من المتغيرات اللازمة لكل Runtime دون نسخ Production secrets.
+- [ ] خطة rollback للكود وخطة مستقلة لاستعادة قاعدة البيانات.
+- [ ] لا تغيير DNS أو alias أو custom domain أو Promotion أو Production حتى يطلب المالك ذلك صراحة.
 
 ## P1 — جودة تجربة الإطلاق
 
