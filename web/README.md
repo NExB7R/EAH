@@ -45,7 +45,7 @@ Run only the checks relevant to the change while iterating, then follow the full
 - `supabase/` — local Supabase configuration and SQL tests.
 - `e2e/` — Playwright end-to-end tests.
 - `public/` — static assets.
-- `proxy.ts` — request/session boundary.
+- `middleware.ts` — current Edge request/session boundary, nonce CSP and protected-route Supabase session refresh. A future Next.js Proxy migration needs a reviewed runtime compatibility change, not a rename.
 
 Use [the architecture map](../docs/ARCHITECTURE.md) for module boundaries and safe file placement. Keep route-specific code close to its route; do not move modules solely to make the tree look different.
 

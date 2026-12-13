@@ -1,7 +1,7 @@
 # EAH — AI_PLAYBOOK.md
 
 > **نقطة البداية الوحيدة لأي شات AI على EAH.**
-> آخر تحديث: 2026-10-20
+> آخر تحديث: 2026-12-13
 
 ---
 
@@ -133,9 +133,9 @@ verify → اقرا الفشل → سبب جذري → صلّح → أعد verif
 
 ## 8. الترقية والتحديث 2027
 
-- تحديث واحد في المرة، على branch، Preview + CI أخضر
-- `npm outdated` → اختار اعتمادية → release notes → تحديث → tsc/eslint/vitest → push → اختبار دخان على Preview → merge
-- ممنوع: أكتر من major في commit، لمس package-lock يدوياً
+- تحديث واحد في المرة بعد مراجعة release notes والتبعيات والـlockfile.
+- استخدم CI المستهدف والفحوص المصدرية؛ لا تعتبر Vercel Preview خطوة تلقائية أو شرطًا لاعتماد التحديث.
+- اجمع التعديلات المرتبطة في Commit واحد بعد مراجعة شاملة؛ لا تعدّل package-lock يدويًا ولا تدمج ترقيات Major متعددة معًا.
 
 **الترتيب:** إصلاحات ERROR_REGISTER ← Node/Next/React ← Supabase ← TS ← CAPTCHA + migrations ← أداء ← Sentry ← E2E ← OTP + خصوصية
 
@@ -180,27 +180,19 @@ gitleaks detect --log-opts="--all"
 
 ## 13. Git workflow (مرحلة البناء — بدون مستخدمين)
 
-**القاعدة:** اشتغل على `main` مباشرة. مفيش فروع دلوقتي.
-
-**ليه؟**
-- مفيش مستخدمين = مفيش خطر من deploy خاطئ
-- lefthook (typecheck + eslint + secrets + commitlint) بيمنع الكود المكسور
-- dev server محلي (`npm run dev`) = معاينة فورية قبل أي push
-- revert سريع لو حصلت مشكلة
+**القاعدة الحالية:** العمل على `main` بعد مراجعة التغيير وتجميعه، وفق `AGENTS.md`.
 
 **الخطوات:**
-1. عدّل محلياً (`npm run dev` شغال)
-2. `git add` + `git commit` + `git push` لما تكون راضي
-3. Vercel بينشر تلقائياً (2-3 دقايق)
-4. لو حصل خطأ: `git revert HEAD` + push
+1. افهم التغيير وتوابعه قبل التنفيذ، ولا تلمس قاعدة EAH الأساسية للاختبار.
+2. راجع diff ومخاطر الخصوصية والصلاحيات والأداء والاستضافة.
+3. اجمع تغييرات التطبيق المرتبطة في Commit واحد؛ Push إلى `main` قد يشغّل GitHub CI وNetlify Branch Deploy.
+4. التوثيق فقط يستخدم `[skip ci] [skip netlify]` بعد التأكد أن كل التغييرات وثائقية ولا يوجد كود ينتظر Build.
+5. لا تفترض أن Vercel محمي تلقائيًا؛ قفل المصدر موجود لكن فعاليته في Dashboard لم تثبت.
+6. لا تنفّذ Vercel Preview أو Production أو CLI Deploy أو Deploy Hook أو Redeploy للاختبار.
+7. Netlify private Branch Deploy من `main` هو بيئة QA الحالية؛ لا تكرر Build لتأكيد سجل ناجح.
+8. سجّل أي فشل أو إلغاء أو تخطٍ مع السبب والأثر والـSHA.
 
-**متى نضيف فرع؟**
-لما يبقى فيه مستخدمين حقيقيين (أو قبل الإطلاق). ساعتها:
-- فرع واحد `preview` للتصميم
-- Vercel Preview URL للمعاينة
-- merge لـ main بعد الموافقة
-
-**الفرع `ui-onlook` على الريموت:** إرث قديم. مش مستخدم. لا تحاول دمجه.
+أي فرع أو PR إضافي يحتاج تحليل أثره على CI وNetlify/Vercel؛ لا تنشئه لمجرد اتباع نمط PR عام. `ui-onlook` فرع تاريخي لا يدمج دون مراجعة.
 
 ---
 
@@ -222,72 +214,52 @@ gitleaks detect --log-opts="--all"
 
 ---
 
-## 15. Vercel Deployment Rules (2026-10-21)
+## 15. Hosting, Deployment and Quota Safety — 2026-12-13
 
-> **السبب:** Vercel Hobby = 100 deployments / 24 ساعة. تعدينا الحد في جلسة واحدة بعد ~100 push لـ branch redesign/admin-control-center (preview deployments) + ~20 push لـ main (production). النتيجة: production اتقفل 24 ساعة.
+> تحل هذه القواعد محل إرشادات Vercel القديمة. رقم 100 Deployments/24h موثق كحادثة تاريخية، وليس حدًا حاليًا مضمونًا. لا تستهدف استهلاك أي نسبة من الحصة.
 
-### 15.1 القاعدة الذهبية — اجمع الـ commits
+### 15.1 الحالة الحالية
 
-- **ممنوع** push لـ main أكتر من 3 مرات في الساعة.
-- **ممنوع** push لـ branch فيه auto-deploy أكتر من 5 مرات في اليوم.
-- **الإجراء:** كل تعديلات الجلسة (حتى 20 ملف) = commit واحد في الآخر.
+- Netlify Free: private Branch Deploy من `main` نجح يوم 13 ديسمبر (Build `6b1dbd9292c0f358d66a3b11`, Deploy `6b1dbd9292c0f358d66a3b13`). النجاح يثبت Build/Deploy فقط؛ browser/runtime/Auth/DB QA مفتوحة.
+- Vercel Hobby: موعد إعادة فحص الحساب المتوقع 15 ديسمبر 2026 الساعة 00:00 بتوقيت القاهرة. الموعد فحص Usage فقط، وليس إذن Preview أو Deploy أو Migration.
+- Vercel source guard في `web/vercel.json` أضيف بعد آخر Deployment مرصود؛ فعاليته في Dashboard غير مثبتة. Root Directory وإعداد Git غير متحقق منهما.
 
-### 15.2 Vercel Hobby = 100 deployment / 24h
+### 15.2 منع استهلاك Deployments
 
-- **الحد:** 100 deployments في أي 24 ساعة (متجددة، مش تقويمية).
-- **بيتحسب:** production + preview + redeploy + CLI + GitHub webhook — كلهم من نفس الـ quota.
-- **الإجراء:** vercel --prod مش بديل — هو كمان بيخصم.
+- لا Vercel Preview/Production/Redeploy/CLI Deploy/Deploy Hook/Sandbox كاختبار.
+- لا تغيّر أو تزل `git.deploymentEnabled=false` أو `github.enabled=false`.
+- لا تستخدم `vercel dev` أو `vercel --prod` لمعالجة Git integration أو SIGILL.
+- افحص Dashboard يدويًا قبل أي حدث بعد رفع الإيقاف: Root Directory = `web/`, Git auto-deploy disabled, Deploy Hooks disabled. لا تنشئ Deployment لإثبات الإعداد.
+- اجمع تغييرات الكود في دفعات مكتملة؛ تحديث Docs-only يستخدم `[skip ci] [skip netlify]`.
 
-### 15.3 الـ preview deployments بتاكل الـ quota
+### 15.3 توافق الاستخدام التجاري
 
-- كل branch → preview deployment. 10 branches = 10 deployments.
-- **الإجراء:** في Vercel Settings → Git → Ignored Build Step، ضيف الشرط اللي يمنع preview لأي branch غير main.
+- Vercel Hobby للاستخدام الشخصي وغير التجاري وفق الشروط الحالية. لا تعتمد عليه لإنتاج EAH التجاري ذي الإعلانات والباقات دون تأكيد كتابي من Vercel أو خطة متوافقة يوافق عليها المالك.
+- لا ترقية Pro أو دفع أو تغيير Billing أو Auto-recharge دون موافقة المالك.
+- لا تفترض أن Netlify Free يملك رصيدًا كافيًا لمجرد نجاح Branch Deploy؛ افحص الرصيد الحالي قبل أي إطلاق.
 
-### 15.4 ممنوع auto-deploy لأكتر من branch
+### 15.4 موارد CPU
 
-- Vercel Settings → Git → Production Branch = main بس.
-- باقي الـ branches = Ignored (أو امسحها بعد الـ merge).
-- **السبب:** branch قديم زي redesign/admin-control-center لسه موجود — كل push عليه = preview deployment جديد.
+- سبب توقف Vercel حسب لقطة المالك هو Fluid Active CPU fair-use؛ السبب البرمجي الدقيق غير مثبت.
+- صيانة الطلبات العامة تعمل من صفحات متعددة باستخدام Service Role؛ خطر CPU محتمل، وليس سببًا مثبتًا.
+- لا تحذف تسليم الطلبات أو التذكيرات ولا تقلل Cron قبل تحليل نافذة التوقيت والتزامن وidempotency واختبارات QA معزولة.
+- افصل بين Active CPU وDeployment count وFunction Invocations وData Transfer.
 
-### 15.5 GitHub Outage ≠ Vercel
+### 15.5 اختبار آمن
 
-- لو Vercel Dashboard بيقول GitHub Outage — auto-deploy هيتأخر.
-- **الإجراء:** استنى، أو Create Deployment يدوي من Vercel Dashboard.
-- **ممنوع** vercel --prod من CLI في الحالة دي — بيستهلك من نفس الـ quota.
+- استخدم GitHub CI للفحوص المناسبة. CI الناجح لا يساوي RLS/pgTAP عندما تكون قاعدة QA غير موجودة.
+- لا تستخدم Supabase EAH الأساسية لـ E2E أو RLS أو Seed أو Cleanup.
+- لا تشغّل Workflow يدويًا دون قراءة تعريفه وتحديد آثاره.
+- لا تكرر Netlify Build إذا كان المصدر لم يتغير أو سجل النجاح موجودًا؛ استخدم المعاينة الحالية للقراءة فقط.
+- سجّل كل فشل وBuild/Deployment ملغى أو متجاوز، وما إذا استهلك رصيدًا.
 
-### 15.6 تحقق قبل الـ push
+### 15.6 الحوادث التاريخية
 
-- كام deployment في آخر 24 ساعة؟ (vercel ls --meta githubCommitRef=main)
-- لو > 80 → استنى.
+- سجل المشروع دفعة تاريخية من Preview branches وmain pushes تبعها Deployment-rate block وHTTP 402 في 3 نوفمبر؛ هذا ليس حدًا حاليًا مضمونًا.
+- توقف 15 نوفمبر منفصل: Fluid Active CPU fair-use. لا يوجد دليل يثبت أن حادثة Deployment-rate سببت توقف CPU.
+- ممنوع إعادة إنتاج أي من الحادثتين لاختبار الحواجز.
 
-### 15.7 الحل البديل — vercel dev
+### 15.7 موافقة النقل والنشر
 
-- قبل أي push، جرّب محلياً: cd web && npx vercel dev --listen 3000
-- **السبب:** vercel dev مش بيخصم من الـ quota (بيعمل build محلي).
-
-### 15.8 لو الحد اتعدى
-
-- **مفيش حل فوري.** الـ quota بتتجدد بعد 24 ساعة من أول deployment في الـ نافذة.
-- **البدائل:**
-  - استنى 24 ساعة.
-  - رقّي لـ Pro (6000 deployment/شهر + preview unlimited).
-  - اشتغل على vercel dev محلياً لحد ما الحد يتجدد.
-
-### 15.9 ممنوعات مطلقة (Vercel)
-
-| ممنوع | السبب |
-|-------|-------|
-| git push بعد كل تعديل صغير | بيستهلك deployment |
-| vercel --prod كبديل سريع | نفس الـ quota |
-| auto-deploy لكل branch | previews بتستهلك |
-| redeploy لـ preview بعد كل commit | بلاش داعي |
-| تجاهل GitHub Outage banner | auto-deploy مش شغال |
-
-### 15.10 Checklist قبل أي push
-
-- [ ] كل تعديلات الجلسة في commit واحد.
-- [ ] الـ message واضح (feat/fix/refactor/docs/style).
-- [ ] git diff --stat أقل من 30 ملف (إلا لو refactor مقصود).
-- [ ] الـ branch = main (مش branch قديم).
-- [ ] Vercel Dashboard → مفيش deployment الـ 24 ساعة قرب 100.
-- [ ] لو قرب 100 → استنى أو vercel dev.
+- النقل يبدأ بعد: توافق الخطة التجارية، عزل Supabase QA، التحقق اليدوي من Dashboard، حل حد 4.5 MB لطلبات Functions، قرار تخزين محايد، واختبارات middleware/auth/uploads/PWA.
+- نقل الاستضافة لا يعني نشرًا عامًا. Production وDNS والروابط العامة تحتاج موافقة صريحة منفصلة.

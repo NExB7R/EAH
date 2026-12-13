@@ -1,149 +1,83 @@
 # EAH — Workflow للموارد المحدودة
 
-آخر تحديث: 2026-11-18
-الحالة: Vercel paused (حتى 2026-12-15)، جهاز محلي محدود
-
----
+**آخر مراجعة:** 13 ديسمبر 2026  
+**الحالة:** Netlify private Branch Deploy من `main` متاح كبيئة QA؛ Vercel migration غير معتمد بعد.
 
 ## المبدأ
 
-الموارد محدودة. التركيز على الجودة، ليس السرعة.
-هدفان: (1) لا نحرق Vercel مرة أخرى عند العودة، (2) لا نكسر الكود محليًا.
+الجودة وقابلية الصيانة أولًا. لا نستخدم الاستضافة كبيئة اختبار، ولا نكرر Build أو Deployment بلا سبب. كل إجراء يجب أن يكون له هدف، وحدود أثر، ودليل نجاح واضح.
 
----
+## قبل بدء أي جلسة
 
-## قواعد العمل اليومية
+- اقرأ `AGENTS.md` و`docs/DEVELOPMENT_GUIDE.md` و`docs/PROJECT_OPERATING_GUIDE.md` إن كان موجودًا، ثم `docs/PROGRESS.md` و`docs/ERROR_REGISTER.md` و`docs/RESOURCE_BUDGET.md`.
+- تحقق من SHA الحالي، والفرع، وملفات العمل غير المحفوظة، وأحدث نتائج CI.
+- افحص ما إذا كان أي إجراء سيطلق GitHub Actions أو Netlify Build أو Vercel Deployment أو Supabase operation.
+- اقرأ تعريف Workflow أو Script قبل تشغيله؛ لا تفترض أنه اختبار محلي أو للقراءة فقط.
 
-قبل الجلسة:
-- git status (clean)
-- git log --oneline -3
-- free -h
+## أثناء التطوير
 
-أثناء التطوير:
-- npm run dev مرة واحدة، اتركه مفتوح
-- لا npm run build محليًا (SIGILL)
-- لا npm test كامل، استخدم npx vitest run <file>
-- لا agents متوازية
+- اعمل على `main` وفق تعليمات المالك الحالية. لا تنشئ فروعًا أو PRs روتينية.
+- لا تشغّل Build محليًا على الجهاز المحدود الذي سبق أن أظهر SIGILL.
+- لا تشغّل الاختبارات الكاملة مع كل تعديل صغير؛ استخدم الاختبار المستهدف، ثم Quality Gate المعتمد عندما تكون بيئة CI مناسبة.
+- لا تستخدم Vercel CLI أو `vercel dev` أو Preview أو Deploy Hook أو Sandbox كبديل للاختبار.
+- لا تستخدم مشروع Supabase الأساسي لـ EAH كبيئة QA، حتى لو كان المشروع قبل الإطلاق. لا Seed أو Cleanup أو E2E أو RLS/pgTAP أو migrations عليه.
+- أي اختبار يحتاج DB يتطلب مشروع QA مستقلًا ومصرحًا به، بمفاتيح وProject Ref مختلفة. عند عدم وجوده، سجّل الاختبار BLOCKED/UNVERIFIED.
+- لا تطبع أو تقرأ قيم الأسرار. افحص أسماء المتغيرات وأهداف البيئات فقط.
 
-قبل commit:
-- npx tsc --noEmit > /tmp/tsc.log 2>&1; echo "REAL_EXIT=$?"
-- npx prettier --write <files>
-- git status
-- commit واحد صغير
+## قبل اعتماد تغيير
 
-بعد commit:
-- git push origin main
-- لا ملفات ثقيلة (فيديو، صور كبيرة)
+- راجع التغيير كاملًا، بما في ذلك الاستدعاءات والعقود والخصوصية والأداء والمهاجرات والواجهات.
+- اختبر حالات الخطأ والحدود والـauthorization، لا المسار السعيد فقط.
+- فرّق بين PASS وFAIL وSKIPPED؛ الاختبار المتخطى ليس نجاحًا.
+- سجّل كل اكتشاف جديد في `docs/ERROR_REGISTER.md` مع ID وأولوية ودليل وأثر وخطة تحقق.
+- حدّث دليل الاستخدام أو المعمارية عندما يتغير السلوك.
+- اجمع تغييرات المجال الواحد في دفعة مكتملة ومراجعة، بدل Patchwork متفرق.
 
----
+## Commit وCI وموارد الاستضافة
 
-## حماية Vercel (عند العودة)
+- تغييرات التطبيق قد تشغّل GitHub CI وNetlify private Branch Deploy. راجع أثر الملفات وحالة الرصيد قبل دفع دفعة كود جديدة.
+- تحديثات الوثائق فقط التي لا تغيّر `web/` أو ملفات البناء تستخدم `[skip ci] [skip netlify]` وفق تعليمات المستودع.
+- لا تضع علامة التخطي على Commit يحتوي كود تطبيق أو تبعيات أو إعدادات بناء.
+- لا تكرر Build إذا كان SHA والمصدر نفسهما والنتيجة موجودة.
+- لا تعتبر قفل Vercel في المصدر إثباتًا لإعداد Dashboard؛ فعاليته الحية لم تثبت بعد.
 
-مسموح:
-- 3-5 commits/يوم
-- PR flow (branch > preview > merge)
-- preview deployments للمراجعة
+## حواجز Vercel
 
-ممنوع:
-- 10+ commits/يوم
-- push مباشر لـ main بدون preview
-- dynamic pages بدون cache
-- صور ثقيلة غير محسّنة
+- لا Preview أو Production أو Redeploy أو CLI Deploy أو Deploy Hook أو Sandbox كاختبار.
+- لا ترفع `git.deploymentEnabled=false` أو `github.enabled=false` في `web/vercel.json`.
+- قبل أي حدث Vercel بعد رفع الإيقاف، يجب التحقق يدويًا من Dashboard: Root Directory = `web/`، Git auto-deploy disabled، Deploy Hooks disabled، وحماية النشر.
+- الموعد المتوقع 15 ديسمبر 2026 الساعة 00:00 بتوقيت القاهرة هو فحص حالة الحساب وUsage فقط، وليس إذنًا للنشر أو الترحيل.
+- شروط Vercel Hobby تقصرها على الاستخدام الشخصي وغير التجاري حسب السياسة الحالية التي تمت مراجعتها. لا تعتمد عليها لاستضافة EAH تجاريًا دون تأكيد كتابي من Vercel أو خطة أخرى يوافق عليها المالك.
+- لا ترقية أو شراء أو تغيير Billing أو Auto-recharge دون موافقة مالية صريحة من المالك.
+- افصل بين Deployment-rate incident التاريخية وإيقاف Fluid Active CPU الحالي؛ لا يوجد دليل يثبت أن أحدهما سبب الآخر.
 
-أفضل ممارسات:
-- batch commits
-- PR flow
-- revalidate: 3600 لأي صفحة
-- Edge runtime حيث ممكن
-- تجنب force-dynamic
+## حدود الموارد
 
----
+| المورد | القاعدة |
+|---|---|
+| Vercel Deployments | لا تستخدم Preview أو Redeploy أو CLI أو Hooks للتجربة. تحقق من الحصة الحية قبل أي نشر مصرح به. |
+| Vercel Function CPU | راقب Usage الفعلي. صيانة الطلبات العامة خطر محتمل، وليس سببًا مثبتًا لإيقاف الحساب. |
+| Netlify Credits | راجع العداد الحالي؛ لقطة 0/300 المؤرخة 6 ديسمبر ليست رصيد اليوم. |
+| GitHub Actions | CI يستهلك موارد GitHub Actions، وليس Vercel Deployment quota. تجنب التشغيل اليدوي غير الضروري. |
+| Supabase | لا اختبارات كتابة على مشروع EAH الأساسي. |
 
-## Vercel Hobby limits
+رقم 100 Deployment/24h ورد في سجل حادثة تاريخية، وليس ضمانًا للحد الحالي أو إذنًا باستخدام الحصة حتى هذا الرقم.
 
-| Metric | Limit | Goal |
-|---|---|---|
-| Fluid CPU | 4h/شهر | < 2h |
-| Data Transfer | 100GB | < 50GB |
-| Invocations | 1M | < 200K |
-| Build Minutes | 6000 | < 500 |
-| Deployments | 100/يوم | < 5/يوم |
+## بوابات النقل
 
-سبب الـ pause السابق: force-dynamic في / و /admin و /explore.
-كل طلب = server invocation = CPU.
+1. حسم توافق شروط الخطة مع التشغيل التجاري.
+2. إنشاء/اعتماد Supabase QA مستقلة وعزل أسرار Preview/Development.
+3. التحقق من Dashboard: Root Directory، Git Integration، Ignored Build Step، Deployment Protection، Environment Scopes وCron inventory.
+4. حل تعارض 4.5 MB Function request body مع عقود الرفع الحالية.
+5. اختيار تخزين متوافق مع سياسة استبدال Cloudinary عبر Storage Adapter محايد.
+6. اختبار `middleware.ts` وCSP nonce وSupabase cookies وAuth/roles والرفع والتنزيل وPWA على QA مستقلة.
+7. مراجعة خطة Rollback للكود والبيانات بصورة منفصلة.
+8. موافقة المالك على النقل. Production وDNS والنشر العام لها موافقة منفصلة.
 
----
+## سجل قرارات 13 ديسمبر 2026
 
-## خطة 28 يومًا
-
-الأسبوع 1 (18-25 نوفمبر): إكمال online_orders + offline
-الأسبوع 2 (25-2 ديسمبر): Home design + 10 أنشطة حقيقية
-الأسبوع 3 (2-9 ديسمبر): اختبار شامل
-الأسبوع 4 (9-15 ديسمبر): Vercel يعود + مراقبة
-بعد 15 ديسمبر: Vercel Pro ($20) + eah.store + 50 نشاط
-
----
-
-## caching strategy
-
-في الكود:
-- bad: export const dynamic = 'force-dynamic'
-- good: export const revalidate = 3600
-
-في DB:
-- unstable_cache
-- revalidate: 300-3600
-- tags للـ invalidation
-
-في API:
-- GET: revalidate 300
-- POST: dynamic (لا cache)
-- cron: dynamic (مرة/يوم)
-
----
-
-## مراقبة (بعد العودة)
-
-يوميًا:
-- Vercel Dashboard > Usage
-- CPU > 3h: تقليل dynamic
-- bandwidth > 50GB: تفعيل unoptimized
-- invocations > 500K: تفعيل revalidate
-
-الهدف: البقاء تحت 50% من كل limit.
-
----
-
-## ملفات حرجة (لا تعدّل بدون مراجعة)
-
-- next.config.ts
-- proxy.ts (CSP + auth)
-- middleware.ts
-- app/layout.tsx
-- lib/supabase/*
-
----
-
-## طوارئ
-
-SIGILL:
-- rm -rf .next
-- npm run dev
-- unoptimized: true (موجود)
-
-Build failure:
-- قراءة log
-- إصلاح
-- لا force push
-
-Vercel paused مرة أخرى:
-- مراجعة Usage
-- تقليل dynamic
-- ترقية Pro
-
----
-
-## سجل commits مهمة
-
-2026-11-18: unoptimized: true + script-src fix
-2026-11-17: online_orders كامل + offline Phase 1
+- Netlify private Branch Deploy من `main` نجح في البناء والنشر؛ Browser/Runtime/Auth/DB QA ما زالت مفتوحة.
+- Vercel Git lock لم يُختبر بعد إضافته؛ Root Directory وGit settings في Dashboard غير متحقق منها.
+- Vercel Hobby التجاري وFunction body limit عائقان مستقلان قبل النقل.
+- اختيار التخزين لم يُحسم؛ لا نضيف Cloudinary coupling جديدًا.
+- اختبارات RLS/pgTAP متخطاة لعدم وجود QA DB مستقلة؛ لا تحتسب PASS.

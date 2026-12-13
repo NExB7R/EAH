@@ -1,3 +1,7 @@
+## Operational status note — reviewed 2026-12-13
+
+This file includes point-in-time reviews from several dates. Older hosting status and release dates are historical snapshots, not permission to deploy or change hosting. Current hosting authority is `docs/operations/HOSTING_POLICY.md`, `AGENTS.md` and `docs/LAUNCH_CHECKLIST.md`. The actual request/session entrypoint is `web/middleware.ts` (Edge); no `web/proxy.ts` exists. RLS/pgTAP remains unverified where QA database checks were skipped.
+
 ## Current QA boundary — 2026-12-11 (supersedes older same-project authorization)
 
 - The primary EAH Supabase project is not a QA target. Do not use it for synthetic fixtures, Seeder/Cleanup, Playwright E2E, QA migrations, Registry DDL or pgTAP. The same-project exception and legacy confirmation flags are disabled in code.
@@ -342,7 +346,7 @@ The following migrations were applied to the owner-authorized development/testin
 | HSTS | ✅ max-age=63072000; includeSubDomains |
 | CSRF | ✅ Next.js Server Actions |
 | Input validation | ✅ Zod schemas |
-| Route protection | ✅ `proxy.ts` |
+| Route protection | ✅ `middleware.ts` |
 | gitleaks | ✅ pre-commit |
 | npm audit | ✅ zero high |
 
@@ -388,7 +392,7 @@ upgrade-insecure-requests
 - Server-side فقط
 - رسائل خطأ عربية
 
-### 2.4 Route Protection (proxy.ts)
+### 2.4 Route Protection (middleware.ts — current Edge entrypoint)
 
 - /account/* → login required
 - /merchant/* → login required (ما عدا /merchant/apply)
@@ -461,7 +465,7 @@ upgrade-insecure-requests
 - Vercel serverless مفيش shared state → Redis خارجي
 - الحدود المجانية: 10K commands/day + 256MB
 - npm install @upstash/ratelimit @upstash/redis
-- lib/rate-limit.ts + الـ limiter في proxy.ts
+- lib/rate-limit.ts + route-specific server-side limiters; middleware.ts handles request/session gates
 
 **4. RLS Audit:**
 - npx supabase-rls-linter

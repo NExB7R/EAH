@@ -95,9 +95,14 @@ RLS
 - Row Level Security
 - أمان على مستوى الصف
 
-proxy.ts
-- بديل middleware.ts في Next.js 16
-- للـ session refresh
+middleware.ts
+- ملف الدخول الحالي الفعلي في EAH
+- يعمل على Edge ويطبق Nonce CSP وتجديد جلسة Supabase في المسارات المحمية
+
+Next.js Proxy (proxy.ts)
+- بديل أحدث موصى به في Next.js 16
+- يعمل على Node.js ويغيّر Runtime semantics
+- غير موجود حاليًا في EAH؛ لا تنقل إليه بمجرد Rename دون اختبار CSP وCookies وNetlify
 
 ---
 
