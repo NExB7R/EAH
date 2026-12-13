@@ -1,3 +1,28 @@
+## HOST-VERCEL-GIT-GUARD-UNVERIFIED-01 — 2026-12-13
+
+**الأولوية: P1 — الحالة: OPEN / PRE-UNPAUSE DEPLOYMENT-SAFETY GATE.**
+
+- web/vercel.json أُضيف إليه git.deploymentEnabled=false في 5 ديسمبر 2026 الساعة 19:55 UTC، ثم github.enabled=false الساعة 20:00 UTC. آخر Vercel Deployment مسترجع Production READY بتاريخ 14 نوفمبر 2026 الساعة 22:02 UTC، على SHA 62e152d3a1d834416a4a307a279a9403298fb18f؛ أي قبل إضافة القفلين.
+- لم يحدث Deployment بعد Commit القفل، لذلك لم نثبت أن Vercel قرأ web/vercel.json وطبّق التعطيل. كذلك واجهة قراءة المشروع لا تعرض Root Directory أو Toggle Git auto-deploy. القيمة المتوقعة web/ لكنها غير مؤكدة.
+- إذا كان Vercel Root Directory مختلفًا أو Git integration مفعّلًا في Dashboard، فلا يجوز افتراض أن قفل المصدر وحده سيمنع event عند عودة الحساب.
+- الإجراء المطلوب: فحص Dashboard فقط قبل أي push/event بعد رفع الإيقاف: Root Directory=web/، Git auto-deploy disabled، GitHub Deploy Hooks disabled. لا تُنشئ Deployment تجريبيًا للتحقق. لا تغيّر الإعدادات قبل موافقة المالك.
+- لم يحدث Deployment أو setting mutation في مراجعة 13 ديسمبر.
+
+---
+
+## HOST-GITHUB-AUTOMATION-REVIEW-01 — 2026-12-13
+
+**الأولوية: P3 — الحالة: REVIEWED / NO AUTOMATIC VERCEL DEPLOY WORKFLOW FOUND IN REVIEWED WORKFLOWS.**
+
+- Dependabot schedule أسبوعي الاثنين 03:00 UTC؛ يفتح PRs مجمعة حتى 5. CodeQL schedule أسبوعي الاثنين 06:00 UTC. لا يُنشئ أي منهما Vercel Deploy مباشرة.
+- e2e.yml وprelaunch-encrypted-backup.yml وdependency-remediation.yml تعمل فقط عبر workflow_dispatch. E2E يرفض مشروع Supabase الأساسي؛ Backup يحتاج نص تأكيد محدد ويصدر نسخة مشفرة للقراءة فقط؛ Dependency Remediation يرفع branch ويفتح PR ولا يدمج تلقائيًا.
+- لم يتم تشغيل أي workflow يدويًا في هذه المراجعة. آخر GitHub runs بقيت على SHA التطبيق 63b5ca50؛ لا run جديد بسبب تحديثات الوثائق.
+- GitHub API أعاد 0 PR مفتوح حاليًا، وثلاثة فروع فقط: main وnetlify-prod-lock وفرع Dependabot؛ main غير محمي بحسب API. لم نغيّر branch protection.
+- لا توجد في ملفات workflow التي تمت مراجعتها أوامر vercel deploy. هذا لا يلغي احتمال Git provider integration خارج GitHub Actions؛ قفل Vercel غير مثبت كما في HOST-VERCEL-GIT-GUARD-UNVERIFIED-01.
+- مهام GitHub المجدولة تستهلك موارد GitHub Actions لا حصة Vercel Deployment/Fluid CPU. راقب PR previews على Netlify وفق إعداد allowlist؛ لا تفترض أن config وحده يثبت إعداد الواجهة.
+
+---
+
 ## HOST-VERCEL-QA-PREVIEW-ORIGIN-01 — 2026-12-13
 
 **الأولوية: P1 — الحالة: OPEN / PRIVATE QA MIGRATION BLOCKER; FAIL-CLOSED BY CURRENT CODE.**

@@ -48,7 +48,7 @@ Canonical product, permission and security decisions live in the linked document
 ## Owner-controlled hosting and release lock (owner-confirmed 2026-12-05)
 
 - **Production deployment is disabled by default on every provider.** Do not create, trigger, promote, alias, or roll back to a public Production deployment on Netlify, Vercel, or another provider unless the owner explicitly asks to publish publicly and identifies the intended target.
-- Vercel's Git auto-deployment is disabled for all branches by `web/vercel.json` (`git.deploymentEnabled: false`), and the GitHub integration deployment switch is disabled as a second guard (`github.enabled: false`, retained for Deploy Hook blocking). Keep existing deployments intact; do not re-enable automatic deployments.
+- The current source `web/vercel.json` declares `git.deploymentEnabled: false` and `github.enabled: false` (Deploy Hook guard), but this is **not yet verified as an effective live barrier**: the latest Vercel deployment is from 14 November 2026, while these locks were committed on 5 December, and the dashboard Root Directory/Git settings are not verified. Before any post-unpause push or Vercel event, confirm in the dashboard that Git auto-deploy is disabled and Root Directory is `web/`. Do not use a deployment to test the guard.
 - Netlify is a temporary **private branch-preview** target only. The owner-confirmed setup is site `eah-app`, `netlify-prod-lock` as the inert Production branch, `main` as the private branch deploy, Private/only-you access, and PR previews disabled. `netlify.toml` keeps `production` and `deploy-preview` contexts skipped. Treat the 13 December successful branch-deploy log as build evidence, not visual/Auth/DB QA; recheck UI state before any future provider setting change.
 - For a documentation-only commit that does not change `web/` or a real Netlify build input, include `[skip netlify]` in its commit message. This prevents an unnecessary branch-build attempt. Do not use the token when application code, dependencies, `netlify.toml`, or another build input changes; those commits must follow normal validation and deployment rules.
 - **Multi-commit push guard:** Netlify applies `[skip netlify]` in the most recent commit message to the entire multi-commit push. Use it only when every commit in that pushed group is documentation-only and no application/build-input change is awaiting deployment. The next commit pushed without the marker triggers a deploy including all skipped commits. Never leave a skip-marked HEAD when an app change needs to reach the private preview.
@@ -90,3 +90,7 @@ Documentation of material incidents is part of the task, not an optional follow-
 7. Report the exact SHA, changes, checks, unverified areas and safe test environment.
 
 A task is not done just because code was written. It is done after the relevant automated checks and isolated runtime/database checks pass.
+
+### Vercel guard verification status — 2026-12-13
+
+The Vercel repository-level deployment guard was added after the last observed Vercel deployment. Its existence in Git does not prove the dashboard is correctly rooted at web/ or that the live Git integration is disabled. Treat this as an open pre-deployment verification gate; do not create a test deployment.

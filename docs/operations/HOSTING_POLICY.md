@@ -54,3 +54,10 @@ The expected unpause is an account/Usage recheck only. It does not authorize a V
 - Browser visual/runtime QA on the private Netlify deployment remains open, including manifest response behavior and Service Worker activation/control.
 - Authentication and real buyer/merchant/admin database journeys remain unverified against isolated QA.
 - No Vercel build/deployment, manual workflow, secret change, DNS change, Supabase write or migration was performed during this preflight.
+
+## Vercel guard verification status — 2026-12-13
+
+- web/vercel.json received git.deploymentEnabled=false on 5 December 2026 at 19:55 UTC and github.enabled=false at 20:00 UTC (Deploy Hook guard).
+- The latest deployment returned by Vercel is Production READY from 14 November 2026 at 22:02 UTC, source SHA 62e152d3a1d834416a4a307a279a9403298fb18f. No deployment after these guard commits proves that the repository settings were consumed.
+- The Vercel project API response does not expose Root Directory or the current Git auto-deploy UI toggle. Expected Root Directory is web/, but it is not verified.
+- Gate: before any post-unpause push or Vercel event, inspect the project dashboard and confirm Root Directory web/, Git auto-deploy disabled, and deployment hooks disabled. No deployment should be created just to test these controls.

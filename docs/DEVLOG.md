@@ -325,3 +325,11 @@
 - كود EAH يولد الـmanifest في `web/app/manifest.ts`، والـmiddleware يفرض المصادقة فقط على بادئات `/account` و`/merchant` و`/admin` و`/notifications`؛ طلب الـmanifest لا يدخل مسار المصادقة.
 - مصدر 401 ما زال غير مؤكد دون Response Headers/Request ID. انتهاء جلسة Netlify SSO احتمال موثق من المزود، وليس سببًا مثبتًا لهذه الاستجابة.
 - تظل المعاينة Private. لا تُعطّل Site Protection ولا تضف استثناء مصادقة قبل فحص ترويسات Network، خصوصًا `Netlify-Site-Protection-Expires-In`.
+
+## [2026-12-13] EAH-024 — Vercel Git guard not yet empirically verified; workflow audit
+
+- Vercel config history shows git.deploymentEnabled=false committed 5 Dec 19:55 UTC and github.enabled=false at 20:00 UTC. Latest Vercel deployment was 14 Nov 22:02 UTC, SHA 62e152d3a1d834416a4a307a279a9403298fb18f; no deployment after these guard commits. Project API did not expose Root Directory or Git auto-deploy dashboard state. Treat the repository guard as configured source, not proven live barrier.
+- Current main adds the admin-health daily Cron at the 5 Dec config commit; it was not part of the last Vercel deployment. Current repository lists 7 daily Crons, while active deployment Cron inventory remains unverified.
+- Workflow audit: Dependabot weekly Monday 03:00 UTC, CodeQL weekly Monday 06:00 UTC; E2E, encrypted backup and dependency remediation are manual-only. E2E rejects primary Supabase; backup requires exact confirmation and produces encrypted read-only output; dependency remediation opens a PR and does not auto-merge. No workflow was manually triggered.
+- GitHub repo currently has no open PRs and main is unprotected (API protected=false). No ruleset/branch-protection change made. Reviewed workflow files contain no direct vercel deploy command.
+- No provider setting, deployment, CI run, secret or DB mutation performed.

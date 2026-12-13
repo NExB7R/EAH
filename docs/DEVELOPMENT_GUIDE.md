@@ -200,3 +200,7 @@ At the end of a task, update the relevant docs and report:
 - Next blockers before launch.
 
 Do not claim a full end-to-end pass unless the test actually covered create → owner linking (including ownerless) → image upload → publish → public search → public detail in an isolated environment.
+
+### Vercel source guard is not live-verification
+
+The source-level deployment guard in web/vercel.json was committed on 5 December 2026, after the last observed Vercel deployment on 14 November 2026. The Vercel API did not expose the current Root Directory or Git auto-deploy toggle. Before any post-unpause push/event, verify in the dashboard that Root Directory is web/ and Git auto-deploy/Deploy Hooks are disabled. Do not create a deployment to prove the setting.

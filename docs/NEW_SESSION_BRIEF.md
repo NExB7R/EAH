@@ -223,3 +223,9 @@ Current row counts for `ads`, `ad_campaigns`, `ad_creatives`, `ad_events`, `ad_s
 - `docs/TEST_ENVIRONMENT.md` and `docs/qa/README.md` — controlled QA/backup workflow.
 - `docs/QUALITY_GATES.md` and `.github/workflows/quality.yml` — automated quality gates.
 - `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md`, `docs/DEVLOG.md` — debt and history. Historical notes are superseded by the latest dated audit when they conflict.
+
+## Vercel lock/automation verification — 2026-12-13
+
+- The Git guard in web/vercel.json was committed 5 Dec, after the last Vercel Deployment on 14 Nov. Its live effect is not proven; Dashboard Root Directory (web/) and Git auto-deploy status must be checked before any post-unpause event.
+- Current main contains 7 daily Cron definitions including admin-health added 5 Dec; the last deployed build predates that job. Dashboard Cron inventory is still open.
+- Dependabot and CodeQL have weekly GitHub schedules; E2E/backup/dependency-remediation are manual-only. No workflows were manually triggered. Main is currently unprotected; do not change without owner approval.

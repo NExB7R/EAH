@@ -69,7 +69,8 @@
 - [ ] إعادة قراءة Netlify Usage/Activity قبل أي Build آخر؛ لا تكرر Builds لمجرد فحص ملفات لا تغيّر التطبيق.
 
 **Vercel — الحالة الموثقة حتى 13 ديسمبر**
-- [x] `web/vercel.json` يعطل Git auto-deployment وGitHub Deploy Hooks؛ لا تزل أي قفل.
+- [x] `web/vercel.json` يعلن `git.deploymentEnabled=false` و`github.enabled=false` في المصدر.
+- [ ] **مانع تحقق P1:** آخر Vercel Deployment بتاريخ 14 نوفمبر يسبق Commit القفلين في 5 ديسمبر؛ لذلك لم تُثبت فعاليتهما على مشروع Vercel. قبل أي push/event بعد رفع الإيقاف، تحقق من Dashboard أن Root Directory=`web/` وأن Git auto-deploy وDeploy Hooks معطلان. لا تنشئ Deployment تجريبيًا.
 - [x] المشروع `eah` على Hobby، وواجهة API أعادت `live=false`. أحدث Deployment مسترجع Production READY بتاريخ 14 نوفمبر 2026؛ لا يوجد Deployment أحدث في السجل الذي تمت مراجعته.
 - [x] توثيق حادثة Deployment quota التاريخية منفصلًا عن إيقاف Fluid Active CPU الحالي.
 - [ ] بعد 15 ديسمبر 00:00: أعد قراءة حالة الإيقاف وكل عدادات Usage/limits؛ لا تنشئ Deployment.
