@@ -82,11 +82,11 @@ Feature = DB + UI + Test.
 
 ---
 
-## 9. تجاهل Vercel pause
+## 9. افتراض عودة Auto-deploy بعد رفع إيقاف Vercel
 
-خطأ: "Deploy to production" — Vercel paused حتى 15 ديسمبر.
+خطأ: اعتبار 15 ديسمبر إذنًا للنشر أو الاعتقاد أن Auto-deploy سيعود تلقائيًا بمجرد رفع الإيقاف.
 
-الصحيح: Development local. Commits to GitHub. Auto-deploy when Vercel resumes.
+الصحيح: 15 ديسمبر 2026 الساعة 00:00 بتوقيت القاهرة موعد لإعادة قراءة حالة الحساب وUsage فقط. لا Preview ولا Production ولا CLI Deploy ولا DNS. تحقق أولًا من Root Directory وGit auto-deploy وDeploy Hooks في Dashboard؛ آخر Deployment يسبق Commit القفل الموجود في المستودع. لا تفترض أن إعدادات المصدر وحدها ثبتت فعاليتها.
 
 ---
 

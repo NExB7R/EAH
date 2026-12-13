@@ -2,7 +2,7 @@
 
 > منصة اكتشاف محلية مصرية — تبدأ من شبين القناطر والقرى حواليها.
 
-**آخر تحديث:** 2026-12-04  
+**آخر تحديث:** 2026-12-13  
 **الإصدار:** v2.0
 
 ## إيه EAH؟
@@ -31,7 +31,7 @@
 | Styling | CSS Modules |
 | Backend | Supabase (Postgres + Auth + Storage + Realtime) |
 | Images | Cloudinary |
-| Hosting | Netlify Free (temporary private `main` branch preview only; connection pending); Vercel Git auto-deploy disabled; Production requires explicit owner approval |
+| Hosting | Netlify Free private QA Branch Deploy from `main`; Vercel migration preflight in progress; no automatic/public Production release without verified guards and explicit owner approval |
 | Push | Web Push (VAPID) |
 
 ## طريقة العمل

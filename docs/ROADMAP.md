@@ -1,3 +1,8 @@
+> **خطة تاريخية من 2026-09-24 — ليست Runbook تشغيلية حالية.**
+> مراحل المدة والـDeployments في هذه الوثيقة لا تعكس حالة EAH الحالية. مرجع التنفيذ والإطلاق الحالي هو `docs/LAUNCH_PLAN.md` و`docs/LAUNCH_CHECKLIST.md`، وسياسة الاستضافة في `docs/operations/HOSTING_POLICY.md`. تجاهل أي تعليمات قديمة عن Vercel Preview لكل Push أو Auto-deploy؛ لا يوجد Deploy دون موافقة مستقلة من المالك.
+
+---
+
 # 🗺️ EAH — ROADMAP.md
 
 > خطة تنفيذ على 12 أسبوع — 3 مراحل × 4 أسابيع.
@@ -417,14 +422,13 @@
 كل يوم لازم ينتهي بـ:
 - typecheck نظيف
 - commit واضح
-- push للـ main
-- Preview على Vercel
-- لا regressions
+- commit/push إلى main بعد مراجعة التغيير وفحوص المصدر/CI.
+- لا Vercel Preview تلقائي؛ لا Regression.
 
-### قاعدة 3: Deploy Rules
-- Preview على كل push (تلقائي)
-- Production فقط في نهاية كل أسبوع (بعد موافقة صريحة)
-- Tag في نهاية كل مرحلة
+### قاعدة 3: Deploy Rules (superseded by current hosting policy)
+- لا Preview على كل Push ولا Auto-deploy.
+- أي Preview/Production يحتاج طلبًا صريحًا من المالك، وبعد التحقق من عزل QA والأسرار والحصص وحواجز Dashboard.
+- لا يوجد إطلاق أسبوعي أو نشر تلقائي؛ استخدم GitHub CI حتى اعتماد الاستضافة.
 
 ### قاعدة 4: الملفات الممنوعة
 ممنوع تعديل أي من دول بدون تصريح خاص:

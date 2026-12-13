@@ -1,3 +1,9 @@
+> **HISTORICAL SNAPSHOT — NOT CURRENT RELEASE STATUS (2026-10-21).**
+> This was an initial audit before later fixes and CI recovery. Its statements about open PRs #26/#27, Vercel build-rate-limit, failed runner provisioning, and the absence of a successful current-head build are historical and are not current status.
+> For current state, use `docs/LAUNCH_CHECKLIST.md`, `docs/operations/HOSTING_POLICY.md`, `docs/PROGRESS.md` and `docs/ERROR_REGISTER.md`. The latest recorded app-code CI result is SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`; the RLS/pgTAP database job was skipped because isolated QA does not exist. No Vercel deployment or database write is authorized by this document.
+
+---
+
 # EAH — Whole-platform launch audit
 
 **Snapshot date:** 2026-10-21  

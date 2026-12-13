@@ -1,3 +1,7 @@
+> **Historical lessons compendium.** Some older entries below describe earlier Vercel/Netlify plans and are not active deployment instructions. Current release authority is `AGENTS.md`, `docs/operations/HOSTING_POLICY.md` and `docs/LAUNCH_CHECKLIST.md`. Never create Vercel Preview/Production, upgrade a plan, or auto-deploy just because the pause expires.
+
+---
+
 # EAH — LESSONS.md
 
 > كل تجربة فاشلة + السبب + الحل.
@@ -135,7 +139,7 @@
 
 **السبب:** معالج قديم مش بيدعم بعض التعليمات.
 
-**الحل:** Vercel Preview فقط للـ build.
+**الحل الحالي:** استخدم GitHub CI أو بيئة محلية مدعومة. لا تستخدم Vercel Preview كحل لـSIGILL أو كاختبار بناء؛ أي Preview يحتاج موافقة مستقلة وبعد عزل أسرار/قاعدة QA.
 
 ---
 
@@ -171,13 +175,11 @@
 
 ---
 
-### 4.5 Vercel Hobby = ممنوع تجاري
+### 4.5 Vercel Hobby — Limits and owner-controlled budget
 
-**المشكلة:** EAH منصة تجارية (إعلانات + باقات).
+**الملاحظة:** الخطة المجانية لها حدود استخدام فعلية، وقد توقف الفريق عند تجاوز حد من الحدود (كما حدث مع Fluid Active CPU وحادثة معدل Deployments).
 
-**الخطر:** Vercel يقفل الحساب لو اكتشف.
-
-**الحل:** Vercel Pro ($20/شهر) أول ما تبدأ تربح.
+**القاعدة الحالية:** لا تفترض أن النشاط التجاري وحده يفرض ترقية، ولا تقترح Pro أو أي إنفاق تلقائي. راجع شروط الخطة والحصص الحالية، ثم القرار المالي للمالك. لا تختبر عبر Deployments متكررة.
 
 ---
 
@@ -419,10 +421,10 @@ cat file.tsx
 - git status --short.
 - فحص CSS ({ = }).
 
-### 12.2 قبل deploy
-- git push بنجاح.
-- Vercel deploy Ready.
-- اختبار على Chrome.
+### 12.2 قبل أي Deploy معتمد
+- يلزم طلب صريح منفصل من المالك لتحديد الهدف (Preview أو Production).
+- تحقق من أسرار البيئة والعزل والحصص والحواجز اليدوية؛ لا تعتبر عودة Vercel إذنًا.
+- بعد Deployment مصرح به فقط: افحص الحالة وسجل SHA واختبر المتصفح؛ لا تنشئ Deploy لمجرد إتمام Checklist.
 
 ### 12.3 عند المشاكل
 - جرب متصفح تاني (مش Firefox بس).

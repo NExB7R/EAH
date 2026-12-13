@@ -1,6 +1,6 @@
 # EAH — Development Rules
 
-> اقرأ هذا قبل أي تعديل. آخر تحديث: 2026-11-11
+> اقرأ هذا قبل أي تعديل. آخر تحديث: 2026-12-13
 
 ---
 
@@ -207,6 +207,7 @@ Features:
 - لا "DB complete" بدون UI
 
 Vercel:
-- Paused حتى 2026-12-15
-- Development local
-- Commits to GitHub → auto-deploy on return
+- الموعد المتوقع لرفع الإيقاف: 15 ديسمبر 2026 الساعة 00:00 بتوقيت القاهرة؛ هذا فحص Usage/حالة فقط وليس إذن نشر.
+- لا Auto-deploy مفترض عند العودة؛ آخر Deployment يسبق Commit قفل المصدر، وRoot Directory/Git settings في Dashboard غير مؤكدة.
+- راجع Dashboard قبل أي push/event: Root Directory=`web/`, Git auto-deploy disabled, Deploy Hooks disabled.
+- لا Preview/Production/CLI Deploy كاختبار؛ استخدم GitHub CI والفحوص المصدرية.
