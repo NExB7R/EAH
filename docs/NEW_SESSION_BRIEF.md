@@ -1,6 +1,7 @@
 ## Vercel migration preflight — latest, 2026-12-13
 
-- Owner expects the Vercel Hobby pause to end at **00:00 Cairo time on 15 December 2026**. This is only a status/Usage recheck, not permission to deploy or migrate.
+- Owner expects the Vercel Hobby pause to end at **00:00 Cairo time on 15 December 2026**.
+- Separate past quota incident: about 100 branch previews plus ~20 main pushes exhausted the Hobby deployment allowance; a 3 Nov preview request also returned 402 `api-deployments-free-per-day`. Never deploy/redeploy/Preview/CLI/hooks as diagnostics. This is only a status/Usage recheck, not permission to deploy or migrate.
 - Latest reviewed `main` before this documentation bundle: `ece4c0afa509ca48d0918916495083400a23c8ad`; latest application code: `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.
 - `web/vercel.json` blocks Git auto-deployment and GitHub deployment hooks. Keep both disabled. No Vercel deploy/build/Preview has been triggered.
 - Vercel environment metadata includes `SUPABASE_SERVICE_ROLE_KEY` for Production, Preview and Development. Values were not read. Preview remains blocked until scope/QA isolation is resolved; do not connect Preview to primary EAH DB.

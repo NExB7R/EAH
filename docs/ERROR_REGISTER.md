@@ -1,3 +1,15 @@
+## HOST-VERCEL-DEPLOY-RATE-LIMIT-HISTORY-01 — 2026-12-13
+
+**الأولوية: P2 — الحالة: HISTORICAL INCIDENT RECORDED; PREVENTION POLICY ACTIVE.**
+
+- **حادثة أكتوبر:** `docs/AI_PLAYBOOK.md` يسجل أن دفعة تطوير واحدة أنشأت نحو 100 preview deployment من branch redesign/admin-control-center إضافة إلى نحو 20 push إلى `main`; بعدها حُجب Production لمدة 24 ساعة بسبب Hobby deployment quota. هذا سجل تاريخي للمشروع، وليس تفسيرًا لإيقاف Fluid Active CPU الحالي.
+- **حادثة 3 نوفمبر:** سجل `docs/ERROR_REGISTER.md` القديم يوثق استجابة HTTP 402 باسم `api-deployments-free-per-day` و`retryAfter=86400` عند طلب Preview على SHA `31f9bbe`. ظل آخر Production deployment ظاهرًا READY. هذا يثبت أن حد عدد Deployments سبق أن منع التجارب/النشر في المشروع.
+- **التمييز:** deployment-rate limit يحكم عدد طلبات إنشاء Deployment، بينما إيقاف نوفمبر الحالي حسب لقطة المالك بسبب Fluid Active CPU fair-use. لا تدمج المؤشرين ولا تستنتج أن أحدهما سبب الآخر.
+- **الوقاية:** أبقِ `git.deploymentEnabled=false` و`github.enabled=false`; اجمع تغييرات التطوير في commits قليلة ومراجعة؛ لا تستخدم Preview أو CLI أو redeploy أو Deploy Hook كاختبار. راجع العداد وحدود الفريق من Usage قبل أي نشر واحد معتمد.
+- **الحالة الحالية:** لم يتم تشغيل Deployment أو طلبه في مراجعة 13 ديسمبر. آخر Deployment مسترجع يعود إلى 14 نوفمبر. يلزم إعادة فحص حدود الفريق عند 15 ديسمبر 00:00 القاهرة؛ الموعد ليس إذنًا للنشر.
+
+---
+
 ## HOST-VERCEL-PREVIEW-SECRET-SCOPE-01 — 2026-12-13
 
 **الأولوية: P1 — الحالة: OPEN / PRE-DEPLOYMENT ISOLATION BLOCKER; METADATA-ONLY REVIEW.**

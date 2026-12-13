@@ -1,7 +1,8 @@
 ## Vercel migration preflight — 2026-12-13
 
 - **Current reviewed baseline:** `main` was `ece4c0afa509ca48d0918916495083400a23c8ad` before this docs update; latest application code SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.
-- **Owner-supplied pause:** Hobby pause is scheduled to end 15 Dec 2026 at 00:00 Cairo time after Fluid Active CPU fair-use pause. Recheck status and Usage only; this is not deployment permission.
+- **Owner-supplied pause:** Hobby pause is scheduled to end 15 Dec 2026 at 00:00 Cairo time after Fluid Active CPU fair-use pause.
+- **Separate deployment-rate incident:** the project previously hit Hobby deployment quota after ~100 branch previews plus ~20 `main` pushes, and received 402 `api-deployments-free-per-day` on 3 Nov. Do not treat this as the cause of the present CPU pause; both controls remain relevant. Recheck status and Usage only; this is not deployment permission.
 - **Vercel safety:** `web/vercel.json` disables Git deployment and GitHub hook deployment. Keep these disabled. Latest inspected deployment is from 14 Nov 2026; no new deployment has been created.
 - **Preview blocker:** Vercel variable inventory (35 metadata records, no values decrypted) shows `SUPABASE_SERVICE_ROLE_KEY` targeted to Production, Preview and Development. Verify target scopes and isolate QA before any Preview; no independent QA Supabase is currently confirmed.
 - **CPU risk:** global order housekeeping executes from buyer, seller and admin page rendering; this may add function CPU but has not been proven to cause the account pause. Preserve behavior until a safe tested replacement exists.
