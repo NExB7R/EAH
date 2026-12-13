@@ -1,88 +1,56 @@
-# EAH temporary hosting policy — 2026-12-06
+# EAH hosting and release policy — reviewed 2026-12-13
 
-## Purpose
-Use Netlify Free only as a temporary private QA runtime while EAH remains pre-launch. Keep the existing Supabase project and data in place. Do not move production data, change the primary domain, or introduce a public release.
+## Purpose and current state
+
+EAH remains pre-launch. Netlify Free is the temporary, private QA runtime for the `main` branch. Vercel is retained as the intended next host, but its Hobby team was paused for Fluid Active CPU fair-use from 15 November 2026 until the owner-supplied expected unpause time of **00:00 Cairo time on 15 December 2026**.
+
+The expected unpause is an account/Usage recheck only. It does not authorize a Vercel build, Preview, Production deployment, migration, domain alias, DNS change, or public launch.
 
 ## Non-negotiable release controls
-- No Netlify Production publish or Vercel Production deployment unless the owner explicitly requests a public release.
-- A successful build, a QA preview, or the 2026-12-16 review date does not authorize Production publishing.
-- Keep Vercel configured but do not trigger, promote, or alias a Production deployment.
-- Never enable all-branch deployment. The only QA Branch Deploy permitted is `main`.
-- Do not change DNS, primary domains, or public routing.
-- Do not trigger paid upgrades or enable paid features.
-- Do not add, print, commit, or share environment secrets in Git.
 
-## Netlify build configuration
-- Site name: `eah-app`; temporary site address: `eah-app.netlify.app`.
-- Application base directory: `web/`.
-- Build command: `npm run build`.
-- Next.js output directory: `.next`.
-- Node.js build runtime: 22.
-- Use Netlify's automatically managed Next.js/OpenNext adapter; do not pin an adapter version unless a verified compatibility issue requires it.
-- The first import build ran in `production` context despite the repository ignore guard. UI branch controls are mandatory; do not rely on TOML comments or ignore configuration alone.
-- The Netlify UI now has Production branch `netlify-prod-lock`; do not push or merge application changes to this inert branch.
-- The intended Branch deploy allowlist is **Only the branches I choose**, with `main` as the sole permitted branch. The Netlify dashboard still needs this selection changed from the previously observed `netlify-qa` entry.
-- Keep the site and previews Private.
-- The owner confirmed enabling **Lock production deploys to Git**. This restricts the allowed source of Production publishing; it is not the same as disabling auto-publishing of Git Production deploys.
-- The Manage summary still showed `auto publishing on`, while the site showed `Not published yet`. There is no published Production version to lock. The inert Production branch is therefore a required additional control; never push to it or press Publish.
-- The owner confirmed Pull Request previews are now disabled.
-- Keep a single application source branch. The repository now sets `NEXT_PUBLIC_SITE_URL=https://main--eah-app.netlify.app` in the `main` Netlify context and adds `X-Robots-Tag: noindex, nofollow, noarchive` to non-production Netlify responses. Once required runtime variables are saved, change Netlify's sole allowed Branch Deploy from `netlify-qa` to `main`. Keep Production branch `netlify-prod-lock`; do not select All branches.
-- Do not synchronize or merge the stale `netlify-qa` branch into `main`; all application work remains on `main`. Retire `netlify-qa` only after the Netlify UI is confirmed to use `main` and a successful QA preview has been verified.
+- Do not create, trigger, promote, alias, or roll back a public Production deployment on any provider unless the owner explicitly requests public release.
+- Keep Vercel Git auto-deploy and GitHub Deploy Hooks disabled. The repository guard lives in `web/vercel.json` (`git.deploymentEnabled=false`, `github.enabled=false`).
+- No Vercel CLI deploy, Preview, redeploy, manual deployment or test deployment. The project has a historical Hobby deployment-rate incident in addition to the current Fluid Active CPU pause.
+- Do not create Vercel sandboxes or other billable resources as a substitute for local/CI testing.
+- Do not upgrade a plan, enable paid add-ons, buy credits, enable auto-recharge, or alter billing.
+- No DNS, domain, alias, custom-domain or public-routing changes.
+- Do not mutate Supabase Auth, database, Storage, RLS, data or migrations as part of host preparation.
+- Keep all real credentials out of Git, documentation, chat, screenshots and logs.
 
-## Access, permissions, and secrets
-- Dashboard verified: **Who can see it = Private · only you**; **Team permissions = Only you**.
-- The Previews section also showed **Private · only you**.
-- At last observation, Netlify showed Free plan and `0 of 300 credits used`; no environment variables had been configured.
-- Required runtime environment inventory is in [NETLIFY_QA_ENVIRONMENT.md](./NETLIFY_QA_ENVIRONMENT.md). Actual secret values must be added only through Netlify's private Keys and secrets UI and scoped to the `main` branch context.
-- Never copy secrets into this document, Git, screenshots, or chat.
-- Supabase remains the existing EAH project; no data migration or database modification is part of this hosting change.
+## Netlify temporary QA runtime
 
-## Build incident — 2026-12-05
-- The owner pressed `Start building`; Netlify created Version 0 from `main`, in `production` context.
-- Dependency installation and Next.js/Webpack compilation succeeded. The build failed during TypeScript validation with an unbound `growth` identifier in the analytics page and an incorrect assumption about the Supabase nested plan relation shape.
-- GitHub Quality Gate run `47572385617` passed on the code commit containing the current source and environment-key changes: TypeScript, Webpack Build, ESLint, Prettier, Stylelint, QA fixture safety tests, unit tests, production dependency audit, Knip, and jscpd all succeeded. CodeQL `47572385537`, Invariants `47572385577`, and Context Map `47572385559` also passed.
-- The RLS job in that Quality Gate was **skipped**, because no dedicated non-production Supabase database was configured. This is not an RLS pass; no migrations or database writes were run.
-- The Netlify Branch Deploy has not yet been run on the current code. Source CI success does not authorize Publish or Production release.
-- The detailed record is in [NETLIFY_BUILD_INCIDENT_2026-12-05.md](./NETLIFY_BUILD_INCIDENT_2026-12-05.md).
-- No successful deploy or Publish action is evidenced. The site still showed `Not published yet`.
-- The supplied build log does not establish actual credit consumption; review Usage/Activity before and after the next deliberate QA build.
+- Site: `eah-app`; private branch URL: `https://main--eah-app.netlify.app`.
+- App root/build base: `web/`; build command: `npm run build`; output: `.next`; Node build runtime: 22.
+- Repository config `netlify.toml` skips the `production` and `deploy-preview` contexts, while the intended QA source is `main` branch deploy only.
+- The owner has confirmed the production branch lock `netlify-prod-lock`, private visibility (only the owner), and disabled pull-request previews. Recheck UI controls before any future provider setting change; never weaken the repository guard to force a build.
+- Owner-provided 13 December log confirms a `branch-deploy` from `refs/heads/main`: Build ID `6b1dbd9292c0f358d66a3b11`, Deploy ID `6b1dbd9292c0f358d66a3b13`; Next.js 16.5.0 / Netlify Next runtime 5.16.10 built successfully, and the log reported `Site is live`. The log did not include the exact source SHA; it verifies build/deploy execution, not visual, auth, database or full runtime behavior.
+- Keep `main` as the only permitted non-production branch. Do not use `netlify-qa` or `netlify-prod-lock` for application work.
+- Before any additional Netlify build, compare the commit's changed paths with `web/` and the base config. Docs-only commits must use `[skip netlify]`; do not force-build when Netlify correctly reports no content change.
+- Monitor Netlify credit usage and runtime compute independently; do not assume that a branch build or preview request is cost-free in every usage category.
 
-## Branch state and next QA gate
-- GitHub repository: `NExB7R/EAH`; default branch: `main`.
-- Netlify's GitHub App is limited to the EAH repository.
-- `netlify-qa` is an older branch and is no longer the deployment source. Do not merge it into `main` or sync it forward.
-- The only Branch Deploy to configure is `main`; Production remains `netlify-prod-lock`. Netlify's documented URL pattern gives `https://main--eah-app.netlify.app`.
-- Adding/switching the selected preview branch may trigger a new Branch Deploy. Save and review all runtime variables first, then switch the allowlist to `main` and verify the deployed URL and exact branch SHA.
-- Do not press Publish or promote the branch deploy to Production.
+## Vercel migration preflight
 
+- Project: `eah`, team `eah-74a0`, project ID `prj_Wat1k5gK0vWXRi0n9bMhpQD20j9T`. Framework: Next.js. Project runtime setting observed via API: Node 24.x.
+- Project response showed `live=false`; latest deployment returned by the read-only inventory was Production READY on 14 November 2026. No newer Vercel deployment was observed during the 13 December preflight.
+- Keep Vercel deployment guards in `web/vercel.json`; do not rely on `live=false` alone as a release control.
+- Dashboard Root Directory, Ignored Build Step, environment target scopes and some build settings were not returned by the read-only project response. Verify them in the dashboard before a separately approved deployment. Expected Root Directory is `web/`; `web/scripts/ignore-vercel-build.sh` exists but is not proven to be configured in the dashboard.
+- A read-only environment inventory listed 35 variable records. No secret values were decrypted. `SUPABASE_SERVICE_ROLE_KEY` targets Production, Preview and Development; Preview/Development are blocked until an isolated QA project and dedicated QA service-role key are confirmed. Never expose the primary EAH Service Role key to a Preview or Development deployment.
+- `NEXT_PUBLIC_SITE_URL` takes precedence over Vercel's system URL variables in application canonical URL construction. Verify its actual Production value and target scopes securely before deployment; do not print or paste the value into Git/chat.
+- QA fixture display for buyer/merchant roles is explicitly bound to the exact private Netlify host in `web/lib/data/published-business-pool.ts`. A Vercel Preview will not inherit that access. Do not broaden the host allowlist or expose test fixtures on Vercel until an isolated QA environment and access policy are approved.
+- Current source uses Node 24 in GitHub CI and Vercel, while Netlify builds on Node 22. Both satisfy Next.js 16's Node 20.9+ minimum. Keep the Vercel/CI match; do not change Node without a demonstrated incompatibility.
+- Seven Cron definitions are present in `web/vercel.json`; all are daily. Three separate definitions call the review-reminder path at 10:00, 15:00 and 20:00 UTC. No Hobby schedule violation is confirmed; leave schedules unchanged pending product/behavior review.
 
-## Preview indexing guard — 2026-12-06
-- Netlify Branch Deploys do not automatically receive `X-Robots-Tag: noindex`; `web/next.config.ts` now adds `noindex, nofollow, noarchive` whenever `NETLIFY=true` and `CONTEXT` is not `production`.
-- Keep Netlify project and preview visibility at **Private · only you**. The response header is defense-in-depth, not a replacement for access control.
-- `netlify.toml` sets the stable canonical URL only for the `main` Branch Deploy context. This is not a secret and does not configure runtime credentials.
+## Resource and incident controls
 
-## Temporary cost policy
-- Stay on Netlify Free.
-- Netlify's current credit-based plan documentation says Branch Deploys and Deploy Previews themselves do not consume deploy credits; compute used by preview functions/server runtime is still metered. Review actual Usage/Activity rather than assuming every preview build is free in all respects.
-- Avoid repeated remote builds. Run one deliberate QA build only after all privacy, branch, environment, and code checks are ready.
-- Review remaining credits and Activity after that test.
+- Distinguish the current Fluid Active CPU fair-use pause from the historical deployment-rate incident. Neither is proven to have caused the other.
+- Historical repository records document a Hobby deployment-rate block after many branch previews and `main` pushes, plus a 3 November 2026 HTTP 402 `api-deployments-free-per-day` response. No Preview/redeploy/CLI deploy/Deploy Hook may be used as a diagnostic test.
+- Global order housekeeping currently runs from buyer, merchant and admin page requests using Service Role. This is a potential Active CPU source, not a proven cause of the November pause. Do not remove it until a safe replacement preserves order delivery/reminder semantics and has concurrency/idempotency tests on isolated QA.
+- See `docs/RESOURCE_BUDGET.md` and `docs/ERROR_REGISTER.md` for the evidence, scope and incident history.
 
-## Review date
-On **2026-12-16**, review Netlify Free usage, QA results, and Vercel availability. Prepare a recommendation only. Do not perform any transfer, Production deployment, promotion, DNS change, Supabase migration, or public release without the owner's explicit request.
+## Verification boundaries
 
-
-## Verified contradiction from the 2026-12-06 Netlify log
-
-- The latest supplied log processed refs/heads/main in production context and executed the [context.production].ignore command, returning 0. Netlify explicitly said it was returning early from the build. No app build ran.
-- This contradicts the earlier record that netlify-prod-lock was the Production branch while main was enabled only as a Branch Deploy. The log is current execution evidence; the UI state must be re-opened and verified rather than trusting the prior record.
-- Do not remove or weaken the production ignore guard to force a build. The safe fix is to make the Netlify UI Production branch exactly netlify-prod-lock and allow only main as Branch Deploy.
-- After saving, require a new deploy log that explicitly uses branch-deploy context and successfully runs npm run build. Do not click Publish or promote the deploy.
-- Detailed incident: NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md.
-
-## Runtime secrets are distinct from build secrets — 2026-12-06
-
-- A prior check of `env:list --context branch-deploy --scope builds --json` confirmed key availability to Builds only. It did not verify runtime Functions access.
-- Netlify documentation states that serverless Functions/Netlify Server need environment variables in the `Functions` scope; `Builds` alone is available only during build. Netlify docs currently list granular scopes as a Pro/Enterprise feature, while EAH is intended to remain on Free.
-- For EAH, the three server keys (`SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) must be available to the Functions runtime and remain secret. The two `NEXT_PUBLIC_SUPABASE_*` values and `NEXT_PUBLIC_SITE_URL` need build scope. If the Free UI offers only default all-scope variables, use that for the private `branch-deploy` context; do not upgrade the plan to gain granular scopes.
-- Do not treat a successful build as runtime proof. The next approved private Branch Deploy must also verify read-only Supabase access and an Upstash-backed guarded request before E2E work. Do not call write operations during this check.
-- Official Netlify documentation: Environment Variables Overview, Environment Variables and Serverless Functions, and Build Environment Variables.
+- GitHub quality, UI smoke, CodeQL and invariants passed on application SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.
+- The database/RLS/pgTAP job skipped its DB checks because no dedicated non-production Supabase database is configured. Skipped is not pass.
+- Browser visual/runtime QA on the private Netlify deployment remains open, including manifest response behavior and Service Worker activation/control.
+- Authentication and real buyer/merchant/admin database journeys remain unverified against isolated QA.
+- No Vercel build/deployment, manual workflow, secret change, DNS change, Supabase write or migration was performed during this preflight.

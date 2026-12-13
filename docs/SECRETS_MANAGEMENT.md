@@ -31,8 +31,8 @@
 ## 2. أماكن التخزين
 
 - **محليًا:** `web/.env.local` فقط؛ الملف مستثنى من Git.
-- **Netlify QA:** عبر Manage → Keys and secrets، مع تقييد القيم بفرع `netlify-qa` وعدم إتاحتها لسياق Production أو Deploy Previews.
-- **Vercel:** تظل متغيراته تحت إعداداته الحالية؛ لا نسخ أو حذف أو تدوير لأي مفتاح قائم دون قرار انتقال مستقل.
+- **Netlify QA:** عبر Manage → Keys and secrets، مع تقييد القيم بفرع `main` في سياق `branch-deploy` فقط. لا تضع مفاتيح QA في Production أو Deploy Previews، ولا تستخدم بيانات EAH الأساسية لأغراض QA.
+- **Vercel:** لا تنسخ أو تحذف أو تدوّر أي مفتاح دون قرار انتقال مستقل. جرد 13 ديسمبر (دون فك التشفير) أظهر أن `SUPABASE_SERVICE_ROLE_KEY` يستهدف Production/Preview/Development؛ Preview وDevelopment ممنوعان حتى إنشاء مشروع QA منفصل ومفتاح QA مخصص، ولا يجوز إتاحة مفتاح قاعدة EAH الأساسية لهما.
 - **Git:** `web/.env.example` للأسماء والقيم الوهمية فقط. يمنع وضع أسرار حقيقية في أي ملف committed.
 
 ## 3. متغيرات لا تُنقل إلى Netlify

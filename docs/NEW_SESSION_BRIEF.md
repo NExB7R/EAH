@@ -1,3 +1,10 @@
+
+## Hosting runbook correction — 2026-12-13
+
+- Current authority: `docs/operations/HOSTING_POLICY.md`. `docs/MIGRATION_GUIDE.md` has been marked historical; do not follow its obsolete auto-deploy/Preview-on-every-push directions.
+- Netlify env docs now specify the private `main` branch-deploy context, not stale `netlify-qa`.
+- Buyer/merchant QA fixture preview is pinned to the exact Netlify host and stays closed on Vercel Preview until isolated QA DB/credentials exist. `NEXT_PUBLIC_SITE_URL` overrides Vercel URL variables; inspect securely before approved deployment.
+- Docs-only correction; no deployment/build/secret or Supabase mutation.
 ## Vercel migration preflight — latest, 2026-12-13
 
 - Owner expects the Vercel Hobby pause to end at **00:00 Cairo time on 15 December 2026**.

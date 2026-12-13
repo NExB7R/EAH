@@ -1,3 +1,12 @@
+
+## [2026-12-13] EAH-023 — stale hosting/runbook correction and QA-origin preflight
+
+- Replaced `docs/operations/HOSTING_POLICY.md` with the verified 13 Dec state for private Netlify branch QA, Vercel project pause/locks, deployment quotas, environment scopes, unverified dashboard settings, test limitations and deployment prohibition.
+- Marked `docs/MIGRATION_GUIDE.md` (last updated 24 Sep) as a historical reference because it still claimed Vercel Production was live, auto-deploy ran on every push and Preview should be created for every push.
+- Corrected `docs/SECRETS_MANAGEMENT.md` from the stale `netlify-qa` scope to the private `main` branch-deploy context and documented Preview/Development isolation risk without exposing values.
+- Recorded `HOST-VERCEL-QA-PREVIEW-ORIGIN-01`: ordinary buyer/merchant QA fixture preview is hard-coded to the Netlify host; Vercel Preview remains closed until isolated QA is approved. `NEXT_PUBLIC_SITE_URL` overrides Vercel system URLs and its value was not read.
+- The first documentation assembly hit a non-matching heading before creating a tree/commit; no partial repo change occurred. The corrected bundle uses a full file replacement plus appended records.
+- Docs-only commit; `[skip ci] [skip netlify]`. No build, deploy, secret, database or provider setting change.
 ## [2026-12-13] EAH-022 — Vercel migration preflight and quota-safety review
 
 - **الهدف:** تجهيز النقل من Netlify إلى Vercel مع منع Production/Preview التجريبي وحماية حصة Hobby. هذه مراجعة مصدر وMetadata فقط، وليست تجربة نشر.

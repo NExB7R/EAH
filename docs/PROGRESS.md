@@ -1,3 +1,10 @@
+
+## Hosting runbook correction — 2026-12-13
+
+- Replaced the stale 6 Dec hosting policy and marked the 24 Sep migration guide as historical; old directions to auto-deploy on every push or use Vercel Preview for testing are explicitly superseded.
+- Corrected Netlify env scope docs to the `main` private branch-deploy context.
+- Vercel ordinary buyer/merchant fixture preview is currently Netlify-host-only; do not broaden it until dedicated QA DB/credentials exist. Review `NEXT_PUBLIC_SITE_URL` privately because it overrides Vercel system origins.
+- No app source, secrets, deployment or database behavior changed.
 ## Vercel migration preflight — 2026-12-13
 
 - **Latest main before this documentation bundle:** `ece4c0afa509ca48d0918916495083400a23c8ad`. Latest verified application code: `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.

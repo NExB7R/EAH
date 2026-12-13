@@ -1,3 +1,26 @@
+## HOST-VERCEL-QA-PREVIEW-ORIGIN-01 — 2026-12-13
+
+**الأولوية: P1 — الحالة: OPEN / PRIVATE QA MIGRATION BLOCKER; FAIL-CLOSED BY CURRENT CODE.**
+
+- `canPreviewQaHomepage()` in `web/lib/data/published-business-pool.ts` permits the public QA fixture preview for ordinary buyer/merchant roles only when configured origin and request Host exactly equal `https://main--eah-app.netlify.app` / `main--eah-app.netlify.app`. A Vercel Preview host will not match. A `super_admin` session and explicit local-development opt-in are separate allowed paths.
+- `getAdminQaPreviewData()` invokes Service Role readers only after this gate passes. Therefore the ordinary-role QA preview is expected to remain closed on Vercel; do not broaden the hostname allowlist as a quick fix.
+- The exact `NEXT_PUBLIC_SITE_URL` value was not read from Vercel. `web/lib/site-config.ts` gives it precedence over `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL`; a stale Netlify value could therefore produce incorrect canonical URLs/metadata on Vercel if configured for that deployment.
+- **Required before approved migration:** decide whether QA fixture preview should stay disabled on Vercel or be moved to an isolated QA host and dedicated QA Supabase credentials; audit `NEXT_PUBLIC_SITE_URL` targets/values securely in the dashboard; confirm `VERCEL_ENV`/robots/sitemap behavior and browser metadata. Never reveal env values in Git/chat.
+- **Verification:** source review only; no env values decrypted, no Preview created, no fixture data read/written or exposed, and no deployment performed.
+
+---
+
+## HOSTING-POLICY-STALE-RUNBOOK-01 — 2026-12-13
+
+**الأولوية: P1 — الحالة: FIXED IN DOCUMENTATION.**
+
+- `docs/MIGRATION_GUIDE.md` (2026-09-24) contained unsafe stale instructions: Vercel Production/auto-deploy described as active and Preview recommended on every push; it also suggested Preview as a workaround for local build failures.
+- `docs/operations/HOSTING_POLICY.md` contained 6 December state claims contradicted by the newer owner-supplied 13 December Netlify `branch-deploy` build log and current Vercel/Git evidence; its review date also no longer matched the owner-provided 15 December unpause time.
+- **Correction:** the old migration guide is now prominently marked historical/non-operational; hosting policy was rewritten with current verified and owner-supplied state, explicit Vercel quota and secret boundaries, remaining verification gaps, and the no-deploy rule. `docs/SECRETS_MANAGEMENT.md` now references Netlify `main` branch-deploy rather than the stale `netlify-qa` context.
+- This was a docs-only update. No provider settings, secret values, deployments, builds, workflows, DNS or Supabase data changed.
+
+---
+
 ## HOST-VERCEL-DEPLOY-RATE-LIMIT-HISTORY-01 — 2026-12-13
 
 **الأولوية: P2 — الحالة: HISTORICAL INCIDENT RECORDED; PREVENTION POLICY ACTIVE.**

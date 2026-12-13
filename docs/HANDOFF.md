@@ -1,3 +1,10 @@
+
+## Hosting runbook and QA-origin correction — 2026-12-13
+
+- `docs/operations/HOSTING_POLICY.md` is now the current hosting authority; the Sep 24 `docs/MIGRATION_GUIDE.md` is marked historical/non-operational. Ignore its old auto-deploy and Preview-on-every-push directions.
+- `docs/SECRETS_MANAGEMENT.md` now points Netlify runtime variables to private `main` branch-deploy, not stale `netlify-qa`.
+- QA fixtures for ordinary buyer/merchant preview remain pinned to the Netlify hostname. Vercel Preview should not expose them until isolated QA project and credentials exist. Check `NEXT_PUBLIC_SITE_URL` target/value securely before an approved Vercel deploy.
+- These are documentation-only updates; no app build/deploy, secret, DNS or database change.
 ## Vercel migration preflight — 2026-12-13
 
 - **Current reviewed baseline:** `main` was `ece4c0afa509ca48d0918916495083400a23c8ad` before this docs update; latest application code SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.

@@ -1,5 +1,10 @@
 # EAH - MIGRATION_GUIDE.md
 
+> **⚠️ HISTORICAL REFERENCE — NOT AN ACTIVE DEPLOYMENT RUNBOOK (reviewed 2026-12-13).**
+> This document was last substantively maintained on 2026-09-24. Its historical statements that Vercel Production is live, that Git auto-deploy is enabled, that a Preview should be created on every push, and that a local build failure should be worked around with Vercel Preview are obsolete and must not be followed.
+> Current hosting/release authority is `docs/operations/HOSTING_POLICY.md`, `docs/RESOURCE_BUDGET.md`, `docs/DEVELOPMENT_GUIDE.md` and `AGENTS.md`. Vercel Git deployments and GitHub Deploy Hooks are locked; no Preview/Production/CLI deployment, DNS change, secret change or database mutation is authorized by this guide. The expected Vercel unpause at 00:00 Cairo time on 15 December 2026 is a Usage/status checkpoint only.
+> The primary EAH Supabase project is never a QA target. Actual RLS/pgTAP and role journeys remain unverified until a dedicated non-production QA project is available.
+
 > دليل البناء من جديد على نفس قاعدة البيانات والبنية التحتية.
 
 آخر تحديث: 2026-09-24
