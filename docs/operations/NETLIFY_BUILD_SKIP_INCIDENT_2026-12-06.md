@@ -1,3 +1,8 @@
+> **HISTORICAL INCIDENT — CURRENT BRANCH-DEPLOY CONTEXT LATER CONFIRMED (2026-12-13).**
+> The 6 December log correctly documents why that specific run was classified as `production` and skipped by the guard. The owner-supplied 13 December log later shows `Context = branch-deploy` for `refs/heads/main`, a successful Next.js build and `Site is live`. The context issue is therefore resolved for that later run. Keep the guards/settings; do not repeat a build merely to prove this. Runtime/browser/DB QA remains open.
+
+---
+
 # Netlify build skip incident — 2026-12-06
 
 ## Evidence supplied from the Netlify build log
@@ -52,7 +57,7 @@ Verify the effective values, save, and re-check the deploy context before any re
 
 Do not remove or weaken the `[context.production]` ignore guard to force a build. Do not change the production branch to `main`, do not press Publish, and do not promote a Branch Deploy.
 
-Once the UI is confirmed, the next attempt must be a Branch Deploy of `main` (not a Production deploy). Acceptance requires a fresh log that shows branch-deploy context, executes `npm run build`, completes the Next.js/TypeScript build, creates a deploy, and is verified at `https://main--eah-app.netlify.app` with the exact Git SHA.
+That acceptance criterion was met for the 2026-12-13 Branch Deploy context/build evidence. The exact SHA was not present in the supplied log. Do not run another build solely for confirmation; use the existing private deployment for read-only runtime/browser validation.
 
 ## Current application-source verification
 

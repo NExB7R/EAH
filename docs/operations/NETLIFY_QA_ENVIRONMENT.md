@@ -1,4 +1,4 @@
-# Netlify QA environment variables — 2026-12-06
+# Netlify QA environment variables — reviewed 2026-12-13
 
 ## Scope
 
@@ -8,9 +8,9 @@ The Netlify project currently shows:
 - Site address: `eah-app.netlify.app`.
 - Expected `main` Branch Deploy address: `main--eah-app.netlify.app` (Netlify's documented `<branch>--<site>.netlify.app` pattern). The old `netlify-qa` URL is not the source of truth.
 - Project/previews visibility: Private (owner-only).
-- Netlify plan/usage screen: Free, 0 of 300 credits used at last observation.
+- Historical Usage snapshot (2026-12-06): Free, 0 of 300 credits used. This is not a current balance; re-read Usage before any further build or release.
 - On 2026-12-06, the five required core variables were configured in Netlify's `branch-deploy` context: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN`. A targeted `env:list --context branch-deploy --scope builds --json` check confirmed that all five keys resolve for builds. The three server-side values remain marked as secrets in Netlify; the two `NEXT_PUBLIC_` values are not marked secret. No values were written to Git or this document. The temporary filtered `.env.netlify` file is local-only and must be deleted after deployment configuration work.
-- GitHub Quality Gate `47581073371` passed on the current preview-hardening code: TypeScript, ESLint, Prettier, Stylelint, Webpack Build, QA fixture safety, 409/409 Vitest tests across 71 files, production audit, Knip, and jscpd. CodeQL `47581073368`, Invariants `47581073311`, and Context Map `47581073375` also passed. RLS tests were skipped because no dedicated non-production database was available. The first Netlify Branch Deploy failed because the core variables were not available to the build context. The owner subsequently set and verified all five keys in the `branch-deploy` context and `builds` scope. A fresh Branch Deploy build is now required to validate the correction.
+- GitHub Quality Gate `47581073371` passed on the current preview-hardening code: TypeScript, ESLint, Prettier, Stylelint, Webpack Build, QA fixture safety, 409/409 Vitest tests across 71 files, production audit, Knip, and jscpd. CodeQL `47581073368`, Invariants `47581073311`, and Context Map `47581073375` also passed. RLS tests were skipped because no dedicated non-production database was available. The first Netlify Branch Deploy failed because the core variables were not available to the build context. The owner subsequently set and verified all five keys in the `branch-deploy` context and `builds` scope. The owner later supplied a successful `branch-deploy` log dated 2026-12-13 (Build `6b1dbd9292c0f358d66a3b11`, Deploy `6b1dbd9292c0f358d66a3b13`, `Site is live`). The log did not expose an exact source SHA and does not verify runtime secret access, browser behavior, auth, database or visual QA. Do not launch another build solely to repeat this check.
 - Production branch: `netlify-prod-lock`.
 - Branch Deploy allowlist is configured for `main` only; the old `netlify-qa` entry was removed. Intended sole Branch Deploy source: `main`.
 - The owner confirmed Pull Request previews are now disabled.
@@ -90,7 +90,7 @@ A subsequent Netlify log for refs/heads/main reported production context and ran
 - Site and previews Private / owner-only.
 - Runtime variables scoped to branch-deploy, with server-side values kept secret.
 
-Acceptance requires a new build log explicitly showing branch-deploy, successful npm run build, and a verified deploy SHA at https://main--eah-app.netlify.app. See NETLIFY_BUILD_SKIP_INCIDENT_2026-12-06.md. No production Publish is authorized.
+This historical acceptance gate was met for build/context evidence by the owner-supplied 2026-12-13 log: it explicitly shows `branch-deploy`, `refs/heads/main`, a successful Next.js build and a live Branch Deploy. The exact deploy SHA remains unknown because it was not present in the supplied log. No Production Publish is authorized.
 
 ## Runtime scope verification — 2026-12-06
 
@@ -107,11 +107,20 @@ Required scope by EAH variable:
 
 Netlify currently documents granular custom scopes as a Pro/Enterprise feature. The owner previously recorded the site on Free. Therefore, do not assume the dashboard offers a Builds-only/Functions-only selector on this site. If the free UI exposes only the default all-scope behavior, keep these variables in the `branch-deploy` context with the minimum available scope (all) and retain their secret markers; do not upgrade the plan to obtain granular scopes. The key requirement is that the three server values are available to the deployment Functions runtime as well as the build.
 
-Acceptance for the next private `main` Branch Deploy:
+Remaining runtime verification for the already deployed private `main` Branch Deploy (do not create another build solely for this check):
 1. Verify the five keys are set in `branch-deploy` context, without displaying or copying values.
 2. Verify server-side keys are marked secret and are available to Functions runtime (not merely `--scope builds`).
 3. Ensure `NEXT_PUBLIC_` keys are build-available.
-4. Run only after Netlify UI confirms `main` is a Branch Deploy and `netlify-prod-lock` remains Production.
-5. Confirm a read-only server-rendered page can reach Supabase and that a guarded rate-limited read can access Upstash. Do not invoke any write operation.
+4. The 2026-12-13 build log already confirms `main` as `branch-deploy`; do not re-run a build just to prove that fact. Recheck dashboard settings only if they have changed.
+5. Using the existing private deployment, verify a read-only server-rendered page can reach Supabase and a guarded rate-limited read can access Upstash. Do not invoke any write operation. This browser/runtime check remains open.
 
 Official documentation: Netlify Environment Variables Overview, Environment Variables and Serverless Functions, and Build Environment Variables.
+
+## Owner-supplied successful Branch Deploy evidence — 2026-12-13
+
+- Context: `branch-deploy`; ref: `refs/heads/main`.
+- Build ID: `6b1dbd9292c0f358d66a3b11`; Deploy ID: `6b1dbd9292c0f358d66a3b13`.
+- Next.js `16.5.0` compiled successfully; Netlify Build completed and reported `Site is live`.
+- The log did not expose the exact Git commit SHA. This proves Build/Branch Deploy only, not runtime credentials, Auth/RLS, visual correctness, PWA or end-to-end journeys.
+- The `0/300` credit balance was observed on 6 December only; no 13 December balance was supplied. Do not assume current credits remain unused.
+- No further build should be triggered solely for confirmation. Use the existing private URL for read-only/browser checks; retain the open Functions-runtime variable-scope check.

@@ -1,7 +1,7 @@
 ## Commercial and payload preflight — 2026-12-13
 
 - **P1:** Vercel Hobby is non-commercial under current Terms/Fair Use; do not use for public EAH ads/paid-packages production without written confirmation or separately approved compatible plan. Netlify Free allows commercial use under 300 credits/month/no auto-recharge; current account usage still unverified.
-- **P1:** Vercel 4.5 MB Function request cap conflicts with 5 MiB order/comment/business uploads and 10 MiB transcription route. Signed direct Cloudinary upload or explicitly approved compression limits required. 20 MiB Beta needs 4 GB Performance memory; not a Hobby workaround.
+- **P1:** Vercel 4.5 MB Function request cap conflicts with 5 MiB order/comment/business uploads and 10 MiB transcription route. Signed direct upload to the owner-approved S3-compatible storage target or explicitly approved compression limits required. 20 MiB Beta needs 4 GB Performance memory; not a Hobby workaround.
 - **P2:** do not rename Edge `middleware.ts` to Node `proxy.ts` without CSP/session/Netlify QA. **P3:** stale `NEXT_PUBLIC_SITE_URL` placeholder in `.env.example`; deployment-info route exposes only low-sensitivity environment/match result.
 - No source/provider/billing/secret/database change or build/deploy in this audit.
 

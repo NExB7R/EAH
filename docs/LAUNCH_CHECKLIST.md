@@ -3,7 +3,7 @@
 ## P1 blockers before Vercel use
 
 - [ ] Resolve Vercel Hobby non-commercial restriction for EAH: obtain written Vercel confirmation or separately approved commercial-compatible plan/provider. No automatic upgrade/spend. Do not treat 15 Dec unpause as eligibility approval.
-- [ ] Resolve Vercel Function 4.5 MB request-body incompatibility with the current 5–10 MB upload APIs. Design and test signed direct Cloudinary upload or an explicitly accepted compressed-size contract; preserve order HMAC proof/authenticated media and ownership.
+- [ ] Resolve Vercel Function 4.5 MB request-body incompatibility with the current 5–10 MB upload APIs. Design and test signed direct upload to the approved S3-compatible storage target or an explicitly accepted compressed-size contract; preserve order HMAC proof/authenticated media and ownership.
 - [ ] Establish isolated non-production Supabase QA project and dedicated Preview credentials. Never use the primary EAH project or Production Service Role key in Preview.
 - [ ] Verify Vercel dashboard Root Directory (`web/`), Git auto-deploy and Deploy Hooks are disabled, deployment protection, ignored build step, Cron inventory and environment scopes. Source-level locks have not been proven live.
 - [ ] On isolated QA, test order/image/audio/comment/business uploads, auth/roles, Range playback, CSP/Supabase cookies, and browser manifest/Service Worker behavior.

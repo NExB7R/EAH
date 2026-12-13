@@ -1,3 +1,14 @@
+## HOST-STORAGE-UPLOAD-ARCHITECTURE-CONFLICT-01 — 2026-12-13
+
+**الأولوية: P1 — الحالة: OPEN / STORAGE PROVIDER DECISION REQUIRED.**
+
+- An earlier upload recommendation suggested signed direct-to-Cloudinary uploads. That conflicts with `docs/PALESTINE_POLICY.md`, which marks Cloudinary replacement P0 and classifies Cloudinary as a temporary dependency only.
+- Do not add more Cloudinary-specific client upload coupling. The target is an owner-approved S3-compatible provider behind a provider-neutral storage adapter; Garage and SeaweedFS remain research candidates, not approved infrastructure.
+- The Vercel 4.5 MB Function request-body mismatch remains open. Design the upload flow after storage selection, preserve signed/short-lived authorization, account/business ownership, max size/type checks, authenticated/private delivery for order attachments, HMAC proof, deletion/rollback and rate limiting.
+- Do not create buckets, move assets, add storage providers/secrets or mutate Supabase in this review. Keep old Cloudinary URLs readable until a separately approved migration is complete.
+
+---
+
 ## HOST-VERCEL-HOBBY-COMMERCIAL-USE-01 — 2026-12-13
 
 **الأولوية: P1 — الحالة: OPEN / COMMERCIAL PLAN GO-NO-GO.**
@@ -18,7 +29,7 @@
 - `/api/orders/upload`: 5 MiB file cap + 256 KiB request overhead; `/api/upload/comment-image`: 5 MiB image default and 5.2 MiB body cap; `/api/merchant/upload-business-image` and `/api/admin/upload-business-image`: 5 MiB files plus 512 KiB overhead; `/api/ai/transcribe`: 10 MiB file and 11 MiB request cap. These contracts can exceed Vercel's incoming limit.
 - `/api/upload/avatar` caps image at 3 MiB with multipart overhead and is likely under the limit, but must still be tested. `/api/orders/[orderId]/attachments/[index]` streams the authenticated response and supports Range; verify streaming and >4.5 MB playback under Vercel.
 - 20 MiB request-body Beta is not a Hobby-compatible fix: it requires 4 GB Performance memory, while Hobby is limited to 2 GB.
-- Candidate fix: server-signed direct Cloudinary uploads, with narrow per-user/business scope, short TTL, allowed resource/format/size, provider-response signature verification, ownership check and retention of order HMAC proof/authenticated delivery/cleanup/rate limits. Alternative: client-side compression and an explicitly approved lower file-size limit. No unsigned preset and no silent cap reduction.
+- Candidate fix: server-signed direct uploads to the owner-approved S3-compatible storage target, with narrow per-user/business scope, short TTL, allowed resource/format/size, provider-response signature verification, ownership check and retention of order HMAC proof/authenticated delivery/cleanup/rate limits. Alternative: client-side compression and an explicitly approved lower file-size limit. No unsigned preset and no silent cap reduction.
 - No source changes or upload tests performed; the issue remains open until implementation is reviewed and upload/order/auth E2E passes on isolated QA.
 
 ---
@@ -767,8 +778,8 @@ The current Quality Gate on `64017f93af07ad4d7713f6aa6451a1dbb73ca85d` passed co
 
 | المعرّف | الحالة | الأثر / الدليل | الإجراء / ما تبقى |
 |---|---|---|---|
-| NETLIFY-MAIN-BRANCH-PREVIEW-PENDING-01 | OPEN — NETLIFY DASHBOARD + RUNTIME ENV REQUIRED | تم تجهيز الكود للمعاينة الخاصة من فرع `main`: `netlify.toml` يضبط `NEXT_PUBLIC_SITE_URL=https://main--eah-app.netlify.app` لسياق main فقط، و`next.config.ts` يضيف `X-Robots-Tag: noindex, nofollow, noarchive` خارج Production. Netlify يدعم Next.js الحديث تلقائيًا عبر OpenNext. GitHub Quality Gate `47581073371` نجح، ونجح CodeQL `47581073368` وInvariants `47581073311` وContext Map `47581073375`؛ 409/409 اختبارات Vitest اجتازت. لم تُنشأ معاينة Netlify فعلية حتى الآن؛ آخر إعداد موثق يسمح بفرع `netlify-qa` فقط، ولم تكن متغيرات Runtime مضبوطة في آخر جرد. | في Netlify Project configuration → Developer settings → Continuous deployment → Branches and deploy contexts: اختر فرع `main` وحده، ولا تختَر All. اترك Production branch على `netlify-prod-lock` وحافظ على Private visibility. أضف مفاتيح التشغيل الأساسية في Netlify UI مباشرة: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`. بعد الحفظ أطلق Branch Deploy عاديًا ولا تضغط Publish. تحقق من الرابط والـSHA وقراءة الصفحات فقط أولًا. لا أسرار في Git أو المحادثة، ولا تغييرات Supabase أو Production. |
-| NETLIFY-QA-INITIAL-BUILD-TS-01 | GITHUB QUALITY GATE PASSED — NETLIFY PRIVATE BRANCH QA PENDING; RLS JOB SKIPPED | أول Build على Netlify من `main` وفي سياق `production` ثبّت الحزم وجمع Next.js/Webpack بنجاح، ثم فشل TypeScript: صفحة التحليلات استخدمت `growth` دون ربط نتيجة Promise.all، وعلاقة Supabase المتداخلة عوملت كأنها كائن مفرد فقط. | تم إصلاح binding وإعادة هندسة النمو للتعامل مع صفحات الأنشطة وعلاقات scalar/array. Quality Gate `47572385617` نجح في TypeScript وWebpack Build وبقية خطوات الكود، ونجحت CodeQL/Invariants/Context Map. مهمة RLS تخطّت لعدم وجود قاعدة غير إنتاجية مخصصة؛ لا تُحسب Pass. لا يوجد Netlify Branch Deploy ناجح حتى الآن. `netlify-qa` لم يُزامن عمدًا حتى تعطيل PR previews وإعداد الأسرار؛ استكمل الشروط في `docs/operations/HOSTING_POLICY.md` و`docs/operations/NETLIFY_QA_ENVIRONMENT.md` قبل أي Build. |
+| NETLIFY-MAIN-BRANCH-PREVIEW-PENDING-01 | **CLOSED FOR BUILD/BRANCH-DEPLOY; RUNTIME QA STILL OPEN (2026-12-13)** | تم تأكيد private Branch Deploy من `main` في سجل المالك: Context `branch-deploy`, Build `6b1dbd9292c0f358d66a3b11`, Deploy `6b1dbd9292c0f358d66a3b13`; Next.js build نجح وظهر `Site is live`. إعداد `netlify.toml` يحدد أصل المعاينة ويمنع production وdeploy-preview contexts. | لا تكرر Build لمجرد تأكيده. المتبقي: تحقق بصري/متصفح، اختبار read-only لـSupabase وUpstash من Functions runtime، manifest وService Worker وAuth/CSP. SHA الفعلي لم يظهر في سجل المالك، وعداد 0/300 يعود لملاحظة 6 ديسمبر لا للحالة الحالية. RLS/pgTAP ما زالت SKIPPED دون QA DB مستقلة. |
+| NETLIFY-QA-INITIAL-BUILD-TS-01 | **CLOSED — SOURCE FIX + QUALITY GATE + LATER BRANCH BUILD PASS; DB QA SKIPPED** | أول Build قديم من `main` في سياق `production` فشل TypeScript بسبب binding مفقود لنمو النشاط وعلاقة Supabase scalar/array. | تم إصلاح المصدر واجتاز Quality Gate على SHA لاحق، ثم سجل 13 ديسمبر يؤكد Branch Deploy ناجحًا. تبقى RLS/pgTAP SKIPPED دون QA DB مستقلة، كما تبقى browser/auth/role/runtime validation مفتوحة؛ لا تعتبر Build PASS نجاحًا لقاعدة البيانات. |
 
 ## نزاهة إنشاء الطلب — 2026-12-05
 
@@ -1717,7 +1728,7 @@ Build break fix. See scripts/check-css-modules-purity.mjs.
 
 | المعرّف | الحالة | الأثر / التوضيح | الإجراء والحواجز |
 |---|---|---|---|
-| HOSTING-NETLIFY-TEMP-2026-12-05 | **PREPARED — OWNER CONNECTION REQUIRED** | تم إعداد `netlify.toml` من جذر الريبو لتوجيه Base directory إلى `web` مع تخطي `production` و`deploy-preview` contexts. لم يتم إنشاء Netlify site أو ربط GitHub أو تشغيل build. | على المالك ربط المستودع بحساب Netlify، إبقاء Project visibility = Private، تحديد Production branch غير `main`، وتفعيل individual branch deploy لفرع `main` فقط. بعد ذلك اختبر Next SSR وServer Actions/Auth/roles/upload/CSP/Cron assumptions. لا أسرار في Git؛ متغيرات الحد الأدنى في branch-deploy context فقط. |
+| HOSTING-NETLIFY-TEMP-2026-12-05 | **SITE CONNECTED; PRIVATE MAIN BRANCH BUILD/DEPLOY CONFIRMED; RUNTIME QA OPEN** | تم إنشاء `eah-app` وربطه بـGitHub. سجل 13 ديسمبر يؤكد Context `branch-deploy` لفرع `main`، Build `6b1dbd9292c0f358d66a3b11`، Deploy `6b1dbd9292c0f358d66a3b13` وNext.js build PASS. | لا يلزم Build آخر للتأكيد. المتبقي: Function runtime variables، متصفح/Auth/CSP/manifest/Service Worker/رفع الملفات، وQA DB مستقلة؛ لا Production أو نشر عام. سجل Netlify نفسه لا يحتوي SHA صريحًا، وعداد Credits الحالي غير معروف. |
 | VERCEL-GIT-DEPLOYMENTS-OWNER-LOCK-2026-12-05 | **CONFIGURED — API CHECK NO NEW DEPLOYMENT** | `web/vercel.json` يحتوي `git.deploymentEnabled=false` لتعطيل deployments الناتجة عن Git commits على كل الفروع، و`github.enabled=false` كحاجز إضافي موثق لتعطيل GitHub Deploy Hooks. إعدادات Cron السبعة لم تتغير. | لا تحذف الحاجز ولا تعِد تفعيل auto-deploy. أي Vercel deployment يدوي يتطلب طلبًا صريحًا من المالك. فحص قائمة النشر بعد القفل لم يعرض Deployments جديدة ضمن نافذة الفحص. أحدث Vercel status check ما زال يعرض account-level deployment-blocked (وليس نتيجة build). واجهة Vercel لقراءة webhooks أعادت 403، لذلك لم يمكن جرد أي Hooks موجودة؛ تم تفعيل حاجز `github.enabled=false` الموثق لتعطيل GitHub Deploy Hooks، مع إبقاء هذا الجرد غير متحقق. |
 | HOSTING-PRODUCTION-OWNER-APPROVAL-ONLY | **OWNER POLICY ACTIVE** | لا نشر عام أو Production على أي مزود حتى طلب المالك ذلك صراحة؛ تاريخ 16 ديسمبر نقطة مراجعة فقط. | لا DNS ولا custom domain ولا aliases ولا promotion. عند طلب النشر فقط تُراجع release guard وبيئة الإنتاج والتكلفة ثم يُنفذ النشر المصرح به. |
 | NETLIFY-CREDITS-AND-DUE-DILIGENCE | **MONITOR / REVIEW OPEN** | الخطة المجانية ذات حد 300 credits شهريًا؛ الـbranch deploy لا يستهلك deploy credits لكنه يستهلك compute/bandwidth/web requests. مراجعة المورد/المعالجين الفرعيين لم تكتمل. | إبقاء الموقع Private، عدم تشغيل بيانات عميل حقيقية، مراقبة الرصيد، لا upgrade/credit purchase/autorecharge. إغلاق تدقيق DPA/subprocessors/regions قبل أي استخدام إنتاجي أو تمرير بيانات شخصية. |
@@ -2013,3 +2024,12 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 
 
 - **CI:** Quality Gate `3989` passed (build, QA fixture safety, unit tests, production npm audit, Knip, jscpd); CodeQL `2748`, Invariants `2472`, Context Map `2296` passed. RLS/pgTAP CI was explicitly skipped because no separate QA database is configured; do not report the full RLS suite as passed.
+
+## HOST-NETLIFY-RUNTIME-ENV-VERIFY-01 — 2026-12-13
+
+**الأولوية: P1 — الحالة: OPEN / RUNTIME READ-ONLY QA REQUIRED.**
+
+- Netlify's 2026-12-06 key inventory verified five core variable names in `branch-deploy` **Builds scope only**; that did not prove server-side access in the deployed Next.js/Netlify Functions runtime.
+- The successful 2026-12-13 Branch Deploy proves build/deploy but not that `SUPABASE_SERVICE_ROLE_KEY` and Upstash values are readable by server functions. Do not infer runtime secret scope from `npm run build` success.
+- Next step is read-only validation using the existing private deployment: a read-only server-rendered Supabase-backed page and a guarded rate-limited read. No writes, seed, cleanup, auth mutation or migration. Do not create a new build solely for this check.
+- Free-plan scope controls may be coarse-grained; do not upgrade to obtain granular scopes. Keep server variables marked secret and branch-scoped to the private main deployment context.

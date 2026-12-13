@@ -1,3 +1,8 @@
+> **HISTORICAL INCIDENT — RESOLVED FOR BUILD/BRANCH-DEPLOY PURPOSES (evidence received 2026-12-13).**
+> This document preserves the first 5 December TypeScript failure. The source defects were subsequently fixed and GitHub Quality Gate passed. Owner-supplied Netlify log on 13 December confirms a later `branch-deploy` from `main` completed the Next.js build and reported `Site is live` (Build `6b1dbd9292c0f358d66a3b11`, Deploy `6b1dbd9292c0f358d66a3b13`). The exact SHA was not supplied. The old “Branch Deploy pending” instructions below are historical and must not be followed as current setup steps. Browser/runtime/Auth/DB QA remains open; no Production publish is authorized.
+
+---
+
 # Netlify initial build incident — 2026-12-05
 
 ## Scope and observed environment
@@ -24,7 +29,7 @@ Dependency installation completed. Next.js compiled successfully with Webpack in
 - `netlify-qa` was last verified at `f88533061d984bdb5d0fa1de77dadfc870a6af1a`. A later compare showed `main` 21 commits ahead before the final documentation updates in this review; re-run the compare immediately before synchronizing because `main` may continue to advance.
 - GitHub Quality Gate run `47572385617` passed TypeScript and `Build (webpack)` on the code commit containing these source changes. ESLint, Prettier, Stylelint, QA fixture safety tests, unit tests, production audit, Knip, and jscpd also passed. CodeQL `47572385537`, Invariants `47572385577`, and Context Map `47572385559` passed.
 - The same workflow's RLS job was skipped because no dedicated non-production Supabase database was configured. This is a skip, not a pass; no migrations or database writes were performed.
-- A successful Netlify Branch Deploy is still pending. Keep the original Netlify incident open until one deliberate private QA Branch Deploy succeeds.
+- Superseded by the owner-supplied successful private `main` Branch Deploy on 2026-12-13 (Build `6b1dbd9292c0f358d66a3b11`, Deploy `6b1dbd9292c0f358d66a3b13`). This resolved the pending-build question, not browser/Auth/DB QA.
 - The Netlify log did not expose the exact checked-out SHA for Version 0.
 
 ## Outcome and release state
@@ -36,7 +41,7 @@ Dependency installation completed. Next.js compiled successfully with Webpack in
 - The owner confirmed enabling `Lock production deploys to Git`. The dashboard summary still showed `auto publishing on`; this setting is not the same as stopping auto-publishing from Git. The Production branch remains inert and must never receive application commits.
 - The supplied log does not establish actual credit consumption. The dashboard later showed `0 of 300 credits used`; check Usage/Activity again before the next build.
 
-## Required actions before a second build
+## Historical required actions before the second build — superseded 2026-12-13
 
 1. Keep Publish disabled. Do not use the top-level Publish button.
 2. Keep Production branch set to `netlify-prod-lock`; never push or merge to it.
@@ -49,4 +54,4 @@ Dependency installation completed. Next.js compiled successfully with Webpack in
 
 ## Owner policy
 
-No Netlify Production publish, Vercel Production deployment, DNS/domain change, Supabase migration, or public release is authorized by this temporary hosting work. Review the temporary hosting arrangement on 2026-12-16; that review is not an authorization to deploy or transfer.
+No Netlify Production publish, Vercel Production deployment, DNS/domain change, Supabase migration, or public release is authorized by this temporary hosting work. Review Vercel account status and Usage at 00:00 Cairo time on 2026-12-15 only; that recheck is not an authorization to deploy or transfer.

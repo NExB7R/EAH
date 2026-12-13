@@ -1,6 +1,6 @@
 # EAH — Architecture and repository map
 
-> Repository map last verified: 4 December 2026. Hosting state refreshed: 13 December 2026.
+> Repository map and hosting state verified: 13 December 2026.
 > This document describes the code that exists. Product rules belong in `PRODUCT_SPEC.md` and `ROLES_MATRIX.md`; operational rules belong in `AGENTS.md` and `DEVELOPMENT_GUIDE.md`.
 
 ## 1. Technology and application boundary
@@ -44,7 +44,7 @@ EAH/
     ├── supabase/             # Supabase config and SQL tests
     ├── types/                # Shared application types
     ├── scripts/              # Web-app tooling
-    ├── proxy.ts              # Request/session boundary
+    ├── middleware.ts         # Edge request/session and nonce CSP boundary
     └── package.json          # App dependencies and scripts
 ```
 
