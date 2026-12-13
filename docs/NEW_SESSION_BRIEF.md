@@ -1,3 +1,20 @@
+## Vercel migration preflight — latest, 2026-12-13
+
+- Owner expects the Vercel Hobby pause to end at **00:00 Cairo time on 15 December 2026**. This is only a status/Usage recheck, not permission to deploy or migrate.
+- Latest reviewed `main` before this documentation bundle: `ece4c0afa509ca48d0918916495083400a23c8ad`; latest application code: `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.
+- `web/vercel.json` blocks Git auto-deployment and GitHub deployment hooks. Keep both disabled. No Vercel deploy/build/Preview has been triggered.
+- Vercel environment metadata includes `SUPABASE_SERVICE_ROLE_KEY` for Production, Preview and Development. Values were not read. Preview remains blocked until scope/QA isolation is resolved; do not connect Preview to primary EAH DB.
+- Global order housekeeping currently runs during account/merchant/admin page requests with Service Role; potential CPU exposure, not established as pause root cause. It needs a safe replacement and isolated idempotency/concurrency tests before refactor.
+- Seven Cron definitions are daily; review-reminder has three separate daily definitions at 10/15/20 UTC. No Hobby frequency violation confirmed.
+- On application SHA `63b5ca5`, Quality Gate, Public UI Smoke, CodeQL, Invariants and Context Map all succeeded. RLS/pgTAP and DB migrations were skipped because isolated QA Supabase is unavailable; skipped is not pass.
+- The Context Map docs-only auto-commit now includes `[skip ci] [skip netlify]` (commit `ece4c0a`) so documentation generation does not trigger redundant resource-consuming workflows/builds.
+- Remaining preflight: verify Vercel dashboard Root Directory and Ignored Build Step; review env scopes without exposing values; complete private Netlify browser/visual QA; keep Auth/RLS/three-role DB journeys blocked until isolated QA exists.
+- No deployment, secret update, DB/Auth/Storage mutation, migration, seed or cleanup was performed.
+
+---
+
+---
+
 ## Latest security work — phone lookup endpoint
 
 - Latest main SHA: `5377f3e2a0cb8f157d96366ad8891e037e32bfc4`.

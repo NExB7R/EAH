@@ -1,3 +1,20 @@
+## [2026-12-13] EAH-022 — Vercel migration preflight and quota-safety review
+
+- **الهدف:** تجهيز النقل من Netlify إلى Vercel مع منع Production/Preview التجريبي وحماية حصة Hobby. هذه مراجعة مصدر وMetadata فقط، وليست تجربة نشر.
+- **Baseline:** المستودع `NExB7R/EAH`, `main` قبل هذا التحديث على `ece4c0afa509ca48d0918916495083400a23c8ad`; أحدث كود تطبيقي مؤكد `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.
+- **حواجز Vercel:** `web/vercel.json` يحتوي `git.deploymentEnabled=false` و`github.enabled=false`. آخر سجل Deployment تمت مراجعته يعود إلى 14 نوفمبر 2026؛ لم يتم إنشاء أي deployment في هذه المراجعة أو تغيير إعدادات الحساب. الحاجزان محفوظان.
+- **حالة الحساب:** لقطة المالك أظهرت إيقاف Hobby منذ 15 نوفمبر بسبب Fluid Active CPU fair-use حتى 15 ديسمبر 2026 الساعة 00:00 بتوقيت القاهرة. موعد العودة إعادة قراءة Usage/الحالة، لا إذن نشر.
+- **Environment metadata:** أُعيد جرد 35 متغيرًا دون فك التشفير. سجل `SUPABASE_SERVICE_ROLE_KEY` يستهدف Production وPreview وDevelopment. لم تُقرأ القيم؛ لذلك سُجل نطاق الاستهداف كمانع عزل قبل Preview، لا كدليل على تسرب مثبت.
+- **CPU risk:** تتسبب زيارات صفحات الطلبات في تشغيل بعض عمليات الصيانة العابرة للأنشطة باستخدام Service Role. صُنّف ذلك كخطر Active CPU محتمل لا كسبب مثبت للتوقف. لا تُزل العمليات قبل بديل يحفظ تسليم الطلبات والتذكيرات ويختبر idempotency والتزامن على QA معزولة.
+- **Cron correction:** يوجد 7 تعريفات يومية في `web/vercel.json`; ثلاث تعريفات مستقلة لمسار review-reminder عند 10/15/20 UTC. لم يُثبت تعارض Hobby؛ لا تغيير في الجدول. لا تخلط بين حد 100 تعريف وبين قيد once-per-day لكل تعريف.
+- **Netlify CI efficiency:** أُصلح commit التوثيق الآلي في `.github/workflows/context-map.yml` ليشمل `[skip netlify]` مع `[skip ci]`؛ commit `ece4c0afa509ca48d0918916495083400a23c8ad`. لم يُشغّل بناء أو نشر.
+- **CI evidence:** على SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`: Quality Gate `49039658651`, Public UI Smoke `49039658636`, CodeQL `49039658644`, Invariants `49039658659`, Context Map `49039658614` كلها success. RLS job تخطت Supabase CLI/Postgres/pgTAP/migrations/RLS regression لعدم وجود QA DB مستقلة؛ **SKIPPED/BLOCKED وليست PASS**.
+- **Open gates:** Vercel dashboard Root Directory وIgnored Build Step لم يُتحقق منهما؛ لا Preview حتى مراجعة scopes والعزل. Netlify private browser/visual QA لم يكتمل. Auth/RLS/الأدوار ودورة النشاط والطلب ورفع الملفات لم تُختبر على قاعدة مستقلة.
+- **لم يحدث:** لا Vercel/Netlify Deploy أو Preview Build، لا تشغيل workflows يدوي، لا Secret changes، لا Supabase DB/Auth/Storage mutation، لا migrations أو fixtures، ولا اختبار حمل.
+- التفاصيل والمخاطر والحواجز في `docs/ERROR_REGISTER.md` و`docs/RESOURCE_BUDGET.md` و`docs/HANDOFF.md`.
+
+---
+
 ## [2026-12-13] EAH-021 — إغلاق مسار كشف هوية الهاتف عبر API عام
 
 - **الاكتشاف:** `/api/find-by-phone` كان يستدعي RPC قديمًا `find_by_phone(text)` باستخدام service role. رغم أن قاعدة البيانات لا تسمح لـanon/authenticated بتنفيذ الدالة مباشرة، فإن API العام كان يعمل كوكيل مميز بعد CAPTCHA، والدالة القديمة لا تطبق إعدادات خصوصية البحث بالهاتف.

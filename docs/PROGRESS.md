@@ -1,3 +1,17 @@
+## Vercel migration preflight — 2026-12-13
+
+- **Latest main before this documentation bundle:** `ece4c0afa509ca48d0918916495083400a23c8ad`. Latest verified application code: `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.
+- **Vercel release lock confirmed in source:** `web/vercel.json` keeps `git.deploymentEnabled=false` and `github.enabled=false`. No Vercel deploy, Preview, build, project setting, domain or environment mutation was performed.
+- **Owner dashboard evidence:** Hobby pause due to Fluid Active CPU fair-use since 15 Nov 2026, scheduled to end 15 Dec 2026 at 00:00 Cairo time. This time is for account/Usage recheck only.
+- **Quota risks recorded:** order housekeeping with Service Role runs on multiple page requests (potential CPU source, not proven cause); reminder send/mark is not an atomic claim; environment inventory lists `SUPABASE_SERVICE_ROLE_KEY` for Production/Preview/Development (values not read). Preview database isolation remains blocked until resolved.
+- **Cron review:** 7 daily Cron definitions; 3 separate daily entries call review-reminder at 10/15/20 UTC. No Hobby frequency violation confirmed; config unchanged.
+- **Efficiency fix:** `.github/workflows/context-map.yml` now includes `[skip ci] [skip netlify]` on generated docs-only commits, commit `ece4c0afa509ca48d0918916495083400a23c8ad`. No CI/Netlify build triggered by that commit.
+- **Existing CI on application SHA `63b5ca5`:** Quality Gate `49039658651`, Public UI Smoke `49039658636`, CodeQL `49039658644`, Invariants `49039658659`, Context Map `49039658614` all success. Quality job TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, fixture safety, Vitest, production npm audit, Knip and jscpd all passed.
+- **Still blocked/unverified:** true RLS/pgTAP/migrations, authenticated role/ownership/database journeys, browser visual/runtime QA on the private Netlify branch, Vercel dashboard Root Directory/Ignored Build Step, Preview credential isolation.
+- **Do not:** run Vercel deployment/preview/build, trigger a manual workflow, change secrets, apply database migrations or use primary EAH as QA without the required independent environment and explicit approval.
+
+---
+
 ## Phone-search privacy remediation + action-event hardening — 2026-12-13
 
 - **Latest code SHA:** `5377f3e2a0cb8f157d96366ad8891e037e32bfc4` on `main`.

@@ -1,6 +1,6 @@
 # EAH — Development guide and hand-off
 
-> Last reviewed: 4 December 2026. Verify the current branch, CI runs and provider state before acting.
+> Last reviewed: 13 December 2026. Verify the current branch, CI runs and provider state before acting.
 
 ## 1. Product contract
 
@@ -153,9 +153,21 @@ Hosting deployments are separate from GitHub CI. The owner-confirmed default is 
 - The first successful `main` Branch Deploy used a temporary `ignore = "false"` under `[context.branch-deploy]` solely to validate the initial private build after change detection skipped documentation-only commits. That override was removed in commit `78477ad5`; normal change detection is restored. The Production and Deploy Preview ignore guards were not changed. Do not restore a permanent force-build override.
 - Netlify's message `Canceled build due to no content change` / `No changes detected in base directory` was traced to commits changing documentation outside the configured `web` base directory. This is an expected skip, not a source/build failure. Before retrying, compare the exact commit's changed paths with `web/`; only investigate a build failure when the build actually starts or the log provides a different failure reason.
 
+
+
+### Vercel migration preflight — 13 December 2026
+
+- Owner-provided Vercel dashboard evidence says the Hobby team was paused from 15 November 2026 for Fluid Active CPU fair-use usage, with the pause scheduled to end at 00:00 Cairo time on 15 December 2026. Recheck the live Usage/Billing page after that time; never infer that an unpause authorizes a deployment.
+- Read-only repository/API inspection confirmed the Vercel Git deployment guard in `web/vercel.json`: `git.deploymentEnabled=false` and `github.enabled=false`. Keep both. The latest observed Vercel deployment predates the December 5 lock; do not use a deployment as a test.
+- A read-only inventory listed 35 Vercel environment-variable records. `SUPABASE_SERVICE_ROLE_KEY` is scoped to Production, Preview and Development. Variable values were not decrypted or inspected. Treat Preview/Development scope as a pre-deployment isolation blocker until the exact dashboard configuration is reviewed and a dedicated QA credential/project is available; never let a preview use the primary production service-role key.
+- Vercel dashboard Root Directory and Ignored Build Step could not be confirmed through the available read-only project response. Before an explicitly approved first deployment, verify Root Directory `web/`, Node/build settings, Ignored Build Step, deployment protection and variable scopes in the dashboard.
+- `autoDeliverDueOrders()` and `sendFeedbackReminders()` perform global order housekeeping with service-role access and are invoked from customer, merchant and admin page requests. This is a potential source of avoidable Function/Active CPU work, not a proven cause of the November account pause. Do not remove the calls until a replacement preserves delivery/reminder timing and is concurrency/idempotency tested on isolated QA.
+- The seven entries in `web/vercel.json` are seven daily Cron definitions. The review-reminder path appears three times at separate daily UTC times (10:00, 15:00, 20:00); this is not one Cron definition running more frequently than daily. Do not label it a Hobby incompatibility or change it without a specific runtime/product analysis. Current official limits: up to 100 Cron definitions per project; Hobby schedules must be no more frequent than once per day.
+- Vercel quota-safe review must use source/config inspection and existing GitHub CI evidence. Do not run local repeated builds, Vercel Preview/Production deployments, manual workflows, or any action that could consume account resources without explicit owner approval.
+
 ### Production release authorization
 
-No Netlify or Vercel Production build, promotion, alias, custom domain, DNS change, or public release is allowed by default. `git.deploymentEnabled = false` blocks Vercel Git deployments, while `github.enabled = false` is retained to block GitHub Deploy Hooks. `netlify.toml` skips Netlify Production and Deploy Preview contexts. Only a new explicit owner instruction to publish publicly can authorize removing the relevant release guard and performing a Production release. The 16 December 2026 reminder is review-only and grants no deployment permission.
+No Netlify or Vercel Production build, promotion, alias, custom domain, DNS change, or public release is allowed by default. `git.deploymentEnabled = false` blocks Vercel Git deployments, while `github.enabled = false` is retained to block GitHub Deploy Hooks. `netlify.toml` skips Netlify Production and Deploy Preview contexts. Only a new explicit owner instruction to publish publicly can authorize removing the relevant release guard and performing a Production release. The owner expects Vercel to unpause at 00:00 Cairo time on 15 December 2026. This is a status/quota recheck only and grants no Preview, migration, DNS or Production deployment permission.
 
 ## 8. Safe update and release workflow
 

@@ -1,3 +1,20 @@
+## Vercel migration preflight — 2026-12-13
+
+- **Current reviewed baseline:** `main` was `ece4c0afa509ca48d0918916495083400a23c8ad` before this docs update; latest application code SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526`.
+- **Owner-supplied pause:** Hobby pause is scheduled to end 15 Dec 2026 at 00:00 Cairo time after Fluid Active CPU fair-use pause. Recheck status and Usage only; this is not deployment permission.
+- **Vercel safety:** `web/vercel.json` disables Git deployment and GitHub hook deployment. Keep these disabled. Latest inspected deployment is from 14 Nov 2026; no new deployment has been created.
+- **Preview blocker:** Vercel variable inventory (35 metadata records, no values decrypted) shows `SUPABASE_SERVICE_ROLE_KEY` targeted to Production, Preview and Development. Verify target scopes and isolate QA before any Preview; no independent QA Supabase is currently confirmed.
+- **CPU risk:** global order housekeeping executes from buyer, seller and admin page rendering; this may add function CPU but has not been proven to cause the account pause. Preserve behavior until a safe tested replacement exists.
+- **Cron:** seven daily definitions; review-reminder has three separate daily schedules (10/15/20 UTC). No confirmed Hobby schedule violation; leave unchanged.
+- **CI:** runs on source SHA `63b5ca5` succeeded: Quality Gate `49039658651`, Public UI Smoke `49039658636`, CodeQL `49039658644`, Invariants `49039658659`, Context Map `49039658614`. RLS/pgTAP database work was skipped because isolated QA is absent, not passed.
+- **Netlify:** owner-provided private `main` branch deploy succeeded (Build ID `6b1dbd9292c0f358d66a3b11`, Deploy ID `6b1dbd9292c0f358d66a3b13`); browser/runtime/visual QA is still open.
+- **Unverified Vercel dashboard items:** Root Directory (`web/` expected), Ignored Build Step, Node/build settings and deployment protection must be manually confirmed before any approved deployment.
+- **No deployment or DB mutation occurred in this preflight.** No Vercel/Netlify build, manual workflow, secrets change, migration, fixture or Auth/Storage mutation.
+
+---
+
+---
+
 ## Phone lookup privacy remediation — latest
 
 - Latest source SHA: `5377f3e2a0cb8f157d96366ad8891e037e32bfc4`.
