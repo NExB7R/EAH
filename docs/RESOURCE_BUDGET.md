@@ -63,3 +63,20 @@
 - GitHub automation: Dependabot checks weekly on Monday 03:00 UTC and can open grouped dependency PRs (up to five); CodeQL runs weekly Monday 06:00 UTC. E2E, encrypted prelaunch backup and dependency-remediation workflows are workflow_dispatch only. Dependency remediation pushes a branch and opens a PR; it does not auto-merge. E2E validates a dedicated non-production Supabase project reference and refuses the primary EAH project. Backup requires exact manual confirmation and exports encrypted data read-only. No manual workflow was run during this review.
 - Repository control: the GitHub API reports main as unprotected; there are currently no open pull requests. This is recorded as a governance fact, not a request to enable rulesets; do not change branch protection without owner approval because the current workflow intentionally works directly on main.
 - These GitHub schedule events use GitHub Actions, not Vercel deployment quota. Netlify private branch preview is configured for main only; Dependabot PRs should not generate Netlify PR previews under the owner-confirmed setting. Dashboard state must still be checked before relying on this.
+
+## 7. Commercial eligibility and upload-size gates — 2026-12-13
+
+- **Vercel Hobby policy gate:** current Vercel Terms/Fair Use restrict Hobby to personal/non-commercial use. EAH's intended ads/paid packages make Hobby an unapproved public/commercial target until written confirmation from Vercel. Account unpause does not override this. No automatic upgrade or spending.
+- **Netlify Free alternative:** official Netlify pricing/FAQ states commercial use is allowed within 300 credits/month, with no auto-recharge; usage exhaustion can pause service. This is a policy fit, not proof that present credits are sufficient. Read live Usage before release.
+- **Vercel Function payload limit:** 4.5 MB request/response body by default. Current app routes allow order uploads up to 5 MiB plus 256 KiB; comments up to 5 MiB/5.2 MiB request; merchant/admin business images 5 MiB plus 512 KiB; transcription audio 10 MiB/11 MiB request. Vercel can reject above-limit requests with 413 before application-level validation.
+- **20 MiB Beta rejected as Hobby workaround:** documented as requiring 4 GB Performance memory; Hobby is capped at 2 GB. Do not attempt to enable it, upgrade plan or change memory automatically.
+- **Potential fix path:** signed direct Cloudinary upload with server signature and response verification, preserving existing order HMAC proof and authenticated media security; or deliberate client-side compression plus a lower size contract. Both need isolated QA; no source change or upload test yet.
+- **Response playback:** order attachment proxy is streaming and Range-aware, but >4.5 MB behavior under Vercel needs a real authorized isolated QA test; do not assume it passes/fails solely from request cap.
+- **Next.js 16:** `middleware.ts` remains Edge-based and no `proxy.ts` exists. Migration is not a rename-only operation; preserve Netlify compatibility and verify CSP/Supabase cookie behavior first.
+- Official sources: Vercel Terms/Fair Use https://vercel.com/legal/terms and https://vercel.com/docs/limits/fair-use-guidelines; Vercel Function limits https://vercel.com/docs/functions/limitations; Netlify commercial use https://answers.netlify.com/t/can-i-use-netlifys-free-plan-for-commercial-projects/ and plan credits https://www.netlify.com/pricing/.
+
+## Provider policy and cost evidence
+
+- Vercel Terms of Service: https://vercel.com/legal/terms ; Fair Use Guidelines: https://vercel.com/docs/limits/fair-use-guidelines (Hobby is personal/non-commercial).
+- Netlify Free plan: https://www.netlify.com/pricing/ ; official commercial-use FAQ: https://answers.netlify.com/t/can-i-use-netlifys-free-plan-for-commercial-projects/ (300 credits/month, no auto-recharge, service may pause at limit).
+- Vercel Function limits: https://vercel.com/docs/functions/limitations (4.5 MB request and response body default; larger request beta requires 4 GB Performance memory).

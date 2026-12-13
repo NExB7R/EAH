@@ -61,3 +61,26 @@ The expected unpause is an account/Usage recheck only. It does not authorize a V
 - The latest deployment returned by Vercel is Production READY from 14 November 2026 at 22:02 UTC, source SHA 62e152d3a1d834416a4a307a279a9403298fb18f. No deployment after these guard commits proves that the repository settings were consumed.
 - The Vercel project API response does not expose Root Directory or the current Git auto-deploy UI toggle. Expected Root Directory is web/, but it is not verified.
 - Gate: before any post-unpause push or Vercel event, inspect the project dashboard and confirm Root Directory web/, Git auto-deploy disabled, and deployment hooks disabled. No deployment should be created just to test these controls.
+
+## Commercial-use plan compliance — GO/NO-GO
+
+- Vercel's current Terms of Service and Fair Use Guidelines restrict Hobby to personal/non-commercial use. The Guidelines describe commercial use broadly, including deployments used for financial gain by parties involved in producing the site. EAH is a business/discovery platform whose owner plans advertising and paid packages; do not treat Hobby as an approved public/commercial production target without written confirmation from Vercel for this exact use.
+- The 15 December unpause only restores account access; it does not modify plan eligibility or authorize a deployment. Do not automatically upgrade to Pro or spend money. A paid Vercel plan requires explicit owner budget approval.
+- Netlify's current official pricing/FAQ states that Free can be used for commercial projects within the plan's 300 monthly credit allowance, with no auto-recharge; usage exhaustion may pause the site. The existing private branch deploy proves the build works, not that the current credit balance can sustain production. Read actual Netlify Usage before approving a public launch.
+- Therefore the migration target is **not yet approved**: either obtain written confirmation/compatible commercial Vercel plan approval, or keep/evaluate Netlify Free within measured credits, or select another commercially compatible host. Do not migrate production to Hobby by default.
+- Official references: [Vercel Terms](https://vercel.com/legal/terms), [Vercel Fair Use](https://vercel.com/docs/limits/fair-use-guidelines), [Netlify Pricing](https://www.netlify.com/pricing/), [Netlify commercial-use FAQ](https://answers.netlify.com/t/can-i-use-netlifys-free-plan-for-commercial-projects/).
+
+## Request payload compatibility — Vercel Function hard limit
+
+- Vercel Functions currently enforce a 4.5 MB request-body limit. This limit applies to the entire incoming multipart request (including framing/metadata), before the route handler can apply its own limits. Requests exceeding it can receive 413 `FUNCTION_PAYLOAD_TOO_LARGE`.
+- Current source permits larger bodies: `/api/orders/upload` accepts a file up to 5 MiB and declares `MAX_BODY_SIZE = 5 MiB + 256 KiB`; comment-image accepts request bodies up to 5.2 MiB and uses a 5 MiB default image limit; merchant/admin business image routes accept 5 MiB files plus 512 KiB overhead; `/api/ai/transcribe` accepts 10 MiB audio and 11 MiB request bodies. These exceed or can exceed Vercel's default 4.5 MB cap.
+- Avatar upload is limited to 3 MiB plus multipart overhead and appears below the cap, but it still requires runtime validation. Order-attachment reads use a streaming proxy with Range support; confirm Vercel response-stream behavior and >4.5 MB playback during browser QA.
+- Vercel documents a 20 MiB request-body Beta, but it requires 4 GB Performance memory. Hobby's function memory ceiling observed in plan docs is 2 GB, so this Beta is not a valid Hobby workaround.
+- Preferred architecture candidate: signed direct-to-Cloudinary uploads for large client files. The server must issue a narrowly scoped, short-lived signature (user/business folder, resource type, allowed format and max size), verify the provider's signed upload response and ownership, and only then create the existing order HMAC proof / persist records. Do not use unsigned presets or expose `CLOUDINARY_API_SECRET`. Preserve authenticated order assets, cleanup, rate limits, MIME/signature checks, ownership and idempotency.
+- Alternative only if product owner accepts a size/quality change: pre-compress images and constrain total multipart body to a safe limit below 4.5 MB; re-evaluate audio capture and limits separately. Do not silently reduce current 5 MB/10 MB limits.
+- No upload code has been changed and no live upload test was run. Treat Vercel transfer as blocked on a reviewed fix and isolated end-to-end QA.
+
+## Next.js 16 middleware compatibility
+
+- Current app has `web/middleware.ts` and no `web/proxy.ts`. Middleware applies nonce CSP and refreshes Supabase sessions on protected routes while running in the Edge runtime. Next.js 16 deprecates Middleware in favor of Proxy, whose Node.js runtime changes the execution model.
+- Do not rename or port the file mechanically. Evaluate a dual-host adapter only after confirming Netlify runtime compatibility and testing CSP nonce propagation, Supabase cookie refresh, protected role routes, caching and static assets on isolated QA. Current Middleware stays unchanged.

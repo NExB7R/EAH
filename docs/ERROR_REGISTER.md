@@ -1,3 +1,55 @@
+## HOST-VERCEL-HOBBY-COMMERCIAL-USE-01 — 2026-12-13
+
+**الأولوية: P1 — الحالة: OPEN / COMMERCIAL PLAN GO-NO-GO.**
+
+- Vercel Terms of Service and Fair Use Guidelines currently restrict the Hobby plan to personal/non-commercial use. Their commercial-use definition includes deployments used for financial gain by parties involved in producing the website.
+- EAH is a business discovery/marketing platform with planned advertising and paid packages. Therefore Hobby is not an approved public/commercial EAH production target unless Vercel confirms in writing that this exact use is permitted. This is a policy/contract risk, not an assertion that the current pre-launch development activity has already violated terms.
+- The 15 Dec 2026 unpause does not change plan eligibility. No Pro upgrade, credit purchase, billing or auto-recharge without explicit owner budget approval.
+- Netlify's official Free plan FAQ says commercial projects are permitted within the 300 monthly credit allowance and no auto-recharge; usage exhaustion may pause service. Check actual Usage before public launch.
+- **Decision gate:** written Vercel confirmation or separately approved compatible commercial plan/provider before public commercial deployment. Official links: https://vercel.com/legal/terms ; https://vercel.com/docs/limits/fair-use-guidelines ; https://www.netlify.com/pricing/ ; https://answers.netlify.com/t/can-i-use-netlifys-free-plan-for-commercial-projects/ .
+
+---
+
+## HOST-VERCEL-UPLOAD-BODY-LIMIT-01 — 2026-12-13
+
+**الأولوية: P1 — الحالة: OPEN / FUNCTIONAL MIGRATION BLOCKER.**
+
+- Vercel Functions currently cap request bodies at 4.5 MB. The limit is enforced before route code and includes multipart overhead; excess requests may return 413 `FUNCTION_PAYLOAD_TOO_LARGE`.
+- `/api/orders/upload`: 5 MiB file cap + 256 KiB request overhead; `/api/upload/comment-image`: 5 MiB image default and 5.2 MiB body cap; `/api/merchant/upload-business-image` and `/api/admin/upload-business-image`: 5 MiB files plus 512 KiB overhead; `/api/ai/transcribe`: 10 MiB file and 11 MiB request cap. These contracts can exceed Vercel's incoming limit.
+- `/api/upload/avatar` caps image at 3 MiB with multipart overhead and is likely under the limit, but must still be tested. `/api/orders/[orderId]/attachments/[index]` streams the authenticated response and supports Range; verify streaming and >4.5 MB playback under Vercel.
+- 20 MiB request-body Beta is not a Hobby-compatible fix: it requires 4 GB Performance memory, while Hobby is limited to 2 GB.
+- Candidate fix: server-signed direct Cloudinary uploads, with narrow per-user/business scope, short TTL, allowed resource/format/size, provider-response signature verification, ownership check and retention of order HMAC proof/authenticated delivery/cleanup/rate limits. Alternative: client-side compression and an explicitly approved lower file-size limit. No unsigned preset and no silent cap reduction.
+- No source changes or upload tests performed; the issue remains open until implementation is reviewed and upload/order/auth E2E passes on isolated QA.
+
+---
+
+## HOST-NEXT16-MIDDLEWARE-MIGRATION-01 — 2026-12-13
+
+**الأولوية: P2 — الحالة: REVIEW REQUIRED / NO CHANGE.**
+
+- Current code has `web/middleware.ts` only; it uses Edge runtime for nonce CSP and protected-route Supabase cookie refresh. No `web/proxy.ts` exists.
+- Next.js 16 deprecates Middleware in favor of Proxy, but Proxy runs on Node.js and changes runtime semantics. Do not rename mechanically; maintain Netlify compatibility and test nonce/CSP, cookies, roles and caching on isolated QA before migration.
+
+---
+
+## HOST-ENV-EXAMPLE-SITEURL-01 — 2026-12-13
+
+**الأولوية: P3 — الحالة: OPEN / DOCUMENTATION CLEANUP.**
+
+- `web/.env.example` contains a placeholder `NEXT_PUBLIC_SITE_URL=https://your-netlify-branch-preview.netlify.app`. It is not a credential, but can mislead a Vercel setup and override Vercel system URL detection because the app prioritizes `NEXT_PUBLIC_SITE_URL`.
+- No change made because editing `web/` may trigger Netlify build; update placeholder to a neutral example in the next reviewed application commit and validate host-specific canonical URLs.
+
+---
+
+## HOST-DEPLOYMENT-INFO-PUBLIC-METADATA-01 — 2026-12-13
+
+**الأولوية: P3 — الحالة: REVIEWED / NO SECRET EXPOSURE FOUND.**
+
+- `/api/deployment-info` is public and returns only `{matches, environment}` after validating a 40-character SHA query. It does not return the deployed SHA, credentials or secret values.
+- Repository search found no internal call site; an external health monitor may use it. The environment label and match boolean are low-sensitivity metadata, not a secret leak. Keep no-store headers and the strict SHA format; review access needs before adding more fields.
+
+---
+
 ## HOST-VERCEL-GIT-GUARD-UNVERIFIED-01 — 2026-12-13
 
 **الأولوية: P1 — الحالة: OPEN / PRE-UNPAUSE DEPLOYMENT-SAFETY GATE.**

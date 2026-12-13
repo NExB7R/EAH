@@ -1,3 +1,30 @@
+# Hosting migration decision gates — 13 December 2026
+
+## P1 blockers before Vercel use
+
+- [ ] Resolve Vercel Hobby non-commercial restriction for EAH: obtain written Vercel confirmation or separately approved commercial-compatible plan/provider. No automatic upgrade/spend. Do not treat 15 Dec unpause as eligibility approval.
+- [ ] Resolve Vercel Function 4.5 MB request-body incompatibility with the current 5–10 MB upload APIs. Design and test signed direct Cloudinary upload or an explicitly accepted compressed-size contract; preserve order HMAC proof/authenticated media and ownership.
+- [ ] Establish isolated non-production Supabase QA project and dedicated Preview credentials. Never use the primary EAH project or Production Service Role key in Preview.
+- [ ] Verify Vercel dashboard Root Directory (`web/`), Git auto-deploy and Deploy Hooks are disabled, deployment protection, ignored build step, Cron inventory and environment scopes. Source-level locks have not been proven live.
+- [ ] On isolated QA, test order/image/audio/comment/business uploads, auth/roles, Range playback, CSP/Supabase cookies, and browser manifest/Service Worker behavior.
+
+## Hosting cost/policy comparison
+
+- Vercel Hobby: personal/non-commercial only under current Vercel Terms/Fair Use; not an approved EAH commercial production plan without written confirmation.
+- Netlify Free: officially allows commercial use within 300 monthly credits and has no automatic recharge; exhaustion may pause the site. Current credits must be inspected before public release.
+- No provider plan upgrade, credit purchase, auto-recharge, DNS change or public launch without owner approval.
+
+## Reviewed technical compatibility notes
+
+- Request-body caps: order uploads 5 MiB + overhead; comment and business-image uploads up to 5 MiB; AI transcription up to 10 MiB. Vercel Function request limit is 4.5 MB. Avatar 3 MiB is likely below. Verify streaming response playback separately.
+- The 20 MiB Beta requires 4 GB Performance memory and cannot be treated as a Hobby workaround (Hobby max 2 GB).
+- Keep `middleware.ts` until a tested Next.js 16 Proxy migration preserves Edge-dependent CSP/Supabase behavior and Netlify compatibility.
+- `web/.env.example` has a stale Netlify URL placeholder. Correct in a future app-source commit, not this docs-only commit.
+
+---
+
+---
+
 # EAH — قائمة اعتماد الإطلاق
 
 **آخر مراجعة:** 2026-12-13  

@@ -94,3 +94,9 @@ A task is not done just because code was written. It is done after the relevant 
 ### Vercel guard verification status — 2026-12-13
 
 The Vercel repository-level deployment guard was added after the last observed Vercel deployment. Its existence in Git does not prove the dashboard is correctly rooted at web/ or that the live Git integration is disabled. Treat this as an open pre-deployment verification gate; do not create a test deployment.
+
+## Commercial hosting compatibility gate (owner approval required)
+
+- Vercel Hobby is restricted by current Vercel Terms/Fair Use to personal, non-commercial use. EAH is a business/discovery platform with planned advertising and paid packages; do not approve Hobby for a public/commercial EAH deployment unless Vercel confirms in writing that the exact use is permitted. A pause expiring does not change plan eligibility.
+- Never upgrade to Pro, buy credits, change billing, or enable auto-recharge without the owner's explicit budget approval. Select a commercially compatible plan/provider first.
+- Netlify states its Free plan permits commercial projects within its 300 monthly credit allowance and has no automatic recharge; monitor actual account usage and accept that service may pause at the hard cap. Do not infer that current usage is below the cap from a successful build.

@@ -1,3 +1,13 @@
+## [2026-12-13] EAH-025 — commercial plan and Vercel upload compatibility audit
+
+- Identified Vercel Hobby Terms/Fair Use restriction to personal/non-commercial deployments. EAH's planned ads/paid packages make Hobby an unapproved public/commercial target without written confirmation; no plan upgrade or spend authorized. Netlify Free officially allows commercial projects within 300 monthly credits/no auto-recharge, but current account balance not inspected.
+- Confirmed Vercel Function request body cap 4.5 MB versus current app limits: orders 5 MiB +256 KiB; comment image 5 MiB/5.2 MiB; merchant/admin image 5 MiB +512 KiB; transcription 10 MiB/11 MiB. 20 MiB Beta requires 4 GB Performance memory and isn't an available Hobby workaround.
+- Candidate architecture: server-signed direct Cloudinary uploads with strict per-user/business folder, format/size/time scope, provider response verification, ownership and preservation of order HMAC proof/authenticated media. No code change until QA and implementation are reviewed.
+- `middleware.ts` is still Edge-based, no Proxy route exists; Next.js 16 transition requires a deliberate Node runtime/Netlify compatibility decision, not rename-only. `.env.example` has stale Netlify URL placeholder. Deployment-info route reviewed, no secret exposure.
+- Documentation-only commit with `[skip ci] [skip netlify]`; no builds/deployments, secret reads, settings changes, billing, DB/auth/storage writes or workflow runs.
+
+---
+
 
 ## [2026-12-13] EAH-023 — stale hosting/runbook correction and QA-origin preflight
 

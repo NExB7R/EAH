@@ -1,3 +1,12 @@
+## Commercial host and upload blockers — 2026-12-13
+
+- Vercel Hobby is restricted to personal/non-commercial use under current Terms/Fair Use. EAH's intended advertising/paid packages make Hobby an unapproved public/commercial target without written Vercel confirmation. Do not auto-upgrade. Netlify Free officially permits commercial use within 300 monthly credits/no auto-recharge, but check actual usage and accept pause at cap.
+- Current upload API contracts exceed Vercel's 4.5 MB Function request-body cap: order 5 MiB + overhead; comment/business image 5 MiB; transcription 10 MiB. 20 MiB beta requires 4 GB Performance memory and isn't a Hobby solution. No implementation yet; design signed direct Cloudinary uploads or approved compression limits.
+- `middleware.ts` is Edge-based and `proxy.ts` does not exist; don't rename mechanically. `web/.env.example` contains a stale Netlify URL placeholder. `/api/deployment-info` returns only low-sensitivity environment/match metadata, no secrets.
+- New issues in `ERROR_REGISTER.md`: Hobby commercial use (P1), upload payload (P1), middleware (P2), env example (P3), deployment-info metadata (P3). No app code, secrets, provider settings, build, deploy or database mutation changed.
+
+---
+
 
 ## Hosting runbook correction — 2026-12-13
 
