@@ -1,8 +1,8 @@
 
 # EAH — DATABASE_RULES.md
 
-> قواعد قاعدة البيانات. مأخوذة من أفضل الممارسات.
-> آخر تحديث: 2026-09-27
+> قواعد قاعدة البيانات، وتُقرأ مع DATABASE_MIGRATION_LEDGER.md.
+> Last reviewed: 14 December 2026. The SQL history is split across two paths; the fresh-project baseline is not yet reconciled.
 
 ---
 
@@ -120,22 +120,24 @@
 
 ### 6.1 Structure
 
-- ملف واحد لكل migration.
-- اسم واضح: 2026-09-27-normalize-profiles.sql.
-- comment في الأول يشرح الهدف.
+- ملف SQL واحد لكل migration.
+- استخدم timestamp فريدًا واسمًا يشرح الهدف والتغيير.
+- أضف comment يشرح الغرض والمخاطر والتبعيات.
 
 ### 6.2 Rules
 
-- IF NOT EXISTS لكل CREATE.
-- DROP POLICY IF EXISTS قبل CREATE.
-- ممنوع تعديل migration قديمة.
-- migration جديدة للتعديلات.
+- لا تستخدم IF NOT EXISTS أو DROP POLICY IF EXISTS آليًا لمجرد إسكات الخطأ؛ افحص الحالة الفعلية واجعل migration تكشف schema drift بدل إخفائه.
+- ممنوع تعديل أو إعادة تسمية أو نقل migration سبق اعتمادها أو تطبيقها.
+- migration جديدة لكل تعديل، مع تحليل Dependencies وRLS/GRANTS/SECURITY DEFINER وRollback.
+- لا تفترض أن docs/migrations/ وweb/supabase/migrations/ سلسلة واحدة قابلة للتطبيق تلقائيًا؛ اتبع DATABASE_MIGRATION_LEDGER.md.
 
 ### 6.3 Testing
 
-- اختبر على staging أول.
-- Backup قبل production.
-- Rollback plan جاهز.
+- اختبر على مشروع Supabase QA مستقل مع Backup خاص به.
+- تحقق من Project Ref والـURL والمفاتيح قبل DDL/DML؛ مشروع EAH الأساسي ممنوع كهدف QA.
+- أثبت ترتيب migration history على QA، واختبر anon/authenticated/service_role وpgTAP.
+- Backup قبل أي تغيير معتمد، وخطة Restore/Rollback قابلة للاختبار.
+- إذا كان QA المستقل غير متاح، الحالة BLOCKED — INFRA؛ لا تطبق على EAH لتعويض غيابه.
 
 ---
 
@@ -212,4 +214,4 @@
 
 ---
 
-آخر تحديث: 2026-09-27
+آخر مراجعة للقواعد التشغيلية: 2026-12-14

@@ -1,3 +1,14 @@
+## [2026-12-14] EAH-026 — developer hand-off, migration ledger and continuity baseline
+
+- Added docs/DEVELOPER_HANDBOOK.md with product roles, source-of-truth order, repository map, request/data boundaries, local commands, security rules, test truth and task hand-off contract.
+- Added docs/DATABASE_MIGRATION_LEDGER.md after read-only tree/workflow inspection: 111 historical SQL files under docs/migrations, 26 timestamped files under web/supabase/migrations, 42 explicit CI migration entries, 11-step QA security sequence. Fresh-project bootstrap lineage remains unresolved.
+- Added docs/PROJECT_CONTINUITY.md covering Git/provider custody, MFA/recovery, secret/key custody, incomplete backup coverage, restore drill, business-role succession and release/cost controls.
+- Updated AGENTS.md, root README, docs index, DEVELOPMENT_GUIDE and DATABASE_RULES to route new maintainers to current source-of-truth documents.
+- Marked AI_ONBOARDING and MASTER_BRIEF as historical references where their instructions/content can conflict with current operations; removed personal owner email/WhatsApp from current public docs. Did not change public founder branding or the VAPID subject default.
+- No app code, migrations, remote database, secrets, provider settings, workflow execution, build/deployment, billing or DNS changed.
+
+---
+
 ## [2026-12-13] EAH-025 — commercial plan and Vercel upload compatibility audit
 
 - Identified Vercel Hobby Terms/Fair Use restriction to personal/non-commercial deployments. EAH's planned ads/paid packages make Hobby an unapproved public/commercial target without written confirmation; no plan upgrade or spend authorized. Netlify Free officially allows commercial projects within 300 monthly credits/no auto-recharge, but current account balance not inspected.

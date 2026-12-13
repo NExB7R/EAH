@@ -1,46 +1,42 @@
 # EAH — فهرس الوثائق
 
-ده فهرس للتنقل فقط. لا يغيّر صلاحيات الملفات الأصلية ولا ينشئ مصدر حقيقة جديدًا.
+ده فهرس للتنقل فقط. لا ينشئ مصدر حقيقة جديدًا؛ كل مجال له مرجع محدد.
 
 ## ابدأ من هنا — بالترتيب
 
-1. [`../AGENTS.md`](../AGENTS.md) — تعليمات المشروع الحالية، طريقة العمل، ما يحتاج موافقة، وسياسة البيانات.
-2. [`PALESTINE_POLICY.md`](./PALESTINE_POLICY.md) — سياسة دعم فلسطين والمقاطعة والتوريد المسؤول، مع تدقيق الخدمات الحالية وخطة المراجعة.
-3. [`DEVELOPMENT_GUIDE.md`](./DEVELOPMENT_GUIDE.md) — فهم بنية الكود، أوامر التطوير، الأمان، الاختبارات وتسليم العمل.
-4. [`PRODUCT_SPEC.md`](./PRODUCT_SPEC.md) — قواعد المنتج والقرارات المؤكدة.
-5. [`ROLES_MATRIX.md`](./ROLES_MATRIX.md) — الأدوار والصلاحيات وسلوك النشاط.
-6. [`SECURITY.md`](./SECURITY.md) و[`DATABASE_RULES.md`](./DATABASE_RULES.md) — حدود الأمان وقاعدة البيانات.
-7. [`CONTEXT_MAP.md`](./CONTEXT_MAP.md) — خريطة مولّدة للمسارات والمكونات؛ لا تعدّلها يدويًا.
-8. [`PROGRESS.md`](./PROGRESS.md) و[`ERROR_REGISTER.md`](./ERROR_REGISTER.md) — الحالة الحالية والديون المفتوحة؛ اقرأ أحدث قسم في بداية الملف، لا السجل التاريخي وحده.
-9. [`LAUNCH_PLAN.md`](./LAUNCH_PLAN.md) و[`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) — ترتيب التنفيذ وبوابات اعتماد الإطلاق.
-10. [`qa/README.md`](./qa/README.md) و[`qa/FIXTURE_COVERAGE.md`](./qa/FIXTURE_COVERAGE.md) — طريقة إنشاء دفعات QA وتنظيفها وما لم تُجهز بياناته بعد.
+1. [AGENTS.md](../AGENTS.md) — التعليمات الحاكمة وحدود الموافقة.
+2. [DEVELOPER_HANDBOOK.md](./DEVELOPER_HANDBOOK.md) — كيف يفهم المطور الجديد الكود والاختبارات والتسليم.
+3. [PROJECT_CONTINUITY.md](./PROJECT_CONTINUITY.md) — حسابات المشروع والاستعادة وتسليم المسؤولية.
+4. [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) — البنية وطريقة التطوير والفحوص.
+5. [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) و[ROLES_MATRIX.md](./ROLES_MATRIX.md) — قواعد المنتج والأدوار.
+6. [SECURITY.md](./SECURITY.md) و[DATABASE_RULES.md](./DATABASE_RULES.md) و[DATABASE_MIGRATION_LEDGER.md](./DATABASE_MIGRATION_LEDGER.md) — الأمن وسجل SQL.
+7. [ARCHITECTURE.md](./ARCHITECTURE.md) و[CONTEXT_MAP.md](./CONTEXT_MAP.md) — المعمارية والخريطة المولّدة.
+8. [QUALITY_GATES.md](./QUALITY_GATES.md) و[TEST_ENVIRONMENT.md](./TEST_ENVIRONMENT.md) و[qa/README.md](./qa/README.md) — طرق الاختبار وحدوده.
+9. [PROGRESS.md](./PROGRESS.md) و[ERROR_REGISTER.md](./ERROR_REGISTER.md) و[HANDOFF.md](./HANDOFF.md) — الحالة الحالية والمخاطر والتسليم؛ اقرأ أحدث قسم أولًا.
+10. [LAUNCH_PLAN.md](./LAUNCH_PLAN.md) و[LAUNCH_CHECKLIST.md](./LAUNCH_CHECKLIST.md) و[operations/HOSTING_POLICY.md](./operations/HOSTING_POLICY.md) — بوابات التشغيل والإطلاق.
 
 ## الوكيل المحلي
 
-5. [`LOCAL_AGENT_SETUP.md`](./LOCAL_AGENT_SETUP.md) — تشغيل Codex محليًا على `~/EAH` بإعدادات صلاحيات محدودة ومهارات المشروع.
-
-مهارات Codex الخاصة بالمستودع موجودة تحت `.agents/skills/`، وإعدادات العزل والموافقة داخل `.codex/config.toml`.
+[LOCAL_AGENT_SETUP.md](./LOCAL_AGENT_SETUP.md) — تشغيل Codex محليًا بإعدادات صلاحيات محدودة. مهارات المستودع موجودة تحت .agents/skills/ وإعدادات العزل داخل .codex/config.toml.
 
 ## الوثائق حسب المجال
 
 | المجال | المرجع الأساسي | ملاحظات |
 |---|---|---|
-| تشغيل وتطوير | [DEVELOPMENT_GUIDE](./DEVELOPMENT_GUIDE.md)، [LOCAL_AGENT_SETUP](./LOCAL_AGENT_SETUP.md) | المرجع اليومي للمطور ومساعد البرمجة والوكيل المحلي |
-| المنتج | [PRODUCT_SPEC](./PRODUCT_SPEC.md)، [MASTER_BRIEF](./MASTER_BRIEF.md) | مواصفات المنتج والرؤية |
-| الأدوار | [ROLES_MATRIX](./ROLES_MATRIX.md) | لا تغيّر مفاتيح الأدوار أو مسمياتها من ملف آخر |
-| المعمارية | [ARCHITECTURE](./ARCHITECTURE.md)، [CONTEXT_MAP](./CONTEXT_MAP.md) | الخريطة تُولّد من الكود |
-| الأمان والبيانات | [SECURITY](./SECURITY.md)، [DATABASE_RULES](./DATABASE_RULES.md)، [migrations](./migrations/) | لا تطبق migration على قاعدة EAH المتصلة أثناء التطوير |
-| التصميم | [DESIGN_SYSTEM](./DESIGN_SYSTEM.md)، [DESIGN_TOKENS](./DESIGN_TOKENS.md) | استخدم الرموز والمكونات القائمة |
-| الاختبار | [TESTING_GUIDE](./TESTING_GUIDE.md)، [QUALITY_GATES](./QUALITY_GATES.md)، [SCREENSHOT_PROTOCOL](./SCREENSHOT_PROTOCOL.md)، [qa/README](./qa/README.md)، [qa/FIXTURE_COVERAGE](./qa/FIXTURE_COVERAGE.md) | الاختبارات المتخطاة ليست ناجحة؛ بيانات QA يجب أن تكون مسجلة وقابلة للتنظيف |
-| الإطلاق والتشغيل | [LAUNCH_PLAN](./LAUNCH_PLAN.md)، [LAUNCH_CHECKLIST](./LAUNCH_CHECKLIST.md)، [RESOURCE_BUDGET](./RESOURCE_BUDGET.md) | لا نشر قبل اجتياز P0 وموافقة المالك |
-| القيم والتوريد | [PALESTINE_POLICY](./PALESTINE_POLICY.md) | سياسة دعم فلسطين والمقاطعة ومراجعة الموردين؛ لا تضف مزودًا قبل مراجعتها |
-| سجل العمل | [PROGRESS](./PROGRESS.md)، [ERROR_REGISTER](./ERROR_REGISTER.md)، [LESSONS](./LESSONS.md) | حدّث الحالة الحالية والدليل بعد كل دفعة |
+| التطوير والتسليم | DEVELOPER_HANDBOOK، DEVELOPMENT_GUIDE | الدليل المختصر للمطور الجديد |
+| استمرارية المشروع | PROJECT_CONTINUITY | لا يحتوي كلمات مرور أو مفاتيح؛ يحدد ما يجب حفظه خارجيًا |
+| المنتج | PRODUCT_SPEC، ROLES_MATRIX | MASTER_BRIEF مرجع تاريخي للرؤية وليس عقد التنفيذ الحالي |
+| المعمارية | ARCHITECTURE، CONTEXT_MAP | Context Map مولّد ولا يعدّل يدويًا |
+| الأمان والبيانات | SECURITY، DATABASE_RULES، DATABASE_MIGRATION_LEDGER | لا SQL على قاعدة EAH الأساسية لأغراض QA |
+| الاختبار | QUALITY_GATES، TESTING_GUIDE، qa/README، qa/FIXTURE_COVERAGE | SKIPPED لا تعني PASS |
+| الاستضافة والموارد | operations/HOSTING_POLICY، RESOURCE_BUDGET، LAUNCH_CHECKLIST | أي نشر أو إنفاق يحتاج موافقة مستقلة |
+| السجل | PROGRESS، ERROR_REGISTER، DEVLOG، HANDOFF | الحالة الحالية أعلى الملف؛ السجل التاريخي لا ينسخ تلقائيًا إلى الحاضر |
 
 ## قواعد الحفاظ على وضوح المستندات
 
-- لكل قرار مجال واحد مرجعي؛ الملفات الأخرى تربط به بدل إعادة نسخ القاعدة.
-- قبل إنشاء مستند جديد، ابحث عن مستند موجود لنفس الموضوع وحدّثه إن كان هو المرجع المناسب.
-- لا تحذف المستندات التاريخية أو تنقلها لمجرد تقليل عدد الملفات؛ راجع الروابط أولًا، وميّز القديم بوضوح.
-- التاريخ داخل الملف يوضح آخر مراجعة فقط، ولا يثبت أن كل ما فيه صحيح حاليًا.
-- عند التعارض، اتبع `AGENTS.md` والتعليمات المالكة الأحدث، ثم افحص الكود وسجلات CI/قاعدة البيانات، وبعدها صحّح المستند المتأثر.
-- لا تعدّل `CONTEXT_MAP.md` يدويًا؛ شغّل `npm run context-map` من `web/` بعد التغيير البنيوي.
+- لا تكرر قواعد المنتج أو الأمان في ملفات متعددة؛ اربط بالمرجع الأساسي.
+- ضع حالة اليوم في PROGRESS/HANDOFF/NEW_SESSION_BRIEF، وضع السبب والجذر والإجراء الوقائي في ERROR_REGISTER.
+- اكتب في DEVLOG ما تغير ولماذا وكيف تم التحقق.
+- ضع قرارات الحسابات والموافقات والأسرار في القنوات الخاصة المناسبة؛ لا تضع بيانات الاسترداد في المستودع العام.
+- عند التعارض، اتبع AGENTS.md والسياسات المالكة الأحدث، ثم افحص الكود وسجلات CI.
+- لا تعدّل CONTEXT_MAP يدويًا؛ شغّل npm run context-map من web/ بعد تغيير بنيوي.

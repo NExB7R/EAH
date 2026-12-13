@@ -1,3 +1,12 @@
+## New-maintainer/continuity foundation — 2026-12-14
+
+- Read DEVELOPER_HANDBOOK.md for code onboarding, PROJECT_CONTINUITY.md for successor/ownership/recovery, and DATABASE_MIGRATION_LEDGER.md before any SQL.
+- Git migration inventory: 111 docs/migrations + 26 web/supabase/migrations. CI explicitly applies 42 across both; QA security sequence lists 11. No clean-room baseline or live migration-history reconciliation is verified.
+- Remote encrypted DB backup excludes Auth users and Storage objects/configuration; no verified restore drill is recorded. Do not claim disaster recovery is complete.
+- Personal email/WhatsApp removed from current public docs; keep credentials/recovery material in a private owner-controlled vault.
+
+---
+
 ## Commercial host and upload blockers — 2026-12-13
 
 - Vercel Hobby is restricted to personal/non-commercial use under current Terms/Fair Use. EAH's intended advertising/paid packages make Hobby an unapproved public/commercial target without written Vercel confirmation. Do not auto-upgrade. Netlify Free officially permits commercial use within 300 monthly credits/no auto-recharge, but check actual usage and accept pause at cap.

@@ -1,3 +1,29 @@
+## DATA-MIGRATION-LINEAGE-01 — 2026-12-14
+
+**Priority: P1 — OPEN / CLEAN-QA-BOOTSTRAP AND RECOVERY REPRODUCIBILITY.**
+
+- The Git tree contains 111 SQL files under docs/migrations/ and 26 under web/supabase/migrations/. Both directories are referenced by CI/QA; neither is proven to be a complete standalone baseline.
+- quality.yml explicitly applies a curated list of 42 migration files with psql; docs/qa/README.md separately defines an 11-step boundary sequence. The Supabase CLI config has no custom path mapping or complete baseline manifest.
+- This does not prove the live database is broken. It means a new maintainer cannot infer a clean-room bootstrap or disaster-recovery sequence from filenames alone.
+- The documented applied-state evidence identifies 20261211092523_business_owner_link_disable_legacy_auto_trial.sql as applied to primary EAH during a separate owner-approved window. Do not infer other files are applied.
+- No dedicated QA DB, live migration-history reconciliation or schema comparison was performed for this review. No SQL was run.
+- Required: reconcile file checksums/dependencies against migration history and a schema snapshot on a dedicated isolated QA project, test the exact sequence from a clean QA baseline, and align CI/QA docs/ledger before any new bootstrap or restore. Never run this procedure on the primary EAH project.
+
+---
+
+## PROJECT-CONTINUITY-GAP-01 — 2026-12-14
+
+**Priority: P1 — OPEN / OWNER-CUSTODY AND RESTORE PLAN.**
+
+- The remote encrypted backup design exports application roles/schema/data but excludes Supabase-managed Auth users and Storage objects/configuration. Docs do not establish a completed restore drill; GitHub artifact retention is seven days.
+- The public repository previously contained personal owner contact details in onboarding documentation and a historical product brief. The current-branch copies are being redacted; the Git history is not rewritten by this change. Avoid adding contact or recovery details to public source control.
+- No external provider ownership, MFA/recovery, age private-key escrow, secondary maintainer or successor transfer was verified during this review.
+- Required: complete PROJECT_CONTINUITY.md through a private owner-controlled process, establish trusted custodians, account recovery and a verified restore drill, and define separate Auth/Storage recovery. This document deliberately stores no credentials.
+
+---
+
+---
+
 ## HOST-STORAGE-UPLOAD-ARCHITECTURE-CONFLICT-01 — 2026-12-13
 
 **الأولوية: P1 — الحالة: OPEN / STORAGE PROVIDER DECISION REQUIRED.**

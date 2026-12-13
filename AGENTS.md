@@ -6,12 +6,15 @@ Canonical product, permission and security decisions live in the linked document
 ## Read before work
 
 1. `docs/PALESTINE_POLICY.md` — mandatory owner policy for Palestine solidarity, boycotts, responsible sourcing and vendor review.
-2. `docs/DEVELOPMENT_GUIDE.md` — architecture, commands, security boundaries, testing and hand-off.
-3. `docs/LOCAL_AGENT_SETUP.md` — safe local Codex CLI setup; reusable EAH workflows live in `.agents/skills/`.
-4. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
-5. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
-6. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
-7. `docs/qa/README.md` and `docs/qa/FIXTURE_COVERAGE.md` — mandatory fixture creation, registry, preview, cleanup commands and remaining data coverage. All fixture writes, cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project. The connected EAH project is categorically forbidden as a QA target; there is no same-project exception. Historical QA records remain read-only.
+2. `docs/DEVELOPER_HANDBOOK.md` — practical onboarding, code map, test rules and required hand-off.
+3. `docs/PROJECT_CONTINUITY.md` — account custody, recovery, backup coverage and successor process.
+4. `docs/DEVELOPMENT_GUIDE.md` — architecture, commands, security boundaries, testing and hand-off.
+5. `docs/LOCAL_AGENT_SETUP.md` — safe local Codex CLI setup; reusable EAH workflows live in `.agents/skills/`.
+6. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
+7. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
+8. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
+9. `docs/DATABASE_MIGRATION_LEDGER.md` — migration inventory, CI list and fresh-QA lineage gate. Read it before touching SQL or schema.
+10. `docs/qa/README.md` and `docs/qa/FIXTURE_COVERAGE.md` — fixture registry and test-data boundaries. All fixture writes, cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project. The connected EAH project is categorically forbidden as a QA target; there is no same-project exception. Historical QA records remain read-only.
 
 ## Palestine solidarity and responsible sourcing
 

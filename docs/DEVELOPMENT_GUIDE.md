@@ -28,7 +28,7 @@ The Next.js application is in `web/`.
 - `web/lib/validations/`: Zod input contracts.
 - `web/lib/offline/`: IndexedDB and queued offline mutation support.
 - `web/supabase/`: database configuration, SQL tests and local Supabase assets.
-- `docs/migrations/`: reviewed SQL changes currently consumed by the isolated RLS workflow.
+- `docs/migrations/` and `web/supabase/migrations/`: split SQL history; see `docs/DATABASE_MIGRATION_LEDGER.md` for counts, CI's curated list and the unresolved bootstrap lineage. Do not move or auto-apply either directory.
 - `.github/workflows/`: quality, CodeQL, invariants, context-map and isolated DB regression gates.
 
 The current global role-aware navigation is `FloatingCapsule` + `MenuDrawer`. The role layouts provide their workspaces; do not add another sidebar system without checking whether the existing navigation already covers the need.
@@ -204,3 +204,7 @@ Do not claim a full end-to-end pass unless the test actually covered create → 
 ### Vercel source guard is not live-verification
 
 The source-level deployment guard in web/vercel.json was committed on 5 December 2026, after the last observed Vercel deployment on 14 November 2026. The Vercel API did not expose the current Root Directory or Git auto-deploy toggle. Before any post-unpause push/event, verify in the dashboard that Root Directory is web/ and Git auto-deploy/Deploy Hooks are disabled. Do not create a deployment to prove the setting.
+
+### New-maintainer and database hand-off
+
+Start with `docs/DEVELOPER_HANDBOOK.md`. Account custody, backup recovery, encryption-key handling and successor duties are documented in `docs/PROJECT_CONTINUITY.md`. The SQL history is not yet a single proven from-zero migration chain; read `docs/DATABASE_MIGRATION_LEDGER.md` before touching schema or migration tooling.

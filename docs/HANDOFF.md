@@ -1,3 +1,12 @@
+## Developer continuity baseline — 2026-12-14
+
+- Start new maintainers at DEVELOPER_HANDBOOK.md and PROJECT_CONTINUITY.md; AGENTS.md and docs/README.md are being linked to them.
+- Migration ledger DATABASE_MIGRATION_LEDGER.md records 111 files in docs/migrations and 26 in web/supabase/migrations; CI explicitly lists 42 and QA runbook lists 11 ordered boundary migrations. Do not infer a full fresh baseline or applied state from Git.
+- Current remote encrypted backup design excludes Auth users and Storage objects/configuration; no verified restore drill is recorded. Full continuity remains open.
+- Personal owner email/WhatsApp removed from current public docs; no Git history rewrite was performed. Do not add credentials or recovery data to Git.
+
+---
+
 ## Commercial host and upload compatibility — 2026-12-13
 
 - Vercel Hobby is a non-commercial plan under current Terms/Fair Use. EAH's planned ads/packages make it unapproved for public commercial production without written Vercel confirmation. No automatic Pro upgrade. Netlify Free officially permits commercial use within 300 monthly credits/no auto-recharge; inspect current balance before public launch.

@@ -1,3 +1,14 @@
+## Developer hand-off and continuity baseline — 2026-12-14
+
+- Added DEVELOPER_HANDBOOK.md, PROJECT_CONTINUITY.md and DATABASE_MIGRATION_LEDGER.md so a new maintainer can orient without chat history.
+- Migration inventory from Git: 111 files in docs/migrations/ + 26 in web/supabase/migrations/; CI explicitly lists 42 across both paths; QA runbook documents an 11-step boundary sequence. A clean from-zero baseline is not yet reconciled.
+- Confirmed the encrypted pre-launch backup design excludes Auth users and Storage objects/configuration and no completed restore drill is established by docs.
+- Updated root/docs indexes, database rules, development guide and AI onboarding pointers. Marked MASTER_BRIEF as historical product context, not operational truth.
+- Removed personal email/WhatsApp from current public onboarding docs. Git history is not rewritten; application VAPID contact and intentional public founder branding were not changed.
+- Documentation-only. No builds, deployments, database queries/writes, secrets, provider settings, billing or DNS changes.
+
+---
+
 ## Commercial and payload preflight — 2026-12-13
 
 - **P1:** Vercel Hobby is non-commercial under current Terms/Fair Use; do not use for public EAH ads/paid-packages production without written confirmation or separately approved compatible plan. Netlify Free allows commercial use under 300 credits/month/no auto-recharge; current account usage still unverified.
