@@ -1,0 +1,102 @@
+# EAH — Database Migration Ledger
+
+**Reviewed:** 14 December 2026  
+**Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
+**Method:** read-only Git-tree and workflow inspection. No database was queried or changed for this inventory.
+
+## 1. Why this ledger exists
+
+EAH's SQL history is split across two repository paths. CI and QA documentation each reference selected files from both. A developer must not assume that either directory alone is a complete, ordered, reproducible baseline.
+
+## 2. Repository inventory
+
+| Path | Files in Git at review | Observed role |
+|---|---:|---|
+| docs/migrations/ | 111 | Older SQL history; a subset is still explicitly consumed by CI and QA documentation |
+| web/supabase/migrations/ | 26 | Timestamped application migrations in the Supabase application tree |
+| Total | 137 | Filename inventory only; not proof of applied state |
+
+The CI workflow .github/workflows/quality.yml contains 42 explicitly listed migration files, drawn from both paths and applied with psql to the database supplied through SUPABASE_DB_URL. It does not discover and apply all SQL files in the repository automatically.
+
+The QA runbook docs/qa/README.md contains a separate, ordered 11-step security/fixture boundary sequence, also spanning both directories. One item is explicitly described as proposed-only pending owner approval. This sequence is not a complete application-schema bootstrap.
+
+The Supabase CLI config currently contains project_id = "eah" and PostgreSQL major version 17. It does not define a reconciled baseline or custom migration-path mapping for the two directories.
+
+## 3. Known applied-state evidence
+
+The following is the limited state that can be stated from recorded repository evidence:
+
+- web/supabase/migrations/20261211092523_business_owner_link_disable_legacy_auto_trial.sql is documented as having been applied to the primary EAH project during a separately owner-approved window on 11 December 2026. A later read-only check recorded the legacy trigger/function absent and the runtime marker present.
+- The remaining migration files must not be described as applied merely because they exist in Git, appear in the CI list, or appear in the QA sequence.
+- No dedicated non-production Supabase QA project is currently verified in the project hand-off records.
+- No live migration-history table was queried for this ledger. No remote schema was compared, no migration was applied and no database was modified.
+
+For each future migration, record three independent states: in Git, applied to a named target, and verified by tests on that target. Never collapse them into one done label.
+
+## 4. Current test mechanisms
+
+### GitHub Quality Gate
+
+.github/workflows/quality.yml:
+1. Runs on application-code changes to main/PR or manually.
+2. The database job requires a dedicated SUPABASE_DB_URL.
+3. It fails closed if the URL points to the primary EAH Project Ref.
+4. If the dedicated URL is absent, it reports the RLS/pgTAP work as skipped; that is not a pass.
+5. If present and valid, the job uses an explicit ordered list of 42 files, runs them with psql, then executes the configured SQL regression suite and RLS audit.
+
+Do not add an arbitrary migration to a CI list without verifying dependencies, ordering, idempotency, and whether it belongs in every clean QA bootstrap.
+
+### QA security/fixture sequence
+
+docs/qa/README.md lists the currently required sequence for public visibility, child-resource privacy, phone search, role boundaries, server-only grants, and fixture access. It is a scenario-specific safety sequence, not an assertion that those 11 migrations alone build the whole application schema.
+
+## 5. Main risk: fresh-project reproducibility
+
+The split means a new developer cannot safely infer:
+- which of the 137 files form the original schema baseline;
+- which older files were applied outside CI or before the current workflow;
+- which files are already represented in the target's supabase_migrations.schema_migrations;
+- whether the 42-file CI sequence is sufficient for an empty project or assumes a pre-existing baseline;
+- which one-off SQL changes exist only in historical records.
+
+This is an open lineage/reproducibility risk, not proof that the current primary database is broken. Do not fix it by moving files, renaming migrations, applying all SQL alphabetically, or running supabase db push against the primary database.
+
+## 6. Safe reconciliation procedure — isolated QA only
+
+Before any clean-room bootstrap is attempted:
+
+1. Obtain explicit approval and a dedicated non-production Supabase project with separate URL and keys.
+2. Take and verify a private backup of that QA project before DDL/DML. Do not use the primary EAH project as the test target.
+3. Read the migration-history table on QA and export a read-only schema/catalog snapshot. Preserve the output and target Project Ref in the test record.
+4. Build a reconciliation table for every SQL file: path, checksum, dependency, intended order, whether historical/bootstrap/patch, whether already applied, and corresponding pgTAP test.
+5. Compare the reconciliation against the exact migration list in quality.yml and sequence in docs/qa/README.md. Resolve gaps and contradictory order explicitly.
+6. Test the agreed sequence against a disposable clean QA database, then run all RLS/pgTAP suites under anon, authenticated and service roles.
+7. Test a second application of only migrations declared idempotent. Verify rollback/restore procedure and any data-preserving assumptions.
+8. Update this ledger, DATABASE_RULES.md, docs/qa/README.md and CI together. Do not rewrite production history or edit an already-applied migration.
+9. Keep the primary project untouched until a separate owner-authorized production migration plan exists.
+
+Until the above is complete, classify fresh-QA bootstrap and full schema restore as BLOCKED — INFRA/LINEAGE, not pass.
+
+## 7. Rules for the next migration
+
+- Never modify, rename or move an existing migration.
+- Use a unique timestamped filename for a new migration; follow the agreed canonical directory only after the lineage reconciliation is complete.
+- Include purpose, dependencies, security impact, data impact, rollback/forward-repair plan and an explicit test.
+- Review RLS, table grants, function EXECUTE grants and SECURITY DEFINER search_path as one boundary.
+- Add the migration to the CI sequence and QA runbook only after verifying why it belongs in each.
+- Test on isolated QA first. No direct SQL, migration or test write to the primary EAH project.
+- Never paste connection strings or keys in Git, issues, logs or chat.
+
+## 8. Recovery boundary
+
+The currently documented remote encrypted backup workflow exports application roles/schema/data but explicitly excludes Supabase-managed Auth and Storage objects/configuration. It is not a full platform restore and is not point-in-time recovery.
+
+A complete recovery design must separately cover:
+- database roles/schema/data and migration-history reconciliation;
+- Auth users, MFA factors and identity-provider configuration where applicable;
+- Storage buckets, object bytes, metadata and access policies;
+- edge/runtime secrets and provider configuration;
+- DNS/domain and account control;
+- post-restore RLS, login, file access, order-number continuity and background jobs.
+
+See PROJECT_CONTINUITY.md before claiming that EAH is fully recoverable.
