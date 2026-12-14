@@ -1,3 +1,13 @@
+## [2026-12-14] EAH-032 — preserve merchant upload when duplicate cleanup fails
+
+- Updated `web/app/api/merchant/upload-business-image/route.ts`: select published canonical media in the same `sort_order`, `created_at`, `id` order used by the DB trigger.
+- Fixed a data-integrity issue: after the primary row points to the new upload, failure to delete secondary duplicate rows no longer calls `discardUnpersistedImage()` on that referenced object. The route preserves the object, returns success with `duplicateCleanupPending: true`, and emits a generic warning. Primary database write failure still discards the unpersisted upload.
+- Added `web/app/api/merchant/upload-business-image/route.test.ts` for cleanup failure after save, primary-write failure and clean success.
+- First CI run on `e7656645f7297124d1eea176543e42efe521bb2b` failed three new tests before route logic because Node `Request.formData()` returned a File from another realm than jsdom. The test now uses a mocked same-realm `formData()` in `ccafc771`; the production `instanceof File` check was not relaxed.
+- Quality Gate `49242104392` passed with **140 test files / 776 unit tests**, plus TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit, Knip and jscpd. CodeQL `49242104263`, Invariants `49242104369`, Context Map `49242104327`, and Public UI Smoke `49242104293` also passed.
+- No database, Cloudinary API/object, secrets, provider settings, billing, DNS or deployment action. RLS/pgTAP skipped because isolated QA is unavailable.
+
+---
 ## [2026-12-14] EAH-031 — make avatar deletion database-first and concurrency-safe
 
 - Changed `DELETE /api/upload/avatar`: clear the exact prior `avatar_url` with a conditional `id + avatar_url` update before calling Cloudinary. DB errors stop before provider deletion; a concurrent avatar upload causes a 409 and no deletion; only after successful detach does the route attempt provider cleanup.

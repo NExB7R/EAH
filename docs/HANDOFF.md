@@ -1,3 +1,14 @@
+## Merchant business-media hand-off — 2026-12-14
+
+- Verified code SHA: `ccafc771cf1e41f951249f6b317c6e6edd7b7bab`.
+- Merchant upload selects the canonical published `business_media` row using `sort_order`, `created_at`, `id`, matching the image-sync trigger. If the primary row is updated but secondary duplicate-row deletion fails, the route preserves the new object and returns success with `duplicateCleanupPending: true` rather than deleting a live reference.
+- If primary persistence fails, the new unpersisted upload is still discarded. Admin upload ordering differs (duplicate removal before update) and remains separately reviewed.
+- Route tests: `web/app/api/merchant/upload-business-image/route.test.ts`. The first test fixture used Node Request FormData with jsdom File and failed `instanceof File`; corrected in `ccafc771` by mocking `formData()` in the same realm. Production validation was not weakened.
+- Quality Gate `49242104392` passed with 140 test files / 776 tests; CodeQL, Invariants, Context Map and Public UI Smoke passed on the same SHA.
+- Duplicate rows may remain until a future cleanup; there is no durable worker/outbox yet. Replacing media still leaves old provider objects, so reference-safe asset retirement is open.
+- RLS/pgTAP remains skipped without isolated QA. No real provider object or DB row was touched; no deployment.
+
+---
 ## Avatar DELETE hand-off — 2026-12-14
 
 - Verified code SHA: `86f788bc7d583a46056290a11a28ff20dbe06798`.

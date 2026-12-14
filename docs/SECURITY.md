@@ -1,3 +1,12 @@
+## Merchant business-media duplicate cleanup — fixed in code 2026-12-14
+
+- The merchant image upload route previously deleted the new Cloudinary object if secondary duplicate-row cleanup failed after the canonical `business_media` row had already been updated to reference that object.
+- It now selects the published canonical row using the same `sort_order`, `created_at`, `id` ordering as the database image-sync trigger. If secondary cleanup fails after the main write, the route keeps the image, returns success with `duplicateCleanupPending: true`, and logs a generic warning. If the primary write fails, the unpersisted upload is still discarded.
+- Regression tests in `web/app/api/merchant/upload-business-image/route.test.ts` mock the service client and ensure the live referenced object is not deleted.
+- Corrected commit `ccafc771cf1e41f951249f6b317c6e6edd7b7bab` passed Quality Gate (`49242104392`, 140 test files / 776 unit tests), CodeQL, Invariants, Context Map and Public UI Smoke. RLS/pgTAP was skipped without isolated QA.
+- Secondary duplicate rows may remain pending; no durable cleanup queue exists, and retirement of old replaced assets is a separate open issue.
+
+---
 ## Avatar DELETE pointer integrity — fixed in code 2026-12-14
 
 - `DELETE /api/upload/avatar` now conditionally clears the exact `profiles.avatar_url` value before asking Cloudinary to delete the object. The update matches both the authenticated user's ID and the previously-read URL, preventing a stale DELETE request from clearing a newer avatar uploaded concurrently.

@@ -1,3 +1,14 @@
+## Merchant business image duplicate-cleanup safety — 2026-12-14
+
+- Fixed `POST /api/merchant/upload-business-image`: canonical published-media lookup now uses `sort_order`, `created_at`, `id`, matching the DB image-sync trigger.
+- If updating the primary `business_media.storage_path` succeeds but deleting secondary duplicate rows fails, the route preserves the newly uploaded object, logs a generic warning and returns success with `duplicateCleanupPending: true`. It no longer calls `discardUnpersistedImage()` on an object already referenced by the primary row. If the primary write fails, cleanup of the unpersisted file remains enabled.
+- Added `web/app/api/merchant/upload-business-image/route.test.ts` for secondary-cleanup failure after save, primary update failure, and successful cleanup.
+- The first route tests on `e7656645f7297124d1eea176543e42efe521bb2b` returned 400 before route logic because Node Request FormData produced a File from a different realm than jsdom. The test helper now mocks `formData()` in the same realm in `ccafc771`; production `instanceof File` validation was not changed.
+- Verification: Quality Gate `49242104392` PASS; **140 Vitest files / 776 tests PASS**; TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit, Knip and jscpd PASS. CodeQL `49242104263`, Invariants `49242104369`, Context Map `49242104327`, Public UI Smoke `49242104293` PASS.
+- RLS/pgTAP remains `SKIPPED/BLOCKED` because no isolated QA project exists. No database, Cloudinary object, secret, provider setting or deployment changed.
+- Remaining: durable duplicate cleanup queue, old-media reference-safe retirement, admin upload lifecycle audit and provider-neutral asset registry/GC.
+
+---
 ## Avatar DELETE ordering and concurrency guard — 2026-12-14
 
 - Updated `DELETE /api/upload/avatar` to conditionally detach the exact previously-read avatar URL in `profiles` before provider deletion. The update includes both user ID and old URL; a concurrent replacement returns 409 and is not deleted.

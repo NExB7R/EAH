@@ -1,3 +1,18 @@
+## MERCHANT-MEDIA-DUPLICATE-CLEANUP-01 — 2026-12-14
+
+**Priority: P2 — FIXED IN CODE / VERIFIED ON `ccafc771cf1e41f951249f6b317c6e6edd7b7bab`; SECONDARY ROW CLEANUP MAY REMAIN PENDING.**
+
+- Previous merchant image upload flow updated the canonical `business_media.storage_path`, then attempted to delete duplicate rows. If duplicate cleanup failed, it called `discardUnpersistedImage(upload.url)` even though the updated primary row already referenced that URL. This could leave the database pointing at a deleted image.
+- The route now selects published media and orders the canonical row to match the database image-sync trigger: `sort_order ASC`, `created_at ASC`, `id ASC`.
+- If the primary row update succeeds but deletion of secondary duplicate rows fails, the route preserves the uploaded file, logs a generic warning, returns success with `duplicateCleanupPending: true`, and leaves the duplicate rows for later cleanup. If the primary database write itself fails, it still discards the unpersisted upload.
+- Added `web/app/api/merchant/upload-business-image/route.test.ts` for cleanup failure after save, primary update failure, and successful duplicate cleanup.
+- The first tests on `e7656645f7297124d1eea176543e42efe521bb2b` failed before route logic because Node `Request.formData()` returned a `File` from a different realm than jsdom's global `File`; `instanceof File` therefore rejected the test file with 400. The test helper now supplies a same-realm mocked `formData()` in `ccafc771`; no production validation guard was loosened.
+- Verification: Quality Gate `49242104392` PASS (**140 Vitest files / 776 tests**); CodeQL `49242104263`, Invariants `49242104369`, Context Map `49242104327`, and Public UI Smoke `49242104293` PASS.
+- RLS/pgTAP remains `SKIPPED/BLOCKED` because no dedicated QA project is available. The route tests use mocks; no real database or Cloudinary object was changed.
+- Remaining: durable duplicate-row cleanup queue/admin visibility, reference-safe retirement of old media, admin upload-path lifecycle review, and provider-neutral asset registry/garbage collection.
+
+---
+
 ## AVATAR-DELETE-ORDER-01 — 2026-12-14
 
 **Priority: P2 — FIXED IN CODE / VERIFIED ON `86f788bc7d583a46056290a11a28ff20dbe06798`; PROVIDER CLEANUP IS BEST-EFFORT.**
@@ -42,7 +57,7 @@
 **Priority: P2 — OPEN / ORPHANED OBJECTS AND NON-ATOMIC DETACH.**
 
 - Source review of `web/app/api/upload/avatar/route.ts` shows avatar replacement still updates `profiles.avatar_url` without retiring the previous object. Avatar DELETE was changed to conditionally clear the exact old pointer before provider deletion; DB failure or a concurrent replacement now prevents deletion, while provider failure leaves an orphan but not a broken profile URL.
-- Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. The admin DELETE paths remove database rows/legacy pointers but do not delete the corresponding provider objects.
+- Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. The merchant route now preserves the newly persisted object if secondary duplicate-row cleanup fails and reports `duplicateCleanupPending`; prior merchant/admin replacements still do not retire old provider objects. The admin DELETE paths remove database rows/legacy pointers but do not delete the corresponding provider objects.
 - Comment uploads are separate from `createComment()`. Abandoned/rejected creation can orphan objects; `deleteComment()` soft-deletes the row and retains `image_urls`. The order proof-failure path now attempts verified best-effort deletion of the newly uploaded authenticated object; if provider deletion fails, only a generic server log remains because there is no durable retry/outbox.
 - No complete provider-neutral object registry, transactional outbox, reference counter or verified garbage collector was found in the reviewed paths. Actual orphan count and shared-reference inventory are unknown.
 - Risk: storage-cost growth and, if cleanup is added naively, deletion of still-referenced legacy/shared/private media. Do not run folder-wide or age-based cleanup.

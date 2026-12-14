@@ -58,7 +58,7 @@ Baseline: `main` at `97e0734141a2164364440eb5bdab02ebe5c08cab`. These are static
 
 1. **Avatar replacement leaves the previous object behind.** The route updates `profiles.avatar_url` after uploading a new image but does not retire the previous object.
 2. **Avatar DELETE now detaches the exact database reference before provider deletion.** It conditionally clears `profiles.avatar_url` only when it still matches the URL read for the request; a concurrent avatar replacement therefore returns 409 and is not deleted. After a successful detach, provider deletion is best-effort; a provider failure is logged and can leave an orphan, but cannot leave the profile pointing at an already-deleted object. Avatar POST replacement still leaves the previous object behind.
-3. **Business media replacement leaves the previous object behind.** Admin/merchant paths update `business_media.storage_path`. They clean up the newly uploaded object on failed persistence, but do not retire the old object after a successful replacement.
+3. **Business media replacement leaves the previous object behind.** Admin/merchant paths update `business_media.storage_path`. They clean up the newly uploaded object on failed primary persistence, but do not retire the old object after a successful replacement. In the merchant route, canonical-row selection now follows the database trigger's `sort_order`, `created_at`, `id` order and filters published media; a failed secondary duplicate cleanup no longer deletes the newly persisted object and returns `duplicateCleanupPending: true.
 4. **Business media deletion removes references, not provider objects.** The reviewed admin DELETE paths remove `business_media` rows/legacy pointers without deleting the corresponding provider object.
 5. **Comment uploads can be orphaned.** Upload and comment creation are separate; abandoned uploads and soft-deleted comments have no verified media GC lifecycle.
 6. **Order proof failure now attempts authenticated cleanup.** If HMAC proof creation fails after an order image/voice upload, `POST /api/orders/upload` calls `deleteAuthenticatedOrderAsset()` with the just-issued authenticated URL and expected media kind. The helper verifies the exact configured Cloudinary account, authenticated delivery signature, resource type and `eah/orders` namespace before calling the signed destroy helper. If provider deletion fails, the route logs a generic cleanup failure and returns the existing error; there is still no durable retry queue or dead-letter record.
@@ -111,7 +111,8 @@ Do not add an automatic destructive cleanup job until reference completeness, id
 
 - URL parser: implemented in `web/lib/cloudinary-delete-url.ts`; tests cover configured HTTPS cloud, image/upload resource, allowed EAH public namespaces, supported versions/transforms and rejection of alternate clouds, non-image resources, `http`, credentials, non-default ports, query/hash, malformed paths and encoded traversal. Verified on commit `de4be8084b009a4260528805bee7ef2f9e50118a`.
 - Avatar DELETE: conditional compare-and-clear must happen before provider deletion; DB error or a concurrent replacement must prevent the delete request; provider deletion failure must leave the profile detached and log a cleanup warning. Avatar POST replacement still needs a reference-safe retirement design.
-- Business media replace/delete: canonical `business_media` and logo/cover mirrors remain synchronized; no object is removed while any canonical reference remains.
+- Merchant image replace: canonical-row lookup matches the logo/cover trigger ordering; if secondary duplicate-row deletion fails after the canonical update, preserve the newly referenced object and return `duplicateCleanupPending`; if the canonical write fails, clean up only the unpersisted upload. Verify the admin path separately.
+- Business media delete: canonical `business_media` and logo/cover mirrors remain synchronized; no object is removed while any canonical reference remains.
 - Comment upload/create/soft-delete: abandoned upload, maximum three images, failed comment insert, retention and image replacement behavior.
 - Order upload: the HMAC proof-failure path calls authenticated cleanup for the exact uploaded URL/kind; unit tests verify image/video resource routing and reject public, forged, foreign-cloud or wrong-kind URLs without any provider call. Cleanup is best-effort only; durable retry is still required. Proof remains bound to exact user/object; expired/replayed proof and unauthorized reads fail closed.
 - Cache policy: public media follows public cache rules; authenticated order objects remain network-only/no-store.
@@ -126,7 +127,7 @@ Until a separate non-production Supabase project is owner-approved and available
 | Upload signatures, validation, remote import and deletion | `web/lib/cloudinary.ts` (current provider implementation) |
 | Avatar transforms and lifecycle | `web/lib/avatar-url.ts`, `web/components/profile/avatar-uploader.tsx`, `web/app/api/upload/avatar/route.ts`, `web/app/api/upload/avatar/route.test.ts` |
 | Comment upload and persistence | `web/app/api/upload/comment-image/route.ts`, `web/app/comments/actions.ts`, `web/lib/validations/comment.ts` |
-| Business media and mirrors | `web/app/api/admin/upload-business-image/route.ts`, `web/app/api/merchant/upload-business-image/route.ts`, `docs/migrations/2026-10-29-business-media-image-sync.sql` |
+| Business media and mirrors | `web/app/api/admin/upload-business-image/route.ts`, `web/app/api/merchant/upload-business-image/route.ts`, `web/app/api/merchant/upload-business-image/route.test.ts`, `docs/migrations/2026-10-29-business-media-image-sync.sql` |
 | Private orders | `web/app/api/orders/upload/route.ts`, `web/app/api/orders/[orderId]/attachments/[index]/route.ts`, `web/lib/order-attachment-security.ts`, `web/lib/cloudinary-authenticated-url.ts`, `deleteAuthenticatedOrderAsset()` in `web/lib/cloudinary.ts` |
 | Image delivery and cache | `web/components/wm-image.tsx`, `web/next.config.ts`, `web/middleware.ts`, `web/lib/offline/service-worker-policy.ts` |
 | Vendor decision | `docs/PALESTINE_POLICY.md`, `docs/PALESTINE_MIGRATION_PLAN.md`, `docs/operations/HOSTING_POLICY.md` |
@@ -139,3 +140,11 @@ Until a separate non-production Supabase project is owner-approved and available
 - No database, credentials, storage settings, bucket, DNS or billing was changed or exercised. No Vercel deployment or public Production release was performed.
 - RLS/pgTAP remains SKIPPED/BLOCKED because no dedicated non-production Supabase QA is available. Real provider deletion, browser upload/streaming, object lifecycle and restore remain unverified.
 - Update this guide when provider, canonical media model, upload/read route or retention behavior actually changes.
+## Subsequent merchant upload verification — 2026-12-14
+
+- The merchant route correction and same-realm test fixture are verified on `ccafc771cf1e41f951249f6b317c6e6edd7b7bab`.
+- Quality Gate `49242104392` PASS: TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, **140 Vitest files / 776 tests**, production npm audit, Knip and jscpd.
+- CodeQL `49242104263`, Invariants `49242104369`, Context Map `49242104327`, and Public UI Smoke `49242104293`: PASS.
+- The first tests on `e7656645f7297124d1eea176543e42efe521bb2b` failed before route logic because the test mixed Node `Request.formData()` with jsdom's `File` constructor. The test request now mocks `formData()` in the same realm; production `instanceof File` validation was not relaxed.
+- The route test uses mocked service-role DB and provider functions; no actual database row or Cloudinary object was changed.
+- RLS/pgTAP remains `SKIPPED/BLOCKED` without a dedicated non-production Supabase project.
