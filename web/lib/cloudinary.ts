@@ -153,6 +153,22 @@ async function destroyCloudinaryAuthenticatedAsset(
 }
 
 /**
+ * Delete an authenticated order asset only after validating its signed EAH URL.
+ * This is used to clean up uploads that could not be attached with a valid proof.
+ */
+export async function deleteAuthenticatedOrderAsset(
+  url: string,
+  kind: 'image' | 'voice',
+): Promise<boolean> {
+  if (!CLOUD_NAME || !API_KEY || !API_SECRET) return false
+
+  const asset = parseAuthenticatedOrderAssetUrl(url, kind, CLOUD_NAME, API_SECRET)
+  if (!asset) return false
+
+  return destroyCloudinaryAuthenticatedAsset(asset.resourceType, asset.publicId)
+}
+
+/**
  * Upload order voice through Cloudinary's signed API. The browser MIME type is
  * checked against the actual container bytes, and Cloudinary's measured media
  * duration is authoritative (never the client-supplied duration).

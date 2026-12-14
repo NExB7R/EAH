@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { uploadImage, uploadOrderVoice } from '@/lib/cloudinary'
+import { deleteAuthenticatedOrderAsset, uploadImage, uploadOrderVoice } from '@/lib/cloudinary'
 import { createOrderAttachmentProof } from '@/lib/order-attachment-security'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 
@@ -79,6 +79,10 @@ export async function POST(req: NextRequest) {
         proof,
       })
     } catch {
+      const removed = await deleteAuthenticatedOrderAsset(uploaded.url, 'image')
+      if (!removed) {
+        console.error('[order-upload] image cleanup failed after proof issuance error')
+      }
       return errorResponse('تعذر اعتماد المرفق؛ أعد المحاولة', 503)
     }
   }
@@ -106,6 +110,10 @@ export async function POST(req: NextRequest) {
       proof,
     })
   } catch {
+    const removed = await deleteAuthenticatedOrderAsset(uploaded.url, 'voice')
+    if (!removed) {
+      console.error('[order-upload] voice cleanup failed after proof issuance error')
+    }
     return errorResponse('تعذر اعتماد المرفق؛ أعد المحاولة', 503)
   }
 }
