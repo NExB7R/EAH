@@ -295,7 +295,7 @@
 | `chips-config.ts` | CHIPS, EXPLORE_CHIP | EAH — Chips Config (Single Source of Truth) |
 | `cloudinary-authenticated-url.ts` | signCloudinaryDeliveryPath, createAuthenticatedOrderAssetUrl, parseAuthenticatedOrderAssetUrl, isAuthenticatedOrderAssetUrl | — |
 | `cloudinary-delete-url.ts` | extractCloudinaryImagePublicId | Extract an EAH-owned public image ID for a signed Cloudinary destroy request. |
-| `cloudinary.ts` | uploadImage, uploadOrderVoice, uploadRemoteImage, deleteImage | — |
+| `cloudinary.ts` | uploadImage, deleteAuthenticatedOrderAsset, uploadOrderVoice, uploadRemoteImage, deleteImage | — |
 | `data/account.ts` | getAccountStats, getFavorites, getFollowing, getOrders, getPointsLog, … | EAH — Account Data Fetchers |
 | `data/ad-pricing.ts` | getActiveAdSlotPricing, getAdminAdSlotPricing | Public pricing is a server-only, field-allowlisted projection. The live table |
 | `data/admin-business-create.ts` | buildAdminBusinessInsert | Build the persisted row for an admin-created activity. |
