@@ -112,15 +112,33 @@ export async function DELETE() {
 
   const currentUrl = (profile?.avatar_url as string | null) ?? null
   if (currentUrl) {
-    const del = await deleteImage(currentUrl)
-    if (!del.ok) return NextResponse.json({ error: del.error }, { status: 400 })
-  }
+    // Detach the exact URL first. A concurrent avatar upload must never be
+    // cleared or deleted by this older DELETE request.
+    const { data: detached, error: updateError } = await supabase
+      .from('profiles')
+      .update({ avatar_url: null })
+      .eq('id', user.id)
+      .eq('avatar_url', currentUrl)
+      .select('id')
+      .maybeSingle()
 
-  const { error: updateError } = await supabase
-    .from('profiles')
-    .update({ avatar_url: null })
-    .eq('id', user.id)
-  if (updateError) return NextResponse.json({ error: 'فشل تحديث البيانات' }, { status: 500 })
+    if (updateError) {
+      return NextResponse.json({ error: 'فشل تحديث البيانات' }, { status: 500 })
+    }
+    if (!detached) {
+      return NextResponse.json(
+        { error: 'صورة الحساب اتغيرت أثناء العملية. حدّث الصفحة وحاول تاني.' },
+        { status: 409 },
+      )
+    }
+
+    // The profile no longer points at this object. Provider deletion is
+    // best-effort so a temporary storage failure cannot restore a broken URL.
+    const deletion = await deleteImage(currentUrl)
+    if (!deletion.ok) {
+      console.error('[avatar-delete] detached image cleanup failed')
+    }
+  }
 
   revalidatePath('/account')
   revalidatePath('/account/edit')
