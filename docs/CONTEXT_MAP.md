@@ -250,7 +250,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (193)
+## Lib (194)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -296,6 +296,7 @@
 | `cloudinary-authenticated-url.ts` | signCloudinaryDeliveryPath, createAuthenticatedOrderAssetUrl, parseAuthenticatedOrderAssetUrl, isAuthenticatedOrderAssetUrl | — |
 | `cloudinary-delete-url.ts` | extractCloudinaryImagePublicId | Extract an EAH-owned public image ID for a signed Cloudinary destroy request. |
 | `cloudinary.ts` | uploadImage, deleteAuthenticatedOrderAsset, uploadOrderVoice, uploadRemoteImage, deleteImage | — |
+| `comment-image-ownership.ts` | isOwnedCommentImageUrl | A comment may reference only an image uploaded into the current user's |
 | `data/account.ts` | getAccountStats, getFavorites, getFollowing, getOrders, getPointsLog, … | EAH — Account Data Fetchers |
 | `data/ad-pricing.ts` | getActiveAdSlotPricing, getAdminAdSlotPricing | Public pricing is a server-only, field-allowlisted projection. The live table |
 | `data/admin-business-create.ts` | buildAdminBusinessInsert | Build the persisted row for an admin-created activity. |
