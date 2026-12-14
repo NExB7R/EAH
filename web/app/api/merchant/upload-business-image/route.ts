@@ -102,10 +102,15 @@ export async function POST(req: NextRequest) {
   // policies. Use the service client only after the user and ownership checks above.
   const { data: currentMedia, error: lookupError } = await admin
     .from('business_media')
-    .select('id')
+    .select('id, storage_path, created_at, sort_order, is_published')
     .eq('business_id', business.id)
     .eq('media_type', category)
+    .eq('is_published', true)
+    // Keep the selected row consistent with the database trigger's canonical
+    // published-image ordering so legacy card URLs follow the same source row.
     .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true })
     .limit(10)
 
   if (lookupError) {
@@ -114,6 +119,7 @@ export async function POST(req: NextRequest) {
   }
 
   let mediaId: string
+  let duplicateCleanupPending = false
   const existing = currentMedia?.[0]
 
   if (existing) {
@@ -141,8 +147,10 @@ export async function POST(req: NextRequest) {
         .delete()
         .in('id', duplicateIds)
       if (cleanupError) {
-        await discardUnpersistedImage(upload.url)
-        return jsonError('تعذر تنظيف سجلات الصور المكررة، ولم يتم حفظ الصورة الجديدة', 500)
+        // The canonical row already points to this uploaded object. Never
+        // delete it just because secondary duplicate-row cleanup failed.
+        console.error('[image-upload] duplicate media cleanup failed after successful upload')
+        duplicateCleanupPending = true
       }
     }
   } else {
@@ -172,5 +180,5 @@ export async function POST(req: NextRequest) {
   revalidatePath('/explore')
   revalidateTag('businesses', 'default')
 
-  return NextResponse.json({ ok: true, url: upload.url, mediaId, category })
+  return NextResponse.json({ ok: true, url: upload.url, mediaId, category, duplicateCleanupPending })
 }
