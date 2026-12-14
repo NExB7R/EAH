@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { commentImageUrlsSchema, commentSchema } from '@/lib/validations/comment'
+import { isOwnedCommentImageUrl } from '@/lib/comment-image-ownership'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { createNotification } from '@/lib/notifications/server'
 import { getRootCommentId, getThreadFollowers } from '@/lib/data/comments'
@@ -104,6 +105,11 @@ export async function createComment(
       return { ok: false, error: 'صور التعليق غير صحيحة أو تجاوزت الحد المسموح.' }
     }
     imageUrls = parsedImages.data
+
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME ?? ''
+    if (imageUrls.some((url) => !isOwnedCommentImageUrl(url, user.id, cloudName))) {
+      return { ok: false, error: 'صور التعليق لازم تكون من الصور اللي رفعتها من حسابك.' }
+    }
   } catch {
     return { ok: false, error: 'بيانات صور التعليق غير صحيحة.' }
   }
