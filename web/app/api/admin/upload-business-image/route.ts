@@ -17,6 +17,7 @@ export const dynamic = 'force-dynamic'
 const MAX_SIZE = 5 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 const ALLOWED_CATEGORIES = ['logo', 'cover', 'menu', 'gallery'] as const
+const MAX_BUSINESS_MEDIA_DELETE_BATCH = 1000
 type Category = (typeof ALLOWED_CATEGORIES)[number]
 
 async function discardUnpersistedImage(url: string): Promise<void> {
@@ -274,16 +275,27 @@ export async function DELETE(req: NextRequest) {
     }
     if (!business) return NextResponse.json({ error: 'النشاط مش موجود' }, { status: 404 })
 
-    const { data: mediaRows, error: mediaLookupError } = await admin
+    const { data: mediaRows, count: mediaCount, error: mediaLookupError } = await admin
       .from('business_media')
-      .select('id, storage_path')
+      .select('id, storage_path', { count: 'exact' })
       .eq('business_id', businessId)
       .eq('media_type', category)
       .order('sort_order', { ascending: true })
-      .limit(20)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .limit(MAX_BUSINESS_MEDIA_DELETE_BATCH)
 
     if (mediaLookupError) {
       return NextResponse.json({ error: 'فشل التحقق من الصورة الحالية' }, { status: 500 })
+    }
+
+    // Never report a complete resource deletion when PostgREST truncated the
+    // result set. Keep every pointer untouched and let an operator investigate.
+    if (mediaCount === null || mediaCount !== (mediaRows ?? []).length) {
+      return NextResponse.json(
+        { error: 'عدد سجلات الصور أكبر من حد المعالجة الآمن. لم يتم حذف أي صورة.' },
+        { status: 409 },
+      )
     }
     if (category === 'logo' && (!mediaRows || mediaRows.length === 0)) {
       // Support legacy rows whose logo lived only on businesses.logo_url.
