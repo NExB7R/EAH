@@ -48,15 +48,18 @@ const UPLOAD_URL =
 function setup({
   lookupError = null as { message: string } | null,
   existingMedia = [{ id: 'canonical-media' }, { id: 'duplicate-media' }],
+  mediaCount,
   cleanupError = null as { message: string } | null,
   updateError = null as { message: string } | null,
 }: {
   lookupError?: { message: string } | null
   existingMedia?: Array<{ id: string }>
+  mediaCount?: number | null
   cleanupError?: { message: string } | null
   updateError?: { message: string } | null
 } = {}) {
   const mediaOrder: string[] = []
+  const resolvedMediaCount = mediaCount === undefined ? existingMedia.length : mediaCount
   const mediaFilters: Array<[string, unknown]> = []
   const updateFilters: Array<[string, unknown]> = []
   const businessLookup = {
@@ -77,7 +80,7 @@ function setup({
       mediaOrder.push(column)
       return mediaLookup
     }),
-    limit: vi.fn().mockResolvedValue({ data: existingMedia, error: lookupError }),
+    limit: vi.fn().mockResolvedValue({ data: existingMedia, count: resolvedMediaCount, error: lookupError }),
   }
   const duplicateDelete = {
     delete: vi.fn().mockReturnThis(),
@@ -154,6 +157,46 @@ describe('POST /api/admin/upload-business-image', () => {
     expect(state.mediaOrder).toEqual(['sort_order', 'created_at', 'id'])
     expect(state.duplicateDelete.in).toHaveBeenCalledWith('id', ['duplicate-media'])
     expect(state.updateFilters).toContainEqual(['id', 'canonical-media'])
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+  it('refuses a truncated duplicate lookup before deleting or updating media rows', async () => {
+    const rows = Array.from({ length: 1000 }, (_, index) => ({ id: `media-${index + 1}` }))
+    const state = setup({ existingMedia: rows, mediaCount: 1001 })
+    const response = await POST(makeRequest())
+    const payload = await response.json()
+
+    expect(response.status).toBe(409)
+    expect(payload.error).toContain('لم يتم تغيير الصورة')
+    expect(state.mediaLookup.select).toHaveBeenCalledWith(
+      'id, storage_path, created_at, sort_order, is_published',
+      { count: 'exact' },
+    )
+    expect(state.mediaLookup.limit).toHaveBeenCalledWith(1000)
+    expect(state.duplicateDelete.delete).not.toHaveBeenCalled()
+    expect(state.primaryUpdate.update).not.toHaveBeenCalled()
+    expect(deleteImageMock).toHaveBeenCalledWith(UPLOAD_URL)
+    expect(logAuditMock).not.toHaveBeenCalled()
+  })
+
+  it('fails closed when the canonical row count is unavailable', async () => {
+    const state = setup({ mediaCount: null })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(503)
+    expect(state.duplicateDelete.delete).not.toHaveBeenCalled()
+    expect(state.primaryUpdate.update).not.toHaveBeenCalled()
+    expect(deleteImageMock).toHaveBeenCalledWith(UPLOAD_URL)
+  })
+
+  it('processes a complete canonical media batch at the safety limit', async () => {
+    const rows = Array.from({ length: 1000 }, (_, index) => ({ id: `media-${index + 1}` }))
+    const state = setup({ existingMedia: rows, mediaCount: 1000 })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(200)
+    expect(state.duplicateDelete.in).toHaveBeenCalledOnce()
+    expect(state.duplicateDelete.in.mock.calls[0]?.[1]).toHaveLength(999)
+    expect(state.primaryUpdate.update).toHaveBeenCalledOnce()
     expect(deleteImageMock).not.toHaveBeenCalled()
   })
 })

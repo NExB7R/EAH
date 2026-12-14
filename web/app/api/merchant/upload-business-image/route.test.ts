@@ -49,15 +49,18 @@ const UPLOAD_URL =
 function setup({
   lookupError = null as { message: string } | null,
   existingMedia = [{ id: 'canonical-media' }, { id: 'duplicate-media' }],
+  lookupCount,
   updateError = null as { message: string } | null,
   cleanupError = null as { message: string } | null,
 }: {
   lookupError?: { message: string } | null
   existingMedia?: Array<{ id: string }>
+  lookupCount?: number | null
   updateError?: { message: string } | null
   cleanupError?: { message: string } | null
 } = {}) {
   const orderCalls: string[] = []
+  const resolvedLookupCount = lookupCount === undefined ? existingMedia.length : lookupCount
   const lookupQuery = {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
@@ -65,7 +68,7 @@ function setup({
       orderCalls.push(column)
       return lookupQuery
     }),
-    limit: vi.fn().mockResolvedValue({ data: existingMedia, error: lookupError }),
+    limit: vi.fn().mockResolvedValue({ data: existingMedia, count: resolvedLookupCount, error: lookupError }),
   }
   const updateQuery = {
     update: vi.fn().mockReturnThis(),
@@ -160,6 +163,45 @@ describe('POST /api/merchant/upload-business-image', () => {
 
     expect(response.status).toBe(200)
     expect(payload.duplicateCleanupPending).toBe(false)
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+  it('refuses a truncated duplicate lookup before changing any media row', async () => {
+    const rows = Array.from({ length: 1000 }, (_, index) => ({ id: `media-${index + 1}` }))
+    const state = setup({ existingMedia: rows, lookupCount: 1001 })
+    const response = await POST(makeRequest())
+    const payload = await response.json()
+
+    expect(response.status).toBe(409)
+    expect(payload.ok).toBe(false)
+    expect(state.lookupQuery.select).toHaveBeenCalledWith(
+      'id, storage_path, created_at, sort_order, is_published',
+      { count: 'exact' },
+    )
+    expect(state.lookupQuery.limit).toHaveBeenCalledWith(1000)
+    expect(state.updateQuery.update).not.toHaveBeenCalled()
+    expect(state.duplicateDeleteQuery.delete).not.toHaveBeenCalled()
+    expect(deleteImageMock).toHaveBeenCalledWith(UPLOAD_URL)
+  })
+
+  it('fails closed when the exact count is unavailable', async () => {
+    const state = setup({ lookupCount: null })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(503)
+    expect(state.updateQuery.update).not.toHaveBeenCalled()
+    expect(state.duplicateDeleteQuery.delete).not.toHaveBeenCalled()
+    expect(deleteImageMock).toHaveBeenCalledWith(UPLOAD_URL)
+  })
+
+  it('processes a complete batch at the configured safety limit', async () => {
+    const rows = Array.from({ length: 1000 }, (_, index) => ({ id: `media-${index + 1}` }))
+    const state = setup({ existingMedia: rows, lookupCount: 1000 })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(200)
+    expect(state.duplicateDeleteQuery.in).toHaveBeenCalledOnce()
+    expect(state.duplicateDeleteQuery.in.mock.calls[0]?.[1]).toHaveLength(999)
+    expect(state.updateQuery.update).toHaveBeenCalledOnce()
     expect(deleteImageMock).not.toHaveBeenCalled()
   })
 })

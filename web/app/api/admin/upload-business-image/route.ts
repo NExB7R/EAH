@@ -18,6 +18,7 @@ const MAX_SIZE = 5 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 const ALLOWED_CATEGORIES = ['logo', 'cover', 'menu', 'gallery'] as const
 const MAX_BUSINESS_MEDIA_DELETE_BATCH = 1000
+const MAX_CANONICAL_MEDIA_BATCH = 1000
 type Category = (typeof ALLOWED_CATEGORIES)[number]
 
 async function discardUnpersistedImage(url: string): Promise<void> {
@@ -116,9 +117,9 @@ export async function POST(req: NextRequest) {
   let mediaId: string
 
   if (category === 'logo' || category === 'cover') {
-    const { data: existingMedia, error: lookupError } = await admin
+    const { data: existingMedia, count: existingMediaCount, error: lookupError } = await admin
       .from('business_media')
-      .select('id, storage_path, created_at, sort_order, is_published')
+      .select('id, storage_path, created_at, sort_order, is_published', { count: 'exact' })
       .eq('business_id', businessId)
       .eq('media_type', category)
       .eq('is_published', true)
@@ -127,11 +128,27 @@ export async function POST(req: NextRequest) {
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })
-      .limit(20)
+      .limit(MAX_CANONICAL_MEDIA_BATCH)
 
     if (lookupError) {
       await discardUnpersistedImage(finalUrl)
       return NextResponse.json({ error: 'فشل التحقق من الصورة الحالية' }, { status: 500 })
+    }
+
+    // Verify the complete canonical set before deleting duplicates or updating its pointer.
+    if (existingMediaCount === null || !Array.isArray(existingMedia)) {
+      await discardUnpersistedImage(finalUrl)
+      return NextResponse.json({ error: 'تعذر التأكد من اكتمال سجلات الصور الحالية' }, { status: 503 })
+    }
+    if (
+      existingMediaCount !== existingMedia.length ||
+      existingMediaCount > MAX_CANONICAL_MEDIA_BATCH
+    ) {
+      await discardUnpersistedImage(finalUrl)
+      return NextResponse.json(
+        { error: 'سجلات الصور الحالية تتجاوز حد المعالجة الآمن؛ لم يتم تغيير الصورة' },
+        { status: 409 },
+      )
     }
 
     const current = existingMedia?.[0]

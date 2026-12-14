@@ -16,6 +16,7 @@ export const dynamic = 'force-dynamic'
 // ═══════════════════════════════════════════════════════════
 
 const MAX_SIZE = 5 * 1024 * 1024
+const MAX_CANONICAL_MEDIA_BATCH = 1000
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 const ALLOWED_CATEGORIES = ['logo', 'cover'] as const
 type Category = (typeof ALLOWED_CATEGORIES)[number]
@@ -100,9 +101,9 @@ export async function POST(req: NextRequest) {
 
   // The regular user client cannot write business_media under the current RLS
   // policies. Use the service client only after the user and ownership checks above.
-  const { data: currentMedia, error: lookupError } = await admin
+  const { data: currentMedia, count: currentMediaCount, error: lookupError } = await admin
     .from('business_media')
-    .select('id, storage_path, created_at, sort_order, is_published')
+    .select('id, storage_path, created_at, sort_order, is_published', { count: 'exact' })
     .eq('business_id', business.id)
     .eq('media_type', category)
     .eq('is_published', true)
@@ -111,11 +112,24 @@ export async function POST(req: NextRequest) {
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true })
     .order('id', { ascending: true })
-    .limit(10)
+    .limit(MAX_CANONICAL_MEDIA_BATCH)
 
   if (lookupError) {
     await discardUnpersistedImage(upload.url)
     return jsonError('تعذر تجهيز سجل الصورة، ولم يتم حفظ الصورة في النشاط', 500)
+  }
+
+  // Do not update the canonical pointer or clean duplicates from a truncated/unknown result.
+  if (currentMediaCount === null || !Array.isArray(currentMedia)) {
+    await discardUnpersistedImage(upload.url)
+    return jsonError('تعذر التأكد من اكتمال سجلات الصور الحالية', 503)
+  }
+  if (
+    currentMediaCount !== currentMedia.length ||
+    currentMediaCount > MAX_CANONICAL_MEDIA_BATCH
+  ) {
+    await discardUnpersistedImage(upload.url)
+    return jsonError('سجلات الصور الحالية تتجاوز حد المعالجة الآمن؛ لم يتم تغيير الصورة', 409)
   }
 
   let mediaId: string
