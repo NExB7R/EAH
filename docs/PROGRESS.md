@@ -1,3 +1,12 @@
+## Admin business-media DELETE batch integrity — 2026-12-14
+
+- Replaced the 20-row lookup cap in admin logo/cover deletion with exact `count` plus a 1000-row safety cap. The route proceeds only if `mediaCount` equals the number of fetched rows; missing or truncated results return 409 before cover-pointer changes or row deletion.
+- Added `web/app/api/admin/upload-business-image/route.delete.test.ts`: complete 23-row batch deletes all IDs; 1001-row result refuses with 409 and performs no cover update/delete; cover update occurs only after full result validation.
+- Verification on `6d50200c534110942e7fbac55ff70c26165156e8`: Quality Gate `49244362405` PASS (**142 Vitest files / 780 tests**), CodeQL `49244362392`, Invariants `49244362398`, Context Map `49244362458`, Public UI Smoke `49244362442` PASS (23/23). All code checks/build/audits passed.
+- RLS/pgTAP migrations and audits were explicitly SKIPPED due no dedicated non-production QA project. No DB, provider object, secret, setting, billing, DNS or deployment was modified.
+- Remaining: asset bytes still remain at provider after DB detachment; global reference registry/outbox and safe old-object retirement are still required.
+
+---
 ## Admin business-media canonical selection — 2026-12-14
 
 - Updated `POST /api/admin/upload-business-image`: lookup now filters `is_published = true` and sorts by `sort_order`, `created_at`, `id`, matching the DB trigger that chooses the logo/cover mirror source.

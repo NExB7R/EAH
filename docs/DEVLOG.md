@@ -1,3 +1,12 @@
+## [2026-12-14] EAH-034 — fail closed on truncated admin media deletion batches
+
+- Updated admin logo/cover DELETE: fetch exact row count and up to 1000 matching `business_media` rows; require exact count equality before clearing cover mirror or deleting any media row. Missing/truncated results return 409 and no DB mutation.
+- Added `web/app/api/admin/upload-business-image/route.delete.test.ts` verifying complete 23-row deletion, refusal of a truncated 1001-row result, and cover update only after complete validation.
+- Quality Gate `49244362405` passed with **142 files / 780 unit tests**. CodeQL `49244362392`, Invariants `49244362398`, Context Map `49244362458`, and Public UI Smoke `49244362442` (23/23) also passed.
+- RLS/pgTAP skipped due absent isolated QA. The delete tests use mocked Supabase clients; no live database or provider object was touched. No deployment occurred.
+- Provider objects remain outside the scope of this endpoint until global URL reference accounting and durable cleanup are designed.
+
+---
 ## [2026-12-14] EAH-033 — align admin logo/cover selection with media-sync trigger
 
 - Updated `web/app/api/admin/upload-business-image/route.ts` to filter published media and order canonical candidates by `sort_order`, `created_at`, `id`, matching `private.refresh_business_media_image_column()`.

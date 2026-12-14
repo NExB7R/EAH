@@ -1,3 +1,12 @@
+## Admin media DELETE batch hand-off — 2026-12-14
+
+- Verified code SHA: `6d50200c534110942e7fbac55ff70c26165156e8`.
+- Admin logo/cover delete requests exact row count and fetches at most 1000 IDs. It changes `cover_image_url` or deletes media rows only if `count === fetched.length`; incomplete/truncated results return 409 without mutation.
+- Regression tests in `web/app/api/admin/upload-business-image/route.delete.test.ts` cover full 23-row deletion, refusing an incomplete 1001-row batch, and ordering of the cover pointer update.
+- Quality Gate `49244362405` passed with 142 files / 780 tests; CodeQL, Invariants, Context Map and Public UI Smoke (23/23) passed.
+- RLS/pgTAP remained skipped because isolated QA is unavailable. The endpoint does not delete provider objects; keep this separate until global references and durable cleanup are available.
+
+---
 ## Admin business-media hand-off — 2026-12-14
 
 - Verified code SHA: `1e224441f7048d7920308d851b8f9ae731ec7e1a`.

@@ -1,3 +1,16 @@
+## ADMIN-MEDIA-DELETE-BATCH-01 — 2026-12-14
+
+**Priority: P2 — FIXED IN CODE / VERIFIED ON `6d50200c534110942e7fbac55ff70c26165156e8`; PROVIDER OBJECTS ARE NOT DELETED.**
+
+- The admin logo/cover DELETE path previously fetched at most 20 matching `business_media` rows and then returned success after deleting only those IDs. If more than 20 existed, the database trigger could select a surviving row and restore its logo/cover mirror, so the UI could report success while an image remained visible.
+- The route now selects with `count: 'exact'`, fetches up to 1000 IDs, and requires `mediaCount === mediaRows.length` before changing `businesses.cover_image_url` or deleting any media row. If count is missing or the result is truncated (for example, 1001 matching rows), it returns 409 and performs no pointer update or row deletion.
+- `web/app/api/admin/upload-business-image/route.delete.test.ts` verifies a complete 23-row deletion batch, refusal of a truncated 1001-row batch without mutation, and cover pointer update only after complete count validation.
+- Verification on corrected SHA: Quality Gate `49244362405` PASS (**142 Vitest files / 780 tests**), CodeQL `49244362392`, Invariants `49244362398`, Context Map `49244362458`, Public UI Smoke `49244362442` PASS (23/23). TypeScript, ESLint, changed-file Prettier, Stylelint, build, fixture checks, production npm audit, Knip and jscpd all passed.
+- RLS/pgTAP was explicitly SKIPPED after the isolated-QA guard. No live DB or provider object was changed.
+- Remaining: provider objects remain after row/reference deletion. Do not delete them until all URL references (including legacy mirrors, comment arrays and other consumers) are accounted for via a durable asset registry/outbox.
+
+---
+
 ## ADMIN-MEDIA-CANONICAL-SELECT-01 — 2026-12-14
 
 **Priority: P2 — FIXED IN CODE / VERIFIED ON `1e224441f7048d7920308d851b8f9ae731ec7e1a`.**
@@ -70,7 +83,7 @@
 **Priority: P2 — OPEN / ORPHANED OBJECTS AND NON-ATOMIC DETACH.**
 
 - Source review of `web/app/api/upload/avatar/route.ts` shows avatar replacement still updates `profiles.avatar_url` without retiring the previous object. Avatar DELETE was changed to conditionally clear the exact old pointer before provider deletion; DB failure or a concurrent replacement now prevents deletion, while provider failure leaves an orphan but not a broken profile URL.
-- Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. Both POST routes now select the published canonical media row in the trigger's `sort_order`, `created_at`, `id` order. The merchant route preserves the newly persisted object if secondary duplicate-row cleanup fails and reports `duplicateCleanupPending`; admin and merchant replacement still do not retire old provider objects. The admin DELETE paths remove database rows/legacy pointers but do not delete the corresponding provider objects.
+- Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. Both POST routes now select the published canonical media row in the trigger's `sort_order`, `created_at`, `id` order. The merchant route preserves the newly persisted object if secondary duplicate-row cleanup fails and reports `duplicateCleanupPending`; admin and merchant replacement still do not retire old provider objects. The admin logo/cover DELETE path now rejects truncated batches before DB changes, but it detaches rows/mirrors only and does not delete provider objects.
 - Comment uploads are separate from `createComment()`. Abandoned/rejected creation can orphan objects; `deleteComment()` soft-deletes the row and retains `image_urls`. The order proof-failure path now attempts verified best-effort deletion of the newly uploaded authenticated object; if provider deletion fails, only a generic server log remains because there is no durable retry/outbox.
 - No complete provider-neutral object registry, transactional outbox, reference counter or verified garbage collector was found in the reviewed paths. Actual orphan count and shared-reference inventory are unknown.
 - Risk: storage-cost growth and, if cleanup is added naively, deletion of still-referenced legacy/shared/private media. Do not run folder-wide or age-based cleanup.

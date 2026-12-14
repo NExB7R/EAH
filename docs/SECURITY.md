@@ -1,3 +1,11 @@
+## Admin logo/cover delete batch integrity — fixed in code 2026-12-14
+
+- The admin logo/cover DELETE route now retrieves an exact count and up to 1000 matching media rows, and refuses to change DB pointers or delete rows unless the returned row count equals the exact count. Truncated/unknown results return 409 rather than partial success.
+- Tests in `web/app/api/admin/upload-business-image/route.delete.test.ts` cover a 23-row full deletion and a 1001-row truncated result that must make no DB changes.
+- Commit `6d50200c534110942e7fbac55ff70c26165156e8` passed Quality Gate (`49244362405`, 142 test files / 780 tests), CodeQL, Invariants, Context Map and Public UI Smoke (23/23). RLS/pgTAP was skipped because isolated QA is unavailable.
+- The endpoint still detaches DB references only; provider objects are not deleted until global reference accounting and a durable asset cleanup path exist.
+
+---
 ## Admin business-media canonical row selection — fixed in code 2026-12-14
 
 - `POST /api/admin/upload-business-image` now selects only published `business_media` rows and orders them by `sort_order`, `created_at`, `id`, matching the database sync trigger that mirrors logo/cover URLs to `businesses`.
