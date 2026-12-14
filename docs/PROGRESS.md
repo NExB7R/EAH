@@ -1,3 +1,12 @@
+## Storage and media source audit — 2026-12-14
+
+- Added `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` after a read-only trace of avatar, comment, business-media and order-attachment upload/read/delete paths, plus avatar transforms, rendering, CSP and Service Worker cache policy.
+- Confirmed lifecycle gaps: avatar replacement does not retire the previous object; avatar deletion destroys the object before clearing the DB pointer; business media replacement/removal changes DB references without provider-object cleanup; comment uploads are separate from persistence and soft deletion retains media URLs; order proof-issuance failure can leave an uploaded object orphaned.
+- Reviewed Cloudinary delete input parsing: `extractPublicId()` checks the Cloudinary hostname and an `/upload/` path segment but does not bind the URL to the configured cloud name/resource type or reject all URL authority/query forms. Exploitability is not established; recorded as defensive hardening only.
+- Cloudinary remains a temporary/P0 replacement dependency under `PALESTINE_POLICY.md`; no alternative provider is approved. No cleanup, bucket, provider, secret, database, app code, test, CI, build or deployment was changed/run.
+- Remaining gates: provider approval; reference-safe object registry/outbox and grace-period GC design; delete URL parser hardening with regression tests; isolated QA for DB/RLS and browser upload/streaming behavior.
+---
+
 ## Developer hand-off and continuity baseline — 2026-12-14
 
 - Added DEVELOPER_HANDBOOK.md, PROJECT_CONTINUITY.md and DATABASE_MIGRATION_LEDGER.md so a new maintainer can orient without chat history.

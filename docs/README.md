@@ -10,10 +10,11 @@
 4. [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) — البنية وطريقة التطوير والفحوص.
 5. [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) و[ROLES_MATRIX.md](./ROLES_MATRIX.md) — قواعد المنتج والأدوار.
 6. [SECURITY.md](./SECURITY.md) و[DATABASE_RULES.md](./DATABASE_RULES.md) و[DATABASE_MIGRATION_LEDGER.md](./DATABASE_MIGRATION_LEDGER.md) — الأمن وسجل SQL.
-7. [ARCHITECTURE.md](./ARCHITECTURE.md) و[CONTEXT_MAP.md](./CONTEXT_MAP.md) — المعمارية والخريطة المولّدة.
-8. [QUALITY_GATES.md](./QUALITY_GATES.md) و[TEST_ENVIRONMENT.md](./TEST_ENVIRONMENT.md) و[qa/README.md](./qa/README.md) — طرق الاختبار وحدوده.
-9. [PROGRESS.md](./PROGRESS.md) و[ERROR_REGISTER.md](./ERROR_REGISTER.md) و[HANDOFF.md](./HANDOFF.md) — الحالة الحالية والمخاطر والتسليم؛ اقرأ أحدث قسم أولًا.
-10. [LAUNCH_PLAN.md](./LAUNCH_PLAN.md) و[LAUNCH_CHECKLIST.md](./LAUNCH_CHECKLIST.md) و[operations/HOSTING_POLICY.md](./operations/HOSTING_POLICY.md) — بوابات التشغيل والإطلاق.
+7. [STORAGE_AND_MEDIA_ARCHITECTURE.md](./STORAGE_AND_MEDIA_ARCHITECTURE.md) — رفع الملفات، الخصوصية، دورة حياة الوسائط وخطة الاستبدال.
+8. [ARCHITECTURE.md](./ARCHITECTURE.md) و[CONTEXT_MAP.md](./CONTEXT_MAP.md) — المعمارية والخريطة المولّدة.
+9. [QUALITY_GATES.md](./QUALITY_GATES.md) و[TEST_ENVIRONMENT.md](./TEST_ENVIRONMENT.md) و[qa/README.md](./qa/README.md) — طرق الاختبار وحدوده.
+10. [PROGRESS.md](./PROGRESS.md) و[ERROR_REGISTER.md](./ERROR_REGISTER.md) و[HANDOFF.md](./HANDOFF.md) — الحالة الحالية والمخاطر والتسليم؛ اقرأ أحدث قسم أولًا.
+11. [LAUNCH_PLAN.md](./LAUNCH_PLAN.md) و[LAUNCH_CHECKLIST.md](./LAUNCH_CHECKLIST.md) و[operations/HOSTING_POLICY.md](./operations/HOSTING_POLICY.md) — بوابات التشغيل والإطلاق.
 
 ## الوكيل المحلي
 

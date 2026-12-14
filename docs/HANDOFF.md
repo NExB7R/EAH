@@ -1,3 +1,13 @@
+## Storage/media hand-off — 2026-12-14
+
+- Read `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` before changing any upload, media URL, deletion, image transformation, CSP or cache path.
+- Media classes traced: public business media (`business_media.storage_path` plus logo/cover mirrors), public profile avatars (`profiles.avatar_url`), comment images (`business_comments.image_urls`), private order attachments (`order_requests.attachments` plus signed URL/HMAC proof), and transient transcription payloads.
+- Open lifecycle findings: avatar replacement orphan; avatar DELETE order can leave a broken DB pointer; business media replacement/removal has no provider-object retirement; comment uploads can be abandoned and soft-deleted comments retain URLs; order proof failure can leave an object orphan.
+- `deleteImage()` URL parsing needs configured-cloud/resource binding and stricter URL normalization. Treat as defensive hardening with exploitability unproven, not as a confirmed compromise.
+- Cloudinary replacement remains P0 and provider selection is unapproved. Do not create buckets, copy objects, change secrets or delete old assets. Vercel body-size blocker remains open.
+- No code, tests, database, provider, CI, build or deployment side effects in this docs-only audit.
+---
+
 ## Developer continuity baseline — 2026-12-14
 
 - Start new maintainers at DEVELOPER_HANDBOOK.md and PROJECT_CONTINUITY.md; AGENTS.md and docs/README.md are being linked to them.

@@ -14,7 +14,8 @@ Canonical product, permission and security decisions live in the linked document
 7. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
 8. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
 9. `docs/DATABASE_MIGRATION_LEDGER.md` — migration inventory, CI list and fresh-QA lineage gate. Read it before touching SQL or schema.
-10. `docs/qa/README.md` and `docs/qa/FIXTURE_COVERAGE.md` — fixture registry and test-data boundaries. All fixture writes, cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project. The connected EAH project is categorically forbidden as a QA target; there is no same-project exception. Historical QA records remain read-only.
+10. `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` — upload, media references, private delivery, provider replacement and safe object lifecycle. Read it before changing file/storage code.
+11. `docs/qa/README.md` and `docs/qa/FIXTURE_COVERAGE.md` — fixture registry and test-data boundaries. All fixture writes, cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project. The connected EAH project is categorically forbidden as a QA target; there is no same-project exception. Historical QA records remain read-only.
 
 ## Palestine solidarity and responsible sourcing
 

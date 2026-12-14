@@ -27,8 +27,9 @@ A visitor is an access state, not a fourth role. Keep role, owner relationship, 
 4. PRODUCT_SPEC.md and ROLES_MATRIX.md — product behavior and permissions.
 5. ARCHITECTURE.md and CONTEXT_MAP.md — code structure; the context map is generated.
 6. SECURITY.md, DATABASE_RULES.md and DATABASE_MIGRATION_LEDGER.md — security and DB change control.
-7. QUALITY_GATES.md, TEST_ENVIRONMENT.md, qa/README.md and qa/FIXTURE_COVERAGE.md — what is actually tested and what remains blocked.
-8. The newest entries in PROGRESS.md, ERROR_REGISTER.md, HANDOFF.md and NEW_SESSION_BRIEF.md — current work state. Older entries are historical evidence, not current instructions.
+7. STORAGE_AND_MEDIA_ARCHITECTURE.md — media classes, authorization, private delivery, provider coupling and safe object lifecycle.
+8. QUALITY_GATES.md, TEST_ENVIRONMENT.md, qa/README.md and qa/FIXTURE_COVERAGE.md — what is actually tested and what remains blocked.
+9. The newest entries in PROGRESS.md, ERROR_REGISTER.md, HANDOFF.md and NEW_SESSION_BRIEF.md — current work state. Older entries are historical evidence, not current instructions.
 
 ## 3. Repository map
 

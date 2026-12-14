@@ -1,0 +1,138 @@
+# EAH — Storage and Media Architecture
+
+**Reviewed:** 14 December 2026  
+**Status:** read-only source audit; Cloudinary remains a temporary dependency; replacement provider not selected; no migration authorized.
+
+> This document records observed source behavior and open design work. It does not approve a vendor, bucket, migration, secret change, object deletion or production operation.
+
+## 1. Media classes and canonical references
+
+| Media class | Canonical application reference | Current upload path | Visibility / delivery |
+|---|---|---|---|
+| Business logo, cover, menu, gallery | `business_media.storage_path`; `businesses.logo_url` and `businesses.cover_image_url` are compatibility mirrors for logo/cover | `POST /api/merchant/upload-business-image`; `POST` and `DELETE /api/admin/upload-business-image` | Public when business/media is published; mirror fields are synchronized by the `business_media` trigger |
+| Profile avatar | `profiles.avatar_url` | `POST` and `DELETE /api/upload/avatar` | Public profile/reviewer image; optimized by `getAvatarImageUrl` |
+| Comment images | `business_comments.image_urls` (array, max three) | `POST /api/upload/comment-image`, followed by `createComment` | Public images attached to comments; deletion is currently soft deletion |
+| Order image/voice attachments | `order_requests.attachments` JSON with URL, kind, MIME, size and voice duration | `POST /api/orders/upload` | Private authenticated Cloudinary assets; read through the order attachment route after session/RLS checks |
+| Audio-to-text input | No persistent EAH media reference in the reviewed route | `POST /api/ai/transcribe` | Transient request processed by the transcription provider; application limit is 10 MiB |
+
+Main provider implementation: `web/lib/cloudinary.ts` (server-only). These classes have different privacy, retention and deletion requirements. Never treat every stored URL as a public, independently deletable object.
+
+## 2. Upload and authorization paths
+
+### Business media
+- Merchant upload resolves the signed-in merchant and exact owned business through `requireMerchantBusiness()`; it does not trust a client-supplied owner ID.
+- Admin upload calls `requireAdmin()`, validates business ID/category, then uses the privileged database client after authorization.
+- Admin can import a remote HTTPS image. `uploadRemoteImage()` resolves DNS, rejects special-use/non-public addresses, pins the request to validated addresses, revalidates redirects, enforces a byte cap and checks the file signature. Preserve these SSRF defenses if the importer is refactored.
+- `business_media.storage_path` is the canonical media-row pointer. The trigger in `docs/migrations/2026-10-29-business-media-image-sync.sql` mirrors the first published logo/cover into legacy business columns. Check this contract before modifying either path.
+
+### Profile avatars
+- The route requires a non-anonymous session and scopes reads/writes to the current user's profile ID.
+- Avatar upload is limited to 3 MiB. The shared `uploadImage()` helper validates file bytes rather than trusting the browser MIME type.
+- Public reviewer/comment projections can show the current profile avatar, so the profile pointer has multiple presentation consumers.
+
+### Comment images
+- Upload requires a non-anonymous session and fail-closed rate limiting. The route checks a 5.2 MiB request body; `uploadImage()` defaults to a 5 MiB image limit and validates magic bytes.
+- `createComment()` validates up to three HTTPS image URLs, checks user standing and the published/non-fixture business, then stores the URLs in `business_comments.image_urls`.
+- Upload and comment creation are separate requests. Abandoned uploads or failed comment creation can leave an object without a comment reference.
+- `deleteComment()` soft-deletes the comment and retains its `image_urls`. A soft-deleted row is not proof that its objects are safe to delete.
+
+### Order attachments
+- Upload requires a signed-in non-anonymous user and fail-closed rate limiting. It accepts images/voice up to 5 MiB and requests authenticated Cloudinary delivery.
+- The URL parser restricts order media to the configured Cloudinary cloud and `eah/orders` namespace. The server issues a separate HMAC proof bound to user ID, URL, size, MIME, kind and (for voice) provider-measured duration; proof TTL is two hours.
+- The GET route checks the session, order UUID, attachment index (0–4), metadata and signed authenticated URL. Its session-bound Supabase lookup relies on order RLS to authorize the order.
+- The route streams the object, supports byte ranges and sets private/no-store headers. Do not expose the underlying private object as a public URL.
+- Preserve owner/session binding, HMAC proof, MIME/size/duration checks, `redirect: error`, range handling and private cache headers in any replacement.
+
+## 3. Validation, rendering and cache coupling
+
+- `uploadImage()` reads bytes and accepts recognized raster signatures (JPEG, PNG, WebP, AVIF and HEIC). Route-level MIME checks are additional guards, not a replacement for magic-byte validation.
+- `uploadOrderVoice()` checks supported audio containers and uses provider-measured duration. It attempts cleanup when the provider result has invalid duration or private URL construction fails.
+- `web/lib/avatar-url.ts` inserts Cloudinary transformation syntax while preserving asset versions. A replacement must reproduce the required crop/size behavior or deliberately update every consumer.
+- `web/components/wm-image.tsx` handles image rendering/watermark behavior and currently identifies Cloudinary/Supabase hosts as trusted sources.
+- `web/next.config.ts` declares remote hosts and currently uses `images.unoptimized: true`. `web/middleware.ts` CSP allows current Cloudinary and Supabase origins. A provider change must coordinate image policy, CSP, URL transforms and callers.
+- `web/lib/offline/service-worker-policy.ts` allows caching public Cloudinary `image/upload` URLs and public Supabase Storage objects, but rejects Cloudinary authenticated media and private signed Supabase Storage paths. Preserve the public/private distinction; order attachments and user-private responses must not enter public caches.
+
+## 4. Confirmed source-level lifecycle gaps
+
+Baseline: `main` at `97e0734141a2164364440eb5bdab02ebe5c08cab`. These are static source findings; no live object inventory or provider billing report was inspected.
+
+1. **Avatar replacement leaves the previous object behind.** The route updates `profiles.avatar_url` after uploading a new image but does not retire the previous object.
+2. **Avatar deletion uses an unsafe cross-system order.** It deletes the remote object before clearing `profiles.avatar_url`. If the DB update then fails, the profile may point to a deleted image. Safer order: conditionally detach the canonical reference first, then enqueue retryable object cleanup after that DB change is durable.
+3. **Business media replacement leaves the previous object behind.** Admin/merchant paths update `business_media.storage_path`. They clean up the newly uploaded object on failed persistence, but do not retire the old object after a successful replacement.
+4. **Business media deletion removes references, not provider objects.** The reviewed admin DELETE paths remove `business_media` rows/legacy pointers without deleting the corresponding provider object.
+5. **Comment uploads can be orphaned.** Upload and comment creation are separate; abandoned uploads and soft-deleted comments have no verified media GC lifecycle.
+6. **Order upload has a narrow orphan edge.** If HMAC proof creation fails after provider upload, the route returns an error without cleaning the newly uploaded object. Voice helper cleanup covers its own invalid-provider-result cases.
+7. **No provider-neutral durable object identity or verified garbage collector was found in these paths.** The actual number of orphaned, shared or live-referenced objects is unknown.
+
+### Safe interpretation
+- These findings justify a designed lifecycle, not an immediate cleanup run.
+- Business logo/cover URLs can be mirrored into multiple fields. Deleting based on one pointer without checking canonical references can break a second consumer.
+- Legacy URLs may exist in old rows, rendered pages, caches or external shares. Never bulk-delete by folder, age or guessed path.
+- No remote object list/delete, database write, migration, backup export or restore test was run for this review.
+
+## 5. Provider migration constraints
+
+`docs/PALESTINE_POLICY.md` classifies Cloudinary as a temporary dependency whose replacement is P0. Garage and SeaweedFS are research candidates only; no storage software, host, data center or account is approved. Read `docs/PALESTINE_MIGRATION_PLAN.md` for supplier review and owner-approval gates.
+
+Do not add a Cloudinary-specific browser-upload workaround for the Vercel 4.5 MiB request-body limit. The eventual design must be provider-neutral and must not deepen the temporary vendor coupling. The payload mismatch remains open as `HOST-VERCEL-UPLOAD-BODY-LIMIT-01` in `docs/ERROR_REGISTER.md`.
+
+A future adapter should represent an object separately from its delivery URL. Persist, at minimum: stable object key/ID and namespace; provider identity; public/private visibility; owning user/business/order/comment relationship; verified content type, byte length and checksum; creation/deletion state; retention window; and audit provenance.
+
+Signed direct upload may be evaluated only after a compliant provider is approved. Bind signatures to the authenticated caller, target namespace, exact resource scope, allowed formats, maximum bytes and expiry. Verify provider completion/ownership before persisting a reference. Do not use unsigned public presets or expose provider secret keys.
+
+## 6. Required lifecycle design before cleanup
+
+1. **Create intent:** authenticate and authorize before issuing a short-lived upload intent with generated object key.
+2. **Upload and verify:** verify provider response, key, checksum, measured size and content type server-side.
+3. **Attach durably:** persist the canonical reference and owner relationship. A failed attach must leave a tracked pending/orphan candidate, not silently assume cleanup succeeded.
+4. **Replace/detach:** use conditional/versioned reference updates. Only after the new reference is durable may the old object become a deletion candidate.
+5. **Reference accounting:** prove no live canonical row, legacy mirror, active order attachment, comment, profile or published media points to the object. Prefer a durable asset table and transactional outbox/reference accounting over ad-hoc URL scans.
+6. **Grace period and retries:** queue deletion after a grace period with idempotent worker, bounded retries, dead-letter visibility and audit record. A failed deletion should leave a retryable orphan, not roll back a valid pointer.
+7. **Private retention:** order assets need separate order/owner retention and authorization. Never apply public-media GC rules to private attachments.
+8. **Observability:** track orphan count, pending-delete age, failed deletes, bytes by visibility class and reference drift without exposing private URLs or customer data.
+
+Do not add an automatic destructive cleanup job until reference completeness, idempotency, concurrency and restore behavior are proven in independent QA.
+
+## 7. Acceptance gates for a future storage migration
+
+| Area | Required evidence before cutover |
+|---|---|
+| Supplier | Legal entity, ownership, Palestine policy/BDS classification, license, subprocessors, data region, security, terms and cost reviewed; owner approves exact provider/account |
+| Compatibility | Public/private behavior, stable keys/URLs, image transforms, avatar crop, MIME, current file limits or an explicitly approved product change, and legacy URL reads tested |
+| Auth/ownership | الأدمن, البايع owner-only, المشتري, unrelated authenticated user and visitor paths tested; server never trusts client owner/business identity |
+| File safety | Magic bytes, MIME confusion, malformed payloads, limits, DNS rebinding/redirects, replay, signature expiry and cross-namespace attempts tested |
+| Private orders | Proof binding, order ownership, range/streaming, no-store headers, unauthorized order IDs and private-cache exclusion tested |
+| Lifecycle | Replace/delete/rollback, failed DB write, failed object delete, duplicate request, abandoned upload, soft-deleted comment and shared/legacy pointer cases tested |
+| Recovery | Object bytes, bucket policy, metadata, Auth users/factors/config, migration lineage, database snapshot and provider settings restored into isolated QA; checksums and user journeys pass |
+| Hosting | Request body cap, duration/memory, streaming, PWA/CSP/image policy, CDN behavior and measured quota/cost verified on chosen host |
+| Rollback | Old URLs remain readable through a defined compatibility window; controlled dual-read/migration and provider cutback tested without losing references |
+
+## 8. Regression test inventory
+
+- URL parser: accept only configured HTTPS cloud and intended image resource; reject alternate cloud names, non-image resources, `http`, credentials, non-default ports, query/hash, malformed paths and encoded traversal.
+- Avatar POST/DELETE: failed replacement preserves old pointer; successful pointer update enqueues old object; DB failure does not destroy the currently referenced image; cleanup retry is idempotent.
+- Business media replace/delete: canonical `business_media` and logo/cover mirrors remain synchronized; no object is removed while any canonical reference remains.
+- Comment upload/create/soft-delete: abandoned upload, maximum three images, failed comment insert, retention and image replacement behavior.
+- Order upload: proof failure schedules safe cleanup; proof remains bound to exact user/object; expired/replayed proof and unauthorized reads fail closed.
+- Cache policy: public media follows public cache rules; authenticated order objects remain network-only/no-store.
+- Role journeys: الأدمن, البايع (owner only), المشتري, unrelated user and visitor across upload, replace, read and delete.
+
+Until a separate non-production Supabase project is owner-approved and available, DB/RLS/E2E parts remain `BLOCKED — INFRA`; never use the connected EAH project as QA.
+
+## 9. Source map
+
+| Concern | Source |
+|---|---|
+| Upload signatures, validation, remote import and deletion | `web/lib/cloudinary.ts` (current provider implementation) |
+| Avatar transforms | `web/lib/avatar-url.ts`, `web/components/profile/avatar-uploader.tsx` |
+| Comment upload and persistence | `web/app/api/upload/comment-image/route.ts`, `web/app/comments/actions.ts`, `web/lib/validations/comment.ts` |
+| Business media and mirrors | `web/app/api/admin/upload-business-image/route.ts`, `web/app/api/merchant/upload-business-image/route.ts`, `docs/migrations/2026-10-29-business-media-image-sync.sql` |
+| Private orders | `web/app/api/orders/upload/route.ts`, `web/app/api/orders/[orderId]/attachments/[index]/route.ts`, `web/lib/order-attachment-security.ts`, `web/lib/cloudinary-authenticated-url.ts` |
+| Image delivery and cache | `web/components/wm-image.tsx`, `web/next.config.ts`, `web/middleware.ts`, `web/lib/offline/service-worker-policy.ts` |
+| Vendor decision | `docs/PALESTINE_POLICY.md`, `docs/PALESTINE_MIGRATION_PLAN.md`, `docs/operations/HOSTING_POLICY.md` |
+
+## 10. Review limits
+
+- Static GitHub source/documentation review at the baseline SHA above.
+- No app code, tests, database, provider API, object inventory, credentials, storage settings, bucket, DNS, billing, CI workflow or deployment was changed or exercised.
+- Update this guide when provider, canonical media model, upload/read route or retention behavior actually changes.

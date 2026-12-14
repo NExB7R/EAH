@@ -1,3 +1,13 @@
+## [2026-12-14] EAH-027 — storage/media architecture and lifecycle audit
+
+- Baseline `main`: `97e0734141a2164364440eb5bdab02ebe5c08cab`.
+- Added `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` mapping business media, profile avatars, comment images, private order attachments and transient transcription uploads, with auth, validation, transformations, CSP, service-worker cache and Vercel payload constraints.
+- Source review found old-object orphan paths on avatar/business replacement and media deletion; avatar DELETE removes the remote object before clearing its database pointer; comment upload is separate from comment persistence and soft delete retains image URLs; order proof-issuance failure can leave an uploaded object.
+- Recorded a Cloudinary delete-input parser hardening concern: current parsing is not bound to the configured cloud namespace/resource type. Exploitability was not established; this is not recorded as a confirmed exploit.
+- Updated maintainer index, handbooks, progress, handoff, error register and security record. Documentation-only commit uses `[skip ci] [skip netlify]`.
+- Verification: static/read-only source review only. No application tests, build, workflow, provider API, object listing, database read/write, credential, setting, DNS, billing or deployment was performed.
+---
+
 ## [2026-12-14] EAH-026 — developer hand-off, migration ledger and continuity baseline
 
 - Added docs/DEVELOPER_HANDBOOK.md with product roles, source-of-truth order, repository map, request/data boundaries, local commands, security rules, test truth and task hand-off contract.

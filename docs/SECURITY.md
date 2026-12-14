@@ -1,3 +1,12 @@
+## Media deletion input boundary — reviewed 2026-12-14
+
+- `deleteImage()` in `web/lib/cloudinary.ts` derives a provider `public_id` from a stored URL. The current parser checks the `res.cloudinary.com` hostname and an `/upload/` path segment but does not bind the parsed path to the configured project cloud name or intended image resource type, and does not reject every URL authority/query variant.
+- The destroy request is signed with the project's configured API secret and sent to the configured cloud. Harden the parser so a destructive ID can only be derived from an exact HTTPS URL for the configured cloud and image upload resource, with no credentials, non-default port, query, fragment or malformed/encoded path.
+- Reviewed callers are avatar deletion and cleanup of newly uploaded but unpersisted business media. This review did not prove arbitrary user control of the stored avatar URL or a successful exploit. Track as defensive P2 hardening, not a confirmed compromise.
+- Related asset-lifecycle risks and regression requirements are documented in `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` and `docs/ERROR_REGISTER.md`.
+
+---
+
 ## Operational status note — reviewed 2026-12-13
 
 This file includes point-in-time reviews from several dates. Older hosting status and release dates are historical snapshots, not permission to deploy or change hosting. Current hosting authority is `docs/operations/HOSTING_POLICY.md`, `AGENTS.md` and `docs/LAUNCH_CHECKLIST.md`. The actual request/session entrypoint is `web/middleware.ts` (Edge); no `web/proxy.ts` exists. RLS/pgTAP remains unverified where QA database checks were skipped.

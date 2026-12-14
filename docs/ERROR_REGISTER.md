@@ -1,3 +1,28 @@
+## MEDIA-ASSET-LIFECYCLE-01 — 2026-12-14
+
+**Priority: P2 — OPEN / ORPHANED OBJECTS AND NON-ATOMIC DETACH.**
+
+- Source review of `web/app/api/upload/avatar/route.ts` shows avatar replacement updates `profiles.avatar_url` without retiring the previous object. Avatar DELETE deletes the remote object before clearing the pointer; if the database update fails, the profile may reference a deleted image.
+- Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. The admin DELETE paths remove database rows/legacy pointers but do not delete the corresponding provider objects.
+- Comment uploads are separate from `createComment()`. Abandoned/rejected creation can orphan objects; `deleteComment()` soft-deletes the row and retains `image_urls`. The order upload route can also leave an object if proof issuance fails after upload.
+- No complete provider-neutral object registry, transactional outbox, reference counter or verified garbage collector was found in the reviewed paths. Actual orphan count and shared-reference inventory are unknown.
+- Risk: storage-cost growth and, if cleanup is added naively, deletion of still-referenced legacy/shared/private media. Do not run folder-wide or age-based cleanup.
+- Required: define canonical object identity and visibility, durable asset/reference records, after-commit deletion queue, conditional pointer updates, grace period, idempotent retries, dead-letter monitoring, per-class retention and isolated-QA tests. Keep private order assets separate from public-media policy.
+- No object listing/deletion, database mutation, provider setting, secret, app code or deployment was performed during this review.
+
+---
+
+## MEDIA-DELETE-URL-SCOPE-01 — 2026-12-14
+
+**Priority: P2 — OPEN / DEFENSIVE INPUT BINDING; EXPLOITABILITY NOT ESTABLISHED.**
+
+- `web/lib/cloudinary.ts` currently extracts a `public_id` after checking only the `res.cloudinary.com` hostname and presence of an `/upload/` path segment. It does not verify that the URL path names the configured EAH Cloudinary cloud/resource type or reject all credential, port, query and fragment variants.
+- `deleteImage()` then signs the extracted identifier with the EAH-configured API secret and sends a destroy request to the configured EAH cloud. The parser should prove that a URL represents an EAH-owned image before deriving a destructive identifier.
+- Reviewed direct callers are the current-user avatar DELETE path and cleanup of newly uploaded, unpersisted business images. The review did not establish that an untrusted caller can write arbitrary `profiles.avatar_url` values or that an external party can exploit the parser; do not describe this as a confirmed exploit.
+- Required: accept only HTTPS `res.cloudinary.com/<configured-cloud>/image/upload/...` URLs with no credentials, port, query or fragment; normalize and validate path/version/namespace; test malformed, alternate-cloud, video/raw, encoded traversal and unexpected-host inputs. Keep this logic server-only.
+- No code fix or test was run in this documentation-only pass.
+---
+
 ## DATA-MIGRATION-LINEAGE-01 — 2026-12-14
 
 **Priority: P1 — OPEN / CLEAN-QA-BOOTSTRAP AND RECOVERY REPRODUCIBILITY.**
