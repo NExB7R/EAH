@@ -71,14 +71,14 @@ export function extractCloudinaryImagePublicId(
 
   let publicIdSegments: string[]
   if (versionIndexes.length > 0) {
-    if (
-      versionIndexes.length !== 1 ||
-      !Number.isSafeInteger(Number(deliverySegments[versionIndexes[0]]!.slice(1)))
-    ) {
+    if (versionIndexes.length !== 1) return null
+
+    const versionIndex = versionIndexes[0]
+    if (versionIndex === undefined) return null
+    const versionSegment = deliverySegments[versionIndex]
+    if (!versionSegment || !Number.isSafeInteger(Number(versionSegment.slice(1)))) {
       return null
     }
-
-    const versionIndex = versionIndexes[0]!
     const transformations = deliverySegments.slice(0, versionIndex)
     if (
       transformations.length > 8 ||
