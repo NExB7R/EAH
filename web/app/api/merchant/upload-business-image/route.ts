@@ -179,7 +179,7 @@ export async function POST(req: NextRequest) {
       const confirmation = await confirmPersistedBusinessMedia(
         admin,
         business.id,
-        category,
+        category as Category,
         upload.url,
       )
 
@@ -229,7 +229,7 @@ export async function POST(req: NextRequest) {
       const confirmation = await confirmPersistedBusinessMedia(
         admin,
         business.id,
-        category,
+        category as Category,
         upload.url,
       )
 
