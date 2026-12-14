@@ -1,3 +1,21 @@
+## BUSINESS-MEDIA-WRITE-CONFIRMATION-01 — 2026-12-14
+
+**Priority: P2 — FIXED IN CODE / CI VERIFIED ON `34b0a47f6560815a3aa0695143a4134cee22553c`; EMPTY-SET CONCURRENT INSERT SERIALIZATION REMAINS OPEN.**
+
+- Admin and merchant business-image POST routes previously treated an ambiguous database write response as proof that persistence failed. The route could delete the newly uploaded object even if the database had committed the reference and only the response was lost.
+- Both routes now read back the exact `business_media` reference by business, category and uploaded URL after an update/insert error or missing returned row. A confirmed reference is treated as success. If read-back is unavailable, the route returns 503 and retains the object. Cleanup is allowed only after a successful read proves the exact new URL is unreferenced.
+- Existing canonical-row replacement now uses compare-and-set conditions over row ID, business ID, media type, previously read `storage_path`, and published state. A stale request cannot overwrite a newer replacement; a no-match is reconciled by exact read-back.
+- Added four regression scenarios to each admin/merchant route suite (eight total): ambiguous update that actually committed; unavailable confirmation; confirmed absence and safe cleanup; ambiguous first insert that committed. Existing tests also assert the compare-and-set filters. All DB/provider dependencies are mocked.
+- The first implementation commit `39e4006d3f162fbb8e0036ffc8b9544c5b1c33cb` exposed a TypeScript inference error for the already-validated merchant category. The value was narrowed to `Category` in corrective commit `34b0a47f6560815a3aa0695143a4134cee22553c`; runtime validation was not weakened.
+- Quality Gate `49287047400`: PASS — **144 Vitest files / 817 tests**; TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture-safety tests, production npm audit (**0 vulnerabilities**), Knip and jscpd passed.
+- CodeQL `49287047408`, Invariants `49287047246`, Context Map `49287047348`, and Public UI Smoke `49287047261`: PASS; Playwright public-route suite **23/23**.
+- The repository-wide informational Prettier baseline still reports style differences in **427 files**; the blocking check for changed files passed.
+- RLS/pgTAP was skipped because no dedicated non-production Supabase database is configured. This is not an RLS pass. Tests use mocks; no live DB or provider object was changed.
+- Important residual: compare-and-set protects replacement of an existing canonical row. When no row exists yet, simultaneous first-time inserts are not serialized here; a database transaction/RPC or a suitable uniqueness/locking design is still required before claiming concurrent-writer safety.
+- Old provider-object retirement, global reference accounting, and durable cleanup/retry/outbox remain separate open lifecycle work. Do not delete old or ambiguous objects.
+
+---
+
 ## BUSINESS-MEDIA-CANONICAL-BATCH-01 — 2026-12-14
 
 **Priority: P2 — FIXED IN CODE / VERIFIED ON `49851db8d4bde668fff84e716fe921783ee65752`; CONCURRENT-WRITER SERIALIZATION REMAINS OPEN.**

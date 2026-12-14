@@ -1,3 +1,17 @@
+## Business-media ambiguous-write safety — 2026-12-14
+
+- Added compare-and-set replacement filters to the admin and merchant activity-image upload endpoints, scoped by canonical row/business/category/old storage path/published state.
+- After ambiguous update/insert outcomes, query for the exact new URL reference. Keep and accept the image if found; return 503 and retain it when confirmation is unavailable; best-effort cleanup occurs only after a successful read confirms it is not referenced.
+- Added eight route regressions total (four for each role), covering ambiguous update, unavailable read-back, confirmed absence, and ambiguous initial insert.
+- Verified code `34b0a47f6560815a3aa0695143a4134cee22553c`.
+- Quality Gate `49287047400`: PASS — **144 Vitest files / 817 tests**; TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture-safety tests, production npm audit (**0 vulnerabilities**), Knip and jscpd passed.
+- CodeQL `49287047408`, Invariants `49287047246`, Context Map `49287047348`, and Public UI Smoke `49287047261`: PASS; Playwright public-route suite **23/23**.
+- The repository-wide informational Prettier baseline still reports style differences in **427 files**; the blocking check for changed files passed.
+- RLS/pgTAP was skipped because no dedicated non-production Supabase database is configured. This is not an RLS pass. Tests use mocks; no live DB or provider object was changed.
+- Remaining: first-time inserts into an empty media set are not serialized across simultaneous requests; DB-level transaction/RPC or uniqueness/locking remains open. Previous-object retirement and durable cleanup/outbox require global reference accounting. No provider/hosting settings or deployment were changed.
+
+---
+
 ## Admin/merchant canonical media batch completeness — 2026-12-14
 
 - Replaced the capped 20-row admin and 10-row merchant logo/cover lookups with `count: 'exact'` and a 1000-row safety cap. Both upload routes now require `exact count === fetched row count` before any `business_media` mutation.

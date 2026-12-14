@@ -1,3 +1,17 @@
+## [2026-12-14] EAH-038 — confirm ambiguous business-media writes
+
+- Hardened `POST /api/admin/upload-business-image` and `POST /api/merchant/upload-business-image`: update existing canonical rows using compare-and-set on the previously read pointer and row scope.
+- After an ambiguous update/insert response, read back the exact business/category/new URL reference. A confirmed reference is treated as success; if the read is unavailable, return 503 and retain the object; cleanup occurs only after a successful read confirms absence.
+- Added eight regression cases across the two route suites (four per route): committed-but-ambiguous updates, unavailable confirmation, safe cleanup after confirmed absence, and committed-but-ambiguous first inserts. DB/provider dependencies are mocked.
+- Corrected TypeScript narrowing of the already-validated merchant category in `34b0a47f6560815a3aa0695143a4134cee22553c`.
+- Quality Gate `49287047400`: PASS — **144 Vitest files / 817 tests**; TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture-safety tests, production npm audit (**0 vulnerabilities**), Knip and jscpd passed.
+- CodeQL `49287047408`, Invariants `49287047246`, Context Map `49287047348`, and Public UI Smoke `49287047261`: PASS; Playwright public-route suite **23/23**.
+- The repository-wide informational Prettier baseline still reports style differences in **427 files**; the blocking check for changed files passed.
+- RLS/pgTAP was skipped because no dedicated non-production Supabase database is configured. This is not an RLS pass. Tests use mocks; no live DB or provider object was changed.
+- Residual: simultaneous first inserts into an empty media set still need DB-level serialization. Old-object retirement and a durable cleanup outbox remain blocked on global reference accounting. RLS remains unverified until isolated non-production Supabase QA exists.
+
+---
+
 ## [2026-12-14] EAH-037 — reject incomplete canonical business-media lookup batches
 
 - Updated admin and merchant logo/cover POST routes to request exact row counts, fetch at most 1000 published rows in deterministic trigger order, and require count/result equality before any `business_media` insert, update or duplicate cleanup.

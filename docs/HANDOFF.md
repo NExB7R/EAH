@@ -1,3 +1,17 @@
+## Business-media ambiguous-write confirmation hand-off — 2026-12-14
+
+- Verified code SHA: `34b0a47f6560815a3aa0695143a4134cee22553c`.
+- Admin and merchant upload paths now use compare-and-set against the old canonical media pointer and exact read-back after ambiguous update/insert results. Confirmed persistence is accepted; unknown persistence returns 503 without deleting the potentially referenced object; cleanup requires successful confirmation that the new URL is absent.
+- Four additional regressions per path (eight total) cover ambiguous update success, unknown confirmation, safe cleanup after confirmed absence, and ambiguous initial insert success.
+- Quality Gate `49287047400`: PASS — **144 Vitest files / 817 tests**; TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture-safety tests, production npm audit (**0 vulnerabilities**), Knip and jscpd passed.
+- CodeQL `49287047408`, Invariants `49287047246`, Context Map `49287047348`, and Public UI Smoke `49287047261`: PASS; Playwright public-route suite **23/23**.
+- The repository-wide informational Prettier baseline still reports style differences in **427 files**; the blocking check for changed files passed.
+- RLS/pgTAP was skipped because no dedicated non-production Supabase database is configured. This is not an RLS pass. Tests use mocks; no live DB or provider object was changed.
+- Remaining engineering work: concurrent first inserts from an empty media set still require a DB transaction/RPC or uniqueness/locking strategy; provider-object retirement and durable retryable cleanup need global reference accounting and an outbox. Do not run cleanup or migrations against the connected EAH database.
+- Hosting/provider credentials, Vercel/Netlify configuration, domains/DNS, and production deployment were not changed.
+
+---
+
 ## Admin/merchant canonical media batch guard hand-off — 2026-12-14
 
 - Verified code SHA: `49851db8d4bde668fff84e716fe921783ee65752`.
