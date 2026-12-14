@@ -108,10 +108,12 @@ function makeRequest() {
   const form = new FormData()
   form.set('file', new File([new Uint8Array([1, 2, 3])], 'logo.png', { type: 'image/png' }))
   form.set('category', 'logo')
-  return new Request('https://eah.test/api/merchant/upload-business-image', {
-    method: 'POST',
-    body: form,
-  }) as Parameters<typeof POST>[0]
+
+  // Keep File and instanceof checks inside the same jsdom test realm.
+  return {
+    headers: new Headers(),
+    formData: vi.fn().mockResolvedValue(form),
+  } as unknown as Parameters<typeof POST>[0]
 }
 
 beforeEach(() => {
