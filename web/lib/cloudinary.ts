@@ -5,6 +5,7 @@ import { Buffer } from 'node:buffer'
 import { request as httpsRequest } from 'node:https'
 import { isIP } from 'node:net'
 import { detectOrderVoiceFormat } from '@/lib/order-attachment-utils'
+import { extractCloudinaryImagePublicId } from '@/lib/cloudinary-delete-url'
 import { createAuthenticatedOrderAssetUrl, parseAuthenticatedOrderAssetUrl } from '@/lib/cloudinary-authenticated-url'
 
 const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME
@@ -576,25 +577,7 @@ export async function uploadRemoteImage(
 export type DeleteResult = { ok: true } | { ok: false; error: string }
 
 function extractPublicId(url: string): string | null {
-  try {
-    const parsed = new URL(url)
-    if (parsed.hostname !== 'res.cloudinary.com') return null
-    const parts = parsed.pathname.split('/')
-    const uploadIdx = parts.indexOf('upload')
-    if (uploadIdx < 0) return null
-    const rest = parts.slice(uploadIdx + 1).filter(Boolean)
-    if (rest.length === 0) return null
-    const versionIdx = rest.findIndex((s) => /^v\d+$/.test(s))
-    const assetParts = versionIdx >= 0 ? rest.slice(versionIdx + 1) : rest
-    if (assetParts.length === 0) return null
-    const last = assetParts[assetParts.length - 1]
-    if (!last) return null
-    const dot = last.lastIndexOf('.')
-    if (dot > 0) assetParts[assetParts.length - 1] = last.slice(0, dot)
-    return assetParts.join('/')
-  } catch {
-    return null
-  }
+  return extractCloudinaryImagePublicId(url, CLOUD_NAME ?? '')
 }
 
 export async function deleteImage(url: string): Promise<DeleteResult> {
