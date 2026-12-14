@@ -1,3 +1,13 @@
+## Comment-image ownership hand-off — 2026-12-14
+
+- Verified code SHA: `182b5ceec2f25973021675a3262cfbfbe8a3ee60`.
+- `createComment()` now accepts image URLs only from the configured Cloudinary account and only under the authenticated user's `eah/comments/{userId}/` namespace. Other users' images, business/avatar media, authenticated order assets and arbitrary HTTPS URLs are rejected before DB insert.
+- New helper: `web/lib/comment-image-ownership.ts`; tests: `web/lib/comment-image-ownership.test.ts` (9 cases) and `web/app/comments/actions.test.ts` (7 cases).
+- CI: Quality Gate `49255727964` passed with **144 files / 803 tests**; CodeQL `49255727896`, Invariants `49255727986`, Context Map `49255727892`, and Public UI Smoke `49255727975` passed (23/23). Production npm audit found 0 vulnerabilities.
+- RLS/pgTAP was skipped because no separate non-production Supabase DB is configured. No existing comment records, live database or real provider object was touched.
+- Abandoned comment uploads and soft-deleted image references remain open lifecycle items. Do not delete media until all references and a durable retryable cleanup registry/outbox are implemented.
+
+---
 ## Avatar upload concurrency and safe failure handling — 2026-12-14
 
 - Verified code SHA: dcf7267591cac47e28d0d630a765e5cc93cef4e5.

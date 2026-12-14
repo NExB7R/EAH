@@ -1,3 +1,13 @@
+## Comment image reference ownership — fixed in code 2026-12-14
+
+- `createComment()` no longer accepts arbitrary HTTPS URLs as image references. Each URL must parse as an image/upload URL from the exact configured Cloudinary account and resolve to a public ID under `eah/comments/{current user ID}/`.
+- This prevents a comment from attaching another user's public media, avatar/business media, arbitrary external URLs or a private authenticated order asset URL. The validation occurs before the database insert.
+- Added `web/lib/comment-image-ownership.ts`, nine helper tests and seven action tests. The valid case proves the existing user-owned comment upload flow remains supported; six invalid cross-owner/cross-namespace categories are rejected.
+- CI on `182b5ceec2f25973021675a3262cfbfbe8a3ee60`: Quality Gate `49255727964` PASS (144 files / 803 tests), CodeQL `49255727896`, Invariants `49255727986`, Context Map `49255727892`, and Public UI Smoke `49255727975` PASS (23/23). Production npm audit reported 0 vulnerabilities.
+- RLS/pgTAP was skipped because no isolated QA database is configured. No existing comment rows, live database, provider object, credential or deployment was changed.
+- Separate lifecycle risk remains: an image may be uploaded and never attached to a comment; soft-deleted comments preserve references. Do not add destructive cleanup until global references and a durable outbox exist.
+
+---
 ## Avatar upload compare-and-set and ambiguous-write handling — fixed in code 2026-12-14
 
 - POST /api/upload/avatar now uses compare-and-set against the exact prior profiles.avatar_url value; a missing prior avatar is guarded by IS NULL. A concurrent update therefore cannot be silently replaced by a stale upload.

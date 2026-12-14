@@ -32,7 +32,7 @@ Main provider implementation: `web/lib/cloudinary.ts` (server-only). These class
 
 ### Comment images
 - Upload requires a non-anonymous session and fail-closed rate limiting. The route checks a 5.2 MiB request body; `uploadImage()` defaults to a 5 MiB image limit and validates magic bytes.
-- `createComment()` validates up to three HTTPS image URLs, checks user standing and the published/non-fixture business, then stores the URLs in `business_comments.image_urls`.
+- `createComment()` validates up to three image URLs, checks user standing and the published/non-fixture business, and now additionally requires every URL to resolve to the exact configured Cloudinary account and the authenticated user's `eah/comments/{userId}/` namespace before storing it in `business_comments.image_urls`.
 - Upload and comment creation are separate requests. Abandoned uploads or failed comment creation can leave an object without a comment reference.
 - `deleteComment()` soft-deletes the comment and retains its `image_urls`. A soft-deleted row is not proof that its objects are safe to delete.
 
@@ -127,7 +127,7 @@ Until a separate non-production Supabase project is owner-approved and available
 |---|---|
 | Upload signatures, validation, remote import and deletion | `web/lib/cloudinary.ts` (current provider implementation) |
 | Avatar transforms and lifecycle | `web/lib/avatar-url.ts`, `web/components/profile/avatar-uploader.tsx`, `web/app/api/upload/avatar/route.ts`, `web/app/api/upload/avatar/route.test.ts` |
-| Comment upload and persistence | `web/app/api/upload/comment-image/route.ts`, `web/app/comments/actions.ts`, `web/lib/validations/comment.ts` |
+| Comment upload and persistence | `web/app/api/upload/comment-image/route.ts`, `web/app/comments/actions.ts`, `web/app/comments/actions.test.ts`, `web/lib/comment-image-ownership.ts`, `web/lib/comment-image-ownership.test.ts`, `web/lib/validations/comment.ts` |
 | Business media and mirrors | `web/app/api/admin/upload-business-image/route.ts`, `web/app/api/admin/upload-business-image/route.test.ts`, `web/app/api/admin/upload-business-image/route.delete.test.ts`, `web/app/api/merchant/upload-business-image/route.ts`, `web/app/api/merchant/upload-business-image/route.test.ts`, `docs/migrations/2026-10-29-business-media-image-sync.sql` |
 | Private orders | `web/app/api/orders/upload/route.ts`, `web/app/api/orders/[orderId]/attachments/[index]/route.ts`, `web/lib/order-attachment-security.ts`, `web/lib/cloudinary-authenticated-url.ts`, `deleteAuthenticatedOrderAsset()` in `web/lib/cloudinary.ts` |
 | Image delivery and cache | `web/components/wm-image.tsx`, `web/next.config.ts`, `web/middleware.ts`, `web/lib/offline/service-worker-policy.ts` |
@@ -176,3 +176,13 @@ Until a separate non-production Supabase project is owner-approved and available
 - Verification on dcf7267591cac47e28d0d630a765e5cc93cef4e5: Quality Gate 49246124545 PASS (142 Vitest files / 787 tests); CodeQL 49246124554, Invariants 49246124613, Context Map 49246124537, and Public UI Smoke 49246124522 PASS.
 - RLS/pgTAP was explicitly skipped because no dedicated non-production Supabase database is configured. No live database row or Cloudinary object was changed; no deployment or provider configuration change occurred.
 - Remaining: retirement of the previous avatar, and durable retryable cleanup for unreferenced objects, require global asset-reference accounting plus an asset registry/outbox. Do not infer that an old URL is unused from this route alone.
+
+## Comment-image ownership boundary verification — 2026-12-14
+
+- `POST /api/upload/comment-image` stores new public comment media under `eah/comments/{user.id}`. `createComment()` now verifies each supplied URL against the exact configured Cloudinary account and the current authenticated user's comment namespace before inserting the comment.
+- The ownership helper reuses the strict public Cloudinary URL parser and requires a non-empty object path below `eah/comments/{user.id}/`. Foreign Cloudinary accounts, arbitrary HTTPS hosts, other users' images, business/avatar namespaces, authenticated order assets and malformed URLs are rejected.
+- The action still permits up to three images and the existing comment upload endpoint remains unchanged. Replies without images continue to use an empty image array.
+- Regression tests: 9 helper cases in `web/lib/comment-image-ownership.test.ts` and 7 action cases in `web/app/comments/actions.test.ts` (one valid upload and six cross-owner/cross-namespace rejection cases).
+- Verification on `182b5ceec2f25973021675a3262cfbfbe8a3ee60`: Quality Gate `49255727964` PASS (**144 Vitest files / 803 tests**); production npm audit found 0 vulnerabilities; CodeQL `49255727896`, Invariants `49255727986`, Context Map `49255727892`, and Public UI Smoke `49255727975` PASS (23/23).
+- RLS/pgTAP was explicitly skipped because no dedicated non-production Supabase database is configured. No existing comment rows were read or rewritten, and no live database or provider object was modified.
+- Remaining: uploaded comment images can still be abandoned before comment creation, and soft-deleted comments retain their URL references. Do not delete those objects without global reference accounting and a durable cleanup queue.

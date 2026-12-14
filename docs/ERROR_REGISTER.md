@@ -1,3 +1,16 @@
+## COMMENT-IMAGE-OWNERSHIP-01 — 2026-12-14
+
+**Priority: P2 — FIXED IN CODE / VERIFIED ON 182b5ceec2f25973021675a3262cfbfbe8a3ee60. ABANDONED-UPLOAD CLEANUP REMAINS OPEN.**
+
+- `createComment()` previously accepted any HTTPS URL that passed the generic image URL schema. Since comment images are rendered from public comments, this allowed a caller to submit a URL from another user's media namespace or another media class rather than an image uploaded for their own comment.
+- The action now requires every image URL to resolve through the strict Cloudinary public-image parser for the exact configured Cloudinary account and to have a public ID under `eah/comments/{authenticated user ID}/` with an additional object segment.
+- Foreign users, another Cloudinary cloud, external hosts, business/avatar namespaces, private authenticated order media, malformed URLs and owner-prefix lookalikes are rejected before comment insertion. Existing database rows were not changed.
+- New helper: `web/lib/comment-image-ownership.ts`. Tests: 9 parser/ownership cases plus 7 `createComment()` action cases in `web/lib/comment-image-ownership.test.ts` and `web/app/comments/actions.test.ts`.
+- Verification: Quality Gate `49255727964` PASS (**144 Vitest files / 803 tests**); TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit (0 vulnerabilities), Knip and jscpd passed. CodeQL `49255727896`, Invariants `49255727986`, Context Map `49255727892`, and Public UI Smoke `49255727975` passed (23/23).
+- RLS/pgTAP was explicitly SKIPPED because no dedicated non-production Supabase DB exists. The skipped gate is not an RLS pass. Tests use mocked service dependencies; no live DB or provider object was touched.
+- This change does not solve abandoned comment uploads: upload and comment persistence are still separate requests. Soft-deleted comments retain `image_urls`; no cleanup is safe until global references and a durable retryable cleanup registry/outbox exist.
+
+---
 ## PROFILE-AVATAR-UPLOAD-CAS-01 — 2026-12-14
 
 **Priority: P2 — FIXED IN CODE / VERIFIED ON dcf7267591cac47e28d0d630a765e5cc93cef4e5; OLD AVATAR RETIREMENT REMAINS OPEN.**

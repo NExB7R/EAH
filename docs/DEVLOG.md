@@ -1,3 +1,13 @@
+## [2026-12-14] EAH-036 — enforce uploader ownership for public comment-image references
+
+- Added `web/lib/comment-image-ownership.ts`; it reuses the strict Cloudinary image URL parser and requires each comment URL to belong to the exact configured cloud and the authenticated user's `eah/comments/{userId}/` public-ID namespace.
+- Updated `web/app/comments/actions.ts` to reject foreign-user media, arbitrary HTTPS links, other public media namespaces and authenticated order assets before inserting `business_comments.image_urls`.
+- Added 9 helper regressions and 7 action-level cases. The successful action test confirms the current-user upload flow still persists the accepted URL.
+- Quality Gate `49255727964` passed with **144 test files / 803 unit tests**. TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit (0 vulnerabilities), Knip and jscpd passed. CodeQL `49255727896`, Invariants `49255727986`, Context Map `49255727892`, and Public UI Smoke `49255727975` (23/23) passed.
+- RLS/pgTAP was explicitly skipped due the absence of a dedicated non-production Supabase DB. No live DB, old comment reference, Cloudinary object, secret, hosting setting or deployment was changed.
+- Follow-up: abandoned comment upload cleanup and soft-deleted comment media retention remain open; no deletion without global reference accounting and durable retryable cleanup.
+
+---
 ## [2026-12-14] EAH-035 — avatar upload compare-and-set and safe failure cleanup
 
 - Updated web/app/api/upload/avatar/route.ts: read prior profile URL before upload; conditional pointer update against that URL or IS NULL; exact-URL read-back before considering a failed update; cleanup only when read-back confirms the new object is not referenced.

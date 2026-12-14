@@ -1,3 +1,13 @@
+## Comment image ownership validation — 2026-12-14
+
+- Hardened `createComment()` so each submitted image URL must resolve to the exact configured Cloudinary cloud and to `eah/comments/{authenticated user ID}/` with a non-empty object path.
+- Rejects URLs from other users, external hosts, other public-media namespaces and private authenticated order media before the comment insert. No existing comments or URLs were rewritten.
+- Added `web/lib/comment-image-ownership.ts` with 9 unit cases and `web/app/comments/actions.test.ts` with 7 action-level cases, including the accepted current-user upload path and six rejected URL classes.
+- Verified `182b5ceec2f25973021675a3262cfbfbe8a3ee60`: Quality Gate `49255727964` PASS (**144 files / 803 tests**); CodeQL `49255727896`, Invariants `49255727986`, Context Map `49255727892`, and Public UI Smoke `49255727975` PASS (23/23). Production npm audit: 0 vulnerabilities.
+- RLS/pgTAP was explicitly skipped due no dedicated non-production Supabase database. No live DB/provider changes or deployment occurred.
+- Remaining: temporary uploads can still be abandoned, and soft-deleted comments retain image URLs. Safe retirement needs global reference accounting and a durable retryable registry/outbox.
+
+---
 ## Avatar upload concurrency and failure cleanup — 2026-12-14
 
 - Hardened POST /api/upload/avatar with compare-and-set against the profile's previously read avatar URL, including an IS NULL branch for profiles without an avatar.
