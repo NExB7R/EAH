@@ -1,3 +1,13 @@
+## Avatar DELETE ordering and concurrency guard — 2026-12-14
+
+- Updated `DELETE /api/upload/avatar` to conditionally detach the exact previously-read avatar URL in `profiles` before provider deletion. The update includes both user ID and old URL; a concurrent replacement returns 409 and is not deleted.
+- A database error now stops before any provider delete. After successful detach, Cloudinary deletion is best-effort; a failure emits a generic server log and leaves the profile pointer cleared. This prevents broken profile references but does not guarantee object cleanup.
+- Added `web/app/api/upload/avatar/route.test.ts`: DB-before-provider order, DB failure, concurrent change, provider failure, and no-current-avatar cases.
+- Verification on `86f788bc7d583a46056290a11a28ff20dbe06798`: Quality Gate `49240522607` PASS, including **139 Vitest files / 773 tests**, TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture checks, production npm audit, Knip and jscpd. CodeQL `49240522567`, Invariants `49240522532`, Context Map `49240522648`, Public UI Smoke `49240522496` PASS.
+- The RLS job successfully enforced the isolated-QA guard, but all DB migration/pgTAP/RLS steps were SKIPPED because no dedicated non-production project is available. No live database or Cloudinary object was changed; no deployment occurred.
+- Avatar POST replacement still leaves the previous object behind; durable cleanup/outbox and reference reconciliation remain open.
+
+---
 ## Authenticated order upload cleanup — 2026-12-14
 
 - Added `deleteAuthenticatedOrderAsset()` to `web/lib/cloudinary.ts`. It verifies authenticated Cloudinary URL signature, configured cloud, expected kind/resource type and `eah/orders` namespace before invoking signed deletion.

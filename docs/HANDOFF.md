@@ -1,3 +1,13 @@
+## Avatar DELETE hand-off — 2026-12-14
+
+- Verified code SHA: `86f788bc7d583a46056290a11a28ff20dbe06798`.
+- `DELETE /api/upload/avatar` now conditionally clears the same URL it read, scoped by current user ID, before `deleteImage()`. DB failure or concurrent avatar replacement prevents provider deletion; concurrent replacement returns 409.
+- Provider deletion occurs only after pointer detach and is best-effort. Failure is logged; profile stays without the old URL, but a storage orphan may remain because no durable retry queue exists.
+- New tests: `web/app/api/upload/avatar/route.test.ts`; Quality Gate `49240522607` passed with 139 files / 773 tests. CodeQL, Invariants, Context Map and Public UI Smoke all passed.
+- Avatar POST replacement still does not retire the prior object. The broader media asset registry/outbox and reference-safe garbage collection remain open.
+- RLS/pgTAP remains blocked/skipped without isolated QA. No real provider deletion, live database change or deployment was performed.
+
+---
 ## Authenticated order upload cleanup hand-off — 2026-12-14
 
 - Current verified code SHA: `e3c75ae7d2c4019992cf99387d15079fd726ed8d`.

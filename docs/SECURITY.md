@@ -1,3 +1,12 @@
+## Avatar DELETE pointer integrity — fixed in code 2026-12-14
+
+- `DELETE /api/upload/avatar` now conditionally clears the exact `profiles.avatar_url` value before asking Cloudinary to delete the object. The update matches both the authenticated user's ID and the previously-read URL, preventing a stale DELETE request from clearing a newer avatar uploaded concurrently.
+- Database update failure or compare-and-clear conflict prevents the provider delete call. A concurrent change returns 409. After a successful detach, provider deletion is best-effort; failure is logged while the profile remains detached, so an orphan may remain but the profile does not point at a deleted object.
+- Tests in `web/app/api/upload/avatar/route.test.ts` mock Supabase and Cloudinary and verify DB-before-provider ordering, no provider call after DB error/conflict, and behavior when provider deletion fails.
+- Quality Gate `49240522607` passed with **139 Vitest files / 773 tests**; CodeQL `49240522567`, Invariants `49240522532`, Context Map `49240522648` and Public UI Smoke `49240522496` passed. RLS/pgTAP remained skipped due absent isolated QA.
+- This does not yet clean up avatars replaced through POST or provide durable retries for failed provider deletion.
+
+---
 ## Private order upload cleanup after proof failure — verified 2026-12-14
 
 - `POST /api/orders/upload` now attempts to remove a just-uploaded authenticated image/voice object when HMAC proof issuance fails.

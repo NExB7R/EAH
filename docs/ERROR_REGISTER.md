@@ -1,3 +1,16 @@
+## AVATAR-DELETE-ORDER-01 — 2026-12-14
+
+**Priority: P2 — FIXED IN CODE / VERIFIED ON `86f788bc7d583a46056290a11a28ff20dbe06798`; PROVIDER CLEANUP IS BEST-EFFORT.**
+
+- Previous `DELETE /api/upload/avatar` deleted the Cloudinary object before clearing `profiles.avatar_url`. A subsequent database write failure could therefore leave the profile pointing at a missing image.
+- The route now performs a compare-and-clear update (`id` plus the exact previously-read `avatar_url`) before calling `deleteImage()`. If the DB write fails, no provider request is made. If a concurrent upload has changed the URL, the conditional update returns no row and the route responds 409 without deleting either asset.
+- After a successful detach, provider deletion is best-effort. A false result logs a generic cleanup warning and the route keeps the avatar detached; there is no durable retry/outbox yet. This protects pointer integrity but can leave an orphan object.
+- Regression coverage in `web/app/api/upload/avatar/route.test.ts` checks deletion order, DB failure, concurrent replacement, provider failure and the no-avatar path.
+- Quality Gate `49240522607` PASS, including **139 Vitest files / 773 tests**, build, TypeScript, ESLint, changed-file Prettier, Stylelint, fixture checks, production npm audit, Knip and jscpd. CodeQL `49240522567`, Invariants `49240522532`, Context Map `49240522648` and Public UI Smoke `49240522496` PASS.
+- RLS/pgTAP SQL was SKIPPED/BLOCKED because no isolated QA database is available. No real provider delete, DB mutation, credential change or deployment was performed by this review.
+- Separate avatar POST replacement still leaves the previous object behind; durable asset accounting, retries and shared-reference checks remain open.
+
+---
 ## ORDER-PROOF-UPLOAD-CLEANUP-01 — 2026-12-14
 
 **Priority: P2 — PARTIALLY FIXED / BEST-EFFORT CLEANUP; DURABLE RETRY REMAINS OPEN.**
@@ -28,7 +41,7 @@
 
 **Priority: P2 — OPEN / ORPHANED OBJECTS AND NON-ATOMIC DETACH.**
 
-- Source review of `web/app/api/upload/avatar/route.ts` shows avatar replacement updates `profiles.avatar_url` without retiring the previous object. Avatar DELETE deletes the remote object before clearing the pointer; if the database update fails, the profile may reference a deleted image.
+- Source review of `web/app/api/upload/avatar/route.ts` shows avatar replacement still updates `profiles.avatar_url` without retiring the previous object. Avatar DELETE was changed to conditionally clear the exact old pointer before provider deletion; DB failure or a concurrent replacement now prevents deletion, while provider failure leaves an orphan but not a broken profile URL.
 - Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. The admin DELETE paths remove database rows/legacy pointers but do not delete the corresponding provider objects.
 - Comment uploads are separate from `createComment()`. Abandoned/rejected creation can orphan objects; `deleteComment()` soft-deletes the row and retains `image_urls`. The order proof-failure path now attempts verified best-effort deletion of the newly uploaded authenticated object; if provider deletion fails, only a generic server log remains because there is no durable retry/outbox.
 - No complete provider-neutral object registry, transactional outbox, reference counter or verified garbage collector was found in the reviewed paths. Actual orphan count and shared-reference inventory are unknown.

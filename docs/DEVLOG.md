@@ -1,3 +1,12 @@
+## [2026-12-14] EAH-031 — make avatar deletion database-first and concurrency-safe
+
+- Changed `DELETE /api/upload/avatar`: clear the exact prior `avatar_url` with a conditional `id + avatar_url` update before calling Cloudinary. DB errors stop before provider deletion; a concurrent avatar upload causes a 409 and no deletion; only after successful detach does the route attempt provider cleanup.
+- Provider deletion is best-effort after detach. A failed deletion is logged generically while the profile remains detached; there is no durable retry queue yet. This fixes broken-pointer ordering, not general orphan collection.
+- Added `web/app/api/upload/avatar/route.test.ts` to verify DB-before-provider order, no provider delete on DB failure or concurrent replacement, best-effort provider failure and no-avatar behavior.
+- Verified SHA `86f788bc7d583a46056290a11a28ff20dbe06798`: Quality Gate `49240522607` PASS (**139 test files / 773 tests**), including TypeScript, ESLint, changed-file Prettier, Stylelint, build, fixture tests, production audit, Knip and jscpd. CodeQL `49240522567`, Invariants `49240522532`, Context Map `49240522648`, Public UI Smoke `49240522496` PASS.
+- No real Cloudinary call, database mutation, secret/storage setting change or deployment. RLS/pgTAP remained skipped without isolated QA.
+
+---
 ## [2026-12-14] EAH-030 — authenticated order upload proof-failure cleanup
 
 - Added `deleteAuthenticatedOrderAsset()` to the server-only Cloudinary module. It validates the configured cloud, authenticated delivery signature, expected image/voice kind, resource type and `eah/orders` namespace before signed provider deletion.

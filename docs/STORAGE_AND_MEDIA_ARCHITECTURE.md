@@ -57,7 +57,7 @@ Main provider implementation: `web/lib/cloudinary.ts` (server-only). These class
 Baseline: `main` at `97e0734141a2164364440eb5bdab02ebe5c08cab`. These are static source findings; no live object inventory or provider billing report was inspected.
 
 1. **Avatar replacement leaves the previous object behind.** The route updates `profiles.avatar_url` after uploading a new image but does not retire the previous object.
-2. **Avatar deletion uses an unsafe cross-system order.** It deletes the remote object before clearing `profiles.avatar_url`. If the DB update then fails, the profile may point to a deleted image. Safer order: conditionally detach the canonical reference first, then enqueue retryable object cleanup after that DB change is durable.
+2. **Avatar DELETE now detaches the exact database reference before provider deletion.** It conditionally clears `profiles.avatar_url` only when it still matches the URL read for the request; a concurrent avatar replacement therefore returns 409 and is not deleted. After a successful detach, provider deletion is best-effort; a provider failure is logged and can leave an orphan, but cannot leave the profile pointing at an already-deleted object. Avatar POST replacement still leaves the previous object behind.
 3. **Business media replacement leaves the previous object behind.** Admin/merchant paths update `business_media.storage_path`. They clean up the newly uploaded object on failed persistence, but do not retire the old object after a successful replacement.
 4. **Business media deletion removes references, not provider objects.** The reviewed admin DELETE paths remove `business_media` rows/legacy pointers without deleting the corresponding provider object.
 5. **Comment uploads can be orphaned.** Upload and comment creation are separate; abandoned uploads and soft-deleted comments have no verified media GC lifecycle.
@@ -110,7 +110,7 @@ Do not add an automatic destructive cleanup job until reference completeness, id
 ## 8. Regression test inventory
 
 - URL parser: implemented in `web/lib/cloudinary-delete-url.ts`; tests cover configured HTTPS cloud, image/upload resource, allowed EAH public namespaces, supported versions/transforms and rejection of alternate clouds, non-image resources, `http`, credentials, non-default ports, query/hash, malformed paths and encoded traversal. Verified on commit `de4be8084b009a4260528805bee7ef2f9e50118a`.
-- Avatar POST/DELETE: failed replacement preserves old pointer; successful pointer update enqueues old object; DB failure does not destroy the currently referenced image; cleanup retry is idempotent.
+- Avatar DELETE: conditional compare-and-clear must happen before provider deletion; DB error or a concurrent replacement must prevent the delete request; provider deletion failure must leave the profile detached and log a cleanup warning. Avatar POST replacement still needs a reference-safe retirement design.
 - Business media replace/delete: canonical `business_media` and logo/cover mirrors remain synchronized; no object is removed while any canonical reference remains.
 - Comment upload/create/soft-delete: abandoned upload, maximum three images, failed comment insert, retention and image replacement behavior.
 - Order upload: the HMAC proof-failure path calls authenticated cleanup for the exact uploaded URL/kind; unit tests verify image/video resource routing and reject public, forged, foreign-cloud or wrong-kind URLs without any provider call. Cleanup is best-effort only; durable retry is still required. Proof remains bound to exact user/object; expired/replayed proof and unauthorized reads fail closed.
@@ -124,7 +124,7 @@ Until a separate non-production Supabase project is owner-approved and available
 | Concern | Source |
 |---|---|
 | Upload signatures, validation, remote import and deletion | `web/lib/cloudinary.ts` (current provider implementation) |
-| Avatar transforms | `web/lib/avatar-url.ts`, `web/components/profile/avatar-uploader.tsx` |
+| Avatar transforms and lifecycle | `web/lib/avatar-url.ts`, `web/components/profile/avatar-uploader.tsx`, `web/app/api/upload/avatar/route.ts`, `web/app/api/upload/avatar/route.test.ts` |
 | Comment upload and persistence | `web/app/api/upload/comment-image/route.ts`, `web/app/comments/actions.ts`, `web/lib/validations/comment.ts` |
 | Business media and mirrors | `web/app/api/admin/upload-business-image/route.ts`, `web/app/api/merchant/upload-business-image/route.ts`, `docs/migrations/2026-10-29-business-media-image-sync.sql` |
 | Private orders | `web/app/api/orders/upload/route.ts`, `web/app/api/orders/[orderId]/attachments/[index]/route.ts`, `web/lib/order-attachment-security.ts`, `web/lib/cloudinary-authenticated-url.ts`, `deleteAuthenticatedOrderAsset()` in `web/lib/cloudinary.ts` |
@@ -133,9 +133,9 @@ Until a separate non-production Supabase project is owner-approved and available
 
 ## 10. Review limits
 
-- The initial architecture inventory was a static GitHub source/documentation review. The public image delete parser was verified on `de4be8084b009a4260528805bee7ef2f9e50118a`; the order proof-failure cleanup helper and route wiring were verified on `e3c75ae7d2c4019992cf99387d15079fd726ed8d`.
-- Quality Gate run `49239491057` passed, including TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, **138 Vitest files / 768 tests**, production npm audit, Knip and jscpd. CodeQL `49239491114`, Invariants `49239491059`, Context Map `49239491124` and Public UI Smoke `49239491168` also passed.
-- The order-cleanup unit suite mocks `fetch`: it verifies the signed request that would be issued and that invalid URLs issue no request. No real Cloudinary API request, object listing or deletion was performed.
+- The initial architecture inventory was a static GitHub source/documentation review. Public image delete parsing was verified on `de4be8084b009a4260528805bee7ef2f9e50118a`; authenticated order proof-failure cleanup was verified on `e3c75ae7d2c4019992cf99387d15079fd726ed8d`; avatar DELETE ordering was verified on `86f788bc7d583a46056290a11a28ff20dbe06798`.
+- Quality Gate run `49240522607` passed, including TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, **139 Vitest files / 773 tests**, production npm audit, Knip and jscpd. CodeQL `49240522567`, Invariants `49240522532`, Context Map `49240522648` and Public UI Smoke `49240522496` also passed.
+- The order-cleanup and avatar-route unit suites use mocked provider/database clients. They verify the signed request that would be issued and that DB failure/concurrent replacement prevents deletion. No real Cloudinary API request, object listing or deletion was performed.
 - No database, credentials, storage settings, bucket, DNS or billing was changed or exercised. No Vercel deployment or public Production release was performed.
 - RLS/pgTAP remains SKIPPED/BLOCKED because no dedicated non-production Supabase QA is available. Real provider deletion, browser upload/streaming, object lifecycle and restore remain unverified.
 - Update this guide when provider, canonical media model, upload/read route or retention behavior actually changes.
