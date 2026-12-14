@@ -1,3 +1,14 @@
+## Admin/merchant canonical media batch guard hand-off — 2026-12-14
+
+- Verified code SHA: `49851db8d4bde668fff84e716fe921783ee65752`.
+- `POST /api/admin/upload-business-image` and `POST /api/merchant/upload-business-image` now use exact count + up to 1000 published logo/cover rows in canonical trigger order, and compare count to fetched row length before any media-row write/delete.
+- Unknown count/result returns 503; a truncated, mismatched or over-cap result returns 409 with no `business_media` mutations. The new upload is passed through existing best-effort cleanup because it has not been persisted.
+- Six new cases in both route test files cover 1001-vs-1000 truncation, unavailable exact count, and exactly 1000 valid rows. Tests mock the Supabase service client and Cloudinary helpers.
+- Quality Gate `49257426608` passed with **144 files / 809 tests**; CodeQL `49257426534`, Invariants `49257426462`, Context Map `49257426439`, and Public UI Smoke `49257426445` (23/23) passed. Production npm audit reported 0 vulnerabilities.
+- The initial `d1d3950` attempt had a test-only TypeScript fixture error; corrected in `49851db`. RLS/pgTAP was skipped because no isolated non-production Supabase DB is configured.
+- This does not make the select-plus-update/delete transactional. Concurrent writes after the read remain a database-level follow-up. Do not delete provider objects for replaced or duplicate rows absent global reference accounting and a durable cleanup outbox.
+
+---
 ## Comment-image ownership hand-off — 2026-12-14
 
 - Verified code SHA: `182b5ceec2f25973021675a3262cfbfbe8a3ee60`.

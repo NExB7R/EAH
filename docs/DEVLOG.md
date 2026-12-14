@@ -1,3 +1,14 @@
+## [2026-12-14] EAH-037 — reject incomplete canonical business-media lookup batches
+
+- Updated admin and merchant logo/cover POST routes to request exact row counts, fetch at most 1000 published rows in deterministic trigger order, and require count/result equality before any `business_media` insert, update or duplicate cleanup.
+- Unknown count/result returns 503; truncated, mismatched or over-cap result returns 409 without DB media mutations. Newly uploaded unreferenced assets continue through the best-effort cleanup helper.
+- Added six regression cases across `web/app/api/admin/upload-business-image/route.test.ts` and `web/app/api/merchant/upload-business-image/route.test.ts`: truncated results, unknown counts, and complete 1000-row batches.
+- First commit `d1d3950` failed TypeScript because the admin test fixture did not expose the lookup mock used by assertions. Fixed the fixture in `49851db`; corrected Quality Gate `49257426608` passed with **144 test files / 809 tests**.
+- TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit (0 vulnerabilities), Knip and jscpd passed. CodeQL `49257426534`, Invariants `49257426462`, Context Map `49257426439`, and Public UI Smoke `49257426445` (23/23) passed.
+- RLS/pgTAP was explicitly skipped due no dedicated non-production DB. No real DB/provider object or deployment was involved.
+- Follow-up: this preflight is not a transaction and cannot prevent a concurrent writer changing the row set after lookup. DB-level serialization/uniqueness, durable cleanup retries and old-object retirement remain open.
+
+---
 ## [2026-12-14] EAH-036 — enforce uploader ownership for public comment-image references
 
 - Added `web/lib/comment-image-ownership.ts`; it reuses the strict Cloudinary image URL parser and requires each comment URL to belong to the exact configured cloud and the authenticated user's `eah/comments/{userId}/` public-ID namespace.

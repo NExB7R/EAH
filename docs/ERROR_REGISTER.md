@@ -1,3 +1,17 @@
+## BUSINESS-MEDIA-CANONICAL-BATCH-01 — 2026-12-14
+
+**Priority: P2 — FIXED IN CODE / VERIFIED ON `49851db8d4bde668fff84e716fe921783ee65752`; CONCURRENT-WRITER SERIALIZATION REMAINS OPEN.**
+
+- Both admin and merchant logo/cover upload paths previously used capped result sets (`limit(20)` and `limit(10)`) before choosing a canonical row and cleaning duplicates. They could silently leave additional published duplicates while reporting the upload as successful.
+- Both routes now request an exact count and fetch up to 1000 rows in the same canonical trigger order (`sort_order`, `created_at`, `id`). Before any media-row insert/update/delete, they require an array result whose length exactly equals the exact count and whose count does not exceed 1000.
+- Unknown counts/results return 503. Truncated, mismatched or over-cap results return 409. No `business_media` mutation is issued in either case; the newly uploaded but unreferenced object goes through the existing best-effort cleanup path.
+- Six new route regression cases cover truncation, unavailable count and exactly 1000 rows for both roles. Test doubles prevent any real database or provider access.
+- Corrected verification: Quality Gate `49257426608` PASS (**144 files / 809 tests**); TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, production npm audit (0 vulnerabilities), Knip and jscpd passed. CodeQL `49257426534`, Invariants `49257426462`, Context Map `49257426439`, and Public UI Smoke `49257426445` passed (23/23).
+- Initial attempt `d1d3950` failed TypeScript because the admin test setup did not return its media lookup mock; fixed in `49851db`, which passed the full suite.
+- RLS/pgTAP was explicitly skipped because no dedicated non-production Supabase DB exists. Skipping is not an RLS pass. No live DB/provider object or deployment was used.
+- This preflight does not serialize concurrent writers after the query. A transaction/RPC or database constraint/locking strategy is still needed to guarantee duplicate-free writes under simultaneous requests. Old provider objects and durable retryable cleanup also remain open.
+
+---
 ## COMMENT-IMAGE-OWNERSHIP-01 — 2026-12-14
 
 **Priority: P2 — FIXED IN CODE / VERIFIED ON 182b5ceec2f25973021675a3262cfbfbe8a3ee60. ABANDONED-UPLOAD CLEANUP REMAINS OPEN.**

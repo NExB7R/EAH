@@ -1,3 +1,13 @@
+## Canonical business-media batch completeness — fixed in code 2026-12-14
+
+- Admin and merchant logo/cover upload paths now use an exact count plus a bounded 1000-row result set. They verify count/result equality before any media-row insert, update or duplicate deletion.
+- Unknown count/result returns 503; truncated, mismatched or over-cap result returns 409 with no database media mutation. The newly uploaded object is treated as unpersisted and passed to the existing best-effort cleanup helper.
+- Tests exercise the incomplete-result and unavailable-count guards plus a complete 1000-row batch in both endpoints. Corrected SHA `49851db8d4bde668fff84e716fe921783ee65752` passed Quality Gate `49257426608` (144 files / 809 tests), CodeQL `49257426534`, Invariants `49257426462`, Context Map `49257426439` and Public UI Smoke `49257426445` (23/23). Production npm audit: 0 vulnerabilities.
+- The initial TypeScript failure in the first test attempt was confined to a missing test-fixture return property and was corrected in `49851db`; all blocking checks passed on the corrected SHA.
+- RLS/pgTAP remains unverified because isolated QA is unavailable. The exact-count read is not a transaction and does not serialize a second writer after the query; database-level concurrency control remains open.
+- No production data or provider object was touched; no deployment occurred.
+
+---
 ## Comment image reference ownership — fixed in code 2026-12-14
 
 - `createComment()` no longer accepts arbitrary HTTPS URLs as image references. Each URL must parse as an image/upload URL from the exact configured Cloudinary account and resolve to a public ID under `eah/comments/{current user ID}/`.

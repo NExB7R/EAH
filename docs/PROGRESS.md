@@ -1,3 +1,14 @@
+## Admin/merchant canonical media batch completeness — 2026-12-14
+
+- Replaced the capped 20-row admin and 10-row merchant logo/cover lookups with `count: 'exact'` and a 1000-row safety cap. Both upload routes now require `exact count === fetched row count` before any `business_media` mutation.
+- Missing count/result returns 503; truncated, mismatched or above-cap result returns 409 without media-row mutation. The just-uploaded unreferenced object is sent to the route's best-effort cleanup path.
+- Added six route tests: truncation, unknown count, and a complete 1000-row batch for both admin and merchant upload endpoints.
+- Corrected commit `49851db8d4bde668fff84e716fe921783ee65752`: Quality Gate `49257426608` PASS (**144 files / 809 tests**), CodeQL `49257426534`, Invariants `49257426462`, Context Map `49257426439`, and Public UI Smoke `49257426445` PASS (23/23); production npm audit found 0 vulnerabilities.
+- Initial attempt `d1d3950` had a TypeScript error in an admin test fixture and was corrected in `49851db`; corrected CI is green.
+- RLS/pgTAP remains explicitly skipped without a dedicated non-production Supabase database. No live DB/provider object or deployment was used.
+- Remaining: the exact-count preflight is not transactional; concurrent writes after the query still need DB-level locking/constraint design. Old object retirement and retryable cleanup remain separate lifecycle work.
+
+---
 ## Comment image ownership validation — 2026-12-14
 
 - Hardened `createComment()` so each submitted image URL must resolve to the exact configured Cloudinary cloud and to `eah/comments/{authenticated user ID}/` with a non-empty object path.
