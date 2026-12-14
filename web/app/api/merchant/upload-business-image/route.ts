@@ -35,6 +35,29 @@ async function discardUnpersistedImage(url: string): Promise<void> {
   }
 }
 
+async function confirmPersistedBusinessMedia(
+  admin: ReturnType<typeof createServiceClient>,
+  businessId: string,
+  category: Category,
+  storagePath: string,
+): Promise<
+  | { status: 'confirmed'; mediaId: string }
+  | { status: 'not_found' }
+  | { status: 'unknown' }
+> {
+  const { data, error } = await admin
+    .from('business_media')
+    .select('id')
+    .eq('business_id', businessId)
+    .eq('media_type', category)
+    .eq('storage_path', storagePath)
+    .maybeSingle()
+
+  if (error) return { status: 'unknown' }
+  if (!data) return { status: 'not_found' }
+  return { status: 'confirmed', mediaId: data.id }
+}
+
 function jsonError(error: string, status: number) {
   return NextResponse.json({ ok: false, error }, { status })
 }
@@ -137,7 +160,7 @@ export async function POST(req: NextRequest) {
   const existing = currentMedia?.[0]
 
   if (existing) {
-    const { error: updateMediaError } = await admin
+    const { data: updatedMedia, error: updateMediaError } = await admin
       .from('business_media')
       .update({
         storage_path: upload.url,
@@ -145,14 +168,36 @@ export async function POST(req: NextRequest) {
         sort_order: 0,
       })
       .eq('id', existing.id)
+      .eq('business_id', business.id)
+      .eq('media_type', category)
+      .eq('storage_path', existing.storage_path)
+      .eq('is_published', true)
       .select('id')
-      .single()
+      .maybeSingle()
 
-    if (updateMediaError) {
-      await discardUnpersistedImage(upload.url)
-      return jsonError('تعذر حفظ الصورة في النشاط، وتم التراجع عن ملف الرفع', 500)
+    if (updateMediaError || !updatedMedia) {
+      const confirmation = await confirmPersistedBusinessMedia(
+        admin,
+        business.id,
+        category,
+        upload.url,
+      )
+
+      if (confirmation.status === 'unknown') {
+        console.error('[image-upload] unable to confirm persisted business media reference')
+        return jsonError('تعذر تأكيد حفظ الصورة. حدّث الصفحة قبل إعادة المحاولة.', 503)
+      }
+      if (confirmation.status === 'not_found') {
+        await discardUnpersistedImage(upload.url)
+        return jsonError(
+          'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.',
+          updateMediaError ? 500 : 409,
+        )
+      }
+      mediaId = confirmation.mediaId
+    } else {
+      mediaId = updatedMedia.id
     }
-    mediaId = existing.id
 
     const duplicateIds = (currentMedia ?? []).slice(1).map((item) => item.id)
     if (duplicateIds.length > 0) {
@@ -178,13 +223,28 @@ export async function POST(req: NextRequest) {
         sort_order: 0,
       })
       .select('id')
-      .single()
+      .maybeSingle()
 
     if (insertError || !inserted) {
-      await discardUnpersistedImage(upload.url)
-      return jsonError('تعذر حفظ الصورة في النشاط، وتم التراجع عن ملف الرفع', 500)
+      const confirmation = await confirmPersistedBusinessMedia(
+        admin,
+        business.id,
+        category,
+        upload.url,
+      )
+
+      if (confirmation.status === 'unknown') {
+        console.error('[image-upload] unable to confirm persisted business media reference')
+        return jsonError('تعذر تأكيد حفظ الصورة. حدّث الصفحة قبل إعادة المحاولة.', 503)
+      }
+      if (confirmation.status === 'not_found') {
+        await discardUnpersistedImage(upload.url)
+        return jsonError('تعذر حفظ الصورة في النشاط، وتم التراجع عن ملف الرفع', 500)
+      }
+      mediaId = confirmation.mediaId
+    } else {
+      mediaId = inserted.id
     }
-    mediaId = inserted.id
   }
 
   // The business_media AFTER trigger updates the legacy cover column atomically.

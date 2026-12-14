@@ -43,24 +43,47 @@ vi.mock('next/cache', () => ({
 import { POST } from './route'
 
 const BUSINESS_ID = '11111111-1111-4111-8111-111111111111'
+const EXISTING_URL =
+  'https://res.cloudinary.com/eah/image/upload/v122/eah/businesses/test/old-logo.webp'
 const UPLOAD_URL =
   'https://res.cloudinary.com/eah/image/upload/v123/eah/businesses/test/logo.webp'
 
-function setup({
-  lookupError = null as { message: string } | null,
-  existingMedia = [{ id: 'canonical-media' }, { id: 'duplicate-media' }],
-  lookupCount,
-  updateError = null as { message: string } | null,
-  cleanupError = null as { message: string } | null,
-}: {
+function setup(options: {
   lookupError?: { message: string } | null
-  existingMedia?: Array<{ id: string }>
+  existingMedia?: Array<{ id: string; storage_path: string }>
   lookupCount?: number | null
   updateError?: { message: string } | null
+  updateResult?: { id: string } | null
+  insertError?: { message: string } | null
+  insertResult?: { id: string } | null
   cleanupError?: { message: string } | null
+  confirmationResult?: { id: string } | null
+  confirmationError?: { message: string } | null
 } = {}) {
+  const lookupError = options.lookupError ?? null
+  const existingMedia = options.existingMedia ?? [
+    { id: 'canonical-media', storage_path: EXISTING_URL },
+    { id: 'duplicate-media', storage_path: EXISTING_URL },
+  ]
+  const resolvedLookupCount = options.lookupCount === undefined ? existingMedia.length : options.lookupCount
+  const updateError = options.updateError ?? null
+  const updateResult = options.updateResult === undefined
+    ? updateError ? null : { id: 'canonical-media' }
+    : options.updateResult
+  const insertError = options.insertError ?? null
+  const insertResult = options.insertResult === undefined
+    ? insertError ? null : { id: 'inserted-media' }
+    : options.insertResult
+  const cleanupError = options.cleanupError ?? null
+  const confirmationResult = options.confirmationResult ?? null
+  const confirmationError = options.confirmationError ?? null
+  const confirmationNeeded = Boolean(
+    updateError || options.updateResult === null || insertError || options.insertResult === null,
+  )
+
   const orderCalls: string[] = []
-  const resolvedLookupCount = lookupCount === undefined ? existingMedia.length : lookupCount
+  const updateFilters: Array<[string, unknown]> = []
+  const confirmationFilters: Array<[string, unknown]> = []
   const lookupQuery = {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
@@ -68,29 +91,45 @@ function setup({
       orderCalls.push(column)
       return lookupQuery
     }),
-    limit: vi.fn().mockResolvedValue({ data: existingMedia, count: resolvedLookupCount, error: lookupError }),
+    limit: vi.fn().mockResolvedValue({
+      data: existingMedia,
+      count: resolvedLookupCount,
+      error: lookupError,
+    }),
   }
   const updateQuery = {
     update: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    select: vi.fn().mockReturnThis(),
-    single: vi.fn().mockResolvedValue({
-      data: updateError ? null : { id: 'canonical-media' },
-      error: updateError,
+    eq: vi.fn().mockImplementation((column: string, value: unknown) => {
+      updateFilters.push([column, value])
+      return updateQuery
     }),
+    select: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: updateResult, error: updateError }),
+  }
+  const insertQuery = {
+    insert: vi.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: insertResult, error: insertError }),
   }
   const duplicateDeleteQuery = {
     delete: vi.fn().mockReturnThis(),
     in: vi.fn().mockResolvedValue({ error: cleanupError }),
   }
-  let fromCount = 0
-  const admin = {
-    from: vi.fn().mockImplementation(() => {
-      fromCount += 1
-      if (fromCount === 1) return lookupQuery
-      if (fromCount === 2) return updateQuery
-      return duplicateDeleteQuery
+  const confirmationQuery = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockImplementation((column: string, value: unknown) => {
+      confirmationFilters.push([column, value])
+      return confirmationQuery
     }),
+    maybeSingle: vi.fn().mockResolvedValue({ data: confirmationResult, error: confirmationError }),
+  }
+
+  const mediaQueries: unknown[] = [lookupQuery]
+  mediaQueries.push(existingMedia.length > 0 ? updateQuery : insertQuery)
+  if (confirmationNeeded) mediaQueries.push(confirmationQuery)
+  if (existingMedia.length > 1) mediaQueries.push(duplicateDeleteQuery)
+  const admin = {
+    from: vi.fn().mockImplementation(() => mediaQueries.shift() ?? duplicateDeleteQuery),
   }
 
   requireMerchantBusinessMock.mockResolvedValue({
@@ -104,9 +143,18 @@ function setup({
   uploadImageMock.mockResolvedValue({ ok: true, url: UPLOAD_URL })
   deleteImageMock.mockResolvedValue({ ok: true })
 
-  return { admin, lookupQuery, updateQuery, duplicateDeleteQuery, orderCalls }
+  return {
+    admin,
+    lookupQuery,
+    updateQuery,
+    insertQuery,
+    duplicateDeleteQuery,
+    confirmationQuery,
+    confirmationFilters,
+    updateFilters,
+    orderCalls,
+  }
 }
-
 function makeRequest() {
   const form = new FormData()
   form.set('file', new File([new Uint8Array([1, 2, 3])], 'logo.png', { type: 'image/png' }))
@@ -140,6 +188,10 @@ describe('POST /api/merchant/upload-business-image', () => {
       duplicateCleanupPending: true,
     })
     expect(state.orderCalls).toEqual(['sort_order', 'created_at', 'id'])
+    expect(state.updateFilters).toContainEqual(['business_id', BUSINESS_ID])
+    expect(state.updateFilters).toContainEqual(['media_type', 'logo'])
+    expect(state.updateFilters).toContainEqual(['storage_path', EXISTING_URL])
+    expect(state.updateFilters).toContainEqual(['is_published', true])
     expect(state.duplicateDeleteQuery.in).toHaveBeenCalledWith('id', ['duplicate-media'])
     expect(deleteImageMock).not.toHaveBeenCalled()
     expect(log).toHaveBeenCalledWith(
@@ -166,7 +218,10 @@ describe('POST /api/merchant/upload-business-image', () => {
     expect(deleteImageMock).not.toHaveBeenCalled()
   })
   it('refuses a truncated duplicate lookup before changing any media row', async () => {
-    const rows = Array.from({ length: 1000 }, (_, index) => ({ id: `media-${index + 1}` }))
+    const rows = Array.from({ length: 1000 }, (_, index) => ({
+      id: `media-${index + 1}`,
+      storage_path: EXISTING_URL,
+    }))
     const state = setup({ existingMedia: rows, lookupCount: 1001 })
     const response = await POST(makeRequest())
     const payload = await response.json()
@@ -194,7 +249,10 @@ describe('POST /api/merchant/upload-business-image', () => {
   })
 
   it('processes a complete batch at the configured safety limit', async () => {
-    const rows = Array.from({ length: 1000 }, (_, index) => ({ id: `media-${index + 1}` }))
+    const rows = Array.from({ length: 1000 }, (_, index) => ({
+      id: `media-${index + 1}`,
+      storage_path: EXISTING_URL,
+    }))
     const state = setup({ existingMedia: rows, lookupCount: 1000 })
     const response = await POST(makeRequest())
 
@@ -202,6 +260,55 @@ describe('POST /api/merchant/upload-business-image', () => {
     expect(state.duplicateDeleteQuery.in).toHaveBeenCalledOnce()
     expect(state.duplicateDeleteQuery.in.mock.calls[0]?.[1]).toHaveLength(999)
     expect(state.updateQuery.update).toHaveBeenCalledOnce()
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+  it('keeps an ambiguously persisted merchant update when exact read-back confirms the reference', async () => {
+    const state = setup({
+      updateError: { message: 'connection interrupted' },
+      confirmationResult: { id: 'canonical-media' },
+    })
+    const response = await POST(makeRequest())
+    const payload = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(payload).toMatchObject({ ok: true, mediaId: 'canonical-media', url: UPLOAD_URL })
+    expect(state.confirmationFilters).toContainEqual(['business_id', BUSINESS_ID])
+    expect(state.confirmationFilters).toContainEqual(['storage_path', UPLOAD_URL])
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+
+  it('retains the merchant upload when exact persistence confirmation is unavailable', async () => {
+    const state = setup({
+      updateError: { message: 'connection interrupted' },
+      confirmationError: { message: 'database unavailable' },
+    })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(503)
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+
+  it('cleans the merchant upload only after a successful read proves it is unreferenced', async () => {
+    const state = setup({ updateResult: null })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(409)
+    expect(state.confirmationFilters).toContainEqual(['storage_path', UPLOAD_URL])
+    expect(deleteImageMock).toHaveBeenCalledWith(UPLOAD_URL)
+  })
+
+  it('confirms an ambiguous initial merchant insert before preserving its upload', async () => {
+    const state = setup({
+      existingMedia: [],
+      lookupCount: 0,
+      insertError: { message: 'connection interrupted' },
+      confirmationResult: { id: 'inserted-media' },
+    })
+    const response = await POST(makeRequest())
+    const payload = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(payload).toMatchObject({ ok: true, mediaId: 'inserted-media' })
     expect(deleteImageMock).not.toHaveBeenCalled()
   })
 })
