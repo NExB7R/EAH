@@ -121,7 +121,7 @@ function setup({
   deleteImageMock.mockResolvedValue({ ok: true })
   logAuditMock.mockResolvedValue(undefined)
 
-  return { mediaOrder, mediaFilters, updateFilters, duplicateDelete, primaryUpdate, admin }
+  return { mediaOrder, mediaFilters, updateFilters, mediaLookup, duplicateDelete, primaryUpdate, admin }
 }
 
 function makeRequest() {
