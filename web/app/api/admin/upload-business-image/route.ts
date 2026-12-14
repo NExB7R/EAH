@@ -117,10 +117,15 @@ export async function POST(req: NextRequest) {
   if (category === 'logo' || category === 'cover') {
     const { data: existingMedia, error: lookupError } = await admin
       .from('business_media')
-      .select('id')
+      .select('id, storage_path, created_at, sort_order, is_published')
       .eq('business_id', businessId)
       .eq('media_type', category)
+      .eq('is_published', true)
+      // Match the database trigger so legacy card URLs and this write share
+      // one canonical published logo/cover row.
       .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
       .limit(20)
 
     if (lookupError) {
