@@ -35,20 +35,32 @@ import { DELETE } from './route'
 
 const BUSINESS_ID = '11111111-1111-4111-8111-111111111111'
 
+type MediaRow = { id: string; storage_path: string }
+
 function setup({
   category = 'logo',
-  mediaRows = Array.from({ length: 23 }, (_, index) => ({
-    id: `media-${index + 1}`,
-    storage_path: `https://cdn.example.com/media-${index + 1}.webp`,
-  })),
-  mediaCount = mediaRows.length,
+  mediaRows,
+  mediaCount,
   business = {
     id: BUSINESS_ID,
     logo_url: 'https://cdn.example.com/legacy-logo.webp',
     cover_image_url: 'https://cdn.example.com/current-cover.webp',
   },
-  deleteError = null as { message: string } | null,
+  deleteError = null,
+}: {
+  category?: string
+  mediaRows?: MediaRow[]
+  mediaCount?: number
+  business?: { id: string; logo_url: string; cover_image_url: string }
+  deleteError?: { message: string } | null
 } = {}) {
+  const resolvedMediaRows: MediaRow[] =
+    mediaRows ??
+    Array.from({ length: 23 }, (_, index) => ({
+      id: `media-${index + 1}`,
+      storage_path: `https://cdn.example.com/media-${index + 1}.webp`,
+    }))
+  const resolvedMediaCount = mediaCount ?? resolvedMediaRows.length
   const mediaFilters: Array<[string, unknown]> = []
   const mediaOrders: string[] = []
   const businessUpdate = vi.fn()
@@ -69,7 +81,7 @@ function setup({
       mediaOrders.push(column)
       return mediaLookup
     }),
-    limit: vi.fn().mockResolvedValue({ data: mediaRows, count: mediaCount, error: null }),
+    limit: vi.fn().mockResolvedValue({ data: resolvedMediaRows, count: resolvedMediaCount, error: null }),
   }
   const businessUpdateQuery = {
     update: vi.fn().mockImplementation(() => {
