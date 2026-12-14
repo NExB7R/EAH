@@ -1,3 +1,16 @@
+## ADMIN-MEDIA-CANONICAL-SELECT-01 — 2026-12-14
+
+**Priority: P2 — FIXED IN CODE / VERIFIED ON `1e224441f7048d7920308d851b8f9ae731ec7e1a`.**
+
+- The admin logo/cover upload route previously selected an existing `business_media` row using only `sort_order ASC`, without filtering to published media or applying stable tie-breakers. The database trigger `private.refresh_business_media_image_column()` selects only published rows and orders by `sort_order`, `created_at`, `id`; the route could therefore update a different row than the one mirrored to `businesses.logo_url` / `cover_image_url`.
+- The route now filters `is_published = true` and uses the same three-column ordering as the trigger before choosing the primary row and removing duplicates.
+- Added `web/app/api/admin/upload-business-image/route.test.ts` verifying the published filter, exact sort order, duplicate ID set and primary update target.
+- Quality Gate `49243224972` PASS (**141 Vitest files / 777 tests**), including TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit, Knip and jscpd. CodeQL `49243225059`, Invariants `49243225114`, Context Map `49243224952`, and Public UI Smoke `49243225221` PASS.
+- The RLS job confirmed no isolated QA database and explicitly skipped Supabase setup, migrations, pgTAP and RLS audit; database-role tests remain BLOCKED/UNVERIFIED.
+- This fix aligns canonical selection only. Replacing business media still leaves prior provider objects unretired, and admin DELETE still removes database references without deleting provider objects; those lifecycle issues remain in `MEDIA-ASSET-LIFECYCLE-01`.
+
+---
+
 ## MERCHANT-MEDIA-DUPLICATE-CLEANUP-01 — 2026-12-14
 
 **Priority: P2 — FIXED IN CODE / VERIFIED ON `ccafc771cf1e41f951249f6b317c6e6edd7b7bab`; SECONDARY ROW CLEANUP MAY REMAIN PENDING.**
@@ -57,7 +70,7 @@
 **Priority: P2 — OPEN / ORPHANED OBJECTS AND NON-ATOMIC DETACH.**
 
 - Source review of `web/app/api/upload/avatar/route.ts` shows avatar replacement still updates `profiles.avatar_url` without retiring the previous object. Avatar DELETE was changed to conditionally clear the exact old pointer before provider deletion; DB failure or a concurrent replacement now prevents deletion, while provider failure leaves an orphan but not a broken profile URL.
-- Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. The merchant route now preserves the newly persisted object if secondary duplicate-row cleanup fails and reports `duplicateCleanupPending`; prior merchant/admin replacements still do not retire old provider objects. The admin DELETE paths remove database rows/legacy pointers but do not delete the corresponding provider objects.
+- Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. Both POST routes now select the published canonical media row in the trigger's `sort_order`, `created_at`, `id` order. The merchant route preserves the newly persisted object if secondary duplicate-row cleanup fails and reports `duplicateCleanupPending`; admin and merchant replacement still do not retire old provider objects. The admin DELETE paths remove database rows/legacy pointers but do not delete the corresponding provider objects.
 - Comment uploads are separate from `createComment()`. Abandoned/rejected creation can orphan objects; `deleteComment()` soft-deletes the row and retains `image_urls`. The order proof-failure path now attempts verified best-effort deletion of the newly uploaded authenticated object; if provider deletion fails, only a generic server log remains because there is no durable retry/outbox.
 - No complete provider-neutral object registry, transactional outbox, reference counter or verified garbage collector was found in the reviewed paths. Actual orphan count and shared-reference inventory are unknown.
 - Risk: storage-cost growth and, if cleanup is added naively, deletion of still-referenced legacy/shared/private media. Do not run folder-wide or age-based cleanup.

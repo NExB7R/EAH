@@ -1,3 +1,12 @@
+## [2026-12-14] EAH-033 — align admin logo/cover selection with media-sync trigger
+
+- Updated `web/app/api/admin/upload-business-image/route.ts` to filter published media and order canonical candidates by `sort_order`, `created_at`, `id`, matching `private.refresh_business_media_image_column()`.
+- Added `web/app/api/admin/upload-business-image/route.test.ts` asserting published-only selection, exact trigger ordering and canonical update ID.
+- Quality Gate `49243224972` passed with **141 test files / 777 tests**, plus TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit, Knip and jscpd. CodeQL `49243225059`, Invariants `49243225114`, Context Map `49243224952`, and Public UI Smoke `49243225221` also passed.
+- RLS/pgTAP operations remained skipped due no isolated QA database. No database or provider object was touched and no deployment occurred.
+- This aligns row selection but does not add old-object retirement or change admin DELETE storage lifecycle.
+
+---
 ## [2026-12-14] EAH-032 — preserve merchant upload when duplicate cleanup fails
 
 - Updated `web/app/api/merchant/upload-business-image/route.ts`: select published canonical media in the same `sort_order`, `created_at`, `id` order used by the DB trigger.

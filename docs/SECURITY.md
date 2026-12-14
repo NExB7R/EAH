@@ -1,3 +1,11 @@
+## Admin business-media canonical row selection — fixed in code 2026-12-14
+
+- `POST /api/admin/upload-business-image` now selects only published `business_media` rows and orders them by `sort_order`, `created_at`, `id`, matching the database sync trigger that mirrors logo/cover URLs to `businesses`.
+- Regression test `web/app/api/admin/upload-business-image/route.test.ts` verifies the filter and trigger ordering before the row update.
+- Commit `1e224441f7048d7920308d851b8f9ae731ec7e1a` passed Quality Gate (`49243224972`, 141 test files / 777 unit tests), CodeQL, Invariants, Context Map and Public UI Smoke. RLS/pgTAP was skipped because no isolated QA project is available.
+- This does not resolve old-object retirement or provider deletion in the admin DELETE path; those remain separate lifecycle issues.
+
+---
 ## Merchant business-media duplicate cleanup — fixed in code 2026-12-14
 
 - The merchant image upload route previously deleted the new Cloudinary object if secondary duplicate-row cleanup failed after the canonical `business_media` row had already been updated to reference that object.

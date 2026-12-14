@@ -1,3 +1,13 @@
+## Admin business-media hand-off — 2026-12-14
+
+- Verified code SHA: `1e224441f7048d7920308d851b8f9ae731ec7e1a`.
+- Admin logo/cover upload now filters published `business_media` rows and chooses the canonical row in trigger order: `sort_order`, `created_at`, `id`. The legacy `businesses.logo_url` / `cover_image_url` mirror therefore tracks the same row the admin route updates.
+- New test: `web/app/api/admin/upload-business-image/route.test.ts` verifies filtering, ordering and update target.
+- Quality Gate `49243224972` passed with 141 files / 777 tests; CodeQL, Invariants, Context Map and Public UI Smoke also passed.
+- RLS/pgTAP is still skipped because no dedicated QA database exists. No live database/provider object changed and no deployment occurred.
+- Old business-media replacement assets remain unretired and admin DELETE still removes rows/pointers without deleting provider objects; see `MEDIA-ASSET-LIFECYCLE-01`.
+
+---
 ## Merchant business-media hand-off — 2026-12-14
 
 - Verified code SHA: `ccafc771cf1e41f951249f6b317c6e6edd7b7bab`.

@@ -1,3 +1,12 @@
+## Admin business-media canonical selection — 2026-12-14
+
+- Updated `POST /api/admin/upload-business-image`: lookup now filters `is_published = true` and sorts by `sort_order`, `created_at`, `id`, matching the DB trigger that chooses the logo/cover mirror source.
+- Added `web/app/api/admin/upload-business-image/route.test.ts` verifying the published filter, exact ordering, duplicate rows and canonical update target.
+- Verified commit `1e224441f7048d7920308d851b8f9ae731ec7e1a`: Quality Gate `49243224972` PASS with **141 Vitest files / 777 tests**; CodeQL `49243225059`, Invariants `49243225114`, Context Map `49243224952`, Public UI Smoke `49243225221` PASS.
+- RLS/pgTAP job explicitly skipped all database operations after confirming no dedicated QA database. No live database, storage object, secret, provider setting or deployment was changed.
+- Admin/merchant prior media retirement and admin DELETE object deletion remain open under `MEDIA-ASSET-LIFECYCLE-01`.
+
+---
 ## Merchant business image duplicate-cleanup safety — 2026-12-14
 
 - Fixed `POST /api/merchant/upload-business-image`: canonical published-media lookup now uses `sort_order`, `created_at`, `id`, matching the DB image-sync trigger.
