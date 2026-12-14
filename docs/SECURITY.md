@@ -1,3 +1,12 @@
+## Private order upload cleanup after proof failure — verified 2026-12-14
+
+- `POST /api/orders/upload` now attempts to remove a just-uploaded authenticated image/voice object when HMAC proof issuance fails.
+- `deleteAuthenticatedOrderAsset()` in `web/lib/cloudinary.ts` verifies the exact configured cloud, authenticated URL signature, expected image/video kind and `eah/orders` namespace before invoking the signed authenticated destroy endpoint. Invalid/public/foreign/wrong-kind URLs fail closed before `fetch`.
+- Regression tests in `web/lib/cloudinary-authenticated-delete.test.ts` mock `fetch` and verify valid image/voice destruction plus rejection of forged or foreign inputs. No real provider request was made.
+- Corrected commit `e3c75ae7d2c4019992cf99387d15079fd726ed8d` passed Quality Gate (`49239491057`, 138 test files / 768 unit tests), CodeQL, Invariants, Context Map and Public UI Smoke. RLS/pgTAP remained skipped for lack of isolated QA.
+- Cleanup is best-effort. Provider failure is logged but not durably queued; a transactional outbox/retry mechanism remains open. General orphaned media and provider replacement are separate issues.
+
+---
 ## Media deletion input boundary — fixed in code 2026-12-14
 
 - `deleteImage()` now delegates URL parsing to `web/lib/cloudinary-delete-url.ts`. It accepts only an HTTPS URL for the exact configured Cloudinary account and `image/upload` resource, with no credentials, non-default port, query, fragment, percent-encoding or malformed path.

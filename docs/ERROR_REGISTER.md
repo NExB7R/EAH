@@ -1,3 +1,17 @@
+## ORDER-PROOF-UPLOAD-CLEANUP-01 — 2026-12-14
+
+**Priority: P2 — PARTIALLY FIXED / BEST-EFFORT CLEANUP; DURABLE RETRY REMAINS OPEN.**
+
+- Before the fix, `POST /api/orders/upload` returned 503 if `createOrderAttachmentProof()` failed after a successful authenticated image/voice upload, but did not attempt to destroy that newly uploaded object.
+- `web/lib/cloudinary.ts` now exports `deleteAuthenticatedOrderAsset(url, kind)`. It verifies the exact configured Cloudinary cloud, authenticated delivery signature, resource type/kind and `eah/orders` path before calling the existing signed authenticated-destroy helper.
+- Both image and voice proof-failure branches in `web/app/api/orders/upload/route.ts` now attempt cleanup. Failed deletion emits only a generic server log; the client still receives the existing 503 response.
+- `web/lib/cloudinary-authenticated-delete.test.ts` uses mocked fetch to verify image/video destroy endpoints, exact `public_id`, invalidation flag, refusal of public URLs, altered signatures, foreign clouds and wrong-kind URLs, and upstream failure handling. No real Cloudinary API call or object was touched.
+- First implementation commit `067bac2df40d261b4524e236fd7c0f82a4f09605` failed ESLint because a test variable was named `module` (`@next/next/no-assign-module-variable`). It was renamed to `cloudinaryModule` in `e3c75ae7d2c4019992cf99387d15079fd726ed8d`; no lint rule was disabled.
+- Verification on corrected SHA: Quality Gate `49239491057` PASS (TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, **138 Vitest files / 768 tests**, production npm audit, Knip and jscpd); CodeQL `49239491114` PASS; Invariants `49239491059` PASS; Context Map `49239491124` PASS; Public UI Smoke `49239491168` PASS.
+- RLS/pgTAP SQL execution remained SKIPPED/BLOCKED because no dedicated QA project is available. The public UI smoke test is intentionally database-free.
+- Remaining: persist failed cleanup attempts in a durable transactional outbox/dead-letter queue with bounded retries and admin visibility. This patch is not proof of live provider deletion and does not close the general media asset-lifecycle finding.
+
+---
 ## SUPABASE-CLI-BACKUP-COMPAT-01 — 2026-12-14
 
 **Priority: P3 — OPEN / FUTURE MAJOR-UPGRADE COMPATIBILITY; CURRENT V2 PIN IS VALID.**
@@ -16,7 +30,7 @@
 
 - Source review of `web/app/api/upload/avatar/route.ts` shows avatar replacement updates `profiles.avatar_url` without retiring the previous object. Avatar DELETE deletes the remote object before clearing the pointer; if the database update fails, the profile may reference a deleted image.
 - Merchant/admin business-media replacement updates `business_media.storage_path` without retiring the previous object. The admin DELETE paths remove database rows/legacy pointers but do not delete the corresponding provider objects.
-- Comment uploads are separate from `createComment()`. Abandoned/rejected creation can orphan objects; `deleteComment()` soft-deletes the row and retains `image_urls`. The order upload route can also leave an object if proof issuance fails after upload.
+- Comment uploads are separate from `createComment()`. Abandoned/rejected creation can orphan objects; `deleteComment()` soft-deletes the row and retains `image_urls`. The order proof-failure path now attempts verified best-effort deletion of the newly uploaded authenticated object; if provider deletion fails, only a generic server log remains because there is no durable retry/outbox.
 - No complete provider-neutral object registry, transactional outbox, reference counter or verified garbage collector was found in the reviewed paths. Actual orphan count and shared-reference inventory are unknown.
 - Risk: storage-cost growth and, if cleanup is added naively, deletion of still-referenced legacy/shared/private media. Do not run folder-wide or age-based cleanup.
 - Required: define canonical object identity and visibility, durable asset/reference records, after-commit deletion queue, conditional pointer updates, grace period, idempotent retries, dead-letter monitoring, per-class retention and isolated-QA tests. Keep private order assets separate from public-media policy.

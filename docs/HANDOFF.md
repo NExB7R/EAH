@@ -1,3 +1,14 @@
+## Authenticated order upload cleanup hand-off — 2026-12-14
+
+- Current verified code SHA: `e3c75ae7d2c4019992cf99387d15079fd726ed8d`.
+- When HMAC proof issuance fails after uploading an order image or voice asset, `POST /api/orders/upload` now calls `deleteAuthenticatedOrderAsset()`. The helper verifies the configured cloud, authenticated URL signature, resource type/kind and `eah/orders` namespace before signed deletion.
+- Tests in `web/lib/cloudinary-authenticated-delete.test.ts` mock fetch; no live Cloudinary object was deleted. They cover valid image/voice routing and invalid/public/altered/foreign/wrong-kind rejection.
+- Quality Gate `49239491057` passed with **138 test files / 768 tests**; CodeQL, Invariants, Context Map and Public UI Smoke also passed on the same SHA.
+- First attempt `067bac2` failed ESLint due to a test local named `module`. Fixed by renaming to `cloudinaryModule` in `e3c75ae`. The failed run is recorded; do not count it as PASS.
+- Cleanup is best-effort only. If the provider refuses/fails deletion, the route logs a generic warning but does not persist a retry/outbox item. Durable retry/dead-letter support remains open, as do avatar/business/comment lifecycle gaps.
+- RLS/pgTAP remains blocked without isolated QA. No DB, secrets, storage setting or real provider object changed; no deployment.
+
+---
 ## Cloudinary deletion-boundary hand-off — 2026-12-14
 
 - Current code is at `de4be8084b009a4260528805bee7ef2f9e50118a`. Read `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` before changing media code.

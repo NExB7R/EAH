@@ -1,3 +1,13 @@
+## [2026-12-14] EAH-030 — authenticated order upload proof-failure cleanup
+
+- Added `deleteAuthenticatedOrderAsset()` to the server-only Cloudinary module. It validates the configured cloud, authenticated delivery signature, expected image/voice kind, resource type and `eah/orders` namespace before signed provider deletion.
+- Wired order image and voice upload routes to attempt cleanup when `createOrderAttachmentProof()` throws after upload. Cleanup failure emits a generic server log and leaves the request response unchanged; a durable retry queue is not implemented.
+- Added a mocked-provider unit suite covering valid image/video delete endpoints, exact object ID, invalidation flag, public/forged/foreign/wrong-kind rejection and upstream failure.
+- First code commit `067bac2` failed ESLint because the test helper used the local name `module`; corrected to `cloudinaryModule` in `e3c75ae7d2c4019992cf99387d15079fd726ed8d`. No lint suppression or unrelated code change.
+- Quality Gate `49239491057` passed with **138 test files / 768 unit tests**, plus TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, production npm audit, Knip and jscpd. CodeQL `49239491114`, Invariants `49239491059`, Context Map `49239491124` and Public UI Smoke `49239491168` also passed.
+- No real provider API call, database mutation, secret/provider setting change or deployment. RLS/pgTAP skipped because isolated QA is unavailable.
+
+---
 ## [2026-12-14] EAH-029 — harden Cloudinary public image deletion boundary
 
 - Source change: `web/lib/cloudinary.ts` now calls the pure `extractCloudinaryImagePublicId()` parser in `web/lib/cloudinary-delete-url.ts`. The parser binds deletion to the configured Cloudinary cloud, exact HTTPS host, `image/upload` resource, and EAH public media namespaces; it rejects URL credentials, non-default ports, query/fragment, encoded paths, traversal, unknown formats and private/non-image resources.

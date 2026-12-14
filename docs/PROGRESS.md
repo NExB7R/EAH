@@ -1,3 +1,14 @@
+## Authenticated order upload cleanup — 2026-12-14
+
+- Added `deleteAuthenticatedOrderAsset()` to `web/lib/cloudinary.ts`. It verifies authenticated Cloudinary URL signature, configured cloud, expected kind/resource type and `eah/orders` namespace before invoking signed deletion.
+- Wired both image and voice proof-failure branches in `web/app/api/orders/upload/route.ts` to attempt cleanup if HMAC proof creation throws after upload. If deletion fails, a generic server log is emitted; there is no durable retry queue yet.
+- Added `web/lib/cloudinary-authenticated-delete.test.ts` with a mocked provider fetch: verifies image/video endpoints, exact public ID and invalidation flag; rejects public, forged, foreign-cloud and wrong-kind URLs; handles upstream failure.
+- Initial code commit `067bac2df40d261b4524e236fd7c0f82a4f09605` failed ESLint because a test local was named `module`. Renamed it to `cloudinaryModule` in `e3c75ae7d2c4019992cf99387d15079fd726ed8d`; no lint rule was suppressed.
+- Verification on corrected SHA: Quality Gate `49239491057` PASS; **138 Vitest files / 768 tests PASS**; TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit, Knip and jscpd PASS. CodeQL `49239491114`, Invariants `49239491059`, Context Map `49239491124`, Public UI Smoke `49239491168` PASS.
+- RLS/pgTAP SQL steps remain SKIPPED/BLOCKED due no isolated QA project. Provider deletion was mocked; no real media, database, secrets or hosting settings changed. No deployment occurred.
+- Remaining: durable cleanup outbox/retries; general asset lifecycle; Cloudinary replacement; Vercel 4.5 MiB body-size conflict.
+
+---
 ## Cloudinary delete URL hardening — 2026-12-14
 
 - Added `web/lib/cloudinary-delete-url.ts` and routed `deleteImage()` through a strict parser bound to the configured cloud name, HTTPS `image/upload` resource, valid version/transformation syntax and only `eah/avatars`, `eah/comments`, `eah/businesses` public namespaces. Authenticated order media, video/raw assets, alternate clouds, credentials, ports, query/hash and encoded paths fail closed.

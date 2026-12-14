@@ -1,7 +1,7 @@
 # EAH — Storage and Media Architecture
 
 **Reviewed:** 14 December 2026  
-**Status:** source audit plus narrow delete-URL hardening; Cloudinary remains a temporary dependency; replacement provider not selected; no storage migration authorized.
+**Status:** source audit plus verified delete-URL and proof-failure cleanup hardening; Cloudinary remains a temporary dependency; replacement provider not selected; no storage migration authorized.
 
 > This document records observed source behavior and open design work. It does not approve a vendor, bucket, migration, secret change, object deletion or production operation.
 
@@ -61,7 +61,7 @@ Baseline: `main` at `97e0734141a2164364440eb5bdab02ebe5c08cab`. These are static
 3. **Business media replacement leaves the previous object behind.** Admin/merchant paths update `business_media.storage_path`. They clean up the newly uploaded object on failed persistence, but do not retire the old object after a successful replacement.
 4. **Business media deletion removes references, not provider objects.** The reviewed admin DELETE paths remove `business_media` rows/legacy pointers without deleting the corresponding provider object.
 5. **Comment uploads can be orphaned.** Upload and comment creation are separate; abandoned uploads and soft-deleted comments have no verified media GC lifecycle.
-6. **Order upload has a narrow orphan edge.** If HMAC proof creation fails after provider upload, the route returns an error without cleaning the newly uploaded object. Voice helper cleanup covers its own invalid-provider-result cases.
+6. **Order proof failure now attempts authenticated cleanup.** If HMAC proof creation fails after an order image/voice upload, `POST /api/orders/upload` calls `deleteAuthenticatedOrderAsset()` with the just-issued authenticated URL and expected media kind. The helper verifies the exact configured Cloudinary account, authenticated delivery signature, resource type and `eah/orders` namespace before calling the signed destroy helper. If provider deletion fails, the route logs a generic cleanup failure and returns the existing error; there is still no durable retry queue or dead-letter record.
 7. **No provider-neutral durable object identity or verified garbage collector was found in these paths.** The actual number of orphaned, shared or live-referenced objects is unknown.
 
 ### Safe interpretation
@@ -113,7 +113,7 @@ Do not add an automatic destructive cleanup job until reference completeness, id
 - Avatar POST/DELETE: failed replacement preserves old pointer; successful pointer update enqueues old object; DB failure does not destroy the currently referenced image; cleanup retry is idempotent.
 - Business media replace/delete: canonical `business_media` and logo/cover mirrors remain synchronized; no object is removed while any canonical reference remains.
 - Comment upload/create/soft-delete: abandoned upload, maximum three images, failed comment insert, retention and image replacement behavior.
-- Order upload: proof failure schedules safe cleanup; proof remains bound to exact user/object; expired/replayed proof and unauthorized reads fail closed.
+- Order upload: the HMAC proof-failure path calls authenticated cleanup for the exact uploaded URL/kind; unit tests verify image/video resource routing and reject public, forged, foreign-cloud or wrong-kind URLs without any provider call. Cleanup is best-effort only; durable retry is still required. Proof remains bound to exact user/object; expired/replayed proof and unauthorized reads fail closed.
 - Cache policy: public media follows public cache rules; authenticated order objects remain network-only/no-store.
 - Role journeys: الأدمن, البايع (owner only), المشتري, unrelated user and visitor across upload, replace, read and delete.
 
@@ -127,13 +127,15 @@ Until a separate non-production Supabase project is owner-approved and available
 | Avatar transforms | `web/lib/avatar-url.ts`, `web/components/profile/avatar-uploader.tsx` |
 | Comment upload and persistence | `web/app/api/upload/comment-image/route.ts`, `web/app/comments/actions.ts`, `web/lib/validations/comment.ts` |
 | Business media and mirrors | `web/app/api/admin/upload-business-image/route.ts`, `web/app/api/merchant/upload-business-image/route.ts`, `docs/migrations/2026-10-29-business-media-image-sync.sql` |
-| Private orders | `web/app/api/orders/upload/route.ts`, `web/app/api/orders/[orderId]/attachments/[index]/route.ts`, `web/lib/order-attachment-security.ts`, `web/lib/cloudinary-authenticated-url.ts` |
+| Private orders | `web/app/api/orders/upload/route.ts`, `web/app/api/orders/[orderId]/attachments/[index]/route.ts`, `web/lib/order-attachment-security.ts`, `web/lib/cloudinary-authenticated-url.ts`, `deleteAuthenticatedOrderAsset()` in `web/lib/cloudinary.ts` |
 | Image delivery and cache | `web/components/wm-image.tsx`, `web/next.config.ts`, `web/middleware.ts`, `web/lib/offline/service-worker-policy.ts` |
 | Vendor decision | `docs/PALESTINE_POLICY.md`, `docs/PALESTINE_MIGRATION_PLAN.md`, `docs/operations/HOSTING_POLICY.md` |
 
 ## 10. Review limits
 
-- The initial architecture inventory was a static GitHub source/documentation review. The later parser hardening changed `web/lib/cloudinary.ts` and added a pure parser module/unit suite; Quality Gate, CodeQL, Invariants, Context Map and Public UI Smoke passed on `de4be8084b009a4260528805bee7ef2f9e50118a`.
-- No database, provider API, object inventory, credentials, storage settings, bucket, DNS or billing was changed or exercised. No Vercel deployment or public Production release was performed.
-- RLS/pgTAP, real provider deletion, browser upload/streaming and object lifecycle/restore behavior remain unverified.
+- The initial architecture inventory was a static GitHub source/documentation review. The public image delete parser was verified on `de4be8084b009a4260528805bee7ef2f9e50118a`; the order proof-failure cleanup helper and route wiring were verified on `e3c75ae7d2c4019992cf99387d15079fd726ed8d`.
+- Quality Gate run `49239491057` passed, including TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, **138 Vitest files / 768 tests**, production npm audit, Knip and jscpd. CodeQL `49239491114`, Invariants `49239491059`, Context Map `49239491124` and Public UI Smoke `49239491168` also passed.
+- The order-cleanup unit suite mocks `fetch`: it verifies the signed request that would be issued and that invalid URLs issue no request. No real Cloudinary API request, object listing or deletion was performed.
+- No database, credentials, storage settings, bucket, DNS or billing was changed or exercised. No Vercel deployment or public Production release was performed.
+- RLS/pgTAP remains SKIPPED/BLOCKED because no dedicated non-production Supabase QA is available. Real provider deletion, browser upload/streaming, object lifecycle and restore remain unverified.
 - Update this guide when provider, canonical media model, upload/read route or retention behavior actually changes.
