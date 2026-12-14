@@ -1,3 +1,13 @@
+## Avatar upload compare-and-set and ambiguous-write handling — fixed in code 2026-12-14
+
+- POST /api/upload/avatar now uses compare-and-set against the exact prior profiles.avatar_url value; a missing prior avatar is guarded by IS NULL. A concurrent update therefore cannot be silently replaced by a stale upload.
+- After a failed or non-matching write, the route reads the exact new URL back from the profile. It calls provider deletion only when this read succeeds and confirms the object is not referenced. If verification fails, the route returns 503 and retains the object; if verification confirms the write, the upload is returned as successful.
+- The previous avatar is not deleted on successful replacement. This conservative choice avoids deleting an object that may still be referenced elsewhere. Global reference tracking and durable retryable cleanup remain open.
+- Tests: seven POST scenarios and five DELETE scenarios in web/app/api/upload/avatar/route.test.ts; DB/provider calls are mocked.
+- CI for dcf7267591cac47e28d0d630a765e5cc93cef4e5: Quality Gate 49246124545 PASS (142 test files / 787 tests), CodeQL 49246124554, Invariants 49246124613, Context Map 49246124537, Public UI Smoke 49246124522 PASS. RLS/pgTAP was skipped because no isolated QA database is configured.
+- No production database, real media object, credential, provider setting or deployment was changed.
+
+---
 ## Admin logo/cover delete batch integrity — fixed in code 2026-12-14
 
 - The admin logo/cover DELETE route now retrieves an exact count and up to 1000 matching media rows, and refuses to change DB pointers or delete rows unless the returned row count equals the exact count. Truncated/unknown results return 409 rather than partial success.

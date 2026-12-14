@@ -1,3 +1,13 @@
+## Avatar upload concurrency and failure cleanup — 2026-12-14
+
+- Hardened POST /api/upload/avatar with compare-and-set against the profile's previously read avatar URL, including an IS NULL branch for profiles without an avatar.
+- Added read-back verification before cleanup: delete the just-uploaded object only after a successful read proves it is not referenced; retain it and return 503 when persistence cannot be determined; return 409 on a concurrent pointer change.
+- Added 7 POST regressions; existing 5 DELETE tests remain. All provider and DB functions are mocked.
+- Verified dcf7267591cac47e28d0d630a765e5cc93cef4e5: Quality Gate 49246124545 PASS (142 files / 787 tests); CodeQL 49246124554, Invariants 49246124613, Context Map 49246124537, Public UI Smoke 49246124522 PASS.
+- RLS/pgTAP was explicitly skipped because no separate non-production Supabase DB exists. No live DB/provider object changed and no deployment occurred.
+- Remaining: old avatar retirement and durable asset lifecycle still need global reference accounting plus a retryable registry/outbox. This fix intentionally does not delete the prior avatar.
+
+---
 ## Admin business-media DELETE batch integrity — 2026-12-14
 
 - Replaced the 20-row lookup cap in admin logo/cover deletion with exact `count` plus a 1000-row safety cap. The route proceeds only if `mediaCount` equals the number of fetched rows; missing or truncated results return 409 before cover-pointer changes or row deletion.

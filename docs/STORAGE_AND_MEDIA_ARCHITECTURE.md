@@ -1,7 +1,7 @@
 # EAH — Storage and Media Architecture
 
 **Reviewed:** 14 December 2026  
-**Status:** source audit plus verified delete-URL and proof-failure cleanup hardening; Cloudinary remains a temporary dependency; replacement provider not selected; no storage migration authorized.
+**Status:** source audit plus verified Cloudinary delete-URL, proof-failure cleanup and avatar compare-and-set hardening; Cloudinary remains temporary; replacement provider not selected; no storage migration authorized.
 
 > This document records observed source behavior and open design work. It does not approve a vendor, bucket, migration, secret change, object deletion or production operation.
 
@@ -165,3 +165,14 @@ Until a separate non-production Supabase project is owner-approved and available
 - Verification on `6d50200c534110942e7fbac55ff70c26165156e8`: Quality Gate `49244362405` PASS (**142 Vitest files / 780 tests**); CodeQL `49244362392`, Invariants `49244362398`, Context Map `49244362458`, and Public UI Smoke `49244362442` PASS (23/23 tests).
 - All RLS/pgTAP SQL steps were `SKIPPED` after the QA guard confirmed there is no dedicated non-production Supabase project.
 - No database, storage provider, object, credential, setting, billing, DNS or deployment was changed.
+
+
+## Avatar upload compare-and-set verification — 2026-12-14
+
+- POST /api/upload/avatar now reads the current profiles.avatar_url before upload and updates only when the pointer still equals the value read (or is still NULL when no avatar existed). This prevents two concurrent uploads from silently overwriting a newer avatar reference.
+- If the conditional write fails or matches no row, the route reads back the exact new URL. It deletes the newly uploaded object only when that read confirms the URL is not referenced. If confirmation itself fails, it returns 503 and deliberately retains the uploaded object because it may be referenced.
+- The route treats an ambiguous write as success only when the verification read finds the exact new URL. The previous avatar object is not deleted after a successful replacement.
+- Regression coverage: 7 POST cases in web/app/api/upload/avatar/route.test.ts (conditional update, confirmed failed write cleanup, concurrent conflict, ambiguous success, failed confirmation retention, NULL compare-and-set, and pre-upload read failure). Existing 5 DELETE cases remain.
+- Verification on dcf7267591cac47e28d0d630a765e5cc93cef4e5: Quality Gate 49246124545 PASS (142 Vitest files / 787 tests); CodeQL 49246124554, Invariants 49246124613, Context Map 49246124537, and Public UI Smoke 49246124522 PASS.
+- RLS/pgTAP was explicitly skipped because no dedicated non-production Supabase database is configured. No live database row or Cloudinary object was changed; no deployment or provider configuration change occurred.
+- Remaining: retirement of the previous avatar, and durable retryable cleanup for unreferenced objects, require global asset-reference accounting plus an asset registry/outbox. Do not infer that an old URL is unused from this route alone.

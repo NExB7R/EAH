@@ -1,3 +1,13 @@
+## [2026-12-14] EAH-035 — avatar upload compare-and-set and safe failure cleanup
+
+- Updated web/app/api/upload/avatar/route.ts: read prior profile URL before upload; conditional pointer update against that URL or IS NULL; exact-URL read-back before considering a failed update; cleanup only when read-back confirms the new object is not referenced.
+- A concurrent pointer change returns 409. An ambiguous write confirmed by read-back is treated as success. If verification itself fails, return 503 and retain the upload. Successful replacement does not delete the previous avatar.
+- Added seven POST regression scenarios in web/app/api/upload/avatar/route.test.ts, preserving the five DELETE regression cases. Service/provider behavior is mocked.
+- Quality Gate 49246124545 passed: 142 test files / 787 unit tests, including TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit, Knip and jscpd. CodeQL 49246124554, Invariants 49246124613, Context Map 49246124537, and Public UI Smoke 49246124522 passed.
+- RLS/pgTAP was explicitly skipped due missing dedicated non-production Supabase DB. No production DB, Cloudinary object, setting, secret, billing, DNS, hosting or deployment was changed.
+- Follow-up: previous-avatar retirement and durable provider-object cleanup remain blocked on global asset reference accounting and a retryable registry/outbox.
+
+---
 ## [2026-12-14] EAH-034 — fail closed on truncated admin media deletion batches
 
 - Updated admin logo/cover DELETE: fetch exact row count and up to 1000 matching `business_media` rows; require exact count equality before clearing cover mirror or deleting any media row. Missing/truncated results return 409 and no DB mutation.

@@ -1,3 +1,16 @@
+## PROFILE-AVATAR-UPLOAD-CAS-01 — 2026-12-14
+
+**Priority: P2 — FIXED IN CODE / VERIFIED ON dcf7267591cac47e28d0d630a765e5cc93cef4e5; OLD AVATAR RETIREMENT REMAINS OPEN.**
+
+- The avatar POST route previously performed an unconditional profile pointer update after upload. Concurrent uploads could overwrite a newer avatar reference, and a failed/ambiguous DB write could leave the just-uploaded provider object orphaned or tempt unsafe cleanup.
+- The route now reads the existing avatar URL before upload and performs compare-and-set using the previous URL, or IS NULL when there was no previous avatar. If the update is not confirmed, it performs a read-back for the exact newly uploaded URL.
+- The new object is deleted only after a successful verification read proves that the database does not reference it. A concurrent mismatch returns 409; a confirmed DB write failure returns 500; if the verification read fails, the route returns 503 and retains the new object because it may be referenced. An ambiguous write that is confirmed by read-back is treated as success.
+- Added seven POST regression cases while retaining five DELETE cases in web/app/api/upload/avatar/route.test.ts. The tests mock database/provider operations and do not connect to the real Supabase or Cloudinary services.
+- Verification: Quality Gate 49246124545 PASS (142 Vitest files / 787 tests); TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, fixture safety, production npm audit, Knip and jscpd passed. CodeQL 49246124554, Invariants 49246124613, Context Map 49246124537, and Public UI Smoke 49246124522 passed.
+- RLS/pgTAP was explicitly SKIPPED because no dedicated non-production Supabase DB is configured; the skipped gate is not an RLS pass. No live DB or provider object was modified.
+- Remaining: the previous avatar is intentionally not deleted after replacement. Durable provider-object retirement remains blocked on global reference accounting and a retryable asset registry/outbox.
+
+---
 ## ADMIN-MEDIA-DELETE-BATCH-01 — 2026-12-14
 
 **Priority: P2 — FIXED IN CODE / VERIFIED ON `6d50200c534110942e7fbac55ff70c26165156e8`; PROVIDER OBJECTS ARE NOT DELETED.**

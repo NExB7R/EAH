@@ -1,3 +1,14 @@
+## Avatar upload concurrency and safe failure handling — 2026-12-14
+
+- Verified code SHA: dcf7267591cac47e28d0d630a765e5cc93cef4e5.
+- POST /api/upload/avatar now performs a compare-and-set update against the avatar URL read before upload (or IS NULL when the profile had no avatar).
+- If the write fails or matches no row, it reads back the exact uploaded URL. Delete the new provider object only after a successful read proves it is not referenced. If verification is unavailable, return 503 and retain the object. A concurrent pointer change returns 409; a verified ambiguous write is accepted as success.
+- Regression coverage: 7 POST cases plus 5 existing DELETE cases in web/app/api/upload/avatar/route.test.ts. All service/provider operations are mocked.
+- CI: Quality Gate 49246124545 passed with 142 files / 787 tests; CodeQL 49246124554, Invariants 49246124613, Context Map 49246124537, and Public UI Smoke 49246124522 passed.
+- RLS/pgTAP did not run because a separate non-production Supabase database is unavailable. No production DB or actual provider object was touched; no deployment occurred.
+- Do not add deletion of the previous avatar as part of this route-only fix. Old-avatar retirement is still open until global references and a durable cleanup registry/outbox exist.
+
+---
 ## Admin media DELETE batch hand-off — 2026-12-14
 
 - Verified code SHA: `6d50200c534110942e7fbac55ff70c26165156e8`.
