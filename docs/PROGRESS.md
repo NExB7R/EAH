@@ -1,3 +1,13 @@
+## Backup and restore implementation audit — 2026-12-14
+
+- Read `web/scripts/backup-prelaunch.mjs`, its Node tests, `.github/workflows/prelaunch-encrypted-backup.yml`, the fixture policy and the continuity/runbook documents.
+- Confirmed the backup script is read-only and EAH-project-scoped, emits `roles.sql`, `schema.sql`, `data.sql` plus a private manifest and SHA-256 values, and the workflow encrypts before uploading ciphertext/checksum only with seven-day retention.
+- Confirmed Supabase CLI `db dump` excludes managed `auth` and `storage` schemas; current backup therefore omits Auth users/factors and Storage object bytes/bucket configuration. No backup artifact or verified restore drill is recorded.
+- The workflow installs Supabase CLI `v2.stable` (the setup action tag `v3.2.0` is not the CLI version). The script uses `--db-url`, deprecated in CLI v3 and removed in v4; keep the v2 pin until an explicit tested migration is made.
+- No workflow was dispatched, no database was queried/exported, no environment secret was read/changed, and no restore, migration or deployment was performed.
+
+---
+
 ## Storage and media source audit — 2026-12-14
 
 - Added `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` after a read-only trace of avatar, comment, business-media and order-attachment upload/read/delete paths, plus avatar transforms, rendering, CSP and Service Worker cache policy.

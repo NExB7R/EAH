@@ -73,6 +73,15 @@ Only after the two environment secrets are configured:
 
 The repository backup script exports application roles, schema, and data. The Supabase CLI dump is not a complete platform recovery: managed Auth and Storage objects/configuration require separate recovery planning. The export is not point-in-time recovery (PITR).
 
+Supabase documents that `supabase db dump` excludes managed schemas, including `auth` and `storage`; therefore the SQL files do not recover Auth users/factors or Storage object bytes/buckets/configuration. See the [Supabase CLI db dump reference](https://supabase.com/docs/reference/cli/supabase-db-dump).
+
+## CLI major-version compatibility
+
+- The workflow pins the **Supabase CLI** to `v2.stable` using `supabase/setup-cli`; do not confuse this with the setup action tag `@v3.2.0`, which is the action version, not the CLI version.
+- `web/scripts/backup-prelaunch.mjs` currently invokes `supabase db dump --db-url ...`. Supabase CLI v3 changes database commands to target the local stack by default and deprecates `--db-url` in favor of `--remote=<ref|branch|url>`; the deprecated flag remains supported in v3 but is removed in v4. The v3 migration is a breaking change; the current v2 pin is intentional.
+- Do not update `version: v2.stable` to v3/latest as a routine dependency bump. Before upgrading, port the script to explicit v3 target syntax, keep the Session Pooler/Project Ref fail-closed checks, verify exact CLI help/version behavior, test on a dedicated non-production database, and update this runbook and backup tests.
+- References: [Supabase CLI v3 breaking-change notice](https://supabase.com/changelog/supabase-cli-v3) and [CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3).
+
 A successful workflow run is a prerequisite for the guarded pre-launch fixture process, not authorization to mutate the database. Before any later DDL/DML, verify the decrypted manifest and SHA-256 files, review the exact Project Ref, then follow `docs/TEST_ENVIRONMENT.md` and obtain separate approval for the exact migration/registry or fixture operation.
 
 ## Current state

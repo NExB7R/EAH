@@ -1,3 +1,15 @@
+## SUPABASE-CLI-BACKUP-COMPAT-01 — 2026-12-14
+
+**Priority: P3 — OPEN / FUTURE MAJOR-UPGRADE COMPATIBILITY; CURRENT V2 PIN IS VALID.**
+
+- `.github/workflows/prelaunch-encrypted-backup.yml` uses the `supabase/setup-cli` action at action tag `v3.2.0` but deliberately installs the Supabase CLI `v2.stable`. These are separate version numbers.
+- `web/scripts/backup-prelaunch.mjs` uses `supabase db dump --db-url`. Supabase CLI v3 defaults database commands to the local stack and deprecates `--db-url` in favor of `--remote=<ref|branch|url>`; v3 still accepts the old flag, while v4 removes it. The existing v2 pin prevents an immediate compatibility break.
+- Required before a CLI major upgrade: port the backup script to explicit v3 target syntax; preserve EAH Project Ref and Session Pooler validation; run CLI help/version checks and test the path against a dedicated non-production target; update tests/runbook before changing the workflow pin.
+- Supabase also documents that `db dump` excludes managed `auth` and `storage` schemas. The current backup must not be called a full platform backup; Auth users/factors and Storage object bytes/bucket settings need separate recovery procedures. References: https://supabase.com/changelog/supabase-cli-v3 ; https://supabase.com/docs/reference/cli/supabase-db-dump.
+- No CLI upgrade, workflow run, database export, provider action or restore test was performed in this review.
+
+---
+
 ## MEDIA-ASSET-LIFECYCLE-01 — 2026-12-14
 
 **Priority: P2 — OPEN / ORPHANED OBJECTS AND NON-ATOMIC DETACH.**

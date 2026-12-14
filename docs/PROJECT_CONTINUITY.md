@@ -52,7 +52,7 @@ Do not put the inventory's account IDs, recovery answers, or credential values i
 The currently documented remote backup workflow is not full platform recovery:
 - it exports application roles/schema/data;
 - it encrypts the export before uploading an Actions artifact;
-- it excludes Supabase-managed Auth users and Storage objects/configuration;
+- Supabase CLI `db dump` excludes the managed `auth` and `storage` schemas, so Auth users/factors and Storage object bytes/bucket configuration are not covered;
 - the workflow is manual and the docs do not establish a completed, verified restore drill.
 
 Required future work:

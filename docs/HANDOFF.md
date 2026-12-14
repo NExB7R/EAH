@@ -1,3 +1,13 @@
+## Backup/restore hand-off — 2026-12-14
+
+- Current workflow is manual-only and unrun. No backup artifact is confirmed and no restore drill has passed.
+- Script creates `roles.sql`, `schema.sql`, `data.sql` and `manifest.json`; SQL files are mode 0600, directories mode 0700, and manifest contains SHA-256 digests. The workflow encrypts the archive before uploading ciphertext plus checksum with seven-day retention.
+- Supabase CLI `db dump` excludes managed `auth` and `storage` schemas: not covered are Auth users/factors and Storage object bytes/bucket configuration. This is not a full platform backup.
+- Workflow intentionally installs Supabase CLI `v2.stable`; the action tag `supabase/setup-cli@v3.2.0` is the action version. The script's `--db-url` option is deprecated in CLI v3 and removed in v4; do not upgrade the CLI until the script/tests/runbook are ported and verified on isolated QA.
+- Do not dispatch the backup workflow or restore into any target without the separate owner-approved procedure. No database export, workflow run, secret change, migration, restore or deploy occurred in this audit.
+
+---
+
 ## Storage/media hand-off — 2026-12-14
 
 - Read `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` before changing any upload, media URL, deletion, image transformation, CSP or cache path.

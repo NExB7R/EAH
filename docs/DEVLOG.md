@@ -1,3 +1,13 @@
+## [2026-12-14] EAH-028 — encrypted backup scope and CLI compatibility audit
+
+- Read-only review of `backup-prelaunch.mjs`, `backup-prelaunch.test.mjs`, the manual encrypted-backup workflow and its fixture guards.
+- Confirmed the script emits roles/schema/data dumps and a SHA-256 manifest under private file permissions; the workflow encrypts before artifact upload and keeps ciphertext/checksum for seven days only.
+- Official Supabase CLI documentation confirms that `db dump` excludes managed `auth` and `storage` schemas. Auth users/factors and Storage objects/bucket configuration are therefore outside the current backup scope; no complete restore is proven.
+- Recorded future CLI compatibility: the workflow deliberately pins Supabase CLI `v2.stable`; the script uses `--db-url`, deprecated in CLI v3 and removed in v4. The setup action tag v3.2.0 is distinct from the installed CLI major version.
+- Updated recovery runbook, continuity checklist, error register, progress and hand-off. No backup workflow, DB access/export, secret, account setting, test, deploy or billing action was executed.
+
+---
+
 ## [2026-12-14] EAH-027 — storage/media architecture and lifecycle audit
 
 - Baseline `main`: `97e0734141a2164364440eb5bdab02ebe5c08cab`.
