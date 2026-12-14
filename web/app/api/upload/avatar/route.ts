@@ -56,20 +56,70 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'حجم الصورة أكبر من 3MB' }, { status: 400 })
   }
 
+  const { data: existingProfile, error: profileReadError } = await supabase
+    .from('profiles')
+    .select('avatar_url')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  if (profileReadError) {
+    return NextResponse.json({ error: 'تعذر قراءة صورة الحساب الحالية' }, { status: 500 })
+  }
+  if (!existingProfile) {
+    return NextResponse.json({ error: 'ملف الحساب غير موجود' }, { status: 404 })
+  }
+  const previousAvatarUrl = existingProfile.avatar_url
+
   // رفع لـ Cloudinary
   const result = await uploadImage(file, `eah/avatars/${user.id}`, 3 * 1024 * 1024)
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: 400 })
   }
 
-  // تحديث DB
-  const { error: updateError } = await supabase
+  // اربط التحديث بقيمة الصورة التي قرأناها قبل الرفع حتى لا يدهس طلبًا متزامنًا.
+  const profileUpdate = supabase
     .from('profiles')
     .update({ avatar_url: result.url })
     .eq('id', user.id)
 
-  if (updateError) {
-    return NextResponse.json({ error: 'فشل تحديث الصورة' }, { status: 500 })
+  const { data: updatedProfile, error: updateError } = previousAvatarUrl
+    ? await profileUpdate
+        .eq('avatar_url', previousAvatarUrl)
+        .select('id')
+        .maybeSingle()
+    : await profileUpdate.is('avatar_url', null).select('id').maybeSingle()
+
+  let avatarSaved = Boolean(updatedProfile)
+  if (updateError || !avatarSaved) {
+    // A lost response can hide a committed write. Confirm the exact new pointer
+    // before deciding whether the uploaded object is safe to discard.
+    const { data: confirmedProfile, error: confirmationError } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('id', user.id)
+      .eq('avatar_url', result.url)
+      .maybeSingle()
+
+    if (confirmationError) {
+      console.error('[avatar-upload] unable to confirm persisted image reference')
+      return NextResponse.json(
+        { error: 'تعذر تأكيد حفظ الصورة. حدّث الصفحة قبل إعادة المحاولة.' },
+        { status: 503 },
+      )
+    }
+
+    avatarSaved = Boolean(confirmedProfile)
+  }
+
+  if (!avatarSaved) {
+    const cleanup = await deleteImage(result.url)
+    if (!cleanup.ok) {
+      console.error('[avatar-upload] unpersisted image cleanup failed')
+    }
+    return NextResponse.json(
+      { error: updateError ? 'فشل تحديث الصورة' : 'صورة الحساب اتغيرت أثناء الرفع. حدّث الصفحة وحاول تاني.' },
+      { status: updateError ? 500 : 409 },
+    )
   }
 
   revalidatePath('/account')
