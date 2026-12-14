@@ -1,3 +1,14 @@
+## Cloudinary delete URL hardening — 2026-12-14
+
+- Added `web/lib/cloudinary-delete-url.ts` and routed `deleteImage()` through a strict parser bound to the configured cloud name, HTTPS `image/upload` resource, valid version/transformation syntax and only `eah/avatars`, `eah/comments`, `eah/businesses` public namespaces. Authenticated order media, video/raw assets, alternate clouds, credentials, ports, query/hash and encoded paths fail closed.
+- Added `web/lib/cloudinary-delete-url.test.ts` with 10 unit cases. Initial implementation commit `1f9555152801a707ba2604c2be1ed5adefea0424` had one strict TypeScript error (TS2538); fixed in `de4be8084b009a4260528805bee7ef2f9e50118a` with an explicit missing-index guard.
+- Corrected SHA checks: Quality Gate `49238462314` PASS, including TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety tests, **137 Vitest files / 764 tests PASS**, production npm audit, Knip and jscpd. CodeQL `49238462243`, Invariants `49238462343`, Context Map `49238462400`, Public UI Smoke `49238462352`: all PASS.
+- Full-repository Prettier baseline still reports legacy formatting debt; changed-file Prettier passes. RLS/pgTAP SQL execution remains SKIPPED/BLOCKED because no dedicated QA database is available.
+- No database/provider object/credential/hosting setting changes. No Vercel deployment or public Production release.
+- Separate orphaned-object lifecycle, provider replacement, upload-body compatibility and restore gaps remain open.
+
+---
+
 ## Backup and restore implementation audit — 2026-12-14
 
 - Read `web/scripts/backup-prelaunch.mjs`, its Node tests, `.github/workflows/prelaunch-encrypted-backup.yml`, the fixture policy and the continuity/runbook documents.

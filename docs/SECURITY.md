@@ -1,9 +1,10 @@
-## Media deletion input boundary — reviewed 2026-12-14
+## Media deletion input boundary — fixed in code 2026-12-14
 
-- `deleteImage()` in `web/lib/cloudinary.ts` derives a provider `public_id` from a stored URL. The current parser checks the `res.cloudinary.com` hostname and an `/upload/` path segment but does not bind the parsed path to the configured project cloud name or intended image resource type, and does not reject every URL authority/query variant.
-- The destroy request is signed with the project's configured API secret and sent to the configured cloud. Harden the parser so a destructive ID can only be derived from an exact HTTPS URL for the configured cloud and image upload resource, with no credentials, non-default port, query, fragment or malformed/encoded path.
-- Reviewed callers are avatar deletion and cleanup of newly uploaded but unpersisted business media. This review did not prove arbitrary user control of the stored avatar URL or a successful exploit. Track as defensive P2 hardening, not a confirmed compromise.
-- Related asset-lifecycle risks and regression requirements are documented in `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` and `docs/ERROR_REGISTER.md`.
+- `deleteImage()` now delegates URL parsing to `web/lib/cloudinary-delete-url.ts`. It accepts only an HTTPS URL for the exact configured Cloudinary account and `image/upload` resource, with no credentials, non-default port, query, fragment, percent-encoding or malformed path.
+- The parser limits deletion to the EAH public media namespaces `eah/avatars`, `eah/comments` and `eah/businesses`; it validates version/transformation segments and supported image formats. Private authenticated order assets and video/raw resources are not accepted by this helper.
+- Regression tests are in `web/lib/cloudinary-delete-url.test.ts`. The corrected commit `de4be8084b009a4260528805bee7ef2f9e50118a` passed TypeScript, ESLint, changed-file Prettier, webpack build and all 764 Vitest unit tests; CodeQL, Invariants and public UI smoke also passed.
+- The original source concern was defensive; this review did not prove arbitrary user control of `profiles.avatar_url` or a successful exploit. Do not describe it as a confirmed compromise.
+- This does not close the separate media-object lifecycle issue: safe replacement, detach and retryable garbage collection remain open.
 
 ---
 

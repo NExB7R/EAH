@@ -1,3 +1,15 @@
+## [2026-12-14] EAH-029 — harden Cloudinary public image deletion boundary
+
+- Source change: `web/lib/cloudinary.ts` now calls the pure `extractCloudinaryImagePublicId()` parser in `web/lib/cloudinary-delete-url.ts`. The parser binds deletion to the configured Cloudinary cloud, exact HTTPS host, `image/upload` resource, and EAH public media namespaces; it rejects URL credentials, non-default ports, query/fragment, encoded paths, traversal, unknown formats and private/non-image resources.
+- Added `web/lib/cloudinary-delete-url.test.ts` with 10 regression cases for valid versioned/unversioned/transformed URLs and invalid/foreign inputs.
+- Initial commit `1f9555152801a707ba2604c2be1ed5adefea0424` failed TypeScript with TS2538 because `noUncheckedIndexedAccess` correctly required guarding the version-index lookup. Fixed in `de4be8084b009a4260528805bee7ef2f9e50118a`. The intervening Context Map workflow commit `5b73a052209d4dbfd6053daa27d54b4efad43c0f` was preserved; no force push or history rewrite.
+- Verification on corrected SHA: Quality Gate run `49238462314` PASS; 137 test files / 764 Vitest tests PASS; build PASS; changed-file formatting PASS; CodeQL `49238462243`, Invariants `49238462343`, Context Map `49238462400`, Public UI Smoke `49238462352` PASS.
+- RLS/pgTAP database steps were skipped because no dedicated isolated QA DB was configured. The legacy full-repository Prettier baseline remains non-blocking debt; the modified files passed the blocking check.
+- No database, Cloudinary API/object, bucket, secret, provider setting, billing, DNS or deployment action was run. No public Production deployment.
+- Related asset lifecycle and Cloudinary replacement remain separate open tasks; this patch hardens only the public image deletion input.
+
+---
+
 ## [2026-12-14] EAH-028 — encrypted backup scope and CLI compatibility audit
 
 - Read-only review of `backup-prelaunch.mjs`, `backup-prelaunch.test.mjs`, the manual encrypted-backup workflow and its fixture guards.

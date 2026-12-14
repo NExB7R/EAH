@@ -1,3 +1,14 @@
+## Cloudinary deletion-boundary hand-off — 2026-12-14
+
+- Current code is at `de4be8084b009a4260528805bee7ef2f9e50118a`. Read `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` before changing media code.
+- `deleteImage()` now accepts only signed-delete inputs parsed from exact configured-cloud HTTPS image-upload URLs in `eah/avatars`, `eah/comments` or `eah/businesses`. Order-authenticated media is deliberately outside this helper.
+- New parser unit suite is `web/lib/cloudinary-delete-url.test.ts`; full Quality Gate passed, including 137 test files / 764 Vitest tests, webpack build and strict type/lint/changed-file formatting. CodeQL, Invariants, Context Map and Public UI Smoke also passed.
+- First attempt `1f955515` had strict-TypeScript TS2538; corrected in `de4be808`. The CI failure was recorded; it must not be reported as a pass.
+- RLS/pgTAP was skipped due the missing isolated QA database. Cloudinary actual API deletion, storage migration, object inventory, browser upload/read flows and restore remain unverified.
+- Separate work remains for orphaned objects, a durable reference-safe cleanup queue, Cloudinary provider replacement, and the 4.5 MiB Vercel body limit. No provider or deletion/cleanup migration is authorized by this patch.
+
+---
+
 ## Backup/restore hand-off — 2026-12-14
 
 - Current workflow is manual-only and unrun. No backup artifact is confirmed and no restore drill has passed.

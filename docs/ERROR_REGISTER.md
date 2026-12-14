@@ -26,13 +26,15 @@
 
 ## MEDIA-DELETE-URL-SCOPE-01 — 2026-12-14
 
-**Priority: P2 — OPEN / DEFENSIVE INPUT BINDING; EXPLOITABILITY NOT ESTABLISHED.**
+**Priority: P2 — FIXED IN CODE / VERIFIED ON `de4be8084b009a4260528805bee7ef2f9e50118a`; EXPLOITABILITY WAS NOT ESTABLISHED.**
 
-- `web/lib/cloudinary.ts` currently extracts a `public_id` after checking only the `res.cloudinary.com` hostname and presence of an `/upload/` path segment. It does not verify that the URL path names the configured EAH Cloudinary cloud/resource type or reject all credential, port, query and fragment variants.
-- `deleteImage()` then signs the extracted identifier with the EAH-configured API secret and sends a destroy request to the configured EAH cloud. The parser should prove that a URL represents an EAH-owned image before deriving a destructive identifier.
-- Reviewed direct callers are the current-user avatar DELETE path and cleanup of newly uploaded, unpersisted business images. The review did not establish that an untrusted caller can write arbitrary `profiles.avatar_url` values or that an external party can exploit the parser; do not describe this as a confirmed exploit.
-- Required: accept only HTTPS `res.cloudinary.com/<configured-cloud>/image/upload/...` URLs with no credentials, port, query or fragment; normalize and validate path/version/namespace; test malformed, alternate-cloud, video/raw, encoded traversal and unexpected-host inputs. Keep this logic server-only.
-- No code fix or test was run in this documentation-only pass.
+- The source finding was defensive: the previous `extractPublicId()` accepted any URL on `res.cloudinary.com` containing an `/upload/` segment, without proving that it named the configured EAH cloud or a public EAH image.
+- Fix: `web/lib/cloudinary-delete-url.ts` now derives a destructive ID only from HTTPS `res.cloudinary.com/<configured-cloud>/image/upload` URLs, exact configured cloud name, no credentials/non-default port/query/fragment/encoded path, valid version/transformation syntax, recognized image extension where present, and the `eah/avatars`, `eah/comments` or `eah/businesses` namespaces. Authenticated order media and video/raw resources are rejected and remain on their separate path.
+- `web/lib/cloudinary-delete-url.test.ts` adds 10 unit cases covering valid versioned/unversioned/transformed URLs, allowed namespaces and rejection boundaries.
+- Initial code commit `1f9555152801a707ba2604c2be1ed5adefea0424` exposed strict-TypeScript error TS2538. The missing-index guard was corrected in `de4be8084b009a4260528805bee7ef2f9e50118a`; the first failed run is retained as evidence, not counted as a pass.
+- Verification on corrected SHA: Quality Gate run `49238462314` PASS (TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture-policy tests, 137 Vitest files / 764 unit tests, production npm audit, Knip, jscpd); CodeQL `49238462243` PASS; Invariants `49238462343` PASS; Context Map `49238462400` PASS; Public UI Smoke `49238462352` PASS.
+- The repository-wide Prettier baseline still reports historical formatting debt; changed files pass the blocking check. The RLS/pgTAP SQL execution steps were SKIPPED because no dedicated non-production Supabase QA URL is available; do not describe database-role verification as passed.
+- No arbitrary avatar/profile URL control or successful external exploit was demonstrated. No data, provider object, secret, storage setting or database record was changed by this fix.
 ---
 
 ## DATA-MIGRATION-LINEAGE-01 — 2026-12-14

@@ -1,7 +1,7 @@
 # EAH — Storage and Media Architecture
 
 **Reviewed:** 14 December 2026  
-**Status:** read-only source audit; Cloudinary remains a temporary dependency; replacement provider not selected; no migration authorized.
+**Status:** source audit plus narrow delete-URL hardening; Cloudinary remains a temporary dependency; replacement provider not selected; no storage migration authorized.
 
 > This document records observed source behavior and open design work. It does not approve a vendor, bucket, migration, secret change, object deletion or production operation.
 
@@ -109,7 +109,7 @@ Do not add an automatic destructive cleanup job until reference completeness, id
 
 ## 8. Regression test inventory
 
-- URL parser: accept only configured HTTPS cloud and intended image resource; reject alternate cloud names, non-image resources, `http`, credentials, non-default ports, query/hash, malformed paths and encoded traversal.
+- URL parser: implemented in `web/lib/cloudinary-delete-url.ts`; tests cover configured HTTPS cloud, image/upload resource, allowed EAH public namespaces, supported versions/transforms and rejection of alternate clouds, non-image resources, `http`, credentials, non-default ports, query/hash, malformed paths and encoded traversal. Verified on commit `de4be8084b009a4260528805bee7ef2f9e50118a`.
 - Avatar POST/DELETE: failed replacement preserves old pointer; successful pointer update enqueues old object; DB failure does not destroy the currently referenced image; cleanup retry is idempotent.
 - Business media replace/delete: canonical `business_media` and logo/cover mirrors remain synchronized; no object is removed while any canonical reference remains.
 - Comment upload/create/soft-delete: abandoned upload, maximum three images, failed comment insert, retention and image replacement behavior.
@@ -133,6 +133,7 @@ Until a separate non-production Supabase project is owner-approved and available
 
 ## 10. Review limits
 
-- Static GitHub source/documentation review at the baseline SHA above.
-- No app code, tests, database, provider API, object inventory, credentials, storage settings, bucket, DNS, billing, CI workflow or deployment was changed or exercised.
+- The initial architecture inventory was a static GitHub source/documentation review. The later parser hardening changed `web/lib/cloudinary.ts` and added a pure parser module/unit suite; Quality Gate, CodeQL, Invariants, Context Map and Public UI Smoke passed on `de4be8084b009a4260528805bee7ef2f9e50118a`.
+- No database, provider API, object inventory, credentials, storage settings, bucket, DNS or billing was changed or exercised. No Vercel deployment or public Production release was performed.
+- RLS/pgTAP, real provider deletion, browser upload/streaming and object lifecycle/restore behavior remain unverified.
 - Update this guide when provider, canonical media model, upload/read route or retention behavior actually changes.
