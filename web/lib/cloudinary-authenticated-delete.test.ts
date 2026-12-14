@@ -50,8 +50,8 @@ function createAssetUrl(resourceType: 'image' | 'video', publicId: string, forma
 }
 
 async function loadDeleteHelper() {
-  const module = await import('./cloudinary')
-  return module.deleteAuthenticatedOrderAsset
+  const cloudinaryModule = await import('./cloudinary')
+  return cloudinaryModule.deleteAuthenticatedOrderAsset
 }
 
 describe('deleteAuthenticatedOrderAsset', () => {
