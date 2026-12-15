@@ -2,7 +2,7 @@
 
 **Review date:** 15 December 2026  
 **Repository:** `NExB7R/EAH`  
-**Current main (documentation-only successor):** `c6f37fd1a837632e97b6ff67965a5d245aa0f2c0`  
+**Current main (documentation-only successors):** `6837b58101a5387791e5be4ade49d307da691c34`  
 **Application source snapshot reviewed:** `dd5e62950621b9b5d00fec113a5c33aa9f77444d`  
 **Latest independently verified application code:** `34b0a47f6560815a3aa0695143a4134cee22553c`  
 **Vercel project:** `eah` — `prj_Wat1k5gK0vWXRi0n9bMhpQD20j9T`  
@@ -14,7 +14,7 @@
 
 The owner-reported Vercel return date has passed. A read-only inventory confirms that the team is still on **Hobby**. Vercel's current Terms/Fair Use restrict Hobby to personal/non-commercial use. EAH is designed as a business discovery/marketing product with intended advertising and paid packages. Re-enabling an account or restoring usage does not make Hobby a valid commercial production plan. No upgrade, Pro trial, credit purchase or spend was initiated.
 
-The latest Vercel deployment returned by the API is a **READY Production deployment from 14 November 2026**, built from commit `62e152d3a1d834416a4a307a279a9403298fb18f`. The application source snapshot reviewed for this report was `dd5e629...`; a later documentation-only commit `c6f37fd...` added this report and a neutral `.env.example` URL placeholder, without changing application code. Neither snapshot has been deployed to Vercel. The read-only API did not expose a reliable current pause flag, Root Directory, Ignored Build Step or dashboard Git-auto-deploy state. Do not infer those settings or create a deployment to test them.
+The latest Vercel deployment returned by the API is a **READY Production deployment from 14 November 2026**, built from commit `62e152d3a1d834416a4a307a279a9403298fb18f`. The application source snapshot reviewed for this report was `dd5e629...`; subsequent commits `c6f37fd...` and `6837b58...` only updated migration documentation and the neutral `.env.example` URL placeholder, without changing application source. None of these later snapshots has been deployed to Vercel. The read-only API did not expose a reliable current pause flag, Root Directory, Ignored Build Step or dashboard Git-auto-deploy state. Do not infer those settings or create a deployment to test them.
 
 ## Verified positives
 
@@ -78,6 +78,13 @@ The read-only Vercel project API did not expose Root Directory, Ignored Build St
 - Git auto-deploy and all Deploy Hooks remain disabled until release is authorized.
 - Ignore Build Step is either deliberately unset or points to the reviewed script from the correct working directory. Vercel runs this script from the selected Root Directory; no live configuration was verified.
 - SSO/protection and all production/preview domains are reviewed; no domain alias or DNS changes are included in this task.
+
+
+### 8. Account Usage and suspension state — unverified
+
+- The read-only team response returned the team identity but did not expose CPU/Fluid Active Usage or a reliable pause/suspension flag. The project response exposed `live=false`, which is not sufficient by itself to prove the cause or current suspension state.
+- A read-only billing-charges request for 1–15 December 2026 returned `costs_not_found`; no usage or charge totals were available from that endpoint. No plan, billing or usage setting was changed.
+- Therefore this review confirms the linked team is still Hobby but **cannot confirm that the historical Fluid Active CPU pause has fully cleared**. Check the Vercel Dashboard's Team Usage/Billing and project deployment status directly before authorizing any build or deployment. Do not create a deployment as a test.
 
 ## Required gates, in order
 
