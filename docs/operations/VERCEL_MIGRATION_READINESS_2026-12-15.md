@@ -2,7 +2,8 @@
 
 **Review date:** 15 December 2026  
 **Repository:** `NExB7R/EAH`  
-**Current main:** `dd5e62950621b9b5d00fec113a5c33aa9f77444d`  
+**Current main (documentation-only successor):** `c6f37fd1a837632e97b6ff67965a5d245aa0f2c0`  
+**Application source snapshot reviewed:** `dd5e62950621b9b5d00fec113a5c33aa9f77444d`  
 **Latest independently verified application code:** `34b0a47f6560815a3aa0695143a4134cee22553c`  
 **Vercel project:** `eah` — `prj_Wat1k5gK0vWXRi0n9bMhpQD20j9T`  
 **Vercel team:** `eah-74a0` — `team_UtR0uW1NJ2xDMLQNLB8KTBA4`
@@ -13,7 +14,7 @@
 
 The owner-reported Vercel return date has passed. A read-only inventory confirms that the team is still on **Hobby**. Vercel's current Terms/Fair Use restrict Hobby to personal/non-commercial use. EAH is designed as a business discovery/marketing product with intended advertising and paid packages. Re-enabling an account or restoring usage does not make Hobby a valid commercial production plan. No upgrade, Pro trial, credit purchase or spend was initiated.
 
-The latest Vercel deployment returned by the API is a **READY Production deployment from 14 November 2026**, built from commit `62e152d3a1d834416a4a307a279a9403298fb18f`. Current `main` has advanced to `dd5e629...`; it has not been deployed to Vercel. The read-only API did not expose a reliable current pause flag, Root Directory, Ignored Build Step or dashboard Git-auto-deploy state. Do not infer those settings or create a deployment to test them.
+The latest Vercel deployment returned by the API is a **READY Production deployment from 14 November 2026**, built from commit `62e152d3a1d834416a4a307a279a9403298fb18f`. The application source snapshot reviewed for this report was `dd5e629...`; a later documentation-only commit `c6f37fd...` added this report and a neutral `.env.example` URL placeholder, without changing application code. Neither snapshot has been deployed to Vercel. The read-only API did not expose a reliable current pause flag, Root Directory, Ignored Build Step or dashboard Git-auto-deploy state. Do not infer those settings or create a deployment to test them.
 
 ## Verified positives
 
