@@ -1,10 +1,10 @@
-# EAH hosting and release policy — reviewed 2026-12-13
+# EAH hosting and release policy — reviewed 2026-12-15
 
 ## Purpose and current state
 
-EAH remains pre-launch. Netlify Free is the temporary, private QA runtime for the `main` branch. Vercel is retained as the intended next host, but its Hobby team was paused for Fluid Active CPU fair-use from 15 November 2026 until the owner-supplied expected unpause time of **00:00 Cairo time on 15 December 2026**.
+EAH remains pre-launch. Netlify Free is the temporary, private QA runtime for the `main` branch. The owner-reported Vercel return date (15 December 2026, 00:00 Cairo) has passed. A read-only recheck confirms that the linked team remains on **Hobby**; the project API did not expose a reliable current pause flag. The latest deployment returned by the API is still a READY Production deployment from 14 November 2026, built from SHA `62e152d3a1d834416a4a307a279a9403298fb18f`, which is behind current main.
 
-The expected unpause is an account/Usage recheck only. It does not authorize a Vercel build, Preview, Production deployment, migration, domain alias, DNS change, or public launch.
+This recheck is not deployment permission. It does not authorize a Vercel build, Preview, Production deployment, migration, domain alias, DNS change, plan upgrade, or public launch. Current blockers are tracked in `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`.
 
 ## Non-negotiable release controls
 
@@ -90,3 +90,15 @@ The expected unpause is an account/Usage recheck only. It does not authorize a V
 - Cloudinary is currently wired into image/audio upload, URL transformation, CSP and Service Worker paths, but `docs/PALESTINE_POLICY.md` classifies its replacement as P0 and temporary-only. Do not deepen Cloudinary coupling by implementing new direct-upload functionality to Cloudinary as the migration fix.
 - The storage destination is not yet approved. Garage and SeaweedFS are research candidates only; both require ownership/region/security/backup/restore/cost and operational review. Implement upload compatibility through a provider-neutral adapter and an owner-approved S3-compatible target only after selection.
 - Preserve existing Cloudinary URLs during the transition until assets and all stored references have migrated and rollback is tested. No bucket creation, asset transfer, new storage vendor, credentials or DNS changes in this preflight.
+
+## Vercel return recheck — 15 December 2026
+
+- Read-only Vercel API confirms team `eah-74a0` remains on Hobby; project `eah` is linked to `NExB7R/EAH`. The returned latest deployment is READY but dates to 14 November 2026 and uses SHA `62e152d3a1d834416a4a307a279a9403298fb18f`, while current main is `dd5e62950621b9b5d00fec113a5c33aa9f77444d`.
+- The environment inventory contains 35 records / 20 unique keys. No secret values were decrypted. `SUPABASE_SERVICE_ROLE_KEY` is targeted to Production, Preview and Development; the values were not compared, so non-production isolation is unverified and Preview/Development remain blocked pending dedicated QA credentials. `NEXT_PUBLIC_SITE_URL` targets Preview and Production and currently resolves to `https://eah-sq.vercel.app` in both scopes.
+- Root Directory and Ignored Build Step could not be verified through the read-only API. The Git deployment lock exists in `web/vercel.json`, but no post-guard deployment proves its live dashboard state. Keep auto-deploy and Deploy Hooks off.
+- Current source upload caps exceed the 4.5 MB Vercel Function request limit on order, comment, activity-image and transcription routes. The 20 MiB beta needs 4 GB Performance memory and Node runtime; it is not available on Hobby, and current Middleware is Edge-based. No upload fix or beta opt-in has been approved.
+- The seven current Cron definitions are daily and within the documented 100/project definition limit. They do not replace page-triggered global order housekeeping; moving those operations off page requests needs a cadence that preserves delivery timing and atomic reminder claims.
+- The code-level Quality Gate/CodeQL/Invariants/Context Map/Public UI Smoke results are recorded in the migration readiness report. RLS/pgTAP remains skipped, not passed.
+- No deployment, environment edit, project setting, billing action, DNS, database write, migration or provider-object operation was performed in this recheck.
+
+See `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`.

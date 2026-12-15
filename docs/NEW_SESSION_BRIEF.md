@@ -1,3 +1,15 @@
+## Vercel return recheck — 2026-12-15
+
+- Linked team `eah-74a0` still uses Hobby; latest API deployment is READY but from 14 Nov 2026 on old SHA `62e152d3a1d834416a4a307a279a9403298fb18f`. Current main: `dd5e62950621b9b5d00fec113a5c33aa9f77444d`.
+- Hobby is a no-go for public/commercial EAH under current Vercel Terms/Fair Use. No plan/trial/payment or deployment action.
+- Upload API limits exceed Vercel's 4.5 MB default. 20 MiB beta needs 4 GB Performance memory and Node runtime; not a Hobby solution.
+- `SUPABASE_SERVICE_ROLE_KEY` is listed for Production, Preview and Development. Values were not compared; no separate QA Supabase is verified. Preview/Development remain blocked.
+- Global order housekeeping runs on buyer/merchant/admin requests, and reminder send/mark has a concurrency race. Do not remove page behavior until a higher-frequency approved scheduler and atomic QA-tested claims are ready.
+- Seven daily Cron definitions are within current count/frequency limits. Dashboard Root Directory/Ignore Step/Git protection settings remain unverified.
+- Full decision gates: `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`. RLS/pgTAP remains skipped, not passed.
+
+---
+
 ## New-maintainer/continuity foundation — 2026-12-14
 
 - Read DEVELOPER_HANDBOOK.md for code onboarding, PROJECT_CONTINUITY.md for successor/ownership/recovery, and DATABASE_MIGRATION_LEDGER.md before any SQL.

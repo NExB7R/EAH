@@ -1,3 +1,17 @@
+## Vercel migration readiness recheck — 2026-12-15
+
+- Current main: `dd5e62950621b9b5d00fec113a5c33aa9f77444d`; latest independently verified application code: `34b0a47f6560815a3aa0695143a4134cee22553c`.
+- Linked Vercel team `eah-74a0` remains Hobby. The API's latest deployment is READY but was built on 14 Nov 2026 from old SHA `62e152d3a1d834416a4a307a279a9403298fb18f`. Hobby is not an approved commercial EAH Production target under current Terms/Fair Use. No upgrade/trial/spend or deploy was initiated.
+- Upload routes exceed the default 4.5 MB request body limit; 20 MiB beta requires 4 GB Performance memory and Node runtime, while current Middleware is Edge-based. Do not lower file-size caps silently or opt into the beta.
+- Vercel env inventory is metadata only: 35 records / 20 names. `SUPABASE_SERVICE_ROLE_KEY` targets Production, Preview and Development; values were not compared. No isolated QA Supabase project is verified, so Preview/Development must remain blocked until dedicated QA credentials are configured and the production key is removed from non-production targets.
+- Seven current Cron definitions are daily and within the 100/project limit. However, global order housekeeping still runs from buyer/merchant/admin page requests, and notification send/mark operations have an overlap race. A proper scheduled/atomic replacement needs a cadence faster than Hobby's once-daily minimum and real isolated QA verification.
+- Root Directory, dashboard Ignored Build Step, Git auto-deploy/Deploy Hook state and target-specific Preview protection were not exposed by the read-only project API. The repository guard exists in `web/vercel.json` but has not been proven active by a post-guard deployment.
+- `web/.env.example` now uses `https://your-domain.example` rather than a Netlify-specific placeholder.
+- Read `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md` before the next step. It defines sequential blockers and approvals.
+- No Vercel build, Preview, Production deploy, project/env/billing/domain/DNS change, Supabase mutation/migration, Cloudinary object operation or public release was performed.
+
+---
+
 ## Business-media ambiguous-write confirmation hand-off — 2026-12-14
 
 - Verified code SHA: `34b0a47f6560815a3aa0695143a4134cee22553c`.

@@ -1,6 +1,6 @@
 # EAH — Resource Budget & Incident Policy
 
-**آخر مراجعة:** 13 ديسمبر 2026  
+**آخر مراجعة:** 15 ديسمبر 2026  
 **قاعدة الإنفاق:** لا ترقية، أو شراء رصيد، أو Auto-recharge، أو مورد مدفوع، أو نشر Production دون طلب صريح من المالك.
 
 ## 1. حدود الاستضافة الحالية
@@ -80,3 +80,13 @@
 - Vercel Terms of Service: https://vercel.com/legal/terms ; Fair Use Guidelines: https://vercel.com/docs/limits/fair-use-guidelines (Hobby is personal/non-commercial).
 - Netlify Free plan: https://www.netlify.com/pricing/ ; official commercial-use FAQ: https://answers.netlify.com/t/can-i-use-netlifys-free-plan-for-commercial-projects/ (300 credits/month, no auto-recharge, service may pause at limit).
 - Vercel Function limits: https://vercel.com/docs/functions/limitations (4.5 MB request and response body default; larger request beta requires 4 GB Performance memory).
+
+## 8. Vercel return recheck — 15 December 2026
+
+- Read-only Vercel state confirms the linked team remains Hobby. The latest deployment returned by the API is READY from 14 November 2026 on SHA `62e152d3a1d834416a4a307a279a9403298fb18f`; current main is newer. The API did not expose a reliable current pause flag. No deploy/Preview or project setting was changed.
+- Hobby remains personal/non-commercial only. EAH's intended ads/paid packages mean the linked plan is not a commercial Production go-ahead. No upgrade, trial, billing change or credit purchase.
+- Current source request bodies exceed Vercel's 4.5 MB default on order, comment, business-image and transcription routes. The 20 MiB public beta requires 4 GB Performance memory and Node runtime; Hobby is capped at 2 GB and Edge remains at 4.5 MB. The private order-attachment route is streaming/Range-aware but 5 MiB response playback must be verified under Vercel.
+- Vercel env metadata: 35 records / 20 names; no values decrypted. `SUPABASE_SERVICE_ROLE_KEY` is targeted to Production, Preview and Development, but values were not compared. No independent QA Supabase is verified; Preview/Development stay blocked.
+- Seven current Cron definitions are daily and fit the 100/project count and Hobby once-per-day frequency. They do not replace the current page-triggered order housekeeping. That housekeeping and the non-atomic reminder send/mark sequence need a scheduler with sufficient cadence and a database-side idempotency/claim design, validated on isolated QA.
+- Dashboard Root Directory, Ignore Build Step, Git auto-deploy and Deploy Hook state remain unverified by the read-only project API. Keep the repository deployment lock and don't create a deployment just to check the dashboard.
+- Full review: `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`.

@@ -1,3 +1,16 @@
+## [2026-12-15] EAH-039 — Vercel return recheck and migration gates
+
+- Read-only Vercel inventory confirms the linked team remains Hobby and the latest returned Production deployment is READY from 14 November 2026 at SHA `62e152d3a1d834416a4a307a279a9403298fb18f`; current main is `dd5e62950621b9b5d00fec113a5c33aa9f77444d`.
+- Hobby is not an approved public/commercial EAH target under current Vercel Terms/Fair Use. No plan change, trial, spend or deployment was initiated.
+- Environment metadata only: 35 records / 20 unique names. `SUPABASE_SERVICE_ROLE_KEY` targets Production, Preview and Development; values were not decrypted or compared, so non-production isolation is unverified. Preview remains blocked without a dedicated Supabase QA project/key.
+- Confirmed upload contracts exceed Vercel's 4.5 MB Function body limit on order, comment, activity-image and transcription routes. The 20 MiB beta requires 4 GB Performance memory and Node runtime; it is not a Hobby workaround. No body-size limits or providers were changed.
+- Identified request-triggered global order housekeeping and a non-atomic reminder send/mark race as separate runtime risks. No behaviour was removed without a scheduler/atomic QA replacement.
+- Updated `web/.env.example` to use a provider-neutral `NEXT_PUBLIC_SITE_URL` placeholder. No actual provider variables were read/modified.
+- Full decision and gates: `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`.
+- No Vercel deploy/Preview/build, project/env/billing/alias/DNS change, Supabase write/migration, Cloudinary operation, or production release occurred.
+
+---
+
 ## [2026-12-14] EAH-038 — confirm ambiguous business-media writes
 
 - Hardened `POST /api/admin/upload-business-image` and `POST /api/merchant/upload-business-image`: update existing canonical rows using compare-and-set on the previously read pointer and row scope.

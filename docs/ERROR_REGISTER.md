@@ -1,3 +1,44 @@
+## HOST-VERCEL-RETURN-RECHECK-01 — 2026-12-15
+
+**Priority: P1 — OPEN / COMMERCIAL AND RUNTIME GO-NO-GO.**
+
+- The read-only Vercel team inventory after the owner-reported return date still shows the linked `eah-74a0` team on Hobby. The latest deployment returned by the API remains READY from 14 November 2026 on SHA `62e152d3a1d834416a4a307a279a9403298fb18f`; current main is newer.
+- Hobby is restricted to personal/non-commercial use under current Vercel Terms/Fair Use. EAH's intended advertising and paid packages make this plan ineligible for public/commercial Production unless Vercel gives written approval for this exact use. No upgrade, trial, purchase or billing change is authorized.
+- This is not a deployment failure diagnosis. No Vercel build, Preview, redeploy, project setting, billing, DNS or environment mutation was performed. See `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`.
+
+---
+
+## HOST-VERCEL-PREVIEW-SERVICE-ROLE-SCOPE-01 — 2026-12-15
+
+**Priority: P1 — OPEN / PREVIEW AND DEVELOPMENT ISOLATION BLOCKER.**
+
+- Read-only Vercel metadata lists `SUPABASE_SERVICE_ROLE_KEY` for Production, Preview and Development. No secret value was decrypted or compared, so the inventory does not prove whether the three records contain the same or different values.
+- No dedicated non-production Supabase project is currently verified. Preview/Development must not run until a QA project and distinct QA service-role key exist, the primary production key is removed from non-production targets, and all other environment scopes are reviewed.
+- `NEXT_PUBLIC_SITE_URL` targets Preview and Production and currently has the Production origin `https://eah-sq.vercel.app` in both scopes. Give an approved Preview its own canonical origin before running it.
+- Do not widen fixture preview allowlists or point Preview/Development at the primary EAH database. No environment settings were changed.
+
+---
+
+## HOST-ORDER-HOUSEKEEPING-REQUEST-TRIGGER-01 — 2026-12-15
+
+**Priority: P2 — OPEN / RESOURCE AND AUTHORITY BOUNDARY.**
+
+- `autoDeliverDueOrders()` and `sendFeedbackReminders()` perform cross-business maintenance using the Service Role and are invoked during buyer, merchant and admin order-page rendering. `expireStaleOrders()` also runs on merchant/admin order views, and the admin dashboard starts global expiry/auto-delivery work.
+- Normal page visits can therefore trigger global due-order scans, updates, reaction writes and notification work. This is a plausible source of avoidable Function/Active CPU, not a proven cause of the historical Hobby CPU pause and not evidence of unauthorized order-data disclosure.
+- Do not remove the page-triggered calls until a scheduled replacement preserves order-delivery/expiry/reminder timing. Hobby schedules can run no more than once daily, which is insufficient to replace the current timing without a product change. A more frequent schedule requires an approved eligible plan or separate scheduler.
+- Tests for concurrent runs, idempotency and exact notification timing must use an isolated Supabase QA project. No DB change or code removal was performed.
+
+---
+
+## HOST-REMINDER-CLAIM-IDEMPOTENCY-01 — 2026-12-15
+
+**Priority: P2 — OPEN / DUPLICATE-NOTIFICATION RACE.**
+
+- Review reminders and order feedback reminders use a read/check → send notification → mark-sent sequence. Overlapping requests can both pass the initial check and send duplicate notifications before either write completes.
+- The send/mark flow needs an atomic DB-side claim/idempotency operation or durable outbox, with retry and failure handling. This requires a reviewed migration/RPC and concurrent pgTAP tests in isolated QA. Do not add a claim migration or alter the live database during host preparation.
+
+---
+
 ## BUSINESS-MEDIA-WRITE-CONFIRMATION-01 — 2026-12-14
 
 **Priority: P2 — FIXED IN CODE / CI VERIFIED ON `34b0a47f6560815a3aa0695143a4134cee22553c`; EMPTY-SET CONCURRENT INSERT SERIALIZATION REMAINS OPEN.**
@@ -234,12 +275,12 @@
 
 ---
 
-## HOST-ENV-EXAMPLE-SITEURL-01 — 2026-12-13
+## HOST-ENV-EXAMPLE-SITEURL-01 — 2026-12-15
 
-**الأولوية: P3 — الحالة: OPEN / DOCUMENTATION CLEANUP.**
+**Priority: P3 — FIXED IN SOURCE / DOCUMENTATION.**
 
-- `web/.env.example` contains a placeholder `NEXT_PUBLIC_SITE_URL=https://your-netlify-branch-preview.netlify.app`. It is not a credential, but can mislead a Vercel setup and override Vercel system URL detection because the app prioritizes `NEXT_PUBLIC_SITE_URL`.
-- No change made because editing `web/` may trigger Netlify build; update placeholder to a neutral example in the next reviewed application commit and validate host-specific canonical URLs.
+- `web/.env.example` previously used a Netlify-specific `NEXT_PUBLIC_SITE_URL` placeholder, which could mislead Vercel or local environment setup because the application prioritizes this variable for canonical URL construction.
+- Replaced it with the neutral example `https://your-domain.example`. This changes no live provider variable, canonical URL or host setting.
 
 ---
 
