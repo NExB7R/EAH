@@ -15,7 +15,8 @@ export const dynamic = 'force-dynamic'
 // is synchronized for cards and legacy consumers.
 // ═══════════════════════════════════════════════════════════
 
-const MAX_SIZE = 5 * 1024 * 1024
+const MAX_SIZE = 4 * 1024 * 1024
+const MAX_REQUEST_SIZE = MAX_SIZE + 256 * 1024
 const MAX_CANONICAL_MEDIA_BATCH = 1000
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 const ALLOWED_CATEGORIES = ['logo', 'cover'] as const
@@ -86,7 +87,7 @@ export async function POST(req: NextRequest) {
   }
 
   const contentLength = Number(req.headers.get('content-length') ?? '0')
-  if (Number.isFinite(contentLength) && contentLength > MAX_SIZE + 512 * 1024) {
+  if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_SIZE) {
     return jsonError('حجم الطلب أكبر من المسموح', 413)
   }
 
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
   }
   if (!ALLOWED_TYPES.includes(file.type)) return jsonError('الصيغة مش مدعومة', 400)
   if (file.size <= 0 || file.size > MAX_SIZE) {
-    return jsonError('الحجم لازم يكون أكبر من صفر وأقل من 5MB', 400)
+    return jsonError('حجم الصورة بعد التحسين لازم يكون أكبر من صفر وأقل من 4MB', 400)
   }
 
   // Resolve server credentials before uploading so a missing service-role key

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { prepareBusinessImageUpload } from '@/lib/business-image-upload'
 import { AlertIcon } from '@/components/icons'
 import styles from './edit.module.css'
 
@@ -21,8 +22,9 @@ export default function ImageUploader({ category, initialUrl, label, aspect }: P
     setError(null)
     setPending(true)
     try {
+      const uploadFile = await prepareBusinessImageUpload(file)
       const fd = new FormData()
-      fd.append('file', file)
+      fd.append('file', uploadFile)
       fd.append('category', category)
       const res = await fetch('/api/merchant/upload-business-image', {
         method: 'POST',
@@ -34,8 +36,8 @@ export default function ImageUploader({ category, initialUrl, label, aspect }: P
       } else if (data.url) {
         setUrl(data.url)
       }
-    } catch {
-      setError('فشل الاتصال')
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'فشل الاتصال')
     } finally {
       setPending(false)
       if (inputRef.current) inputRef.current.value = ''
@@ -70,7 +72,7 @@ export default function ImageUploader({ category, initialUrl, label, aspect }: P
         ) : (
           <div className={styles.imagePlaceholder}>
             <span>اضغط لاختيار صورة</span>
-            <small>JPG / PNG / WebP — حتى 5MB</small>
+            <small>JPG / PNG / WebP — حتى 5MB، تحسين تلقائي قبل الرفع</small>
           </div>
         )}
       </div>

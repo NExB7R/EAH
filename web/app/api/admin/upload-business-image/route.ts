@@ -14,7 +14,9 @@ export const dynamic = 'force-dynamic'
 // Handles logo/cover (single) + menu/gallery (multi) + URL paste.
 // ═══════════════════════════════════════════════════════════
 
-const MAX_SIZE = 5 * 1024 * 1024
+const MAX_SIZE = 4 * 1024 * 1024
+const MAX_REQUEST_SIZE = MAX_SIZE + 256 * 1024
+const MAX_REMOTE_IMAGE_SIZE = 5 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 const ALLOWED_CATEGORIES = ['logo', 'cover', 'menu', 'gallery'] as const
 const MAX_BUSINESS_MEDIA_DELETE_BATCH = 1000
@@ -77,7 +79,7 @@ export async function POST(req: NextRequest) {
   }
 
   const declaredLength = Number(req.headers.get('content-length') ?? '0')
-  if (Number.isFinite(declaredLength) && declaredLength > MAX_SIZE + 512 * 1024) {
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_SIZE) {
     return NextResponse.json({ error: 'حجم الطلب أكبر من المسموح' }, { status: 413 })
   }
 
@@ -117,7 +119,7 @@ export async function POST(req: NextRequest) {
     }
     if (fileRaw.size <= 0 || fileRaw.size > MAX_SIZE) {
       return NextResponse.json(
-        { error: 'الحجم لازم يكون أكبر من صفر وأقل من 5MB' },
+        { error: 'حجم الصورة بعد التحسين لازم يكون أكبر من صفر وأقل من 4MB' },
         { status: 400 },
       )
     }
@@ -130,7 +132,7 @@ export async function POST(req: NextRequest) {
     if (!url.toLowerCase().startsWith('https://')) {
       return NextResponse.json({ error: 'الرابط لازم يكون HTTPS آمن' }, { status: 400 })
     }
-    const result = await uploadRemoteImage(url, folder, MAX_SIZE)
+    const result = await uploadRemoteImage(url, folder, MAX_REMOTE_IMAGE_SIZE)
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 })
     finalUrl = result.url
   } else {

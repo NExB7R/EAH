@@ -311,4 +311,24 @@ describe('POST /api/merchant/upload-business-image', () => {
     expect(payload).toMatchObject({ ok: true, mediaId: 'inserted-media' })
     expect(deleteImageMock).not.toHaveBeenCalled()
   })
+  it('rejects image files above the Vercel-safe compressed payload limit', async () => {
+    const request = makeRequest()
+    const form = new FormData()
+    form.set('file', new File([new Uint8Array(4 * 1024 * 1024 + 1)], 'large.webp', { type: 'image/webp' }))
+    form.set('category', 'cover')
+    request.formData = vi.fn().mockResolvedValue(form)
+
+    const response = await POST(request)
+    expect(response.status).toBe(400)
+    expect(uploadImageMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects multipart requests above the Vercel-safe body budget', async () => {
+    const request = makeRequest()
+    request.headers = new Headers({ 'content-length': String(4 * 1024 * 1024 + 256 * 1024 + 1) })
+    const response = await POST(request)
+    expect(response.status).toBe(413)
+    expect(uploadImageMock).not.toHaveBeenCalled()
+  })
+
 })

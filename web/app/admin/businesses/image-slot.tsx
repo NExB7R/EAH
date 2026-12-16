@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { prepareBusinessImageUpload } from '@/lib/business-image-upload'
 import { AlertIcon } from '@/components/icons'
 import styles from './business-form.module.css'
 
@@ -43,8 +44,9 @@ export default function ImageSlot({
     setError(null)
     setPending(true)
     try {
+      const uploadFile = await prepareBusinessImageUpload(file)
       const fd = new FormData()
-      fd.append('file', file)
+      fd.append('file', uploadFile)
       fd.append('category', category)
       fd.append('businessId', businessId)
       const res = await fetch('/api/admin/upload-business-image', { method: 'POST', body: fd })
@@ -59,8 +61,8 @@ export default function ImageSlot({
       } else {
         apply(json.url)
       }
-    } catch {
-      setError('فشل الاتصال')
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'فشل الاتصال')
     } finally {
       setPending(false)
     }
@@ -162,7 +164,7 @@ export default function ImageSlot({
         <>
           <div className={`${styles.imageBox} ${aspect === 'square' ? styles.imageBoxSquare : ''}`}>
             <span className={styles.imageBoxText}>اختر طريقة الرفع</span>
-            <span className={styles.hint}>JPG / PNG / WebP — حتى 5MB</span>
+            <span className={styles.hint}>JPG / PNG / WebP — حتى 5MB، تحسين تلقائي قبل الرفع</span>
             {pending && (
               <div className={styles.uploadProgress}>
                 <span>جاري الرفع…</span>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { prepareBusinessImageUpload } from '@/lib/business-image-upload'
 import { AlertIcon, CloseIcon, PlusIcon } from '@/components/icons'
 import styles from './business-form.module.css'
 
@@ -67,10 +68,12 @@ export default function ImageGrid({
     setError(null)
     setPending(true)
     let failed = 0
+    let firstError: string | null = null
     for (const file of files) {
       try {
+        const uploadFile = await prepareBusinessImageUpload(file)
         const fd = new FormData()
-        fd.append('file', file)
+        fd.append('file', uploadFile)
         fd.append('category', category)
         fd.append('businessId', businessId)
         const res = await fetch('/api/admin/upload-business-image', { method: 'POST', body: fd })
@@ -85,12 +88,13 @@ export default function ImageGrid({
         } else {
           add({ id: json.mediaId, url: json.url })
         }
-      } catch {
+      } catch (error) {
         failed++
+        if (!firstError && error instanceof Error) firstError = error.message
       }
     }
     if (failed > 0) {
-      setError(failed === files.length ? 'فشل رفع الصور' : `فشل رفع ${failed} من ${files.length}`)
+      setError(firstError ?? (failed === files.length ? 'فشل رفع الصور' : `فشل رفع ${failed} من ${files.length}`))
     }
     setPending(false)
   }
