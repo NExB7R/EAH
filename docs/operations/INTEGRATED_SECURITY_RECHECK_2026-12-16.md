@@ -77,7 +77,7 @@ Prepared fix:
 - `web/supabase/tests/security-definer-rpc-boundaries.test.sql` adds 12 privilege assertions (targeted test plan is now 51).
 - The QA workflow allowlist applies this only after `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`, which adds the non-QA parent guard to the RPC.
 
-This is source-only. The current production ACLs still allow direct writes until a separately approved migration is applied; no production privilege was changed.
+This is source-only. The current production ACLs still allow direct writes until a separately approved migration is applied; no production privilege was changed. An additional migration, `web/supabase/migrations/20261216123000_make_start_chat_idempotent_under_concurrency.sql`, now uses the unique `(business_id, customer_id)` constraint plus a row lock to reuse the same chat when two first-contact requests race; one pgTAP assertion covers the behavior. The targeted test plan is now 52.
 
 ### P1 — First published logo/cover uniqueness is not atomic yet
 
