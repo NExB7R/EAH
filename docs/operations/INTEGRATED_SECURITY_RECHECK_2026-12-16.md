@@ -66,6 +66,19 @@ Source migration:
 
 The source migration adds the non-QA parent predicates and also serializes partner invitation accept/reject transitions with row locks and pending-state rechecks. It is not recorded as applied in the primary database.
 
+### P1 — Direct chat/message writes bypass the validated RPC
+
+Live catalog inspection found `authenticated` had direct `INSERT` and `UPDATE` privileges on both `public.chats` and `public.messages`. RLS was enabled, but the permissive policies still allowed a registered customer to insert a chat by setting `customer_id = auth.uid()` without requiring the parent activity to be public/non-QA. A participant could also update their chat row while keeping their own `customer_id`, including changing its `business_id`. The message insert policy only tied `sender_id` to the caller and required chat participation; it did not enforce the business visibility rule or the validation contract in `start_chat`.
+
+No direct `chats`/ `messages` table-write callsite was found in application source; the intended writer is `public.start_chat(uuid,text)`.
+
+Prepared fix:
+- `web/supabase/migrations/20261216122000_make_chat_writes_rpc_only.sql` revokes `INSERT` and `UPDATE` from `PUBLIC`, `anon`, and `authenticated` on both tables, retaining participant `SELECT` and trusted `service_role` writes.
+- `web/supabase/tests/security-definer-rpc-boundaries.test.sql` adds 12 privilege assertions (targeted test plan is now 51).
+- The QA workflow allowlist applies this only after `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`, which adds the non-QA parent guard to the RPC.
+
+This is source-only. The current production ACLs still allow direct writes until a separately approved migration is applied; no production privilege was changed.
+
 ### P1 — First published logo/cover uniqueness is not atomic yet
 
 The live `business_media` table currently has a primary-key index and a `business_id` index, but no unique partial index enforcing one published `logo` and one published `cover` per activity. The first-record concurrency race remains open.
