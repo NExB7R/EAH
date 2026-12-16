@@ -7,8 +7,10 @@ export type PreviewDatabaseEnvironment = {
   allowedProjectRef?: string
 }
 
+/** Accept only a canonical HTTPS URL for a Supabase project. */
 export function getSupabaseProjectRef(value: string | undefined): string | null {
   if (!value?.trim()) return null
+
   try {
     const url = new URL(value)
     if (
@@ -22,7 +24,7 @@ export function getSupabaseProjectRef(value: string | undefined): string | null 
     ) {
       return null
     }
-        url.pathname !== '/' || url.search || url.hash) return null
+
     const match = url.hostname.toLowerCase().match(/^([a-z0-9]{20})\.supabase\.co$/)
     return match?.[1] ?? null
   } catch {
@@ -30,13 +32,21 @@ export function getSupabaseProjectRef(value: string | undefined): string | null 
   }
 }
 
+/**
+ * Vercel Preview is allowed to use only the isolated EAH QA project.
+ * The primary EAH project is rejected explicitly, even if misconfigured
+ * as the allow-listed project ref.
+ */
 export function getVercelPreviewDatabaseError({
   vercelEnv,
   supabaseUrl,
   allowedProjectRef,
 }: PreviewDatabaseEnvironment): string | null {
   if (vercelEnv !== 'preview') return null
-  if (!allowedProjectRef?.trim()) return 'Vercel Preview requires EAH_QA_ALLOWED_PROJECT_REF.'
+
+  if (!allowedProjectRef?.trim()) {
+    return 'Vercel Preview requires EAH_QA_ALLOWED_PROJECT_REF.'
+  }
 
   const configuredRef = allowedProjectRef.trim().toLowerCase()
   if (
@@ -47,19 +57,27 @@ export function getVercelPreviewDatabaseError({
   }
 
   const actualRef = getSupabaseProjectRef(supabaseUrl)
-  if (!actualRef) return 'Vercel Preview requires a canonical HTTPS Supabase project URL.'
+  if (!actualRef) {
+    return 'Vercel Preview requires a canonical HTTPS Supabase project URL.'
+  }
+
   if (actualRef === EAH_PRIMARY_SUPABASE_PROJECT_REF) {
     return 'Vercel Preview cannot connect to the primary EAH database.'
   }
+
   if (actualRef !== configuredRef) {
     return 'Vercel Preview Supabase URL does not match the approved QA project ref.'
   }
+
   return null
 }
 
+/** Fail the build/runtime rather than silently falling back to Production. */
 export function assertVercelPreviewDatabaseIsIsolated(
   environment: PreviewDatabaseEnvironment,
 ): void {
   const error = getVercelPreviewDatabaseError(environment)
-  if (error) throw new Error('EAH Preview database isolation: ' + error)
+  if (error) {
+    throw new Error('EAH Preview database isolation: ' + error)
+  }
 }
