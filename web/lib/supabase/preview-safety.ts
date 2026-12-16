@@ -11,9 +11,19 @@ export function getSupabaseProjectRef(value: string | undefined): string | null 
   if (!value?.trim()) return null
   try {
     const url = new URL(value)
-    if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+    if (
+      url.protocol !== 'https:' ||
+      url.username ||
+      url.password ||
+      url.port ||
+      url.pathname !== '/' ||
+      url.search ||
+      url.hash
+    ) {
+      return null
+    }
         url.pathname !== '/' || url.search || url.hash) return null
-    const match = url.hostname.toLowerCase().match(/^([a-z0-9]{20})\\.supabase\\.co$/)
+    const match = url.hostname.toLowerCase().match(/^([a-z0-9]{20})\.supabase\.co$/)
     return match?.[1] ?? null
   } catch {
     return null
@@ -29,8 +39,10 @@ export function getVercelPreviewDatabaseError({
   if (!allowedProjectRef?.trim()) return 'Vercel Preview requires EAH_QA_ALLOWED_PROJECT_REF.'
 
   const configuredRef = allowedProjectRef.trim().toLowerCase()
-  if (configuredRef === EAH_PRIMARY_SUPABASE_PROJECT_REF ||
-      configuredRef !== EAH_REQUIRED_QA_PROJECT_REF) {
+  if (
+    configuredRef === EAH_PRIMARY_SUPABASE_PROJECT_REF ||
+    configuredRef !== EAH_REQUIRED_QA_PROJECT_REF
+  ) {
     return 'Vercel Preview is not allow-listed for the approved EAH QA project.'
   }
 
@@ -45,7 +57,9 @@ export function getVercelPreviewDatabaseError({
   return null
 }
 
-export function assertVercelPreviewDatabaseIsIsolated(environment: PreviewDatabaseEnvironment): void {
+export function assertVercelPreviewDatabaseIsIsolated(
+  environment: PreviewDatabaseEnvironment,
+): void {
   const error = getVercelPreviewDatabaseError(environment)
   if (error) throw new Error('EAH Preview database isolation: ' + error)
 }
