@@ -1,8 +1,8 @@
-# EAH hosting and release policy — reviewed 2026-12-15
+# EAH hosting and release policy — reviewed 2026-12-16
 
 ## Purpose and current state
 
-EAH remains pre-launch. Netlify Free is the temporary, private QA runtime for the `main` branch. The owner-reported Vercel return date (15 December 2026, 00:00 Cairo) has passed. A read-only recheck confirms that the linked team remains on **Hobby**; the project API did not expose a reliable current pause flag. The latest deployment returned by the API is still a READY Production deployment from 14 November 2026, built from SHA `62e152d3a1d834416a4a307a279a9403298fb18f`, which is behind current main.
+EAH remains pre-launch. The owner selected **Vercel as the primary intended private Preview host** on 16 December 2026; Netlify is only a temporary fallback. The linked Vercel team remains on **Hobby**. Current Vercel Terms restrict Hobby to personal/non-commercial use, so commercial EAH Preview and Production are not eligible until a Pro/Enterprise plan is active. The latest existing Vercel deployment returned by the API is still READY from 14 November 2026 on stale SHA `62e152d3a1d834416a4a307a279a9403298fb18f`. No Vercel or Netlify deployment was created as part of this preparation.
 
 This recheck is not deployment permission. It does not authorize a Vercel build, Preview, Production deployment, migration, domain alias, DNS change, plan upgrade, or public launch. Current blockers are tracked in `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`.
 
@@ -10,14 +10,14 @@ This recheck is not deployment permission. It does not authorize a Vercel build,
 
 - Do not create, trigger, promote, alias, or roll back a public Production deployment on any provider unless the owner explicitly requests public release.
 - Keep Vercel Git auto-deploy and GitHub Deploy Hooks disabled. The repository guard lives in `web/vercel.json` (`git.deploymentEnabled=false`, `github.enabled=false`).
-- No Vercel CLI deploy, Preview, redeploy, manual deployment or test deployment. The project has a historical Hobby deployment-rate incident in addition to the current Fluid Active CPU pause.
+- No Vercel CLI deploy, Preview, redeploy or manual deployment until the team has an eligible Pro/Enterprise plan, QA database backup/schema/RLS tests pass, and the owner explicitly authorizes one private Preview. Git-triggered deployment remains disabled; never deploy diagnostically.
 - Do not create Vercel sandboxes or other billable resources as a substitute for local/CI testing.
 - Do not upgrade a plan, enable paid add-ons, buy credits, enable auto-recharge, or alter billing.
 - No DNS, domain, alias, custom-domain or public-routing changes.
 - Do not mutate Supabase Auth, database, Storage, RLS, data or migrations as part of host preparation.
 - Keep all real credentials out of Git, documentation, chat, screenshots and logs.
 
-## Netlify temporary QA runtime
+## Netlify temporary fallback (not the primary Preview target)
 
 - Site: `eah-app`; private branch URL: `https://main--eah-app.netlify.app`.
 - App root/build base: `web/`; build command: `npm run build`; output: `.next`; Node build runtime: 22.
@@ -34,9 +34,11 @@ This recheck is not deployment permission. It does not authorize a Vercel build,
 - Project response showed `live=false`; latest deployment returned by the read-only inventory was Production READY on 14 November 2026. No newer Vercel deployment was observed during the 13 December preflight.
 - Keep Vercel deployment guards in `web/vercel.json`; do not rely on `live=false` alone as a release control.
 - Dashboard Root Directory, Ignored Build Step, environment target scopes and some build settings were not returned by the read-only project response. Verify them in the dashboard before a separately approved deployment. Expected Root Directory is `web/`; `web/scripts/ignore-vercel-build.sh` exists but is not proven to be configured in the dashboard.
-- A read-only environment inventory listed 35 variable records. No secret values were decrypted. `SUPABASE_SERVICE_ROLE_KEY` targets Production, Preview and Development; Preview/Development are blocked until an isolated QA project and dedicated QA service-role key are confirmed. Never expose the primary EAH Service Role key to a Preview or Development deployment.
-- `NEXT_PUBLIC_SITE_URL` takes precedence over Vercel's system URL variables in application canonical URL construction. Verify its actual Production value and target scopes securely before deployment; do not print or paste the value into Git/chat.
-- QA fixture display for buyer/merchant roles is explicitly bound to the exact private Netlify host in `web/lib/data/published-business-pool.ts`. A Vercel Preview will not inherit that access. Do not broaden the host allowlist or expose test fixtures on Vercel until an isolated QA environment and access policy are approved.
+- Environment scopes were safely narrowed on 16 December 2026 without decrypting or changing secret values. `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_SITE_URL` now target Production only.
+- Preview-only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `EAH_QA_ALLOWED_PROJECT_REF` point to the isolated `eah-qa` project (`qtuiklyvlboazwcgyvoz`). The QA Service Role key is not configured yet; the owner must add the QA-only key directly in Vercel Preview scope.
+- Source guard `web/lib/supabase/preview-safety.ts` fails closed at build and runtime if a Vercel Preview URL/ref does not match the approved QA Project Ref or points to the primary database. `SITE_URL` uses `VERCEL_URL` for Preview; Preview gets `X-Robots-Tag: noindex, nofollow, noarchive`.
+- Buyer/merchant QA fixture preview is enabled on Vercel only when the environment, exact Vercel deployment host, Supabase URL and allow-listed QA Project Ref all match. The exact private Netlify host remains available only as a fallback.
+- Other Preview provider variables (Upstash, Cloudinary, Turnstile, OpenRouter) have separate records from Production, but their values were not compared. Verify appropriate QA credentials before exercising rate limits, image uploads, AI or CAPTCHA.
 - Current source uses Node 24 in GitHub CI and Vercel, while Netlify builds on Node 22. Both satisfy Next.js 16's Node 20.9+ minimum. Keep the Vercel/CI match; do not change Node without a demonstrated incompatibility.
 - Seven Cron definitions are present in `web/vercel.json`; all are daily. Three separate definitions call the review-reminder path at 10:00, 15:00 and 20:00 UTC. No Hobby schedule violation is confirmed; leave schedules unchanged pending product/behavior review.
 
@@ -102,3 +104,8 @@ This recheck is not deployment permission. It does not authorize a Vercel build,
 - No deployment, environment edit, project setting, billing action, DNS, database write, migration or provider-object operation was performed in this recheck.
 
 See `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`.
+
+
+## Vercel-first private Preview status — 16 December 2026
+
+The owner selected Vercel as the primary Preview host. The team remains Hobby, so no deployment is allowed for commercial EAH until Pro/Enterprise is active. No deployment was created. The first Preview remains blocked by the missing QA Service Role key, verified private QA backup, complete reproducible schema baseline and RLS/pgTAP tests. See `VERCEL_PREVIEW_SETUP_2026-12-16.md`.
