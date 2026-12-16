@@ -425,7 +425,7 @@
 | `site-config.ts` | resolveSiteUrl, SITE_URL | — |
 | `social-share.ts` | buildSocialShareLinks | Build official web-share destinations. Instagram and TikTok use native sharing or copy fallback. |
 | `subscription-policy.ts` | SELLER_TRIAL_PLAN_CODE, isPendingSubscriptionRequestConflict, isMissingSellerTrialRpc, canStartSellerTrial, getSellerTrialDisplayDays | One-time seller trial policy shared by server actions and presentation. |
-| `supabase/preview-safety.ts` | EAH_PRIMARY_SUPABASE_PROJECT_REF, EAH_REQUIRED_QA_PROJECT_REF, getSupabaseProjectRef, getVercelPreviewDatabaseError, assertVercelPreviewDatabaseIsIsolated | — |
+| `supabase/preview-safety.ts` | EAH_PRIMARY_SUPABASE_PROJECT_REF, EAH_REQUIRED_QA_PROJECT_REF, getSupabaseProjectRef, getVercelPreviewDatabaseError, assertVercelPreviewDatabaseIsIsolated | Accept only a canonical HTTPS URL for a Supabase project. |
 | `supabase/public.ts` | createPublicClient | عميل عام للقراءات بدون auth |
 | `supabase/server.ts` | createClient | عميل السيرفر مع cookies (auth-aware) |
 | `supabase/service.ts` | createServiceClient | عميل service-role — bypass RLS |
