@@ -350,6 +350,10 @@ A separate aggregate-only inspection on 16 December found zero currently pending
 
 The same aggregate check found zero customer-location rows outside latitude/longitude bounds and zero rows with a null coordinate. The missing database range constraints remain a defense-in-depth follow-up, not evidence of currently malformed coordinates.
 
+### Private-schema API exposure requires confirmation
+
+The read-only catalog also found `USAGE` on schema `private` granted to both `anon` and `authenticated`. `authenticated` has EXECUTE on `private.has_role(uuid,app_role)`, `private.is_admin(uuid)`, and `private.has_business_permission(uuid,text,uuid)`; these SECURITY DEFINER helpers accept caller-supplied target IDs and return boolean role/permission results. `anon` has no EXECUTE on these three functions. The current project metadata available to this audit does not expose the PostgREST exposed-schema allowlist, so it is **not established** that these helpers are reachable over the Data API. Confirm that `private` is excluded from exposed schemas before release; if it is exposed, revoke browser EXECUTE or add explicit caller-scope guards, preserving required policy/function call paths. No ACL was changed.
+
 ### Lower-priority follow-ups
 
 - `admin_get_profiles()` is super-admin guarded but returns an unpaginated profile set; add bounded pagination before platform scale.
