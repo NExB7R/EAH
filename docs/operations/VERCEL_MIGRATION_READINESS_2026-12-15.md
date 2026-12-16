@@ -8,6 +8,18 @@
 **Vercel project:** `eah` — `prj_Wat1k5gK0vWXRi0n9bMhpQD20j9T`  
 **Vercel team:** `eah-74a0` — `team_UtR0uW1NJ2xDMLQNLB8KTBA4`
 
+## Owner direction and Preview isolation update — 16 December 2026
+
+- Owner selected Vercel as the primary intended private Preview host; Netlify is now a temporary fallback only.
+- Vercel team still uses Hobby. Under the current Vercel Terms, Hobby is limited to personal/non-commercial use. EAH is a commercial product, so Preview and Production require an eligible Pro/Enterprise plan. No upgrade, payment or deployment was performed.
+- A separate Supabase QA project now exists: `eah-qa` / `qtuiklyvlboazwcgyvoz`, ACTIVE_HEALTHY, eu-central-1. It currently has an empty application schema; no private backup/restore, full schema baseline or RLS/pgTAP pass is verified.
+- Production Supabase URL, publishable key and Service Role key were narrowed to Production only. Preview-only QA URL, publishable key and allow-listed ref now point to `eah-qa`. No secret values were decrypted or changed. The QA Service Role key remains to be added directly by the owner in Vercel Preview scope.
+- Source commit `23abc91333d4b8cb9493e7df86cfd0d0c713658a` adds fail-closed Preview DB isolation, Preview-specific canonical URL/noindex, and host/ref-gated QA fixture display. Commit `59c6448a08f164e495f362ffa00762ee7c6ac55f` corrected the Supabase URL matcher; `c9cbe5cc275cd40beba36147223dda31eb3e70e5` removed a duplicated statement caught by CI. Quality validation is running on the corrected commit; do not describe it as passed until the run completes.
+- No Vercel/Netlify deployment was created; `web/vercel.json` Git auto-deploy remains disabled and Vercel SSO protection remains enabled.
+- First real activity creation remains blocked until QA backup, full schema baseline, required migrations, RLS/pgTAP role tests, fixture registry and complete create/link/media/publish/search journey pass.
+
+See `VERCEL_PREVIEW_SETUP_2026-12-16.md` and `QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
+
 ## Executive decision
 
 **NO-GO for a public/commercial Production migration to the currently linked Vercel Hobby team. Preparation may continue, but deployment, Preview creation, plan changes, DNS, environment edits and database changes remain separately gated.**
