@@ -1,12 +1,23 @@
 /** @vitest-environment jsdom */
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BUSINESS_IMAGE_SOURCE_MAX_BYTES,
   BUSINESS_IMAGE_UPLOAD_MAX_BYTES,
   prepareBusinessImageUpload,
 } from './business-image-upload'
 
+let originalToBlobDescriptor: PropertyDescriptor | undefined
+
+beforeEach(() => {
+  originalToBlobDescriptor = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'toBlob')
+})
+
 afterEach(() => {
+  if (originalToBlobDescriptor) {
+    Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', originalToBlobDescriptor)
+  } else {
+    Reflect.deleteProperty(HTMLCanvasElement.prototype, 'toBlob')
+  }
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
