@@ -284,7 +284,7 @@ This follow-up closes several false-empty/false-zero states in the administrativ
 - CodeQL: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49778109900
 - Invariants: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49778110035
 - Context Map: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49778109942
-- Public UI Smoke without a database: run https://github.com/NExB7R/EAH/actions/runs/49778110006 was still running when this report entry was prepared; do not infer its final result from the Quality Gate.
+- Public UI Smoke without a database: **PASS — 23/23 Playwright checks**: https://github.com/NExB7R/EAH/actions/runs/49778110006
 - The repository-wide legacy Prettier baseline still reports pre-existing formatting debt; the changed-file Prettier gate passed. jscpd reported 115 clone groups (1.90% duplicated lines / 2.00% duplicated tokens); the configured non-blocking threshold did not fail the gate.
 
 **Database-test interpretation:** the RLS job's skip guard still skips Supabase CLI setup, PostgreSQL client setup, pgTAP, QA migration application, RLS/admin regression tests and comprehensive RLS audit because no dedicated QA database baseline is configured. Its overall workflow success is not an RLS pass.
