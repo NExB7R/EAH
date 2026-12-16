@@ -422,6 +422,9 @@ jobs:
             web/supabase/migrations/20261211115000_harden_start_chat_and_partner_invitation_transitions.sql \
             web/supabase/migrations/20261211120000_restrict_direct_business_reads_to_public_anon.sql \
             web/supabase/migrations/20261211121000_scope_branch_and_location_reads_to_public_businesses.sql \
+            web/supabase/migrations/20261216120000_make_promo_post_review_transition_idempotent.sql \
+            web/supabase/migrations/20261216121000_bound_merchant_business_report_period.sql \
+            web/supabase/migrations/20261216122000_make_chat_writes_rpc_only.sql \
           do
             echo "::group::Applying $migration to the isolated test database"
             psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
