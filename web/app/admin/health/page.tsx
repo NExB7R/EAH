@@ -26,6 +26,10 @@ type SearchParams = {
 const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const
 const RESOLVED_STATES = ['all', 'unresolved', 'resolved'] as const
 
+function displayCount(count: number | null): string {
+  return count === null ? '—' : count.toLocaleString('ar-EG')
+}
+
 export default async function AdminHealthPage({
   searchParams,
 }: {
@@ -145,9 +149,6 @@ async function ErrorsTab({
     limit: 100,
   })
 
-  const displayCount = (count: number | null) =>
-    count === null ? '—' : count.toLocaleString('ar-EG')
-
   return (
     <>
       {!summary.available && (
@@ -166,10 +167,10 @@ async function ErrorsTab({
           <div className={styles.cardValue}>{displayCount(summary.last7d)}</div>
         </article>
         <article
-          className={summary.unresolved > 0 ? `${styles.card} ${styles.cardWarn}` : styles.card}
+          className={summary.unresolved !== null && summary.unresolved > 0 ? `${styles.card} ${styles.cardWarn}` : styles.card}
         >
           <div className={styles.cardLabel}>غير محلولة</div>
-          <div className={styles.cardValue}>{summary.unresolved.toLocaleString('ar-EG')}</div>
+          <div className={styles.cardValue}>{displayCount(summary.unresolved)}</div>
         </article>
         <article
           className={summary.critical24h > 0 ? `${styles.card} ${styles.cardDanger}` : styles.card}
