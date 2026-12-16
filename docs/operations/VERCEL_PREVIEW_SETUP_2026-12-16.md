@@ -43,14 +43,25 @@ Other Provider Preview variables (Upstash, Cloudinary, Turnstile, OpenRouter) ha
 
 ## Application protections added
 
-Latest corrected source commit: `c9cbe5cc275cd40beba36147223dda31eb3e70e5`.
+Latest corrected source commit: `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3`.
 
 - `web/lib/supabase/preview-safety.ts` validates a canonical HTTPS Supabase URL and the exact QA project ref. It explicitly rejects the primary EAH Project Ref and all unknown/mismatched refs.
-- The check is wired into Next.js config (build), Middleware, the session-aware Supabase client and Service Role client. A Preview with missing or incorrect QA variables must fail closed rather than connecting to Production.
-- `SITE_URL` now uses `VERCEL_URL` in Vercel Preview rather than inheriting the Production canonical URL.
-- Preview adds `X-Robots-Tag: noindex, nofollow, noarchive` and the public metadata indexing policy remains off.
-- QA fixtures for buyer/merchant visitors are readable in Vercel only when the environment is Preview and the deployment Host, Supabase URL and exact allowed QA Project Ref all match. Existing admin/local preview rules remain unchanged. Netlify's exact private host stays as temporary fallback only.
-- Unit regressions cover URL parsing, Project Ref allow-listing, production DB rejection, Preview canonical URL selection and fixture Host matching.
+- The check is wired into Next.js config (build), Middleware, the session-aware Supabase client and Service Role client. The build also requires `SUPABASE_SERVICE_ROLE_KEY` to exist in Preview; runtime repeats that guard. A Preview with missing or incorrect QA variables must fail closed rather than connecting to Production. The QA-only Service Role key is still absent from Vercel and must be entered by the owner directly in Vercel's Preview secret UI.
+- `SITE_URL` uses `VERCEL_URL` in Vercel Preview, not the Production alias. Admin Settings displays the actual `Preview` environment and deployment URL.
+- CSP `img-src`/`connect-src`, Next.js remote image host and Service Worker public-image cache now derive the Supabase host from the configured URL, so QA media and auth/network access do not silently point at the Production host. Server Action allowed origins in Preview omit Production aliases and use the current Preview host.
+- Preview adds `X-Robots-Tag: noindex, nofollow, noarchive`; public metadata indexing remains off.
+- Buyer/merchant QA fixtures are readable in Vercel only when environment=Preview, deployment Host, Supabase URL and exact allow-listed QA Project Ref all match. Netlify's exact private host stays as temporary fallback only.
+- Regression coverage includes URL parsing, Project Ref allow-listing, production DB rejection, missing QA service-key rejection, Preview canonical URL selection and fixture Host matching.
+
+### Latest CI validation on 16 December 2026
+
+Source SHA: `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3`.
+
+- Quality Gate: **PASS** — TypeScript, ESLint, Prettier (changed files and repository baseline), Stylelint, webpack build, QA fixture safety tests, **146 Vitest files / 830 tests**, production npm audit threshold (`high`), Knip and jscpd all passed.
+- Public UI Smoke: **PASS — 23/23 Playwright tests** without a database, covering public routes, graceful no-database behavior, PWA manifest and responsive overflow.
+- CodeQL, Invariants and Context Map: **PASS**.
+- RLS/pgTAP: **SKIPPED**, because no dedicated non-production `SUPABASE_DB_URL` is configured and the new QA project still has no application schema. This is not a pass.
+- Dependency warning: `semver` 7.8.5 under `@serwist/next` is affected by a newly published moderate ReDoS advisory (GHSA-rfgr-cjwv-66j6 / CVE-2026-137201); patched semver is 7.8.6. npm's automatic force-fix proposes changing `@serwist/next` to 9.2.3, a breaking downgrade, so the project lockfile was not changed blindly. Resolve with a compatible tested `@serwist/next` release or a reviewed npm override before launch.
 
 ## QA database is not yet ready for Preview
 
