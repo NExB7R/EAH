@@ -155,14 +155,14 @@ function setup(options: {
     orderCalls,
   }
 }
-function makeRequest() {
+function makeRequest(headers = new Headers()) {
   const form = new FormData()
   form.set('file', new File([new Uint8Array([1, 2, 3])], 'logo.png', { type: 'image/png' }))
   form.set('category', 'logo')
 
   // Keep File and instanceof checks inside the same jsdom test realm.
   return {
-    headers: new Headers(),
+    headers,
     formData: vi.fn().mockResolvedValue(form),
   } as unknown as Parameters<typeof POST>[0]
 }
@@ -324,8 +324,9 @@ describe('POST /api/merchant/upload-business-image', () => {
   })
 
   it('rejects multipart requests above the Vercel-safe body budget', async () => {
-    const request = makeRequest()
-    request.headers = new Headers({ 'content-length': String(4 * 1024 * 1024 + 256 * 1024 + 1) })
+    const request = makeRequest(
+      new Headers({ 'content-length': String(4 * 1024 * 1024 + 256 * 1024 + 1) }),
+    )
     const response = await POST(request)
     expect(response.status).toBe(413)
     expect(uploadImageMock).not.toHaveBeenCalled()
