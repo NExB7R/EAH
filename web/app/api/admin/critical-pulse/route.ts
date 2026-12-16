@@ -17,15 +17,31 @@ export async function GET() {
     return NextResponse.json({ error: 'غير مصرح' }, { status: 403, headers: responseHeaders })
   }
 
-  const svc = createServiceClient()
-  const d1 = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  let svc: ReturnType<typeof createServiceClient>
+  try {
+    svc = createServiceClient()
+  } catch {
+    return NextResponse.json(
+      { error: 'تعذر التحقق من الأخطاء الحرجة' },
+      { status: 503, headers: responseHeaders },
+    )
+  }
 
-  const { count } = await svc
+  const d1 = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  const { count, error } = await svc
     .from('system_errors')
     .select('id', { count: 'exact', head: true })
     .eq('severity', 'critical')
     .is('resolved_at', null)
     .gte('created_at', d1)
 
-  return NextResponse.json({ critical: count ?? 0 }, { headers: responseHeaders })
+  if (error || count === null) {
+    console.error('[critical-pulse] summary query failed:', error?.message ?? 'No count returned')
+    return NextResponse.json(
+      { error: 'تعذر التحقق من الأخطاء الحرجة' },
+      { status: 503, headers: responseHeaders },
+    )
+  }
+
+  return NextResponse.json({ critical: count }, { headers: responseHeaders })
 }
