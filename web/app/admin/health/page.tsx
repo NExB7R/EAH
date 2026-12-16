@@ -101,8 +101,8 @@ export default async function AdminHealthPage({
           aria-current={tab === 'errors' ? 'page' : undefined}
         >
           <span>الأخطاء</span>
-          {summary.unresolved > 0 && (
-            <span className={styles.tabBadge}>{summary.unresolved.toLocaleString('ar-EG')}</span>
+          {summary.unresolved !== null && summary.unresolved > 0 && (
+            <span className={styles.tabBadge}>{displayCount(summary.unresolved)}</span>
           )}
         </Link>
         <Link
@@ -138,23 +138,32 @@ async function ErrorsTab({
     : 'all'
   const query = (params.q ?? '').trim().slice(0, 100)
 
-  const errors = await getErrorsWithFilters({
+  const errorsResult = await getErrorsWithFilters({
     severity,
     resolved,
     q: query,
     limit: 100,
   })
 
+  const displayCount = (count: number | null) =>
+    count === null ? '—' : count.toLocaleString('ar-EG')
+
   return (
     <>
+      {!summary.available && (
+        <p role="alert" style={{ color: '#f0b86e', marginBottom: 12 }}>
+          تعذر التحقق من بعض إحصائيات النظام. الأرقام غير المتاحة تظهر بشرطة ولا تعني صفر أخطاء.
+        </p>
+      )}
+
       <section className={styles.grid} aria-label="ملخص صحة النظام">
         <article className={styles.card}>
           <div className={styles.cardLabel}>أخطاء آخر 24 ساعة</div>
-          <div className={styles.cardValue}>{summary.last24h.toLocaleString('ar-EG')}</div>
+          <div className={styles.cardValue}>{displayCount(summary.last24h)}</div>
         </article>
         <article className={styles.card}>
           <div className={styles.cardLabel}>أخطاء آخر 7 أيام</div>
-          <div className={styles.cardValue}>{summary.last7d.toLocaleString('ar-EG')}</div>
+          <div className={styles.cardValue}>{displayCount(summary.last7d)}</div>
         </article>
         <article
           className={summary.unresolved > 0 ? `${styles.card} ${styles.cardWarn}` : styles.card}
@@ -166,11 +175,11 @@ async function ErrorsTab({
           className={summary.critical24h > 0 ? `${styles.card} ${styles.cardDanger}` : styles.card}
         >
           <div className={styles.cardLabel}>حرجة خلال 24 ساعة</div>
-          <div className={styles.cardValue}>{summary.critical24h.toLocaleString('ar-EG')}</div>
+          <div className={styles.cardValue}>{displayCount(summary.critical24h)}</div>
         </article>
       </section>
 
-      {summary.topPaths.length > 0 && (
+      {summary.topPathsAvailable && summary.topPaths.length > 0 && (
         <section className={styles.section} aria-labelledby="health-top-paths">
           <h2 id="health-top-paths" className={styles.sectionTitle}>
             المسارات الأكثر تسجيلًا للأخطاء خلال 24 ساعة
@@ -192,9 +201,13 @@ async function ErrorsTab({
         </h2>
         <HealthFilters />
 
-        {errors.length > 0 ? (
+        {!errorsResult.available ? (
+          <p role="alert" style={{ color: '#f0b86e' }}>
+            تعذر تحميل سجل الأخطاء. لم نعتبره فارغًا؛ أعد المحاولة بعد استعادة الاتصال.
+          </p>
+        ) : errorsResult.items.length > 0 ? (
           <ul className={styles.errorList}>
-            {errors.map((error) => (
+            {errorsResult.items.map((error) => (
               <ErrorRow key={error.id} error={error} />
             ))}
           </ul>
