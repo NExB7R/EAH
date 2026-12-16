@@ -181,3 +181,67 @@ Current `main` HEAD `cf0cec1` is a documentation-only hosting recheck marked `[s
 - No application-code edit or untested patch.
 
 This report is an audit supplement, not a release approval.
+
+
+---
+
+## 7. Follow-up source repairs and verification — 16 December 2026
+
+### Admin/merchant business-image upload hardening
+
+The source now makes the two upload routes consistent around the first published logo/cover write and delayed duplicate cleanup:
+
+- The admin path confirms the canonical insert/update before attempting secondary duplicate-row cleanup. If only that cleanup fails, it keeps the newly saved object and returns a successful save with `duplicateCleanupPending: true`; it does not undo the valid image or delete a possibly referenced asset.
+- Both admin and merchant paths map PostgreSQL `23505` to the specific image-conflict response only when the error identifies the intended future index name `business_media_one_published_primary_per_business`. A different unique-constraint error is not mislabeled as a logo/cover race.
+- When a database write returns an ambiguous error, the routes read back the exact business + storage URL. A confirmed saved URL is treated as success. A confirmed absence permits cleanup of only the newly uploaded losing object. If the read-back itself is unavailable, the route returns `503` and retains the object rather than risking deletion of a referenced image.
+- Regression tests cover the named conflict, unrelated `23505`, successful exact read-back, ambiguous verification, and admin secondary-cleanup failure.
+
+Relevant code/test state:
+- Tested application SHA: `b66240650b37acbcfe3ea7d4e1219d551b255280`.
+- The preceding route changes are in the history of that SHA; the final two test commits add the unrelated-constraint regression case.
+- Quality Gate: PASS — 147 test files / 847 tests; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA fixture safety, Unit Tests, production npm audit (0 vulnerabilities), Knip and jscpd succeeded: https://github.com/NExB7R/EAH/actions/runs/49773635458
+- CodeQL: PASS: https://github.com/NExB7R/EAH/actions/runs/49773635496
+- Invariants: PASS: https://github.com/NExB7R/EAH/actions/runs/49773635489
+- Context Map: PASS: https://github.com/NExB7R/EAH/actions/runs/49773635486
+- Public UI Smoke without Supabase: PASS: https://github.com/NExB7R/EAH/actions/runs/49773635479
+
+**Important remaining database dependency:** the live primary `business_media` schema still has only its primary-key index and `business_id` index. The named partial unique index itself has not been created in PostgreSQL. Therefore the app's conflict handling is prepared and unit-tested, but the actual first-insert concurrency race is **not closed** until the matching index migration is reviewed, applied to a backed-up QA schema, and exercised with concurrent PostgreSQL sessions. No speculative migration was created or applied in this follow-up.
+
+### Current profile-read boundary correction
+
+A new read-only inspection of the primary database's `pg_policies` and grants confirmed that the old `profiles_authenticated_read USING (true)` finding is stale:
+- The only live profile SELECT policy is `profiles_self_read`, for `authenticated`, with `auth.uid() = id`.
+- No `anon` SELECT policy or broad authenticated SELECT policy remains on `profiles`.
+- Authenticated column-level SELECT grants still include several profile/trust/display fields, but the current row policy limits direct reads to the caller's own row. The two-account adversarial RLS test still belongs in QA before treating the entire profile privacy contract as end-to-end proven.
+
+The historical P1 entry in `docs/LAUNCH_AUDIT.md` has been marked superseded by this live check; it now asks for a two-user QA regression test instead of describing the old policy as still present.
+
+### Admin activity / owner path recheck
+
+Source review reconfirmed:
+- Admin-created activities are forced to start unpublished; owner is optional and does not make the activity public.
+- The owner candidate is resolved server-side, must be an eligible existing customer/merchant account, and the database's one-owner-per-account unique index remains valid.
+- Owner linking, account-role promotion and publication are separate steps. The legacy auto-trial trigger/function are absent and the owner-link runtime marker is present on the primary DB.
+- Merchant create/update resolves the current activity through the authenticated owner context; form input cannot select another activity or owner.
+- Parent deletion cascades to branch/contact child rows. The create flow checks required writes and attempts rollback on partial failure.
+
+This is source review plus catalog evidence—not a complete QA journey. No owner link, account role, activity, order or real media was created.
+
+### CI interpretation and release state
+
+The completed GitHub RLS job for the tested SHA still skipped:
+- Supabase CLI and PostgreSQL client setup;
+- pgTAP installation;
+- reviewed migrations on a QA database;
+- RLS/admin regression tests;
+- comprehensive RLS audit.
+
+That job's overall `success` means the skip guard worked; the database assertions were not run. Keep the classification **BLOCKED — QA DATABASE / MIGRATION BASELINE**, not RLS PASS.
+
+The primary EAH database, Cloudinary account, Vercel settings, Netlify settings and deployment state were not changed. Vercel Preview remains closed until the empty `eah-qa` project has a verified backup/restore, complete migration baseline and dedicated service-role key, and the commercial hosting plan/provider prerequisites are resolved.
+
+## 8. Final decision after this follow-up
+
+**NO-GO for the first real activity and NO-GO for Vercel Preview activation today.**
+
+The image-route application changes are covered by CI, but the matching database uniqueness rule and QA concurrency proof remain open. The parent/child RLS migrations are also still pending isolated QA application and pgTAP tests. Do not create the first real activity, start real uploads, or treat the old production deployment as a preview until those gates are completed.
