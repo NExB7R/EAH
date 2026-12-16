@@ -362,7 +362,7 @@ The read-only catalog also found `USAGE` on schema `private` granted to both `an
 
 ### CI for the prepared replay guard
 
-- Latest source SHA: `e3e30847e66ea2ae4f29f6547c28050a5f90c92c`.
+- Intermediate source SHA before the 365-day merchant report bound: `e3e30847e66ea2ae4f29f6547c28050a5f90c92c`.
 - Quality Gate: **PASS** — TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, 147 test files / 859 tests, production npm audit (0 vulnerabilities), Knip and jscpd: https://github.com/NExB7R/EAH/actions/runs/49779145715
 - CodeQL: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49779145749
 - Invariants: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49779145669
@@ -378,3 +378,15 @@ The read-only catalog also found `USAGE` on schema `private` granted to both `an
 ### Merchant report range bound
 
 The authenticated `merchant_business_report(uuid,integer)` RPC accepted an unbounded positive `p_days` value while scanning page views, sessions, referrers, devices and ad events. A caller who owns an activity could request an unnecessarily large historical window. A follow-up migration, `web/supabase/migrations/20261216121000_bound_merchant_business_report_period.sql`, clamps the requested period to 1–365 days, matching `merchant_business_analytics`. One additional pgTAP assertion was added (security-definer test plan 39). This is source-only and remains unapplied/unexecuted pending QA baseline setup.
+
+
+### Final validation after both database guard migrations — 16 December 2026
+
+- Latest code/test SHA: `cb6753d1e2951c9a1ac09cbe58fa4efee911ae0f`; subsequent commits update documentation only.
+- Quality Gate: **PASS** — TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, **147 test files / 859 tests**, production and full-tree npm audit (**0 vulnerabilities**), Knip and jscpd: https://github.com/NExB7R/EAH/actions/runs/49779991143
+- CodeQL: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49779991277
+- Invariants: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49779991141
+- Context Map: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49779991239
+- The public UI smoke suite remains **23/23 PASS** from the immediately preceding application-source SHA; changes since that run are database migration/test source and documentation only.
+- RLS/pgTAP: **SKIPPED, not passed**. The latest run skipped QA Supabase CLI, PostgreSQL, pgTAP, migration apply, RLS/admin regression tests and comprehensive RLS audit because the dedicated QA project still lacks its baseline/configuration.
+- No database migrations or pgTAP tests were executed. The promo approval idempotency and merchant report range migrations remain staged source only.
