@@ -1,6 +1,9 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { assertVercelPreviewDatabaseIsIsolated } from '@/lib/supabase/preview-safety'
+import {
+  assertVercelPreviewDatabaseIsIsolated,
+  getSupabaseProjectRef,
+} from '@/lib/supabase/preview-safety'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Middleware (Edge runtime for Netlify + Next.js 16)
@@ -10,7 +13,10 @@ import { assertVercelPreviewDatabaseIsIsolated } from '@/lib/supabase/preview-sa
 const PROTECTED_PREFIXES = ['/account', '/merchant', '/admin', '/notifications']
 const PROTECTED_EXCEPTIONS = ['/merchant/apply']
 
-const SUPABASE_HOST = 'npmpiivmdksdirrumbmt.supabase.co'
+const configuredSupabaseRef = getSupabaseProjectRef(process.env.NEXT_PUBLIC_SUPABASE_URL)
+const SUPABASE_HOST = configuredSupabaseRef
+  ? configuredSupabaseRef + '.supabase.co'
+  : 'npmpiivmdksdirrumbmt.supabase.co'
 const CLOUDINARY_HOST = 'res.cloudinary.com'
 const TURNSTILE_HOST = 'challenges.cloudflare.com'
 
