@@ -78,7 +78,7 @@ export async function GET() {
 
   if (error || !data) {
     console.error('[admin-live-feed] audit query failed:', error?.message ?? 'No data')
-    return privateJson({ items: [] as FeedItem[] })
+    return privateJson({ error: 'تعذر تحميل سجل النشاط الإداري' }, 503)
   }
 
   const actorIds = Array.from(
@@ -86,13 +86,22 @@ export async function GET() {
   )
   // Authenticated profile SELECT is intentionally restricted. Resolve names only after
   // requireAdmin() succeeds, through the server-only service client.
-  const service = createServiceClient()
-  const { data: profiles, error: profileError } = actorIds.length
-    ? await service.from('profiles').select('id, display_name').in('id', actorIds)
-    : { data: [] as { id: string; display_name: string }[], error: null }
-
-  if (profileError) {
-    console.error('[admin-live-feed] profile lookup failed:', profileError.message)
+  let profiles: { id: string; display_name: string }[] = []
+  if (actorIds.length > 0) {
+    try {
+      const service = createServiceClient()
+      const result = await service.from('profiles').select('id, display_name').in('id', actorIds)
+      if (result.error) {
+        console.error('[admin-live-feed] profile lookup failed:', result.error.message)
+      } else {
+        profiles = result.data ?? []
+      }
+    } catch (profileError) {
+      console.error(
+        '[admin-live-feed] profile lookup unavailable:',
+        profileError instanceof Error ? profileError.message : 'Unknown error',
+      )
+    }
   }
   const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name]))
 
