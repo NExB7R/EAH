@@ -75,7 +75,7 @@ Vercel's default Function body limit is 4.5 MB. The activity-image UI previously
 - Admin URL-paste uploads remain server-to-server and retain their independent 5 MiB remote-image limit.
 
 Validated on source commit a7a81c4a5385d29adcb9f152105b9342eafac690:
-- Quality Gate PASS, including build, QA fixture safety and 147 Vitest files / 838 tests.
+- Quality Gate PASS, including build, QA fixture safety and 147 Vitest files / 838 tests. The full dependency-tree audit now reports 0 vulnerabilities (0 critical/high/moderate/low); production-only audit passes; npm audit fix dry-run proposes 0 package changes.
 - Public UI Smoke PASS — 23/23.
 - CodeQL, Invariants and Context Map PASS.
 - RLS/pgTAP remains SKIPPED, not passed, because the isolated QA project has no application schema and no CI DB connection.
