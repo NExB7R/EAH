@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(51);
+SELECT plan(52);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -232,6 +232,12 @@ SELECT is(
   has_table_privilege('service_role', 'public.messages', 'UPDATE'),
   true,
   'trusted server role retains message updates'
+);
+
+SELECT ok(
+  position('on conflict (business_id, customer_id)' IN lower(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0
+  AND position('FOR UPDATE' IN upper(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0,
+  'concurrent first-contact requests reuse and lock the unique chat row'
 );
 
 SELECT * FROM finish();
