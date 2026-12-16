@@ -1,3 +1,14 @@
+## DEP-SEMVER-REDOS-01 — 2026-12-16
+
+**Priority: P2 — OPEN / MODERATE DEPENDENCY SECURITY FINDING.**
+
+- Quality Gate `npm audit` found `semver` 7.8.5 nested under `@serwist/next`; affected range is 7.0.0 through 7.8.5 for GHSA-rfgr-cjwv-66j6 / CVE-2026-137201, a medium-severity ReDoS in version-range parsing. Fixed in 7.8.6. The affected upstream package path is in the build/PWA toolchain; the production-only audit at `--audit-level=high` passes, but two moderate findings remain in the full dependency tree.
+- npm's `audit fix --force` proposes `@serwist/next@9.2.3`, a breaking downgrade from the app's `^9.6.0` requirement. Do not apply the force fix or edit the lockfile without verifying compatibility with Next.js 16.5, webpack build, Service Worker generation, PWA behavior and tests.
+- Remediation: check for a compatible upstream Serwist release that uses `semver >=7.8.6`, or apply a targeted npm override only after validating the dependent package's declared range and running the full build/Playwright/Vitest suite.
+- No dependency change was made in this review.
+
+---
+
 ## HOST-VERCEL-PREVIEW-QA-ISOLATION-01 — 2026-12-16
 
 **Priority: P1 — PARTIALLY FIXED / FIRST VERCEL PREVIEW STILL BLOCKED.**
@@ -6,7 +17,8 @@
 - Linked Vercel team remains Hobby. Commercial EAH Preview/Production is not eligible under current Terms/Fair Use until Pro/Enterprise is active. No upgrade or deployment occurred.
 - Production Supabase URL, publishable key and Service Role key are now Production-only. Preview has QA-only URL, publishable key and `EAH_QA_ALLOWED_PROJECT_REF` for `eah-qa` (`qtuiklyvlboazwcgyvoz`). No secret values were decrypted or changed.
 - QA Service Role key remains absent from Vercel Preview; owner must add the QA-specific key through the Vercel UI, never copy Production key.
-- Source adds a fail-closed Preview guard, deployment-derived canonical URL, noindex and exact-host/ref gating for QA fixtures. A TypeScript defect in the first iteration was detected by CI and corrected; latest CI is still running.
+- Source adds a fail-closed Preview guard for exact QA URL/ref and for presence of a Preview-only QA Service Role key; dynamic CSP, Next image host and Service Worker host now follow the QA URL, while Server Actions are restricted to the current Preview host. Canonical URL, noindex, Admin Settings environment label and exact-host/ref fixture gating are corrected.
+- Latest SHA `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3`: Quality Gate PASS (146 files / 830 tests), Public UI Smoke PASS (23/23), CodeQL, Invariants and Context Map PASS. RLS/pgTAP was SKIPPED, not passed.
 - The QA database has no application schema, no verified backup/restore, no complete baseline and no RLS/pgTAP pass. First real activity is not ready.
 - No Vercel or Netlify deployment, production DB mutation, secret-value change, DNS or billing action occurred.
 
