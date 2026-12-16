@@ -2,6 +2,7 @@
 
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
+import { getVerifiedCount } from '@/lib/launch-readiness-utils'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Launch Readiness (2026-11-09)
@@ -77,36 +78,37 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
 
   // ─── 3. Published businesses ───
   try {
-    const { count: publishedCount } = await svc
+    const { count: publishedCount, error: publishedError } = await svc
       .from('businesses')
       .select('*', { count: 'exact', head: true })
       .eq('is_published', true)
-      .not('slug', 'ilike', 'demo-%')
-      .not('slug', 'ilike', 'qa-test-%')
-      .not('slug', 'ilike', 'eah-qa-test-%')
-    const n = publishedCount ?? 0
-    let status: 'ready' | 'warning' | 'blocker' = 'ready'
-    let detail = `${n} نشاط منشور`
-    if (n === 0) { status = 'blocker'; detail = 'مفيش أنشطة منشورة' }
-    else if (n < 5) { status = 'warning'; detail = `${n} نشاط (ينصح بـ 5+)` }
-    items.push({ id: 'businesses', category: 'محتوى', label: 'أنشطة منشورة', status, detail, weight: 3 })
+    const n = getVerifiedCount(publishedCount, publishedError)
+    if (n === null) {
+      items.push({ id: 'businesses', category: 'محتوى', label: 'إجمالي الأنشطة المنشورة', status: 'warning', detail: 'تعذر التحقق من عدد الأنشطة المنشورة', weight: 3 })
+    } else {
+      let status: 'ready' | 'warning' | 'blocker' = 'ready'
+      let detail = `${n} نشاط منشور`
+      if (n === 0) { status = 'blocker'; detail = 'مفيش أنشطة منشورة' }
+      else if (n < 5) { status = 'warning'; detail = `${n} نشاط (ينصح بـ 5+)` }
+      items.push({ id: 'businesses', category: 'محتوى', label: 'إجمالي الأنشطة المنشورة', status, detail, weight: 3 })
+    }
   } catch {
     items.push({ id: 'businesses', category: 'محتوى', label: 'أنشطة منشورة', status: 'warning', detail: 'تعذر الفحص', weight: 3 })
   }
 
   // ─── 4. Approved reviews ───
   try {
-    const { count: reviewsCount } = await svc
+    const { count: reviewsCount, error: reviewsError } = await svc
       .from('business_reviews')
       .select('*', { count: 'exact', head: true })
       .eq('status', 'approved')
-    const n = reviewsCount ?? 0
+    const n = getVerifiedCount(reviewsCount, reviewsError)
     items.push({
       id: 'reviews',
       category: 'محتوى',
       label: 'تقييمات معتمدة',
-      status: n > 0 ? 'ready' : 'warning',
-      detail: n > 0 ? `${n} تقييم` : 'مفيش تقييمات — المشترين الجدد هيشوفوا نشاط بدون مراجعات',
+      status: n === null || n === 0 ? 'warning' : 'ready',
+      detail: n === null ? 'تعذر التحقق من عدد التقييمات المعتمدة' : n > 0 ? `${n} تقييم` : 'مفيش تقييمات — المشترين الجدد هيشوفوا نشاط بدون مراجعات',
       weight: 2,
     })
   } catch {
@@ -115,20 +117,20 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
 
   // ─── 5. Real (non-demo) businesses ───
   try {
-    const { count: realCount } = await svc
+    const { count: realCount, error: realError } = await svc
       .from('businesses')
       .select('*', { count: 'exact', head: true })
       .eq('is_published', true)
       .not('slug', 'ilike', 'demo-%')
       .not('slug', 'ilike', 'qa-test-%')
       .not('slug', 'ilike', 'eah-qa-test-%')
-    const n = realCount ?? 0
+    const n = getVerifiedCount(realCount, realError)
     items.push({
       id: 'real-businesses',
       category: 'محتوى',
-      label: 'أنشطة حقيقية (مش demo)',
-      status: n >= 3 ? 'ready' : n >= 1 ? 'warning' : 'blocker',
-      detail: n >= 1 ? `${n} نشاط حقيقي` : 'مفيش أنشطة حقيقية — لسه demo فقط',
+      label: 'أنشطة حقيقية منشورة',
+      status: n === null ? 'warning' : n >= 3 ? 'ready' : n >= 1 ? 'warning' : 'blocker',
+      detail: n === null ? 'تعذر التحقق من عدد الأنشطة الحقيقية' : n >= 1 ? `${n} نشاط حقيقي` : 'مفيش أنشطة حقيقية منشورة',
       weight: 3,
     })
   } catch {
@@ -137,17 +139,17 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
 
   // ─── 6. Merchant accounts ───
   try {
-    const { count: merchantCount } = await svc
+    const { count: merchantCount, error: merchantError } = await svc
       .from('user_roles')
       .select('*', { count: 'exact', head: true })
       .eq('role', 'merchant')
-    const n = merchantCount ?? 0
+    const n = getVerifiedCount(merchantCount, merchantError)
     items.push({
       id: 'merchants',
       category: 'مستخدمين',
       label: 'حسابات بايعين',
-      status: n >= 1 ? 'ready' : 'warning',
-      detail: n >= 1 ? `${n} بايع` : 'مفيش بايعين مسجلين',
+      status: n === null ? 'warning' : n >= 1 ? 'ready' : 'warning',
+      detail: n === null ? 'تعذر التحقق من عدد حسابات البايعين' : n >= 1 ? `${n} بايع` : 'مفيش بايعين مسجلين',
       weight: 2,
     })
   } catch {
@@ -190,18 +192,18 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
 
   // ─── 9. Contact Privacy ───
   try {
-    const { count: leakedCount } = await svc
+    const { count: leakedCount, error: leakedError } = await svc
       .from('business_contact_methods')
       .select('*', { count: 'exact', head: true })
       .eq('is_public', true)
       .in('method_type', ['phone', 'whatsapp'])
-    const n = leakedCount ?? 0
+    const n = getVerifiedCount(leakedCount, leakedError)
     items.push({
       id: 'contact-privacy',
       category: 'أمان',
       label: 'أرقام التواصل العامة (يجب 0)',
-      status: n === 0 ? 'ready' : 'blocker',
-      detail: n === 0 ? 'محمي (0 رقم عام)' : `${n} رقم مكشوف!`,
+      status: n === null ? 'warning' : n === 0 ? 'ready' : 'blocker',
+      detail: n === null ? 'تعذر التحقق من قنوات التواصل؛ الخصوصية غير مؤكدة' : n === 0 ? 'محمي (0 رقم عام)' : `${n} رقم مكشوف!`,
       weight: 3,
     })
   } catch {
@@ -210,17 +212,17 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
 
   // ─── 10. Orphan branches ───
   try {
-    const { count: orphanCount } = await svc
+    const { count: orphanCount, error: orphanError } = await svc
       .from('business_branches')
       .select('*', { count: 'exact', head: true })
       .is('business_id', null)
-    const n = orphanCount ?? 0
+    const n = getVerifiedCount(orphanCount, orphanError)
     items.push({
       id: 'orphan-branches',
       category: 'جودة البيانات',
       label: 'فروع يتيمة',
-      status: n === 0 ? 'ready' : 'warning',
-      detail: n === 0 ? 'مفيش' : `${n} فرع`,
+      status: n === null ? 'warning' : n === 0 ? 'ready' : 'warning',
+      detail: n === null ? 'تعذر التحقق من الفروع اليتيمة' : n === 0 ? 'مفيش' : `${n} فرع`,
       weight: 1,
     })
   } catch {
@@ -229,19 +231,32 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
 
   // ─── 11. Demo data presence ───
   try {
-    const { count: demoCount } = await svc
-      .from('businesses')
-      .select('*', { count: 'exact', head: true })
-      .like('slug', 'demo-%')
-    const n = demoCount ?? 0
-    items.push({
-      id: 'demo-data',
-      category: 'جودة البيانات',
-      label: 'بيانات demo (يجب 0 قبل الإطلاق)',
-      status: n === 0 ? 'ready' : 'warning',
-      detail: n === 0 ? 'نظيف' : `${n} نشاط demo`,
-      weight: 2,
-    })
+    const demoResults = await Promise.all([
+      svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'demo-%'),
+      svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'qa-test-%'),
+      svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'eah-qa-test-%'),
+    ])
+    const demoCounts = demoResults.map((result) => getVerifiedCount(result.count, result.error))
+    if (demoCounts.some((count) => count === null)) {
+      items.push({
+        id: 'demo-data',
+        category: 'جودة البيانات',
+        label: 'بيانات التجربة وQA (يجب 0 قبل الإطلاق)',
+        status: 'warning',
+        detail: 'تعذر إكمال جرد بيانات التجربة وQA؛ لا يمكن تأكيد نظافة البيانات',
+        weight: 2,
+      })
+    } else {
+      const n = (demoCounts as number[]).reduce((total, count) => total + count, 0)
+      items.push({
+        id: 'demo-data',
+        category: 'جودة البيانات',
+        label: 'بيانات التجربة وQA (يجب 0 قبل الإطلاق)',
+        status: n === 0 ? 'ready' : 'warning',
+        detail: n === 0 ? 'لا توجد سجلات demo أو QA' : `${n} سجل تجربة/QA يحتاج مراجعة قبل الإطلاق`,
+        weight: 2,
+      })
+    }
   } catch {
     items.push({ id: 'demo-data', category: 'جودة البيانات', label: 'بيانات demo (يجب 0 قبل الإطلاق)', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
   }
