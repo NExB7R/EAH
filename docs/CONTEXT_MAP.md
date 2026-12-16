@@ -382,7 +382,7 @@
 | `hooks/use-mounted.ts` | useMounted, useMediaQuery | useMounted — يعمل false على server + أول render على client |
 | `hooks/use-online-status.ts` | useOnlineStatus | EAH — Online Status Hook (2026) |
 | `hooks/use-voice-search.ts` | useVoiceSearch | EAH — Voice Search Hook (Hybrid) |
-| `launch-readiness-utils.ts` | getReadinessGrade, computeWeightedPercent | EAH — Launch Readiness Utils (pure, testable) |
+| `launch-readiness-utils.ts` | getReadinessGrade, computeWeightedPercent, getVerifiedCount | EAH — Launch Readiness Utils (pure, testable) |
 | `logging/admin-alerts.ts` | buildAdminErrorAlert | — |
 | `logging/audit.ts` | logAudit | EAH — Audit Log Helper (Admin actions) |
 | `logging/client.ts` | reportError | EAH — Client-side error reporter |
