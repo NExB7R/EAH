@@ -13,3 +13,19 @@ export function requireSuccessfulQuery<T>(
 
   return result.data
 }
+
+
+export type CountQueryResultLike<T> = QueryResultLike<T> & {
+  count: number | null
+}
+
+export function requireSuccessfulCountQuery<T>(
+  result: CountQueryResultLike<T>,
+  message: string,
+): { data: T; count: number | null } {
+  if (result.error !== null && result.error !== undefined) {
+    throw new Error(message)
+  }
+
+  return { data: result.data, count: result.count }
+}
