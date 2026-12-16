@@ -11,14 +11,16 @@
 
 ---
 
-## DEP-SEMVER-REDOS-01 — 2026-12-16
+## DEP-SEMVER-REDOS-01 — RESOLVED 16 December 2026
 
-**Priority: P2 — OPEN / MODERATE DEPENDENCY SECURITY FINDING.**
+<badge color="success">Resolved and CI-verified</badge>
 
-- Quality Gate `npm audit` found `semver` 7.8.5 nested under `@serwist/next`; affected range is 7.0.0 through 7.8.5 for GHSA-rfgr-cjwv-66j6 / CVE-2026-137201, a medium-severity ReDoS in version-range parsing. Fixed in 7.8.6. The affected upstream package path is in the build/PWA toolchain; the production-only audit at `--audit-level=high` passes, but two moderate findings remain in the full dependency tree.
-- npm's `audit fix --force` proposes `@serwist/next@9.2.3`, a breaking downgrade from the app's `^9.6.0` requirement. Do not apply the force fix or edit the lockfile without verifying compatibility with Next.js 16.5, webpack build, Service Worker generation, PWA behavior and tests.
-- Remediation: check for a compatible upstream Serwist release that uses `semver >=7.8.6`, or apply a targeted npm override only after validating the dependent package's declared range and running the full build/Playwright/Vitest suite.
-- No dependency change was made in this review.
+- The finding was caused by vulnerable semver 6.3.1 and 7.8.5 entries in the dependency tree, including semver 7.8.5 under @serwist/next and is-bun-module.
+- Applied targeted npm overrides in web/package.json: semver@^6.3.1 -> 6.3.2; semver@^7.7.1 -> 7.8.6; semver@7.8.5 -> 7.8.6. Updated matching package-lock entries and verified npm ci.
+- Kept @serwist/next 9.6.0 unchanged. No force downgrade or unrelated major update.
+- CI on commit 8d38b9256b538563ddf7f85bfe67b6503bf431fd confirms full dependency-tree audit = 0 vulnerabilities (0 critical, 0 high, 0 moderate, 0 low); production-only audit passes; audit fix dry-run proposes 0 package changes. Quality Gate, build and 147 Vitest files / 838 tests pass.
+- Public UI Smoke passes 23/23; CodeQL, Invariants and Context Map pass.
+- RLS/pgTAP remains skipped because the QA app schema/CI database connection are not ready; this dependency fix does not change that database release blocker.
 
 ---
 
