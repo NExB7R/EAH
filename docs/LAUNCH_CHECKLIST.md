@@ -32,7 +32,7 @@ See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA b
 
 ## Reviewed technical compatibility notes
 
-- Request-body caps: order uploads 5 MiB + overhead; comment and business-image uploads up to 5 MiB; AI transcription up to 10 MiB. Vercel Function request limit is 4.5 MB. Avatar 3 MiB is likely below. Verify streaming response playback separately.
+- Request-body caps: business-image flows now pre-compress files over 3.75 MiB to WebP, with API file cap 4 MiB / multipart 4.25 MiB and CI pass (147 Vitest files / 838 tests); Vercel runtime upload remains untested. Order attachments 5 MiB, comment images up to 5 MiB and AI transcription/voice up to 10 MiB still exceed or can exceed the 4.5 MB Vercel Function request cap. Avatar 3 MiB is likely below. Verify authenticated streaming response playback separately.
 - The 20 MiB Beta requires 4 GB Performance memory and cannot be treated as a Hobby workaround (Hobby max 2 GB).
 - Keep `middleware.ts` until a tested Next.js 16 Proxy migration preserves Edge-dependent CSP/Supabase behavior and Netlify compatibility.
 - `web/.env.example` has a stale Netlify URL placeholder. Correct in a future app-source commit, not this docs-only commit.
