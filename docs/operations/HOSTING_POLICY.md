@@ -109,3 +109,11 @@ See `docs/operations/VERCEL_MIGRATION_READINESS_2026-12-15.md`.
 ## Vercel-first private Preview status — 16 December 2026
 
 The owner selected Vercel as the primary Preview host. The team remains Hobby, so no deployment is allowed for commercial EAH until Pro/Enterprise is active. No deployment was created. The first Preview remains blocked by the missing QA Service Role key, verified private QA backup, complete reproducible schema baseline and RLS/pgTAP tests. See `VERCEL_PREVIEW_SETUP_2026-12-16.md`.
+
+## Business-image payload compatibility update — 16 December 2026
+
+- Admin/merchant business image uploads now keep the 5 MiB source-selection contract but compress larger files in the browser to WebP at or below 3.75 MiB.
+- Route-side file maximum is 4 MiB and multipart request maximum is 4.25 MiB, below Vercel's 4.5 MB Function body limit. Server magic-byte validation and ownership/persistence checks remain in place.
+- Quality Gate passed on the related source commit (147 Vitest files / 838 tests); public UI smoke passed 23/23. No Vercel deployment has been created, so real Function ingress, Cloudinary delivery and browser uploads on Vercel remain unverified.
+- This does not resolve larger order-attachment, comment-image, transcription or voice upload request paths. They remain launch blockers for Vercel and require their own signed direct-upload/storage or explicitly approved payload design.
+
