@@ -1,3 +1,16 @@
+## 2026-12-16 — Vercel-first private Preview isolation
+
+- Owner selected Vercel as the primary intended private Preview host; Netlify is temporary fallback only.
+- Production Supabase URL, publishable key, Service Role key and canonical site URL were narrowed to Production-only Vercel scope; no secret values were read or changed.
+- Added Preview-only QA URL, publishable key and allow-list for isolated `eah-qa` project. QA Service Role key still needs owner entry directly in Vercel Preview secrets.
+- Added a build/runtime fail-closed Supabase Project Ref guard for Vercel Preview, deployment-derived `SITE_URL`, `X-Robots-Tag` noindex, and exact-host/QA-ref fixture display gate.
+- Added tests for QA URL/ref isolation, Production DB rejection, Preview canonical URL and fixture host gating.
+- CI caught an invalid duplicated statement in the hostname guard; corrected in `c9cbe5cc275cd40beba36147223dda31eb3e70e5`. TypeScript, ESLint, changed-file Prettier and Stylelint now pass; build, unit tests and public UI smoke are still running.
+- RLS/pgTAP remains skipped because the QA project has no schema and no CI database connection. This is not a pass.
+- No Vercel/Netlify deployment, database mutation, secret-value change, DNS or billing action occurred.
+
+---
+
 ## [2026-12-15] EAH-039 — Vercel return recheck and migration gates
 
 - Read-only Vercel inventory confirms the linked team remains Hobby and the latest returned Production deployment is READY from 14 November 2026 at SHA `62e152d3a1d834416a4a307a279a9403298fb18f`; current main is `dd5e62950621b9b5d00fec113a5c33aa9f77444d`.
