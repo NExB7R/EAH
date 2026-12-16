@@ -17,6 +17,8 @@ describe('admin diagnostics context', () => {
       ],
     }
     const summary: HealthSummary = {
+      available: true,
+      topPathsAvailable: true,
       last24h: 3, last7d: 8, unresolved: 2, critical24h: 1,
       topPaths: [{ path: '/private-path', count: 4 }],
     }
@@ -28,11 +30,49 @@ describe('admin diagnostics context', () => {
     expect(JSON.stringify(snapshot)).not.toContain('/private-path')
   })
 
+
+  it('preserves unavailable metrics instead of inventing zero counts for the advisor', () => {
+    const health: HealthChecksResult = {
+      timestamp: '2026-12-05T12:00:00.000Z',
+      totalChecks: 1,
+      okCount: 0,
+      warnCount: 1,
+      errCount: 0,
+      checks: [{ id: 'database', label: 'قاعدة البيانات', status: 'warning', message: 'تعذر التحقق' }],
+    }
+    const summary: HealthSummary = {
+      available: false,
+      topPathsAvailable: false,
+      last24h: null,
+      last7d: null,
+      unresolved: null,
+      critical24h: null,
+      topPaths: [],
+    }
+
+    const snapshot = buildAdminAdvisorSnapshot(health, summary)
+    expect(snapshot.errors).toEqual({
+      available: false,
+      last24h: null,
+      last7d: null,
+      unresolved: null,
+      critical24h: null,
+    })
+  })
+
   it('locks the model to read-only advice and sends no tools or chat history', () => {
     const health: HealthChecksResult = {
       timestamp: '2026-12-05T12:00:00.000Z', totalChecks: 0, okCount: 0, warnCount: 0, errCount: 0, checks: [],
     }
-    const summary: HealthSummary = { last24h: 0, last7d: 0, unresolved: 0, critical24h: 0, topPaths: [] }
+    const summary: HealthSummary = {
+      available: true,
+      topPathsAvailable: true,
+      last24h: 0,
+      last7d: 0,
+      unresolved: 0,
+      critical24h: 0,
+      topPaths: [],
+    }
     const messages = buildAdminAdvisorMessages(buildAdminAdvisorSnapshot(health, summary), 'حلل الحالة')
     expect(messages).toHaveLength(2)
     expect(messages[0]?.content ?? '').toContain('لا تملك صلاحية تنفيذ')
