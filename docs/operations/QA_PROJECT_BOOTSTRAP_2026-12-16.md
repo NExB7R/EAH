@@ -58,9 +58,19 @@ A fresh catalog check of the primary project confirmed:
 - `authenticated` has column-level SELECT privilege on `businesses.owner_profile_id`, even though table-wide SELECT is false.
 - `anon` does not have SELECT privilege on that owner column.
 
-This leaves direct signed-in access to published parent rows broader than the intended public/owner/admin boundary. The existing restrictive migration `20261211120000_restrict_direct_business_reads_to_public_anon.sql` remains unverified on QA and has not been applied to production in this audit.
+This leaves direct signed-in access to published parent rows broader than the intended public/owner/admin boundary. The authenticated column grants also include internal fields such as `owner_profile_id`; RLS must prevent non-owner/non-admin rows from being returned. The anonymous role has a narrower public-column grant set.
 
-Treat this as a release blocker. Do not resolve it by directly changing production before the QA bootstrap, regression tests, backup, and separate production-change approval are complete.
+The live migration history currently ends at `20261211110948`. It does not record these later application migrations that are present in Git:
+
+- `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`
+- `20261211114000_index_reviewed_foreign_key_columns.sql`
+- `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`
+- `20261211120000_restrict_direct_business_reads_to_public_anon.sql`
+- `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`
+
+The live `start_chat(uuid,text)` definition still checks publication without excluding the three synthetic QA slug prefixes. The live partner invitation accept/reject functions also lack the row-lock/state-transition protections present in the later Git migration. These are additional unverified production gaps, not proof that the source migrations will pass on a clean database.
+
+Treat these findings as release blockers. Do not resolve them by directly changing production before the QA bootstrap, regression tests, backup, and separate production-change approval are complete.
 
 ## 5. Release and hosting boundary
 
