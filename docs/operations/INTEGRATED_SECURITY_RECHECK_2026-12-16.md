@@ -344,6 +344,12 @@ The live definitions still need the existing reviewed migration chain before rel
 
 The five anonymous RPCs reviewed above are not being blanket-revoked because their intended browser use and bounded public data were confirmed; no broad permission change was made.
 
+### Read-only data snapshot
+
+A separate aggregate-only inspection on 16 December found zero currently pending promo posts, zero currently approved promo posts, and therefore no business with multiple approved promo posts in the present data. Three active business subscriptions exist. This does **not** prove the historical replay path was never used; there are no approved promo-post rows in the current snapshot from which to infer such a history.
+
+The same aggregate check found zero customer-location rows outside latitude/longitude bounds and zero rows with a null coordinate. The missing database range constraints remain a defense-in-depth follow-up, not evidence of currently malformed coordinates.
+
 ### Lower-priority follow-ups
 
 - `admin_get_profiles()` is super-admin guarded but returns an unpaginated profile set; add bounded pagination before platform scale.
