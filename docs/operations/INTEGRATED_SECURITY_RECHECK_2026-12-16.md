@@ -369,3 +369,8 @@ The same aggregate check found zero customer-location rows outside latitude/long
 ## 12. Release decision — still NO-GO
 
 **Do not add the first real activity, upload real business media, enable Vercel Preview or launch production yet.** Code CI is green; the release-blocking database baseline, QA policy tests, direct-RPC migration chain, promo replay migration, and business-media uniqueness/concurrency proof remain unapplied/unverified. No production SQL, user, activity, subscription, order, image, hosting, deployment or billing state was changed in this review.
+
+
+### Merchant report range bound
+
+The authenticated `merchant_business_report(uuid,integer)` RPC accepted an unbounded positive `p_days` value while scanning page views, sessions, referrers, devices and ad events. A caller who owns an activity could request an unnecessarily large historical window. A follow-up migration, `web/supabase/migrations/20261216121000_bound_merchant_business_report_period.sql`, clamps the requested period to 1–365 days, matching `merchant_business_analytics`. One additional pgTAP assertion was added (security-definer test plan 39). This is source-only and remains unapplied/unexecuted pending QA baseline setup.
