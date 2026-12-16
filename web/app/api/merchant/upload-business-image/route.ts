@@ -22,6 +22,16 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 const ALLOWED_CATEGORIES = ['logo', 'cover'] as const
 type Category = (typeof ALLOWED_CATEGORIES)[number]
 
+const PUBLISHED_PRIMARY_MEDIA_CONSTRAINT = 'business_media_one_published_primary_per_business'
+
+function isPublishedPrimaryMediaConflict(error: { code?: string; message?: string; details?: string } | null | undefined): boolean {
+  if (error?.code !== '23505') return false
+  return (
+    error.message?.includes(PUBLISHED_PRIMARY_MEDIA_CONSTRAINT) === true ||
+    error.details?.includes(PUBLISHED_PRIMARY_MEDIA_CONSTRAINT) === true
+  )
+}
+
 async function discardUnpersistedImage(url: string): Promise<void> {
   try {
     const result = await deleteImage(url)
@@ -192,7 +202,7 @@ export async function POST(req: NextRequest) {
         await discardUnpersistedImage(upload.url)
         return jsonError(
           'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.',
-          updateMediaError?.code === '23505' ? 409 : updateMediaError ? 500 : 409,
+          isPublishedPrimaryMediaConflict(updateMediaError) ? 409 : updateMediaError ? 500 : 409,
         )
       }
       mediaId = confirmation.mediaId
@@ -241,10 +251,10 @@ export async function POST(req: NextRequest) {
       if (confirmation.status === 'not_found') {
         await discardUnpersistedImage(upload.url)
         return jsonError(
-          insertError?.code === '23505'
+          isPublishedPrimaryMediaConflict(insertError)
             ? 'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.'
             : 'تعذر حفظ الصورة في النشاط، وتم التراجع عن ملف الرفع',
-          insertError?.code === '23505' ? 409 : 500,
+          isPublishedPrimaryMediaConflict(insertError) ? 409 : 500,
         )
       }
       mediaId = confirmation.mediaId
