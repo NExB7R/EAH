@@ -366,6 +366,24 @@ describe('POST /api/admin/upload-business-image', () => {
     expect(deleteImageMock).not.toHaveBeenCalled()
   })
 
+
+  it('does not misclassify an unrelated unique violation as a primary-image conflict', async () => {
+    const state = setup({
+      existingMedia: [],
+      mediaCount: 0,
+      insertError: {
+        message: 'duplicate key value violates unique constraint "businesses_slug_key"',
+        code: '23505',
+      },
+    })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(500)
+    expect(state.confirmationFilters).toContainEqual(['business_id', BUSINESS_ID])
+    expect(state.confirmationFilters).toContainEqual(['storage_path', UPLOAD_URL])
+    expect(deleteImageMock).toHaveBeenCalledWith(UPLOAD_URL)
+  })
+
   it('rejects image files above the Vercel-safe compressed payload limit', async () => {
     const request = makeRequest()
     const form = new FormData()
