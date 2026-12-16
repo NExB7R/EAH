@@ -1,3 +1,17 @@
+## Current status — 16 December 2026
+
+**Pre-launch / NOT READY for first real activity.**
+
+- Vercel selected as primary private Preview; Netlify temporary fallback. Team still Hobby; no Vercel deployment before Pro/Enterprise and explicit approval.
+- Production Supabase variables are Production-only. Preview public URL/publishable/allow-list point to isolated `eah-qa`. QA Service Role key must be added directly by owner in Vercel Preview scope.
+- Source guard prevents Vercel Preview from using the primary EAH DB; Preview canonical URL, noindex and QA fixture gating are corrected. TypeScript, ESLint, changed-file Prettier and Stylelint pass on corrected commit; remaining CI build/tests still pending at this update.
+- QA database is empty; backup/restore, full schema baseline, migrations and RLS/pgTAP remain unverified.
+- Do not add the first real activity until isolated DB tests and the complete admin create/link/media/publish/search journey pass.
+
+See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
+
+---
+
 ## Business-media ambiguous-write safety — 2026-12-14
 
 - Added compare-and-set replacement filters to the admin and merchant activity-image upload endpoints, scoped by canonical row/business/category/old storage path/published state.
