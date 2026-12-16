@@ -1,6 +1,9 @@
 import 'server-only'
 import { createClient } from '@supabase/supabase-js'
-import { assertVercelPreviewDatabaseIsIsolated } from './preview-safety'
+import {
+  assertVercelPreviewDatabaseIsIsolated,
+  assertVercelPreviewServiceRoleKeyIsConfigured,
+} from './preview-safety'
 
 // عميل service-role — bypass RLS
 // ⚠️ للسيرفر فقط — ممنوع على الـ client
@@ -13,6 +16,10 @@ export function createServiceClient() {
     vercelEnv: process.env.VERCEL_ENV,
     supabaseUrl: url,
     allowedProjectRef: process.env.EAH_QA_ALLOWED_PROJECT_REF,
+  })
+  assertVercelPreviewServiceRoleKeyIsConfigured({
+    vercelEnv: process.env.VERCEL_ENV,
+    serviceRoleKey: key,
   })
 
   if (!url || !key) {
