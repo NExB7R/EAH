@@ -134,7 +134,7 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       weight: 3,
     })
   } catch {
-    items.push({ id: 'real-businesses', category: 'محتوى', label: 'أنشطة حقيقية (مش demo)', status: 'warning', detail: 'تعذر الفحص', weight: 3 })
+    items.push({ id: 'real-businesses', category: 'محتوى', label: 'أنشطة حقيقية منشورة', status: 'warning', detail: 'تعذر الفحص', weight: 3 })
   }
 
   // ─── 6. Merchant accounts ───
@@ -153,7 +153,7 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       weight: 2,
     })
   } catch {
-    items.push({ id: 'merchants', category: 'مستخدمين', label: 'حسابات تجار', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
+    items.push({ id: 'merchants', category: 'مستخدمين', label: 'حسابات بايعين', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
   }
 
   // ─── 7. Standing System ───
@@ -258,7 +258,7 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       })
     }
   } catch {
-    items.push({ id: 'demo-data', category: 'جودة البيانات', label: 'بيانات demo (يجب 0 قبل الإطلاق)', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
+    items.push({ id: 'demo-data', category: 'جودة البيانات', label: 'بيانات التجربة وQA (يجب 0 قبل الإطلاق)', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
   }
 
   // ─── الحساب ───
