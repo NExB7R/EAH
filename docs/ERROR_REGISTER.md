@@ -1,3 +1,16 @@
+## HOST-VERCEL-BUSINESS-IMAGE-BODY-01 — 16 December 2026
+
+**Priority: P2 — BUSINESS IMAGE PATH MITIGATED IN CODE / VERCEL RUNTIME NOT YET VERIFIED.**
+
+- The old 5 MiB browser-to-Function request could exceed Vercel's 4.5 MB Function body limit.
+- Admin single-image, admin menu/gallery and merchant logo/cover uploads now run a browser-side WebP compression helper for larger images. Source selection remains 5 MiB; upload output target is 3.75 MiB; API file cap is 4 MiB and multipart request cap is 4.25 MiB.
+- Server-side signature/MIME validation, admin/merchant ownership/auth, rate limits, Cloudinary signing, media compare-and-set/persistence checks remain unchanged. Remote-image URL ingestion retains its independent server-to-server 5 MiB limit.
+- CI on source commit a7a81c4a5385d29adcb9f152105b9342eafac690: Quality Gate PASS (147 Vitest files / 838 tests), Playwright Public UI Smoke 23/23 PASS, CodeQL/Invariants/Context Map PASS.
+- No real Vercel Preview was deployed, so runtime upload and delivery remain unverified.
+- Order attachments (5 MiB), comment images (5 MiB) and AI transcription/voice (up to 10 MiB) remain above the request cap and are separate open blockers. Do not assume this mitigation covers them.
+
+---
+
 ## DEP-SEMVER-REDOS-01 — 2026-12-16
 
 **Priority: P2 — OPEN / MODERATE DEPENDENCY SECURITY FINDING.**
