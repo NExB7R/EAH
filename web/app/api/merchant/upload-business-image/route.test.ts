@@ -316,7 +316,7 @@ describe('POST /api/merchant/upload-business-image', () => {
     const state = setup({
       existingMedia: [],
       lookupCount: 0,
-      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+      insertError: { message: 'duplicate key value violates unique constraint "business_media_one_published_primary_per_business"', code: '23505' },
     })
     const response = await POST(makeRequest())
 
@@ -330,7 +330,7 @@ describe('POST /api/merchant/upload-business-image', () => {
     const state = setup({
       existingMedia: [],
       lookupCount: 0,
-      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+      insertError: { message: 'duplicate key value violates unique constraint "business_media_one_published_primary_per_business"', code: '23505' },
       confirmationError: { message: 'read after write unavailable' },
     })
     const response = await POST(makeRequest())
@@ -344,7 +344,7 @@ describe('POST /api/merchant/upload-business-image', () => {
     const state = setup({
       existingMedia: [],
       lookupCount: 0,
-      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+      insertError: { message: 'duplicate key value violates unique constraint "business_media_one_published_primary_per_business"', code: '23505' },
       confirmationResult: { id: 'persisted-media' },
     })
     const response = await POST(makeRequest())
