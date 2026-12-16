@@ -173,7 +173,7 @@ async function ErrorsTab({
           <div className={styles.cardValue}>{displayCount(summary.unresolved)}</div>
         </article>
         <article
-          className={summary.critical24h > 0 ? `${styles.card} ${styles.cardDanger}` : styles.card}
+          className={summary.critical24h !== null && summary.critical24h > 0 ? `${styles.card} ${styles.cardDanger}` : styles.card}
         >
           <div className={styles.cardLabel}>حرجة خلال 24 ساعة</div>
           <div className={styles.cardValue}>{displayCount(summary.critical24h)}</div>
