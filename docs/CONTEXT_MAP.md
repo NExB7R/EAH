@@ -358,7 +358,7 @@
 | `data/public-contacts.ts` | normalizePublicContactUrl, filterPublicContactMethods | Accept only absolute HTTP(S) URLs for links rendered in public pages. |
 | `data/published-business-pool.ts` | shouldIncludeQaFixturesInLocalDemo, QA_DISCOVERY_CACHE_VARIANT, getPublishedBusinessLimit, onlyPublishedBusinessRows, isQaFixtureBusinessSlug, … | QA fixtures may be shown only in a local development server after an explicit opt-in. |
 | `data/qa-preview-safety.ts` | disableQaPreviewBusinessActions, makeQaPreviewDetailReadOnly | — |
-| `data/query-result.ts` | requireSuccessfulQuery | — |
+| `data/query-result.ts` | requireSuccessfulQuery, requireSuccessfulCountQuery | — |
 | `data/referrals.ts` | getReferralStats, getReferralList | EAH — Referral Data |
 | `data/reports-orders.ts` | getOrderMetricsForBusiness | Reports: orders + ETA + feedback aggregation |
 | `data/session-core.ts` | normalizeAppRole, settledData, settledCount | Unknown or legacy role values always degrade to the least-privileged account role. |
