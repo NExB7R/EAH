@@ -2,11 +2,13 @@
 
 **Pre-launch / NOT READY for first real activity.**
 
-- Vercel selected as primary private Preview; Netlify temporary fallback. Team still Hobby; no Vercel deployment before Pro/Enterprise and explicit approval.
-- Production Supabase variables are Production-only. Preview public URL/publishable/allow-list point to isolated `eah-qa`. QA Service Role key must be added directly by owner in Vercel Preview scope.
-- Source guard prevents Vercel Preview from using the primary EAH DB; Preview canonical URL, noindex and QA fixture gating are corrected. TypeScript, ESLint, changed-file Prettier and Stylelint pass on corrected commit; remaining CI build/tests still pending at this update.
-- QA database is empty; backup/restore, full schema baseline, migrations and RLS/pgTAP remain unverified.
-- Do not add the first real activity until isolated DB tests and the complete admin create/link/media/publish/search journey pass.
+- Vercel is the intended primary private Preview; Netlify is temporary fallback. Team remains Hobby; commercial EAH Preview is blocked until Pro/Enterprise is active and the owner explicitly authorizes one private deployment.
+- Production Supabase URL, publishable key, Service Role and canonical site URL are Production-only. Preview points to the isolated `eah-qa` URL and publishable key/ref. QA Service Role key is missing from Vercel Preview; the owner must add the QA-specific secret directly in Vercel UI. Build now fails closed until this key exists.
+- Latest SHA `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3` passed TypeScript, ESLint, Prettier, Stylelint, webpack build, fixture safety, 146 Vitest files / 830 tests, production npm audit threshold, Knip, jscpd; CodeQL, Invariants, Context Map and public UI Playwright 23/23 passed.
+- RLS/pgTAP was SKIPPED, not passed. QA project remains empty, no private backup/restore is confirmed and no reproducible full schema bootstrap is established.
+- Moderate semver ReDoS advisory (7.8.5 nested under Serwist) remains open pending a compatible tested upgrade/override.
+- No Vercel/Netlify deployment, production DB change, secret read/change, DNS or billing action occurred.
+- Do not add the first real activity until QA backup, schema baseline, migrations, full role/RLS matrix and end-to-end create/link/media/publish/search journey pass.
 
 See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
 
