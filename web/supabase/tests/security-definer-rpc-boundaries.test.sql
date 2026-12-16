@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(33);
+SELECT plan(38);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -138,6 +138,31 @@ SELECT ok(
 SELECT ok(
   position('FOR UPDATE' IN upper(pg_get_functiondef('public.reject_partner_invitation(uuid)'::regprocedure))) > 0,
   'reject_partner_invitation locks the pending invitation before state transition'
+);
+
+-- Promo-post decisions must be single-use: a replay must not extend the subscription again.
+SELECT is(
+  has_function_privilege('anon', 'public.review_promo_post(uuid, boolean, text)', 'EXECUTE'),
+  false,
+  'anonymous clients cannot review promo posts'
+);
+SELECT is(
+  has_function_privilege('authenticated', 'public.review_promo_post(uuid, boolean, text)', 'EXECUTE'),
+  true,
+  'authenticated RPC remains available for the in-function super-admin check'
+);
+SELECT ok(
+  position('pp.status = ''pending''' IN pg_get_functiondef('public.review_promo_post(uuid, boolean, text)'::regprocedure)) > 0,
+  'promo-post review only transitions pending requests'
+);
+SELECT ok(
+  position('IF NOT FOUND THEN' IN upper(pg_get_functiondef('public.review_promo_post(uuid, boolean, text)'::regprocedure))) > 0,
+  'promo-post review stops when no pending row was transitioned'
+);
+SELECT ok(
+  position('UPDATE public.business_subscriptions' IN pg_get_functiondef('public.review_promo_post(uuid, boolean, text)'::regprocedure))
+    > position('IF NOT FOUND THEN' IN upper(pg_get_functiondef('public.review_promo_post(uuid, boolean, text)'::regprocedure))),
+  'subscription extension happens only after a successful pending-state transition'
 );
 
 SELECT * FROM finish();
