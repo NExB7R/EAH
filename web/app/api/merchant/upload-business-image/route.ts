@@ -192,7 +192,7 @@ export async function POST(req: NextRequest) {
         await discardUnpersistedImage(upload.url)
         return jsonError(
           'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.',
-          updateMediaError ? 500 : 409,
+          updateMediaError?.code === '23505' ? 409 : updateMediaError ? 500 : 409,
         )
       }
       mediaId = confirmation.mediaId
@@ -240,7 +240,12 @@ export async function POST(req: NextRequest) {
       }
       if (confirmation.status === 'not_found') {
         await discardUnpersistedImage(upload.url)
-        return jsonError('تعذر حفظ الصورة في النشاط، وتم التراجع عن ملف الرفع', 500)
+        return jsonError(
+          insertError?.code === '23505'
+            ? 'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.'
+            : 'تعذر حفظ الصورة في النشاط، وتم التراجع عن ملف الرفع',
+          insertError?.code === '23505' ? 409 : 500,
+        )
       }
       mediaId = confirmation.mediaId
     } else {
