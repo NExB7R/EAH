@@ -20,7 +20,7 @@ declare const self: ServiceWorkerGlobalScope
 const configuredSupabaseRef = getSupabaseProjectRef(process.env.NEXT_PUBLIC_SUPABASE_URL)
 const SUPABASE_HOST = configuredSupabaseRef
   ? configuredSupabaseRef + '.supabase.co'
-  : SUPABASE_HOST
+  : 'npmpiivmdksdirrumbmt.supabase.co'
 
 const LEGACY_CACHE_NAMES = new Set([
   'eah-pages',
