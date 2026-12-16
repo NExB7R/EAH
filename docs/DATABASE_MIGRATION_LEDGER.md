@@ -1,8 +1,12 @@
 # EAH — Database Migration Ledger
 
-**Reviewed:** 14 December 2026  
+**Reviewed:** 16 December 2026 (QA provisioning state); SQL inventory last reconciled on 14 December 2026.  
 **Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
-**Method:** read-only Git-tree and workflow inspection. No database was queried or changed for this inventory.
+**Method:** read-only Git-tree/workflow and database-catalog inspection. No production database was changed.
+
+### Current isolated QA environment — 16 December 2026
+
+A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region `eu-central-1`, PostgreSQL 17.12) was created and verified `ACTIVE_HEALTHY`. The project-creation cost quote was USD 0/month. Read-only catalog checks found zero public application tables, views, functions, policies, or recorded migrations. pgTAP is available but not installed. No backup artifact or restore drill is verified yet; no DDL, DML, migration, registry, fixture, or seed has been applied. See [QA_PROJECT_BOOTSTRAP_2026-12-16.md](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
 
 ## 1. Why this ledger exists
 
@@ -28,8 +32,8 @@ The following is the limited state that can be stated from recorded repository e
 
 - web/supabase/migrations/20261211092523_business_owner_link_disable_legacy_auto_trial.sql is documented as having been applied to the primary EAH project during a separately owner-approved window on 11 December 2026. A later read-only check recorded the legacy trigger/function absent and the runtime marker present.
 - The remaining migration files must not be described as applied merely because they exist in Git, appear in the CI list, or appear in the QA sequence.
-- No dedicated non-production Supabase QA project is currently verified in the project hand-off records.
-- No live migration-history table was queried for this ledger. No remote schema was compared, no migration was applied and no database was modified.
+- At the time of the 14 December inventory, no dedicated non-production Supabase QA project was verified. A separate blank QA project was created on 16 December as recorded above.
+- The 16 December QA catalog check confirmed an empty application schema and no migration-history table; no application migration was applied and no production database was modified.
 
 For each future migration, record three independent states: in Git, applied to a named target, and verified by tests on that target. Never collapse them into one done label.
 
@@ -65,8 +69,8 @@ This is an open lineage/reproducibility risk, not proof that the current primary
 
 Before any clean-room bootstrap is attempted:
 
-1. Obtain explicit approval and a dedicated non-production Supabase project with separate URL and keys.
-2. Take and verify a private backup of that QA project before DDL/DML. Do not use the primary EAH project as the test target.
+1. Use the dedicated non-production `eah-qa` project (Project Ref recorded above) and its separate URL/keys; never use the primary EAH project as the test target.
+2. Take and verify a private backup of `eah-qa` before DDL/DML. No verified backup currently exists.
 3. Read the migration-history table on QA and export a read-only schema/catalog snapshot. Preserve the output and target Project Ref in the test record.
 4. Build a reconciliation table for every SQL file: path, checksum, dependency, intended order, whether historical/bootstrap/patch, whether already applied, and corresponding pgTAP test.
 5. Compare the reconciliation against the exact migration list in quality.yml and sequence in docs/qa/README.md. Resolve gaps and contradictory order explicitly.
