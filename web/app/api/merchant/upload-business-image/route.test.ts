@@ -52,9 +52,9 @@ function setup(options: {
   lookupError?: { message: string } | null
   existingMedia?: Array<{ id: string; storage_path: string }>
   lookupCount?: number | null
-  updateError?: { message: string } | null
+  updateError?: { message: string; code?: string } | null
   updateResult?: { id: string } | null
-  insertError?: { message: string } | null
+  insertError?: { message: string; code?: string } | null
   insertResult?: { id: string } | null
   cleanupError?: { message: string } | null
   confirmationResult?: { id: string } | null
@@ -311,6 +311,50 @@ describe('POST /api/merchant/upload-business-image', () => {
     expect(payload).toMatchObject({ ok: true, mediaId: 'inserted-media' })
     expect(deleteImageMock).not.toHaveBeenCalled()
   })
+
+  it('maps a confirmed unique-index race on the first merchant image insert to 409', async () => {
+    const state = setup({
+      existingMedia: [],
+      lookupCount: 0,
+      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+    })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(409)
+    expect(state.confirmationFilters).toContainEqual(['business_id', BUSINESS_ID])
+    expect(state.confirmationFilters).toContainEqual(['storage_path', UPLOAD_URL])
+    expect(deleteImageMock).toHaveBeenCalledWith(UPLOAD_URL)
+  })
+
+  it('retains the losing merchant upload when a unique conflict cannot be verified', async () => {
+    const state = setup({
+      existingMedia: [],
+      lookupCount: 0,
+      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+      confirmationError: { message: 'read after write unavailable' },
+    })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(503)
+    expect(state.confirmationFilters).toContainEqual(['storage_path', UPLOAD_URL])
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+
+  it('treats a unique-conflict merchant insert as saved when exact read-back finds its URL', async () => {
+    const state = setup({
+      existingMedia: [],
+      lookupCount: 0,
+      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+      confirmationResult: { id: 'persisted-media' },
+    })
+    const response = await POST(makeRequest())
+    const payload = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(payload).toMatchObject({ ok: true, mediaId: 'persisted-media' })
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+
   it('rejects image files above the Vercel-safe compressed payload limit', async () => {
     const request = makeRequest()
     const form = new FormData()
