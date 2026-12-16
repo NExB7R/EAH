@@ -3,6 +3,7 @@ import type { NextConfig } from 'next'
 import {
   assertVercelPreviewDatabaseIsIsolated,
   assertVercelPreviewServiceRoleKeyIsConfigured,
+  getSupabaseProjectRef,
 } from './lib/supabase/preview-safety'
 
 assertVercelPreviewDatabaseIsIsolated({
@@ -16,7 +17,10 @@ assertVercelPreviewServiceRoleKeyIsConfigured({
 })
 
 // ─── External origins ───
-const SUPABASE_HOST = 'npmpiivmdksdirrumbmt.supabase.co'
+const configuredSupabaseRef = getSupabaseProjectRef(process.env.NEXT_PUBLIC_SUPABASE_URL)
+const SUPABASE_HOST = configuredSupabaseRef
+  ? configuredSupabaseRef + '.supabase.co'
+  : 'npmpiivmdksdirrumbmt.supabase.co'
 const CLOUDINARY_HOST = 'res.cloudinary.com'
 
 // Build the Server Actions allowlist from the configured canonical URL and
@@ -36,9 +40,11 @@ const noIndexPreview =
   (process.env.NETLIFY === 'true' && process.env.CONTEXT !== 'production') ||
   process.env.VERCEL_ENV === 'preview'
 
+const isVercelPreview = process.env.VERCEL_ENV === 'preview'
 const serverActionOrigins = [
-  process.env.NEXT_PUBLIC_SITE_URL,
-  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ...(isVercelPreview
+    ? []
+    : [process.env.NEXT_PUBLIC_SITE_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]),
   process.env.VERCEL_URL,
   'localhost:3000',
 ]
