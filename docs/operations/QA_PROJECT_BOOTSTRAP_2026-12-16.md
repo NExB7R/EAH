@@ -67,8 +67,11 @@ The live migration history currently ends at `20261211110948`. It does not recor
 - `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`
 - `20261211120000_restrict_direct_business_reads_to_public_anon.sql`
 - `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`
+- `20261216120000_make_promo_post_review_transition_idempotent.sql`
+- `20261216121000_bound_merchant_business_report_period.sql`
+- `20261216122000_make_chat_writes_rpc_only.sql`
 
-The live `start_chat(uuid,text)` definition still checks publication without excluding the three synthetic QA slug prefixes. The live partner invitation accept/reject functions also lack the row-lock/state-transition protections present in the later Git migration. These are additional unverified production gaps, not proof that the source migrations will pass on a clean database.
+The live `start_chat(uuid,text)` definition still checks publication without excluding the three synthetic QA slug prefixes. The live partner invitation accept/reject functions also lack the row-lock/state-transition protections present in the later Git migration. Read-only ACL checks further found direct authenticated INSERT/UPDATE grants on chats and messages; the staged RPC-only migration revokes them while preserving read and trusted server access. The promo approval replay guard and merchant report range cap are staged as well. These are additional unverified production gaps, not proof that the source migrations will pass on a clean database.
 
 Treat these findings as release blockers. Do not resolve them by directly changing production before the QA bootstrap, regression tests, backup, and separate production-change approval are complete.
 
