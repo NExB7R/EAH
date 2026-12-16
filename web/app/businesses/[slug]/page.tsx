@@ -51,7 +51,7 @@ async function isAuthorizedQaPreview(
   return canPreviewQaHomepage(
     requested || shouldIncludeQaFixturesInLocalDemo(),
     role,
-    process.env.NEXT_PUBLIC_SITE_URL,
+    SITE_URL,
     requestHeaders.get('host'),
   )
 }

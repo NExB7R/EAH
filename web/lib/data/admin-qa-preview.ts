@@ -5,6 +5,7 @@ import { getAdminQaPreviewBusinesses, getAdminQaPreviewOffers } from './business
 import { getQaPreviewBusinessIds } from './admin-qa-preview-utils'
 import type { Business, Offer } from './businesses'
 import { canPreviewQaHomepage } from './published-business-pool'
+import { SITE_URL } from '@/lib/site-config'
 
 export { getQaPreviewBusinessIds, mergeQaPreviewById } from './admin-qa-preview-utils'
 
@@ -30,7 +31,7 @@ export async function getAdminQaPreviewData(requested: boolean): Promise<QaPrevi
   const enabled = canPreviewQaHomepage(
     requested,
     session?.role ?? null,
-    process.env.NEXT_PUBLIC_SITE_URL,
+    SITE_URL,
     requestHeaders.get('host'),
   )
   if (!enabled) return { enabled: false, businesses: [], offers: [] }

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { assertVercelPreviewDatabaseIsIsolated } from './preview-safety'
 
 // عميل السيرفر مع cookies (auth-aware)
 // يُستخدم في: Server Components / Route Handlers
@@ -9,6 +10,12 @@ export async function createClient() {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+  assertVercelPreviewDatabaseIsIsolated({
+    vercelEnv: process.env.VERCEL_ENV,
+    supabaseUrl: url,
+    allowedProjectRef: process.env.EAH_QA_ALLOWED_PROJECT_REF,
+  })
 
   if (!url || !key) {
     throw new Error(

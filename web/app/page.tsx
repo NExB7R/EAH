@@ -40,6 +40,7 @@ import { getAdSlots } from '@/lib/data/subscriptions'
 import { fairOrder, fairOrderOffers } from '@/lib/fair-ranking'
 import { isOpenNow } from '@/lib/data/businesses'
 import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
+import { SITE_URL } from '@/lib/site-config'
 import { filterInAppOrderBusinesses } from '@/lib/search/online-orders'
 import type { Business, Offer } from '@/lib/data'
 
@@ -81,7 +82,7 @@ export default async function Home({ searchParams }: Props) {
   const showQaPreview = canPreviewQaHomepage(
     params.qaPreview === '1',
     previewSession?.role ?? null,
-    process.env.NEXT_PUBLIC_SITE_URL,
+    SITE_URL,
     requestHeaders?.get('host'),
   )
   const seasonalEdition = resolveSeasonalEdition({

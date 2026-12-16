@@ -174,7 +174,7 @@ async function TopBar() {
   const qaPreviewAvailable = canPreviewQaHomepage(
     true,
     session?.role ?? null,
-    process.env.NEXT_PUBLIC_SITE_URL,
+    SITE_URL,
     requestHeaders.get('host'),
   )
   return (

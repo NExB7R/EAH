@@ -1,3 +1,5 @@
+import { getVercelPreviewDatabaseError } from '@/lib/supabase/preview-safety'
+
 const MAX_PUBLISHED_BUSINESSES = 500
 const DEFAULT_PUBLISHED_BUSINESSES = 100
 
@@ -84,8 +86,8 @@ const PRIVATE_QA_PREVIEW_HOST = 'main--eah-app.netlify.app'
 
 /**
  * A query flag is only a request. QA data is readable by an admin as before,
- * by local development with its explicit local-only opt-in, or on the exact
- * private Netlify main branch deploy whose configured origin and Host both match.
+ * by local development with its explicit local-only opt-in, on the exact
+ * private Netlify main deploy, or on an isolated Vercel Preview with a matching host.
  */
 export function canPreviewQaHomepage(
   requested: boolean,
@@ -99,6 +101,26 @@ export function canPreviewQaHomepage(
 
   try {
     const configuredUrl = new URL(configuredSiteUrl)
+
+    if (process.env.VERCEL_ENV === 'preview') {
+      const isolationError = getVercelPreviewDatabaseError({
+        vercelEnv: process.env.VERCEL_ENV,
+        supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+        allowedProjectRef: process.env.EAH_QA_ALLOWED_PROJECT_REF,
+      })
+      const deploymentHost = process.env.VERCEL_URL?.trim().toLowerCase()
+      if (isolationError || !deploymentHost) return false
+
+      const deploymentUrl = new URL('https://' + deploymentHost)
+      return (
+        configuredUrl.origin === deploymentUrl.origin &&
+        configuredUrl.pathname === '/' &&
+        !configuredUrl.search &&
+        !configuredUrl.hash &&
+        requestHost.trim().toLowerCase() === deploymentUrl.host
+      )
+    }
+
     return (
       configuredUrl.origin === PRIVATE_QA_PREVIEW_ORIGIN &&
       configuredUrl.pathname === '/' &&

@@ -147,6 +147,35 @@ describe('published business discovery pool', () => {
     expect(canPreviewQaHomepage(true, null, `${origin}/preview`, host)).toBe(false)
   })
 
+  it('allows buyer/merchant QA preview only on an isolated Vercel Preview host', () => {
+    const host = 'eah-git-main-private-123.vercel.app'
+    const origin = 'https://' + host
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    vi.stubEnv('VERCEL_URL', host)
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://qtuiklyvlboazwcgyvoz.supabase.co')
+    vi.stubEnv('EAH_QA_ALLOWED_PROJECT_REF', 'qtuiklyvlboazwcgyvoz')
+
+    expect(canPreviewQaHomepage(true, 'customer', origin, host)).toBe(true)
+    expect(canPreviewQaHomepage(true, 'merchant', origin, host)).toBe(true)
+    expect(canPreviewQaHomepage(true, null, origin, host)).toBe(true)
+  })
+
+  it('rejects Vercel QA preview when the host or isolated database does not match', () => {
+    const host = 'eah-git-main-private-123.vercel.app'
+    const origin = 'https://' + host
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    vi.stubEnv('VERCEL_URL', host)
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://npmpiivmdksdirrumbmt.supabase.co')
+    vi.stubEnv('EAH_QA_ALLOWED_PROJECT_REF', 'qtuiklyvlboazwcgyvoz')
+    expect(canPreviewQaHomepage(true, 'customer', origin, host)).toBe(false)
+
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://qtuiklyvlboazwcgyvoz.supabase.co')
+    expect(canPreviewQaHomepage(true, 'customer', origin, 'another-preview.vercel.app')).toBe(false)
+    expect(canPreviewQaHomepage(true, 'customer', 'https://eah-sq.vercel.app', host)).toBe(false)
+    vi.stubEnv('EAH_QA_ALLOWED_PROJECT_REF', 'abcdefghijklmnopqrst')
+    expect(canPreviewQaHomepage(true, 'customer', origin, host)).toBe(false)
+  })
+
   it('keeps the explicit QA opt-in local to development for non-admin visitors', () => {
     vi.stubEnv('NODE_ENV', 'development')
     vi.stubEnv('DEMO_BYPASS_QA_FILTER', 'true')

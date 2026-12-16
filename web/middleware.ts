@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { assertVercelPreviewDatabaseIsIsolated } from '@/lib/supabase/preview-safety'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Middleware (Edge runtime for Netlify + Next.js 16)
@@ -60,6 +61,12 @@ function buildCSP(nonce: string, isDev: boolean): string {
 }
 
 export async function middleware(request: NextRequest) {
+  assertVercelPreviewDatabaseIsIsolated({
+    vercelEnv: process.env.VERCEL_ENV,
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    allowedProjectRef: process.env.EAH_QA_ALLOWED_PROJECT_REF,
+  })
+
   // ─── Nonce: عشوائي فريد لكل request ───
   const nonce = btoa(crypto.randomUUID())
   const isDev = process.env.NODE_ENV === 'development'

@@ -1,5 +1,12 @@
 import withSerwistInit from '@serwist/next'
 import type { NextConfig } from 'next'
+import { assertVercelPreviewDatabaseIsIsolated } from './lib/supabase/preview-safety'
+
+assertVercelPreviewDatabaseIsIsolated({
+  vercelEnv: process.env.VERCEL_ENV,
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  allowedProjectRef: process.env.EAH_QA_ALLOWED_PROJECT_REF,
+})
 
 // ─── External origins ───
 const SUPABASE_HOST = 'npmpiivmdksdirrumbmt.supabase.co'
@@ -17,8 +24,10 @@ function toHostname(value: string | undefined): string | null {
   }
 }
 
-// Netlify does not add noindex to Branch Deploys; keep non-production previews out of search indexes.
-const noIndexNetlifyPreview = process.env.NETLIFY === 'true' && process.env.CONTEXT !== 'production'
+// Keep both Netlify Branch Deploys and Vercel Preview deployments out of search indexes.
+const noIndexPreview =
+  (process.env.NETLIFY === 'true' && process.env.CONTEXT !== 'production') ||
+  process.env.VERCEL_ENV === 'preview'
 
 const serverActionOrigins = [
   process.env.NEXT_PUBLIC_SITE_URL,
@@ -79,7 +88,7 @@ const nextConfig: NextConfig = {
           },
           { key: 'Cross-Origin-Embedder-Policy', value: 'unsafe-none' },
           { key: 'Origin-Agent-Cluster', value: '?1' },
-          ...(noIndexNetlifyPreview
+          ...(noIndexPreview
             ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }]
             : []),
         ],
