@@ -5,7 +5,13 @@ import type { HealthSummary } from '@/lib/data/health'
 export type AdminAdvisorSnapshot = {
   checkedAt: string
   checks: { total: number; healthy: number; warnings: number; errors: number }
-  errors: { last24h: number; last7d: number; unresolved: number; critical24h: number }
+  errors: {
+    available: boolean
+    last24h: number | null
+    last7d: number | null
+    unresolved: number | null
+    critical24h: number | null
+  }
   findings: { name: string; status: 'warning' | 'error'; message: string }[]
 }
 
@@ -22,6 +28,7 @@ export function buildAdminAdvisorSnapshot(
       errors: health.errCount,
     },
     errors: {
+      available: summary.available,
       last24h: summary.last24h,
       last7d: summary.last7d,
       unresolved: summary.unresolved,
