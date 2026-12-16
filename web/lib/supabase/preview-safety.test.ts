@@ -67,11 +67,16 @@ describe('Vercel Preview Supabase isolation', () => {
 
 describe('Vercel Preview server key isolation', () => {
   it('requires a server-side key in Preview but not in Production or local development', () => {
-    expect(getVercelPreviewServiceRoleKeyError('preview', undefined)).toContain(
+    expect(getVercelPreviewServiceRoleKeyError({ vercelEnv: 'preview' })).toContain(
       'QA-only SUPABASE_SERVICE_ROLE_KEY',
     )
-    expect(getVercelPreviewServiceRoleKeyError('preview', 'qa-only-key')).toBeNull()
-    expect(getVercelPreviewServiceRoleKeyError('production', undefined)).toBeNull()
-    expect(getVercelPreviewServiceRoleKeyError(undefined, undefined)).toBeNull()
+    expect(
+      getVercelPreviewServiceRoleKeyError({
+        vercelEnv: 'preview',
+        serviceRoleKey: 'qa-only-key',
+      }),
+    ).toBeNull()
+    expect(getVercelPreviewServiceRoleKeyError({ vercelEnv: 'production' })).toBeNull()
+    expect(getVercelPreviewServiceRoleKeyError({})).toBeNull()
   })
 })
