@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(39);
+SELECT plan(51);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -170,6 +170,68 @@ SELECT ok(
   position('least(coalesce(p_days, 7), 365)' IN lower(pg_get_functiondef('public.merchant_business_report(uuid, integer)'::regprocedure))) > 0
   AND position('make_interval(days => v_days)' IN pg_get_functiondef('public.merchant_business_report(uuid, integer)'::regprocedure)) > 0,
   'merchant report clamps requested history to 1-365 days'
+);
+
+-- Chat and message writes remain behind the validated start_chat RPC.
+SELECT is(
+  has_table_privilege('authenticated', 'public.chats', 'SELECT'),
+  true,
+  'authenticated participants retain chat read access'
+);
+SELECT is(
+  has_table_privilege('authenticated', 'public.messages', 'SELECT'),
+  true,
+  'authenticated participants retain message read access'
+);
+SELECT is(
+  has_table_privilege('authenticated', 'public.chats', 'INSERT'),
+  false,
+  'authenticated clients cannot insert chats directly'
+);
+SELECT is(
+  has_table_privilege('authenticated', 'public.chats', 'UPDATE'),
+  false,
+  'authenticated clients cannot mutate chat routing/state directly'
+);
+SELECT is(
+  has_table_privilege('authenticated', 'public.messages', 'INSERT'),
+  false,
+  'authenticated clients cannot insert messages outside the guarded RPC'
+);
+SELECT is(
+  has_table_privilege('authenticated', 'public.messages', 'UPDATE'),
+  false,
+  'authenticated clients cannot mutate messages directly'
+);
+SELECT is(
+  has_table_privilege('anon', 'public.chats', 'INSERT'),
+  false,
+  'anonymous clients cannot insert chats'
+);
+SELECT is(
+  has_table_privilege('anon', 'public.messages', 'INSERT'),
+  false,
+  'anonymous clients cannot insert messages'
+);
+SELECT is(
+  has_table_privilege('service_role', 'public.chats', 'INSERT'),
+  true,
+  'trusted server role retains chat inserts'
+);
+SELECT is(
+  has_table_privilege('service_role', 'public.chats', 'UPDATE'),
+  true,
+  'trusted server role retains chat updates'
+);
+SELECT is(
+  has_table_privilege('service_role', 'public.messages', 'INSERT'),
+  true,
+  'trusted server role retains message inserts'
+);
+SELECT is(
+  has_table_privilege('service_role', 'public.messages', 'UPDATE'),
+  true,
+  'trusted server role retains message updates'
 );
 
 SELECT * FROM finish();
