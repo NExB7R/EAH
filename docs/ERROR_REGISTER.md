@@ -1,3 +1,17 @@
+## HOST-VERCEL-PREVIEW-QA-ISOLATION-01 — 2026-12-16
+
+**Priority: P1 — PARTIALLY FIXED / FIRST VERCEL PREVIEW STILL BLOCKED.**
+
+- Owner selected Vercel as the primary private Preview host; Netlify is a temporary fallback.
+- Linked Vercel team remains Hobby. Commercial EAH Preview/Production is not eligible under current Terms/Fair Use until Pro/Enterprise is active. No upgrade or deployment occurred.
+- Production Supabase URL, publishable key and Service Role key are now Production-only. Preview has QA-only URL, publishable key and `EAH_QA_ALLOWED_PROJECT_REF` for `eah-qa` (`qtuiklyvlboazwcgyvoz`). No secret values were decrypted or changed.
+- QA Service Role key remains absent from Vercel Preview; owner must add the QA-specific key through the Vercel UI, never copy Production key.
+- Source adds a fail-closed Preview guard, deployment-derived canonical URL, noindex and exact-host/ref gating for QA fixtures. A TypeScript defect in the first iteration was detected by CI and corrected; latest CI is still running.
+- The QA database has no application schema, no verified backup/restore, no complete baseline and no RLS/pgTAP pass. First real activity is not ready.
+- No Vercel or Netlify deployment, production DB mutation, secret-value change, DNS or billing action occurred.
+
+---
+
 ## HOST-VERCEL-RETURN-RECHECK-01 — 2026-12-15
 
 **Priority: P1 — OPEN / COMMERCIAL AND RUNTIME GO-NO-GO.**
