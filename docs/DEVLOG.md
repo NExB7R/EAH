@@ -1,3 +1,13 @@
+## 2026-12-16 — Vercel business-image payload mitigation
+
+- Kept the 5 MiB source-image selection contract while adding shared browser-side WebP compression for selected images over 3.75 MiB. Dimensions are bounded to 2048 px; re-encoding removes EXIF/GPS metadata.
+- Admin single image, admin menu/gallery and merchant logo/cover paths use the helper. Server file limit is 4 MiB, multipart cap 4.25 MiB (under Vercel's 4.5 MB Function body limit). URL-paste image ingestion stays server-to-server with its own 5 MiB limit.
+- Added compression success/failure tests and route-level file/request-size rejection tests; canvas test mocks are restored after each test to avoid cross-test pollution.
+- Latest source commit a7a81c4a5385d29adcb9f152105b9342eafac690: TypeScript, ESLint, Prettier, Stylelint, webpack build, fixture safety and 147 files / 838 Vitest tests PASS; Public UI Smoke 23/23 PASS; CodeQL, Invariants and Context Map PASS.
+- RLS/pgTAP remains skipped, not passed. No Vercel deployment or live upload test occurred; larger order/comment/transcription/voice uploads still need separate compatibility work.
+
+---
+
 ## 2026-12-16 — Vercel-first private Preview isolation and validation
 
 - Owner selected Vercel as the primary intended private Preview host; Netlify remains temporary fallback only.
