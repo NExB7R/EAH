@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import 'server-only'
-import { requireSuccessfulQuery } from './query-result'
+import { requireSuccessfulCountQuery, requireSuccessfulQuery } from './query-result'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Data
@@ -457,12 +457,12 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
   ])
 
   const message = 'تعذر تحميل التحليلات. حاول إعادة تحميل الصفحة.'
-  const viewsToday = requireSuccessfulQuery(viewsTodayResult, message)
-  const viewsWeek = requireSuccessfulQuery(viewsWeekResult, message)
-  const viewsMonth = requireSuccessfulQuery(viewsMonthResult, message)
-  const todayRaw = requireSuccessfulQuery(todayRawResult, message)
-  const weekRaw = requireSuccessfulQuery(weekRawResult, message)
-  const monthRaw = requireSuccessfulQuery(monthRawResult, message)
+  const viewsToday = requireSuccessfulCountQuery(viewsTodayResult, message)
+  const viewsWeek = requireSuccessfulCountQuery(viewsWeekResult, message)
+  const viewsMonth = requireSuccessfulCountQuery(viewsMonthResult, message)
+  const todayRaw = requireSuccessfulQuery(todayRawResult, message) ?? []
+  const weekRaw = requireSuccessfulQuery(weekRawResult, message) ?? []
+  const monthRaw = requireSuccessfulQuery(monthRawResult, message) ?? []
 
   const uniq = (rows: { visitor_id: string }[]) => new Set(rows.map((r) => r.visitor_id)).size
 
@@ -790,10 +790,10 @@ export async function getPeriodDelta(days: number = 7): Promise<PeriodDelta> {
   ])
 
   const message = 'تعذر تحميل مقارنة فترات التحليلات. حاول إعادة تحميل الصفحة.'
-  const viewsCurrent = requireSuccessfulQuery(viewsCurrentResult, message)
-  const viewsPrev = requireSuccessfulQuery(viewsPrevResult, message)
-  const currentRaw = requireSuccessfulQuery(currentRawResult, message)
-  const prevRaw = requireSuccessfulQuery(prevRawResult, message)
+  const viewsCurrent = requireSuccessfulCountQuery(viewsCurrentResult, message)
+  const viewsPrev = requireSuccessfulCountQuery(viewsPrevResult, message)
+  const currentRaw = requireSuccessfulQuery(currentRawResult, message) ?? []
+  const prevRaw = requireSuccessfulQuery(prevRawResult, message) ?? []
 
   const uniq = (rows: { visitor_id: string }[]) => new Set(rows.map((r) => r.visitor_id)).size
   const currentCount = viewsCurrent.count ?? 0
@@ -846,10 +846,10 @@ export async function getAuditStats(): Promise<AuditStats> {
   ])
 
   const message = 'تعذر تحميل إحصائيات سجل التدقيق. حاول إعادة تحميل الصفحة.'
-  const total = requireSuccessfulQuery(totalResult, message)
-  const today = requireSuccessfulQuery(todayResult, message)
-  const thisWeek = requireSuccessfulQuery(thisWeekResult, message)
-  const uniqueData = requireSuccessfulQuery(uniqueResult, message)
+  const total = requireSuccessfulCountQuery(totalResult, message)
+  const today = requireSuccessfulCountQuery(todayResult, message)
+  const thisWeek = requireSuccessfulCountQuery(thisWeekResult, message)
+  const uniqueData = requireSuccessfulQuery(uniqueResult, message) ?? []
 
   const actions = new Set<string>()
   const actors = new Set<string>()
