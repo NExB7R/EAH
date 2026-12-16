@@ -301,3 +301,65 @@ The source-level CI is green, but it does not prove database isolation or concur
 4. Complete the Vercel commercial-plan/provider prerequisites before enabling the intended preview/production workflow.
 
 No first real activity, test account, real order, owner link, real image upload, production SQL change, Supabase migration, Vercel deployment, production publish or billing change was performed in this follow-up.
+
+
+---
+
+## 11. SECURITY DEFINER RPC review and promo approval replay — 16 December 2026
+
+### Live function inventory
+
+The primary database catalog exposed 43 `public` SECURITY DEFINER functions executable by `authenticated`; five are also executable by `anon`:
+
+- `auth_is_admin()` and `is_admin()` return only the current caller's authorization state.
+- `get_business_follower_count(uuid)` and `get_follower_counts(uuid[])` return public aggregate counts; the batch helper caps the number of requested business IDs.
+- `search_businesses(...)` clamps query/limit/offset inputs and excludes the known demo/QA slug prefixes.
+
+The five anonymous entry points were inspected as public-read/identity helpers; no arbitrary profile or private-row read was found in those definitions. The authenticated set was reviewed by authorization class: admin/super-admin functions, self-scoped loyalty/verification/referral functions, activity-owner/partner functions, and business-scoped merchant analytics. This is catalog and definition review, not a substitute for adversarial two-account pgTAP.
+
+Specific safeguards reconfirmed include:
+- Admin profile/owner/standing/feature/moderation functions check the admin identity inside the function; standing changes lock the target profile and protect the caller and super-admin targets.
+- Self-service loyalty, daily-login and verification functions derive the target from `auth.uid()` or explicitly restrict targets to self/admin/service role.
+- Referral list/stats restrict cross-account access to admin/service-role, and list output is capped.
+- Reward redemption locks both reward stock and the caller's profile balance before stock/balance checks and updates.
+- Partner invitation checks owner/accepted-manager authority and prevents inviting the current owner; partner table RLS limits reads to the subject, business owner or super-admin. The public owner helper prevents authenticated callers from probing arbitrary target identities.
+
+### Confirmed live gap: replayable promo-post approval
+
+The live `public.review_promo_post(uuid, boolean, text)` function checked for a super-admin, but its update matched the post ID without requiring `status = 'pending'`. Replaying an approval could therefore extend an active subscription by another 15 days each time. This is a confirmed integrity/entitlement defect in a privileged admin RPC.
+
+Prepared source remediation:
+- `web/supabase/migrations/20261216120000_make_promo_post_review_transition_idempotent.sql` now performs a conditional `pending`-only state transition and exits unless a row was actually transitioned; subscription extension is performed only after the successful transition.
+- `web/supabase/tests/security-definer-rpc-boundaries.test.sql` now has five additional assertions for anonymous EXECUTE denial, authenticated wrapper availability, pending-only transition, no-row exit, and the subscription extension ordering (plan changed from 33 to 38).
+
+This is a **prepared migration**, not a live database fix: neither primary nor QA has received it, and the pgTAP assertions have not run. Do not describe the production replay risk as closed until isolated QA migration + pgTAP + concurrent/replay test pass, then separately approved production migration.
+
+### Other live direct-RPC gaps remain staged
+
+The live definitions still need the existing reviewed migration chain before release:
+- `start_chat(uuid,text)`: published parent check is present, but the live function lacks the three synthetic QA/demo slug exclusions.
+- `request_promo_post(uuid,text,text)`: owner and pending/approved checks exist, but the live function does not enforce the published/non-QA parent boundary.
+- `reply_to_review(uuid,text)`: the live function checks caller and ownership, but lacks approved-status, no-existing-reply, and published/non-QA checks. The current application server action separately enforces these checks and uses a compare-and-set update; the direct RPC remains the weaker path.
+- `accept_partner_invitation(uuid)` and `reject_partner_invitation(uuid)`: row-lock and pending-state transition hardening exists in the staged `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`, but is not applied to the primary project.
+
+The five anonymous RPCs reviewed above are not being blanket-revoked because their intended browser use and bounded public data were confirmed; no broad permission change was made.
+
+### Lower-priority follow-ups
+
+- `admin_get_profiles()` is super-admin guarded but returns an unpaginated profile set; add bounded pagination before platform scale.
+- `save_customer_location(...)` is self-bound to `auth.uid()`; the live database function does not itself validate latitude/longitude ranges. Add database checks and input-range tests as a data-integrity follow-up.
+- `cleanup_old_locations()` is not executable by anon/authenticated roles; the reviewed call path invokes it internally from the self-authenticated location-save function.
+
+### CI for the prepared replay guard
+
+- Latest source SHA: `e3e30847e66ea2ae4f29f6547c28050a5f90c92c`.
+- Quality Gate: **PASS** — TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, 147 test files / 859 tests, production npm audit (0 vulnerabilities), Knip and jscpd: https://github.com/NExB7R/EAH/actions/runs/49779145715
+- CodeQL: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49779145749
+- Invariants: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49779145669
+- Context Map: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49779145817
+- The public UI did not change after its preceding 23/23 smoke pass; the new commits add only database migration/test source.
+- The RLS job remains **SKIPPED** for actual database work: QA CLI/Postgres/pgTAP setup, migration application, RLS/admin tests and comprehensive audit all skipped under the missing dedicated QA database guard.
+
+## 12. Release decision — still NO-GO
+
+**Do not add the first real activity, upload real business media, enable Vercel Preview or launch production yet.** Code CI is green; the release-blocking database baseline, QA policy tests, direct-RPC migration chain, promo replay migration, and business-media uniqueness/concurrency proof remain unapplied/unverified. No production SQL, user, activity, subscription, order, image, hosting, deployment or billing state was changed in this review.
