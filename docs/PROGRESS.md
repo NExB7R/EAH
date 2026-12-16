@@ -1,3 +1,10 @@
+## Business-image Vercel compatibility — 16 December 2026
+
+- Browser-side compression now preserves the 5 MiB source selection while encoding larger business images to WebP <=3.75 MiB; API accepts <=4 MiB files / <=4.25 MiB multipart requests.
+- Quality Gate PASS: 147 Vitest files / 838 tests; webpack build, TypeScript, lint/format, fixture safety, production audit threshold, Knip and jscpd passed. Public UI Smoke 23/23 PASS; CodeQL/Invariants/Context Map PASS.
+- RLS/pgTAP remains SKIPPED because the QA DB has no app schema/CI connection. No Vercel deployment or real cloud upload test occurred.
+- Order/comment/transcription/voice large uploads remain unresolved against Vercel's 4.5 MB limit.
+
 ## Current status — 16 December 2026
 
 **Pre-launch / NOT READY for first real activity.**
