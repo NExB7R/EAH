@@ -23,6 +23,16 @@ const MAX_BUSINESS_MEDIA_DELETE_BATCH = 1000
 const MAX_CANONICAL_MEDIA_BATCH = 1000
 type Category = (typeof ALLOWED_CATEGORIES)[number]
 
+const PUBLISHED_PRIMARY_MEDIA_CONSTRAINT = 'business_media_one_published_primary_per_business'
+
+function isPublishedPrimaryMediaConflict(error: { code?: string; message?: string; details?: string } | null | undefined): boolean {
+  if (error?.code !== '23505') return false
+  return (
+    error.message?.includes(PUBLISHED_PRIMARY_MEDIA_CONSTRAINT) === true ||
+    error.details?.includes(PUBLISHED_PRIMARY_MEDIA_CONSTRAINT) === true
+  )
+}
+
 async function discardUnpersistedImage(url: string): Promise<void> {
   try {
     const result = await deleteImage(url)
@@ -211,7 +221,7 @@ export async function POST(req: NextRequest) {
           await discardUnpersistedImage(finalUrl)
           return NextResponse.json(
             { error: 'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.' },
-            { status: error?.code === '23505' ? 409 : error ? 500 : 409 },
+            { status: isPublishedPrimaryMediaConflict(error) ? 409 : error ? 500 : 409 },
           )
         }
         mediaId = confirmation.mediaId
@@ -249,8 +259,8 @@ export async function POST(req: NextRequest) {
         if (confirmation.status === 'not_found') {
           await discardUnpersistedImage(finalUrl)
           return NextResponse.json(
-            { error: error?.code === '23505' ? 'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.' : 'فشل الحفظ' },
-            { status: error?.code === '23505' ? 409 : 500 },
+            { error: isPublishedPrimaryMediaConflict(error) ? 'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.' : 'فشل الحفظ' },
+            { status: isPublishedPrimaryMediaConflict(error) ? 409 : 500 },
           )
         }
         mediaId = confirmation.mediaId
