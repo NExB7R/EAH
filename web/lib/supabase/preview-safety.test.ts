@@ -5,6 +5,7 @@ import {
   EAH_REQUIRED_QA_PROJECT_REF,
   getSupabaseProjectRef,
   getVercelPreviewDatabaseError,
+  getVercelPreviewServiceRoleKeyError,
 } from './preview-safety'
 
 describe('Vercel Preview Supabase isolation', () => {
@@ -61,5 +62,16 @@ describe('Vercel Preview Supabase isolation', () => {
       supabaseUrl:'https://' + EAH_PRIMARY_SUPABASE_PROJECT_REF + '.supabase.co',
       allowedProjectRef:EAH_REQUIRED_QA_PROJECT_REF,
     })).toThrow(/cannot connect to the primary EAH database/i)
+  })
+})
+
+describe('Vercel Preview server key isolation', () => {
+  it('requires a server-side key in Preview but not in Production or local development', () => {
+    expect(getVercelPreviewServiceRoleKeyError('preview', undefined)).toContain(
+      'QA-only SUPABASE_SERVICE_ROLE_KEY',
+    )
+    expect(getVercelPreviewServiceRoleKeyError('preview', 'qa-only-key')).toBeNull()
+    expect(getVercelPreviewServiceRoleKeyError('production', undefined)).toBeNull()
+    expect(getVercelPreviewServiceRoleKeyError(undefined, undefined)).toBeNull()
   })
 })
