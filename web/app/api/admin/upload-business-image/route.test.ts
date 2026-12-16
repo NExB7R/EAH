@@ -52,9 +52,9 @@ function setup(options: {
   existingMedia?: Array<{ id: string; storage_path: string }>
   mediaCount?: number | null
   cleanupError?: { message: string } | null
-  updateError?: { message: string } | null
+  updateError?: { message: string; code?: string } | null
   updateResult?: { id: string } | null
-  insertError?: { message: string } | null
+  insertError?: { message: string; code?: string } | null
   insertResult?: { id: string } | null
   confirmationResult?: { id: string } | null
   confirmationError?: { message: string } | null
@@ -132,9 +132,12 @@ function setup(options: {
     maybeSingle: vi.fn().mockResolvedValue({ data: confirmationResult, error: confirmationError }),
   }
   const mediaQueries: unknown[] = [mediaLookup]
-  if (existingMedia.length > 1) mediaQueries.push(duplicateDelete)
   mediaQueries.push(existingMedia.length > 0 ? primaryUpdate : insertQuery)
-  mediaQueries.push(confirmationQuery)
+  const confirmationNeeded = Boolean(
+    updateError || options.updateResult === null || insertError || options.insertResult === null,
+  )
+  if (confirmationNeeded) mediaQueries.push(confirmationQuery)
+  if (existingMedia.length > 1) mediaQueries.push(duplicateDelete)
   const admin = {
     from: vi.fn().mockImplementation((table: string) => {
       if (table === 'businesses') return businessLookup
@@ -301,6 +304,68 @@ describe('POST /api/admin/upload-business-image', () => {
     expect(payload).toMatchObject({ ok: true, mediaId: 'inserted-media' })
     expect(deleteImageMock).not.toHaveBeenCalled()
   })
+
+  it('reports secondary duplicate cleanup as pending without undoing the saved image', async () => {
+    const state = setup({ cleanupError: { message: 'cleanup unavailable' } })
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    const response = await POST(makeRequest())
+    const payload = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(payload).toMatchObject({ ok: true, mediaId: 'canonical-media', duplicateCleanupPending: true })
+    expect(state.primaryUpdate.update).toHaveBeenCalledOnce()
+    expect(state.duplicateDelete.in).toHaveBeenCalledWith('id', ['duplicate-media'])
+    expect(deleteImageMock).not.toHaveBeenCalled()
+    expect(log).toHaveBeenCalledWith(
+      '[image-upload] duplicate media cleanup failed after successful upload',
+    )
+  })
+
+  it('maps a confirmed unique-index race on the first admin image insert to 409', async () => {
+    const state = setup({
+      existingMedia: [],
+      mediaCount: 0,
+      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+    })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(409)
+    expect(state.confirmationFilters).toContainEqual(['business_id', BUSINESS_ID])
+    expect(state.confirmationFilters).toContainEqual(['storage_path', UPLOAD_URL])
+    expect(deleteImageMock).toHaveBeenCalledWith(UPLOAD_URL)
+    expect(logAuditMock).not.toHaveBeenCalled()
+  })
+
+  it('retains the losing admin upload when a unique conflict cannot be verified', async () => {
+    const state = setup({
+      existingMedia: [],
+      mediaCount: 0,
+      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+      confirmationError: { message: 'read after write unavailable' },
+    })
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(503)
+    expect(state.confirmationFilters).toContainEqual(['storage_path', UPLOAD_URL])
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+
+  it('treats a unique-conflict insert as saved when exact read-back finds its URL', async () => {
+    const state = setup({
+      existingMedia: [],
+      mediaCount: 0,
+      insertError: { message: 'duplicate key value violates unique constraint', code: '23505' },
+      confirmationResult: { id: 'persisted-media' },
+    })
+    const response = await POST(makeRequest())
+    const payload = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(payload).toMatchObject({ ok: true, mediaId: 'persisted-media' })
+    expect(deleteImageMock).not.toHaveBeenCalled()
+  })
+
   it('rejects image files above the Vercel-safe compressed payload limit', async () => {
     const request = makeRequest()
     const form = new FormData()
