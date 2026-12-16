@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getReadinessGrade, computeWeightedPercent } from './launch-readiness-utils'
+import { getReadinessGrade, computeWeightedPercent, getVerifiedCount } from './launch-readiness-utils'
 
 describe('getReadinessGrade', () => {
   it('returns "جاهز للإطلاق" for 90+', () => {
@@ -91,4 +91,31 @@ describe('computeWeightedPercent', () => {
     expect(pct).toBeGreaterThanOrEqual(85)
     expect(pct).toBeLessThanOrEqual(95)
   })
+})
+
+
+describe('getVerifiedCount', () => {
+  it('preserves a verified zero count', () => {
+    expect(getVerifiedCount(0, null)).toBe(0)
+  })
+
+  it('preserves a verified positive integer count', () => {
+    expect(getVerifiedCount(42, null)).toBe(42)
+  })
+
+  it('does not convert a failed query into zero', () => {
+    expect(getVerifiedCount(0, new Error('database unavailable'))).toBeNull()
+    expect(getVerifiedCount(null, new Error('database unavailable'))).toBeNull()
+  })
+
+  it('treats a missing count as unknown even without an error object', () => {
+    expect(getVerifiedCount(null, null)).toBeNull()
+  })
+
+  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rejects invalid count value %s',
+    (count) => {
+      expect(getVerifiedCount(count, null)).toBeNull()
+    },
+  )
 })
