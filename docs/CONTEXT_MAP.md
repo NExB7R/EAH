@@ -250,7 +250,7 @@
 | `workspace-error.tsx` | WorkspaceError | — |
 | `workspace-loading.tsx` | WorkspaceLoading | — |
 
-## Lib (195)
+## Lib (196)
 
 | File | Exports | Purpose |
 |------|---------|---------|
@@ -291,6 +291,7 @@
 | `auth/standing.ts` | getStandingErrorMessage, checkCanInteract | — |
 | `auth/two-factor-crypto.ts` | encryptTwoFactorSecret, decryptTwoFactorSecret | — |
 | `avatar-url.ts` | getAvatarImageUrl | Build an appropriately sized Cloudinary avatar URL without dropping the |
+| `business-image-upload.ts` | BUSINESS_IMAGE_SOURCE_MAX_BYTES, BUSINESS_IMAGE_UPLOAD_MAX_BYTES, prepareBusinessImageUpload | Keep the existing 5 MiB selection contract while ensuring the multipart |
 | `business-type-label.ts` | getBusinessTypeLabel, normalizeApprovedCustomBusinessTypes | A proposed custom label is public-facing only after admin approval. |
 | `chips-config.ts` | CHIPS, EXPLORE_CHIP | EAH — Chips Config (Single Source of Truth) |
 | `cloudinary-authenticated-url.ts` | signCloudinaryDeliveryPath, createAuthenticatedOrderAssetUrl, parseAuthenticatedOrderAssetUrl, isAuthenticatedOrderAssetUrl | — |
