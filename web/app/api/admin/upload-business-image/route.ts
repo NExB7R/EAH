@@ -140,6 +140,7 @@ export async function POST(req: NextRequest) {
   }
 
   let mediaId: string
+  let duplicateCleanupPending = false
 
   if (category === 'logo' || category === 'cover') {
     const { data: existingMedia, count: existingMediaCount, error: lookupError } = await admin
@@ -179,18 +180,6 @@ export async function POST(req: NextRequest) {
     const current = existingMedia?.[0]
     const duplicateIds = (existingMedia ?? []).slice(1).map((item) => item.id)
 
-    if (duplicateIds.length > 0) {
-      const { error: cleanupError } = await admin
-        .from('business_media')
-        .delete()
-        .in('id', duplicateIds)
-
-      if (cleanupError) {
-        await discardUnpersistedImage(finalUrl)
-        return NextResponse.json({ error: 'فشل تنظيف سجلات الصور المكررة' }, { status: 500 })
-      }
-    }
-
     if (current) {
       const { data: updated, error } = await admin
         .from('business_media')
@@ -222,7 +211,7 @@ export async function POST(req: NextRequest) {
           await discardUnpersistedImage(finalUrl)
           return NextResponse.json(
             { error: 'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.' },
-            { status: error ? 500 : 409 },
+            { status: error?.code === '23505' ? 409 : error ? 500 : 409 },
           )
         }
         mediaId = confirmation.mediaId
@@ -259,7 +248,10 @@ export async function POST(req: NextRequest) {
         }
         if (confirmation.status === 'not_found') {
           await discardUnpersistedImage(finalUrl)
-          return NextResponse.json({ error: 'فشل الحفظ' }, { status: 500 })
+          return NextResponse.json(
+            { error: error?.code === '23505' ? 'الصورة اتغيرت أثناء الرفع. حدّث الصفحة وحاول مرة تانية.' : 'فشل الحفظ' },
+            { status: error?.code === '23505' ? 409 : 500 },
+          )
         }
         mediaId = confirmation.mediaId
       } else {
@@ -268,6 +260,19 @@ export async function POST(req: NextRequest) {
     }
 
     // The business_media AFTER trigger updates businesses.cover_image_url atomically.
+    // Duplicate cleanup is secondary: do it only after the canonical write is
+    // confirmed, so a failed save never removes the previously valid rows.
+    if (duplicateIds.length > 0) {
+      const { error: cleanupError } = await admin
+        .from('business_media')
+        .delete()
+        .in('id', duplicateIds)
+
+      if (cleanupError) {
+        duplicateCleanupPending = true
+        console.error('[image-upload] duplicate media cleanup failed after successful upload')
+      }
+    }
   } else {
     const { count, error: countError } = await admin
       .from('business_media')
@@ -310,7 +315,7 @@ export async function POST(req: NextRequest) {
   revalidatePath(`/admin/businesses/${businessId}`)
   revalidateTag('businesses', 'default')
 
-  return NextResponse.json({ ok: true, url: finalUrl, mediaId, category })
+  return NextResponse.json({ ok: true, url: finalUrl, mediaId, category, duplicateCleanupPending })
 }
 
 export async function DELETE(req: NextRequest) {
