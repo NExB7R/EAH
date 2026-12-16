@@ -2,13 +2,14 @@
 
 - Owner selected Vercel as the primary intended private Preview host; Netlify is only a temporary fallback.
 - Vercel team remains Hobby. Commercial EAH Preview requires Pro/Enterprise under current Terms and explicit owner authorization. No upgrade, payment or deployment occurred.
-- Production Supabase URL, publishable key, Service Role and canonical site URL are Production-only. Preview public URL, publishable key and allow-list point to isolated `eah-qa` (`qtuiklyvlboazwcgyvoz`). The QA Service Role secret is still missing; add only the QA-specific key directly in Vercel Preview scope. The Next.js build now fails closed until the QA key exists.
-- Latest source SHA `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3` has dynamic QA CSP/image/Service Worker host, Preview-only Server Action origin, deployment-derived canonical URL, noindex and exact host/ref fixture gate.
-- Quality Gate PASS (146 Vitest files / 830 tests), Public UI Smoke PASS (23/23), CodeQL, Invariants and Context Map PASS. RLS/pgTAP was SKIPPED, not passed.
-- QA database remains empty. No private backup/restore, complete baseline schema, migrations or role tests are verified. Moderate semver ReDoS dependency finding remains open.
-- Do not add the first real business until QA bootstrap, security role tests, and admin create/link/media/publish/search journey pass.
+- Production Supabase URL, publishable key, Service Role and canonical site URL are Production-only. Preview URL, publishable key and allow-list point to isolated eah-qa (qtuiklyvlboazwcgyvoz). QA Service Role secret is still missing; the owner must add the QA-specific key directly in Vercel Preview scope. The Next.js build now fails closed until the key exists.
+- Source includes exact Supabase URL/ref/key guards, dynamic QA CSP/image/Service Worker host, Preview-only Server Action origin, deployment-derived canonical URL, noindex and exact host/ref fixture gating.
+- Business-image upload compatibility: retain 5 MiB selected-file limit, compress >3.75 MiB to WebP in the browser, then cap API at 4 MiB file / 4.25 MiB multipart request. CI passed 147 Vitest files / 838 tests; Public UI Smoke 23/23; CodeQL, Invariants and Context Map passed.
+- RLS/pgTAP was skipped, not passed. QA database is still empty, with no private backup/restore, full schema baseline, applied application migrations or role tests.
+- Larger order/comment/transcription/voice uploads remain open against Vercel's 4.5 MB Function body limit. Moderate semver dependency advisory also remains open pending compatible remediation.
+- Do not add the first real business until QA bootstrap, role-boundary tests and admin create/link/media/publish/search journey pass.
 
-See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md`.
+See docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md.
 
 ---
 
