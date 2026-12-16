@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist'
+import { getSupabaseProjectRef } from '../lib/supabase/preview-safety'
 import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist } from 'serwist'
 import {
   isCacheablePublicImageUrl,
@@ -15,6 +16,11 @@ declare global {
 }
 
 declare const self: ServiceWorkerGlobalScope
+
+const configuredSupabaseRef = getSupabaseProjectRef(process.env.NEXT_PUBLIC_SUPABASE_URL)
+const SUPABASE_HOST = configuredSupabaseRef
+  ? configuredSupabaseRef + '.supabase.co'
+  : SUPABASE_HOST
 
 const LEGACY_CACHE_NAMES = new Set([
   'eah-pages',
@@ -75,7 +81,7 @@ const serwist = new Serwist({
         isCacheablePublicImageUrl(
           url.href,
           self.location.origin,
-          'npmpiivmdksdirrumbmt.supabase.co',
+          SUPABASE_HOST,
         ),
       handler: new CacheFirst({
         cacheName: 'eah-public-images-v3',
@@ -120,7 +126,7 @@ self.addEventListener('push', (event) => {
   const safeIcon = isCacheablePublicImageUrl(
     payload.icon || '/icon-192.png',
     self.location.origin,
-    'npmpiivmdksdirrumbmt.supabase.co',
+    SUPABASE_HOST,
   )
     ? new URL(payload.icon || '/icon-192.png', self.location.origin).href
     : '/icon-192.png'
