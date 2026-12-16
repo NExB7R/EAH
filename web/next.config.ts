@@ -1,11 +1,18 @@
 import withSerwistInit from '@serwist/next'
 import type { NextConfig } from 'next'
-import { assertVercelPreviewDatabaseIsIsolated } from './lib/supabase/preview-safety'
+import {
+  assertVercelPreviewDatabaseIsIsolated,
+  assertVercelPreviewServiceRoleKeyIsConfigured,
+} from './lib/supabase/preview-safety'
 
 assertVercelPreviewDatabaseIsIsolated({
   vercelEnv: process.env.VERCEL_ENV,
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
   allowedProjectRef: process.env.EAH_QA_ALLOWED_PROJECT_REF,
+})
+assertVercelPreviewServiceRoleKeyIsConfigured({
+  vercelEnv: process.env.VERCEL_ENV,
+  serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
 })
 
 // ─── External origins ───
