@@ -245,3 +245,59 @@ The primary EAH database, Cloudinary account, Vercel settings, Netlify settings 
 **NO-GO for the first real activity and NO-GO for Vercel Preview activation today.**
 
 The image-route application changes are covered by CI, but the matching database uniqueness rule and QA concurrency proof remain open. The parent/child RLS migrations are also still pending isolated QA application and pgTAP tests. Do not create the first real activity, start real uploads, or treat the old production deployment as a preview until those gates are completed.
+
+
+---
+
+## 9. Admin observability and data-query hardening — 16 December 2026
+
+This follow-up closes several false-empty/false-zero states in the administrative interface. It changes application code only; no production database or hosting settings were modified.
+
+### Launch-readiness checks
+
+- Count-query errors and null counts are now represented as **unverified**, not zero.
+- Published-activity totals are distinguished from real, non-demo activity totals instead of counting the same filtered set twice.
+- The pre-launch demo inventory includes all known synthetic prefixes: `demo-%`, `qa-test-%`, and `eah-qa-test-%`.
+- Contact-privacy, review, merchant, orphan-branch and activity checks no longer report a false green when their database count cannot be read.
+- Added unit coverage for valid zero, positive, missing, failed and invalid counts.
+
+### System-health dashboard and AI diagnostics
+
+- Summary counters now preserve unknown values as `null`; the UI renders an em dash and a warning instead of a misleading zero.
+- A failed filtered error-log query now displays an unavailable state, not the "no errors" empty state.
+- The critical-pulse endpoint responds with HTTP 503 when it cannot verify the critical-error count.
+- The admin AI diagnostic snapshot carries the availability flag and nullable counts, so it cannot invent a clean error count from a failed query.
+- Tests cover the unknown-metric path.
+
+### Admin activity feed and analytics
+
+- The live activity feed now returns HTTP 503 when the audit-log query fails; its client already renders that as an explicit load failure.
+- Profile-name lookup failure does not fabricate names or hide valid audit events.
+- Admin business lists, owner lookups, featured-business lists and audit logs now propagate read failures to the admin error boundary rather than presenting an empty result.
+- Analytics and audit aggregates now check every underlying query before producing counts, page rankings, device/referrer summaries or period comparisons.
+- Added a count-aware query guard and unit tests that preserve the difference between exact zero and unavailable count.
+
+### Verified source state and CI
+
+- Source commit under test: `c46bf57a38876f5678f2b296ddf62b1c74718f11`.
+- Quality Gate: **PASS** — TypeScript, ESLint, changed-file Prettier, Stylelint, webpack build, QA fixture safety, **147 test files / 859 tests**, production dependency audit (**0 vulnerabilities**), Knip and jscpd completed successfully: https://github.com/NExB7R/EAH/actions/runs/49778110079
+- CodeQL: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49778109900
+- Invariants: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49778110035
+- Context Map: **PASS**: https://github.com/NExB7R/EAH/actions/runs/49778109942
+- Public UI Smoke without a database: run https://github.com/NExB7R/EAH/actions/runs/49778110006 was still running when this report entry was prepared; do not infer its final result from the Quality Gate.
+- The repository-wide legacy Prettier baseline still reports pre-existing formatting debt; the changed-file Prettier gate passed. jscpd reported 115 clone groups (1.90% duplicated lines / 2.00% duplicated tokens); the configured non-blocking threshold did not fail the gate.
+
+**Database-test interpretation:** the RLS job's skip guard still skips Supabase CLI setup, PostgreSQL client setup, pgTAP, QA migration application, RLS/admin regression tests and comprehensive RLS audit because no dedicated QA database baseline is configured. Its overall workflow success is not an RLS pass.
+
+## 10. Release gate — unchanged
+
+**NO-GO for the first real activity and NO-GO for Vercel Preview activation remain in effect.**
+
+The source-level CI is green, but it does not prove database isolation or concurrent writes. Required gates remain:
+
+1. Restore/backup and establish a complete, ordered migration baseline for the empty `eah-qa` project; do not use an unreviewed `db push`.
+2. Apply the reviewed business, branch/location and SECURITY DEFINER boundary migrations on QA, then run pgTAP/RLS regressions with at least two distinct authenticated users and adversarial role cases.
+3. Add and test the partial unique index `business_media_one_published_primary_per_business`, including concurrent first cover/logo inserts and ambiguous write verification.
+4. Complete the Vercel commercial-plan/provider prerequisites before enabling the intended preview/production workflow.
+
+No first real activity, test account, real order, owner link, real image upload, production SQL change, Supabase migration, Vercel deployment, production publish or billing change was performed in this follow-up.
