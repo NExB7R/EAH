@@ -1,5 +1,6 @@
 import AccountPageHeader from '@/components/account-page-header'
 import { APP_VERSION } from '@/lib/version'
+import { SITE_URL } from '@/lib/site-config'
 import { getSiteSettingsForAdmin } from '@/lib/data/site-settings'
 import SettingsForm from './settings-form'
 import SettingsSystemInfo from './settings-system-info'
@@ -8,7 +9,16 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminSettingsPage() {
   const { settings: initial, updatedAt: lastUpdated } = await getSiteSettingsForAdmin()
-  const env = process.env.NEXT_PUBLIC_SITE_URL?.includes('vercel.app') ? 'Production' : 'Local'
+  const env =
+    process.env.VERCEL_ENV === 'preview' ||
+    (process.env.NETLIFY === 'true' && process.env.CONTEXT !== 'production')
+      ? 'Preview'
+      : process.env.VERCEL_ENV === 'production' ||
+          (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production')
+        ? 'Production'
+        : process.env.NODE_ENV === 'development'
+          ? 'Development'
+          : 'Local'
 
   return (
     <div>
@@ -20,7 +30,7 @@ export default async function AdminSettingsPage() {
         version={APP_VERSION}
         environment={env}
         lastUpdated={lastUpdated}
-        siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? '—'}
+        siteUrl={SITE_URL}
       />
       <SettingsForm initial={initial} />
     </div>
