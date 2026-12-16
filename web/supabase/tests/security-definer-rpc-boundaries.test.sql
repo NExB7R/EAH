@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(38);
+SELECT plan(39);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -163,6 +163,13 @@ SELECT ok(
   position('UPDATE public.business_subscriptions' IN pg_get_functiondef('public.review_promo_post(uuid, boolean, text)'::regprocedure))
     > position('IF NOT FOUND THEN' IN upper(pg_get_functiondef('public.review_promo_post(uuid, boolean, text)'::regprocedure))),
   'subscription extension happens only after a successful pending-state transition'
+);
+
+-- Merchant report periods are bounded to prevent unbounded historical scans.
+SELECT ok(
+  position('least(coalesce(p_days, 7), 365)' IN lower(pg_get_functiondef('public.merchant_business_report(uuid, integer)'::regprocedure))) > 0
+  AND position('make_interval(days => v_days)' IN pg_get_functiondef('public.merchant_business_report(uuid, integer)'::regprocedure)) > 0,
+  'merchant report clamps requested history to 1-365 days'
 );
 
 SELECT * FROM finish();
