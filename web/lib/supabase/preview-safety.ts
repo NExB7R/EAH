@@ -81,3 +81,27 @@ export function assertVercelPreviewDatabaseIsIsolated(
     throw new Error('EAH Preview database isolation: ' + error)
   }
 }
+
+export type PreviewServiceKeyEnvironment = {
+  vercelEnv?: string
+  serviceRoleKey?: string
+}
+
+/** A Vercel Preview must never start without its own QA server-side key. */
+export function getVercelPreviewServiceRoleKeyError({
+  vercelEnv,
+  serviceRoleKey,
+}: PreviewServiceKeyEnvironment): string | null {
+  if (vercelEnv !== 'preview') return null
+  if (!serviceRoleKey?.trim()) {
+    return 'Vercel Preview requires a QA-only SUPABASE_SERVICE_ROLE_KEY.'
+  }
+  return null
+}
+
+export function assertVercelPreviewServiceRoleKeyIsConfigured(
+  environment: PreviewServiceKeyEnvironment,
+): void {
+  const error = getVercelPreviewServiceRoleKeyError(environment)
+  if (error) throw new Error('EAH Preview secret isolation: ' + error)
+}
