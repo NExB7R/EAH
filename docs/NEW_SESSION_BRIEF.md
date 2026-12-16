@@ -1,3 +1,14 @@
+## Current Vercel-first Preview status — 16 December 2026
+
+- Vercel is the owner's intended primary private Preview; Netlify is temporary fallback. Team remains Hobby; no commercial EAH Preview until Pro/Enterprise is active and the owner explicitly approves one private deployment.
+- Production Supabase URL/publishable/Service Role are Production-only. Preview public Supabase URL/publishable key/allow-list point to `eah-qa` (`qtuiklyvlboazwcgyvoz`). QA Service Role key is not configured in Preview yet; owner must add it directly through Vercel's secret UI.
+- Source rejects Vercel Preview if it points to the primary EAH DB or mismatched Project Ref, uses `VERCEL_URL` for canonical metadata, marks Preview noindex, and exposes QA fixtures only on the exact matching Preview host.
+- Latest corrected application commit: `c9cbe5cc275cd40beba36147223dda31eb3e70e5`. TypeScript, ESLint, changed-file Prettier and Stylelint pass. Build/unit/UI/CodeQL are still running at time of this update; RLS is skipped, not passed.
+- No Vercel/Netlify deployment or production DB mutation occurred. QA DB has no app schema/backup/restore/pgTAP yet. First real activity remains blocked.
+- Detailed gates: `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
+
+---
+
 ## Vercel return recheck — 2026-12-15
 
 - Linked team `eah-74a0` still uses Hobby; latest API deployment is READY but from 14 Nov 2026 on old SHA `62e152d3a1d834416a4a307a279a9403298fb18f`. Current main: `dd5e62950621b9b5d00fec113a5c33aa9f77444d`.
