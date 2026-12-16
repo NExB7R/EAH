@@ -28,3 +28,13 @@ export function computeWeightedPercent(
   )
   return Math.round((earned / totalWeight) * 100)
 }
+
+
+/**
+ * A missing count or failed database query is unknown, never zero.
+ * Readiness checks must not turn an unavailable check into a false "ready".
+ */
+export function getVerifiedCount(count: number | null, error: unknown): number | null {
+  if (error || count === null || !Number.isSafeInteger(count) || count < 0) return null
+  return count
+}
