@@ -866,6 +866,3 @@ export async function getAuditStats(): Promise<AuditStats> {
     uniqueActors: actors.size,
   }
 }
-
-
-}
