@@ -1,3 +1,16 @@
+## Vercel-first Preview hand-off — 16 December 2026
+
+- Owner selected Vercel as the primary intended private Preview host; Netlify is only a temporary fallback.
+- Vercel team remains Hobby. Do not deploy the commercial EAH Preview until Pro/Enterprise is active and the owner explicitly authorizes one private Preview.
+- Production Supabase URL, publishable key and Service Role key now target Production only. Preview-only QA URL, publishable key and allow-list point to `eah-qa` (`qtuiklyvlboazwcgyvoz`). QA Service Role secret remains to be added directly by owner in Vercel Preview.
+- Source guard, deployment-derived canonical URL, Preview noindex and isolated QA fixture access were added. Latest corrected commit: `c9cbe5cc275cd40beba36147223dda31eb3e70e5`. TypeScript, ESLint, changed-file Prettier and Stylelint pass; remaining CI is pending.
+- No Vercel or Netlify deployment occurred. QA DB remains empty; no private backup/restore or app schema bootstrap is verified. RLS/pgTAP not run.
+- Do not create the first real business until QA backup, schema bootstrap, role tests and admin create/link/media/publish/search flow pass.
+
+See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md`.
+
+---
+
 ## Vercel migration readiness recheck — 2026-12-15
 
 - Current main: `dd5e62950621b9b5d00fec113a5c33aa9f77444d`; latest independently verified application code: `34b0a47f6560815a3aa0695143a4134cee22553c`.
