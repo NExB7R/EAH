@@ -1,3 +1,17 @@
+# Current release status — 16 December 2026
+
+**NOT READY for the first real activity.**
+
+- Vercel is the intended primary private Preview host; Netlify is temporary fallback only. The linked Vercel team remains Hobby, which is not eligible for commercial EAH Preview/Production under current Terms. No deployment or billing change was made.
+- Production Supabase URL, publishable key and Service Role now target Production only. Preview public Supabase variables and allow-list target the isolated `eah-qa` project. The QA Service Role key still needs to be added directly in Vercel Preview scope.
+- Source now rejects Vercel Preview if the Supabase URL/ref do not match the approved QA project, uses the current deployment URL for canonical metadata, marks Preview noindex and gates fixture display to the exact Preview host.
+- The QA project currently has an empty application schema. Private backup/restore, reproducible baseline schema, migrations and RLS/pgTAP tests have not passed.
+- Do not create the first real business yet. First close QA backup, schema lineage, security migrations/tests, fixture registry and the admin create → optional owner link → media → publish → public search/detail journey.
+
+See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md), and [database migration ledger](DATABASE_MIGRATION_LEDGER.md).
+
+---
+
 # Hosting migration decision gates — 13 December 2026
 
 ## P1 blockers before Vercel use
