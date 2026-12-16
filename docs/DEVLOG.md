@@ -1,13 +1,12 @@
-## 2026-12-16 — Vercel-first private Preview isolation
+## 2026-12-16 — Vercel-first private Preview isolation and validation
 
-- Owner selected Vercel as the primary intended private Preview host; Netlify is temporary fallback only.
-- Production Supabase URL, publishable key, Service Role key and canonical site URL were narrowed to Production-only Vercel scope; no secret values were read or changed.
-- Added Preview-only QA URL, publishable key and allow-list for isolated `eah-qa` project. QA Service Role key still needs owner entry directly in Vercel Preview secrets.
-- Added a build/runtime fail-closed Supabase Project Ref guard for Vercel Preview, deployment-derived `SITE_URL`, `X-Robots-Tag` noindex, and exact-host/QA-ref fixture display gate.
-- Added tests for QA URL/ref isolation, Production DB rejection, Preview canonical URL and fixture host gating.
-- CI caught an invalid duplicated statement in the hostname guard; corrected in `c9cbe5cc275cd40beba36147223dda31eb3e70e5`. TypeScript, ESLint, changed-file Prettier and Stylelint now pass; build, unit tests and public UI smoke are still running.
-- RLS/pgTAP remains skipped because the QA project has no schema and no CI database connection. This is not a pass.
-- No Vercel/Netlify deployment, database mutation, secret-value change, DNS or billing action occurred.
+- Owner selected Vercel as the primary intended private Preview host; Netlify remains temporary fallback only.
+- Production Supabase URL, publishable key, Service Role key and canonical site URL are Production-only. Preview has its own QA URL, publishable key and exact allow-listed Project Ref. The QA Service Role key is not yet configured in Vercel; a build guard now refuses Preview until the owner adds that QA-only secret directly in Vercel.
+- Fail-closed URL/ref and Service Role presence guards run at build/runtime. CSP, Next.js image remote host and Service Worker public-image host are dynamic from the QA URL. Preview Server Actions allow only the current Vercel deployment host; `SITE_URL` and Admin Settings show the Preview origin; noindex and fixture host/ref gates remain enabled.
+- Latest source SHA `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3`: Quality Gate PASS (TypeScript, ESLint, Prettier, Stylelint, webpack build, QA fixture safety, 146 test files / 830 Vitest tests, production audit threshold, Knip and jscpd); Public UI Smoke 23/23 PASS; CodeQL, Invariants, Context Map PASS.
+- The RLS/pgTAP workflow subjob skipped because the QA project has no EAH application schema and no dedicated CI connection. This is not a security test pass.
+- Moderate dependency advisory remains: nested semver 7.8.5 via `@serwist/next`, fixed in 7.8.6. `npm audit fix --force` proposes a breaking downgrade; no automatic dependency or lockfile change was made.
+- No Vercel/Netlify deployment, production database mutation, secret-value read/change, DNS or billing action occurred.
 
 ---
 
