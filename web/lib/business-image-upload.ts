@@ -1,7 +1,6 @@
 export const BUSINESS_IMAGE_SOURCE_MAX_BYTES = 5 * 1024 * 1024
 export const BUSINESS_IMAGE_UPLOAD_MAX_BYTES = 4 * 1024 * 1024
 const TARGET_UPLOAD_BYTES = 3.75 * 1024 * 1024
-const MAX_IMAGE_DIMENSION = 2048
 const ALLOWED_IMAGE_TYPES = new Set([
   'image/jpeg',
   'image/png',
