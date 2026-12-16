@@ -1,5 +1,6 @@
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
+import { getVerifiedCount } from '@/lib/launch-readiness-utils'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — System Health data
@@ -18,20 +19,41 @@ export type SystemError = {
 }
 
 export type HealthSummary = {
-  last24h: number
-  last7d: number
-  unresolved: number
-  critical24h: number
+  available: boolean
+  topPathsAvailable: boolean
+  last24h: number | null
+  last7d: number | null
+  unresolved: number | null
+  critical24h: number | null
   topPaths: { path: string; count: number }[]
+}
+
+export type HealthErrorsResult =
+  | { available: true; items: SystemError[] }
+  | { available: false; items: [] }
+
+function unavailableHealthSummary(): HealthSummary {
+  return {
+    available: false,
+    topPathsAvailable: false,
+    last24h: null,
+    last7d: null,
+    unresolved: null,
+    critical24h: null,
+    topPaths: [],
+  }
 }
 
 export async function getHealthSummary(): Promise<HealthSummary> {
   const access = await requireAdmin()
-  if (!access.ok) {
-    return { last24h: 0, last7d: 0, unresolved: 0, critical24h: 0, topPaths: [] }
-  }
+  if (!access.ok) return unavailableHealthSummary()
 
-  const supabase = createServiceClient()
+  let supabase: ReturnType<typeof createServiceClient>
+  try {
+    supabase = createServiceClient()
+  } catch {
+    return unavailableHealthSummary()
+  }
   const now = Date.now()
   const d1 = new Date(now - 24 * 60 * 60 * 1000).toISOString()
   const d7 = new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString()
@@ -57,12 +79,18 @@ export async function getHealthSummary(): Promise<HealthSummary> {
   ])
 
   // top paths (24h)
-  const { data: pathsRaw } = await supabase
+  const { data: pathsRaw, error: pathsError } = await supabase
     .from('system_errors')
     .select('path')
     .gte('created_at', d1)
     .not('path', 'is', null)
     .limit(500)
+
+  if (r24.error) console.error('[admin-health] 24h summary query failed:', r24.error.message)
+  if (r7.error) console.error('[admin-health] 7d summary query failed:', r7.error.message)
+  if (unresolved.error) console.error('[admin-health] unresolved summary query failed:', unresolved.error.message)
+  if (critical.error) console.error('[admin-health] critical summary query failed:', critical.error.message)
+  if (pathsError) console.error('[admin-health] top-paths query failed:', pathsError.message)
 
   const counts = new Map<string, number>()
   for (const row of pathsRaw ?? []) {
@@ -74,12 +102,25 @@ export async function getHealthSummary(): Promise<HealthSummary> {
     .sort((a, b) => b.count - a.count)
     .slice(0, 5)
 
+  const last24h = getVerifiedCount(r24.count, r24.error)
+  const last7d = getVerifiedCount(r7.count, r7.error)
+  const unresolvedCount = getVerifiedCount(unresolved.count, unresolved.error)
+  const critical24h = getVerifiedCount(critical.count, critical.error)
+  const topPathsAvailable = !pathsError
+
   return {
-    last24h: r24.count ?? 0,
-    last7d: r7.count ?? 0,
-    unresolved: unresolved.count ?? 0,
-    critical24h: critical.count ?? 0,
-    topPaths,
+    available:
+      last24h !== null &&
+      last7d !== null &&
+      unresolvedCount !== null &&
+      critical24h !== null &&
+      topPathsAvailable,
+    topPathsAvailable,
+    last24h,
+    last7d,
+    unresolved: unresolvedCount,
+    critical24h,
+    topPaths: topPathsAvailable ? topPaths : [],
   }
 }
 
@@ -106,11 +147,16 @@ export type HealthFilter = {
   limit?: number
 }
 
-export async function getErrorsWithFilters(filter: HealthFilter): Promise<SystemError[]> {
+export async function getErrorsWithFilters(filter: HealthFilter): Promise<HealthErrorsResult> {
   const access = await requireAdmin()
-  if (!access.ok) return []
+  if (!access.ok) return { available: false, items: [] }
 
-  const supabase = createServiceClient()
+  let supabase: ReturnType<typeof createServiceClient>
+  try {
+    supabase = createServiceClient()
+  } catch {
+    return { available: false, items: [] }
+  }
   const limit = Math.max(1, Math.min(200, Math.trunc(filter.limit ?? 100) || 100))
   const q = (filter.q ?? '').trim().toLowerCase().slice(0, 100)
 
@@ -129,8 +175,12 @@ export async function getErrorsWithFilters(filter: HealthFilter): Promise<System
     query = query.not('resolved_at', 'is', null)
   }
 
-  const { data } = await query
-  let rows = (data ?? []) as SystemError[]
+  const { data, error } = await query
+  if (error || data === null) {
+    console.error('[admin-health] filtered error query failed:', error?.message ?? 'No data returned')
+    return { available: false, items: [] }
+  }
+  let rows = data as SystemError[]
 
   if (q) {
     rows = rows.filter(
@@ -141,5 +191,5 @@ export async function getErrorsWithFilters(filter: HealthFilter): Promise<System
     )
   }
 
-  return rows.slice(0, limit)
+  return { available: true, items: rows.slice(0, limit) }
 }
