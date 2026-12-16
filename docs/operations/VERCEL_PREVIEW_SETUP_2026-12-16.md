@@ -63,6 +63,25 @@ Source SHA: `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3`.
 - RLS/pgTAP: **SKIPPED**, because no dedicated non-production `SUPABASE_DB_URL` is configured and the new QA project still has no application schema. This is not a pass.
 - Dependency warning: `semver` 7.8.5 under `@serwist/next` is affected by a newly published moderate ReDoS advisory (GHSA-rfgr-cjwv-66j6 / CVE-2026-137201); patched semver is 7.8.6. npm's automatic force-fix proposes changing `@serwist/next` to 9.2.3, a breaking downgrade, so the project lockfile was not changed blindly. Resolve with a compatible tested `@serwist/next` release or a reviewed npm override before launch.
 
+
+## Business-image compatibility with Vercel Functions — 16 December 2026
+
+Vercel's default Function body limit is 4.5 MB. The activity-image UI previously sent the full selected 5 MiB file through a Next.js Function, which could be rejected with 413 before route validation.
+
+- Users can still select a source image up to 5 MiB.
+- Files above 3.75 MiB are decoded in the browser and re-encoded to WebP using bounded quality/dimension attempts, capped at 2048 px. Re-encoding removes EXIF/GPS metadata.
+- Prepared image output is at or below 3.75 MiB. Admin/merchant upload routes accept a maximum file of 4 MiB and a multipart body of at most 4.25 MiB, preserving headroom below the 4.5 MB Function cap.
+- Admin single-image, admin gallery/menu and merchant logo/cover components use the shared preparation helper. Server-side MIME signature detection, exact ownership checks, rate limiting, Cloudinary signing, media compare-and-set behavior and persistence confirmation remain in place. Cloudinary and its credentials were not changed.
+- Admin URL-paste uploads remain server-to-server and retain their independent 5 MiB remote-image limit.
+
+Validated on source commit a7a81c4a5385d29adcb9f152105b9342eafac690:
+- Quality Gate PASS, including build, QA fixture safety and 147 Vitest files / 838 tests.
+- Public UI Smoke PASS — 23/23.
+- CodeQL, Invariants and Context Map PASS.
+- RLS/pgTAP remains SKIPPED, not passed, because the isolated QA project has no application schema and no CI DB connection.
+
+This only addresses public business-image uploads. The 5 MiB order-attachment, 5 MiB comment-image, and up-to-10-MiB transcription/voice flows remain potentially larger than Vercel's 4.5 MB Function limit. They still require a separately reviewed signed direct-upload or provider-approved design before those capabilities can be accepted on Vercel.
+
 ## QA database is not yet ready for Preview
 
 The `eah-qa` project exists and is `ACTIVE_HEALTHY`, but its `public` application schema is empty. There is no verified private backup or restore drill. The repository's 137 SQL files are split across two paths and no canonical empty-project schema bootstrap exists. Do not run migrations alphabetically or mistake the CI security patch list for a full baseline.
