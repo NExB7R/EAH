@@ -2,11 +2,13 @@
 
 **NOT READY for the first real activity.**
 
-- Vercel is the intended primary private Preview host; Netlify is temporary fallback only. The linked Vercel team remains Hobby, which is not eligible for commercial EAH Preview/Production under current Terms. No deployment or billing change was made.
-- Production Supabase URL, publishable key and Service Role now target Production only. Preview public Supabase variables and allow-list target the isolated `eah-qa` project. The QA Service Role key still needs to be added directly in Vercel Preview scope.
-- Source now rejects Vercel Preview if the Supabase URL/ref do not match the approved QA project, uses the current deployment URL for canonical metadata, marks Preview noindex and gates fixture display to the exact Preview host.
-- The QA project currently has an empty application schema. Private backup/restore, reproducible baseline schema, migrations and RLS/pgTAP tests have not passed.
-- Do not create the first real business yet. First close QA backup, schema lineage, security migrations/tests, fixture registry and the admin create → optional owner link → media → publish → public search/detail journey.
+- Vercel is the intended primary private Preview host; Netlify is temporary fallback. The linked team is Hobby, not eligible for commercial EAH Preview/Production; Pro/Enterprise and separate owner approval are required before Preview deployment.
+- Production Supabase URL, publishable key, Service Role and canonical site URL are Production-only. Preview has an isolated QA URL/publishable key/allow-list. QA Service Role is absent; build fails closed until the owner adds the QA-specific key directly in Vercel Preview scope.
+- Source enforces exact QA URL/ref/key, dynamic QA CSP/image/service-worker host, Preview-only Server Action origin, canonical URL, noindex and exact-host fixture display.
+- Latest SHA `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3`: Quality Gate PASS (146 files / 830 tests); Playwright public UI 23/23; CodeQL, Invariants and Context Map PASS. RLS/pgTAP SKIPPED, not passed.
+- QA schema is still empty; no private backup/restore or complete baseline is verified. Moderate `semver` 7.8.5 ReDoS advisory remains pending compatible remediation.
+- No Vercel/Netlify deployment, Production DB changes, billing or DNS changes occurred.
+- Do not create first real business until QA backup, reproducible baseline, required migrations, RLS/pgTAP role tests and full admin create → optional owner link → image upload → publish → public search/detail QA journey pass.
 
 See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md), and [database migration ledger](DATABASE_MIGRATION_LEDGER.md).
 
