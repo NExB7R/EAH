@@ -1,10 +1,11 @@
 ## Current Vercel-first Preview status — 16 December 2026
 
-- Vercel is the owner's intended primary private Preview; Netlify is temporary fallback. Team remains Hobby; no commercial EAH Preview until Pro/Enterprise is active and the owner explicitly approves one private deployment.
-- Production Supabase URL/publishable/Service Role are Production-only. Preview public Supabase URL/publishable key/allow-list point to `eah-qa` (`qtuiklyvlboazwcgyvoz`). QA Service Role key is not configured in Preview yet; owner must add it directly through Vercel's secret UI.
-- Source rejects Vercel Preview if it points to the primary EAH DB or mismatched Project Ref, uses `VERCEL_URL` for canonical metadata, marks Preview noindex, and exposes QA fixtures only on the exact matching Preview host.
-- Latest corrected application commit: `c9cbe5cc275cd40beba36147223dda31eb3e70e5`. TypeScript, ESLint, changed-file Prettier and Stylelint pass. Build/unit/UI/CodeQL are still running at time of this update; RLS is skipped, not passed.
-- No Vercel/Netlify deployment or production DB mutation occurred. QA DB has no app schema/backup/restore/pgTAP yet. First real activity remains blocked.
+- Vercel is the owner's intended primary private Preview; Netlify is temporary fallback. Team remains Hobby; no commercial EAH Preview until Pro/Enterprise is active and the owner explicitly authorizes one private deployment.
+- Production Supabase URL/publishable/Service Role/site URL are Production-only. Preview URL/publishable key/allow-list point to `eah-qa`; QA Service Role key still needs owner setup directly in Vercel Preview scope. Build rejects Preview without it.
+- Source rejects Preview if Supabase URL/ref differ from the approved QA project, dynamically aligns CSP, image remote host and Service Worker image host with QA, restricts Server Actions to the Preview host, sets `SITE_URL` from `VERCEL_URL`, marks noindex and gates QA fixture preview to the exact host/ref.
+- Latest source SHA `902cfcac87dec8a58bd20cb36b6c0dfada5a57b3`: Quality Gate PASS (146 Vitest files / 830 tests), Public UI Smoke 23/23 PASS, CodeQL, Invariants and Context Map PASS. RLS/pgTAP remains skipped, not passed.
+- Moderate semver 7.8.5 ReDoS via `@serwist/next` remains pending compatible remediation. No dependency change was forced.
+- No Vercel/Netlify deployment or production database write occurred. QA app schema, backup/restore and clean bootstrap are not ready. First real activity remains blocked.
 - Detailed gates: `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
 
 ---
