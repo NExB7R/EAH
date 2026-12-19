@@ -75,8 +75,8 @@
 
 ## إثبات الجودة
 
-- آخر Quality Gate على commit المصحح `d69adb79723ed150d903246727713182d4468d1f` نجح في [run 50475262973](https://github.com/NExB7R/EAH/actions/runs/50475262973): TypeScript، ESLint، Prettier، Stylelint، Webpack Build، QA safety، حارس وجهة قاعدة البيانات، حارس read-only SQL المصحح، **859 اختبارًا عبر 147 ملفًا**، npm audit الإنتاجي، Knip وjscpd. الحارس طبع `Verified 20 RLS/pgTAP files ...`. npm audit الإنتاجي: صفر ثغرات. ESLint: صفر أخطاء و33 تحذيرًا.
-- CodeQL [50475262974](https://github.com/NExB7R/EAH/actions/runs/50475262974)، Invariants [50475262984](https://github.com/NExB7R/EAH/actions/runs/50475262984)، Context Map [50475263024](https://github.com/NExB7R/EAH/actions/runs/50475263024)، Full Git History Secret Scan [50475262972](https://github.com/NExB7R/EAH/actions/runs/50475262972) كلها SUCCESS.
+- آخر Quality Gate على checkpoint الموسع `f4245e45b7f69f5de7db933fcbee6c5782ac4853` نجح في [run 50476445016](https://github.com/NExB7R/EAH/actions/runs/50476445016): TypeScript، ESLint، Prettier، Stylelint، Webpack Build، QA safety، حارس وجهة قاعدة البيانات، حارس read-only SQL، حارس مصفوفة تغطية الاختبارات، **859 اختبارًا عبر 147 ملفًا**، npm audit الإنتاجي، Knip وjscpd. الحارس طبع `Verified 27 RLS/pgTAP files ...` وتحقق inventory من `34 = 26 read-only CI + 7 blocked legacy + 1 deferred behavioral`. npm audit: صفر ثغرات. ESLint: صفر أخطاء و33 تحذيرًا.
+- CodeQL [50476445012](https://github.com/NExB7R/EAH/actions/runs/50476445012)، Invariants [50476444985](https://github.com/NExB7R/EAH/actions/runs/50476444985)، Context Map [50476445010](https://github.com/NExB7R/EAH/actions/runs/50476445010)، Full Git History Secret Scan [50476445020](https://github.com/NExB7R/EAH/actions/runs/50476445020) كلها SUCCESS.
 - وظيفة `Database security tests NOT RUN — QA database not enabled` نجحت في تسجيل حالة NOT RUN، بينما وظيفة RLS/pgTAP الفعلية **SKIPPED**. هذا ليس اجتيازًا لـRLS أو pgTAP ولا اختبارًا حيًا للصلاحيات.
 - `npm run qa:test` واختبارات Vitest هي اختبارات كود/حواجز محلية؛ لا تثبت سلامة القاعدة الحية. لا تعلن أي نتيجة RLS أو UI/Auth E2E قبل تنفيذ مسار مصرح وآمن مناسب.
 
