@@ -287,3 +287,8 @@ Current row counts for `ads`, `ad_campaigns`, `ad_creatives`, `ad_events`, `ad_s
 - The Git guard in web/vercel.json was committed 5 Dec, after the last Vercel Deployment on 14 Nov. Its live effect is not proven; Dashboard Root Directory (web/) and Git auto-deploy status must be checked before any post-unpause event.
 - Current main contains 7 daily Cron definitions including admin-health added 5 Dec; the last deployed build predates that job. Dashboard Cron inventory is still open.
 - Dependabot and CodeQL have weekly GitHub schedules; E2E/backup/dependency-remediation are manual-only. No workflows were manually triggered. Main is currently unprotected; do not change without owner approval.
+
+
+### QA database target guard — 19 December 2026
+
+Eight no-network tests now validate direct Supabase and Session Pooler connection identity, reject production/mismatched projects, and ensure malformed or non-Supabase endpoints fail closed. Quality Gate runs this check before any optional database integration job. The latest workflow change is `c762802b6fb083cb069e482a9d089924f515eb24`; CI is being checked before declaring it green.
