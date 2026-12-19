@@ -1,5 +1,9 @@
 ## Latest state — 19 December 2026
 
+- RLS test policy: 19 selected SQL tests plus `rls-audit.sql` are guarded against DML/DDL and permission changes; `security-boundary-catalog.test.sql` carries 83 read-only catalog assertions.
+- Seven fixture-writing SQL tests were removed from the automatic RLS command and marked LEGACY/DO NOT EXECUTE. Their row-dependent behavior remains unverified.
+- The parent visibility helper migration order is reconciled around the private-only helper; the older parent/child patches no longer create or call a public helper.
+- QA backup/restore and a clean-install schema baseline are still missing; the RLS job remains disabled and no database writes/tests were performed.
 - Live migration history: 104 versions, max `20261211110948`; nine later source migrations remain unapplied/unrecorded. Exact filenames are listed in the dated audit report.
 - Static callsite review: public discovery/recommendations/AI use server-only service projections; owner/admin reads remain role-gated. No obvious buyer browse dependency on authenticated wide parent SELECT was found, but runtime integration remains unverified.
 - Existing RLS pgTAP tests insert synthetic business/branch/location rows even inside rollback transactions. They are not executed; redesign them to avoid application test-data writes under the owner's ban.
