@@ -745,7 +745,7 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated', 'public.messages', 'INSERT')
   AND NOT has_table_privilege('anon', 'public.messages', 'UPDATE')
   AND NOT has_table_privilege('authenticated', 'public.messages', 'UPDATE'),
-  'chat and message writes are available only through validated server RPCs'
+  'direct chat/message INSERT and UPDATE grants are revoked from browser roles; supported creation is routed through the validated RPC'
 );
 
 SELECT * FROM finish();
