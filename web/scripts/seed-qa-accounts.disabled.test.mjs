@@ -8,6 +8,8 @@ test('synthetic QA seeder command is removed and direct execution is inert', () 
   const scriptPath = fileURLToPath(new URL('./seed-qa-accounts.mjs', import.meta.url))
   const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.equal(packageJson.scripts?.['qa:seed:accounts'], undefined)
+  assert.equal(packageJson.scripts?.['test:e2e'], undefined)
+  assert.equal(packageJson.scripts?.['test:e2e:ui'], undefined)
   const env = { ...process.env }
 
   for (const key of [
