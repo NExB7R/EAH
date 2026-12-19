@@ -844,3 +844,7 @@ The Quality Gate completed successfully on source SHA `c762802b6fb083cb069e482a9
 A fresh complete recursive tree scan found 141 SQL migration-path files (111 in `docs/migrations/`, 30 in `web/supabase/migrations/`) and 34 SQL test files. The CI hardening allowlist has 46 files and is not a clean-install manifest.
 
 Do not replay `docs/migrations/` wholesale: it mixes historical manual/data operations, fixed UUID writes, and guarded destructive DDL. The timestamped Supabase migrations also assume the pre-existing EAH schema and legacy objects. There is still no verified empty-database bootstrap. No database SQL was run during this inventory.
+
+## Repository visibility security blocker — 19 December 2026
+
+A fresh GitHub repository API read confirms `NExB7R/EAH` currently has `private: false` (public). This audit did not change repository visibility. The available GitHub connector in this session exposes repository reads and content changes, but no repository-settings/visibility mutation operation. Treat the public visibility as an explicit owner decision still requiring review: move to a private repository through GitHub Settings if the source, operational security notes, or staged vulnerability findings should not be public. Do not assume that the presence of `.env.example` alone proves secrets are absent; perform a dedicated secret-scanning review and rotate any credential ever committed to public history.
