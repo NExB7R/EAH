@@ -199,3 +199,11 @@ npm run qa:fixtures -- cleanup --batch <batch-code> --confirm CLEAN-EAH-QA-BATCH
 **قيد المالك:** لا تُنشئ حسابات Auth وهمية، ولا تشغّل Seeder أو E2E الذي ينشئ حسابات وأنشطة اختبارية ضمن هذه الجولة. اختبارات pgTAP الحالية تستخدم معاملات وبيانات مؤقتة وتُرجعها بـROLLBACK، ولا تحتاج حسابات مستخدمين دائمة. أي اختبار رحلة واجهة يتطلب حسابات أو نشاطًا تجريبيًا يحتاج حلًا منفصلًا وموافقة صريحة قبل التنفيذ.
 
 لا تفعّل متغير CI لمجرد إزالة حالة NOT RUN؛ فعّله فقط بعد اكتمال مخطط QA وترتيب الترحيلات ونسخة QA الاحتياطية واختبار الاستعادة.
+
+
+### QA database target guard — 19 December 2026
+
+- Added `web/scripts/verify-qa-db-target.mjs` and a no-network Node test file with 8 cases.
+- The guard accepts only a direct database host `db.<project-ref>.supabase.co` or a Supabase pooler host whose username ends in the same approved project ref.
+- It rejects the primary EAH project, mismatched refs, non-Supabase endpoints, and non-PostgreSQL schemes. It never prints the connection URI or password.
+- Quality Gate runs these 8 checks without connecting to Supabase. The RLS job reuses the same validator before any migration or pgTAP action.
