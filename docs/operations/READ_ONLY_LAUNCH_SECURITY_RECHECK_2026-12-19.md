@@ -244,3 +244,31 @@ The current production profile aggregate is 1 profile and 0 profiles without a r
 - No QA or production SQL was written; no backup/restore was performed; no accounts, profiles, activities, offers, media, or fixtures were created; no Vercel deployment was created. GitHub previously reported a Netlify Deploy Preview before the PR title was changed to include `[skip netlify]`; that earlier preview was not deleted and Netlify logs are not connected here.
 
 **Disposition remains NO-GO for the first real activity.** Close QA connection, verified backup/restore, canonical schema baseline, and manually approved QA-only catalog/RLS validation before considering the media migration or any real activity.
+
+
+### Chat/message direct-write and RPC drift — read-only verification (20 December 2026)
+
+A fresh Production catalog review confirmed the previously recorded chat migration gap and sharpened its impact:
+
+- `authenticated` has table-level INSERT and UPDATE privileges on both `public.chats` and `public.messages`; `anon` has neither. RLS is enabled.
+- The direct `chats_customer_insert` policy requires only `customer_id = auth.uid()` plus the registered-account restrictive policy. It does not require a published non-QA parent business.
+- The direct `messages_chat_insert` policy requires the caller as `sender_id` and membership in the referenced chat, but it does not reuse the `start_chat` public-business/QA checks.
+- The `chats_participants_update` and `messages_chat_update` policies authorize any participant for row updates. The message update policy does not constrain edits to messages authored by the caller or to a safe subset of columns; with table-level UPDATE granted this lets a conversation participant alter the other side's message row.
+- Production currently has **0 chat rows** and **0 duplicate business/customer groups**. The valid, non-partial unique index `chats_business_id_customer_id_key` is present.
+- There are **50 published businesses** with `demo-`, `qa-test-`, or `eah-qa-test-` slug prefixes. The live `start_chat` RPC checks `is_published` but does not exclude those prefixes. It performs SELECT-then-INSERT without `ON CONFLICT` or `FOR UPDATE`; the unique index prevents duplicate rows, but a concurrent losing request can fail rather than re-use the existing chat.
+
+The reviewed source migrations already address these boundaries:
+- `20261216122000_make_chat_writes_rpc_only.sql` revokes browser-role INSERT/UPDATE from chats and messages (including PUBLIC).
+- `20261216123000_make_start_chat_idempotent_under_concurrency.sql` excludes all three QA/demo prefixes, uses the existing unique key with `ON CONFLICT DO NOTHING`, then locks/reuses the winning row with `FOR UPDATE`.
+- `security-definer-rpc-boundaries.test.sql` asserts browser-role write revocation, the public/non-QA guards, and the unique-key/row-lock contract.
+
+Production is still on the earlier function definitions and grants; these December migrations are not recorded in the production ledger. No SQL was applied. Keep the workflow manual-only and QA-only after the backup/restore and baseline prerequisites; do not test by inserting chats, messages, activities, or synthetic identities into Production.
+
+### Other live RPC transition and resource-boundary drift
+
+The same read-only function-definition check reconfirmed:
+- `review_promo_post` updates a promo row by ID without requiring its current status to be `pending`; repeated approval can extend an active subscription repeatedly. Source migration `20261216120000_make_promo_post_review_transition_idempotent.sql` adds the pending-state transition guard and only grants the benefit after a successful transition.
+- `accept_partner_invitation` and `reject_partner_invitation` perform a status precheck then update by ID without row locks. Source migration `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds row locking and state-transition protection.
+- `merchant_business_report` clamps `p_days` to a minimum of one but has no upper bound in Production. Source migration `20261216121000_bound_merchant_business_report_period.sql` caps history at 365 days.
+
+These are source fixes already present and listed in the gated QA sequence, not live fixes. The Production migration ledger still ends at `20261211110948`. Treat the migration chain as unapplied until the owner-controlled QA workflow has a verified backup/restore, reconciled baseline, and a successful catalog/RLS run.
