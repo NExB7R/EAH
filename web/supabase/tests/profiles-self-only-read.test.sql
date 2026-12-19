@@ -1,3 +1,6 @@
+-- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
+-- It inserts synthetic profile rows to prove row visibility; no synthetic Auth/profile records are authorized.
+-- Use security-boundary-catalog.test.sql for policy/grant metadata checks; row-isolation behavior remains unverified.
 -- Verify that profile table reads are self-only while trusted profile RPCs remain usable.
 -- Run only on the dedicated non-production QA database. All sentinel rows roll back.
 BEGIN;
