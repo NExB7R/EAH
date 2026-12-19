@@ -185,6 +185,9 @@ SELECT ok(
   (SELECT provolatile = 'v'
    FROM pg_proc
    WHERE oid = 'public.get_my_referral_summary()'::regprocedure)
+  AND (SELECT proconfig @> ARRAY['search_path=pg_catalog, public, extensions']
+       FROM pg_proc
+       WHERE oid = 'public.get_my_referral_summary()'::regprocedure)
   AND position(
     'update public.profiles'
     IN lower(pg_get_functiondef('public.get_my_referral_summary()'::regprocedure))

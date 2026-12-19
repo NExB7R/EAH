@@ -4,5 +4,6 @@
 BEGIN;
 
 ALTER FUNCTION public.get_my_referral_summary() VOLATILE;
+ALTER FUNCTION public.get_my_referral_summary() SET search_path TO pg_catalog, public, extensions;
 
 COMMIT;
