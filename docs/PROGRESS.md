@@ -1,6 +1,6 @@
 ## Read-only launch/security recheck — 19 December 2026
 
-- RLS test policy: 19 selected SQL tests plus `rls-audit.sql` are guarded against DML/DDL and permission changes; `security-boundary-catalog.test.sql` carries 83 read-only catalog assertions.
+- RLS test policy: 26 selected SQL tests plus `rls-audit.sql` are guarded against DML/DDL and permission changes; `security-boundary-catalog.test.sql` carries 83 read-only catalog assertions.
 - Seven fixture-writing SQL tests were removed from the automatic RLS command and marked LEGACY/DO NOT EXECUTE. Their row-dependent behavior remains unverified.
 - The parent visibility helper migration order is reconciled around the private-only helper; the older parent/child patches no longer create or call a public helper.
 - QA backup/restore and a clean-install schema baseline are still missing; the RLS job remains disabled and no database writes/tests were performed.
