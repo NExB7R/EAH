@@ -23,7 +23,7 @@ if (fileNames.length === 0) {
   throw new Error('The RLS/pgTAP command contains no SQL test files');
 }
 
-const forbidden = /^\\s*(?:INSERT\\b|UPDATE\\b|DELETE\\b|TRUNCATE\\b|COPY\\b|MERGE\\b|CREATE\\b|ALTER\\b|DROP\\b|GRANT\\b|REVOKE\\b|COMMENT\\s+ON\\b|EXECUTE\\b)/i;
+const forbidden = /^\s*(?:INSERT\b|UPDATE\b|DELETE\b|TRUNCATE\b|COPY\b|MERGE\b|CREATE\b|ALTER\b|DROP\b|GRANT\b|REVOKE\b|COMMENT\s+ON\b|EXECUTE\b)/i;
 const violations = [];
 
 for (const file of fileNames) {
