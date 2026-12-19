@@ -811,3 +811,11 @@ cd ~/EAH
 - web/vercel.json locks were added 5 Dec, but the last Vercel Deployment is 14 Nov. The guard is not yet empirically verified. Dashboard Root Directory and Git auto-deploy switch remain unknown; verify Root Directory=web/ and auto-deploy/Deploy Hooks disabled before any post-unpause push/event. No test Deploy.
 - Current main contains 7 daily Cron definitions including admin-health added 5 Dec; last deployment predates that Cron. Verify actual dashboard Cron list before approved Production rollout.
 - Dependabot Monday 03:00 and CodeQL Monday 06:00 are scheduled; E2E, backup and dependency-remediation are manual-only. No manual workflow run. main is unprotected; no branch protection change made.
+
+
+### QA database target guard — 19 December 2026
+
+- New source: `web/scripts/verify-qa-db-target.mjs`; tests: `web/scripts/verify-qa-db-target.test.mjs`.
+- The guard checks direct and Session Pooler connection identities against `EAH_QA_ALLOWED_PROJECT_REF`, rejects production and mismatched hosts, and does not log secrets.
+- Eight no-network cases are part of the Quality Gate; no DB connection is opened by these unit tests.
+- Commits: validator `904df56e100ee810e58741af1b5be774469a599a`, tests `a67d44359bfeb3bfe132b3d785368be67f200b2b`, workflow `c762802b6fb083cb069e482a9d089924f515eb24`.
