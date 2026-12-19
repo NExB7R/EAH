@@ -562,3 +562,13 @@
 - Quality Gate [50475262973](https://github.com/NExB7R/EAH/actions/runs/50475262973) succeeded and printed: `Verified 20 RLS/pgTAP files contain no application-row writes, fixture creation, or schema/permission mutations.`
 - The same source checkpoint passed CodeQL [50475262974], Invariants [50475262984], Context Map [50475263024] and full-history secret scan [50475262972]. Vitest: 859/859 across 147 files; production npm audit: 0 vulnerabilities; ESLint: 0 errors / 33 warnings.
 - The actual database RLS/pgTAP job remained SKIPPED because QA backup/restore, schema baseline and owner DDL approval are still missing. No database writes/migrations, fake data, secrets, settings or deploys occurred.
+
+
+## [2026-12-19] Expanded SQL test inventory verified in CI
+
+- Added seven additional read-only/catalog pgTAP tests to the automatic command, raising the selected suite from 19 to 26.
+- Added `verify-rls-test-coverage.mjs` to Quality Gate. It proves the repository's 34 `.test.sql` files partition exactly into 26 read-only CI, 7 blocked legacy fixture-writing tests, and 1 deferred behavioral SECURITY DEFINER test, and checks the separate `rls-audit.sql`.
+- Marked all 7 excluded tests with `LEGACY — DO NOT EXECUTE` headers and the behavioural RPC test with `DEFERRED — DO NOT EXECUTE`.
+- Quality Gate [50476445016](https://github.com/NExB7R/EAH/actions/runs/50476445016), CodeQL [50476445012], Invariants [50476444985], Context Map [50476445010] and full-history secret scan [50476445020] all succeeded.
+- CI log: 27 SQL files passed the read-only mutation scan; inventory confirmed `34 = 26 + 7 + 1`; 859/859 Vitest tests across 147 files; production npm audit reported 0 vulnerabilities; ESLint had 0 errors / 33 warnings.
+- The live RLS/pgTAP database job remained SKIPPED / NOT RUN. No database DDL/DML, fixtures, Auth/Storage changes or deployments occurred.
