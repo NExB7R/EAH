@@ -1,170 +1,86 @@
-> **قيد المالك — 2026-12-19 (يتقدم على أي تعليمات أقدم في هذا الملف):** يمنع المالك إنشاء أي حسابات Supabase Auth وهمية أو مؤقتة، ويمنع تشغيل Seeders أو سيناريوهات E2E التي تنشئ حسابات أو أنشطة أو Fixtures تجريبية. لذلك أوامر مثل `npm run qa:seed:accounts` وأي Seeder تابع و`npm run test:e2e` **موقوفة ولا يجوز تشغيلها** حتى لو كانت الوجهة مشروع QA مستقلًا وحتى لو وُجد أمر Cleanup لاحق. لا تستخدم حسابًا حقيقيًا كبديل لبيانات اختبار ولا تغيّر بياناته أو دوره. لا تعتبر معاملات SQL ذات `ROLLBACK` مبررًا لإنشاء مستخدم Auth؛ Auth وعمليات Storage والآثار الخارجية ليست بالضرورة جزءًا من معاملة PostgreSQL. المسموح لاحقًا — بعد استكمال Backup/Restore والـschema baseline — هو الاختبار غير الدائم باستخدام JWT claims داخل جلسة SQL ومعاملات تُرجع بـ`ROLLBACK`، والفحوصات read-only. أي اختبار واجهة يحتاج حسابًا أو Fixture جديدًا يظل محظورًا إلى أن يُعتمد مسار بديل لا ينشئ بيانات وهمية.
+# EAH — سياسة QA الحالية وما قبل الإطلاق
 
-### اتساق حالات نوع النشاط المخصص
+**آخر تحديث:** 19 ديسمبر 2026  
+**الحالة:** **NO-GO** لأول نشاط حقيقي أو نشر عام.
 
-إجراء رفض النوع المخصص يحفظ الحالة `rejected`. ملف Migration الأصلي أنشأ قيدًا يسمح بـ`approved` و`pending` فقط، لذلك أُضيفت Migration تصحيحية مع pgTAP لتوسيع القيد إلى الحالات الثلاث. افحص القيد الفعلي في QA أولًا؛ لا تفترض أن تعريف قاعدة EAH الحية يطابق ملفات Git. لا تطبق هذه Migration على الإنتاج قبل نجاح QA والنسخ الاحتياطي والموافقة.
+## 1. حظر البيانات التجريبية
 
-**حالة QA الحالية — 2026-12-16:** تم إنشاء مشروع Supabase مستقل باسم `eah-qa` في منظمة EAH، Project Ref `qtuiklyvlboazwcgyvoz`، منطقة `eu-central-1`، PostgreSQL 17.12، وحالته `ACTIVE_HEALTHY`. عرض تكلفة إنشاء المشروع كان `USD 0/month`. فحص الكتالوج read-only أكد أن مخطط التطبيق `public` فارغ (لا جداول أو Views أو Functions أو Policies أو migrations). امتداد pgTAP متاح لكنه غير مثبت. **المشروع لم يصبح بيئة اختبار جاهزة بعد:** لا توجد نسخة Backup مستقلة موثقة أو تجربة Restore، ولا يجوز تشغيل DDL أو Migration أو Registry أو Seed أو Cleanup أو pgTAP قبل توثيق Backup خاص به وتسوية سجل migrations وبناء baseline كامل قابل لإعادة الإنشاء. راجع `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
+قرار المالك نافذ على كل البيئات، بما فيها مشروع QA المستقل:
 
-# EAH — استراتيجية بيانات واختبارات ما قبل الإطلاق
+- ممنوع إنشاء أي حساب Auth وهمي/مؤقت أو Profile اختبار.
+- ممنوع إدخال أنشطة أو عروض أو طلبات أو فروع أو وسائط أو تعليقات أو أي Fixtures تطبيقية، حتى داخل معاملة تنتهي بـ`ROLLBACK`.
+- ممنوع Seeder وCleanup وRegistry وE2E الذي ينشئ حسابات أو بيانات.
+- لا تستخدم حسابًا حقيقيًا كبديل للاختبار، ولا تغيّر بياناته أو دوره أو نشاطه.
+- لا ترفع ملفات إلى Storage أو Cloudinary لأغراض الاختبار.
 
-> **تحديث أمني نافذ — 2026-12-11 (حالة تاريخية):** مشروع EAH الأساسي ممنوع تمامًا كهدف QA. أزيل استثناء `same-project-prelaunch` من الحارس؛ لا Backup أو عبارة تأكيد تفتح استثناءً. في ذلك التاريخ لم تكن قاعدة QA مستقلة مؤكدة. المشروع المستقل الحالي موضح في تحديث 2026-12-16 أعلاه، لكنه لا يزال غير جاهز للاختبارات حتى Backup وتسوية الـbaseline.
->
-> **مهم:** لم يتم إنشاء أي حساب أو نشاط أو طلب أو سجل QA في قاعدة Supabase خلال تجهيز هذه التعديلات. الـRegistry لم يُنشأ على قاعدة البيانات بعد. لا تبدأ Seeder قبل Backup وتثبيت ملف Registry.
+أي اختبار يحتاج صفًا تطبيقيًا غير موجود يجب أن يبقى **NOT VERIFIED**. لا تُنشئ بيانات وهمية لتجميل نتيجة الاختبار.
 
-- فحص Supabase أظهر عدم وجود development branches حاليًا. عرض السعر لإنشاء فرع QA مستقل: `USD 0.01344/hour`. لا تُنشئ الفرع أو تشغّل عليه أي شيء قبل موافقة المالك على التكلفة؛ ولا تستخدم EAH الأساسية بدلًا منه.
+## 2. ما المسموح حاليًا
 
-## القرار وحدود الأمان
+المسموح هو الفحص الذي لا يغيّر مخططًا أو بيانات:
 
-- حالة المنتج **Pre-launch** وليست منصة أُطلقت للجمهور. اسم المشروع وإعداداته التقنية لا يغيران هذه الحقيقة.
-- قاعدة العمل الأساسية المتصلة هي EAH؛ تُستخدم للمنتج فقط وليست هدفًا لبيانات Fixtures أو اختبارات قاعدة البيانات. مشروع QA يجب أن يكون منفصلًا وله Project Ref ومفاتيح مستقلة.
-- يرفض كود الاختبار Project Ref الخاص بقاعدة EAH الأساسية دون أي استثناء؛ لا توجد صلاحية same-project ولا تسمح المتغيرات القديمة أو Backup بتجاوز الحظر. يسمح فقط بعنوان مشروع QA غير إنتاجي يطابق `EAH_QA_ALLOWED_PROJECT_REF` وعنوان التطبيق المحلي.
-- لا تُعطّل حارس Project Ref ولا تُعدّل Project Ref الثابتة لتجاوز التحقق.
-- الاختبار يضيف صفوفًا تجريبية جديدة فقط؛ لا يغيّر المستخدم أو النشاط أو المالك الحقيقي الموجود. لا ينظف سجلات QA التاريخية ذات البادئة `qa-test-` أو أي نشاط قديم.
-- كل سجل جديد يُسجل داخل `eah_qa_fixture_records` قبل الانتقال إلى العنصر التالي، والحذف اللاحق يتم فقط من Registry وبمفتاح فريد وبترتيب عكسي.
-- الأدوار الثلاثة فقط: الأدمن `super_admin`، البايع `merchant`، المشتري `customer`. الزائر حالة وصول لا دور.
-- لا توجد مكالمات أو رسائل SMS/WhatsApp/Push أو بريد خارجي من Seeder. عناوين الويب والسوشيال تستخدم `example.invalid`، ولا يتم رفع ملفات إلى Storage أو Cloudinary.
-- لا تشغّل `docs/seeds/cleanup.sql` أو أي Seed/Cleanup/Migration/Registry أو pgTAP على قاعدة EAH الأساسية.
+- قراءة Supabase project/migration/catalog/Advisor metadata.
+- استعلامات `SELECT` فقط على قاعدة الإنتاج، من دون لمس بياناتها.
+- مراجعة المصدر والـRLS policies وgrants وتعريفات RPC.
+- اختبارات SQL تقرأ كتالوج PostgreSQL وتستخدم `SET LOCAL ROLE` أو JWT claims مؤقتة فقط، بشرط ألا تُدخل أو تحدّث أو تحذف صفوفًا تطبيقية وألا تنفذ DDL أو تغيّر grants.
+- اختبارات الكود وStatic analysis وBuild التي لا تتصل بقاعدة حقيقية.
 
-## ما الذي يفعله Seeder؟
+**الاختبار الكتالوجي لا يثبت سلوك الصفوف الفعلي.** سيظل اختبار عزل الصفوف وعمليات الواجهة غير متحقق إذا كان إثباته يتطلب بيانات غير موجودة.
 
-ينشئ ثلاث هويات اختبار فقط: مشتريًا وبايعين منفصلين. يتحقق من حساب الأدمن الحالي ويستخدمه كفاعل للعمليات الإدارية، لكنه **لا ينشئه أو يغيّر كلمة مروره أو دوره أو ملفه ولا يضعه في ملف بيانات اعتماد الاختبار**. اختبارات Playwright للأدمن تعتمد بيانات دخول محلية يقدمها المالك في متغيرات بيئة غير متتبعة.
+## 3. وضع مشروع QA
 
-تنشأ أربع أنشطة مرتبطة بالدفعة:
+المشروع المنفصل `eah-qa` ذو Project Ref `qtuiklyvlboazwcgyvoz` موجود في سجل المشاريع. آخر قراءة موثقة في 16 ديسمبر رأت مخطط التطبيق فارغًا وامتداد pgTAP غير مثبت. في 19 ديسمبر لم أستطع إعادة التحقق من SQL endpoint عبر الاتصال المتاح بسبب فشل مصادقة قاعدة البيانات/حالة عدم توافر Advisor؛ لذلك لا أصفه بأنه جاهز أو أحكم بأنه محذوف.
 
-- نشاطان ينشئهما الأدمن بلا مالك: مسودة، ونشاط منشور.
-- نشاطان مملوكان لحسابي بايع مختلفين لاختبار حدود الملكية.
-- كل الأنشطة التجريبية تستخدم بادئة `eah-qa-test-<batch>-...` نفسها، بما فيها المنشور؛ فلا تدخل في البحث العام خارج وضع المعاينة المحلية.
-- يربط Seeder ستة فروع، نقطة خريطة اختبارية واحدة، إعدادات طلبات، وسائل تواصل وهمية عامة وخاصة، وصفوف وسائط محلية، ثلاثة عروض (ساري/مسودة/منتهي)، طلبًا واحدًا بحالة `sent`، تعليقات وردودًا وإعجابات ومتابعات، مفضلة/متابعة، وإشعارات داخل التطبيق لحسابات الاختبار فقط. كما ينشئ سجلات إعلانات إدارية غير نشطة لا تعرض أي بانر عام.
-- تُسجّل آثار الـtriggers المعروفة: إشعار الترحيب لحسابات QA الجديدة، والآثار التابعة للطلب وإشعارات حسابات الاختبار. أزيل Trigger التجربة التلقائية عند ربط المالك من قاعدة EAH الأساسية بترحيل `20261211092523_business_owner_link_disable_legacy_auto_trial`؛ ومع ذلك يجب تضمين الترحيل والتحقق من غياب Trigger والدالة والـMarker الصحيح على QA مستقل قبل دورة ربط المالك. لا تُجرِ هذا الاختبار على قاعدة EAH الأساسية.
-- يمنح Seeder اشتراك `basic` فقط بعد التأكد أن إنشاء النشاط وربط المالك لم ينشئا أي اشتراك جانبي. التجربة الاختيارية لا تبدأ إلا عبر `start_business_trial` بعد Marker التجارب الذرية v3 وMarker إزالة Trigger المالك. في قاعدة EAH الأساسية تم التحقق قراءةً فقط من غياب `businesses_grant_trial` و`grant_trial_on_owner()` ووجود `business_owner_link_runtime` بالقيم الصحيحة؛ يجب إعادة التحقق في مشروع QA المستقل قبل التشغيل.
-- Trigger رقم الطلب `assign_order_code_v2` يزيد جدول `order_counters` الشهري العام. يلتقط Seeder حالته السابقة ويسجل الشهر والرقم الذي خصصه الطلب. عند التنظيف لا ينقص العداد ولا يحذف صفه مطلقًا؛ يترك زيادة الاختبار كرقم مستهلك حتى لا يعيد النظام استخدام رقم قد يكون وصل لعميل أو بايع، حتى لو طلب حقيقي وصل بالتزامن بعد التنظيف. يسجل التنظيف هذا الأثر بوصفه زيادة عداد محفوظة عمدًا. تبقى سجلات Registry نفسها كأثر تدقيق بعد التنظيف؛ المطلوب إزالة بيانات Fixtures التابعة، لا محو سجل العملية.
-- أصول الصور SVG موجودة مسبقًا داخل `web/public/qa`؛ يسجل Seeder روابطها داخل `business_media` فقط ولا يرفع كائنات إلى Storage.
+لا DDL ولا ترحيلات على QA قبل استيفاء كل الآتي:
 
-هذه Fixtures تجهيز للاختبارات؛ ليست إثباتًا لنجاح RLS أو النشر أو تدفق الواجهة. لا يُنشئ Seeder تقييمًا مزيفًا ولا يختصر دورة الطلب إلى `delivered`، ولا يصطنع نقاطًا أو إحالات أو شارات.
+1. Backup خاص بمشروع QA نفسه، مع manifest وبصمات SHA-256.
+2. Restore drill موثق يثبت أن النسخة قابلة للاستعادة.
+3. Schema baseline كامل وقابل لإعادة الإنشاء من قاعدة فارغة، بعد مصالحة تاريخ الترحيلات.
+4. مراجعة ترتيب migrations واعتماد آثارها على QA.
+5. موافقة صريحة على عملية DDL المحددة.
 
-## المرحلة 1 — Backup مستقل لمشروع QA
+ملف `qa:backup:prelaunch` الحالي موجّه إلى قاعدة EAH الأساسية؛ ليس Backup لمشروع QA، ولا يجوز استخدام EAH كهدف Seeder أو اختبار.
 
-قبل أي DDL أو DML أو Registry أو Seed أو Cleanup، احفظ نسخة احتياطية خاصة **من مشروع QA غير الإنتاجي نفسه** باستخدام إجراء Backup معتمد لذلك المشروع، وتحقق من Project Ref والملفات والبصمات. استخدم اتصال QA ومفاتيحه فقط، ولا تضع Connection String أو كلمات مرور أو مفاتيح خدمة في Git أو الشات.
+## 4. اختبارات RLS وpgTAP
 
-أمر `npm run qa:backup:prelaunch` الموجود في المستودع مخصص لتصدير قاعدة EAH الأساسية فقط؛ ليس Backup لمشروع QA، وليس شرطًا لفتح مسار الاختبار، ولا يسمح باستخدام EAH كهدف Seed/Cleanup. لا تشغّله ضمن دورة تجهيز QA ولا تستخدم ملفاته كنسخة احتياطية لمشروع QA.
+المسار الحالي في `.github/workflows/quality.yml` منفصل عن Quality Gate للتطبيق:
 
-يجب أن تكون نسخة QA خاصة بصلاحيات ضيقة، مع manifest وبصمات SHA-256، وأن توثّق حدود الاستعادة. Supabase CLI لا ينسخ موارد Auth/Storage المُدارة في هذا المسار؛ لذلك لا تعتبر dump قاعدة البيانات Backup كاملًا أو PITR. لا تنشئ Storage objects أو تعدّل حسابات حقيقية في دورة Fixtures.
+- تشغيل قاعدة البيانات مشروط بمتغير المستودع `EAH_RLS_TESTS_ENABLED=true`، ولا يجوز تفعيله حاليًا.
+- يتطلب `EAH_QA_ALLOWED_PROJECT_REF` و`SUPABASE_DB_URL` المطابقين لمشروع QA المنفصل. الحارس يرفض مشروع EAH الأساسي وأي وجهة غير مطابقة.
+- تسلسل CI يحتوي على 46 ملف SQL أمنيًا/تصحيحيًا لقاعدة لديها Schema التطبيق بالفعل؛ **ليس** clean-install baseline.
+- بعد إعادة التنظيم أصبح أمر pgTAP يشغّل 19 ملف اختبار فقط، كلها اجتازت فحصًا ساكنًا يمنع DML/DDL وتغيير الصلاحيات. ويفحص الحارس أيضًا `rls-audit.sql` قبل تشغيله.
+- أضيف `security-boundary-catalog.test.sql` ويحتوي 83 assertion كتالوجية عن السياسات والأدوار وgrants وRPCs؛ لا ينشئ أي صف تطبيقي.
+- جرى توحيد مساعد الرؤية إلى `private.is_public_non_qa_business(uuid)`. يجب إنشاء المساعد الخاص قبل ترحيلات parent/child التي تستخدمه؛ لا تُنشئ نسخة public منه.
+- سبعة اختبارات قديمة تكتب Fixtures أو تحاول DML تم استبعادها من المسار الآلي ووُسمت بأنها Legacy/Do Not Execute: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, `branch-location-qa-visibility.test.sql`.
 
-احتفظ بمجلد Backup الخاص بـQA محليًا فقط وبصلاحيات خاصة. لا ترفعه إلى Git أو Library عامة أو مشاركات غير موثوقة.
+فحص المصدر الساكن للـ19 ملفًا أعاد **0 أوامر كتابة/DDL**. هذا ليس تشغيلًا لـpgTAP، ولا اجتيازًا حيًا لـRLS. لم تُطبق migrations ولم تُنفذ الاختبارات على QA أو الإنتاج.
 
-## المرحلة 2 — إعداد الحواجز وتثبيت Registry
+## 5. حقائق الإنتاج الحالية
 
-بعد نجاح Backup الخاص بمشروع QA المستقل، اضبط المتغيرات محليًا في نافذة طرفية موثوقة. لا تضف القيم السرية إلى ملفات المشروع:
+- تاريخ migrations الحي يحوي 104 إصدارًا وآخره `20261211110948`.
+- توجد 9 migrations تطبيقية لاحقة في Git غير مسجلة في تاريخ الإنتاج؛ يجب اختبارها على QA قبل اعتماد أي خطة Production.
+- لا تزال حدود القراءة المباشرة لجدول `businesses` وقراءة الفروع/المواقع وكتابة المحادثات تحتاج تطبيق الإصلاحات المراجعة والتحقق منها.
+- كل 85 جدولًا عامًا ظهر عليها RLS مفعّل، لكن ذلك وحده لا يثبت سلامة السياسات أو صلاحيات الأعمدة/RPC.
+- لا تنفيذ DDL/DML أو migrations على الإنتاج في هذه المرحلة.
 
-```bash
-export EAH_QA_SUPABASE_URL="https://<dedicated-qa-project-ref>.supabase.co"
-export NEXT_PUBLIC_SUPABASE_URL="$EAH_QA_SUPABASE_URL"
-export SUPABASE_URL="$EAH_QA_SUPABASE_URL"
-export EAH_QA_ALLOWED_PROJECT_REF="<same-dedicated-qa-project-ref>"
-export EAH_QA_SERVICE_ROLE_KEY="<dedicated-QA-service-role-key>"
-export SUPABASE_SERVICE_ROLE_KEY="$EAH_QA_SERVICE_ROLE_KEY"
-export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="<dedicated-QA-publishable-key>"
-export EAH_E2E_ADMIN_PHONE="<dedicated-QA-super-admin-phone>"
-```
+راجع التقرير المؤرخ: `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
 
-- يجب أن تشير `EAH_QA_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` إلى مشروع QA غير إنتاجي واحد، وأن يطابقه `EAH_QA_ALLOWED_PROJECT_REF`. لا تستخدم عنوان EAH الأساسي أو مفاتيحه. فحص حدود القراءة العامة يتطلب مفتاح publishable/anon الخاص بمشروع QA للقراءة فقط.
-- `EAH_QA_SERVICE_ROLE_KEY` مفتاح Service Role لمشروع QA المنفصل فقط؛ لا تستخدم مفتاح EAH الأساسي ولا تضع المفتاح في Netlify أو Git.
-- تأكد يدويًا من Project Ref داخل لوحة Supabase قبل أي SQL، وتحقق أنه مشروع QA منفصل وليس `npmpiivmdksdirrumbmt`.
+## 6. Vercel والاستضافة
 
-بعد Backup خاص بمشروع QA المنفصل وموافقة صريحة، راجع ثم طبّق ملفات أمان قاعدة البيانات بالترتيب التالي داخل مشروع QA فقط. لا تطبقها على EAH الأساسية أو من سياق CI غير معزول:
+- فريق Vercel المرتبط بـEAH ما زال على Hobby؛ لا تستخدمه لاستضافة نشاط تجاري قبل خطة مؤهلة أو تأكيد مكتوب من Vercel.
+- آخر Production deployment ظاهر يعود إلى 14 نوفمبر 2026 وعلى commit قديم، ولا يمثل الكود الحالي.
+- Preview يحتوي عنوان QA ومفتاح النشر العام ومرجع QA، لكنه يفتقد مفتاح Service Role مستقلًا خاصًا بـQA. حارس `next.config.ts` و`preview-safety.ts` يرفض Preview دون هذا المفتاح. لا تُضعف الحارس ولا تنقل مفتاح الإنتاج إلى Preview.
+- لا تنشئ Preview أو Production deploy قبل Backup/Restore وتهيئة QA وموافقة الاستضافة التجارية وحماية الوصول.
 
-1. `docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql` — يمنع `anon` من فحص أي مستخدم، ويقصر فحص `authenticated` على حسابه، مع إبقاء فحص الأهداف المصرح به لـ`service_role` فقط بعد تفويض الخادم.
-2. `docs/migrations/2026-12-02-public-business-qa-boundary.sql`
-3. `docs/migrations/2026-12-02-public-child-qa-boundary.sql`
-4. `web/supabase/migrations/20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql` — يثبت Helper داخليًا `private.is_public_non_qa_business` ويعيد ربط سياسات الموارد التابعة بوالد منشور غير تجريبي.
-5. `docs/migrations/2026-12-02-public-search-definer-hardening.sql`
-6. `docs/migrations/2026-12-05-phone-search-server-only-privacy.sql` — مقترحة فقط لتقييد RPC الهاتف بالخادم وإزالة درجات السمعة/العدادات الشخصية. تتطلب موافقة المالك على عقد البحث قبل التطبيق.
-7. `web/supabase/migrations/20261211113000_grant_server_reads_for_badges_and_standing_events.sql` — يمنح `service_role` صلاحية SELECT فقط على كتالوج الشارات وسجل العقوبات بعد حواجز هوية الأدمن/صاحب الحساب في طبقة الخادم، دون منح أي صلاحية قراءة للمتصفح أو صلاحية كتابة.
-8. `web/supabase/migrations/20261211114000_index_reviewed_foreign_key_columns.sql` — يضيف فهارس B-tree على `business_subscriptions.approved_by` و`standing_events.admin_id` و`standing_events.user_id`؛ لا يحذف أو يستبدل أي فهرس موجود.
-9. `web/supabase/migrations/20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` — يمنع بدء محادثة مع نشاط QA منشور لكن مخفي عن الجمهور، ويقفل دعوات الشراكة أثناء انتقال الحالة لمنع accept/reject متزامنين من إقرار نتيجتين متعارضتين.
-10. `web/supabase/migrations/20261211120000_restrict_direct_business_reads_to_public_anon.sql` — يحصر سياسة `businesses_public_select` في `anon` فقط ويستبعد البادئات الثلاث؛ يحتفظ بسياسات المالك والأدمن، ويمنع الحساب المسجل غير المالك من قراءة الصفوف العامة الواسعة مباشرة.
-11. `web/supabase/migrations/20261211121000_scope_branch_and_location_reads_to_public_businesses.sql` — يربط فروع النشاط ومواقعه الجغرافية بـ`private.is_public_non_qa_business`؛ يحافظ على قراءة النشاط العام الحقيقي، ويقصر الصفوف الخاصة على المالك/الأدمن.
+## 7. بوابة أول نشاط حقيقي
 
-هذه migrations تخفي الأنشطة المنشورة ذات البادئات الثلاث `demo-*` و`qa-test-*` و`eah-qa-test-*` من REST العام، وتطبق حد الأب على العروض والفروع والمواقع والوسائط وطرق التواصل وبقية الموارد التابعة، وتقوي صلاحيات RPC الحساسة. **القراءة المباشرة لجدول `businesses` عبر جلسة authenticated غير المالك أو الأدمن ستظل مقيدة** لحماية `owner_profile_id`; اكتشاف الأنشطة العامة للمشتري المسجل يتم عبر `search_businesses` وطبقة القراءة الخادمية، وليس عبر استعلام جدول خام من المتصفح.
+لا تضف أول نشاط حقيقي حتى تتحقق جميع الشروط:
 
-فحص EAH الأساسي وجد أن امتداد `pgtap` متاح لكنه غير مثبّت. لا تثبّته على EAH. ثبّته في مشروع QA المنفصل فقط بعد مراجعة migrations وتأكيد أن الاتصال يشير إلى مشروع QA:
+1. إغلاق نتائج تدقيق الخصوصية والكتابة في الإنتاج عبر مسار QA آمن ومراجع.
+2. إثبات RLS والـRPCs والـgrants، دون إنشاء حسابات أو بيانات وهمية.
+3. اعتماد clean schema baseline وBackup/Restore لمشروع QA.
+4. تثبيت صلاحيات GitHub والخصوصية والوصول.
+5. حسم أهلية Vercel التجارية وإعداد Preview معزول ومحمي.
+6. نجاح CI الحالي، ثم فحص بصري حقيقي للنسخة المعتمدة.
 
-```bash
-psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;'
-pg_prove --dbname "$SUPABASE_DB_URL" web/supabase/tests/can-interact-scope.test.sql web/supabase/tests/public-qa-fixture-boundary.test.sql web/supabase/tests/server-only-table-read-grants.test.sql web/supabase/tests/foreign-key-indexes.test.sql web/supabase/tests/security-definer-rpc-boundaries.test.sql web/supabase/tests/security-definer-legacy-rpc-lockdown.test.sql web/supabase/tests/start-chat-qa-boundary.test.sql web/supabase/tests/business-direct-read-role-boundary.test.sql web/supabase/tests/branch-location-qa-visibility.test.sql
-```
-
-اختبار `can-interact-scope.test.sql` يحتوي 9 assertions؛ واختبار `public-qa-fixture-boundary.test.sql` يحتوي 95؛ واختبار `server-only-table-read-grants.test.sql` يحتوي 14؛ واختبار `foreign-key-indexes.test.sql` يحتوي 3؛ واختبار `security-definer-rpc-boundaries.test.sql` يحتوي 33؛ واختبار `security-definer-legacy-rpc-lockdown.test.sql` يحتوي 30؛ واختبار `start-chat-qa-boundary.test.sql` يحتوي 2؛ واختبار `business-direct-read-role-boundary.test.sql` يحتوي 7؛ واختبار `branch-location-qa-visibility.test.sql` يحتوي 12 assertions. المجموع لهذه المجموعة المحددة هو 205 assertions، بخلاف بقية مجموعات RLS/السياسات الموجودة في Workflow. اختبار `phone-search-privacy.test.sql` (12 assertion) لا يُضاف إلا بعد اعتماد عقد خصوصية البحث بالهاتف ومراجعة Migration الخاصة به؛ عند اعتماده يصبح مجموع هذه المجموعة 217. كل اختبار يستخدم Transaction وROLLBACK حيث ينشئ Sentinels. يجب أن تنجح جميع الاختبارات المطلوبة؛ إذا لم تتوفر pgTAP أو فشل أي assertion، **توقف ولا تثبت Registry ولا تشغّل Seeder**.
-
-بعد نجاح RLS tests فقط، افتح SQL Editor في مشروع QA المنفصل ونفذ الملف الإضافي `docs/qa/fixture-registry.sql` مرة واحدة. لا تنفذه على EAH الأساسية. ينشئ جدولي Registry مع RLS، ويسحب صلاحيات `PUBLIC/anon/authenticated` ويمنح `service_role` فقط. لا ينشئ حسابات أو أنشطة ولا يحذف بيانات قائمة. تحقق من ظهور:
-`public.eah_qa_fixture_batches` و`public.eah_qa_fixture_records`.
-
-لم تُطبق migrations أو Registry من جلسة تجهيز الكود الحالية. لكن ترحيل `20261211092523_business_owner_link_disable_legacy_auto_trial` سبق تطبيقه على قاعدة EAH الأساسية خلال نافذة موافقة سابقة؛ والفحص الحي للقراءة فقط بتاريخ 2026-12-11 أكد غياب Trigger `businesses_grant_trial` والدالة `grant_trial_on_owner()`، ووجود Marker `business_owner_link_runtime` بالقيم `{enabled: true, legacy_owner_trial_trigger_removed: true, version: 1}`. هذا لا يثبت جاهزية مشروع QA المستقل؛ يجب إعادة تطبيق/التحقق من سلسلة migrations على QA وتشغيل pgTAP قبل دورة المالك. لا تُدخل الـMarker يدويًا ولا تُجرِ اختبارات Seed على قاعدة EAH الأساسية.
-
-> عقد قراءة النشاط الأب: لا نمنح anon صلاحية SELECT واسعة على `public.businesses` لأنه يحتوي `owner_profile_id` وحقولًا داخلية. فحص Seeder يعتبر `permission denied` بالرمز `42501` على هذا الجدول نتيجة آمنة، أو يقبل الاستعلام إذا عاد بلا صف؛ أي صف QA أو خطأ آخر يوقف العملية. الاكتشاف العام يمر عبر `search_businesses` بعد استبعاد بادئتي QA، بينما العروض والموارد التابعة تخضع لفحص النشاط الأب.
-
-## المرحلة 3 — Seed دفعة اختبار
-
-قبل إنشاء أي دفعة، ينفذ Seeder فحصًا حيًا read-only على بيانات QA التاريخية الموجودة: يختار نشاطًا منشورًا له عرض منشور وساري، ثم يثبت أن `is_public_non_qa_business` ترجع `false`، وأن استعلام `anon` المباشر للنشاط لا يرجع صفًا، وأن `search_businesses` لا يعيد أي صف ببادئة QA، وأن العرض والموارد التابعة المؤهلة مخفية. يستخدم المفتاح العام للقراءة فقط. **أي خطأ أو نتيجة غير مؤكدة توقف العملية قبل تسجيل batch أو إنشاء حساب أو نشاط.**
-
-إذا لم ينجح هذا الفحص بعد migrations وpgTAP وRegistry، فلا تحاول تجاوز الحارس أو تعطل الفلتر؛ أوقف الاختبار وراجع RLS وRPC.
-
-بعد إنشاء جميع سجلات الدفعة، يعيد Seeder فحصًا ثانيًا عبر المفتاح العام لكل نشاط في الدفعة نفسها: REST للنشاط، RPC البحث، العروض، وكل جدول تابع مربوط بـ`business_id` أو بمعرّفات تعليقات الدفعة. لا يستعلم أي جدول عالمي دون فلتر Foreign Key خاص بالنشاط. لا تتحول الدفعة إلى `ready` ولا يُكتب ملف بيانات الاعتماد إلا بعد نجاح الفحص الثاني. إذا ظهر أي صف QA للزوار، تتحول الدفعة إلى `cleanup_failed` وتبقى سجلاتها مسجلة للمراجعة والتنظيف.
-
-> **تنفيذ المرحلة 3 محظور حاليًا:** كل Seeder وRegistry وFixture batch وإنشاء نشاط/حساب اختباري موقوف بقرار المالك. ملفا `seed-qa-accounts.mjs` و`qa-fixtures.mjs` أصبحا ملفي رفض فقط، وأزيلا أوامر `qa:seed:accounts` و`qa:fixtures` من `package.json`؛ كما حُذفت أوامر E2E المحلية. لا تستخدم متغيرات التفعيل القديمة أو مفاتيح QA لهذه المسارات. اختبارات `npm run qa:test` المحلية مسموحة فقط لأنها لا تتصل بقاعدة البيانات ولا تنشئ بيانات.
-
-## المرحلة 4 — اختبارات الواجهة (موقوفة بقرار المالك)
-
-أوامر `test:e2e` و`test:e2e:ui` أزيلت من `package.json`. Workflow الـE2E اليدوي أصبح Workflow إيقاف فقط: لا Checkout ولا تثبيت متصفح ولا مفاتيح Supabase ولا متغيرات تجاوز للفلترة. لا تعِد إضافة E2E على أي حساب أو نشاط تجريبي. لا توجد حاليًا رحلة E2E معتمدة لا تستخدم حسابات أو أنشطة أو Fixtures اصطناعية. سيُعاد تصميم الاختبار بعد توفر مسار لا ينشئ بيانات وهمية وبموافقة منفصلة.
-
-## المرحلة 5 — جرد وتنظيف دفعة الاختبار (غير مصرح)
-
-لا توجد دفعة جديدة معتمدة أو Registry مثبت على QA. لا تشغّل `qa:fixtures cleanup` أو أي أمر تنظيف أو SQL Cleanup على أي قاعدة. لا تحذف سجلات QA التاريخية ولا تغيّرها؛ أي تنظيف لاحق يحتاج جردًا منفصلًا وموافقة صريحة بعد Backup/Restore موثّق.
-
-## تغطية الاختبارات وحدودها
-
-الاختبارات المحلية لسياسة Registry والحارس لا تثبت نجاح قاعدة البيانات أو RLS. قبل اعتماد أي سيناريو، سجّل commit SHA، Project Ref، batch code، نتيجة Playwright، عدد السجلات قبل وبعد، ونتيجة التنظيف. لا تسجل كلمات المرور أو مفاتيح الخدمة.
-
-غير مغطى بعد كرحلات كاملة: طلب حتى التسليم ثم تقييم موثّق، بقية حالات دورة الطلب، المحادثات، نقاط/إحالات/شارات، حملات الإعلانات ومخزونها، Push والبريد/SMS، PWA والعمل دون اتصال، والتعديلات الحساسة على المستخدمين. لا تدّعِ نجاح هذه المسارات قبل اختبار مستقل.
-
-
-### سياسة الحسابات والاختبار — 19 ديسمبر 2026
-
-أي وصف تاريخي لإنشاء حسابات مشتري/بايع أو التحقق من هاتف الأدمن أو حفظ بيانات اعتماد دفعة هو مرجع قديم فقط، وليس إجراءً صالحًا. لا تنشئ ولا تعدّل أي حساب حقيقي أو اصطناعي، ولا تخزن كلمات مرور أو بيانات دخول للاختبار. حظر الـE2E والـSeeder أعلى أولوية من بقية هذا الملف.
-
-## معاينة بيانات QA من رابط المعاينة الخاص دون دخول الأدمن داخل EAH
-
-- تشمل أسماء Fixtures المعروفة `demo-*` التاريخية و`qa-test-*` و`eah-qa-test-*`. تُستبعد هذه البادئات من استعلامات التطبيق العامة، ولا تُعرض ضمن التصفح أو البحث أو العروض العامة.
-- عند فتح أحد أقسام المعاينة مع `?qaPreview=1`، يسمح الخادم بقراءة الأنشطة والعروض المنشورة المرتبطة بهذه البادئات من خلال Service Role في ثلاث حالات: جلسة `super_admin` كما كان سابقًا، أو خادم تطوير محلي مع `DEMO_BYPASS_QA_FILTER=true`، أو رابط Netlify الخاص المطابق حرفيًا للعنوان `https://main--eah-app.netlify.app` مع Host مطابق `main--eah-app.netlify.app`.
-- رابط Netlify يجب أن يظل **Private** وعلى فرع `main` فقط. هذا يسمح للزائر/المشتري/البايع بمعاينة البيانات دون تسجيل دخول أدمن داخل EAH، لكنه لا يجعل الموقع أو بيانات الاختبار عامة على الإنترنت. لا تفتح خصوصية Netlify ولا تضف `DEMO_BYPASS_QA_FILTER` إلى إعدادات الاستضافة.
-- صفحات تفاصيل Fixtures تعرض بيانات النشاط والصور والفروع الآمنة فقط؛ تُحذف وسائل الاتصال الفعلية وخياراتها، وتُعطّل أزرار الاتصال وWhatsApp والطلب الفعلية. وتضيف الصفحة قسمًا منفصلًا لمحاكاة التفاعل محليًا: أرقام placeholder غير قابلة للاتصال، وتقييمات وتعليقات وردود وإعجابات تجريبية، ومحاكاة الحفظ والمتابعة والمشاركة والطلب. كل تغيير يظل في React state داخل المتصفح؛ لا تستدعي هذه المحاكاة API أو Server Actions ولا تكتب في Supabase أو Storage. تظل بيانات Fixtures الأصلية نفسها للقراءة فقط.
-- إعلانات Fixtures المرتبطة بأنشطة تجريبية تظل مستبعدة من خدمة الإعلانات العامة. لا تستخدم `qaPreview` لتجاوز فلتر الإعلانات.
-- ملف `docs/seeds/demo-businesses.sql` هو المصدر التاريخي لبعض سجلات `demo-*`؛ إدراجها في المعاينة لا يعني تشغيل Seed جديدًا أو تنظيف أي صف موجود. لا تشغّل ذلك الـSeed ولا أي Cleanup على قاعدة EAH.
-- **حد قاعدة البيانات ما زال مفتوحًا على EAH:** أضيفت استثناءات `demo-*` إلى migrations وpgTAP المجهز، لكن SQL لم يطبق بعد. هذه تغييرات Git فقط؛ لا تثبت أن RLS أو grants أو دوال `SECURITY DEFINER` في EAH أصبحت آمنة. لا تغلق بند التسريب قبل تطبيق واختبار سلسلة migrations داخل QA منفصلة، ثم إجراء نشر قاعدة بيانات مصرح به.
-
-
----
-
-## توضيح بوابة اختبارات قاعدة البيانات — 2026-12-19
-
-تم فصل حالة اختبارات الكود عن حالة اختبارات قاعدة البيانات في GitHub Actions:
-
-- متغير المستودع `EAH_RLS_TESTS_ENABLED=true` هو الإذن التقني لتشغيل Job اختبارات RLS/pgTAP. الافتراضي الآمن هو عدم التفعيل.
-- عند عدم التفعيل تظهر مهمة مستقلة بعنوان **Database security tests NOT RUN** وتكتب بوضوح أن اختبارات قاعدة البيانات لم تُنفذ؛ نجاح Quality Gate للكود لا يعني نجاح RLS.
-- يلزم متغير `EAH_QA_ALLOWED_PROJECT_REF` مع Secret باسم `SUPABASE_DB_URL`، ويجب أن يطابقا مشروع QA المستقل نفسه. يتحقق Workflow من Project Ref في عنوان قاعدة البيانات المباشر أو اسم مستخدم Session Pooler، ويرفض مشروع EAH الأساسي وأي هدف غير مطابق.
-- تسلسل CI يطبق الآن ترحيل التزامن `20261216123000_make_start_chat_idempotent_under_concurrency.sql` بعد ترحيل منع الكتابة المباشرة للمحادثات والرسائل.
-- اختبار حدود RPC يحتوي الآن على 53 assertion، ويثبت وجود فهرس فريد صالح على `(business_id, customer_id)` الذي تعتمد عليه آلية منع تكرار المحادثة عند التزامن.
-- قائمة CI تظل ترقيعات أمنية لقاعدة موجودة؛ ليست بناءً كاملًا لمخطط EAH من قاعدة فارغة.
-
-**قيد المالك:** لا تُنشئ حسابات Auth وهمية، ولا تشغّل Seeder أو E2E الذي ينشئ حسابات وأنشطة اختبارية ضمن هذه الجولة. اختبارات pgTAP الحالية تستخدم معاملات وبيانات مؤقتة وتُرجعها بـROLLBACK، ولا تحتاج حسابات مستخدمين دائمة. أي اختبار رحلة واجهة يتطلب حسابات أو نشاطًا تجريبيًا يحتاج حلًا منفصلًا وموافقة صريحة قبل التنفيذ.
-
-لا تفعّل متغير CI لمجرد إزالة حالة NOT RUN؛ فعّله فقط بعد اكتمال مخطط QA وترتيب الترحيلات ونسخة QA الاحتياطية واختبار الاستعادة.
-
-
-### QA database target guard — 19 December 2026
-
-- Added `web/scripts/verify-qa-db-target.mjs` and a no-network Node test file with 8 cases.
-- The guard accepts only a direct database host `db.<project-ref>.supabase.co` or a Supabase pooler host whose username ends in the same approved project ref.
-- It rejects the primary EAH project, mismatched refs, non-Supabase endpoints, and non-PostgreSQL schemes. It never prints the connection URI or password.
-- Quality Gate runs these 8 checks without connecting to Supabase. The RLS job reuses the same validator before any migration or pgTAP action.
+**الحالة الحالية: لا تضف نشاطًا بعد.** نجاح اختبارات الكود لا يُساوي جاهزية قاعدة البيانات أو الإطلاق.
