@@ -530,3 +530,10 @@
 - Latest returned deployment is READY/Production from 14 Nov 2026 using old source SHA `62e152d`; project metadata reports `live=false`. Password protection is disabled; SSO excludes custom domains, so domain-level private-preview access must be verified before use.
 - Current official Vercel Terms §4 and Fair Use Guidelines restrict Hobby to personal/non-commercial use and require Pro/Enterprise for commercial use. EAH's planned ads/paid packages are commercial intent.
 - No deployment, project setting, secret, DNS, billing or promotion action occurred. See `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
+
+
+## [2026-12-19] Vercel Preview credential-scope recheck
+
+- Metadata-only variable inventory (decryption disabled) shows Preview has the QA URL, publishable key and allow-list, but no QA Service Role key. The only `SUPABASE_SERVICE_ROLE_KEY` record is Production-only.
+- `preview-safety.ts` and `next.config.ts` deliberately reject Preview builds without the QA-only server key. Keep this fail-closed guard. Add a QA key only after QA bootstrap, directly in Preview scope; never copy the Production key.
+- Other provider secret names exist across scopes, but values were not decrypted/compared, so separation is unverified. No variable was changed or decrypted.
