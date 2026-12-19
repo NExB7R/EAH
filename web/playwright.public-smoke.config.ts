@@ -5,7 +5,10 @@ const PLACEHOLDER_KEY = 'eah-no-database-smoke-placeholder'
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000'
 
 const target = new URL(BASE_URL)
-if (!['localhost', '127.0.0.1'].includes(target.hostname) || target.protocol !== 'http:') {
+if (
+  !['localhost', '127.0.0.1'].includes(target.hostname) ||
+  target.protocol !== 'http:'
+) {
   throw new Error(
     'Public no-database smoke tests only support a local HTTP target.',
   )
