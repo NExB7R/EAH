@@ -513,3 +513,12 @@
 - Workflow audit: Dependabot weekly Monday 03:00 UTC, CodeQL weekly Monday 06:00 UTC; E2E, encrypted backup and dependency remediation are manual-only. E2E rejects primary Supabase; backup requires exact confirmation and produces encrypted read-only output; dependency remediation opens a PR and does not auto-merge. No workflow was manually triggered.
 - GitHub repo currently has no open PRs and main is unprotected (API protected=false). No ruleset/branch-protection change made. Reviewed workflow files contain no direct vercel deploy command.
 - No provider setting, deployment, CI run, secret or DB mutation performed.
+
+
+## [2026-12-19] Read-only launch/security recheck
+
+- Verified the latest code checkpoint and its successful Actions runs; current main is one docs-only commit ahead of that source SHA.
+- Read-only production catalog inspection reconfirmed the already documented direct-read and chat-write boundary findings. The live migration history still ends at `20261111110948`; later application migrations in Git remain unapplied/unverified.
+- Current Advisor categories/counts and QA connector-access limitations are recorded in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`. SECURITY DEFINER and no-policy notices are explicitly classified; no blanket grant or policy changes were proposed.
+- The repository remains Public; the GitHub integration could not inspect branch-protection settings. Owner-side Settings review remains required.
+- No production/QA DB write, migration, synthetic account/fixture, secret/configuration change or deployment occurred. First real activity remains NO-GO.
