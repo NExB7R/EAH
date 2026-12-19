@@ -1,3 +1,13 @@
+## No-data RLS/pgTAP policy — 19 December 2026
+
+- The automatic database test command now selects 19 read-only SQL tests plus the read-only RLS audit. The 83-assertion `security-boundary-catalog.test.sql` verifies catalog policies, role grants and critical RPC definitions without application-row writes.
+- `web/scripts/verify-rls-tests-read-only.mjs` is part of the normal Quality Gate and rejects selected test files containing DML/DDL, grants/revokes, or dynamic execution. The scanner includes `rls-audit.sql`.
+- Seven older fixture-writing/attempting tests are excluded and marked LEGACY/DO NOT EXECUTE. No rolled-back synthetic business/profile/media/offer records are allowed under the current owner policy.
+- The CI migration patch chain is now aligned on `private.is_public_non_qa_business(uuid)`: the private-helper migration precedes the parent/child policy patches, which no longer create/call a duplicate public helper.
+- This does not prove row-level behavior. QA backup/restore, schema baseline, approved DDL execution and runtime RLS testing remain open. No database changes were made.
+
+---
+
 ## Canonical business-media batch completeness — fixed in code 2026-12-14
 
 - Admin and merchant logo/cover upload paths now use an exact count plus a bounded 1000-row result set. They verify count/result equality before any media-row insert, update or duplicate deletion.
