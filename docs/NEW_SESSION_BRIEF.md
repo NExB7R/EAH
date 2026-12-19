@@ -292,3 +292,14 @@ Current row counts for `ads`, `ad_campaigns`, `ad_creatives`, `ad_events`, `ad_s
 ### QA database target guard — 19 December 2026
 
 Eight no-network tests now validate direct Supabase and Session Pooler connection identity, reject production/mismatched projects, and ensure malformed or non-Supabase endpoints fail closed. Quality Gate runs this check before any optional database integration job. The latest workflow change is `c762802b6fb083cb069e482a9d089924f515eb24`; CI is being checked before declaring it green.
+
+
+## Latest verified checkpoint — 19 December 2026
+
+- Current `main`: `2f42aff43463e032b9b57719fe55807d1811ea99`.
+- Quality Gate for source SHA `c762802b6fb083cb069e482a9d089924f515eb24`: **SUCCESS** ([run](https://github.com/NExB7R/EAH/actions/runs/50418148538)). Build, TypeScript, ESLint, changed-file Prettier, Stylelint, QA fixture checks, 8 QA target-guard tests, and **859 tests across 147 files** passed.
+- Full and production npm audits: zero vulnerabilities. Knip passed. jscpd: 115 clone regions / 1,797 duplicated lines (1.90%). Legacy repository Prettier debt remains 435 files; ESLint has 33 warnings / 0 errors.
+- CodeQL and Invariants passed on the tested SHA.
+- RLS/pgTAP: **NOT RUN / NOT VERIFIED**. Dedicated QA schema is still empty; backup/restore and canonical clean-install migration baseline are incomplete.
+- Explicit owner prohibition: **never create synthetic/disposable Auth accounts, seeded test activities, or fixture batches**; never run `qa:seed:accounts` or any account-creating E2E path. QA README now puts this restriction before and above legacy steps; QA bootstrap runbook step 5 is blocked pending a non-seeding alternative.
+- No database mutations, production remediation, or hosting deployments were made. Do not enable the DB CI job or deploy until the QA baseline and approvals are complete.
