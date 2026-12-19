@@ -3286,3 +3286,12 @@ See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA
 - CodeQL and Invariants both completed successfully for the same source SHA: https://github.com/NExB7R/EAH/actions/runs/50418148494 and https://github.com/NExB7R/EAH/actions/runs/50418148509.
 - Database security remains **NOT RUN / NOT VERIFIED**: the RLS/pgTAP job was skipped by the explicit safety gate; a separate job recorded the unverified state. The QA project still has no application schema/verified backup-and-restore baseline. Do not enable the workflow variable or apply migrations until those prerequisites are met.
 - QA documentation now explicitly blocks synthetic Auth accounts, fixture/activity seeding, and account-creating E2E commands, superseding older instructions in the QA runbook. No fake account, activity, fixture batch, database write, production change, or deployment was created in this work.
+
+## SQL source inventory rechecked — 19 December 2026
+
+- Recursive GitHub tree inventory (not truncated): 1,546 entries.
+- SQL migration-path files: **141** = 111 `docs/migrations/` + 30 `web/supabase/migrations/`.
+- SQL test files under `web/supabase/tests/`: **34**.
+- The 46-file CI list is a curated hardening sequence, not a clean-install migration baseline.
+- Source sampling found legacy/manual data mutations and destructive guarded DDL in `docs/migrations/`; the timestamped Supabase migrations also assume existing EAH tables and legacy triggers. No safe empty-database execution chain has been established.
+- No SQL file was executed. No database mutation was performed.
