@@ -16,6 +16,7 @@ on:
       - 'web/package.json'
       - 'web/package-lock.json'
       - 'web/playwright.config.ts'
+      - 'web/playwright.public-smoke.config.ts'
   workflow_dispatch:
 
 concurrency:
