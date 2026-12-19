@@ -3,8 +3,8 @@ import { decryptTwoFactorSecret, encryptTwoFactorSecret } from './two-factor-cry
 
 vi.mock('server-only', () => ({}))
 
-const KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
-const WRONG_KEY = 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789'
+const KEY = Buffer.alloc(32, 0x51).toString('hex')
+const WRONG_KEY = Buffer.alloc(32, 0xA2).toString('hex')
 
 describe('two-factor secret encryption', () => {
   beforeEach(() => {
