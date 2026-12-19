@@ -29,4 +29,4 @@ test('synthetic QA account seeder exits before accessing Supabase', () => {
   assert.equal(result.signal, null)
   assert.equal(result.stdout, '')
   assert.match(result.stderr, /Disabled by owner policy/)
-});
+})
