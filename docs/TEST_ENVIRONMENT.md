@@ -17,7 +17,7 @@
 
 ## حالة مشروع QA الحالي — 19 ديسمبر 2026
 
-- مشروع Supabase المستقل: `eah-qa`، Project Ref `qtuiklyvlboazwcgyvoz`، حالته `ACTIVE_HEALTHY`.
+- مشروع Supabase المستقل: `eah-qa`، Project Ref `qtuiklyvlboazwcgyvoz`، metadata بحالة `ACTIVE_HEALTHY` على PostgreSQL `17.12.0.002` في `eu-central-1`. اتصال SQL/catalog بحساب `supabase_read_only_user` فشل مصادقة؛ المخطط الحالي غير متحقق.
 - مخطط التطبيق `public` فارغ بحسب آخر قراءة موثقة: لا جداول أو Views أو Functions أو Policies أو migrations مطبقة. امتداد pgTAP متاح لكنه غير مثبت.
 - لا توجد نسخة Backup/Restore خاصة بهذا المشروع تم التحقق منها، ولا توجد تجربة استعادة ناجحة أو Schema Baseline نظيفة قابلة لإعادة البناء.
 - جرد Git الحالي: 141 ملف SQL ضمن مجلدي الترحيلات و34 ملف اختبار SQL. قائمة CI ذات 46 ملفًا عبارة عن حزمة hardening لقاعدة موجودة، وليست مسار bootstrap لقاعدة فارغة. راجع `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
