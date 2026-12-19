@@ -112,3 +112,16 @@ The selected `security-definer-rpc-boundaries.test.sql` already asserts the corr
 The live chat/message policies involved are `chats_customer_insert`, `messages_chat_insert`, `chats_participants_update`, and `messages_chat_update`. A read-only count found 50 published activities with demo/QA slug prefixes; the direct chat INSERT policy itself does not enforce publication or QA exclusions. This is why RPC-level checks alone are insufficient while direct table grants remain.
 
 All five source migrations remain absent from the production migration ledger (latest recorded version `20261211110948`). No migration was applied to Production or QA. The QA backup/restore, canonical schema baseline, exact migration provenance and owner-approved manual DDL workflow remain prerequisites.
+
+
+### Production chat/write boundary clarification — 20 December 2026
+
+The read-only Production recheck confirms the unique `(business_id, customer_id)` chat index **already exists and is valid**; Production currently has zero chat rows and zero duplicate business/customer groups. The outstanding concurrency defect is in the live `start_chat` function: it uses SELECT-then-INSERT without `ON CONFLICT` / row lock, so a concurrent loser can receive a unique violation rather than reuse the winning chat. The source migration `20261216123000_make_start_chat_idempotent_under_concurrency.sql` adds the missing idempotent path and all three QA/demo slug exclusions.
+
+The same live recheck found:
+- Authenticated retains direct table INSERT/UPDATE grants on both `chats` and `messages`; anon does not.
+- The direct chat INSERT policy checks the caller's `customer_id` and registered-account status, but not parent-business publication or QA/demo visibility.
+- The message UPDATE policy authorizes either conversation participant and does not require the updated message's `sender_id` to remain the caller. With direct UPDATE still granted, a participant can alter the other side's message row.
+- Production has 50 published activities with the three QA/demo slug prefixes, so the missing direct-write revocation and missing `start_chat` prefix checks remain relevant even though no chat rows exist yet.
+
+The existing source migrations and catalog tests express the target boundary, but the migrations are absent from the Production ledger and live RLS tests remain NOT RUN. Do not create a chat/message or activity fixture to test this. Verify the revoke and RPC boundary only on the isolated QA database after backup/restore and schema-baseline gates.
