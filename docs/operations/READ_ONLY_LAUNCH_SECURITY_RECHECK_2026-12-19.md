@@ -72,6 +72,16 @@ The connected Vercel context still reports team `eah-74a0` on the **Hobby** plan
 
 Official references: [Vercel Terms of Service](https://vercel.com/legal/terms), [Fair Use Guidelines](https://vercel.com/docs/limits/fair-use-guidelines), [Plans and pricing](https://vercel.com/pricing).
 
+### Vercel Preview credential-scope check
+
+A metadata-only environment-variable inventory (decryption disabled) returned 38 records:
+- Preview contains the QA Supabase URL, QA publishable key, and `EAH_QA_ALLOWED_PROJECT_REF`.
+- `SUPABASE_SERVICE_ROLE_KEY` is present only in Production; no QA-only service-role key is configured in Preview.
+- The source guard in `web/lib/supabase/preview-safety.ts` and `web/next.config.ts` requires a Preview-only QA server key and fails the build if it is absent. Do not weaken or bypass this check.
+- Other provider secret names appear across environment scopes; their values were not decrypted or compared, so this inventory does not establish whether Cloudinary, Upstash, Turnstile, or AI credentials are isolated between environments.
+
+This is a deliberate fail-closed block on Preview until an owner adds the key from the dedicated QA project directly to Vercel Preview scope after QA bootstrap. Never copy the primary Production Service Role key into Preview.
+
 ## Safe next sequence
 
 1. Change the repository to private in GitHub Settings and review collaborators, Actions, environments, and artifacts.
