@@ -1,3 +1,8 @@
+-- DISABLED BY OWNER POLICY (2026-12-19): DO NOT EXECUTE.
+-- The owner prohibits creating, modifying, deleting, or cleaning synthetic users, activities, offers, orders, ads or other test records.
+-- This historical SQL is retained for audit/reference only; do not run it on production, QA, staging, or any database.
+-- This notice supersedes every older instruction and comment in the file.
+
 -- EAH — Demo Businesses for Visual Testing (v3 — full schema)
 -- Populates: Featured, New, Trending, Offers sections.
 -- Safe to re-run (idempotent by slug).
