@@ -1,3 +1,6 @@
+-- DISABLED BY OWNER POLICY (2026-12-19): DO NOT EXECUTE.
+-- Synthetic Auth accounts, QA activities, fixture batches and seeded records are prohibited.
+-- This registry is retained for historical audit only and must not be installed while the owner restriction is active.
 -- EAH QA fixture registry.
 -- Install only on a dedicated non-production Supabase QA project after its private backup is verified.
 -- The primary EAH project is categorically forbidden as a QA target; no same-project exception exists.
