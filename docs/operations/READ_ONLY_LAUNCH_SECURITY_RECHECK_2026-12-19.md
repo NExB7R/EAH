@@ -25,7 +25,20 @@ The application-code checkpoint has a successful Quality Gate, CodeQL, Invariant
 
 ## Fresh read-only production findings
 
-The live production migration history currently ends at `20261111110948`. Nine later application migrations are present in Git but are not recorded as applied in the live history. The existing migration and QA runbooks already list these as pending/unverified; filenames in Git are not proof of application.
+The live production migration history currently ends at `20261211110948` (104 recorded versions). Exactly nine later application migrations in Git are not recorded as applied:
+
+- The live migration ledger contains 104 recorded versions and currently ends at `20261211110948`. Exactly nine later timestamped application migrations are present in Git but absent from the live history:
+  - `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`
+  - `20261211114000_index_reviewed_foreign_key_columns.sql`
+  - `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`
+  - `20261211120000_restrict_direct_business_reads_to_public_anon.sql`
+  - `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`
+  - `20261216120000_make_promo_post_review_transition_idempotent.sql`
+  - `20261216121000_bound_merchant_business_report_period.sql`
+  - `20261216122000_make_chat_writes_rpc_only.sql`
+  - `20261216123000_make_start_chat_idempotent_under_concurrency.sql`
+
+Filenames in Git are not proof of application.
 
 A read-only catalog query reconfirmed that the previously documented parent/child visibility and chat-write boundaries remain broader in production than the current source migration proposals intend. The corresponding source migrations and regression tests exist, but have not been proven on a bootstrapped QA database or applied to production. The live chat RPC definition also remains behind the newer source proposal.
 
@@ -81,6 +94,21 @@ A metadata-only environment-variable inventory (decryption disabled) returned 38
 - Other provider secret names appear across environment scopes; their values were not decrypted or compared, so this inventory does not establish whether Cloudinary, Upstash, Turnstile, or AI credentials are isolated between environments.
 
 This is a deliberate fail-closed block on Preview until an owner adds the key from the dedicated QA project directly to Vercel Preview scope after QA bootstrap. Never copy the primary Production Service Role key into Preview.
+
+## Static compatibility review of staged RLS changes
+
+The code callsites most relevant to the proposed `businesses_public_select TO anon` boundary were inspected:
+- `getPublishedBusinesses` and the public discovery/category/trending loaders use the server-only `createServiceClient()`, filter for published rows and exclude all three known synthetic slug prefixes.
+- `getTopRated`, signed-in recommendations, and AI search/details/trending/category tools also use the server-only service client for public business projections. The suggestions path resolves favorite/follow IDs under the session, then resolves the related public types server-side.
+- Merchant reads against `businesses` are scoped to the authenticated owner ID. Merchant pages establish the session and resolve the caller's own business before loading branch/insight workflows. Admin pending-type and reporting reads run on admin-gated routes; admin policies remain in the migration.
+- `getCategoryComparison` explicitly checks the requested business with the session/RLS first, then reads only aggregate-safe peer fields through the server-only client.
+- Branch and location public reads retain `anon, authenticated` roles but inherit the shared public/non-QA parent helper. Server-only availability lookups use the service client.
+
+This source review found no intended ordinary buyer-discovery flow that requires a wide authenticated direct SELECT on the parent `businesses` row. It is a static assessment, not an end-to-end pass; signed-in discovery and merchant/admin journeys still require QA integration tests and browser verification after bootstrap.
+
+## Test-data prohibition and pgTAP redesign
+
+The existing `business-direct-read-role-boundary.test.sql` and `branch-location-qa-visibility.test.sql` insert synthetic business/branch/location sentinel rows inside `BEGIN` / `ROLLBACK`. Those files have not been executed. A rollback transaction still creates transient application test data while it runs, which conflicts with the owner's prohibition on fake activities and fixtures. Do not execute these tests as-is. Before pgTAP can run, redesign those cases to avoid application-row writes while retaining meaningful catalog, grant, policy-role, predicate and RPC-boundary assertions; report clearly which data-dependent semantics cannot be proven without a permitted test fixture. No fake Auth users or app data are authorized.
 
 ## Safe next sequence
 
