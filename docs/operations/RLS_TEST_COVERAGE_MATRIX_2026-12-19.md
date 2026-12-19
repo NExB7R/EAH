@@ -13,7 +13,7 @@
 | Behavioral SECURITY DEFINER RPC calls | 1 | Deferred | Requires a separate function-body and side-effect review; do not execute yet. |
 | Standalone read-only RLS audit | 1 | Selected separately | Catalog/report query only. |
 
-The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate `50476445016` passed the 27-file mutation scan and the inventory guard verified the 34-file partition. This verifies source inventory only; the database job remains SKIPPED.
+The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) passed the 27-file mutation scan and the inventory guard verified the 34-file partition. This verifies source inventory only; the database job remains SKIPPED.
 
 ## Selected read-only pgTAP files (26)
 
@@ -94,4 +94,4 @@ The source scanner now masks SQL comments and literals, preserves line numbers, 
 
 The RLS/pgTAP database job can run only through a manual `workflow_dispatch` on `main`, with four required boolean confirmations (all default false), the repository gate `EAH_RLS_TESTS_ENABLED=true`, and the `eah-qa-ddl` GitHub Environment. A normal push cannot run the migration sequence. Configure required reviewers on that environment before any approved DDL execution.
 
-The new scanner/workflow must pass a fresh Quality Gate before the updated guard is considered CI-verified. The previous run `50476445016` predates this follow-up and does not validate it.
+The strengthened scanner/workflow and updated 87-assertion catalog source passed the Quality Gate on `43b5485` (`50528658700`). The database suite itself remains SKIPPED / NOT RUN; the catalog assertions have not been executed against a database.

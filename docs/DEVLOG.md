@@ -572,3 +572,15 @@
 - Quality Gate [50476445016](https://github.com/NExB7R/EAH/actions/runs/50476445016), CodeQL [50476445012], Invariants [50476444985], Context Map [50476445010] and full-history secret scan [50476445020] all succeeded.
 - CI log: 27 SQL files passed the read-only mutation scan; inventory confirmed `34 = 26 + 7 + 1`; 859/859 Vitest tests across 147 files; production npm audit reported 0 vulnerabilities; ESLint had 0 errors / 33 warnings.
 - The live RLS/pgTAP database job remained SKIPPED / NOT RUN. No database DDL/DML, fixtures, Auth/Storage changes or deployments occurred.
+
+
+---
+
+## 2026-12-19 — Business-media catalog boundary and launch-security refresh
+
+- Read-only production catalog check: `business_media` has 0 rows and 0 duplicate published logo/cover groups. Its sync trigger and public SELECT policy exist, but the partial unique index `business_media_one_published_primary_per_business` is absent. `authenticated` retains table-level INSERT/UPDATE/DELETE grants; `anon` has no DML grants. No DB writes were made.
+- Expanded `security-boundary-catalog.test.sql` from 83 to **87 planned catalog assertions**: required media unique index, browser-role DML grant boundary, public media SELECT policy, and SECURITY DEFINER sync trigger with empty search_path. Updated the inventory guard to require those assertion labels.
+- Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700), CodeQL [50528658719](https://github.com/NExB7R/EAH/actions/runs/50528658719), Invariants [50528658691](https://github.com/NExB7R/EAH/actions/runs/50528658691), Context Map [50528658732](https://github.com/NExB7R/EAH/actions/runs/50528658732), and Full Git History Secret Scan [50528658708](https://github.com/NExB7R/EAH/actions/runs/50528658708) all succeeded on `43b54851089deaa8880ef28d77e775654cb3a4e6`.
+- RLS/pgTAP remains SKIPPED / NOT RUN; the 87 catalog assertions were not executed against any database. The Supabase CLI needed to generate the corresponding QA migration was unavailable; no migration file was fabricated or applied.
+- Supabase Advisors showed no critical security/performance issues or health warnings at the queried thresholds. Warnings remain for 5 anon SECDEF functions (reviewed as required RLS/admin booleans and scoped public discovery RPCs), 43 authenticated SECDEF functions requiring individual review, 114 multiple-permissive-policy overlaps, and disabled leaked-password protection. No blanket revokes or setting changes were made.
+- Repo privacy, Vercel Hobby/commercial eligibility, missing QA Preview Service Role key, QA backup/restore and clean schema baseline remain launch blockers. No deployment, credentials, Auth data, application rows or Storage objects were changed.

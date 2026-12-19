@@ -1,5 +1,14 @@
 # EAH — Isolated QA Project Bootstrap Status
 
+## Latest verified state — 19 December 2026
+
+The current QA project metadata is ACTIVE_HEALTHY, but the SQL/catalog connector still fails authentication. No QA backup/restore, clean-install schema baseline, or database execution is verified. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) and the companion source workflows passed on `43b54851089deaa8880ef28d77e775654cb3a4e6`. RLS/pgTAP remains SKIPPED / NOT RUN.
+
+The catalog suite now plans 87 read-only assertions. A fresh SELECT-only production audit of `business_media` found 0 rows, 0 duplicate published logo/cover groups, the existing image-sync trigger and public SELECT policy, but no `business_media_one_published_primary_per_business` partial unique index. It also found authenticated table-level INSERT/UPDATE/DELETE grants; anon has no DML grants. Four new catalog assertions document the required end state, but they have not run against a database. No migration creates the index or revokes the extra grants yet; the Supabase CLI required to generate that migration was unavailable in this session.
+
+Supabase Advisor review returned no critical security/performance findings or health warnings at the queried threshold. Five anonymous SECURITY DEFINER warnings were reviewed as policy booleans and bounded public discovery RPCs; 43 authenticated SECURITY DEFINER functions remain for per-function review, alongside 114 multiple-permissive-policy overlaps and disabled leaked-password protection.
+
+
 **Date:** 16 December 2026  
 **Scope:** project provisioning and read-only verification only.  
 **Production safety:** no DDL, DML, migrations, seeds, cleanup, registry writes, or deployment were performed against the primary EAH project.
@@ -104,7 +113,7 @@ The repository's Quality Gate now distinguishes application-code checks from dat
 - Enabling the job requires both `EAH_QA_ALLOWED_PROJECT_REF` (repository variable) and `SUPABASE_DB_URL` (repository secret) to identify the same dedicated non-production QA project.
 - The guard validates the direct Supabase database hostname or the project ref embedded in a Supabase pooler username; it rejects the primary EAH project and mismatched/unknown targets without printing the connection string.
 - The reviewed CI patch sequence includes the concurrent `start_chat` migration after the RPC-only chat/message write migration.
-- The automatic pgTAP list now contains 19 read-only SQL files and an 83-assertion `security-boundary-catalog.test.sql`; a static guard rejects DML, DDL, grants/revokes, or fixture creation in every selected test and the read-only SQL audit.
+- Historical 16 December snapshot: the automatic pgTAP list then contained 19 read-only SQL files and the catalog suite had 83 assertions. This state was superseded on 19 December by 26 selected read-only pgTAP files and an 87-assertion `security-boundary-catalog.test.sql`; see the latest verified section at the top. The static guard still checks every selected test and the standalone read-only audit.
 - Seven historical fixture-writing tests are excluded and marked DO NOT EXECUTE under the owner's current policy.
 - The private helper `private.is_public_non_qa_business(uuid)` is the sole canonical helper. CI now installs it before the legacy parent/child boundary patches, which use only the private helper; the public duplicate is not recreated.
 
@@ -115,7 +124,7 @@ No database migration, seed, Auth user, activity, or deployment is performed by 
 
 ## Read-only pgTAP and fixture prohibition recheck — 19 December 2026
 
-The automated SQL selection contains 26 read-only pgTAP files plus `rls-audit.sql` (27 files scanned). The new catalog suite contains 83 assertions and performs no application-row writes. All 27 SQL files are scanned by `web/scripts/verify-rls-tests-read-only.mjs`; Quality Gate `50476445016` passed both the mutation scan and the full inventory/matrix guard. The full 35-file inventory and reasons for deferral/exclusion are in `docs/operations/RLS_TEST_COVERAGE_MATRIX_2026-12-19.md`.
+The current 19 December selection contains 26 read-only pgTAP files plus `rls-audit.sql` (27 files scanned). The catalog suite now plans 87 assertions and performs no application-row writes. All 27 SQL files are scanned by `web/scripts/verify-rls-tests-read-only.mjs`; Quality Gate `50528658700` passed the mutation scan and full inventory/matrix guard. The database RLS/pgTAP job remains SKIPPED / NOT RUN. The full 35-file inventory and reasons for deferral/exclusion are in `docs/operations/RLS_TEST_COVERAGE_MATRIX_2026-12-19.md`.
 
 The following former behavioral tests are excluded because their contents insert synthetic parent/child/profile rows, or attempt DML, inside rollback transactions: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, and `branch-location-qa-visibility.test.sql`. Each file is marked as legacy and do-not-execute. This leaves row-level behavior dependent on fixtures **NOT VERIFIED**; do not overstate catalog assertions as full RLS behavior proof.
 
