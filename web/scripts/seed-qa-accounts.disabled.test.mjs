@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 test('synthetic QA account seeder exits before accessing Supabase', () => {
@@ -29,4 +30,17 @@ test('synthetic QA account seeder exits before accessing Supabase', () => {
   assert.equal(result.signal, null)
   assert.equal(result.stdout, '')
   assert.match(result.stderr, /Disabled by owner policy/)
+})
+
+test('E2E workflow is blocked before checkout and receives no QA secrets', () => {
+  const workflowPath = new URL('../../.github/workflows/e2e.yml', import.meta.url)
+  const workflow = readFileSync(workflowPath, 'utf8')
+  const policyGateIndex = workflow.indexOf('Enforce owner no-synthetic-data policy')
+  const checkoutIndex = workflow.indexOf('name: Checkout')
+
+  assert.notEqual(policyGateIndex, -1)
+  assert.ok(policyGateIndex < checkoutIndex)
+  assert.match(workflow, /E2E is disabled by owner policy/)
+  assert.match(workflow, /exit 1/)
+  assert.doesNotMatch(workflow, /secrets\\.|vars\\./)
 })
