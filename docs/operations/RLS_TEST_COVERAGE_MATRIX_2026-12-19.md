@@ -1,0 +1,73 @@
+# EAH — SQL test coverage and execution policy
+
+**Date:** 19 December 2026  
+**Total SQL files:** 35 (34 `.test.sql` files plus `rls-audit.sql`)  
+**QA/production execution status:** database suite has not been run; only source/CI mutation-safety checks passed.
+
+## Summary
+
+| Class | Count | Automatic CI | Policy |
+|---|---:|---|---|
+| Catalog/structural/read-only pgTAP | 26 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
+| Fixture/DML-writing or DML-attempting | 7 | Excluded | Legacy only; never execute under the no-test-data rule. |
+| Behavioral SECURITY DEFINER RPC calls | 1 | Deferred | Requires a separate function-body and side-effect review; do not execute yet. |
+| Standalone read-only RLS audit | 1 | Selected separately | Catalog/report query only. |
+
+The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. The guard scans 27 files before any future RLS job can continue. It does not itself run SQL or enable the database job.
+
+## Selected read-only pgTAP files (26)
+
+1. `reputation-policy.test.sql`
+2. `phone-search-privacy.test.sql`
+3. `admin-policy-alignment.test.sql`
+4. `legacy-ads-rls.test.sql`
+5. `registered-interaction-auth.test.sql`
+6. `comment-parent-integrity.test.sql`
+7. `business-branch-primary.test.sql`
+8. `business-owner-single-activity.test.sql`
+9. `function-search-path.test.sql`
+10. `can-interact-scope.test.sql`
+11. `atomic-subscription-approval.test.sql`
+12. `security-definer-rpc-boundaries.test.sql`
+13. `security-definer-legacy-rpc-lockdown.test.sql`
+14. `server-only-table-read-grants.test.sql`
+15. `foreign-key-indexes.test.sql`
+16. `standing-and-trigger-rpc-permissions.test.sql`
+17. `public-child-privacy-boundaries.test.sql`
+18. `public-discovery-rpc-boundaries.test.sql`
+19. `security-boundary-catalog.test.sql` — 83 catalog assertions
+20. `audit-phone-search-rls-initplan.test.sql`
+21. `business-owner-trial-trigger-removal.test.sql`
+22. `business-type-rejection-status.test.sql`
+23. `home-footer-ad-pricing.test.sql`
+24. `merchant-order-settings-rls.test.sql`
+25. `order-request-customer-identity.test.sql`
+26. `user-badges-rpc-lockdown.test.sql`
+
+The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
+
+## Excluded legacy tests — do not execute (7)
+
+- `rls.test.sql` — includes an INSERT attempt inside a pgTAP assertion.
+- `business-media-sync.test.sql` — inserts/updates/deletes synthetic business and media rows inside a rollback transaction.
+- `public-qa-fixture-boundary.test.sql` — inserts synthetic businesses, offers, media, and contact methods.
+- `profiles-self-only-read.test.sql` — inserts synthetic profile rows.
+- `start-chat-qa-boundary.test.sql` — inserts a synthetic published business before invoking the chat RPC.
+- `business-direct-read-role-boundary.test.sql` — inserts synthetic business rows.
+- `branch-location-qa-visibility.test.sql` — inserts synthetic businesses, branches, and locations.
+
+These files have leading warnings in source and are excluded from the automatic command. A transaction rollback does not make their temporary application writes acceptable. Their data-dependent row-visibility and trigger behaviors remain **NOT VERIFIED**.
+
+## Deferred behavioral RPC test (1)
+
+- `security-definer-badge-verification-identity.test.sql` — invokes four SECURITY DEFINER functions with sentinel UUIDs under an authenticated role lacking a subject. It is not part of the read-only catalog suite because function execution may have side effects not established by the static grant/body checks. First review the complete function bodies and dependencies; keep deferred until side-effect-free behavior is proven or a no-write alternative is built.
+
+## Standalone SQL audit
+
+- `rls-audit.sql` runs as a separate step after pgTAP. It is also included in the 27-file static scanner. It must remain SELECT/catalog-only.
+
+## Interpretation
+
+A successful CI scan proves only that the selected source files contain no detected DML/DDL/permission mutation commands. A successful run of these pgTAP tests would prove the asserted catalog predicates only. It does **not** prove row-level visibility across real identities, browser behavior, Storage, or complete Auth/RLS integration. Those remain **NOT VERIFIED** under the current no-fixture policy.
+
+The RLS workflow applies 46 curated schema/security patch files when enabled. That step is DDL and remains disabled until the dedicated QA project has a verified QA-only backup/restore, a canonical clean-install schema baseline, migration provenance, and explicit owner approval. Do not point it at the production EAH project.
