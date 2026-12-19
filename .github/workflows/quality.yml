@@ -327,14 +327,17 @@ jobs:
           exit "$failed"
 
   rls-tests:
+    name: RLS and pgTAP — isolated QA database only
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
+    if: >-
+      ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && vars.EAH_RLS_TESTS_ENABLED == 'true' }}
     defaults:
       run:
         working-directory: web
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      EAH_QA_ALLOWED_PROJECT_REF: ${{ vars.EAH_QA_ALLOWED_PROJECT_REF }}
 
     steps:
       - name: Checkout
@@ -342,23 +345,55 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Require a dedicated non-production database
+      - name: Require the exact isolated QA database
         id: database_guard
+        shell: bash
         run: |
-          if [[ -z "$SUPABASE_DB_URL" ]]; then
-            echo "database_available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::RLS/pgTAP skipped: no dedicated non-production SUPABASE_DB_URL is configured. This is not an RLS pass."
-            exit 0
-          fi
-          if [[ "$SUPABASE_DB_URL" == *"npmpiivmdksdirrumbmt"* ]]; then
-            echo "::error::Refusing to mutate the EAH production database from CI."
+          set -euo pipefail
+          if [[ -z "${SUPABASE_DB_URL:-}" ]]; then
+            echo "::error::EAH_RLS_TESTS_ENABLED is true, but SUPABASE_DB_URL is missing."
             exit 1
           fi
-          echo "database_available=true" >> "$GITHUB_OUTPUT"
 
-      - name: Report RLS checks skipped
-        if: steps.database_guard.outputs.database_available == 'false'
-        run: echo "::notice::No database tests were executed. Configure a separately approved non-production database to enable them."
+          python3 - <<'PY'
+          import os
+          import re
+          import sys
+          from urllib.parse import unquote, urlparse
+
+          raw_url = os.environ.get("SUPABASE_DB_URL", "")
+          allowed_ref = os.environ.get("EAH_QA_ALLOWED_PROJECT_REF", "").strip()
+          production_ref = "npmpiivmdksdirrumbmt"
+
+          if not allowed_ref or allowed_ref == production_ref:
+              print("::error::EAH_QA_ALLOWED_PROJECT_REF must identify the dedicated non-production QA project.")
+              sys.exit(1)
+
+          parsed = urlparse(raw_url)
+          if parsed.scheme not in {"postgres", "postgresql"}:
+              print("::error::SUPABASE_DB_URL must be a PostgreSQL connection URI.")
+              sys.exit(1)
+
+          direct_match = re.fullmatch(r"db\.([a-z0-9]+)\.supabase\.co", parsed.hostname or "")
+          pooler_match = None
+          if (parsed.hostname or "").endswith(".pooler.supabase.com"):
+              username = unquote(parsed.username or "")
+              pooler_match = re.search(r"\.([a-z0-9]+)$", username)
+
+          actual_ref = (
+              direct_match.group(1) if direct_match
+              else pooler_match.group(1) if pooler_match
+              else None
+          )
+
+          if actual_ref != allowed_ref or actual_ref == production_ref:
+              print("::error::Database connection host/user does not match EAH_QA_ALLOWED_PROJECT_REF; refusing database access.")
+              sys.exit(1)
+
+          print(f"Isolated QA database target verified for project {allowed_ref}.")
+          PY
+
+          echo "database_available=true" >> "$GITHUB_OUTPUT"
 
       - name: Setup Supabase CLI
         if: steps.database_guard.outputs.database_available == 'true'
@@ -425,6 +460,7 @@ jobs:
             web/supabase/migrations/20261216120000_make_promo_post_review_transition_idempotent.sql \
             web/supabase/migrations/20261216121000_bound_merchant_business_report_period.sql \
             web/supabase/migrations/20261216122000_make_chat_writes_rpc_only.sql \
+            web/supabase/migrations/20261216123000_make_start_chat_idempotent_under_concurrency.sql \
           do
             echo "::group::Applying $migration to the isolated test database"
             psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
@@ -438,3 +474,22 @@ jobs:
       - name: RLS Audit (comprehensive)
         if: steps.database_guard.outputs.database_available == 'true'
         run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls-audit.sql
+
+  database-tests-not-configured:
+    name: Database security tests NOT RUN — QA database not enabled
+    runs-on: ubuntu-latest
+    if: >-
+      ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && vars.EAH_RLS_TESTS_ENABLED != 'true' }}
+    steps:
+      - name: Record explicit unverified status
+        shell: bash
+        run: |
+          echo "::notice::RLS/pgTAP were NOT RUN. This job does not represent a database security pass."
+          {
+            echo "## Database security tests: NOT RUN"
+            echo
+            echo "- RLS/pgTAP were not executed because the repository variable `EAH_RLS_TESTS_ENABLED` is not set to `true`."
+            echo "- This is **NOT a pass**. Production data was not used."
+            echo "- Enable only after the isolated QA schema, migration sequence, backup and restore gate are ready."
+            echo "- Required configuration: `EAH_RLS_TESTS_ENABLED=true`, `EAH_QA_ALLOWED_PROJECT_REF` and the QA-only `SUPABASE_DB_URL` secret."
+          } >> "$GITHUB_STEP_SUMMARY"
