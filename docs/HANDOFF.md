@@ -838,3 +838,9 @@ The Quality Gate completed successfully on source SHA `c762802b6fb083cb069e482a9
 - Production contains unresolved privacy/write-boundary findings documented in the QA bootstrap report. Do not apply migrations to production without completed QA evidence and separate owner approval.
 - Owner restriction: do not create any synthetic/disposable Supabase Auth accounts, test activities, fixture batches, or run account-creating Seeder/E2E flows. The top-level restriction in `docs/qa/README.md` supersedes older procedural sections. Use read-only checks and transaction-local JWT/pgTAP assertions with rollback only once the QA database is ready.
 - No Vercel/Netlify deployment was created. Resolve commercial-plan eligibility and project settings before hosting changes.
+
+## SQL migration inventory — 19 December 2026
+
+A fresh complete recursive tree scan found 141 SQL migration-path files (111 in `docs/migrations/`, 30 in `web/supabase/migrations/`) and 34 SQL test files. The CI hardening allowlist has 46 files and is not a clean-install manifest.
+
+Do not replay `docs/migrations/` wholesale: it mixes historical manual/data operations, fixed UUID writes, and guarded destructive DDL. The timestamped Supabase migrations also assume the pre-existing EAH schema and legacy objects. There is still no verified empty-database bootstrap. No database SQL was run during this inventory.
