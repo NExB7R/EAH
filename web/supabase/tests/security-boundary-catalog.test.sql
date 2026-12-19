@@ -781,15 +781,17 @@ SELECT ok(
   AND NOT has_table_privilege('anon', 'public.business_media', 'UPDATE')
   AND NOT has_table_privilege('anon', 'public.business_media', 'DELETE')
   AND NOT has_table_privilege('anon', 'public.business_media', 'TRUNCATE')
+  AND NOT has_table_privilege('anon', 'public.business_media', 'MAINTAIN')
   AND NOT has_table_privilege('authenticated', 'public.business_media', 'INSERT')
   AND NOT has_table_privilege('authenticated', 'public.business_media', 'UPDATE')
   AND NOT has_table_privilege('authenticated', 'public.business_media', 'DELETE')
   AND NOT has_table_privilege('authenticated', 'public.business_media', 'TRUNCATE')
+  AND NOT has_table_privilege('authenticated', 'public.business_media', 'MAINTAIN')
   AND has_table_privilege('service_role', 'public.business_media', 'SELECT')
   AND has_table_privilege('service_role', 'public.business_media', 'INSERT')
   AND has_table_privilege('service_role', 'public.business_media', 'UPDATE')
   AND has_table_privilege('service_role', 'public.business_media', 'DELETE'),
-  'browser roles cannot mutate business media; server service role retains required CRUD under RLS'
+  'browser roles cannot write or maintain business media; server service role retains required CRUD under RLS'
 );
 
 SELECT ok(
