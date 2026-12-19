@@ -150,7 +150,7 @@ Run commands from `web/`. The available scripts are defined in `web/package.json
 | `npm run audit:security` | npm dependency audit |
 | `npm run knip` | Unused files/exports/dependencies |
 | `npm run dup` | Duplicate-code threshold |
-| `npm run test:e2e` | Playwright tests |
+| Playwright E2E | Blocked by owner policy; do not run with synthetic users or fixtures. |
 | `npm run context-map` | Regenerate `docs/CONTEXT_MAP.md` |
 
 SQL policy tests live under `web/supabase/tests/`. Database mutation tests require an isolated non-production database. A skipped database test is unverified, not passed.

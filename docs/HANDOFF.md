@@ -469,7 +469,7 @@ See `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md` for the full audit and o
 ### Supabase وVercel والأمان
 
 - لا توجد قاعدة اختبار مستقلة. مشروع Supabase الوحيد الظاهر في الاتصال هو EAH الإنتاجي؛ لذلك لا تشغّل DB/E2E التي تكتب بيانات، ولا seeder أو cleanup.
-- `web/scripts/seed-qa-accounts.mjs` يستخدم Service Role ويكتب في Auth وprofiles وuser_roles وbusinesses وmerchant_order_settings؛ يبقى متوقفًا حتى اعتماد QA مستقلة وحارس Project Ref.
+- `web/scripts/seed-qa-accounts.mjs` استُبدل بملف fail-closed لا ينفّذ أي اتصال أو كتابة، وأزيل أمر `qa:seed:accounts` من `package.json`. أوامر `test:e2e` و`test:e2e:ui` حُذفت محليًا، وWorkflow الـE2E يوقف التنفيذ قبل Checkout دون تحميل أي مفاتيح. لا تعِد هذه المسارات إلا بقرار مالك ومسار بديل لا ينشئ بيانات اصطناعية.
 - المستودع Public. أزيلت بيانات اعتماد الاختبار الثابتة من النسخ الحالية، لكن Git history لم يُمحَ. تعامل مع كلمات المرور القديمة كأنها مكشوفة، وعلى المالك مراجعة الحسابات المرتبطة وتدوير/تعطيل بياناتها بعد تقييم الأثر.
 - لم تُكتب أو تُحذف أي بيانات Supabase، ولم تُنفّذ migrations، ولم يحدث نشر أو تغيير Vercel في هذه الدفعة.
 
