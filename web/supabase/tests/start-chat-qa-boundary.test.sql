@@ -1,3 +1,4 @@
+-- LEGACY — DO NOT EXECUTE: this test attempts or creates application-row data, even inside a rollback transaction.
 -- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
 -- It inserts a synthetic published business to test start_chat behavior inside a rollback transaction.
 -- Use security-boundary-catalog.test.sql for function-definition/ACL checks; runtime behavior remains unverified.
