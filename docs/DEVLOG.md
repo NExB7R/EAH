@@ -544,3 +544,12 @@
 - Re-read the production migration ledger through Supabase: 104 recorded versions, latest `20261211110948`. Exactly nine later timestamped application migrations in Git remain absent from that ledger.
 - Static code review found public discovery and AI public projections use the server-only service client; owner/admin direct reads remain scoped. The staged anon-only parent policy is consistent with these callsites, but runtime/QA verification remains outstanding.
 - Two staged pgTAP tests insert synthetic business/branch/location rows inside rollback transactions. Under the owner's no-fixture/no-fake-activity prohibition they must not be executed as written; redesign without application data writes before any approved QA run.
+
+
+## [2026-12-19] No-data RLS/pgTAP source refactor
+
+- Reconciled the CI migration order so `private.is_public_non_qa_business(uuid)` is created before the parent/child boundary patches; both patches now use the private function and do not create a public RPC duplicate.
+- Added `security-boundary-catalog.test.sql` (83 assertions) and a Quality Gate guard that checks the 19 selected pgTAP files plus `rls-audit.sql` for DML/DDL, privilege changes and dynamic execution.
+- Excluded and marked seven fixture-writing/attempting tests as LEGACY/DO NOT EXECUTE. Their data-dependent behavior remains not verified.
+- Replaced the active QA README with the current no-fixture policy and archived the retired fixture plan under an explicit DO NOT USE filename.
+- Source-only changes. No QA or production DDL/DML, no Auth/profile/business/offer/order fixture, no secret/provider setting change, no Vercel/Netlify deployment. QA backup/restore and schema baseline still block enabling the RLS workflow.
