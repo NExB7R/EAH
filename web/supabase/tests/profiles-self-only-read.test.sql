@@ -1,3 +1,4 @@
+-- LEGACY — DO NOT EXECUTE: this test attempts or creates application-row data, even inside a rollback transaction.
 -- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
 -- It inserts synthetic profile rows to prove row visibility; no synthetic Auth/profile records are authorized.
 -- Use security-boundary-catalog.test.sql for policy/grant metadata checks; row-isolation behavior remains unverified.
