@@ -3,7 +3,7 @@
 > **تحديث نافذ — 2026-12-19:** قرار المالك يمنع إنشاء أي Auth users أو أنشطة أو عروض أو طلبات أو Fixtures اختبارية. لا تشغّل Seeder أو Cleanup أو Playwright/E2E أو متغيرات تفعيل الـSeed القديمة. تم تعطيل Seeder من نقطة دخوله، وWorkflow الـE2E يتوقف قبل تحميل أي مفاتيح أو تثبيت المتصفح. أي تعليمات تاريخية متبقية في هذا الملف أدناه لا تمنح إذنًا للتنفيذ.
 
 
-> **قرار أمني نافذ — 2026-12-11:** قاعدة Supabase الأساسية الخاصة بـEAH ليست بيئة QA. Seeder وCleanup وE2E وملفات RLS/pgTAP يجب أن تستهدف مشروع Supabase منفصلًا غير إنتاجي. حارس الكود يرفض Project Ref الأساسي بلا استثناء، حتى مع Backup أو متغيرات الموافقة القديمة. لا توجد حتى الآن قاعدة QA مستقلة مؤكدة؛ لذلك تظل كل عمليات الكتابة وmigrations وRLS tests متوقفة.
+> **قرار أمني نافذ — 2026-12-19:** مشروع QA المستقل موجود باسم `eah-qa`، لكنه ليس بيئة اختبار جاهزة. لا Backup/Restore موثقة ولا schema baseline معتمدة؛ لذلك تبقى كل عمليات DB writes وMigrations وpgTAP متوقفة. ويُمنع إنشاء الحسابات والأنشطة والـFixtures الوهمية في أي مشروع، كما أُزيلت أدوات Seed/Cleanup/E2E.
 
 ## الواقع المسجل لقاعدة EAH الأساسية
 
@@ -15,29 +15,37 @@
 - فحص السياسات الفرعية وجد أن `branches_public_read` و`bl_read_public` لم يكونا يستخدمان `private.is_public_non_qa_business`. جدولا `business_branches` و`business_locations` فارغان حاليًا، ولم يثبت أي تسريب حالي. أضيفت migration `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql` واختبار pgTAP (12 assertion) إلى CI مع ترحيل إنشاء الـHelper السابق؛ كما ضُيّقت سياسة `branches_owner_write` من `PUBLIC` إلى `authenticated`. لم تُطبق الترحيلات ولم تُشغّل الاختبارات. تظل قاعدة EAH الأساسية ممنوعة كهدف QA.
 - لا توجد عملية Backup مكتملة وموثقة تصلح أساسًا لتغيير قاعدة EAH. ملف `qa:backup:prelaunch` خاص بنسخة أمان من EAH ولا يسمح باستعمال EAH كهدف Seeder أو Cleanup.
 
-## هدف QA المسموح
+## حالة مشروع QA الحالي — 19 ديسمبر 2026
 
-1. يجب توفير مشروع Supabase مستقل غير إنتاجي، مع Project Ref وعنوان URL ومفاتيح منفصلة تمامًا عن EAH.
-2. يجب أن يتطابق `EAH_QA_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL` و`EAH_QA_ALLOWED_PROJECT_REF` مع مشروع QA نفسه.
-3. الحارس يرفض مشروع EAH الأساسي `npmpiivmdksdirrumbmt` حتى لو تطابق معه allow-list أو وُجد Backup. تم إلغاء `same-project-prelaunch` وعبارات التأكيد القديمة نهائيًا.
-4. قبل أي DDL/DML في QA، احفظ نسخة احتياطية خاصة من مشروع QA نفسه. لا تستخدم نسخة EAH أو مفاتيحها لتجاوز الحارس.
-5. طبّق migrations بالترتيب الوارد في `docs/qa/README.md` على QA فقط، وثبّت pgTAP في QA فقط، ثم اجتز الاختبارات قبل Registry أو Seed.
-6. لا تثبّت Registry أو تنشئ حسابات أو أنشطة إلا بعد مراجعة Project Ref والـBackup، نجاح RLS/pgTAP، وموافقة صريحة على تشغيل دفعة الاختبار.
-7. معاينة Netlify الخاصة ليست قاعدة بيانات مستقلة. لا تغيّر Site Protection ولا تضف مفاتيح QA أو متغيرات bypass إلى الاستضافة.
+- مشروع Supabase المستقل: `eah-qa`، Project Ref `qtuiklyvlboazwcgyvoz`، حالته `ACTIVE_HEALTHY`.
+- مخطط التطبيق `public` فارغ بحسب آخر قراءة موثقة: لا جداول أو Views أو Functions أو Policies أو migrations مطبقة. امتداد pgTAP متاح لكنه غير مثبت.
+- لا توجد نسخة Backup/Restore خاصة بهذا المشروع تم التحقق منها، ولا توجد تجربة استعادة ناجحة أو Schema Baseline نظيفة قابلة لإعادة البناء.
+- جرد Git الحالي: 141 ملف SQL ضمن مجلدي الترحيلات و34 ملف اختبار SQL. قائمة CI ذات 46 ملفًا عبارة عن حزمة hardening لقاعدة موجودة، وليست مسار bootstrap لقاعدة فارغة. راجع `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
+- لذلك **لا تشغّل** على QA أي DDL أو DML أو Migration أو Extension install أو Registry أو Seed أو Cleanup أو pgTAP في الوضع الحالي.
 
-## متغيرات التشغيل المحلية
+## الاختبارات المسموحة حاليًا
 
-- `EAH_QA_SUPABASE_URL`: عنوان مشروع QA غير الإنتاجي فقط.
-- `EAH_QA_ALLOWED_PROJECT_REF`: Project Ref نفسه لمشروع QA المنفصل.
-- `EAH_QA_SERVICE_ROLE_KEY`: مفتاح Service Role الخاص بمشروع QA فقط.
-- `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL`: يجب أن يشيرا إلى مشروع QA أثناء تشغيل Seeder/E2E.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: المفتاح العام لمشروع QA لاختبارات القراءة.
-- `SUPABASE_SERVICE_ROLE_KEY`: يساوي مفتاح QA المحلي فقط عند الحاجة إلى server actions في بيئة QA.
-- متغيرات `EAH_ALLOW_QA_ACCOUNT_SEED` و`EAH_QA_ALLOW_FIXTURE_CLEANUP` وبيانات `EAH_E2E_ADMIN_PHONE/PASSWORD` تاريخية ومحظور استخدامها.
-- لا تنشئ حساب أدمن اختباريًا أو مشتريًا أو بايعًا، ولا تستخدم بيانات دخول حساب حقيقي لأغراض E2E.
-- `DEMO_BYPASS_QA_FILTER=true` لا يجيز إنشاء أو إظهار Fixtures جديدة؛ لا تستخدمه لتشغيل رحلة E2E.
+- اختبارات Node المحلية غير المتصلة بقاعدة البيانات: `npm run qa:test`.
+- فحوصات TypeScript وESLint وBuild وVitest وCodeQL وInvariants.
+- اختبار الواجهة العامة دون قاعدة بيانات من Workflow مخصص، مع Supabase URL إلى المنفذ المحلي المغلق ومفاتيح Placeholder فقط.
+- الفحص للقراءة فقط دون إدخال بيانات.
 
-لا تنسخ Connection Strings أو مفاتيح Service Role إلى Git أو الشات أو Netlify. لا تبدأ أي أمر QA ما لم يكن مشروع QA مستقلًا موجودًا ومتطابقًا في كل المتغيرات.
+## اختبارات محظورة بقرار المالك
+
+- إنشاء أي مستخدم Auth وهمي/مؤقت أو تغيير حساب حقيقي لاستخدامه كحساب اختبار.
+- إنشاء أو نشر أو تعديل أنشطة أو عروض أو طلبات أو دفعات Fixtures تجريبية، وكذلك تثبيت Fixture Registry.
+- تشغيل Seeder أو Cleanup أو `qa:fixtures` أو `qa:seed:accounts` أو Playwright E2E؛ أوامر npm أزيلت، والـentrypoints وملفات SQL التاريخية ترفض التنفيذ.
+- استخدام `EAH_ALLOW_QA_ACCOUNT_SEED` أو `EAH_QA_ALLOW_FIXTURE_CLEANUP` أو `EAH_E2E_ADMIN_PHONE/PASSWORD` أو `DEMO_BYPASS_QA_FILTER` لهذه المسارات.
+
+## شروط ما قبل أي اختبار RLS/pgTAP
+
+1. الحصول على Backup خاص من مشروع QA نفسه ثم استعادة نسخة في بيئة معزولة وإثبات نجاح Restore.
+2. بناء Schema Baseline من مصدر موثوق ومراجعته؛ لا تستنتج ترتيب التنفيذ من أسماء الملفات أو من قائمة CI.
+3. مراجعة كل Structural Migration وData Migration على حدة، وفصل أي خطوة تتطلب بيانات أو مستخدمين أو سجلات اصطناعية.
+4. تنفيذ اختبارات السياسات بعد اعتمادها باستخدام JWT claims محلية ومعاملات SQL تنتهي بـ`ROLLBACK` فقط، دون إنشاء Auth identities أو أنشطة، وبموافقة تشغيل منفصلة.
+5. تسجيل نتيجة حقيقية. حتى ذلك الحين يظل RLS/pgTAP **NOT RUN / NOT VERIFIED**.
+
+لا تُطبّق ترحيلات على قاعدة EAH الأساسية، ولا تستخدم قاعدة الإنتاج كهدف QA أو كوسيلة لتجربة إصلاح.
 
 ## حدود اكتشاف الأنشطة والموارد العامة — اكتشاف تاريخي وتحقق حي 2026-12-11
 
@@ -53,7 +61,7 @@
 ## فحص RPC والحدود العامة — سجل الاكتشاف التاريخي 2026-12-05
 
 - وصف الخلل الأصلي أعلاه هو سجل اكتشاف تاريخي، وليس وصفًا للحالة الحية الحالية. لا تزال بوابة QA المستقلة مطلوبة قبل اعتماد سلامة RLS كاملة أو بدء دورة الاختبار.
-## سيناريوهات التحقق
+## سيناريوهات التحقق — مرجع تاريخي غير قابل للتنفيذ
 
 ### زائر
 - [ ] الصفحة الرئيسية والاستكشاف وتفاصيل النشاط المنشور داخل وضع QA المحلي.

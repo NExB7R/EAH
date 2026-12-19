@@ -35,12 +35,13 @@
 - **Vercel:** لا تنسخ أو تحذف أو تدوّر أي مفتاح دون قرار انتقال مستقل. جرد 13 ديسمبر (دون فك التشفير) أظهر أن `SUPABASE_SERVICE_ROLE_KEY` يستهدف Production/Preview/Development؛ Preview وDevelopment ممنوعان حتى إنشاء مشروع QA منفصل ومفتاح QA مخصص، ولا يجوز إتاحة مفتاح قاعدة EAH الأساسية لهما.
 - **Git:** `web/.env.example` للأسماء والقيم الوهمية فقط. يمنع وضع أسرار حقيقية في أي ملف committed.
 
-## 3. متغيرات لا تُنقل إلى Netlify
+## 3. متغيرات QA والاختبارات الموقوفة
 
-تبقى هذه المتغيرات محلية فقط لأنها تخص Backup وSeed وCleanup وE2E:
-`SUPABASE_DB_URL`, `EAH_QA_SUPABASE_URL`, `EAH_QA_ALLOWED_PROJECT_REF`, `EAH_QA_SERVICE_ROLE_KEY`, `EAH_ALLOW_QA_ACCOUNT_SEED`, `EAH_QA_ALLOW_FIXTURE_CLEANUP`, `DEMO_BYPASS_QA_FILTER`, `EAH_E2E_BATCH_CODE`, `EAH_E2E_ADMIN_PHONE`, `EAH_E2E_ADMIN_PASSWORD`, `PLAYWRIGHT_BASE_URL`.
+قرار المالك بتاريخ 2026-12-19 أوقف كل مسارات إنشاء الحسابات والبيانات الوهمية والتنظيف واختبارات E2E المعتمدة عليها. لذلك لم تعد المتغيرات التالية مدعومة أو مسموحًا بتفعيلها: `EAH_ALLOW_QA_ACCOUNT_SEED`, `EAH_QA_ALLOW_FIXTURE_CLEANUP`, `EAH_E2E_BATCH_CODE`, `EAH_E2E_ADMIN_PHONE`, `EAH_E2E_ADMIN_PASSWORD`, `PLAYWRIGHT_BASE_URL` مع مسارات E2E القديمة، و`DEMO_BYPASS_QA_FILTER` لتشغيل Fixtures.
 
-لا تستخدم بيانات دخول الأدمن أو حسابات E2E كمتغيرات تشغيل للموقع المستضاف.
+أزيلت أوامر `qa:seed:accounts` و`qa:fixtures` و`test:e2e` و`test:e2e:ui` من `package.json`. ملفات Seeder وCleanup ترفض التنفيذ، وإعداد Playwright الكامل يتوقف عمدًا. لا تضف هذه المتغيرات إلى `.env.local` أو GitHub/Vercel/Netlify، ولا تعِد إنشاء تلك الأوامر.
+
+`SUPABASE_DB_URL` وبيانات اتصال مشروع QA ليست إعدادات تشغيل يومية؛ لا تُجهّز إلا لعملية Backup/Restore أو تحقق إداري محدد بعد موافقة منفصلة وخطة موثقة. لا توجد عملية Backup/Restore مكتملة لقاعدة QA حاليًا، ولا يُسمح باستعمال قاعدة EAH الأساسية كهدف اختبار.
 
 ## 4. قواعد أمنية ملزمة
 
