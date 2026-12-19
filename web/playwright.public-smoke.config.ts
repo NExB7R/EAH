@@ -20,7 +20,10 @@ if (
   process.env.SUPABASE_SERVICE_ROLE_KEY !== PLACEHOLDER_KEY
 ) {
   throw new Error(
-    'Public no-database smoke tests require the closed local Supabase target and placeholder keys.',
+    [
+      'Public no-database smoke tests require the closed local',
+      'Supabase target and placeholder keys.',
+    ].join(' '),
   )
 }
 
