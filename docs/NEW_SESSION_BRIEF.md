@@ -1,9 +1,12 @@
 ## Latest state — 19 December 2026
 
+- Live migration history: 104 versions, max `20261211110948`; nine later source migrations remain unapplied/unrecorded. Exact filenames are listed in the dated audit report.
+- Static callsite review: public discovery/recommendations/AI use server-only service projections; owner/admin reads remain role-gated. No obvious buyer browse dependency on authenticated wide parent SELECT was found, but runtime integration remains unverified.
+- Existing RLS pgTAP tests insert synthetic business/branch/location rows even inside rollback transactions. They are not executed; redesign them to avoid application test-data writes under the owner's ban.
 - Vercel Preview env metadata (values not decrypted): QA URL/publishable key/allow-list exist, but no QA Service Role key exists in Preview; the Service Role key is Production-only. The source build guard requires a QA-only Preview key and correctly fails closed until the owner configures it after QA bootstrap. Other provider secrets were not value-compared.
 - Vercel recheck: linked EAH team remains Hobby; latest returned Production deployment is READY but dated 14 Nov 2026 and built from old SHA `62e152d`. Project metadata reports `live=false`; password protection is disabled and SSO excludes custom domains. No deployment or provider-setting change occurred. Official Hobby Terms/Fair Use restrict the plan to personal/non-commercial use; EAH's ads/paid packages make it unsuitable for commercial Preview/Production without an eligible plan or written Vercel approval.
 - Application source SHA `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213` passed Quality Gate, CodeQL, Invariants, full-history secret scan and public no-DB smoke. Current main `ed2206cc68f0af3908319050600162565abc6cee` adds docs only.
-- RLS/pgTAP is **NOT RUN / NOT VERIFIED**. Fresh read-only checks confirm the documented production RLS/chat boundary findings remain open; live migration history ends at `20261111110948`.
+- RLS/pgTAP is **NOT RUN / NOT VERIFIED**. Fresh read-only checks confirm the documented production RLS/chat boundary findings remain open; live migration history ends at `20261211110948`.
 - Supabase Advisor reports 5 anon / 43 authenticated SECURITY DEFINER warnings, leaked-password protection disabled, 8 RLS-enabled tables without policies, 114 multiple-permissive-policy warnings, 3 unindexed FKs and 69 unused indexes. Do not bulk-revoke or bulk-add policies.
 - QA schema remains unverified: SQL endpoint access failed in the connector session. QA-only backup/restore and canonical schema baseline remain required.
 - GitHub repository remains Public; owner must change visibility and review access. Branch protection could not be verified through the integration.
