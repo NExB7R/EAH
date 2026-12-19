@@ -4,7 +4,9 @@ import {
   getBatchCleanupConfirmation, orderFixtureRecordsForCleanup, QA_FIXTURE_TABLES,
   validateFixtureRecord,
 } from './qa-fixture-policy.mjs'
-import { parseCommand } from './qa-fixtures.mjs'
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 function record(sequence_no, table_name = 'businesses', record_key = { id: 'row-' + sequence_no }) {
   return { id: 'record-' + sequence_no, sequence_no, table_name, record_key }
 }
@@ -39,12 +41,27 @@ test('batch deletion has its own confirmation phrase', () => {
   assert.equal(getBatchCleanupConfirmation('a1b2c3d4'), 'CLEAN-EAH-QA-BATCH-a1b2c3d4')
   assert.throws(() => getBatchCleanupConfirmation('bad'), /Invalid QA batch code/)
 })
-test('cleanup parser defaults to preview and requires exactly one target', () => {
-  const one = parseCommand(['cleanup', '--batch', 'a1b2c3d4'])
-  assert.equal(one.confirm, null)
-  assert.equal(one.batchCode, 'a1b2c3d4')
-  assert.equal(parseCommand(['cleanup', '--all']).all, true)
-  assert.throws(() => parseCommand(['cleanup']), /Choose exactly one/)
-  assert.throws(() => parseCommand(['cleanup', '--all', '--batch', 'a1b2c3d4']), /Choose exactly one/)
-  assert.throws(() => parseCommand(['cleanup', '--batch', 'bad']), /eight lowercase hexadecimal/)
+test('automated QA fixture cleanup command is removed and the entrypoint is inert', () => {
+  const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.equal(packageJson.scripts?.['qa:fixtures'], undefined)
+
+  const scriptPath = fileURLToPath(new URL('./qa-fixtures.mjs', import.meta.url))
+  const env = { ...process.env }
+  for (const key of [
+    'EAH_QA_SUPABASE_URL',
+    'EAH_QA_SERVICE_ROLE_KEY',
+    'EAH_QA_ALLOWED_PROJECT_REF',
+    'NEXT_PUBLIC_SUPABASE_URL',
+  ]) delete env[key]
+
+  const result = spawnSync(process.execPath, [scriptPath, 'cleanup', '--all', '--confirm', 'CLEAN-EAH-QA-FIXTURES'], {
+    encoding: 'utf8',
+    timeout: 10_000,
+    env,
+  })
+  assert.ifError(result.error)
+  assert.equal(result.status, 1)
+  assert.equal(result.signal, null)
+  assert.equal(result.stdout, '')
+  assert.match(result.stderr, /Disabled by owner policy/)
 })
