@@ -92,7 +92,7 @@ See [Vercel Terms of Service](https://vercel.com/legal/terms) and [Vercel Pricin
 6. Prepare a separate, reviewed production forward migration for the owner-read boundary; do not run it until explicitly approved.
 7. Resolve Vercel commercial plan eligibility and deployment settings before any Vercel deployment.
 
-**Current disposition:** QA project provisioned but not verified as runnable; application schema bootstrap, backup/restore, catalog-only security regression, production remediation, and launch remain **NOT PASSED / BLOCKED**. Synthetic fixtures are prohibited, not a pending milestone.
+**Current disposition (19 December):** Supabase project metadata reports `ACTIVE_HEALTHY` (PostgreSQL 17.12.0.002, `eu-central-1`), but the read-only SQL connector cannot authenticate as `supabase_read_only_user`, so the current QA schema/pgTAP state remains unverified. Backup/restore, complete schema baseline, catalog-only security regression, production remediation, and launch remain **NOT PASSED / BLOCKED**. Synthetic fixtures are prohibited, not a pending milestone.
 
 
 ## CI database-test gate rechecked — 19 December 2026
