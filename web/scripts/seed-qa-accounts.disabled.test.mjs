@@ -112,7 +112,6 @@ test('historical 2FA Gitleaks exceptions remain fingerprint-scoped', () => {
   assert.ok(cryptoTest.includes("Buffer.alloc(32, 0xA2).toString('hex')"))
   assert.ok(!/['"][a-f0-9]{64}['"]/i.test(cryptoTest))
   assert.ok(actionTest.includes("secret: 'unit-test'"))
-  assert.match(actionTest, /secret: 'unit-test'/)
 })
 
 test('public smoke Playwright config is limited to no-database public pages', () => {
