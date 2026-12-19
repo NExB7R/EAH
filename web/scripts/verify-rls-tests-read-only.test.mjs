@@ -47,7 +47,8 @@ test('rejects sequence and other known side-effect functions', () => {
 });
 
 test('rejects psql meta-commands', () => {
-  assert.equal(scanSqlForMutations('\\copy public.example TO program').length, 1);
+  const violations = scanSqlForMutations('\\copy public.example TO program');
+  assert.ok(violations.some((item) => item.statement === 'psql meta-command'));
 });
 
 test('does not treat dollar-like identifier fragments as quote delimiters', () => {
