@@ -115,7 +115,7 @@ No database migration, seed, Auth user, activity, or deployment is performed by 
 
 ## Read-only pgTAP and fixture prohibition recheck — 19 December 2026
 
-The automated SQL selection was revised after reviewing every file previously listed in the workflow. The new catalog suite contains 83 assertions and performs no application-row writes. The exact 19 pgTAP files plus `rls-audit.sql` are scanned by `web/scripts/verify-rls-tests-read-only.mjs`; the scan of the current selection found no mutating statements.
+The automated SQL selection contains 26 read-only pgTAP files plus `rls-audit.sql`. The new catalog suite contains 83 assertions and performs no application-row writes. All 27 selected SQL files are scanned by `web/scripts/verify-rls-tests-read-only.mjs`; the current 26-file selection must be revalidated in CI before counting that gate as passed. The full 35-file inventory and reasons for deferral/exclusion are in `docs/operations/RLS_TEST_COVERAGE_MATRIX_2026-12-19.md`.
 
 The following former behavioral tests are excluded because their contents insert synthetic parent/child/profile rows, or attempt DML, inside rollback transactions: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, and `branch-location-qa-visibility.test.sql`. Each file is marked as legacy and do-not-execute. This leaves row-level behavior dependent on fixtures **NOT VERIFIED**; do not overstate catalog assertions as full RLS behavior proof.
 
