@@ -122,7 +122,7 @@ describe('two-factor server actions', () => {
 
   it('allows the disable flow to proceed only for the current session user row', async () => {
     const { service, eq } = setup({
-      row: { secret: 'v1.encrypted-secret-envelope', enabled_at: null },
+      row: { secret: 'unit-test', enabled_at: null },
     })
 
     await expect(disableTwoFactor('123456')).resolves.toEqual({
