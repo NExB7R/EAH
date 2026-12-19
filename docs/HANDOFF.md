@@ -819,3 +819,22 @@ cd ~/EAH
 - The guard checks direct and Session Pooler connection identities against `EAH_QA_ALLOWED_PROJECT_REF`, rejects production and mismatched hosts, and does not log secrets.
 - Eight no-network cases are part of the Quality Gate; no DB connection is opened by these unit tests.
 - Commits: validator `904df56e100ee810e58741af1b5be774469a599a`, tests `a67d44359bfeb3bfe132b3d785368be67f200b2b`, workflow `c762802b6fb083cb069e482a9d089924f515eb24`.
+
+
+## Handoff update — 19 December 2026
+
+### Verified code-quality status
+
+The Quality Gate completed successfully on source SHA `c762802b6fb083cb069e482a9d089924f515eb24` (run [50418148538](https://github.com/NExB7R/EAH/actions/runs/50418148538)). Current main after documentation-only follow-ups: `2f42aff43463e032b9b57719fe55807d1811ea99`.
+
+- Build (webpack), TypeScript, ESLint (0 errors / 33 warnings), changed-file Prettier, Stylelint, fixture safety tests, DB-target validator tests, and all 859 unit tests across 147 files passed.
+- npm audit reports 0 vulnerabilities across the full dependency tree and 0 production vulnerabilities; the dry-run proposed no dependency changes.
+- Knip completed successfully. jscpd found 115 clone regions and 1,797 duplicated lines (1.90%). Whole-repository Prettier remains legacy debt in 435 files; changed-file formatting passes. These are explicit maintenance items, not hidden passes.
+- CodeQL and Invariants passed on the same tested source SHA ([CodeQL](https://github.com/NExB7R/EAH/actions/runs/50418148494), [Invariants](https://github.com/NExB7R/EAH/actions/runs/50418148509)).
+
+### Still blocking release
+
+- RLS/pgTAP is **NOT RUN / NOT VERIFIED**. The QA schema is empty and a verified QA backup/restore drill plus a canonical clean-install schema baseline are still missing. Keep `EAH_RLS_TESTS_ENABLED` disabled until all those conditions are satisfied.
+- Production contains unresolved privacy/write-boundary findings documented in the QA bootstrap report. Do not apply migrations to production without completed QA evidence and separate owner approval.
+- Owner restriction: do not create any synthetic/disposable Supabase Auth accounts, test activities, fixture batches, or run account-creating Seeder/E2E flows. The top-level restriction in `docs/qa/README.md` supersedes older procedural sections. Use read-only checks and transaction-local JWT/pgTAP assertions with rollback only once the QA database is ready.
+- No Vercel/Netlify deployment was created. Resolve commercial-plan eligibility and project settings before hosting changes.
