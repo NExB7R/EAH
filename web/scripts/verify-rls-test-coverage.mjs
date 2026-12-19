@@ -152,7 +152,7 @@ try {
   const catalog = readFileSync(path.join(testDirectory, 'security-boundary-catalog.test.sql'), 'utf8');
   const requiredMediaAssertions = [
     'business_media_one_published_primary_per_business',
-    'browser roles cannot mutate business media',
+    'browser roles have no table- or column-level write/maintenance grants',
     'public business media reads require publication',
     'business media image sync trigger calls the private SECURITY DEFINER helper',
   ];
