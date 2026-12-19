@@ -1,6 +1,6 @@
 # EAH — Database Migration Ledger
 
-**Reviewed:** 16 December 2026 (QA provisioning state); SQL inventory last reconciled on 14 December 2026.  
+**Reviewed:** 19 December 2026 (QA provisioning state and repository SQL inventory).  
 **Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
 **Method:** read-only Git-tree/workflow and database-catalog inspection. No production database was changed.
 
@@ -17,10 +17,11 @@ EAH's SQL history is split across two repository paths. CI and QA documentation 
 | Path | Files in Git at review | Observed role |
 |---|---:|---|
 | docs/migrations/ | 111 | Older SQL history; a subset is still explicitly consumed by CI and QA documentation |
-| web/supabase/migrations/ | 26 | Timestamped application migrations in the Supabase application tree |
-| Total | 137 | Filename inventory only; not proof of applied state |
+| web/supabase/migrations/ | 30 | Timestamped application migrations in the Supabase application tree |
+| web/supabase/tests/ | 34 | SQL regression tests; not migration files |
+| Total | 141 | Filename inventory only; not proof of applied state |
 
-The CI workflow .github/workflows/quality.yml contains 42 explicitly listed migration files, drawn from both paths and applied with psql to the database supplied through SUPABASE_DB_URL. It does not discover and apply all SQL files in the repository automatically.
+The CI workflow .github/workflows/quality.yml contains 46 explicitly listed migration files, drawn from both paths and applied with psql to the database supplied through SUPABASE_DB_URL. It does not discover and apply all SQL files in the repository automatically.
 
 The QA runbook docs/qa/README.md contains a separate, ordered 11-step security/fixture boundary sequence, also spanning both directories. One item is explicitly described as proposed-only pending owner approval. This sequence is not a complete application-schema bootstrap.
 
@@ -46,7 +47,7 @@ For each future migration, record three independent states: in Git, applied to a
 2. The database job requires a dedicated SUPABASE_DB_URL.
 3. It fails closed if the URL points to the primary EAH Project Ref.
 4. If the dedicated URL is absent, it reports the RLS/pgTAP work as skipped; that is not a pass.
-5. If present and valid, the job uses an explicit ordered list of 42 files, runs them with psql, then executes the configured SQL regression suite and RLS audit.
+5. If present and valid, the job uses an explicit ordered list of 46 files, runs them with psql, then executes the configured SQL regression suite and RLS audit.
 
 Do not add an arbitrary migration to a CI list without verifying dependencies, ordering, idempotency, and whether it belongs in every clean QA bootstrap.
 
@@ -57,7 +58,7 @@ docs/qa/README.md lists the currently required sequence for public visibility, c
 ## 5. Main risk: fresh-project reproducibility
 
 The split means a new developer cannot safely infer:
-- which of the 137 files form the original schema baseline;
+- which of the 141 files form the original schema baseline;
 - which older files were applied outside CI or before the current workflow;
 - which files are already represented in the target's supabase_migrations.schema_migrations;
 - whether the 42-file CI sequence is sufficient for an empty project or assumes a pre-existing baseline;
@@ -104,3 +105,7 @@ A complete recovery design must separately cover:
 - post-restore RLS, login, file access, order-number continuity and background jobs.
 
 See PROJECT_CONTINUITY.md before claiming that EAH is fully recoverable.
+
+## 9. Owner test-data restriction — 19 December 2026
+
+The owner's explicit prohibition on fake/disposable accounts and generated test activities supersedes any older test instructions in this ledger or the QA runbook. Do not create synthetic Supabase Auth users, fixture batches, seeded businesses, offers, orders, or any test records. Do not run `qa:seed:accounts` or account/fixture-creating E2E flows. Do not use or mutate a real account as a substitute. After the QA backup/restore and baseline prerequisites are met, permitted checks are read-only inspection and transaction-local SQL/JWT-claim tests that roll back their changes. The database itself remains off-limits until those gates are complete.
