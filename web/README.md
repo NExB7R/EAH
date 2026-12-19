@@ -32,7 +32,8 @@ npm run build
 npm run audit:security
 npm run knip
 npm run dup
-npm run test:e2e
+# BLOCKED by owner policy — do not run E2E with synthetic users or fixtures
+# npm run test:e2e
 ```
 
 Run only the checks relevant to the change while iterating, then follow the full quality loop in `../AGENTS.md` before considering work complete. Verify the GitHub Actions result for the exact commit.
