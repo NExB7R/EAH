@@ -39,7 +39,13 @@
 4. مراجعة ترتيب migrations واعتماد آثارها على QA.
 5. موافقة صريحة على عملية DDL المحددة.
 
-ملف `qa:backup:prelaunch` الحالي موجّه إلى قاعدة EAH الأساسية؛ ليس Backup لمشروع QA، ولا يجوز استخدام EAH كهدف Seeder أو اختبار.
+ملف `qa:backup:prelaunch` الحالي موجّه إلى قاعدة EAH الأساسية؛ ليس Backup لمشروع QA، ولا يجوز استخدام EAH كهدف Seeder أو اختبار. كما أن الـmanifest الحالي يحصر النطاق في application schema/public data ويضع `auth_and_storage_included: false`. تفاصيل CLI dump أدناه يجب أن تُراجع قبل اعتبار أي نسخة شاملة.
+
+43: A backup made for QA must not be declared complete merely because `supabase db dump` returned successfully. The existing `backup-prelaunch.mjs` manifest explicitly scopes itself to the primary EAH application schema/public data and sets `auth_and_storage_included: false`; it is not the QA backup tool.
+
+Supabase's current CLI reference says the default schema dump excludes managed schemas such as `auth` and `storage`, while the current platform restore guide distinguishes schema definitions from data rows and describes Auth data in its example. Storage file objects are separate from database metadata. Record the exact CLI version, commands, dump contents, and exclusions in the manifest; separately verify Auth data/custom policies/triggers and Storage objects as applicable, without creating any new QA accounts or files. Do not call this a complete backup until the restore drill proves every required component.
+
+Official docs: https://supabase.com/docs/reference/cli/supabase-db-dump and https://supabase.com/docs/guides/self-hosting/restore-from-platform
 
 ## 4. اختبارات RLS وpgTAP
 
