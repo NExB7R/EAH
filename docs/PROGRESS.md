@@ -1,5 +1,6 @@
 ## Read-only launch/security recheck — 19 December 2026
 
+- Vercel recheck: linked EAH team remains Hobby; latest returned Production deployment is READY but dated 14 Nov 2026 and built from old SHA `62e152d`. Project metadata reports `live=false`; password protection is disabled and SSO excludes custom domains. No deployment or provider-setting change occurred. Official Hobby Terms/Fair Use restrict the plan to personal/non-commercial use; EAH's ads/paid packages make it unsuitable for commercial Preview/Production without an eligible plan or written Vercel approval.
 - The verified application checkpoint is `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`; current `main` is `ed2206cc68f0af3908319050600162565abc6cee`. The only intervening commit changes four documentation files; no application source changed after the green CI checkpoint.
 - Quality Gate, CodeQL, Invariants, full-history secret scan and public no-database UI Smoke all succeeded on the tested source SHA. Database RLS/pgTAP remains **NOT RUN / NOT VERIFIED**.
 - A fresh read-only production catalog check reconfirmed the previously documented parent/child visibility and chat-write boundary gaps. The live migration history still ends at `20261111110948`; nine later application migrations are present in Git but not recorded as applied.
