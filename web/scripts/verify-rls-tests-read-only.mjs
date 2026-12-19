@@ -15,11 +15,15 @@ const command = commandLine.slice(commandLine.indexOf('run: supabase test db ') 
 const fileNames = [...command.split('--db-url')[0].matchAll(/supabase\/tests\/([A-Za-z0-9._-]+\.sql)/g)]
   .map((match) => match[1]);
 
+if (workflow.includes('psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls-audit.sql')) {
+  fileNames.push('rls-audit.sql');
+}
+
 if (fileNames.length === 0) {
   throw new Error('The RLS/pgTAP command contains no SQL test files');
 }
 
-const forbidden = /^\s*(?:INSERT\s+INTO\b|UPDATE\s+(?:ONLY\s+)?(?:public|auth|storage|private)\.|DELETE\s+FROM\b|TRUNCATE\b|COPY\s+\S+|MERGE\s+INTO\b|CREATE\s+(?:TEMP|TEMPORARY)\b|ALTER\s+TABLE\b|DROP\s+TABLE\b|GRANT\b|REVOKE\b|EXECUTE\s+(?:IMMEDIATE|FORMAT)\b)/i;
+const forbidden = /^\\s*(?:INSERT\\b|UPDATE\\b|DELETE\\b|TRUNCATE\\b|COPY\\b|MERGE\\b|CREATE\\b|ALTER\\b|DROP\\b|GRANT\\b|REVOKE\\b|COMMENT\\s+ON\\b|EXECUTE\\b)/i;
 const violations = [];
 
 for (const file of fileNames) {
