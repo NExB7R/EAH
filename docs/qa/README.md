@@ -117,3 +117,11 @@ The database RLS/pgTAP job is still SKIPPED / NOT RUN. No QA or production SQL w
 6. نجاح CI الحالي، ثم فحص بصري حقيقي للنسخة المعتمدة.
 
 **الحالة الحالية: لا تضف نشاطًا بعد.** نجاح اختبارات الكود لا يُساوي جاهزية قاعدة البيانات أو الإطلاق.
+
+
+### Business-media first-upload concurrency — source and live catalog recheck (19 Dec 2026)
+
+- A read-only production query returned 0 rows in `business_media` and 0 duplicate published logo/cover groups. The existing image-column sync trigger and public SELECT policy are present.
+- The partial unique index `business_media_one_published_primary_per_business` is absent. The table has RLS enabled; `anon` has no DML grants, but `authenticated` still has table-level INSERT/UPDATE/DELETE grants despite no matching write RLS policy. Code search found writes only in the admin/merchant server routes using the service-role client after identity/ownership checks; other data-layer uses are reads.
+- The catalog-only test was expanded from 83 to 87 assertions to lock in the required partial index, browser-role write revocations, public media policy and hardened trigger. This is a source expectation only; live RLS/pgTAP remains NOT RUN.
+- No migration is present to create the index or revoke the extra grants. The Supabase CLI needed to generate the migration was unavailable in this session, so no filename was invented. Do not apply a hand-written or unreviewed DDL change to production. The QA backup/restore, canonical schema baseline, CLI-generated QA migration and concurrent first-logo/cover validation are still required.

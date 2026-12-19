@@ -150,8 +150,20 @@ try {
   }
 
   const catalog = readFileSync(path.join(testDirectory, 'security-boundary-catalog.test.sql'), 'utf8');
-  if (!/SELECT plan\(83\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
-    throw new Error('The 83-assertion catalog-only regression suite has an unexpected plan or transaction ending.');
+  const requiredMediaAssertions = [
+    'business_media_one_published_primary_per_business',
+    'browser roles cannot mutate business media',
+    'public business media reads require publication',
+    'business media image sync trigger calls the private SECURITY DEFINER helper',
+  ];
+  for (const requirement of requiredMediaAssertions) {
+    if (!catalog.includes(requirement)) {
+      throw new Error('The business-media catalog regression assertion is missing: ' + requirement);
+    }
+  }
+
+  if (!/SELECT plan\(87\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
+    throw new Error('The 87-assertion catalog-only regression suite has an unexpected plan, media-safety assertions, or transaction ending.');
   }
 
   process.stdout.write(

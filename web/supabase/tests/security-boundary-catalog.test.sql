@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(83);
+SELECT plan(87);
 -- Anonymous discovery must use the scoped RPC, not direct SELECT on the wide parent table.
 SELECT ok(
   NOT has_table_privilege('anon', 'public.businesses', 'SELECT'),
@@ -746,6 +746,84 @@ SELECT ok(
   AND NOT has_table_privilege('anon', 'public.messages', 'UPDATE')
   AND NOT has_table_privilege('authenticated', 'public.messages', 'UPDATE'),
   'direct chat/message INSERT and UPDATE grants are revoked from browser roles; supported creation is routed through the validated RPC'
+);
+
+
+-- Business media is written through the server service-role routes only. A
+-- partial unique index makes the first published logo/cover insert atomic
+-- under concurrent requests without relying on an application preflight.
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_index AS index_meta
+    JOIN pg_class AS index_class ON index_class.oid = index_meta.indexrelid
+    JOIN pg_namespace AS index_schema ON index_schema.oid = index_class.relnamespace
+    WHERE index_schema.nspname = 'public'
+      AND index_class.relname = 'business_media_one_published_primary_per_business'
+      AND index_meta.indrelid = 'public.business_media'::regclass
+      AND index_meta.indisunique
+      AND index_meta.indisvalid
+      AND index_meta.indisready
+      AND index_meta.indnatts = 2
+      AND index_meta.indnkeyatts = 2
+      AND pg_get_indexdef(index_meta.indexrelid, 1, true) = 'business_id'
+      AND pg_get_indexdef(index_meta.indexrelid, 2, true) = 'media_type'
+      AND pg_get_expr(index_meta.indpred, index_meta.indrelid) ILIKE '%is_published%'
+      AND pg_get_expr(index_meta.indpred, index_meta.indrelid) ILIKE '%logo%'
+      AND pg_get_expr(index_meta.indpred, index_meta.indrelid) ILIKE '%cover%'
+  ),
+  'one valid partial unique index prevents multiple published logo/cover rows per business and media type'
+);
+
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.business_media'::regclass)
+  AND NOT has_table_privilege('anon', 'public.business_media', 'INSERT')
+  AND NOT has_table_privilege('anon', 'public.business_media', 'UPDATE')
+  AND NOT has_table_privilege('anon', 'public.business_media', 'DELETE')
+  AND NOT has_table_privilege('anon', 'public.business_media', 'TRUNCATE')
+  AND NOT has_table_privilege('authenticated', 'public.business_media', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.business_media', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.business_media', 'DELETE')
+  AND NOT has_table_privilege('authenticated', 'public.business_media', 'TRUNCATE')
+  AND has_table_privilege('service_role', 'public.business_media', 'SELECT')
+  AND has_table_privilege('service_role', 'public.business_media', 'INSERT')
+  AND has_table_privilege('service_role', 'public.business_media', 'UPDATE')
+  AND has_table_privilege('service_role', 'public.business_media', 'DELETE'),
+  'browser roles cannot mutate business media; server service role retains required CRUD under RLS'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'business_media'
+      AND policyname = 'business_media_public_select'
+      AND cmd = 'SELECT'
+      AND roles @> ARRAY['anon']::name[]
+      AND roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%is_published%'
+      AND qual ILIKE '%private.is_public_non_qa_business%'
+  ),
+  'public business media reads require publication and a public non-QA parent'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_trigger AS media_trigger
+    JOIN pg_proc AS trigger_function ON trigger_function.oid = media_trigger.tgfoid
+    WHERE media_trigger.tgrelid = 'public.business_media'::regclass
+      AND media_trigger.tgname = 'business_media_sync_business_images'
+      AND NOT media_trigger.tgisinternal
+      AND trigger_function.prosecdef
+      AND trigger_function.proconfig @> ARRAY['search_path=""']
+      AND position(
+        'private.refresh_business_media_image_column'
+        IN pg_get_functiondef(trigger_function.oid)
+      ) > 0
+  ),
+  'business media image sync trigger calls the private SECURITY DEFINER helper with an empty search_path'
 );
 
 SELECT * FROM finish();

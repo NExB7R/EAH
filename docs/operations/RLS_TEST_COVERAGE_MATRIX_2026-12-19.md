@@ -35,7 +35,7 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 16. `standing-and-trigger-rpc-permissions.test.sql`
 17. `public-child-privacy-boundaries.test.sql`
 18. `public-discovery-rpc-boundaries.test.sql`
-19. `security-boundary-catalog.test.sql` — 83 catalog assertions
+19. `security-boundary-catalog.test.sql` — 87 catalog assertions
 20. `audit-phone-search-rls-initplan.test.sql`
 21. `business-owner-trial-trigger-removal.test.sql`
 22. `business-type-rejection-status.test.sql`
@@ -45,6 +45,21 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 26. `user-badges-rpc-lockdown.test.sql`
 
 The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
+
+
+
+### Business-media catalog assertions — added 19 December 2026
+
+The 87-assertion catalog suite now includes four read-only checks for the primary logo/cover safety boundary:
+
+1. A valid partial unique index named `business_media_one_published_primary_per_business` on `(business_id, media_type)`, limited to published `logo` and `cover` rows.
+2. No direct table-level INSERT/UPDATE/DELETE/TRUNCATE privileges for `anon` or `authenticated`, while `service_role` retains the CRUD required by the server routes.
+3. Public media SELECT remains limited to published media under `private.is_public_non_qa_business(business_id)`.
+4. The image-column sync trigger remains SECURITY DEFINER with an empty search path and calls its private helper.
+
+A fresh **read-only** production catalog check on 19 December found: zero rows in `business_media`, zero duplicate published primary groups, the existing sync trigger and public-read policy, but **no required partial unique index**. It also found table-level INSERT/UPDATE/DELETE grants for `authenticated`; anon has no DML grants. These new assertions therefore describe the required target state, not the current production state. The database suite has not run; do not treat the source scan as a live pass.
+
+No migration implementing the index/grant revocation is present or applied. The intended QA-only schema patch must be generated through the documented Supabase CLI workflow, preceded by a verified QA backup/restore and schema baseline. Do not point this change at production. The two upload routes already handle the named `23505` conflict and use exact read-back for ambiguous writes, but route-level handling does not replace the database uniqueness invariant.
 
 ## Excluded legacy tests — do not execute (7)
 

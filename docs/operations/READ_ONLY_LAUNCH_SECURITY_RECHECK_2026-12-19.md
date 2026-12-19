@@ -177,3 +177,18 @@ A second source-only review found that the previous read-only SQL scanner matche
 The QA RLS job is now manual-dispatch-only on `main`. All four required boolean acknowledgements default to false (schema changes, QA backup/restore, canonical schema baseline, and exact owner approval); the repository variable `EAH_RLS_TESTS_ENABLED=true` is still required. The job also targets the `eah-qa-ddl` GitHub Environment. Ordinary pushes to `main` cannot enter the DDL job. Before any future invocation, the owner must configure required reviewers/protection for that environment and complete all documented QA prerequisites.
 
 **Validation status:** these changes require a fresh Quality Gate run. Earlier run `50476445016` tested the previous scanner/workflow and is not evidence for this follow-up. No QA or production SQL was executed, no database setting or repository secret was changed, and no deployment was created.
+
+
+## Business-media concurrency and least-privilege recheck — 19 December 2026
+
+A fresh **read-only** production query verified the following for `public.business_media`:
+
+- The table has RLS enabled; the existing `business_media_sync_business_images` AFTER trigger is present and calls `private.sync_business_media_image_columns`.
+- The public SELECT policy requires `is_published IS TRUE` and `private.is_public_non_qa_business(business_id)`; the owner/admin SELECT policy remains present.
+- The table contains **0 rows**, including **0 duplicate groups** of published `logo`/`cover` media.
+- Only `business_media_business_id_idx` and the primary-key index exist; the required partial unique index `business_media_one_published_primary_per_business` is absent.
+- `anon` has no table-level DML privileges. `authenticated` still has table-level INSERT/UPDATE/DELETE grants, although no corresponding write RLS policy exists. The application source search found the actual INSERT/UPDATE/DELETE paths only in the admin and merchant server routes, which authenticate/verify ownership and then use the service-role client; the data-layer references are reads. This grant excess should be removed in an approved QA migration after confirming no out-of-repository writer.
+
+The existing API handlers handle a matching `23505` error and perform exact read-back on ambiguous writes. That helps the losing request clean up its Cloudinary asset, but **does not prevent both requests inserting successfully when no database unique index exists**. The intended partial unique index is on `(business_id, media_type)` where `media_type IN ('logo','cover') AND is_published IS TRUE`. A four-assertion extension was added to the read-only catalog test (plan now **87**) to verify the index, browser DML grants, public read policy, and hardened sync trigger.
+
+**Not yet closed:** no source migration creating the index and revoking authenticated DML grants exists or was applied. The Supabase CLI required to create a correctly generated migration was not available in this session (the package invocation timed out); no filename was fabricated and no live migration was run. QA backup/restore, canonical schema baseline and owner-approved QA DDL remain prerequisites. The new catalog assertions intentionally express the target state and have not yet been run against any database. Production was queried only with SELECT; no rows or settings were changed.
