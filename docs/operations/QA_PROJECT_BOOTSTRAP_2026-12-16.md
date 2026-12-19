@@ -109,3 +109,8 @@ The repository's Quality Gate now distinguishes application-code checks from dat
 Do not enable the workflow variable merely to make the job green. Enable it only after the isolated QA application schema is bootstrapped, the migration order is reviewed, and the QA backup/restore prerequisites are complete. The workflow's curated patch list still does not create the full application schema from an empty project.
 
 No database migration, seed, Auth user, activity, or deployment is performed by these CI source changes.
+
+
+## QA DB target validation — 19 December 2026
+
+The RLS CI workflow now invokes `web/scripts/verify-qa-db-target.mjs` before installing pgTAP or applying any migration. Its 8 no-network tests cover the direct Supabase endpoint, Session Pooler username ref, mismatch, production ref, unknown host, invalid protocol, and missing/invalid allow-list. The validator prints the verified project ref only; it never prints credentials. The Quality Gate runs the tests even while the database-test job remains disabled.
