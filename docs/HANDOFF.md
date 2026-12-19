@@ -1,5 +1,6 @@
 ## Current read-only release recheck — 19 December 2026
 
+- Vercel recheck: linked EAH team remains Hobby; latest returned Production deployment is READY but dated 14 Nov 2026 and built from old SHA `62e152d`. Project metadata reports `live=false`; password protection is disabled and SSO excludes custom domains. No deployment or provider-setting change occurred. Official Hobby Terms/Fair Use restrict the plan to personal/non-commercial use; EAH's ads/paid packages make it unsuitable for commercial Preview/Production without an eligible plan or written Vercel approval.
 - Current `main`: `ed2206cc68f0af3908319050600162565abc6cee`; tested application SHA: `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`. The only later commit is docs-only.
 - Quality Gate `50426413456`, CodeQL `50426413420`, Invariants `50426413401`, full-history secret scan `50426413441`, and public no-DB smoke `50426413465` all succeeded.
 - Read-only production checks still show the previously documented RLS parent/child visibility and chat-write gaps. The live migration history ends at `20261111110948`; nine later migrations are not recorded as applied.
