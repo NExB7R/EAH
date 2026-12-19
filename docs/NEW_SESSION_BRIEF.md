@@ -1,6 +1,6 @@
 ## Latest state — 19 December 2026
 
-- RLS test policy: 19 selected SQL tests plus `rls-audit.sql` are guarded against DML/DDL and permission changes; `security-boundary-catalog.test.sql` carries 83 read-only catalog assertions.
+- RLS test policy: 26 selected SQL tests plus `rls-audit.sql` are guarded against DML/DDL and permission changes; `security-boundary-catalog.test.sql` carries 83 read-only catalog assertions.
 - Seven fixture-writing SQL tests were removed from the automatic RLS command and marked LEGACY/DO NOT EXECUTE. Their row-dependent behavior remains unverified.
 - The parent visibility helper migration order is reconciled around the private-only helper; the older parent/child patches no longer create or call a public helper.
 - QA backup/restore and a clean-install schema baseline are still missing; the RLS job remains disabled and no database writes/tests were performed.
@@ -12,7 +12,7 @@
 - Application/runtime checkpoint: `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`; latest SQL/CI checkpoint: `d69adb79723ed150d903246727713182d4468d1f`. Quality Gate `50475262973`, CodeQL `50475262974`, Invariants `50475262984`, Context Map `50475263024` and full-history scan `50475262972` all succeeded.
 - RLS/pgTAP is **SKIPPED / NOT RUN / NOT VERIFIED** despite the green source gates. Production RLS/chat boundary findings remain open; live migration history ends at `20261211110948`.
 - Supabase Advisor reports 5 anon / 43 authenticated SECURITY DEFINER warnings, leaked-password protection disabled, 8 RLS-enabled tables without policies, 114 multiple-permissive-policy warnings, 3 unindexed FKs and 69 unused indexes. Do not bulk-revoke or bulk-add policies.
-- QA schema remains unverified: SQL endpoint access failed in the connector session. QA-only backup/restore and canonical schema baseline remain required.
+- QA service metadata is ACTIVE_HEALTHY on PostgreSQL 17.12.0.002, eu-central-1, but SQL/catalog inspection fails authentication for `supabase_read_only_user`; QA schema remains unverified. QA-only backup/restore and canonical schema baseline remain required.
 - GitHub repository remains Public; owner must change visibility and review access. Branch protection could not be verified through the integration.
 - Never create fake Auth users, activities, orders, offers, profiles, fixtures or run account-creating E2E. No DB writes/migrations or deployments were performed.
 - **Do not create the first real activity.** Follow the dated read-only recheck in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
