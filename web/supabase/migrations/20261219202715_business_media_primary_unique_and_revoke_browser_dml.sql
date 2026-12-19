@@ -26,7 +26,7 @@ CREATE UNIQUE INDEX business_media_one_published_primary_per_business
   WHERE is_published IS TRUE
     AND media_type IN ('logo', 'cover');
 
-REVOKE INSERT, UPDATE, DELETE, TRUNCATE
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, MAINTAIN
   ON TABLE public.business_media
   FROM anon, authenticated;
 
