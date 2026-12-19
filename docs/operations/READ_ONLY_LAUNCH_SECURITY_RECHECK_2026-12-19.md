@@ -60,6 +60,18 @@ The owner's 19 December prohibition remains absolute: no synthetic Auth users, f
 - The GitHub integration could not read the branch-protection endpoint (403: integration access not granted); current protection/ruleset state is therefore **not re-verified** in this check.
 - No Vercel or Netlify deployment, Preview, promotion, setting, DNS, billing, or secret change was made. Existing Vercel commercial-plan and preview gates remain in their operations runbooks; re-check the provider dashboard before any authorized deployment.
 
+## Vercel read-only recheck — 19 December 2026
+
+The connected Vercel context still reports team `eah-74a0` on the **Hobby** plan. The linked project `eah` remains associated with `NExB7R/EAH`.
+
+- Project metadata reports `live=false`; this is recorded as provider metadata only and is not interpreted as a definitive outage or suspension cause.
+- The latest deployment returned by the project/deployment APIs is `READY`, Production target, created **14 November 2026 22:02:13 UTC**, built from old commit `62e152d3a1d834416a4a307a279a9403298fb18f`. It is not the current application source.
+- Project password protection is disabled. SSO protection is configured for all deployments except custom domains; verify access protection for every exact domain before using any URL as a private preview.
+- No current preview deployment was created or tested. No build, deployment, promotion, rollback, project setting, secret, DNS, or billing action was performed.
+- Vercel Terms of Service §4 restrict the Hobby plan to personal or non-commercial use. Vercel's Fair Use guidance says commercial use requires Pro or Enterprise. EAH's planned paid packages and advertising are commercial intent; do not use the linked Hobby team for EAH commercial Preview/Production. Re-check the account and obtain an eligible plan or written Vercel confirmation before deployment.
+
+Official references: [Vercel Terms of Service](https://vercel.com/legal/terms), [Fair Use Guidelines](https://vercel.com/docs/limits/fair-use-guidelines), [Plans and pricing](https://vercel.com/pricing).
+
 ## Safe next sequence
 
 1. Change the repository to private in GitHub Settings and review collaborators, Actions, environments, and artifacts.
