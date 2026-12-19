@@ -21,7 +21,6 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "qa:test": "node --test scripts/qa-fixture-policy.test.mjs scripts/qa-fixtures.test.mjs scripts/qa-fixture-plan.test.mjs scripts/backup-prelaunch.test.mjs scripts/seed-qa-accounts.disabled.test.mjs",
-    "qa:fixtures": "node scripts/qa-fixtures.mjs",
     "qa:backup:prelaunch": "node scripts/backup-prelaunch.mjs"
   },
   "dependencies": {
