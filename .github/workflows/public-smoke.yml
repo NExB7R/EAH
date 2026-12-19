@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           cp ../.github/eah-public-no-db.spec.ts e2e/public-no-database.smoke.spec.ts
           trap 'rm -f e2e/public-no-database.smoke.spec.ts' EXIT
-          npx playwright test e2e/public-no-database.smoke.spec.ts --reporter=list,html
+          npx playwright test --config playwright.public-smoke.config.ts e2e/public-no-database.smoke.spec.ts --reporter=list,html
 
       - name: Upload failure evidence
         if: failure()
