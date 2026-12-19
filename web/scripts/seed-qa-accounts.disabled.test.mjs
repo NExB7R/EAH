@@ -113,3 +113,14 @@ test('historical 2FA Gitleaks exceptions remain fingerprint-scoped', () => {
   assert.doesNotMatch(cryptoTest, /['"][a-f0-9]{64}['"]/i)
   assert.match(actionTest, /secret: 'unit-test'/)
 })
+
+test('public smoke Playwright config is limited to no-database public pages', () => {
+  const configPath = new URL('../playwright.public-smoke.config.ts', import.meta.url)
+  const config = readFileSync(configPath, 'utf8')
+
+  assert.match(config, /testMatch: \\['public-no-database\\.smoke\\.spec\\.ts'\\]/)
+  assert.match(config, /127\\.0\\.0\\.1:9/)
+  assert.match(config, /eah-no-database-smoke-placeholder/)
+  assert.match(config, /local HTTP target/)
+  assert.doesNotMatch(config, /EAH_E2E_|qa-test-|DEMO_BYPASS_QA_FILTER|SUPABASE_SERVICE_ROLE_KEY.*secrets/)
+})
