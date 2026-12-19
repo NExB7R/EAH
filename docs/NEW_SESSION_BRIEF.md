@@ -303,3 +303,10 @@ Eight no-network tests now validate direct Supabase and Session Pooler connectio
 - RLS/pgTAP: **NOT RUN / NOT VERIFIED**. Dedicated QA schema is still empty; backup/restore and canonical clean-install migration baseline are incomplete.
 - Explicit owner prohibition: **never create synthetic/disposable Auth accounts, seeded test activities, or fixture batches**; never run `qa:seed:accounts` or any account-creating E2E path. QA README now puts this restriction before and above legacy steps; QA bootstrap runbook step 5 is blocked pending a non-seeding alternative.
 - No database mutations, production remediation, or hosting deployments were made. Do not enable the DB CI job or deploy until the QA baseline and approvals are complete.
+
+## Verified migration inventory — 19 December 2026
+
+- 141 migration-path SQL files: 111 under `docs/migrations/`, 30 under `web/supabase/migrations/`; plus 34 SQL tests.
+- CI’s 46-file sequence is a hardening/patch set for an existing schema, not an empty-database bootstrap.
+- Legacy `docs/migrations/` includes manual/data-mutation and guarded destructive scripts. The timestamped Supabase sequence begins by requiring existing tables and a specific legacy trigger. Do not run them wholesale or alphabetically.
+- No database SQL or writes were performed. Private QA backup/restore and a canonical clean-install schema baseline remain blockers.
