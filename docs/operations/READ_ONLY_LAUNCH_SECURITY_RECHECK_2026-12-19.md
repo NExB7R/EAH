@@ -272,3 +272,6 @@ The same read-only function-definition check reconfirmed:
 - `merchant_business_report` clamps `p_days` to a minimum of one but has no upper bound in Production. Source migration `20261216121000_bound_merchant_business_report_period.sql` caps history at 365 days.
 
 These are source fixes already present and listed in the gated QA sequence, not live fixes. The Production migration ledger still ends at `20261211110948`. Treat the migration chain as unapplied until the owner-controlled QA workflow has a verified backup/restore, reconciled baseline, and a successful catalog/RLS run.
+
+
+A targeted trigger catalog check on the same Production tables found only `trg_on_new_message` on `messages`, an **AFTER INSERT** notification/unread-counter trigger. No message UPDATE trigger was present to validate sender ownership, make message bodies immutable, or reconcile unread/last-message projections after direct updates. This reinforces the need to revoke browser-role UPDATE and keep supported transitions in narrowly scoped server/RPC paths; it is not evidence that any existing message row was altered (the table currently has zero chat rows).
