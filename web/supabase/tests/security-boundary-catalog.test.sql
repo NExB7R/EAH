@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(75);
+SELECT plan(83);
 -- Anonymous discovery must use the scoped RPC, not direct SELECT on the wide parent table.
 SELECT ok(
   NOT has_table_privilege('anon', 'public.businesses', 'SELECT'),
@@ -644,3 +644,109 @@ SELECT ok(
   'server-only service role receives CRUD required by order gates and admin workflows without truncate'
 );
 
+SELECT ok(
+  to_regprocedure('public.is_public_non_qa_business(uuid)') IS NULL
+    AND to_regprocedure('private.is_public_non_qa_business(uuid)') IS NOT NULL,
+  'the parent visibility helper exists only in the private schema, not as a public RPC'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'business_branches'
+      AND policyname = 'branches_public_read' AND cmd = 'SELECT'
+      AND roles @> ARRAY['anon']::name[]
+      AND roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%private.is_public_non_qa_business%'
+      AND qual ILIKE '%is_active%'
+  ),
+  'branch public reads require active rows under published non-QA parents'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'business_branches'
+      AND policyname = 'branches_owner_write' AND cmd = 'ALL'
+      AND roles @> ARRAY['authenticated']::name[]
+      AND NOT roles @> ARRAY['anon']::name[]
+      AND qual ILIKE '%owner_profile_id%'
+      AND qual ILIKE '%private.is_admin%'
+  ),
+  'branch writes remain restricted to the owner or admin'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'business_locations'
+      AND policyname = 'bl_read_public' AND cmd = 'SELECT'
+      AND roles @> ARRAY['anon']::name[]
+      AND roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%private.is_public_non_qa_business%'
+  ),
+  'public locations inherit the published non-QA parent boundary'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'business_locations'
+      AND policyname = 'bl_read_owner_admin' AND cmd = 'SELECT'
+      AND roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%owner_profile_id%'
+      AND qual ILIKE '%private.is_admin%'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'business_locations'
+      AND policyname = 'bl_write' AND cmd = 'ALL'
+      AND roles @> ARRAY['authenticated']::name[]
+  ),
+  'location owner/admin reads and writes remain available'
+);
+
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.profiles'::regclass)
+  AND NOT has_table_privilege('authenticated', 'public.profiles', 'SELECT')
+  AND NOT has_column_privilege('authenticated', 'public.profiles', 'phone', 'SELECT')
+  AND EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'profiles'
+      AND policyname = 'profiles_self_read' AND cmd = 'SELECT'
+      AND roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%auth.uid%' AND qual ILIKE '%id%'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'profiles'
+      AND policyname = 'profiles_self_update' AND cmd = 'UPDATE'
+      AND qual ILIKE '%auth.uid%' AND with_check ILIKE '%auth.uid%'
+  ),
+  'profile reads and updates remain self-scoped without exposing phone columns'
+);
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.start_chat(uuid, text)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.start_chat(uuid, text)', 'EXECUTE')
+  AND position($guard$NOT ILIKE 'qa-test-%'$guard$ IN pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0
+  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0
+  AND position('is_published' IN pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)) > 0,
+  'start_chat is authenticated-only and validates publication plus all QA prefixes'
+);
+
+SELECT ok(
+  NOT has_table_privilege('anon', 'public.chats', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.chats', 'INSERT')
+  AND NOT has_table_privilege('anon', 'public.chats', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.chats', 'UPDATE')
+  AND NOT has_table_privilege('anon', 'public.messages', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.messages', 'INSERT')
+  AND NOT has_table_privilege('anon', 'public.messages', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.messages', 'UPDATE'),
+  'chat and message writes are available only through validated server RPCs'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
