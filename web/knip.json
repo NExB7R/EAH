@@ -22,9 +22,7 @@
     "files": "error"
   },
   "ignoreFiles": [
-    "e2e/**",
-    "playwright.config.ts",
-    "playwright.public-smoke.config.ts"
+    "e2e/**"
   ],
   "playwright": {
     "config": [],
