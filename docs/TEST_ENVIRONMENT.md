@@ -1,5 +1,8 @@
 # EAH — بيئة الاختبار قبل الإطلاق
 
+> **تحديث نافذ — 2026-12-19:** قرار المالك يمنع إنشاء أي Auth users أو أنشطة أو عروض أو طلبات أو Fixtures اختبارية. لا تشغّل Seeder أو Cleanup أو Playwright/E2E أو متغيرات تفعيل الـSeed القديمة. تم تعطيل Seeder من نقطة دخوله، وWorkflow الـE2E يتوقف قبل تحميل أي مفاتيح أو تثبيت المتصفح. أي تعليمات تاريخية متبقية في هذا الملف أدناه لا تمنح إذنًا للتنفيذ.
+
+
 > **قرار أمني نافذ — 2026-12-11:** قاعدة Supabase الأساسية الخاصة بـEAH ليست بيئة QA. Seeder وCleanup وE2E وملفات RLS/pgTAP يجب أن تستهدف مشروع Supabase منفصلًا غير إنتاجي. حارس الكود يرفض Project Ref الأساسي بلا استثناء، حتى مع Backup أو متغيرات الموافقة القديمة. لا توجد حتى الآن قاعدة QA مستقلة مؤكدة؛ لذلك تظل كل عمليات الكتابة وmigrations وRLS tests متوقفة.
 
 ## الواقع المسجل لقاعدة EAH الأساسية
@@ -30,10 +33,9 @@
 - `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_URL`: يجب أن يشيرا إلى مشروع QA أثناء تشغيل Seeder/E2E.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` أو `NEXT_PUBLIC_SUPABASE_ANON_KEY`: المفتاح العام لمشروع QA لاختبارات القراءة.
 - `SUPABASE_SERVICE_ROLE_KEY`: يساوي مفتاح QA المحلي فقط عند الحاجة إلى server actions في بيئة QA.
-- `EAH_ALLOW_QA_ACCOUNT_SEED=yes`: opt-in محلي بعد اجتياز الحواجز.
-- `EAH_QA_ALLOW_FIXTURE_CLEANUP=yes`: opt-in محلي لتنظيف batch مسجل فقط.
-- `DEMO_BYPASS_QA_FILTER=true`: تطوير محلي فقط، ولا يتجاوز RLS أو قيود قاعدة البيانات.
-- `EAH_E2E_ADMIN_PHONE` و`EAH_E2E_ADMIN_PASSWORD`: حساب أدمن اختباري في مشروع QA فقط؛ لا تستخدم بيانات دخول أدمن EAH الأساسية.
+- متغيرات `EAH_ALLOW_QA_ACCOUNT_SEED` و`EAH_QA_ALLOW_FIXTURE_CLEANUP` وبيانات `EAH_E2E_ADMIN_PHONE/PASSWORD` تاريخية ومحظور استخدامها.
+- لا تنشئ حساب أدمن اختباريًا أو مشتريًا أو بايعًا، ولا تستخدم بيانات دخول حساب حقيقي لأغراض E2E.
+- `DEMO_BYPASS_QA_FILTER=true` لا يجيز إنشاء أو إظهار Fixtures جديدة؛ لا تستخدمه لتشغيل رحلة E2E.
 
 لا تنسخ Connection Strings أو مفاتيح Service Role إلى Git أو الشات أو Netlify. لا تبدأ أي أمر QA ما لم يكن مشروع QA مستقلًا موجودًا ومتطابقًا في كل المتغيرات.
 
@@ -81,7 +83,7 @@
 ## إثبات الجودة
 
 - اختبارات سياسة الحارس وRegistry: `npm run qa:test`.
-- رحلات الواجهة: `npm run test:e2e` على localhost فقط، وبـbatch جاهزة وبيانات الأدمن محلية.
+- رحلات الواجهة/E2E: **موقوفة** بقرار المالك؛ لا تستخدم Batch جاهزة أو حساب أدمن محليًا. يلزم مسار بديل لا ينشئ بيانات وهمية قبل إعادة تفعيلها.
 - اختبارات pgTAP/RLS/Advisors ليست ناجحة حتى يتم تنفيذها فعليًا على القاعدة ومراجعة نتيجتها. وجود `service_role` أو نجاح Build لا يثبت صحة RLS.
 - لم تُنفذ أي Seed batch بعد، ولم يُثبت تشغيل E2E أو RLS على بيانات جديدة. لا تغيّر أي خانة إلى Passed قبل وجود SHA وProject Ref وbatch ونتيجة فعلية وتنظيف ناجح.
 
