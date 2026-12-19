@@ -1,5 +1,7 @@
 ## No-data RLS/pgTAP policy — 19 December 2026
 
+> **Active policy — 19 December 2026:** Historical references below to the old `public-qa-fixture-boundary` assertion counts, direct-read sentinels, or branch/location fixture tests are archival records only. The active test inventory is `docs/operations/RLS_TEST_COVERAGE_MATRIX_2026-12-19.md`: 26 catalog/read-only pgTAP tests plus the separate `rls-audit.sql`; seven fixture-writing tests are DO NOT EXECUTE, and one behavioural RPC test is deferred. No fixture-writing test may be run, even inside `ROLLBACK`.
+
 - The automatic database test command now selects 19 read-only SQL tests plus the read-only RLS audit. The 83-assertion `security-boundary-catalog.test.sql` verifies catalog policies, role grants and critical RPC definitions without application-row writes.
 - `web/scripts/verify-rls-tests-read-only.mjs` is part of the normal Quality Gate and rejects selected test files containing DML/DDL, grants/revokes, or dynamic execution. An over-escaped initial pattern was fixed in `d69adb7`; Quality Gate `50475262973` succeeded with the corrected scanner and verified all 20 SQL files including `rls-audit.sql`.
 - Seven older fixture-writing/attempting tests are excluded and marked LEGACY/DO NOT EXECUTE. No rolled-back synthetic business/profile/media/offer records are allowed under the current owner policy.
