@@ -1,3 +1,6 @@
+-- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
+-- It inserts synthetic businesses, branches and locations inside a rollback transaction.
+-- Use security-boundary-catalog.test.sql for policy metadata checks; row visibility remains unverified.
 -- Branch and location rows must inherit the published, non-QA parent boundary.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
