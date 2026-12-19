@@ -1,23 +1,9 @@
 -- DISABLED BY OWNER POLICY (2026-12-19): DO NOT EXECUTE.
--- The owner prohibits creating, modifying, deleting, or cleaning synthetic users, activities, offers, orders, ads or other test records.
--- This historical SQL is retained for audit/reference only; do not run it on production, QA, staging, or any database.
--- This notice supersedes every older instruction and comment in the file.
+-- Historical SQL has been removed from the working tree. The original is retained in Git history.
+-- Synthetic users, activities, offers, ads and test records must not be created or cleaned in any database.
 
--- EAH — Approve customer1's test reviews (for verification)
--- Run in Supabase SQL Editor.
--- Correct columns: moderated_at, moderated_by (not reviewed_at).
-
-UPDATE public.business_reviews
-SET status = 'approved',
-    moderated_at = now()
-WHERE user_id = (SELECT id FROM auth.users WHERE email = 'customer1@eah.test')
-  AND status = 'pending';
-
--- تحقق
-SELECT 
-  status,
-  count(*) AS cnt,
-  max(moderated_at) AS last_moderation
-FROM public.business_reviews
-WHERE user_id = (SELECT id FROM auth.users WHERE email = 'customer1@eah.test')
-GROUP BY status;
+DO $eah_owner_policy$
+BEGIN
+  RAISE EXCEPTION 'EAH historical seed or cleanup SQL is disabled by owner policy (2026-12-19).';
+END
+$eah_owner_policy$;
