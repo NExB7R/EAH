@@ -42,5 +42,5 @@ test('E2E workflow is blocked before checkout and receives no QA secrets', () =>
   assert.ok(policyGateIndex < checkoutIndex)
   assert.match(workflow, /E2E is disabled by owner policy/)
   assert.match(workflow, /exit 1/)
-  assert.doesNotMatch(workflow, /secrets\\.|vars\\./)
+  assert.doesNotMatch(workflow, /secrets\.|vars\./)
 })
