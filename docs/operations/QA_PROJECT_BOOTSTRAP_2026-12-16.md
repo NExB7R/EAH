@@ -44,7 +44,7 @@ The available project connector does not expose a database connection password o
 
 ### B. A reproducible application-schema baseline
 
-The repository ledger records 137 SQL files split between `docs/migrations/` and `web/supabase/migrations/`. The CI workflow applies an explicit curated 46-file security/patch sequence to a database that already has the application schema; it is not a clean-install baseline. The QA runbook's 11-step security/fixture sequence is also not a full initial schema bootstrap. The sequence now includes `20261216123000_make_start_chat_idempotent_under_concurrency.sql` after the RPC-only chat-write migration.
+A fresh recursive Git tree inventory on 19 December 2026 found **141 SQL migration-path files**: 111 under `docs/migrations/` and 30 timestamped files under `web/supabase/migrations/`. There are a further 34 SQL test files under `web/supabase/tests/`. The earlier 137-file figure is stale. The CI workflow applies an explicit curated 46-file security/patch sequence to a database that already has the application schema; it is not a clean-install baseline. The QA runbook's 11-step security/fixture sequence is also not a full initial schema bootstrap. The sequence now includes `20261216123000_make_start_chat_idempotent_under_concurrency.sql` after the RPC-only chat-write migration.
 
 There is no single verified canonical bootstrap that can safely recreate the whole EAH application schema from an empty project. Applying all files alphabetically, or applying the CI security sequence first, would be unsafe and may fail on missing dependencies.
 
