@@ -3272,3 +3272,17 @@ See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA
 - Added a Quality Gate step to run these tests even while the isolated database job is disabled. Changed-file Prettier now includes `.mjs` files.
 - Workflow source SHA: `c762802b6fb083cb069e482a9d089924f515eb24`; latest CI was still running at the last status check. Do not call this source SHA fully CI-verified until Quality Gate and CodeQL finish.
 - Database security job remains deliberately skipped, with a separate **NOT RUN** report. No database connection, migration, fake account, fixture seed, production write, or deployment occurred.
+
+
+## Quality Gate completed — 19 December 2026
+
+- GitHub Actions run: https://github.com/NExB7R/EAH/actions/runs/50418148538
+- Tested source commit: `c762802b6fb083cb069e482a9d089924f515eb24`; the current `main` head is `2f42aff43463e032b9b57719fe55807d1811ea99` (documentation-only follow-ups after the tested source).
+- Result: Quality job **SUCCESS**. TypeScript, ESLint (0 errors; 33 warnings), changed-file Prettier, Stylelint, webpack production build, QA fixture safety tests, QA DB target guard tests, Unit Tests, production npm audit, Knip, jscpd, and the final quality-report step completed successfully.
+- Unit tests: **147/147 files, 859/859 tests passed**. QA fixture safety tests: **52 passed**. QA DB target validator: **8 passed**.
+- npm audit: **0 vulnerabilities** in the complete dependency tree and **0** in the production dependency tree. The audit fix dry-run proposed **0** package changes.
+- Knip completed successfully. jscpd reported **115 clones**, 1,797 duplicated lines (1.90% of analyzed lines); the configured threshold did not fail the gate.
+- Existing maintenance debt remains visible: repository-wide Prettier baseline reports **435 files**; changed-file formatting passed. ESLint reports 33 warnings and no errors. These are not represented as clean baselines and should be addressed incrementally, not by an uncontrolled full-repository rewrite.
+- CodeQL and Invariants both completed successfully for the same source SHA: https://github.com/NExB7R/EAH/actions/runs/50418148494 and https://github.com/NExB7R/EAH/actions/runs/50418148509.
+- Database security remains **NOT RUN / NOT VERIFIED**: the RLS/pgTAP job was skipped by the explicit safety gate; a separate job recorded the unverified state. The QA project still has no application schema/verified backup-and-restore baseline. Do not enable the workflow variable or apply migrations until those prerequisites are met.
+- QA documentation now explicitly blocks synthetic Auth accounts, fixture/activity seeding, and account-creating E2E commands, superseding older instructions in the QA runbook. No fake account, activity, fixture batch, database write, production change, or deployment was created in this work.
