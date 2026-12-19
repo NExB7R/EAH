@@ -1,3 +1,18 @@
+## CI database gate and chat concurrency verification — 19 December 2026
+
+- The Quality workflow now runs database security tests only when the repository variable `EAH_RLS_TESTS_ENABLED=true` is explicitly enabled.
+- When the variable is absent/disabled, GitHub shows a separate **Database security tests NOT RUN** job and marks the RLS/pgTAP job as skipped. This is not a database security pass.
+- When enabled, the workflow requires `EAH_QA_ALLOWED_PROJECT_REF` plus the QA-only `SUPABASE_DB_URL`, verifies that the connection host or pooler username matches the approved non-production project ref, and rejects the primary EAH project or an unknown target without printing connection details.
+- The curated CI security patch sequence now contains 46 files and includes `20261216123000_make_start_chat_idempotent_under_concurrency.sql` after the RPC-only chat-write migration.
+- `security-definer-rpc-boundaries.test.sql` now has 53 assertions. A new assertion verifies the valid unique `(business_id, customer_id)` index required for the concurrent `start_chat` upsert.
+- Commits: workflow `7c71d513db604ecf7b4aead7d7582bcf03d4eae5`; pgTAP regression `37a6e8507f7fc1e3ff92d1b2a5bafaaf1806169c`; QA documentation updates `d0abb410361176f8ff3e93ea3ad6124033491927` and `a5414f3f857888c7b44d6aed7c42c3cbecc19afa`.
+- CI for the new source state has started. Do not mark the full Quality Gate or CodeQL passed until the run concludes. Invariants and Context Map already passed for the new source SHA.
+- The QA schema remains uninitialized. No DB migrations, data changes, seed, fake Auth users, production writes, deployments, DNS changes, or paid upgrades were performed. First real activity remains NO-GO.
+
+This is a curated security-patch workflow, not a clean-install schema baseline. Do not enable database CI until the isolated QA project has a verified private backup/restore path and its application schema baseline is reconciled.
+
+---
+
 ## Current Vercel-first Preview status — 16 December 2026
 
 - Vercel is the owner's intended primary private Preview; Netlify is temporary fallback. Team remains Hobby; no commercial EAH Preview until Pro/Enterprise is active and the owner explicitly authorizes one private deployment.
@@ -26,7 +41,7 @@
 ## New-maintainer/continuity foundation — 2026-12-14
 
 - Read DEVELOPER_HANDBOOK.md for code onboarding, PROJECT_CONTINUITY.md for successor/ownership/recovery, and DATABASE_MIGRATION_LEDGER.md before any SQL.
-- Git migration inventory: 111 docs/migrations + 26 web/supabase/migrations. CI explicitly applies 42 across both; QA security sequence lists 11. No clean-room baseline or live migration-history reconciliation is verified.
+- Git migration inventory: 111 docs/migrations + 26 web/supabase/migrations. CI explicitly applies a curated 46-file security/patch sequence across both; QA security sequence lists 11. No clean-room baseline or live migration-history reconciliation is verified.
 - Remote encrypted DB backup excludes Auth users and Storage objects/configuration; no verified restore drill is recorded. Do not claim disaster recovery is complete.
 - Personal email/WhatsApp removed from current public docs; keep credentials/recovery material in a private owner-controlled vault.
 
