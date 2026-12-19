@@ -88,7 +88,7 @@ See [Vercel Terms of Service](https://vercel.com/legal/terms) and [Vercel Pricin
 2. Complete the 137-file migration reconciliation and identify a canonical, reproducible empty-database bootstrap.
 3. Apply the approved baseline on QA only; verify schema/catalog state after each migration group.
 4. Apply the required security migrations in dependency order and run the complete SQL/pgTAP suite under `anon`, non-owner `authenticated`, owner, admin, and `service_role` contexts.
-5. Run the isolated seed/registry and end-to-end application scenarios only after all database tests pass.
+5. **Do not run any Seeder, fixture/registry creation, synthetic Auth-account flow, or E2E command that creates accounts or activities.** The owner explicitly forbids fake/disposable accounts and seeded QA entities. Restrict the next test phase to read-only verification and transaction-local SQL/JWT-claim tests with `ROLLBACK`; a no-new-data UI test path has not yet been established.
 6. Prepare a separate, reviewed production forward migration for the owner-read boundary; do not run it until explicitly approved.
 7. Resolve Vercel commercial plan eligibility and deployment settings before any Vercel deployment.
 
