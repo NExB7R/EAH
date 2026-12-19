@@ -114,3 +114,18 @@ No database migration, seed, Auth user, activity, or deployment is performed by 
 ## QA DB target validation — 19 December 2026
 
 The RLS CI workflow now invokes `web/scripts/verify-qa-db-target.mjs` before installing pgTAP or applying any migration. Its 8 no-network tests cover the direct Supabase endpoint, Session Pooler username ref, mismatch, production ref, unknown host, invalid protocol, and missing/invalid allow-list. The validator prints the verified project ref only; it never prints credentials. The Quality Gate runs the tests even while the database-test job remains disabled.
+
+## Source SQL inventory review — 19 December 2026
+
+A recursive GitHub tree scan completed without truncation (1,546 tree entries). Current counts:
+
+- `docs/migrations/`: 111 SQL files.
+- `web/supabase/migrations/`: 30 SQL files.
+- `web/supabase/tests/`: 34 SQL test files.
+- CI curated security/patch sequence: 46 files, not a bootstrap.
+
+This is a file inventory, **not** an approved execution order. The legacy `docs/migrations/` directory is heterogeneous historical material rather than a clean-install migration chain. A sample source review confirmed that it includes manual SQL Editor notes, data mutations, fixed user UUID inserts, and guarded destructive DDL. For example, `2026-09-25-normalize-profiles.sql` contains profile updates and a fixed `user_roles` insert; `2026-10-23-drop-empty-tables.sql` conditionally drops tables based on live row counts. Such files must not be replayed wholesale against an empty database or an existing project.
+
+The timestamped `web/supabase/migrations/` sequence is also not a clean bootstrap: its first owner-link migration expects the pre-existing `public.businesses` and `public.app_settings` tables plus a specific legacy trigger/function and validates their live definitions before changing them. The sequence therefore assumes an already-running EAH schema.
+
+**Decision:** no automatic migration execution, no alphabetical replay, and no inferred baseline. Build a reviewed dependency map and reconstruct the canonical schema baseline from reliable provenance (schema dump/history), with every historical data-operation separated from structural migrations. Keep QA DDL/DML disabled until the private backup/restore and full baseline are independently verified.
