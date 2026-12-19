@@ -522,3 +522,11 @@
 - Current Advisor categories/counts and QA connector-access limitations are recorded in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`. SECURITY DEFINER and no-policy notices are explicitly classified; no blanket grant or policy changes were proposed.
 - The repository remains Public; the GitHub integration could not inspect branch-protection settings. Owner-side Settings review remains required.
 - No production/QA DB write, migration, synthetic account/fixture, secret/configuration change or deployment occurred. First real activity remains NO-GO.
+
+
+## [2026-12-19] Vercel read-only hosting recheck
+
+- Connected Vercel team remains Hobby; project `eah` is still linked to EAH GitHub repository.
+- Latest returned deployment is READY/Production from 14 Nov 2026 using old source SHA `62e152d`; project metadata reports `live=false`. Password protection is disabled; SSO excludes custom domains, so domain-level private-preview access must be verified before use.
+- Current official Vercel Terms §4 and Fair Use Guidelines restrict Hobby to personal/non-commercial use and require Pro/Enterprise for commercial use. EAH's planned ads/paid packages are commercial intent.
+- No deployment, project setting, secret, DNS, billing or promotion action occurred. See `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
