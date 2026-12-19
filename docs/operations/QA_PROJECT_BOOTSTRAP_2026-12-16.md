@@ -44,7 +44,7 @@ The available project connector does not expose a database connection password o
 
 ### B. A reproducible application-schema baseline
 
-The repository ledger records 137 SQL files split between `docs/migrations/` and `web/supabase/migrations/`. The CI workflow applies an explicit 42-file security/patch sequence to a database that already has the application schema; the QA runbook's 11-step security/fixture sequence is also not a full initial schema bootstrap.
+The repository ledger records 137 SQL files split between `docs/migrations/` and `web/supabase/migrations/`. The CI workflow applies an explicit curated 46-file security/patch sequence to a database that already has the application schema; it is not a clean-install baseline. The QA runbook's 11-step security/fixture sequence is also not a full initial schema bootstrap. The sequence now includes `20261216123000_make_start_chat_idempotent_under_concurrency.sql` after the RPC-only chat-write migration.
 
 There is no single verified canonical bootstrap that can safely recreate the whole EAH application schema from an empty project. Applying all files alphabetically, or applying the CI security sequence first, would be unsafe and may fail on missing dependencies.
 
@@ -93,3 +93,19 @@ See [Vercel Terms of Service](https://vercel.com/legal/terms) and [Vercel Pricin
 7. Resolve Vercel commercial plan eligibility and deployment settings before any Vercel deployment.
 
 **Current disposition:** QA project provisioned; application schema bootstrap, security regression, fixtures, production remediation, and launch remain **NOT PASSED / BLOCKED** pending the prerequisites above.
+
+
+## CI database-test gate rechecked — 19 December 2026
+
+The repository's Quality Gate now distinguishes application-code checks from database security checks:
+
+- The RLS/pgTAP job runs only when the repository Actions variable `EAH_RLS_TESTS_ENABLED` is explicitly set to `true`.
+- When that variable is absent or disabled, a separately named GitHub job records **NOT RUN / NOT VERIFIED**. It is not represented as an RLS pass.
+- Enabling the job requires both `EAH_QA_ALLOWED_PROJECT_REF` (repository variable) and `SUPABASE_DB_URL` (repository secret) to identify the same dedicated non-production QA project.
+- The guard validates the direct Supabase database hostname or the project ref embedded in a Supabase pooler username; it rejects the primary EAH project and mismatched/unknown targets without printing the connection string.
+- The reviewed CI patch sequence now includes the concurrent `start_chat` migration after the RPC-only chat/message write migration.
+- The pgTAP RPC-boundary suite now asserts that a valid unique `(business_id, customer_id)` index exists before relying on `ON CONFLICT` to serialize first-contact requests (53 assertions in that targeted suite).
+
+Do not enable the workflow variable merely to make the job green. Enable it only after the isolated QA application schema is bootstrapped, the migration order is reviewed, and the QA backup/restore prerequisites are complete. The workflow's curated patch list still does not create the full application schema from an empty project.
+
+No database migration, seed, Auth user, activity, or deployment is performed by these CI source changes.
