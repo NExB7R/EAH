@@ -1,3 +1,6 @@
+-- DISABLED BY OWNER POLICY (2026-12-19): DO NOT EXECUTE.
+-- The owner prohibits creating synthetic activities or test records in any database.
+-- This historical fixture script is retained for audit only; the notice supersedes all content below.
 -- EAH QA-only fixtures. Every public fixture is clearly labeled and expires within six days.
 -- QA card art only. These local, unmistakably labeled illustrations are not real business photography.
 UPDATE public.businesses
