@@ -83,3 +83,12 @@ test('secret history workflow scans all fetched refs with redaction and no artif
   assert.match(workflow, /Potential findings: \\$findings/)
   assert.doesNotMatch(workflow, /actions\\/upload-artifact|GITLEAKS_ENABLE_UPLOAD_ARTIFACT/)
 })
+
+test('Playwright config refuses direct E2E execution before app startup', () => {
+  const configPath = new URL('../playwright.config.ts', import.meta.url)
+  const config = readFileSync(configPath, 'utf8')
+
+  assert.match(config, /throw new Error\\(/)
+  assert.match(config, /Playwright E2E is disabled by owner policy/)
+  assert.doesNotMatch(config, /loadEnvConfig|webServer:|defineConfig\\(/)
+})
