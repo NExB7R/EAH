@@ -1,5 +1,7 @@
 ## Current read-only release recheck — 19 December 2026
 
+> **Supersession note — 19 December 2026:** This top-level recheck supersedes older QA/RLS test counts and procedures later in this handoff. The active suite is 26 read-only pgTAP files plus a separate read-only `rls-audit.sql`; see `docs/operations/RLS_TEST_COVERAGE_MATRIX_2026-12-19.md`. Seven legacy fixture-writing tests are excluded and marked LEGACY — DO NOT EXECUTE; one behavioural SECURITY DEFINER test is deferred. No rollback-based application data fixtures are authorized. The database job remains SKIPPED until QA backup/restore, baseline and DDL approval are complete.
+
 - RLS test policy: 26 selected SQL tests plus `rls-audit.sql` are guarded against DML/DDL and permission changes; `security-boundary-catalog.test.sql` carries 83 read-only catalog assertions.
 - Seven fixture-writing SQL tests were removed from the automatic RLS command and marked LEGACY/DO NOT EXECUTE. Their row-dependent behavior remains unverified.
 - The parent visibility helper migration order is reconciled around the private-only helper; the older parent/child patches no longer create or call a public helper.
