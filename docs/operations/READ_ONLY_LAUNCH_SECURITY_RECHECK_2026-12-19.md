@@ -1,5 +1,20 @@
 # EAH — Read-only launch and database security recheck
 
+## Latest source-only validation — 19 December 2026
+
+**Current main SHA:** `f5d672a25bf08aa59168cb96272a415288ef83d0`.
+
+Latest workflows all succeeded: Quality Gate [50495833150](https://github.com/NExB7R/EAH/actions/runs/50495833150), CodeQL [50495833213](https://github.com/NExB7R/EAH/actions/runs/50495833213), Invariants [50495833182](https://github.com/NExB7R/EAH/actions/runs/50495833182), Context Map [50495833145](https://github.com/NExB7R/EAH/actions/runs/50495833145), Full Git History Secret Scan [50495833154](https://github.com/NExB7R/EAH/actions/runs/50495833154). Quality Gate reports Vitest **147 files / 859 tests**, scanner **11/11**, SQL scan **27 files**, SQL inventory **26 selected + 7 blocked + 1 deferred**, QA safety **60/60**, target guard **8/8**, npm audit **0 vulnerabilities**, ESLint **0 errors / 33 warnings**.
+
+The RLS/pgTAP database job was **SKIPPED** and the companion job recorded **NOT RUN**. This source CI is not a database-security pass. The QA DDL workflow is now manual-only on `main`, requires four required Boolean acknowledgements (all default false), `EAH_RLS_TESTS_ENABLED=true`, and GitHub Environment `eah-qa-ddl`; required reviewers still need owner configuration.
+
+The 15 December 2026 live media-schema audit found no partial unique index `business_media_one_published_primary_per_business`; current source still contains no migration that creates it. The upload routes handle the expected `23505` response, but without the database invariant two simultaneous first-logo/cover inserts can still race. This is not a fresh live DB check on 19 December. Do not approve first real media/business entry until an isolated QA backup/restore, clean schema baseline, fail-closed duplicate preflight, approved migration and concurrent test are complete.
+
+Other launch blockers remain: QA SQL/catalog access fails authentication; no QA backup/restore or clean-install schema baseline; nine source migrations are not recorded as applied in production; live parent/child RLS and chat-write boundaries remain open; repository remains Public; Vercel Hobby is not cleared for commercial EAH and Preview lacks a QA-specific Service Role key. No DB work or Vercel deployment was performed. Netlify deployment state is not available through the connected tools; earlier unmarked pushes may have triggered automatic branch builds if the Git integration is active.
+
+---
+
+
 ## No-data RLS/pgTAP refactor — 19 December 2026 (source-only)
 
 - The staged migration chain now has one canonical parent-visibility helper: `private.is_public_non_qa_business(uuid)`. The private-helper migration is ordered before the two legacy parent/child boundary patches; both patches now call the private helper and no longer create a duplicate public RPC.

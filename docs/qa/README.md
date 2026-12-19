@@ -1,5 +1,16 @@
 # EAH — سياسة QA الحالية وما قبل الإطلاق
 
+## Latest automated checkpoint — 19 December 2026
+
+Current `main` source SHA: `f5d672a25bf08aa59168cb96272a415288ef83d0`. Quality Gate [50495833150](https://github.com/NExB7R/EAH/actions/runs/50495833150), CodeQL [50495833213](https://github.com/NExB7R/EAH/actions/runs/50495833213), Invariants [50495833182](https://github.com/NExB7R/EAH/actions/runs/50495833182), Context Map [50495833145](https://github.com/NExB7R/EAH/actions/runs/50495833145), and Full Git History Secret Scan [50495833154](https://github.com/NExB7R/EAH/actions/runs/50495833154) all passed. Vitest: 147 files / 859 tests; read-only SQL scanner: 11/11; scan: 27 SQL files; inventory: 26 selected + 7 blocked + 1 deferred. Production npm audit: 0 vulnerabilities.
+
+The database RLS/pgTAP job is still SKIPPED / NOT RUN. No QA or production SQL was executed. The new QA DDL job is manual-only and requires four false-default confirmations plus `EAH_RLS_TESTS_ENABLED=true` and Environment `eah-qa-ddl`; owner must configure required reviewers. QA backup/restore and a clean-install schema baseline remain unverified.
+
+**Additional launch blocker:** the 15 December live schema audit found no partial unique index for one published primary logo/cover per activity, and no migration creating that invariant exists on current `main`. Treat first-row upload concurrency as open until a fail-closed duplicate preflight, QA-only migration and concurrent test are approved and completed. The production database was not re-read for this index during this source-only checkpoint.
+
+---
+
+
 **آخر تحديث:** 19 ديسمبر 2026  
 **الحالة:** **NO-GO** لأول نشاط حقيقي أو نشر عام.
 
