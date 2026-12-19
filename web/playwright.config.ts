@@ -1,44 +1,8 @@
-import { loadEnvConfig } from '@next/env'
-import { defineConfig, devices } from '@playwright/test'
+// Disabled by owner policy (2026-12-19).
+// Do not run Playwright against synthetic Auth accounts, activities, or fixture batches.
+// The previous E2E scenarios are retained in web/e2e/ for historical review only.
+throw new Error(
+  '[EAH] Playwright E2E is disabled by owner policy. No synthetic accounts, activities, or fixtures may be created or used.',
+)
 
-loadEnvConfig(process.cwd())
-
-// EAH E2E must use a dedicated non-production QA project. The primary EAH
-// project and remote app targets are rejected by the fixture/runtime guards.
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000'
-
-export default defineConfig({
-  testDir: './e2e',
-  fullyParallel: false,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  workers: 1,
-  reporter: [['list']],
-  timeout: 30_000,
-
-  use: {
-    baseURL: BASE_URL,
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'off',
-  },
-
-  projects: [
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        channel: 'chrome',
-      },
-    },
-  ],
-
-  webServer: process.env.PLAYWRIGHT_SKIP_SERVER
-    ? undefined
-    : {
-        command: 'npm run dev',
-        url: BASE_URL,
-        reuseExistingServer: true,
-        timeout: 120_000,
-      },
-})
+export {}
