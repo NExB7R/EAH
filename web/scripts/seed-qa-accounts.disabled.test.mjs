@@ -92,3 +92,24 @@ test('Playwright config refuses direct E2E execution before app startup', () => 
   assert.match(config, /Playwright E2E is disabled by owner policy/)
   assert.doesNotMatch(config, /loadEnvConfig|webServer:|defineConfig\(/)
 })
+
+test('historical 2FA Gitleaks exceptions remain fingerprint-scoped', () => {
+  const ignorePath = new URL('../../.gitleaksignore', import.meta.url)
+  const entries = readFileSync(ignorePath, 'utf8').trim().split(/\\r?\\n/).filter(Boolean)
+
+  assert.equal(entries.length, 4)
+  assert.deepEqual(entries, [
+    'eb493873c2af7d0f2e71d59b5ec54973b7706fe5:web/lib/actions/two-factor.test.ts:generic-api-key:125',
+    '4181ecbefe1ac40a0ca383fe503d1fec87ed2bb0:web/lib/actions/two-factor.test.ts:generic-api-key:37',
+    '9d8e59228056ce50149c7f292d1f271552957384:web/lib/auth/two-factor-crypto.test.ts:generic-api-key:6',
+    '9d8e59228056ce50149c7f292d1f271552957384:web/lib/auth/two-factor-crypto.test.ts:generic-api-key:7',
+  ])
+  assert.ok(entries.every((entry) => !entry.includes('*')))
+
+  const cryptoTest = readFileSync(new URL('../lib/auth/two-factor-crypto.test.ts', import.meta.url), 'utf8')
+  const actionTest = readFileSync(new URL('../lib/actions/two-factor.test.ts', import.meta.url), 'utf8')
+  assert.match(cryptoTest, /Buffer\\.alloc\\(32, 0x51\\)\\.toString\\('hex'\\)/)
+  assert.match(cryptoTest, /Buffer\\.alloc\\(32, 0xA2\\)\\.toString\\('hex'\\)/)
+  assert.doesNotMatch(cryptoTest, /['"][a-f0-9]{64}['"]/i)
+  assert.match(actionTest, /secret: 'unit-test'/)
+})
