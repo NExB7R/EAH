@@ -41,11 +41,15 @@
 
 ملف `qa:backup:prelaunch` الحالي موجّه إلى قاعدة EAH الأساسية؛ ليس Backup لمشروع QA، ولا يجوز استخدام EAH كهدف Seeder أو اختبار. كما أن الـmanifest الحالي يحصر النطاق في application schema/public data ويضع `auth_and_storage_included: false`. تفاصيل CLI dump أدناه يجب أن تُراجع قبل اعتبار أي نسخة شاملة.
 
-43: A backup made for QA must not be declared complete merely because `supabase db dump` returned successfully. The existing `backup-prelaunch.mjs` manifest explicitly scopes itself to the primary EAH application schema/public data and sets `auth_and_storage_included: false`; it is not the QA backup tool.
+### نطاق النسخة الاحتياطية ودليل الاستعادة
 
-Supabase's current CLI reference says the default schema dump excludes managed schemas such as `auth` and `storage`, while the current platform restore guide distinguishes schema definitions from data rows and describes Auth data in its example. Storage file objects are separate from database metadata. Record the exact CLI version, commands, dump contents, and exclusions in the manifest; separately verify Auth data/custom policies/triggers and Storage objects as applicable, without creating any new QA accounts or files. Do not call this a complete backup until the restore drill proves every required component.
+لا تعتبر نسخة QA مكتملة لمجرد نجاح `supabase db dump`. الـmanifest الموجود في `backup-prelaunch.mjs` يحدد صراحةً أن نطاق النسخة هو مخطط التطبيق وبياناته العامة لقاعدة EAH الأساسية، ويضبط `auth_and_storage_included: false`. هذه ليست أداة Backup لمشروع QA.
 
-Official docs: https://supabase.com/docs/reference/cli/supabase-db-dump and https://supabase.com/docs/guides/self-hosting/restore-from-platform
+مرجع Supabase الحالي للـCLI يوضح أن تصدير المخطط الافتراضي يستبعد مخططات المنصة المُدارة مثل `auth` و`storage`. ودليل الاستعادة الحالي يوضح اختلاف بيانات Auth عن تعريفات المخطط، بينما ملفات Storage نفسها منفصلة عن بيانات PostgreSQL. يجب تسجيل إصدار CLI الدقيق والأوامر ونطاق الملفات والاستثناءات في manifest، ثم التحقق من Auth وسياسات/Triggers المخصصة وملفات Storage كلٌ على حدة بحسب ما يحتاجه المشروع، دون إنشاء أي حساب أو ملف جديد. لا تسمّ النسخة كاملة قبل أن يثبت Restore drill استعادة كل المكونات المطلوبة.
+
+المراجع الرسمية: https://supabase.com/docs/reference/cli/supabase-db-dump وhttps://supabase.com/docs/guides/self-hosting/restore-from-platform
+
+مصفوفة تغطية الاختبارات كاملةً: `docs/operations/RLS_TEST_COVERAGE_MATRIX_2026-12-19.md`.
 
 ## 4. اختبارات RLS وpgTAP
 
@@ -54,12 +58,12 @@ Official docs: https://supabase.com/docs/reference/cli/supabase-db-dump and http
 - تشغيل قاعدة البيانات مشروط بمتغير المستودع `EAH_RLS_TESTS_ENABLED=true`، ولا يجوز تفعيله حاليًا.
 - يتطلب `EAH_QA_ALLOWED_PROJECT_REF` و`SUPABASE_DB_URL` المطابقين لمشروع QA المنفصل. الحارس يرفض مشروع EAH الأساسي وأي وجهة غير مطابقة.
 - تسلسل CI يحتوي على 46 ملف SQL أمنيًا/تصحيحيًا لقاعدة لديها Schema التطبيق بالفعل؛ **ليس** clean-install baseline.
-- بعد إعادة التنظيم أصبح أمر pgTAP يشغّل 26 ملف اختبار فقط، كلها اجتازت فحصًا ساكنًا يمنع DML/DDL وتغيير الصلاحيات. ويفحص الحارس أيضًا `rls-audit.sql` قبل تشغيله.
+- بعد إعادة التنظيم أصبح أمر pgTAP يشغّل 26 اختبار pgTAP فقط، كلها اجتازت فحصًا ساكنًا يمنع DML/DDL وتغيير الصلاحيات. ويفحص الحارس أيضًا `rls-audit.sql` قبل تشغيله.
 - أضيف `security-boundary-catalog.test.sql` ويحتوي 83 assertion كتالوجية عن السياسات والأدوار وgrants وRPCs؛ لا ينشئ أي صف تطبيقي.
 - جرى توحيد مساعد الرؤية إلى `private.is_public_non_qa_business(uuid)`. يجب إنشاء المساعد الخاص قبل ترحيلات parent/child التي تستخدمه؛ لا تُنشئ نسخة public منه.
 - سبعة اختبارات قديمة تكتب Fixtures أو تحاول DML تم استبعادها من المسار الآلي ووُسمت بأنها Legacy/Do Not Execute: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, `branch-location-qa-visibility.test.sql`.
 
-فحص المصدر الساكن للـ19 ملفًا أعاد **0 أوامر كتابة/DDL**. هذا ليس تشغيلًا لـpgTAP، ولا اجتيازًا حيًا لـRLS. لم تُطبق migrations ولم تُنفذ الاختبارات على QA أو الإنتاج.
+فحص المصدر الساكن للـ26 اختبارًا أعاد **0 أوامر كتابة/DDL**. هذا ليس تشغيلًا لـpgTAP، ولا اجتيازًا حيًا لـRLS. لم تُطبق migrations ولم تُنفذ الاختبارات على QA أو الإنتاج.
 
 ## 5. حقائق الإنتاج الحالية
 
