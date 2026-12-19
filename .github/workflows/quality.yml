@@ -287,6 +287,9 @@ jobs:
       - name: Verify RLS regression suite is read-only
         run: node scripts/verify-rls-tests-read-only.mjs
 
+      - name: Verify complete RLS test inventory and coverage matrix
+        run: node scripts/verify-rls-test-coverage.mjs
+
       - name: Unit Tests
         run: npx vitest run --reporter=dot
 
