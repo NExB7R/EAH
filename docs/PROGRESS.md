@@ -1,3 +1,18 @@
+## Read-only launch/security recheck — 19 December 2026
+
+- The verified application checkpoint is `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`; current `main` is `ed2206cc68f0af3908319050600162565abc6cee`. The only intervening commit changes four documentation files; no application source changed after the green CI checkpoint.
+- Quality Gate, CodeQL, Invariants, full-history secret scan and public no-database UI Smoke all succeeded on the tested source SHA. Database RLS/pgTAP remains **NOT RUN / NOT VERIFIED**.
+- A fresh read-only production catalog check reconfirmed the previously documented parent/child visibility and chat-write boundary gaps. The live migration history still ends at `20261111110948`; nine later application migrations are present in Git but not recorded as applied.
+- Current Supabase Advisor: 5 anon-callable and 43 authenticated-callable SECURITY DEFINER warnings; leaked-password protection disabled; 8 RLS-enabled tables with no policies; 114 multiple-permissive-policy warnings, 3 unindexed foreign keys and 69 unused-index notices. Treat each class according to its semantics; no blanket grants or policies.
+- All 85 public tables returned by metadata inspection have RLS enabled. No-policy tables are deny-by-default for ordinary API roles and require caller/grant review, not blanket policy creation.
+- QA project inventory exists, but its SQL endpoint could not be authenticated by the connector in this session; Advisor returned unavailable/hibernation. QA schema was therefore not re-verified. Backup/restore and canonical schema baseline remain prerequisites.
+- GitHub still reports the repository Public. Branch-protection state could not be read by the integration (403); owner must review Settings.
+- No DB writes/migrations, fake data, secret changes, provider settings, or deployments were performed.
+
+See `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`. **NO-GO for first real activity remains.**
+
+---
+
 ## CI database gate and chat concurrency verification — 19 December 2026
 
 - The Quality workflow now runs database security tests only when the repository variable `EAH_RLS_TESTS_ENABLED=true` is explicitly enabled.
