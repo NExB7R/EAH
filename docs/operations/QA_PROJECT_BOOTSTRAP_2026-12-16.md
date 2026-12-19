@@ -87,12 +87,12 @@ See [Vercel Terms of Service](https://vercel.com/legal/terms) and [Vercel Pricin
 1. Create and verify the private backup of `eah-qa` using QA-only credentials in a trusted local environment.
 2. Complete the 141-file migration reconciliation and identify a canonical, reproducible empty-database bootstrap.
 3. Apply the approved baseline on QA only; verify schema/catalog state after each migration group.
-4. Apply the required security migrations in dependency order and run the complete SQL/pgTAP suite under `anon`, non-owner `authenticated`, owner, admin, and `service_role` contexts.
-5. **Do not run any Seeder, fixture/registry creation, synthetic Auth-account flow, or E2E command that creates accounts or activities.** The owner explicitly forbids fake/disposable accounts and seeded QA entities. Restrict the next test phase to read-only verification and transaction-local SQL/JWT-claim tests with `ROLLBACK`; a no-new-data UI test path has not yet been established.
+4. After verified QA backup/restore, canonical schema baseline, and explicit approval, apply the reviewed migrations in dependency order (DDL on QA only). Then run only the approved read-only catalog/RLS SQL suite; do not create application rows or test identities.
+5. **Do not run any Seeder, fixture/registry creation, synthetic Auth/Profile flow, application-row inserts, Cleanup, or account-creating E2E.** The prohibition includes rolled-back business/activity/profile/media rows. Use catalog-only SQL and read-only checks; row-level behavior requiring a fixture remains NOT VERIFIED.
 6. Prepare a separate, reviewed production forward migration for the owner-read boundary; do not run it until explicitly approved.
 7. Resolve Vercel commercial plan eligibility and deployment settings before any Vercel deployment.
 
-**Current disposition:** QA project provisioned; application schema bootstrap, security regression, fixtures, production remediation, and launch remain **NOT PASSED / BLOCKED** pending the prerequisites above.
+**Current disposition:** QA project provisioned but not verified as runnable; application schema bootstrap, backup/restore, catalog-only security regression, production remediation, and launch remain **NOT PASSED / BLOCKED**. Synthetic fixtures are prohibited, not a pending milestone.
 
 
 ## CI database-test gate rechecked — 19 December 2026
@@ -103,13 +103,25 @@ The repository's Quality Gate now distinguishes application-code checks from dat
 - When that variable is absent or disabled, a separately named GitHub job records **NOT RUN / NOT VERIFIED**. It is not represented as an RLS pass.
 - Enabling the job requires both `EAH_QA_ALLOWED_PROJECT_REF` (repository variable) and `SUPABASE_DB_URL` (repository secret) to identify the same dedicated non-production QA project.
 - The guard validates the direct Supabase database hostname or the project ref embedded in a Supabase pooler username; it rejects the primary EAH project and mismatched/unknown targets without printing the connection string.
-- The reviewed CI patch sequence now includes the concurrent `start_chat` migration after the RPC-only chat/message write migration.
-- The pgTAP RPC-boundary suite now asserts that a valid unique `(business_id, customer_id)` index exists before relying on `ON CONFLICT` to serialize first-contact requests (53 assertions in that targeted suite).
+- The reviewed CI patch sequence includes the concurrent `start_chat` migration after the RPC-only chat/message write migration.
+- The automatic pgTAP list now contains 19 read-only SQL files and an 83-assertion `security-boundary-catalog.test.sql`; a static guard rejects DML, DDL, grants/revokes, or fixture creation in every selected test and the read-only SQL audit.
+- Seven historical fixture-writing tests are excluded and marked DO NOT EXECUTE under the owner's current policy.
+- The private helper `private.is_public_non_qa_business(uuid)` is the sole canonical helper. CI now installs it before the legacy parent/child boundary patches, which use only the private helper; the public duplicate is not recreated.
 
-Do not enable the workflow variable merely to make the job green. Enable it only after the isolated QA application schema is bootstrapped, the migration order is reviewed, and the QA backup/restore prerequisites are complete. The workflow's curated patch list still does not create the full application schema from an empty project.
+Do not enable the workflow variable merely to make the job green. The read-only test guard does not make the migration step read-only: the workflow still applies the curated DDL patch sequence to QA. Enable it only after the isolated QA schema is bootstrapped, the migration order is reviewed, the QA backup/restore is verified, and the owner approves the schema operation. The workflow's curated patch list still does not create the full application schema from an empty project.
 
 No database migration, seed, Auth user, activity, or deployment is performed by these CI source changes.
 
+
+## Read-only pgTAP and fixture prohibition recheck — 19 December 2026
+
+The automated SQL selection was revised after reviewing every file previously listed in the workflow. The new catalog suite contains 83 assertions and performs no application-row writes. The exact 19 pgTAP files plus `rls-audit.sql` are scanned by `web/scripts/verify-rls-tests-read-only.mjs`; the scan of the current selection found no mutating statements.
+
+The following former behavioral tests are excluded because their contents insert synthetic parent/child/profile rows, or attempt DML, inside rollback transactions: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, and `branch-location-qa-visibility.test.sql`. Each file is marked as legacy and do-not-execute. This leaves row-level behavior dependent on fixtures **NOT VERIFIED**; do not overstate catalog assertions as full RLS behavior proof.
+
+The parent visibility migration chain was also aligned: `20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql` now runs before the legacy parent/child boundary patches, and both patches refer only to `private.is_public_non_qa_business(uuid)`. The duplicate public helper is no longer created in the CI patch chain.
+
+No QA/production database writes, migration application, Auth/profile/activity fixtures, or deployment took place during this source-only correction.
 
 ## QA DB target validation — 19 December 2026
 
