@@ -6,7 +6,7 @@ Current `main` source SHA: `f5d672a25bf08aa59168cb96272a415288ef83d0`. Quality G
 
 The database RLS/pgTAP job is still SKIPPED / NOT RUN. No QA or production SQL was executed. The new QA DDL job is manual-only and requires four false-default confirmations plus `EAH_RLS_TESTS_ENABLED=true` and Environment `eah-qa-ddl`; owner must configure required reviewers. QA backup/restore and a clean-install schema baseline remain unverified.
 
-**Additional launch blocker:** the 15 December live schema audit found no partial unique index for one published primary logo/cover per activity, and no migration creating that invariant exists on current `main`. Treat first-row upload concurrency as open until a fail-closed duplicate preflight, QA-only migration and concurrent test are approved and completed. The production database was not re-read for this index during this source-only checkpoint.
+**Additional launch blocker:** the 15 December live schema audit found no `business_media_one_published_primary_per_business` partial unique index for one published primary logo/cover per activity, and no migration creating that invariant exists on current `main`. Treat first-row upload concurrency as open until a fail-closed duplicate preflight, QA-only migration and concurrent test are approved and completed. The production database was not re-read for this index during this source-only checkpoint.
 
 ---
 

@@ -1,3 +1,19 @@
+## Latest verified source checkpoint — 19 December 2026
+
+**Current source SHA:** `f5d672a25bf08aa59168cb96272a415288ef83d0`. Quality Gate [50495833150](https://github.com/NExB7R/EAH/actions/runs/50495833150), CodeQL [50495833213](https://github.com/NExB7R/EAH/actions/runs/50495833213), Invariants [50495833182](https://github.com/NExB7R/EAH/actions/runs/50495833182), Context Map [50495833145](https://github.com/NExB7R/EAH/actions/runs/50495833145), and Full Git History Secret Scan [50495833154](https://github.com/NExB7R/EAH/actions/runs/50495833154): all **SUCCESS**.
+
+Quality Gate: 147 Vitest files / 859 tests passed; SQL scanner 11/11; read-only scan 27 files (26 pgTAP + `rls-audit.sql`); inventory 26 selected + 7 blocked legacy + 1 deferred; QA fixture guard 60/60; target guard 8/8; production npm audit 0 vulnerabilities; ESLint 0 errors / 33 warnings.
+
+**Database security remains NOT RUN:** RLS/pgTAP job SKIPPED and companion job NOT RUN. QA SQL access, QA backup/restore, clean-install schema baseline and runtime role/RLS tests remain incomplete. Nine source migrations are absent from production migration history. QA DDL is now manual-only on `main` with four required false-default approvals, repository variable `EAH_RLS_TESTS_ENABLED=true`, and Environment `eah-qa-ddl`; owner must configure required reviewers.
+
+**Business-media race remains open:** the last live schema audit (15 December 2026) found no `business_media_one_published_primary_per_business` partial unique index; current source has no migration creating it. Upload-route `23505` handling does not replace the missing DB invariant. This checkpoint did not re-query live schema. Duplicate-safe preflight, approved QA migration and concurrent first-logo/cover test remain required.
+
+Repository visibility remains Public; Vercel Hobby/commercial eligibility and missing QA Preview Service Role key block hosting. Vercel lookup for the last source SHA returned zero deployments. Netlify status is not available through the connected tools; earlier unmarked Git pushes may have triggered a branch deploy if the site is connected to `main`.
+
+This section supersedes older checkpoint and test-count statements below.
+
+---
+
 ## No-data RLS/pgTAP policy — 19 December 2026
 
 > **Active policy — 19 December 2026:** Historical references below to the old `public-qa-fixture-boundary` assertion counts, direct-read sentinels, or branch/location fixture tests are archival records only. The active test inventory is `docs/operations/RLS_TEST_COVERAGE_MATRIX_2026-12-19.md`: 26 catalog/read-only pgTAP tests plus the separate `rls-audit.sql`; seven fixture-writing tests are DO NOT EXECUTE, and one behavioural RPC test is deferred. No fixture-writing test may be run, even inside `ROLLBACK`.
