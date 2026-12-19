@@ -848,3 +848,13 @@ Do not replay `docs/migrations/` wholesale: it mixes historical manual/data oper
 ## Repository visibility security blocker — 19 December 2026
 
 A fresh GitHub repository API read confirms `NExB7R/EAH` currently has `private: false` (public). This audit did not change repository visibility. The available GitHub connector in this session exposes repository reads and content changes, but no repository-settings/visibility mutation operation. Treat the public visibility as an explicit owner decision still requiring review: move to a private repository through GitHub Settings if the source, operational security notes, or staged vulnerability findings should not be public. Do not assume that the presence of `.env.example` alone proves secrets are absent; perform a dedicated secret-scanning review and rotate any credential ever committed to public history.
+
+## Owner test-data lock and final CI — 19 December 2026
+
+- Current `main`: `aa3ad6b6a4071510fe26f7f8e8a74123f3eb39a2` (docs-only follow-up). Latest code-bearing SHA tested: `6c7ffe85a51bcfc1d0db3503763d6e62315f3800`.
+- Quality Gate [50420544570](https://github.com/NExB7R/EAH/actions/runs/50420544570), CodeQL [50420544600](https://github.com/NExB7R/EAH/actions/runs/50420544600), Invariants [50420544521](https://github.com/NExB7R/EAH/actions/runs/50420544521), and Context Map [50420544533](https://github.com/NExB7R/EAH/actions/runs/50420544533) completed successfully on the tested code SHA.
+- Results: webpack build passed; QA policy tests **55/55**; QA DB project guard **8/8**; Vitest **859/859** across 147 files; full and production npm audit reported zero vulnerabilities; Knip and jscpd passed.
+- Owner prohibition is enforced in code: the account seeder is now a fail-closed stub; `qa:seed:accounts`, `test:e2e`, and `test:e2e:ui` npm scripts are removed. Manual E2E workflow exits before Checkout and has no Supabase secrets or bypass variables.
+- Eleven historical SQL seed/cleanup/registry files under `docs/seeds/` and `docs/qa/` contain only a `DO ... RAISE EXCEPTION` block; original content is retained only in Git history. QA tests verify that these 11 files contain no DML/DDL writes.
+- RLS/pgTAP is **NOT RUN / NOT VERIFIED**; QA backup/restore and canonical clean-install schema baseline are absent. Do not run migrations or DB changes until those prerequisites and separate approval exist.
+- No fake Auth users, activities, fixtures, SQL execution, production changes, or hosting deployments were made. Repository visibility remains Public; owner review and a full Git-history secret scan remain required.

@@ -3295,3 +3295,11 @@ See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA
 - The 46-file CI list is a curated hardening sequence, not a clean-install migration baseline.
 - Source sampling found legacy/manual data mutations and destructive guarded DDL in `docs/migrations/`; the timestamped Supabase migrations also assume existing EAH tables and legacy triggers. No safe empty-database execution chain has been established.
 - No SQL file was executed. No database mutation was performed.
+
+## Owner test-data lock and final CI — 19 December 2026
+
+- Current main HEAD: `aa3ad6b6a4071510fe26f7f8e8a74123f3eb39a2`; tested code SHA: `6c7ffe85a51bcfc1d0db3503763d6e62315f3800` (latest commit on top is documentation-only).
+- Quality Gate, CodeQL, Invariants, and Context Map all succeeded. Build passed; **55/55** QA safety tests, **8/8** DB target guard tests, **859/859** Vitest tests (147 files); npm audits zero vulnerabilities; Knip/jscpd passed.
+- Seeder and local E2E npm commands removed; account seeder file is fail-closed; manual E2E workflow blocks before checkout with no database secrets. Eleven historical SQL seed/cleanup/registry files now raise an exception only; QA tests guard against DML/DDL returning.
+- RLS/pgTAP **NOT RUN / NOT VERIFIED**. QA backup/restore and schema bootstrap are unresolved. No DB SQL, fake accounts, seed data, cleanup, production remediation, or hosting deployment.
+- Remaining debt: ESLint 33 warnings, Prettier baseline 435 files, jscpd 115 clones / 1,797 duplicated lines (1.90%). Repository Public; visibility change and full history secret scan need owner action.
