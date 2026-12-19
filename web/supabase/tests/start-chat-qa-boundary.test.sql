@@ -1,3 +1,6 @@
+-- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
+-- It inserts a synthetic published business to test start_chat behavior inside a rollback transaction.
+-- Use security-boundary-catalog.test.sql for function-definition/ACL checks; runtime behavior remains unverified.
 -- Behavioural regression: SECURITY DEFINER chat creation must reject a published QA fixture.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
