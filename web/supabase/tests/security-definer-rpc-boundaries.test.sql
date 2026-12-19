@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(52);
+SELECT plan(53);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -232,6 +232,28 @@ SELECT is(
   has_table_privilege('service_role', 'public.messages', 'UPDATE'),
   true,
   'trusted server role retains message updates'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_index AS index_row
+    WHERE index_row.indrelid = 'public.chats'::regclass
+      AND index_row.indisunique IS TRUE
+      AND index_row.indisvalid IS TRUE
+      AND index_row.indpred IS NULL
+      AND index_row.indexprs IS NULL
+      AND index_row.indnkeyatts = 2
+      AND (
+        SELECT array_agg(attribute_row.attname::text ORDER BY key_column.ordinality)
+        FROM unnest(index_row.indkey) WITH ORDINALITY AS key_column(attnum, ordinality)
+        JOIN pg_attribute AS attribute_row
+          ON attribute_row.attrelid = index_row.indrelid
+         AND attribute_row.attnum = key_column.attnum
+        WHERE key_column.ordinality <= index_row.indnkeyatts
+      ) = ARRAY['business_id', 'customer_id']::text[]
+  ),
+  'chat creation has a valid unique business/customer key for ON CONFLICT serialization'
 );
 
 SELECT ok(
