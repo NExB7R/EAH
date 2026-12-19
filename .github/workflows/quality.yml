@@ -446,6 +446,7 @@ jobs:
             docs/migrations/2026-12-02-public-business-qa-boundary.sql \
             docs/migrations/2026-12-02-public-child-qa-boundary.sql \
             docs/migrations/2026-12-02-public-search-definer-hardening.sql \
+            docs/migrations/2026-12-19-referral-summary-volatility.sql \
             docs/migrations/2026-12-04-atomic-subscription-approval.sql \
             docs/migrations/2026-12-05-profiles-self-only-read.sql \
             docs/migrations/2026-11-11-phone-search.sql \

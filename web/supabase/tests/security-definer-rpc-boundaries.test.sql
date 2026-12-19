@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(54);
+SELECT plan(55);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -177,6 +177,19 @@ SELECT ok(
   position('v_owner IS DISTINCT FROM v_user_id' IN
     pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0,
   'review replies require a non-null owner matching the authenticated caller'
+);
+
+-- This RPC lazily persists a generated referral code if a legacy profile has none.
+-- Its volatility must therefore permit writes rather than claim STABLE semantics.
+SELECT ok(
+  (SELECT provolatile = 'v'
+   FROM pg_proc
+   WHERE oid = 'public.get_my_referral_summary()'::regprocedure)
+  AND position(
+    'update public.profiles'
+    IN lower(pg_get_functiondef('public.get_my_referral_summary()'::regprocedure))
+  ) > 0,
+  'referral summary is VOLATILE because it persists a generated referral code'
 );
 
 -- Chat and message writes remain behind the validated start_chat RPC.
