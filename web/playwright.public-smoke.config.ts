@@ -5,13 +5,8 @@ const PLACEHOLDER_KEY = 'eah-no-database-smoke-placeholder'
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000'
 
 const target = new URL(BASE_URL)
-if (
-  !['localhost', '127.0.0.1'].includes(target.hostname) ||
-  target.protocol !== 'http:'
-) {
-  throw new Error(
-    'Public no-database smoke tests only support a local HTTP target.',
-  )
+if (!['localhost', '127.0.0.1'].includes(target.hostname) || target.protocol !== 'http:') {
+  throw new Error('Public no-database smoke tests only support a local HTTP target.')
 }
 if (
   process.env.NEXT_PUBLIC_SUPABASE_URL !== CLOSED_LOCAL_SUPABASE_URL ||
@@ -19,12 +14,7 @@ if (
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY !== PLACEHOLDER_KEY ||
   process.env.SUPABASE_SERVICE_ROLE_KEY !== PLACEHOLDER_KEY
 ) {
-  throw new Error(
-    [
-      'Public no-database smoke tests require the closed local',
-      'Supabase target and placeholder keys.',
-    ].join(' '),
-  )
+  throw new Error('Public smoke requires the closed local Supabase target and placeholder keys.')
 }
 
 export default defineConfig({
