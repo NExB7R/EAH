@@ -225,7 +225,7 @@ jobs:
           files=()
           read_prettier_files() {
             while IFS= read -r -d '' path; do
-              [[ "$path" =~ \.(ts|tsx|css|json)$ ]] || continue
+              [[ "$path" =~ \.(ts|tsx|css|json|mjs)$ ]] || continue
               files+=("${path#web/}")
             done
           }
@@ -280,6 +280,9 @@ jobs:
 
       - name: QA fixture safety tests
         run: npm run qa:test
+
+      - name: QA database-target guard tests (no network or credentials)
+        run: node --test scripts/verify-qa-db-target.test.mjs
 
       - name: Unit Tests
         run: npx vitest run --reporter=dot
@@ -355,43 +358,7 @@ jobs:
             exit 1
           fi
 
-          python3 - <<'PY'
-          import os
-          import re
-          import sys
-          from urllib.parse import unquote, urlparse
-
-          raw_url = os.environ.get("SUPABASE_DB_URL", "")
-          allowed_ref = os.environ.get("EAH_QA_ALLOWED_PROJECT_REF", "").strip()
-          production_ref = "npmpiivmdksdirrumbmt"
-
-          if not allowed_ref or allowed_ref == production_ref:
-              print("::error::EAH_QA_ALLOWED_PROJECT_REF must identify the dedicated non-production QA project.")
-              sys.exit(1)
-
-          parsed = urlparse(raw_url)
-          if parsed.scheme not in {"postgres", "postgresql"}:
-              print("::error::SUPABASE_DB_URL must be a PostgreSQL connection URI.")
-              sys.exit(1)
-
-          direct_match = re.fullmatch(r"db\.([a-z0-9]+)\.supabase\.co", parsed.hostname or "")
-          pooler_match = None
-          if (parsed.hostname or "").endswith(".pooler.supabase.com"):
-              username = unquote(parsed.username or "")
-              pooler_match = re.search(r"\.([a-z0-9]+)$", username)
-
-          actual_ref = (
-              direct_match.group(1) if direct_match
-              else pooler_match.group(1) if pooler_match
-              else None
-          )
-
-          if actual_ref != allowed_ref or actual_ref == production_ref:
-              print("::error::Database connection host/user does not match EAH_QA_ALLOWED_PROJECT_REF; refusing database access.")
-              sys.exit(1)
-
-          print(f"Isolated QA database target verified for project {allowed_ref}.")
-          PY
+          node scripts/verify-qa-db-target.mjs
 
           echo "database_available=true" >> "$GITHUB_OUTPUT"
 
