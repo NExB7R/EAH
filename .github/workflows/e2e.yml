@@ -19,18 +19,14 @@ jobs:
         working-directory: web
     env:
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.QA_SUPABASE_URL }}
-      SUPABASE_URL: ${{ secrets.QA_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.QA_SUPABASE_PUBLISHABLE_KEY }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.QA_SUPABASE_SERVICE_ROLE_KEY }}
-      EAH_QA_ALLOWED_PROJECT_REF: ${{ vars.EAH_QA_ALLOWED_PROJECT_REF }}
-      EAH_E2E_ALLOW_NONPROD: 'yes'
-      DEMO_BYPASS_QA_FILTER: 'true'
-      EAH_E2E_PUBLISHED_BUSINESS_SLUG: ${{ vars.EAH_E2E_PUBLISHED_BUSINESS_SLUG }}
-      EAH_E2E_DRAFT_BUSINESS_NAME: ${{ vars.EAH_E2E_DRAFT_BUSINESS_NAME }}
       PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
 
     steps:
+      - name: Enforce owner no-synthetic-data policy
+        run: |
+          echo "::error::E2E is disabled by owner policy. Do not create or use synthetic Auth accounts, activities, or fixture batches."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
