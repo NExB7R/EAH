@@ -1,3 +1,6 @@
+-- LEGACY WRITE-ATTEMPT TEST: excluded from the automatic read-only RLS suite.
+-- It contains an INSERT attempt inside a pgTAP assertion; do not execute under the current no-fixture launch policy.
+-- The automated catalog replacement is security-boundary-catalog.test.sql.
 -- ============================================================
 -- EAH — RLS Tests (pgTAP)
 -- Date: 2026-10-01
