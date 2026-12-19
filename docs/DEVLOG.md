@@ -553,3 +553,12 @@
 - Excluded and marked seven fixture-writing/attempting tests as LEGACY/DO NOT EXECUTE. Their data-dependent behavior remains not verified.
 - Replaced the active QA README with the current no-fixture policy and archived the retired fixture plan under an explicit DO NOT USE filename.
 - Source-only changes. No QA or production DDL/DML, no Auth/profile/business/offer/order fixture, no secret/provider setting change, no Vercel/Netlify deployment. QA backup/restore and schema baseline still block enabling the RLS workflow.
+
+
+## [2026-12-19] Corrected SQL mutation guard — verified
+
+- Review caught an over-escaped regex in the first `verify-rls-tests-read-only.mjs` implementation. The earlier scanner success was not counted as proof. Corrected it in `d69adb79723ed150d903246727713182d4468d1f`.
+- Direct positive/negative pattern checks confirmed INSERT, UPDATE, DELETE, GRANT, CREATE and EXECUTE are rejected while SELECT and ROLLBACK are allowed.
+- Quality Gate [50475262973](https://github.com/NExB7R/EAH/actions/runs/50475262973) succeeded and printed: `Verified 20 RLS/pgTAP files contain no application-row writes, fixture creation, or schema/permission mutations.`
+- The same source checkpoint passed CodeQL [50475262974], Invariants [50475262984], Context Map [50475263024] and full-history secret scan [50475262972]. Vitest: 859/859 across 147 files; production npm audit: 0 vulnerabilities; ESLint: 0 errors / 33 warnings.
+- The actual database RLS/pgTAP job remained SKIPPED because QA backup/restore, schema baseline and owner DDL approval are still missing. No database writes/migrations, fake data, secrets, settings or deploys occurred.
