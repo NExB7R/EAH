@@ -1,5 +1,13 @@
 # EAH — Read-only launch and database security recheck
 
+## No-data RLS/pgTAP refactor — 19 December 2026 (source-only)
+
+- The staged migration chain now has one canonical parent-visibility helper: `private.is_public_non_qa_business(uuid)`. The private-helper migration is ordered before the two legacy parent/child boundary patches; both patches now call the private helper and no longer create a duplicate public RPC.
+- Replaced the fixture-writing automatic regression file with `security-boundary-catalog.test.sql` containing **83 catalog assertions** for RLS, roles, grants, helper definition, branches/locations, profiles and chat RPC boundaries. It creates no application rows or Auth users.
+- The automated pgTAP command now selects 19 SQL test files; a source guard scans those files and `rls-audit.sql` for DML, DDL, privilege changes and dynamic execution before the Quality Gate can pass. A manual source scan of the 19 selected tests found zero forbidden statements.
+- Seven former fixture-writing/attempting tests are excluded from the automatic RLS job and marked **LEGACY — DO NOT EXECUTE**: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, and `branch-location-qa-visibility.test.sql`. Their data-dependent behavior remains NOT VERIFIED.
+- This is a source/CI/test-policy correction only. The workflow still applies a curated DDL migration sequence when explicitly enabled; it must remain disabled until QA backup/restore, schema baseline and owner approval are complete. RLS/pgTAP has not been run against any database.
+
 **Date:** 19 December 2026  
 **Repository:** `NExB7R/EAH`  
 **Branch:** `main`  
@@ -61,7 +69,7 @@ The QA project remains blocked by the previously documented prerequisites:
 1. A QA-specific private backup with checksums and a documented restore drill.
 2. A canonical, reproducible schema baseline built from reconciled migration provenance.
 3. An approved, ordered security migration sequence on QA.
-4. Transaction-local, rollback-only RLS/pgTAP checks under the required role/JWT contexts.
+4. After the QA backup/restore and schema baseline are verified, run the read-only catalog pgTAP suite under the approved roles/JWT claim contexts. Do not insert application rows, even in a rollback transaction.
 
 The existing `qa:backup:prelaunch` script and encrypted workflow are explicitly scoped to the primary EAH project. They must not be repurposed for QA or used to make EAH a test target. The 46-file CI patch list and the scenario-specific QA runbook are not a clean-install schema baseline. Do not replay all 141 SQL files alphabetically.
 
@@ -108,7 +116,7 @@ This source review found no intended ordinary buyer-discovery flow that requires
 
 ## Test-data prohibition and pgTAP redesign
 
-The existing `business-direct-read-role-boundary.test.sql` and `branch-location-qa-visibility.test.sql` insert synthetic business/branch/location sentinel rows inside `BEGIN` / `ROLLBACK`. Those files have not been executed. A rollback transaction still creates transient application test data while it runs, which conflicts with the owner's prohibition on fake activities and fixtures. Do not execute these tests as-is. Before pgTAP can run, redesign those cases to avoid application-row writes while retaining meaningful catalog, grant, policy-role, predicate and RPC-boundary assertions; report clearly which data-dependent semantics cannot be proven without a permitted test fixture. No fake Auth users or app data are authorized.
+The seven legacy fixture-writing/attempting tests are now explicitly excluded from automated RLS CI and marked DO NOT EXECUTE. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (83 assertions), while all data-dependent row visibility and trigger-behavior claims remain NOT VERIFIED. A static guard scans the 19 selected pgTAP files plus `rls-audit.sql`; the current source scan found no DML/DDL or privilege mutations. The QA workflow remains disabled because its migration step still performs DDL.
 
 ## Safe next sequence
 
@@ -116,7 +124,7 @@ The existing `business-direct-read-role-boundary.test.sql` and `branch-location-
 2. Restore reliable owner-controlled access to the dedicated QA database without exposing passwords or service keys in chat/Git.
 3. Produce and verify a QA-only backup; perform a restore drill before any QA schema write.
 4. Reconcile the SQL history into a canonical baseline and a separate ordered patch list. Keep historical data mutations and destructive one-offs out of the bootstrap.
-5. Only after those gates, obtain explicit approval for the exact QA migration/bootstrap operation; run RLS/pgTAP with rollback-only test data and no Auth/Storage/external writes.
+5. Only after those gates, obtain explicit approval for the exact QA DDL/bootstrap operation; keep the selected 19-file pgTAP suite read-only and do not create Auth, profile, business, offer, order, media, Storage or other fixtures.
 6. Review production forward migrations and rollback/repair plan separately; obtain exact approval before any production database mutation.
 7. Re-check commercial hosting eligibility and dashboard settings before a separately authorized private Preview. Production stays locked.
 
