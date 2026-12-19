@@ -54,7 +54,7 @@ Official docs: https://supabase.com/docs/reference/cli/supabase-db-dump and http
 - تشغيل قاعدة البيانات مشروط بمتغير المستودع `EAH_RLS_TESTS_ENABLED=true`، ولا يجوز تفعيله حاليًا.
 - يتطلب `EAH_QA_ALLOWED_PROJECT_REF` و`SUPABASE_DB_URL` المطابقين لمشروع QA المنفصل. الحارس يرفض مشروع EAH الأساسي وأي وجهة غير مطابقة.
 - تسلسل CI يحتوي على 46 ملف SQL أمنيًا/تصحيحيًا لقاعدة لديها Schema التطبيق بالفعل؛ **ليس** clean-install baseline.
-- بعد إعادة التنظيم أصبح أمر pgTAP يشغّل 19 ملف اختبار فقط، كلها اجتازت فحصًا ساكنًا يمنع DML/DDL وتغيير الصلاحيات. ويفحص الحارس أيضًا `rls-audit.sql` قبل تشغيله.
+- بعد إعادة التنظيم أصبح أمر pgTAP يشغّل 26 ملف اختبار فقط، كلها اجتازت فحصًا ساكنًا يمنع DML/DDL وتغيير الصلاحيات. ويفحص الحارس أيضًا `rls-audit.sql` قبل تشغيله.
 - أضيف `security-boundary-catalog.test.sql` ويحتوي 83 assertion كتالوجية عن السياسات والأدوار وgrants وRPCs؛ لا ينشئ أي صف تطبيقي.
 - جرى توحيد مساعد الرؤية إلى `private.is_public_non_qa_business(uuid)`. يجب إنشاء المساعد الخاص قبل ترحيلات parent/child التي تستخدمه؛ لا تُنشئ نسخة public منه.
 - سبعة اختبارات قديمة تكتب Fixtures أو تحاول DML تم استبعادها من المسار الآلي ووُسمت بأنها Legacy/Do Not Execute: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, `branch-location-qa-visibility.test.sql`.
