@@ -107,6 +107,7 @@ test('historical 2FA Gitleaks exceptions remain fingerprint-scoped', () => {
   assert.ok(entries.every((entry) => !entry.includes('*')))
 
   const cryptoTest = readFileSync(new URL('../lib/auth/two-factor-crypto.test.ts', import.meta.url), 'utf8')
+  const actionTest = readFileSync(new URL('../lib/actions/two-factor.test.ts', import.meta.url), 'utf8')
   assert.ok(cryptoTest.includes("Buffer.alloc(32, 0x51).toString('hex')"))
   assert.ok(cryptoTest.includes("Buffer.alloc(32, 0xA2).toString('hex')"))
   assert.ok(!/['"][a-f0-9]{64}['"]/i.test(cryptoTest))
