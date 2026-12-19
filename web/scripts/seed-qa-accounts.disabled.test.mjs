@@ -125,3 +125,15 @@ test('public smoke Playwright config is limited to no-database public pages', ()
   assert.ok(!config.includes('EAH_E2E_'))
   assert.ok(!config.includes('DEMO_BYPASS_QA_FILTER'))
 })
+
+test('Knip skips only the disabled Playwright config and historical E2E specs', () => {
+  const configPath = new URL('../knip.json', import.meta.url)
+  const config = JSON.parse(readFileSync(configPath, 'utf8'))
+
+  assert.deepEqual(config.playwright, { config: [], entry: [] })
+  assert.ok(config.ignoreFiles.includes('e2e/**'))
+  assert.ok(config.ignoreFiles.includes('playwright.config.ts'))
+  assert.ok(config.ignoreFiles.includes('playwright.public-smoke.config.ts'))
+  assert.ok(!config.ignoreFiles.includes('app/**'))
+  assert.ok(!config.ignore.includes('app/**'))
+})
