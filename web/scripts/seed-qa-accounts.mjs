@@ -1314,7 +1314,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error('[qa-seed] Stopped safely:', error instanceof Error ? error.message : 'Unknown error')
-  process.exitCode = 1
-})
+// Owner policy (2026-12-19): synthetic Auth identities and seeded test data are prohibited.
+// Keep the historical implementation for audit/reference only; never invoke it.
+console.error('[qa-seed] Disabled by owner policy: synthetic accounts and test activities must not be created.')
+process.exitCode = 1
