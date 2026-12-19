@@ -29,6 +29,27 @@ on:
       - '!.gitignore'
       - '!web/scripts/ignore-vercel-build.sh'
   workflow_dispatch:
+    inputs:
+      confirm_qa_schema_changes:
+        description: "Approve applying the curated SQL schema/security migrations to the isolated EAH QA database only."
+        required: true
+        type: boolean
+        default: false
+      confirm_qa_backup_restore:
+        description: "Confirm a QA-only backup was created and a restore drill was verified."
+        required: true
+        type: boolean
+        default: false
+      confirm_qa_schema_baseline:
+        description: "Confirm the canonical clean-install QA schema baseline and migration provenance were reviewed."
+        required: true
+        type: boolean
+        default: false
+      confirm_qa_owner_approval:
+        description: "Confirm explicit owner approval for this exact QA DDL run."
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   quality:
@@ -284,6 +305,9 @@ jobs:
       - name: QA database-target guard tests (no network or credentials)
         run: node --test scripts/verify-qa-db-target.test.mjs
 
+      - name: Verify read-only SQL scanner regression cases
+        run: node --test scripts/verify-rls-tests-read-only.test.mjs
+
       - name: Verify RLS regression suite is read-only
         run: node scripts/verify-rls-tests-read-only.mjs
 
@@ -340,7 +364,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: >-
-      ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && vars.EAH_RLS_TESTS_ENABLED == 'true' }}
+      ${{ github.event_name == 'workflow_dispatch'
+        && github.ref == 'refs/heads/main'
+        && inputs.confirm_qa_schema_changes == true
+        && inputs.confirm_qa_backup_restore == true
+        && inputs.confirm_qa_schema_baseline == true
+        && inputs.confirm_qa_owner_approval == true
+        && vars.EAH_RLS_TESTS_ENABLED == 'true' }}
+    environment:
+      name: eah-qa-ddl
     defaults:
       run:
         working-directory: web
@@ -452,7 +484,13 @@ jobs:
     name: Database security tests NOT RUN — QA database not enabled
     runs-on: ubuntu-latest
     if: >-
-      ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && vars.EAH_RLS_TESTS_ENABLED != 'true' }}
+      ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+        && !(github.event_name == 'workflow_dispatch'
+          && inputs.confirm_qa_schema_changes == true
+          && inputs.confirm_qa_backup_restore == true
+          && inputs.confirm_qa_schema_baseline == true
+          && inputs.confirm_qa_owner_approval == true
+          && vars.EAH_RLS_TESTS_ENABLED == 'true') }}
     steps:
       - name: Record explicit unverified status
         shell: bash
@@ -461,8 +499,8 @@ jobs:
           {
             echo "## Database security tests: NOT RUN"
             echo
-            echo "- RLS/pgTAP were not executed because the repository variable `EAH_RLS_TESTS_ENABLED` is not set to `true`."
+            echo "- Automatic push-triggered schema changes are disabled. Only a manual dispatch on main with all four explicit confirmations and `EAH_RLS_TESTS_ENABLED=true` can enter the QA DDL job."
             echo "- This is **NOT a pass**. Production data was not used."
-            echo "- Enable only after the isolated QA schema, migration sequence, backup and restore gate are ready."
-            echo "- Required configuration: `EAH_RLS_TESTS_ENABLED=true`, `EAH_QA_ALLOWED_PROJECT_REF` and the QA-only `SUPABASE_DB_URL` secret."
+            echo "- The `eah-qa-ddl` GitHub Environment must have required reviewers configured before any approved run."
+            echo "- Required configuration: `EAH_RLS_TESTS_ENABLED=true`, `EAH_QA_ALLOWED_PROJECT_REF`, the QA-only `SUPABASE_DB_URL` secret, verified QA backup/restore, and a canonical schema baseline."
           } >> "$GITHUB_STEP_SUMMARY"

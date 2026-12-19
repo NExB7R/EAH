@@ -79,6 +79,55 @@ try {
     throw new Error('The workflow pgTAP command does not exactly match the selected read-only matrix.');
   }
 
+  const dispatchInputs = [
+    'confirm_qa_schema_changes',
+    'confirm_qa_backup_restore',
+    'confirm_qa_schema_baseline',
+    'confirm_qa_owner_approval',
+  ];
+  const workflowLines = workflow.split(/\r?\n/);
+  for (const input of dispatchInputs) {
+    const inputLine = workflowLines.indexOf('      ' + input + ':');
+    if (inputLine < 0) {
+      throw new Error('The manual QA dispatch acknowledgement is missing: ' + input);
+    }
+    const inputBlock = workflowLines.slice(inputLine, inputLine + 5).join('\n');
+    if (
+      !inputBlock.includes('required: true') ||
+      !inputBlock.includes('type: boolean') ||
+      !inputBlock.includes('default: false')
+    ) {
+      throw new Error('The manual QA dispatch acknowledgement must be required, boolean, and default false: ' + input);
+    }
+  }
+
+  const rlsJob = workflow.split('  rls-tests:')[1]?.split('  database-tests-not-configured:')[0] ?? '';
+  if (
+    !rlsJob.includes("github.event_name == 'workflow_dispatch'") ||
+    !rlsJob.includes("github.ref == 'refs/heads/main'") ||
+    rlsJob.includes("github.event_name == 'push'") ||
+    !rlsJob.includes('environment:') ||
+    !rlsJob.includes('name: eah-qa-ddl')
+  ) {
+    throw new Error('The RLS DDL job must be manual-only on main and use the eah-qa-ddl environment.');
+  }
+  for (const input of dispatchInputs) {
+    if (!rlsJob.includes('inputs.' + input + ' == true')) {
+      throw new Error('The RLS DDL job is missing its explicit confirmation gate: ' + input);
+    }
+  }
+  if (!rlsJob.includes("vars.EAH_RLS_TESTS_ENABLED == 'true'")) {
+    throw new Error('The RLS DDL job is missing its repository-level disabled-by-default gate.');
+  }
+
+  const noRunJob = workflow.split('  database-tests-not-configured:')[1] ?? '';
+  if (
+    !noRunJob.includes("github.event_name == 'push'") ||
+    !noRunJob.includes("github.event_name == 'workflow_dispatch'")
+  ) {
+    throw new Error('The workflow must explicitly record the NOT RUN status for ordinary main pushes and manual runs without all approvals.');
+  }
+
   if (!workflow.includes('psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls-audit.sql')) {
     throw new Error('The standalone read-only RLS audit is missing from the workflow.');
   }

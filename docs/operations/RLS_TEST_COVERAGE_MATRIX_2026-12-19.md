@@ -71,3 +71,12 @@ These files have leading warnings in source and are excluded from the automatic 
 A successful CI scan proves only that the selected source files contain no detected DML/DDL/permission mutation commands. A successful run of these pgTAP tests would prove the asserted catalog predicates only. It does **not** prove row-level visibility across real identities, browser behavior, Storage, or complete Auth/RLS integration. Those remain **NOT VERIFIED** under the current no-fixture policy.
 
 The RLS workflow applies 46 curated schema/security patch files when enabled. That step is DDL and remains disabled until the dedicated QA project has a verified QA-only backup/restore, a canonical clean-install schema baseline, migration provenance, and explicit owner approval. Do not point it at the production EAH project.
+
+
+## Follow-up: stronger scanner and manual-only QA DDL gate (19 December 2026)
+
+The source scanner now masks SQL comments and literals, preserves line numbers, and checks forbidden statements throughout the SQL text rather than only at line starts. It detects DML/DDL/privilege changes, same-line statements, data-modifying CTEs, `SELECT INTO`, commit/locking operations, psql meta-commands, malformed lexical constructs, and selected sequence/notification/large-object/dblink side-effect functions. Eleven Node regression cases were added. This remains a conservative static guard, not a full PostgreSQL parser or a guarantee about arbitrary called functions.
+
+The RLS/pgTAP database job can run only through a manual `workflow_dispatch` on `main`, with four required boolean confirmations (all default false), the repository gate `EAH_RLS_TESTS_ENABLED=true`, and the `eah-qa-ddl` GitHub Environment. A normal push cannot run the migration sequence. Configure required reviewers on that environment before any approved DDL execution.
+
+The new scanner/workflow must pass a fresh Quality Gate before the updated guard is considered CI-verified. The previous run `50476445016` predates this follow-up and does not validate it.

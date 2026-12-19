@@ -148,3 +148,17 @@ The QA workflow remains disabled because the gated database job applies a curate
 - No database DDL/DML, no migrations, no account or fixture creation, no secret values read or changed, no hosting setting changed, and no deployment.
 
 **Final disposition:** source quality gates are green; database security verification, production boundary remediation, QA backup/restore, canonical schema baseline, repository privacy, and commercial hosting authorization are still open. Do not add the first real activity yet.
+
+
+## Follow-up — SQL safety scanner and QA DDL workflow hardening (19 December 2026)
+
+A second source-only review found that the previous read-only SQL scanner matched mutation keywords only at the beginning of a line. That was insufficient for data-modifying CTEs and multiple statements on one line. The scanner has been rewritten as a conservative lexical guard:
+
+- Masks line comments, nested block comments, quoted strings/identifiers, and dollar-quoted bodies while preserving line numbers; malformed lexical constructs fail closed.
+- Detects mutation/DDL/permission/transaction/locking tokens anywhere in SQL, including data-modifying CTEs and same-line statements; also checks `SELECT INTO`, row-share locks, psql meta-commands, and a curated set of known side-effect functions.
+- Exposes a pure scanner function so Node tests can exercise the guard without touching a database. Eleven regression cases cover CTEs, same-line SQL, DDL/grants, procedural/dynamic execution, locks, sequence/notification functions, comments/literals, psql commands and malformed input.
+- Manual lexical review of the 26 selected pgTAP files plus `rls-audit.sql` found no blocked SQL commands outside comments/literals. This is a source review, not a PostgreSQL parser or proof that arbitrary functions called by SELECT are side-effect-free; data-dependent RLS behavior remains NOT VERIFIED.
+
+The QA RLS job is now manual-dispatch-only on `main`. All four required boolean acknowledgements default to false (schema changes, QA backup/restore, canonical schema baseline, and exact owner approval); the repository variable `EAH_RLS_TESTS_ENABLED=true` is still required. The job also targets the `eah-qa-ddl` GitHub Environment. Ordinary pushes to `main` cannot enter the DDL job. Before any future invocation, the owner must configure required reviewers/protection for that environment and complete all documented QA prerequisites.
+
+**Validation status:** these changes require a fresh Quality Gate run. Earlier run `50476445016` tested the previous scanner/workflow and is not evidence for this follow-up. No QA or production SQL was executed, no database setting or repository secret was changed, and no deployment was created.

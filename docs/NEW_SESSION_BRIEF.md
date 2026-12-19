@@ -349,3 +349,11 @@ Eight no-network tests now validate direct Supabase and Session Pooler connectio
 - Synthetic account/fixture seeding and cleanup are removed or fail-closed; local E2E commands are removed; default Playwright config rejects invocation. Public Smoke runs only with a closed local Supabase target and placeholders. Twelve historical SQL seed/cleanup/registry scripts are exception-only.
 - RLS/pgTAP is **NOT RUN / NOT VERIFIED**. QA backup/restore and canonical schema baseline remain missing. Production privacy/write-boundary findings remain unresolved. No DB writes or deployments.
 - Repository is still Public. Owner must review visibility before launch.
+
+
+## Follow-up — 19 Dec 2026: source guard hardening
+
+- Read-only SQL scanner now lexically masks comments/literals, checks forbidden statements throughout SQL (including CTE/same-line statements), SELECT INTO, row/table locks, psql meta-commands and selected known side-effect functions; ten Node regression tests added.
+- QA migration/RLS job is manual-only on main with four required false-default boolean acknowledgements, repository gate `EAH_RLS_TESTS_ENABLED=true`, and GitHub Environment `eah-qa-ddl`. Pushes no longer trigger its DDL sequence. Owner must configure required reviewers on that Environment.
+- New CI run is required; prior Quality Gate 50476445016 predates these changes.
+- No SQL executed on QA/production, no Auth or app fixtures, no secret/settings changes and no deployment. Database security remains NOT RUN / NOT VERIFIED; launch remains NO-GO.
