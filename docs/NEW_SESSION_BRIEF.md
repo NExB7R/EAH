@@ -318,3 +318,13 @@ Eight no-network tests now validate direct Supabase and Session Pooler connectio
 - The synthetic Auth seeder and fixture-cleanup tool are inert fail-closed stubs; their npm commands and local E2E commands are removed. Manual E2E workflow is stop-only, with no Checkout or QA secrets. Twelve historical seed/cleanup/registry SQL files are fail-closed exceptions only; tests assert no DML/DDL remains.
 - RLS/pgTAP remains **NOT RUN / NOT VERIFIED**. QA backup/restore and clean-install baseline remain blockers. No DB writes, fake accounts, or deployments.
 - Debt remains visible: 33 ESLint warnings / 0 errors; 435-file repository Prettier baseline; 115 jscpd clones / 1,797 duplicated lines (1.90%). Repo is still Public; full history secret scan and visibility review remain.
+
+## Final verified checkpoint — 19 December 2026 (source SHA 1d4dde4)
+
+- Tested source SHA: `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`. Quality Gate [50426413456](https://github.com/NExB7R/EAH/actions/runs/50426413456), CodeQL [50426413420](https://github.com/NExB7R/EAH/actions/runs/50426413420), Invariants [50426413401](https://github.com/NExB7R/EAH/actions/runs/50426413401), full-history Gitleaks [50426413441](https://github.com/NExB7R/EAH/actions/runs/50426413441), and public no-DB Smoke [50426413465](https://github.com/NExB7R/EAH/actions/runs/50426413465) all succeeded.
+- Quality metrics: QA safety **60/60**, DB target guard **8/8**, Vitest **859/859** (147 files), Build passed, npm audit zero vulnerabilities, Knip/jscpd passed.
+- Gitleaks scanned **4,650 commits / 13.29 MB**, no leaks found; only four exact historical 2FA fixture fingerprints are allowlisted (no wildcard). Current tests generate 2FA keys in memory.
+- Debt remains visible: ESLint 33 warnings / 0 errors; 437 files in the informational repository-wide Prettier baseline; 115 jscpd clones / 1,797 lines (1.90%).
+- Synthetic account/fixture seeding and cleanup are removed or fail-closed; local E2E commands are removed; default Playwright config rejects invocation. Public Smoke runs only with a closed local Supabase target and placeholders. Twelve historical SQL seed/cleanup/registry scripts are exception-only.
+- RLS/pgTAP is **NOT RUN / NOT VERIFIED**. QA backup/restore and canonical schema baseline remain missing. Production privacy/write-boundary findings remain unresolved. No DB writes or deployments.
+- Repository is still Public. Owner must review visibility before launch.

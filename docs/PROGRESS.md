@@ -3303,3 +3303,13 @@ See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA
 - Seeder and fixture-cleanup npm commands removed; both entrypoints are fail-closed. Local E2E npm commands removed; manual E2E workflow is stop-only without Checkout or database secrets. Twelve historical SQL seed/cleanup/registry files now raise an exception only; QA tests guard against DML/DDL returning.
 - RLS/pgTAP **NOT RUN / NOT VERIFIED**. QA backup/restore and schema bootstrap are unresolved. No DB SQL, fake accounts, seed data, cleanup, production remediation, or hosting deployment.
 - Remaining debt: ESLint 33 warnings, Prettier baseline 435 files, jscpd 115 clones / 1,797 duplicated lines (1.90%). Repository Public; visibility change and full history secret scan need owner action.
+
+## Final verified checkpoint — 19 December 2026 (source SHA 1d4dde4)
+
+- Current tested source SHA: `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`.
+- Quality Gate [50426413456](https://github.com/NExB7R/EAH/actions/runs/50426413456), CodeQL [50426413420](https://github.com/NExB7R/EAH/actions/runs/50426413420), Invariants [50426413401](https://github.com/NExB7R/EAH/actions/runs/50426413401), Full Git History Secret Scan [50426413441](https://github.com/NExB7R/EAH/actions/runs/50426413441), and Public UI Smoke [50426413465](https://github.com/NExB7R/EAH/actions/runs/50426413465): **SUCCESS**.
+- QA tests **60/60**, database target guard **8/8**, Unit Tests **859/859 across 147 files**; Build passed; npm audit zero vulnerabilities; Knip and jscpd passed.
+- Full-history Gitleaks scanned **4,650 commits / 13.29 MB** with no leaks found. Four exact historical 2FA test fingerprints are the only allowlisted entries.
+- Maintenance debt: ESLint 33 warnings / 0 errors; Prettier repository baseline 437 files; jscpd 115 clones / 1,797 duplicated lines (1.90%).
+- Owner data prohibition is enforced: no fake Auth users, test activities, offers, fixtures, Seeders, Cleanup, or account-driven E2E. Twelve legacy SQL files fail closed. Public UI Smoke is isolated from Supabase.
+- RLS/pgTAP remains NOT RUN / NOT VERIFIED. QA backup/restore and clean schema baseline absent; production boundary findings unresolved; repo remains Public. No database writes, production changes, or deployments.

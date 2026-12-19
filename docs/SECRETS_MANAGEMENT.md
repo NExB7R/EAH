@@ -69,3 +69,11 @@ The manual GitHub Actions workflow uses a dedicated GitHub Environment named `ea
 - `EAH_BACKUP_AGE_RECIPIENT`: the public age encryption recipient. This is not a private key, but keep its use scoped to the backup environment.
 
 The corresponding age **private identity** must remain under the owner's control and must never be stored in GitHub, Actions secrets, the repository, or artifacts. The workflow is manual-only, uploads ciphertext/checksum only, and does not perform database writes. Since the repository is public, never upload plaintext SQL or an unencrypted archive as an Actions artifact.
+
+## Full Git history secret scan — 19 December 2026
+
+A full-history Gitleaks workflow is now part of the repository. It checks out all refs with `fetch-depth: 0`, downloads a pinned Gitleaks 8.30.1 release, verifies its SHA-256 checksum, scans all reachable commits with redaction, and does not upload or retain a SARIF artifact.
+
+Latest verified scan on source SHA `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`: **4,650 commits / 13.29 MB; no leaks found**. The only `.gitleaksignore` entries are four exact commit/file/rule/line fingerprints from historical 2FA unit-test fixtures. The test suite enforces exactly these four entries and forbids wildcards. Those old test constants were replaced in the current tree with in-memory generated keys and a short explicit mock value.
+
+This scan result does not replace the requirement to keep the workflow enabled or to rotate any independently confirmed exposed credential. Repository visibility remains Public and still needs owner review.
