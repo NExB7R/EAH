@@ -315,6 +315,6 @@ Eight no-network tests now validate direct Supabase and Session Pooler connectio
 
 - Main HEAD at checkpoint: `aa3ad6b6a4071510fe26f7f8e8a74123f3eb39a2`; tested code SHA: `6c7ffe85a51bcfc1d0db3503763d6e62315f3800` (documentation-only follow-up is on top).
 - Quality Gate, CodeQL, Invariants, and Context Map passed. QA tests **55/55**, DB target guard **8/8**, and Unit Tests **859/859** across 147 files. Build passed; npm audit zero vulnerabilities; Knip and jscpd passed.
-- The synthetic Auth seeder is removed and its npm command removed; local E2E commands removed; manual E2E workflow blocks before Checkout and has no QA secrets. Eleven historical seed/cleanup/registry SQL files are fail-closed exceptions only; tests assert no DML/DDL remains.
+- The synthetic Auth seeder and fixture-cleanup tool are inert fail-closed stubs; their npm commands and local E2E commands are removed. Manual E2E workflow is stop-only, with no Checkout or QA secrets. Twelve historical seed/cleanup/registry SQL files are fail-closed exceptions only; tests assert no DML/DDL remains.
 - RLS/pgTAP remains **NOT RUN / NOT VERIFIED**. QA backup/restore and clean-install baseline remain blockers. No DB writes, fake accounts, or deployments.
 - Debt remains visible: 33 ESLint warnings / 0 errors; 435-file repository Prettier baseline; 115 jscpd clones / 1,797 duplicated lines (1.90%). Repo is still Public; full history secret scan and visibility review remain.
