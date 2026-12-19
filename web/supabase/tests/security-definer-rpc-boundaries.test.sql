@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(53);
+SELECT plan(54);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -170,6 +170,13 @@ SELECT ok(
   position('least(coalesce(p_days, 7), 365)' IN lower(pg_get_functiondef('public.merchant_business_report(uuid, integer)'::regprocedure))) > 0
   AND position('make_interval(days => v_days)' IN pg_get_functiondef('public.merchant_business_report(uuid, integer)'::regprocedure)) > 0,
   'merchant report clamps requested history to 1-365 days'
+);
+
+-- Nullable owner IDs must fail closed: NULL is not equal to any caller.
+SELECT ok(
+  position('v_owner IS DISTINCT FROM v_user_id' IN
+    pg_get_functiondef('public.reply_to_review(uuid, text)'::regprocedure)) > 0,
+  'review replies require a non-null owner matching the authenticated caller'
 );
 
 -- Chat and message writes remain behind the validated start_chat RPC.
