@@ -3,31 +3,15 @@
 -- The primary EAH database is never a QA target; no same-project exception is allowed.
 BEGIN;
 
--- Boolean-only parent visibility helper. It reveals no owner or business columns
--- and is used by child-table policies after authenticated direct parent reads
--- are removed. Pin search_path and limit callers to the roles that evaluate RLS.
-CREATE OR REPLACE FUNCTION public.is_public_non_qa_business(p_business_id uuid)
-RETURNS boolean
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = pg_catalog, public
-AS $function$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.businesses AS b
-    WHERE b.id = p_business_id
-      AND b.is_published IS TRUE
-      AND b.slug NOT ILIKE 'demo-%'
-      AND b.slug NOT ILIKE 'qa-test-%'
-      AND b.slug NOT ILIKE 'eah-qa-test-%'
-  );
-$function$;
-
-REVOKE ALL PRIVILEGES ON FUNCTION public.is_public_non_qa_business(uuid)
-  FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.is_public_non_qa_business(uuid)
-  TO anon, authenticated;
+-- The private helper is installed by the preceding canonical migration.
+-- Never create a public-schema RPC for the parent visibility predicate.
+DO $$
+BEGIN
+  IF to_regprocedure('private.is_public_non_qa_business(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'private.is_public_non_qa_business(uuid) must exist before applying this boundary';
+  END IF;
+END
+$$;
 
 -- Keep direct parent-table access anonymous-only: authenticated customers use the
 -- public search RPC and server-side public data layer; owners/admins retain scoped policies.
@@ -54,7 +38,7 @@ USING (
   is_published = true
   AND (starts_at IS NULL OR starts_at <= now())
   AND (ends_at IS NULL OR ends_at >= now())
-  AND public.is_public_non_qa_business(offers.business_id)
+  AND private.is_public_non_qa_business(offers.business_id)
 );
 
 -- Preserve owner/admin access, but do not let the public branch bypass the parent boundary.
@@ -68,7 +52,7 @@ USING (
     is_published = true
     AND (starts_at IS NULL OR starts_at <= now())
     AND (ends_at IS NULL OR ends_at >= now())
-    AND public.is_public_non_qa_business(offers.business_id)
+    AND private.is_public_non_qa_business(offers.business_id)
   )
   OR EXISTS (
     SELECT 1
@@ -89,7 +73,7 @@ FOR SELECT
 TO anon, authenticated
 USING (
   is_published = true
-  AND public.is_public_non_qa_business(business_media.business_id)
+  AND private.is_public_non_qa_business(business_media.business_id)
 );
 
 -- Authenticated owners/admins retain private media access; the public branch stays scoped.
@@ -101,7 +85,7 @@ TO authenticated
 USING (
   (
     is_published = true
-    AND public.is_public_non_qa_business(business_media.business_id)
+    AND private.is_public_non_qa_business(business_media.business_id)
   )
   OR EXISTS (
     SELECT 1
@@ -123,7 +107,7 @@ TO anon, authenticated
 USING (
   is_public = true
   AND method_type = ANY (ARRAY['facebook'::text, 'instagram'::text, 'website'::text])
-  AND public.is_public_non_qa_business(business_contact_methods.business_id)
+  AND private.is_public_non_qa_business(business_contact_methods.business_id)
 );
 
 COMMIT;
