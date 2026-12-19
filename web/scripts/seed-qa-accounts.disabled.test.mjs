@@ -61,6 +61,7 @@ test('all legacy seed SQL files fail closed without database writes', () => {
     '../../docs/seeds/cleanup.sql',
     '../../docs/seeds/demo-businesses.sql',
     '../../docs/qa/2026-10-30-qa-seed.sql',
+    '../../docs/qa/cleanup-demo-data.sql',
     '../../docs/qa/fixture-registry.sql',
   ]
 
@@ -69,7 +70,7 @@ test('all legacy seed SQL files fail closed without database writes', () => {
     const sql = readFileSync(sqlPath, 'utf8')
 
     assert.match(sql, /DO \$eah_owner_policy\$/)
-    assert.match(sql, /RAISE EXCEPTION 'EAH (?:historical seed(?: or cleanup)? SQL|QA SQL) is disabled by owner policy/)
+    assert.match(sql, /RAISE EXCEPTION 'EAH (?:historical seed(?: or cleanup)? SQL|QA SQL|demo\/QA cleanup SQL) is disabled by owner policy/)
     assert.match(sql, /\$eah_owner_policy\$;/)
     assert.doesNotMatch(sql, /\b(?:INSERT\s+INTO|UPDATE\s+\w|DELETE\s+FROM|CREATE\s+TABLE|ALTER\s+TABLE)\b/i)
   }
