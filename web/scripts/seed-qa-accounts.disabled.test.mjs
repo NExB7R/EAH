@@ -4,8 +4,10 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-test('synthetic QA account seeder exits before accessing Supabase', () => {
+test('synthetic QA seeder command is removed and direct execution is inert', () => {
   const scriptPath = fileURLToPath(new URL('./seed-qa-accounts.mjs', import.meta.url))
+  const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.equal(packageJson.scripts?.['qa:seed:accounts'], undefined)
   const env = { ...process.env }
 
   for (const key of [
