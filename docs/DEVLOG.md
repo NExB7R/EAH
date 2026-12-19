@@ -518,7 +518,7 @@
 ## [2026-12-19] Read-only launch/security recheck
 
 - Verified the latest code checkpoint and its successful Actions runs; current main is one docs-only commit ahead of that source SHA.
-- Read-only production catalog inspection reconfirmed the already documented direct-read and chat-write boundary findings. The live migration history still ends at `20261111110948`; later application migrations in Git remain unapplied/unverified.
+- Read-only production catalog inspection reconfirmed the already documented direct-read and chat-write boundary findings. The live migration history still ends at `20261211110948`; later application migrations in Git remain unapplied/unverified.
 - Current Advisor categories/counts and QA connector-access limitations are recorded in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`. SECURITY DEFINER and no-policy notices are explicitly classified; no blanket grant or policy changes were proposed.
 - The repository remains Public; the GitHub integration could not inspect branch-protection settings. Owner-side Settings review remains required.
 - No production/QA DB write, migration, synthetic account/fixture, secret/configuration change or deployment occurred. First real activity remains NO-GO.
@@ -537,3 +537,10 @@
 - Metadata-only variable inventory (decryption disabled) shows Preview has the QA URL, publishable key and allow-list, but no QA Service Role key. The only `SUPABASE_SERVICE_ROLE_KEY` record is Production-only.
 - `preview-safety.ts` and `next.config.ts` deliberately reject Preview builds without the QA-only server key. Keep this fail-closed guard. Add a QA key only after QA bootstrap, directly in Preview scope; never copy the Production key.
 - Other provider secret names exist across scopes, but values were not decrypted/compared, so separation is unverified. No variable was changed or decrypted.
+
+
+## [2026-12-19] Live migration and pgTAP data-safety correction
+
+- Re-read the production migration ledger through Supabase: 104 recorded versions, latest `20261211110948`. Exactly nine later timestamped application migrations in Git remain absent from that ledger.
+- Static code review found public discovery and AI public projections use the server-only service client; owner/admin direct reads remain scoped. The staged anon-only parent policy is consistent with these callsites, but runtime/QA verification remains outstanding.
+- Two staged pgTAP tests insert synthetic business/branch/location rows inside rollback transactions. Under the owner's no-fixture/no-fake-activity prohibition they must not be executed as written; redesign without application data writes before any approved QA run.
