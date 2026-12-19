@@ -275,3 +275,15 @@ These are source fixes already present and listed in the gated QA sequence, not 
 
 
 A targeted trigger catalog check on the same Production tables found only `trg_on_new_message` on `messages`, an **AFTER INSERT** notification/unread-counter trigger. No message UPDATE trigger was present to validate sender ownership, make message bodies immutable, or reconcile unread/last-message projections after direct updates. This reinforces the need to revoke browser-role UPDATE and keep supported transitions in narrowly scoped server/RPC paths; it is not evidence that any existing message row was altered (the table currently has zero chat rows).
+
+
+### QA/demo child-resource read-boundary recheck — 20 December 2026
+
+The production table grants and policies were rechecked to distinguish stored QA rows from actual direct API visibility:
+
+- `businesses`, `business_branches`, and `business_locations` have RLS enabled and no table-level SELECT grant for `anon` or `authenticated`; the corresponding public/owner policies do not independently grant SQL SELECT.
+- `business_media` and `offers` retain browser SELECT grants, but their public SELECT policies require a published row whose parent passes `private.is_public_non_qa_business(business_id)`. That helper requires `is_published IS TRUE` and rejects `demo-`, `qa-test-`, and `eah-qa-test-` slug prefixes.
+- `business_contact_methods` retains SELECT grants, but the public policy is limited to `facebook`, `instagram`, and `website` methods with `is_public IS TRUE` and the same parent visibility helper. Owner/admin reads are separate.
+- Direct branch/location SELECT remains unavailable to browser roles; application-side reads therefore depend on the reviewed server/service path and its explicit parent filtering.
+
+This is a catalog/policy review, not a full end-to-end browser/RLS run. It supports that the 50 published QA/demo parent rows are not automatically exposed through these child-table public SELECT policies. The chat path remains a separate exception: current direct chat INSERT and the live `start_chat` RPC do not enforce the non-QA parent helper.
