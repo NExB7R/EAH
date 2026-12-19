@@ -8,6 +8,18 @@ The catalog suite now plans 87 read-only assertions. A fresh SELECT-only product
 
 Supabase Advisor review returned no critical security/performance findings or health warnings at the queried threshold. Five anonymous SECURITY DEFINER warnings were reviewed as policy booleans and bounded public discovery RPCs; 43 authenticated SECURITY DEFINER functions remain for per-function review, alongside 114 multiple-permissive-policy overlaps and disabled leaked-password protection.
 
+## Latest production RPC and chat-write findings — 19 December 2026
+
+Fresh read-only Production inspection confirms the 9 source migrations after `20261211110948` remain unrecorded. Five of them address additional high-priority live gaps:
+
+- Direct INSERT/UPDATE remains granted to `authenticated` on `chats` and `messages`; permissive participant RLS policies allow direct row writes, including a chat against any supplied business ID. 50 published businesses currently have demo/QA-prefixed slugs. `20261216122000_make_chat_writes_rpc_only.sql` revokes these direct browser-role writes.
+- `start_chat` still checks publication only, has no demo/QA prefix filters, and uses SELECT-then-INSERT although the unique chat key exists. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds QA exclusions and invitation locks; `20261216123000_make_start_chat_idempotent_under_concurrency.sql` adds ON CONFLICT/row-lock reuse.
+- `review_promo_post` does not require status=pending before granting the subscription extension; repeated approval can re-extend an active subscription. `20261216120000_make_promo_post_review_transition_idempotent.sql` makes the state transition single-use.
+- Invitation accept/reject lack row locks in the live definitions; the 11 November migration locks and conditionally updates pending invitations.
+- `merchant_business_report` lacks a maximum period in production; `20261216121000_bound_merchant_business_report_period.sql` limits it to 365 days.
+
+The selected read-only SECURITY DEFINER regression suite already contains catalog assertions for these contracts and passed the source-only Quality Gate on `43b5485`; the database job remains SKIPPED / NOT RUN. No chats, messages, referral, promo, subscription, or invitation rows were created or changed. Do not apply the existing source migrations until the dedicated QA backup/restore and canonical schema baseline are verified and the manual DDL gate is explicitly approved.
+
 
 **Date:** 16 December 2026  
 **Scope:** project provisioning and read-only verification only.  

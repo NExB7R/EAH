@@ -95,3 +95,20 @@ The source scanner now masks SQL comments and literals, preserves line numbers, 
 The RLS/pgTAP database job can run only through a manual `workflow_dispatch` on `main`, with four required boolean confirmations (all default false), the repository gate `EAH_RLS_TESTS_ENABLED=true`, and the `eah-qa-ddl` GitHub Environment. A normal push cannot run the migration sequence. Configure required reviewers on that environment before any approved DDL execution.
 
 The strengthened scanner/workflow and updated 87-assertion catalog source passed the Quality Gate on `43b5485` (`50528658700`). The database suite itself remains SKIPPED / NOT RUN; the catalog assertions have not been executed against a database.
+
+
+## Live production drift found after source CI — 19 December 2026
+
+The selected `security-definer-rpc-boundaries.test.sql` already asserts the correct future behavior for the high-impact RPC paths listed below. The assertions passed source-only scanner/Quality Gate checks on `43b5485`, but they have **not** been run against a database because RLS/pgTAP is SKIPPED / NOT RUN.
+
+| Live production finding (read-only verification) | Existing source migration | Catalog assertions already present |
+|---|---|---|
+| Direct authenticated INSERT/UPDATE on `chats` and `messages`; participant policies still allow direct writes | `20261216122000_make_chat_writes_rpc_only.sql` | Authenticated/anon browser-role grants are expected false; service-role writes remain true |
+| `start_chat` lacks QA/demo slug exclusions and uses SELECT-then-INSERT | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` + `20261216123000_make_start_chat_idempotent_under_concurrency.sql` | Published/non-QA guards; unique (business, customer) index; ON CONFLICT + row lock |
+| `review_promo_post` can replay an approval and extend the subscription again | `20261216120000_make_promo_post_review_transition_idempotent.sql` | Only pending rows transition; benefit follows successful transition |
+| Partner accept/reject functions lack row locks and pending-state transition checks | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` | Both invitation functions must contain FOR UPDATE |
+| `merchant_business_report` accepts unbounded historical periods | `20261216121000_bound_merchant_business_report_period.sql` | Period clamped to 1–365 days |
+
+The live chat/message policies involved are `chats_customer_insert`, `messages_chat_insert`, `chats_participants_update`, and `messages_chat_update`. A read-only count found 50 published activities with demo/QA slug prefixes; the direct chat INSERT policy itself does not enforce publication or QA exclusions. This is why RPC-level checks alone are insufficient while direct table grants remain.
+
+All five source migrations remain absent from the production migration ledger (latest recorded version `20261211110948`). No migration was applied to Production or QA. The QA backup/restore, canonical schema baseline, exact migration provenance and owner-approved manual DDL workflow remain prerequisites.

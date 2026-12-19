@@ -584,3 +584,13 @@
 - RLS/pgTAP remains SKIPPED / NOT RUN; the 87 catalog assertions were not executed against any database. The Supabase CLI needed to generate the corresponding QA migration was unavailable; no migration file was fabricated or applied.
 - Supabase Advisors showed no critical security/performance issues or health warnings at the queried thresholds. Warnings remain for 5 anon SECDEF functions (reviewed as required RLS/admin booleans and scoped public discovery RPCs), 43 authenticated SECDEF functions requiring individual review, 114 multiple-permissive-policy overlaps, and disabled leaked-password protection. No blanket revokes or setting changes were made.
 - Repo privacy, Vercel Hobby/commercial eligibility, missing QA Preview Service Role key, QA backup/restore and clean schema baseline remain launch blockers. No deployment, credentials, Auth data, application rows or Storage objects were changed.
+
+
+---
+
+## 2026-12-19 — Authenticated chat and RPC boundary recheck
+
+- Fresh read-only production check: authenticated has direct INSERT/UPDATE grants on chats/messages. Existing RLS policies let registered participants create their own chat against any supplied business_id, insert messages in that chat, and update chat/message rows in conversations they participate in. 50 published demo/QA-prefixed businesses remain in Production; the direct chat insert policy does not check publication or QA state. Anonymous DML grants are absent.
+- The live start_chat RPC only checks is_published and uses SELECT-then-INSERT; valid unique chat key exists but concurrent first contact may return a uniqueness error. It also lacks the QA/demo prefix guard from 20261211115000 and the ON CONFLICT reuse in 20261216123000.
+- The live review_promo_post RPC can replay a prior approval and extend active subscriptions by another 15 days; 20261216120000 makes the pending-state transition single-use. Live partner invitation accept/reject functions lack row locks; 20261211115000 locks and rechecks pending. merchant_business_report has no upper p_days bound; 20261216121000 clamps to 365.
+- The read-only catalog assertions for these contracts already exist in security-definer-rpc-boundaries.test.sql; no duplicate assertions were added. The CI source check passed on 43b5485 but database RLS/pgTAP remains SKIPPED / NOT RUN. No rows were created or changed.
