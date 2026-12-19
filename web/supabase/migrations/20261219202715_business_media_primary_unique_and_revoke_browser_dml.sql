@@ -21,12 +21,37 @@ BEGIN
 END;
 $$;
 
-CREATE UNIQUE INDEX business_media_one_published_primary_per_business
+CREATE UNIQUE INDEX IF NOT EXISTS business_media_one_published_primary_per_business
   ON public.business_media (business_id, media_type)
   WHERE is_published IS TRUE
     AND media_type IN ('logo', 'cover');
 
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, MAINTAIN
+  ON TABLE public.business_media
+  FROM anon, authenticated;
+
+-- Column-level grants are independent of table-level grants. Revoke them
+-- explicitly so browser roles cannot retain INSERT/UPDATE on individual fields.
+REVOKE INSERT (
+    id,
+    business_id,
+    media_type,
+    storage_path,
+    alt_text,
+    sort_order,
+    is_published,
+    created_at
+  ),
+  UPDATE (
+    id,
+    business_id,
+    media_type,
+    storage_path,
+    alt_text,
+    sort_order,
+    is_published,
+    created_at
+  )
   ON TABLE public.business_media
   FROM anon, authenticated;
 
