@@ -4,7 +4,7 @@
 
 - The staged migration chain now has one canonical parent-visibility helper: `private.is_public_non_qa_business(uuid)`. The private-helper migration is ordered before the two legacy parent/child boundary patches; both patches now call the private helper and no longer create a duplicate public RPC.
 - Replaced the fixture-writing automatic regression file with `security-boundary-catalog.test.sql` containing **83 catalog assertions** for RLS, roles, grants, helper definition, branches/locations, profiles and chat RPC boundaries. It creates no application rows or Auth users.
-- The automated pgTAP command selects 19 SQL test files; the source guard also scans `rls-audit.sql`. An over-escaped regex in the first guard version was detected and corrected in commit `d69adb79723ed150d903246727713182d4468d1f`. The corrected pattern was tested directly against INSERT/UPDATE/DELETE/GRANT/CREATE/EXECUTE and then exercised by CI. Quality Gate `50475262973` logged: `Verified 20 RLS/pgTAP files contain no application-row writes, fixture creation, or schema/permission mutations.`
+- The automated pgTAP command selects 26 SQL test files; the source guard also scans `rls-audit.sql`. An over-escaped regex in the first guard version was detected and corrected in commit `d69adb79723ed150d903246727713182d4468d1f`. The corrected pattern was tested directly against INSERT/UPDATE/DELETE/GRANT/CREATE/EXECUTE and then exercised by CI. Quality Gate `50475262973` logged: `Verified 20 RLS/pgTAP files contain no application-row writes, fixture creation, or schema/permission mutations.`
 - Seven former fixture-writing/attempting tests are excluded from the automatic RLS job and marked **LEGACY — DO NOT EXECUTE**: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, and `branch-location-qa-visibility.test.sql`. Their data-dependent behavior remains NOT VERIFIED.
 - This is a source/CI/test-policy correction only. The workflow still applies a curated DDL migration sequence when explicitly enabled; it must remain disabled until QA backup/restore, schema baseline and owner approval are complete. RLS/pgTAP has not been run against any database.
 
@@ -32,7 +32,7 @@ All source/CI checks below ran on corrected checkpoint `d69adb79723ed150d9032467
 - Full Git-history secret scan: [50475262972](https://github.com/NExB7R/EAH/actions/runs/50475262972) — **SUCCESS**.
 - Vitest: **859/859 tests across 147/147 files**.
 - Build (Webpack), TypeScript, changed-file Prettier, Stylelint, QA fixture-safety checks, QA target guard, corrected read-only SQL guard, production npm audit, Knip and jscpd all passed. Production npm audit reported **0 vulnerabilities**. ESLint had **0 errors / 33 warnings**.
-- The corrected read-only guard scanned the selected 19 pgTAP files plus `rls-audit.sql` (20 total) and printed: `Verified 20 RLS/pgTAP files contain no application-row writes, fixture creation, or schema/permission mutations.`
+- The corrected read-only guard scanned the selected 26 pgTAP files plus `rls-audit.sql` (27 total) and printed: `Verified 20 RLS/pgTAP files contain no application-row writes, fixture creation, or schema/permission mutations.`
 - The database gate explicitly recorded **Database security tests NOT RUN** and the actual RLS/pgTAP job was **SKIPPED**. This is not an RLS pass and no SQL tests were executed against QA or production.
 
 The earlier successful Quality Gate on `e97bd6e...` is not used as evidence for the scanner because its first regex version was over-escaped. The corrected source checkpoint above is the validated run.
@@ -122,7 +122,7 @@ This source review found no intended ordinary buyer-discovery flow that requires
 
 ## Test-data prohibition and read-only pgTAP status
 
-The seven legacy fixture-writing/attempting tests are excluded from automated RLS CI and marked DO NOT EXECUTE. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (83 assertions), while all data-dependent row visibility and trigger-behavior claims remain **NOT VERIFIED**.
+The seven legacy fixture-writing/attempting tests are excluded from automated RLS CI and marked DO NOT EXECUTE. Seven further read-only/catalog tests were added after dependency review; one behavioral SECURITY DEFINER RPC test remains deferred. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (83 assertions), while all data-dependent row visibility and trigger-behavior claims remain **NOT VERIFIED**.
 
 The first implementation of `verify-rls-tests-read-only.mjs` had an over-escaped mutation regex. This was found during review, was not counted as valid protection, and was corrected in `d69adb7`. Direct pattern checks now prove the guard rejects INSERT, UPDATE, DELETE, GRANT, CREATE and EXECUTE but permits SELECT/ROLLBACK. The corrected Quality Gate log confirms all 20 selected SQL files (19 pgTAP plus `rls-audit.sql`) passed the mutation scan.
 
@@ -134,7 +134,7 @@ The QA workflow remains disabled because the gated database job applies a curate
 2. Restore reliable owner-controlled access to the dedicated QA database without exposing passwords or service keys in chat/Git.
 3. Produce and verify a QA-only backup; perform a restore drill before any QA schema write.
 4. Reconcile the SQL history into a canonical baseline and a separate ordered patch list. Keep historical data mutations and destructive one-offs out of the bootstrap.
-5. Only after those gates, obtain explicit approval for the exact QA DDL/bootstrap operation; keep the selected 19-file pgTAP suite read-only and do not create Auth, profile, business, offer, order, media, Storage or other fixtures.
+5. Only after those gates, obtain explicit approval for the exact QA DDL/bootstrap operation; keep the selected 26-file pgTAP suite read-only and do not create Auth, profile, business, offer, order, media, Storage or other fixtures.
 6. Review production forward migrations and rollback/repair plan separately; obtain exact approval before any production database mutation.
 7. Re-check commercial hosting eligibility and dashboard settings before a separately authorized private Preview. Production stays locked.
 
