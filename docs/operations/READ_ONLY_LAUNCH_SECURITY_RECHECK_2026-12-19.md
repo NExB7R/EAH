@@ -1,0 +1,80 @@
+# EAH — Read-only launch and database security recheck
+
+**Date:** 19 December 2026  
+**Repository:** `NExB7R/EAH`  
+**Branch:** `main`  
+**Current main HEAD:** `ed2206cc68f0af3908319050600162565abc6cee`  
+**Latest application-code checkpoint:** `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`  
+**Scope:** GitHub and Supabase metadata/catalog reads plus read-only SQL inspection. No schema or data changes.
+
+## Decision
+
+**NO-GO remains in force for the first real activity, public release, or a Vercel Preview deployment.**
+
+The application-code checkpoint has a successful Quality Gate, CodeQL, Invariants, full-history secret scan, and isolated public UI smoke. The only commit between that tested source SHA and current `main` is documentation-only; no application source changed after the tested checkpoint.
+
+## Verified source and CI state
+
+- Quality Gate: [50426413456](https://github.com/NExB7R/EAH/actions/runs/50426413456) — SUCCESS.
+- CodeQL: [50426413420](https://github.com/NExB7R/EAH/actions/runs/50426413420) — SUCCESS.
+- Invariants: [50426413401](https://github.com/NExB7R/EAH/actions/runs/50426413401) — SUCCESS.
+- Full Git-history secret scan: [50426413441](https://github.com/NExB7R/EAH/actions/runs/50426413441) — SUCCESS; 4,650 commits / 13.29 MB scanned, no leaks found.
+- Public UI Smoke without a database: [50426413465](https://github.com/NExB7R/EAH/actions/runs/50426413465) — SUCCESS.
+- Quality counts recorded for the tested SHA: 60/60 QA-safety checks, 8/8 QA DB-target validator checks, and 859/859 unit tests across 147 files. Build and dependency audit passed.
+- The RLS/pgTAP job remains deliberately **NOT RUN / NOT VERIFIED**. The green source-code Quality Gate must not be represented as a database security pass.
+
+## Fresh read-only production findings
+
+The live production migration history currently ends at `20261111110948`. Nine later application migrations are present in Git but are not recorded as applied in the live history. The existing migration and QA runbooks already list these as pending/unverified; filenames in Git are not proof of application.
+
+A read-only catalog query reconfirmed that the previously documented parent/child visibility and chat-write boundaries remain broader in production than the current source migration proposals intend. The corresponding source migrations and regression tests exist, but have not been proven on a bootstrapped QA database or applied to production. The live chat RPC definition also remains behind the newer source proposal.
+
+Supabase Advisor, rechecked on 19 December, reports:
+- 5 `SECURITY DEFINER` functions executable by `anon`;
+- 43 such functions executable by `authenticated`;
+- leaked-password protection disabled;
+- 8 tables with RLS enabled but no policy;
+- 114 multiple-permissive-policy warnings, 3 unindexed foreign keys, and 69 unused-index notices.
+
+These are different classes of findings. The SECURITY DEFINER results require per-signature body, caller, grants, ownership, and test review; they are **not proof that every listed function is exploitable**. RLS-enabled tables with no policy are deny-by-default for ordinary API roles and are not automatically exposures. Do not revoke grants or add policies in bulk. Preserve the least-privilege contract and verify server-side callers first.
+
+All 85 public application tables returned by the metadata tool had RLS enabled. This fact does not establish that every policy or grant is correct.
+
+## QA environment and backup
+
+The separate `eah-qa` project is listed in Supabase project inventory, but the live database tools could not authenticate to its SQL endpoint during this recheck; one request returned a database password-authentication failure and the Advisor endpoint reported a hibernation/unavailable status. This tool-session result is **not** proof that the project has been deleted or permanently paused. It means its present schema state could not be re-verified in this session.
+
+The QA project remains blocked by the previously documented prerequisites:
+1. A QA-specific private backup with checksums and a documented restore drill.
+2. A canonical, reproducible schema baseline built from reconciled migration provenance.
+3. An approved, ordered security migration sequence on QA.
+4. Transaction-local, rollback-only RLS/pgTAP checks under the required role/JWT contexts.
+
+The existing `qa:backup:prelaunch` script and encrypted workflow are explicitly scoped to the primary EAH project. They must not be repurposed for QA or used to make EAH a test target. The 46-file CI patch list and the scenario-specific QA runbook are not a clean-install schema baseline. Do not replay all 141 SQL files alphabetically.
+
+The owner's 19 December prohibition remains absolute: no synthetic Auth users, fake activities/offers/orders, fixtures, Seeder, Cleanup, or account-creating E2E. A database transaction rollback does not undo Auth, Storage, or external side effects.
+
+## Hosting and repository controls
+
+- GitHub still reports the repository as **Public**. The full-history secret scan passed, but that does not remove the need for the owner to change repository visibility and review access from GitHub Settings.
+- The GitHub integration could not read the branch-protection endpoint (403: integration access not granted); current protection/ruleset state is therefore **not re-verified** in this check.
+- No Vercel or Netlify deployment, Preview, promotion, setting, DNS, billing, or secret change was made. Existing Vercel commercial-plan and preview gates remain in their operations runbooks; re-check the provider dashboard before any authorized deployment.
+
+## Safe next sequence
+
+1. Change the repository to private in GitHub Settings and review collaborators, Actions, environments, and artifacts.
+2. Restore reliable owner-controlled access to the dedicated QA database without exposing passwords or service keys in chat/Git.
+3. Produce and verify a QA-only backup; perform a restore drill before any QA schema write.
+4. Reconcile the SQL history into a canonical baseline and a separate ordered patch list. Keep historical data mutations and destructive one-offs out of the bootstrap.
+5. Only after those gates, obtain explicit approval for the exact QA migration/bootstrap operation; run RLS/pgTAP with rollback-only test data and no Auth/Storage/external writes.
+6. Review production forward migrations and rollback/repair plan separately; obtain exact approval before any production database mutation.
+7. Re-check commercial hosting eligibility and dashboard settings before a separately authorized private Preview. Production stays locked.
+
+## Actions taken in this recheck
+
+- Read-only GitHub repository, commit, workflow-run, and source-file inspection.
+- Read-only Supabase project, migration-history, table metadata, Advisor, and catalog inspection.
+- Confirmed that the source test checkpoint and latest documentation-only HEAD differ only in four documentation files.
+- No database DDL/DML, no migrations, no account or fixture creation, no secrets read or changed, no hosting setting changed, and no deployment.
+
+**Final disposition:** source quality gates are green; database security verification, production boundary remediation, QA backup/restore, canonical schema baseline, repository privacy, and commercial hosting authorization are still open. Do not add the first real activity yet.
