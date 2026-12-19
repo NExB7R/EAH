@@ -1,3 +1,4 @@
+-- DEFERRED — DO NOT EXECUTE: invokes SECURITY DEFINER RPCs with sentinel identities; review every function body and side effect before any execution.
 -- Regression coverage for target-identity checks in badge and verification SECURITY DEFINER RPCs.
 -- All calls use sentinel UUIDs and the enclosing transaction is rolled back.
 BEGIN;
