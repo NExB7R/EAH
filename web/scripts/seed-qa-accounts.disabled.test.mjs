@@ -71,3 +71,15 @@ test('all legacy seed SQL files fail closed without database writes', () => {
     assert.doesNotMatch(sql, /\b(?:INSERT\s+INTO|UPDATE\s+\w|DELETE\s+FROM|CREATE\s+TABLE|ALTER\s+TABLE)\b/i)
   }
 })
+
+test('secret history workflow scans all fetched refs with redaction and no artifact upload', () => {
+  const workflowPath = new URL('../../.github/workflows/secret-history-scan.yml', import.meta.url)
+  const workflow = readFileSync(workflowPath, 'utf8')
+
+  assert.match(workflow, /fetch-depth: 0/)
+  assert.match(workflow, /git --log-opts="--all" --redact/)
+  assert.match(workflow, /--report-format=sarif/)
+  assert.match(workflow, /--exit-code=1/)
+  assert.match(workflow, /Potential findings: \\$findings/)
+  assert.doesNotMatch(workflow, /actions\\/upload-artifact|GITLEAKS_ENABLE_UPLOAD_ARTIFACT/)
+})
