@@ -1,3 +1,6 @@
+-- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
+-- It inserts synthetic businesses to test row visibility inside a rollback transaction.
+-- Use security-boundary-catalog.test.sql for policy/grant metadata checks; row visibility remains unverified.
 -- Direct parent-table reads must not leak synthetic activities to any public/session role.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
