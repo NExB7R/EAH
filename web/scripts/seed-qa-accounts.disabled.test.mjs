@@ -132,8 +132,8 @@ test('Knip skips only the disabled Playwright config and historical E2E specs', 
 
   assert.deepEqual(config.playwright, { config: [], entry: [] })
   assert.ok(config.ignoreFiles.includes('e2e/**'))
-  assert.ok(config.ignoreFiles.includes('playwright.config.ts'))
-  assert.ok(config.ignoreFiles.includes('playwright.public-smoke.config.ts'))
+  assert.ok(!config.ignoreFiles.includes('playwright.config.ts'))
+  assert.ok(!config.ignoreFiles.includes('playwright.public-smoke.config.ts'))
   assert.ok(!config.ignoreFiles.includes('app/**'))
   assert.ok(!config.ignore.includes('app/**'))
 })
