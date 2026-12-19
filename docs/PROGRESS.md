@@ -3263,3 +3263,12 @@ See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/QA
 - Prettier لكامل المستودع ما زال يبلغ عن formatting debt قديم غير حاجب؛ فحص الملفات المعدّلة ناجح. jscpd أبلغ عن 95 clone.
 - **حدّ غير مغلق:** هذا تحقق وقتي من حالة المساحة وليس حجزًا ذريًا للسعة أو منعًا مضمونًا لاعتمادات متزامنة؛ يتطلب ذلك معاملة/قيد قاعدة بيانات واختبارات RLS/pgTAP على قاعدة QA مستقلة. Playwright والمعاينة الخاصة لم يُختبرا.
 - SHA الكود: `93fff56e56eb5c00a683535ac6ee407e67a8498a`. لم تحدث كتابة DB أو تغييرات استضافة أو نشر.
+
+
+## QA database-target validator — 19 December 2026
+
+- Added `web/scripts/verify-qa-db-target.mjs`; the Quality workflow uses it before any optional DB migration/pgTAP operation.
+- Added eight no-network Node tests for direct Supabase endpoints, Session Pooler identity, mismatched refs, production-ref rejection, unknown hosts, invalid schemes, and malformed allow-list values. Local execution: **8/8 passed** on Node 22.16.0.
+- Added a Quality Gate step to run these tests even while the isolated database job is disabled. Changed-file Prettier now includes `.mjs` files.
+- Workflow source SHA: `c762802b6fb083cb069e482a9d089924f515eb24`; latest CI was still running at the last status check. Do not call this source SHA fully CI-verified until Quality Gate and CodeQL finish.
+- Database security job remains deliberately skipped, with a separate **NOT RUN** report. No database connection, migration, fake account, fixture seed, production write, or deployment occurred.
