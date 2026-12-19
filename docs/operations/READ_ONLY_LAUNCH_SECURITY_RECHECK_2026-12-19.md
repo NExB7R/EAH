@@ -287,3 +287,10 @@ The production table grants and policies were rechecked to distinguish stored QA
 - Direct branch/location SELECT remains unavailable to browser roles; application-side reads therefore depend on the reviewed server/service path and its explicit parent filtering.
 
 This is a catalog/policy review, not a full end-to-end browser/RLS run. It supports that the 50 published QA/demo parent rows are not automatically exposed through these child-table public SELECT policies. The chat path remains a separate exception: current direct chat INSERT and the live `start_chat` RPC do not enforce the non-QA parent helper.
+
+
+### RLS-enabled tables with no policies — privilege verification (20 December 2026)
+
+The Supabase Advisor reports eight public tables with RLS enabled and no policies: `ad_events`, `ad_slot_pricing`, `badge_catalog`, `loyalty_tiers`, `order_counters`, `rate_limits`, `standing_events`, and `user_2fa`. A read-only privilege check confirmed **none** grants table-level SELECT/INSERT/UPDATE/DELETE to either `anon` or `authenticated`. Therefore the no-policy warnings are not, by themselves, evidence of public data exposure; with RLS enabled and no browser grants, these tables remain inaccessible through direct browser table access.
+
+Some operational tables (`ad_events`, `loyalty_tiers`, `order_counters`, `rate_limits`) grant CRUD to `service_role`; `ad_slot_pricing`, `badge_catalog`, `standing_events`, and `user_2fa` do not grant direct table CRUD to the service role in the inspected ACL either. Do not add public policies merely to silence the advisor; trace each supported RPC/server/trigger path before making any permission changes.
