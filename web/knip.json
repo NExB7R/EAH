@@ -5,14 +5,29 @@
     "app/**/route.{ts,tsx}",
     "app/sw.ts"
   ],
-  "project": ["**/*.{ts,tsx}"],
+  "project": [
+    "**/*.{ts,tsx}"
+  ],
   "ignore": [],
-  "ignoreDependencies": ["@commitlint/cli", "@types/serviceworker", "@netlify/plugin-nextjs"],
+  "ignoreDependencies": [
+    "@commitlint/cli",
+    "@types/serviceworker",
+    "@netlify/plugin-nextjs"
+  ],
   "ignoreExportsUsedInFile": true,
   "rules": {
     "exports": "warn",
     "types": "warn",
     "dependencies": "error",
     "files": "error"
+  },
+  "ignoreFiles": [
+    "e2e/**",
+    "playwright.config.ts",
+    "playwright.public-smoke.config.ts"
+  ],
+  "playwright": {
+    "config": [],
+    "entry": []
   }
 }
