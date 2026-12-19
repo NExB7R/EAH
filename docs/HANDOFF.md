@@ -1,6 +1,6 @@
 ## Current read-only release recheck — 19 December 2026
 
-- RLS test policy: 19 selected SQL tests plus `rls-audit.sql` are guarded against DML/DDL and permission changes; `security-boundary-catalog.test.sql` carries 83 read-only catalog assertions.
+- RLS test policy: 26 selected SQL tests plus `rls-audit.sql` are guarded against DML/DDL and permission changes; `security-boundary-catalog.test.sql` carries 83 read-only catalog assertions.
 - Seven fixture-writing SQL tests were removed from the automatic RLS command and marked LEGACY/DO NOT EXECUTE. Their row-dependent behavior remains unverified.
 - The parent visibility helper migration order is reconciled around the private-only helper; the older parent/child patches no longer create or call a public helper.
 - QA backup/restore and a clean-install schema baseline are still missing; the RLS job remains disabled and no database writes/tests were performed.
@@ -13,7 +13,7 @@
 - Quality Gate `50475262973`, CodeQL `50475262974`, Invariants `50475262984`, Context Map `50475263024` and full-history secret scan `50475262972` all succeeded. Quality Gate verified 859 tests/147 files, the corrected SQL mutation guard, and production npm audit with 0 vulnerabilities; the RLS/pgTAP DB job remains SKIPPED.
 - Read-only production checks still show the previously documented RLS parent/child visibility and chat-write gaps. The live migration history ends at `20261211110948`; nine later migrations are not recorded as applied.
 - Advisor recheck: 5 anon / 43 authenticated SECURITY DEFINER warnings; leaked-password protection disabled; 8 RLS-enabled tables without policies; 114 multiple-permissive-policy warnings, 3 unindexed FKs and 69 unused indexes. No blanket grants/policies; review each caller and contract.
-- QA SQL access could not be re-verified in this session because the connector received a password-authentication failure and an unavailable/hibernation response. Existing QA backup/restore and schema-baseline blockers remain.
+- Supabase metadata reports `eah-qa` ACTIVE_HEALTHY on PostgreSQL 17.12.0.002, eu-central-1. SQL/catalog reads still fail authentication for `supabase_read_only_user`, so the QA schema remains unverified. Backup/restore and schema-baseline blockers remain.
 - Repository is still Public. Branch-protection settings could not be read through the GitHub integration. Owner action is required in Settings.
 - No DB writes, migrations, fake accounts/data, secret or hosting setting changes, or deployments.
 
