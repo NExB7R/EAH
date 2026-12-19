@@ -1,3 +1,6 @@
+-- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
+-- It inserts synthetic businesses, offers, media and contact methods inside a rollback transaction.
+-- Do not execute under the current no-fixture launch policy; use security-boundary-catalog.test.sql for catalog checks.
 -- Public data visibility and sensitive SECURITY DEFINER RPC regression tests.
 -- Run only after the reviewed boundary migrations on a dedicated non-production QA database with a verified backup.
 -- The primary EAH database is forbidden. This test rolls back every sentinel.
