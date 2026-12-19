@@ -1,5 +1,6 @@
 ## Latest state — 19 December 2026
 
+- Vercel recheck: linked EAH team remains Hobby; latest returned Production deployment is READY but dated 14 Nov 2026 and built from old SHA `62e152d`. Project metadata reports `live=false`; password protection is disabled and SSO excludes custom domains. No deployment or provider-setting change occurred. Official Hobby Terms/Fair Use restrict the plan to personal/non-commercial use; EAH's ads/paid packages make it unsuitable for commercial Preview/Production without an eligible plan or written Vercel approval.
 - Application source SHA `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213` passed Quality Gate, CodeQL, Invariants, full-history secret scan and public no-DB smoke. Current main `ed2206cc68f0af3908319050600162565abc6cee` adds docs only.
 - RLS/pgTAP is **NOT RUN / NOT VERIFIED**. Fresh read-only checks confirm the documented production RLS/chat boundary findings remain open; live migration history ends at `20261111110948`.
 - Supabase Advisor reports 5 anon / 43 authenticated SECURITY DEFINER warnings, leaked-password protection disabled, 8 RLS-enabled tables without policies, 114 multiple-permissive-policy warnings, 3 unindexed FKs and 69 unused indexes. Do not bulk-revoke or bulk-add policies.
