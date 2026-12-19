@@ -83,7 +83,7 @@ function maskSqlCommentsAndLiterals(source) {
       continue;
     }
 
-    if (source[index] === '
+    if (source[index] === '$' && (index === 0 || !/[A-Za-z0-9_$]/.test(source[index - 1]))) {
       const delimiter = source.slice(index).match(/^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/)?.[0];
       if (delimiter) {
         const start = index;
