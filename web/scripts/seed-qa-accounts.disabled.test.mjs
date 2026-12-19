@@ -95,7 +95,7 @@ test('Playwright config refuses direct E2E execution before app startup', () => 
 
 test('historical 2FA Gitleaks exceptions remain fingerprint-scoped', () => {
   const ignorePath = new URL('../../.gitleaksignore', import.meta.url)
-  const entries = readFileSync(ignorePath, 'utf8').trim().split(/\\r?\\n/).filter(Boolean)
+  const entries = readFileSync(ignorePath, 'utf8').trim().split(/\r?\n/).filter(Boolean)
 
   assert.equal(entries.length, 4)
   assert.deepEqual(entries, [
@@ -107,10 +107,10 @@ test('historical 2FA Gitleaks exceptions remain fingerprint-scoped', () => {
   assert.ok(entries.every((entry) => !entry.includes('*')))
 
   const cryptoTest = readFileSync(new URL('../lib/auth/two-factor-crypto.test.ts', import.meta.url), 'utf8')
-  const actionTest = readFileSync(new URL('../lib/actions/two-factor.test.ts', import.meta.url), 'utf8')
-  assert.match(cryptoTest, /Buffer\\.alloc\\(32, 0x51\\)\\.toString\\('hex'\\)/)
-  assert.match(cryptoTest, /Buffer\\.alloc\\(32, 0xA2\\)\\.toString\\('hex'\\)/)
-  assert.doesNotMatch(cryptoTest, /['"][a-f0-9]{64}['"]/i)
+  assert.ok(cryptoTest.includes("Buffer.alloc(32, 0x51).toString('hex')"))
+  assert.ok(cryptoTest.includes("Buffer.alloc(32, 0xA2).toString('hex')"))
+  assert.ok(!/['"][a-f0-9]{64}['"]/i.test(cryptoTest))
+  assert.ok(actionTest.includes("secret: 'unit-test'"))
   assert.match(actionTest, /secret: 'unit-test'/)
 })
 
