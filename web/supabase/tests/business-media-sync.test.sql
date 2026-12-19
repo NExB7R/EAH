@@ -1,3 +1,6 @@
+-- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
+-- It inserts/updates/deletes synthetic business and media rows, even though the outer transaction rolls back.
+-- Do not execute under the current no-fixture launch policy; media trigger behavior remains unverified.
 -- Regression test: media rows must drive the URL fields used by public cards.
 -- This test creates a temporary row only inside the enclosing transaction.
 BEGIN;
