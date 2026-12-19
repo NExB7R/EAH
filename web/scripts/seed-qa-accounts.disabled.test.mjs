@@ -39,14 +39,10 @@ test('synthetic QA seeder command is removed and direct execution is inert', () 
 test('E2E workflow is blocked before checkout and receives no QA secrets', () => {
   const workflowPath = new URL('../../.github/workflows/e2e.yml', import.meta.url)
   const workflow = readFileSync(workflowPath, 'utf8')
-  const policyGateIndex = workflow.indexOf('Enforce owner no-synthetic-data policy')
-  const checkoutIndex = workflow.indexOf('name: Checkout')
-
-  assert.notEqual(policyGateIndex, -1)
-  assert.ok(policyGateIndex < checkoutIndex)
   assert.match(workflow, /E2E is disabled by owner policy/)
   assert.match(workflow, /exit 1/)
-  assert.doesNotMatch(workflow, /secrets\.|vars\./)
+  assert.doesNotMatch(workflow, /name: Checkout|actions\/checkout|actions\/setup-node/)
+  assert.doesNotMatch(workflow, /secrets\.|vars\.|SUPABASE_SERVICE_ROLE_KEY|DEMO_BYPASS_QA_FILTER/)
 })
 
 test('all legacy seed SQL files fail closed without database writes', () => {
