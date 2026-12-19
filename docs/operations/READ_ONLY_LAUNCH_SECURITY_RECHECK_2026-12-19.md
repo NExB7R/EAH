@@ -216,3 +216,31 @@ A fresh **read-only** production query verified the following for `public.busine
 The existing API handlers handle a matching `23505` error and perform exact read-back on ambiguous writes. That helps the losing request clean up its Cloudinary asset, but **does not prevent both requests inserting successfully when no database unique index exists**. The intended partial unique index is on `(business_id, media_type)` where `media_type IN ('logo','cover') AND is_published IS TRUE`. A four-assertion extension was added to the read-only catalog test (plan now **87**) to verify the index, browser DML grants, public read policy, and hardened sync trigger.
 
 **Not yet closed:** no source migration creating the index and revoking authenticated DML grants exists or was applied. The Supabase CLI required to create a correctly generated migration was not available in this session (the package invocation timed out); no filename was fabricated and no live migration was run. QA backup/restore, canonical schema baseline and owner-approved QA DDL remain prerequisites. The new catalog assertions intentionally express the target state and have not yet been run against any database. Production was queried only with SELECT; no rows or settings were changed.
+
+
+## Follow-up — full browser-role media ACL and referral RPC recheck (20 December 2026)
+
+A second read-only production catalog pass found that the first table-only privilege check understated the browser grant surface:
+
+- `anon` has no table-level INSERT/UPDATE/DELETE, but does retain the PostgreSQL 17 `MAINTAIN` privilege on `public.business_media`.
+- `authenticated` retains table-level INSERT/UPDATE/DELETE and `MAINTAIN`.
+- `authenticated` also has independent column-level INSERT and UPDATE grants on **all eight** `business_media` columns. A read-only `has_column_privilege` aggregate returned eight columns with effective browser write privileges.
+- No column-level write privileges were found for `anon`; the service-role server path retains the required CRUD. Current app routes use `requireAdmin()` or `requireMerchantBusiness()` before creating the service client.
+- The table still has zero rows and no published duplicate logo/cover groups. The required partial unique index is absent.
+
+Draft PR [#72](https://github.com/NExB7R/EAH/pull/72) now carries a QA-only migration which fails closed on duplicate groups, creates the partial unique index, revokes table-level INSERT/UPDATE/DELETE/TRUNCATE/MAINTAIN and column-level INSERT/UPDATE from browser roles, and adds catalog assertions for effective privileges across every live column. It remains **Draft / unmerged**. The migration has not been applied to QA or production; its database assertions remain unexecuted until QA credentials, backup/restore, and canonical schema baseline are verified.
+
+### Referral summary volatility drift
+
+A read-only production definition check found `public.get_my_referral_summary()` still marked `STABLE` with `search_path=public`, while its function body performs `UPDATE public.profiles` when a referral code is missing. PostgreSQL does not permit a STABLE function to perform that write. The source migration `docs/migrations/2026-12-19-referral-summary-volatility.sql` changes it to `VOLATILE` and pins `search_path` to `pg_catalog, public, extensions`, but that migration is not recorded in the production migration history.
+
+The current production profile aggregate is 1 profile and 0 profiles without a referral code. The enabled `auto_referral_code_trigger` is a `BEFORE INSERT` trigger on `public.profiles`, so new profiles receive a code during insert. This reduces current exposure but does not remove the latent failure for a legacy/missing-code row. Do not apply the source migration to production without the separate migration review and owner approval.
+
+### Current verification boundaries
+
+- GitHub source checks on the media PR are being rerun after aligning the coverage guard with the new assertion description. CodeQL and Invariants passed on the latest code head; Quality Gate is still in progress at the last check.
+- RLS/pgTAP remains SKIPPED / NOT RUN. QA metadata reports ACTIVE_HEALTHY, but the available database tools continue to fail password authentication.
+- The Preview environment inventory was read with decryption disabled. The QA URL, publishable key, and allow-list exist; the QA-only `SUPABASE_SERVICE_ROLE_KEY` is absent from Preview. Do not copy the production service key into Preview.
+- No QA or production SQL was written; no backup/restore was performed; no accounts, profiles, activities, offers, media, or fixtures were created; no Vercel deployment was created. GitHub previously reported a Netlify Deploy Preview before the PR title was changed to include `[skip netlify]`; that earlier preview was not deleted and Netlify logs are not connected here.
+
+**Disposition remains NO-GO for the first real activity.** Close QA connection, verified backup/restore, canonical schema baseline, and manually approved QA-only catalog/RLS validation before considering the media migration or any real activity.
