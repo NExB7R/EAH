@@ -1,3 +1,17 @@
+## Current read-only release recheck — 19 December 2026
+
+- Current `main`: `ed2206cc68f0af3908319050600162565abc6cee`; tested application SHA: `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`. The only later commit is docs-only.
+- Quality Gate `50426413456`, CodeQL `50426413420`, Invariants `50426413401`, full-history secret scan `50426413441`, and public no-DB smoke `50426413465` all succeeded.
+- Read-only production checks still show the previously documented RLS parent/child visibility and chat-write gaps. The live migration history ends at `20261111110948`; nine later migrations are not recorded as applied.
+- Advisor recheck: 5 anon / 43 authenticated SECURITY DEFINER warnings; leaked-password protection disabled; 8 RLS-enabled tables without policies; 114 multiple-permissive-policy warnings, 3 unindexed FKs and 69 unused indexes. No blanket grants/policies; review each caller and contract.
+- QA SQL access could not be re-verified in this session because the connector received a password-authentication failure and an unavailable/hibernation response. Existing QA backup/restore and schema-baseline blockers remain.
+- Repository is still Public. Branch-protection settings could not be read through the GitHub integration. Owner action is required in Settings.
+- No DB writes, migrations, fake accounts/data, secret or hosting setting changes, or deployments.
+
+See `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`. First real activity remains NO-GO.
+
+---
+
 ## CI database gate and chat concurrency verification — 19 December 2026
 
 - The Quality workflow now runs database security tests only when the repository variable `EAH_RLS_TESTS_ENABLED=true` is explicitly enabled.
