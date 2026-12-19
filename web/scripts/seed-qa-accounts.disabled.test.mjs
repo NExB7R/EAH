@@ -48,3 +48,29 @@ test('E2E workflow is blocked before checkout and receives no QA secrets', () =>
   assert.match(workflow, /exit 1/)
   assert.doesNotMatch(workflow, /secrets\.|vars\./)
 })
+
+test('all legacy seed SQL files fail closed without database writes', () => {
+  const blockedFiles = [
+    '../../docs/seeds/01-qa-businesses-50-2026-12-02.sql',
+    '../../docs/seeds/02-qa-offers-2026-12-02.sql',
+    '../../docs/seeds/03-qa-trending-boost-2026-12-02.sql',
+    '../../docs/seeds/05-qa-ads-2026-12-02.sql',
+    '../../docs/seeds/06-qa-dashboard-2026-12-02.sql',
+    '../../docs/seeds/99-cleanup-qa-2026-12-02.sql',
+    '../../docs/seeds/approve-customer1-reviews.sql',
+    '../../docs/seeds/cleanup.sql',
+    '../../docs/seeds/demo-businesses.sql',
+    '../../docs/qa/2026-10-30-qa-seed.sql',
+    '../../docs/qa/fixture-registry.sql',
+  ]
+
+  for (const relativePath of blockedFiles) {
+    const sqlPath = new URL(relativePath, import.meta.url)
+    const sql = readFileSync(sqlPath, 'utf8')
+
+    assert.match(sql, /DO \\$eah_owner_policy\\$/)
+    assert.match(sql, /RAISE EXCEPTION 'EAH (?:historical seed(?: or cleanup)? SQL|QA SQL) is disabled by owner policy/)
+    assert.match(sql, /\\$eah_owner_policy\\$;/)
+    assert.doesNotMatch(sql, /\\b(?:INSERT\\s+INTO|UPDATE\\s+\\w|DELETE\\s+FROM|CREATE\\s+TABLE|ALTER\\s+TABLE)\\b/i)
+  }
+})
