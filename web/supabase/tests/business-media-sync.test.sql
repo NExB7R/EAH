@@ -1,3 +1,4 @@
+-- LEGACY — DO NOT EXECUTE: this test attempts or creates application-row data, even inside a rollback transaction.
 -- LEGACY FIXTURE-WRITING TEST: excluded from the automatic read-only RLS suite.
 -- It inserts/updates/deletes synthetic business and media rows, even though the outer transaction rolls back.
 -- Do not execute under the current no-fixture launch policy; media trigger behavior remains unverified.
