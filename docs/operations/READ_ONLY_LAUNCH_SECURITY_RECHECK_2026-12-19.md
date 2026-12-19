@@ -4,32 +4,38 @@
 
 - The staged migration chain now has one canonical parent-visibility helper: `private.is_public_non_qa_business(uuid)`. The private-helper migration is ordered before the two legacy parent/child boundary patches; both patches now call the private helper and no longer create a duplicate public RPC.
 - Replaced the fixture-writing automatic regression file with `security-boundary-catalog.test.sql` containing **83 catalog assertions** for RLS, roles, grants, helper definition, branches/locations, profiles and chat RPC boundaries. It creates no application rows or Auth users.
-- The automated pgTAP command now selects 19 SQL test files; a source guard scans those files and `rls-audit.sql` for DML, DDL, privilege changes and dynamic execution before the Quality Gate can pass. A manual source scan of the 19 selected tests found zero forbidden statements.
+- The automated pgTAP command selects 19 SQL test files; the source guard also scans `rls-audit.sql`. An over-escaped regex in the first guard version was detected and corrected in commit `d69adb79723ed150d903246727713182d4468d1f`. The corrected pattern was tested directly against INSERT/UPDATE/DELETE/GRANT/CREATE/EXECUTE and then exercised by CI. Quality Gate `50475262973` logged: `Verified 20 RLS/pgTAP files contain no application-row writes, fixture creation, or schema/permission mutations.`
 - Seven former fixture-writing/attempting tests are excluded from the automatic RLS job and marked **LEGACY — DO NOT EXECUTE**: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, and `branch-location-qa-visibility.test.sql`. Their data-dependent behavior remains NOT VERIFIED.
 - This is a source/CI/test-policy correction only. The workflow still applies a curated DDL migration sequence when explicitly enabled; it must remain disabled until QA backup/restore, schema baseline and owner approval are complete. RLS/pgTAP has not been run against any database.
 
 **Date:** 19 December 2026  
 **Repository:** `NExB7R/EAH`  
 **Branch:** `main`  
-**Current main HEAD:** `ed2206cc68f0af3908319050600162565abc6cee`  
-**Latest application-code checkpoint:** `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`  
-**Scope:** GitHub and Supabase metadata/catalog reads plus read-only SQL inspection. No schema or data changes.
+**Latest source/CI checkpoint:** `d69adb79723ed150d903246727713182d4468d1f`  
+**Application/runtime code checkpoint:** `1d4dde4b4fb88c185e0b36d81e1c6b25c49e4213`  
+**Scope:** Read-only Supabase inspection plus GitHub SQL/workflow/test/documentation changes. No Supabase DDL/DML, no data changes, no hosting settings or deployment.
 
 ## Decision
 
 **NO-GO remains in force for the first real activity, public release, or a Vercel Preview deployment.**
 
-The application-code checkpoint has a successful Quality Gate, CodeQL, Invariants, full-history secret scan, and isolated public UI smoke. The only commit between that tested source SHA and current `main` is documentation-only; no application source changed after the tested checkpoint.
+The runtime application checkpoint remains `1d4dde4...`; this pass changed database migration source, pgTAP test selection, the read-only SQL guard, and QA/launch documentation, but did not change application TypeScript behavior. The corrected source/CI checkpoint `d69adb7...` has its own successful Quality Gate, CodeQL, Invariants, Context Map and full-history secret scan. The existing public no-database smoke result on the earlier application checkpoint remains a separate historical result.
 
 ## Verified source and CI state
 
-- Quality Gate: [50426413456](https://github.com/NExB7R/EAH/actions/runs/50426413456) — SUCCESS.
-- CodeQL: [50426413420](https://github.com/NExB7R/EAH/actions/runs/50426413420) — SUCCESS.
-- Invariants: [50426413401](https://github.com/NExB7R/EAH/actions/runs/50426413401) — SUCCESS.
-- Full Git-history secret scan: [50426413441](https://github.com/NExB7R/EAH/actions/runs/50426413441) — SUCCESS; 4,650 commits / 13.29 MB scanned, no leaks found.
-- Public UI Smoke without a database: [50426413465](https://github.com/NExB7R/EAH/actions/runs/50426413465) — SUCCESS.
-- Quality counts recorded for the tested SHA: 60/60 QA-safety checks, 8/8 QA DB-target validator checks, and 859/859 unit tests across 147 files. Build and dependency audit passed.
-- The RLS/pgTAP job remains deliberately **NOT RUN / NOT VERIFIED**. The green source-code Quality Gate must not be represented as a database security pass.
+All source/CI checks below ran on corrected checkpoint `d69adb79723ed150d903246727713182d4468d1f`:
+
+- Quality Gate: [50475262973](https://github.com/NExB7R/EAH/actions/runs/50475262973) — **SUCCESS**.
+- CodeQL: [50475262974](https://github.com/NExB7R/EAH/actions/runs/50475262974) — **SUCCESS**.
+- Invariants: [50475262984](https://github.com/NExB7R/EAH/actions/runs/50475262984) — **SUCCESS**.
+- Context Map: [50475263024](https://github.com/NExB7R/EAH/actions/runs/50475263024) — **SUCCESS**.
+- Full Git-history secret scan: [50475262972](https://github.com/NExB7R/EAH/actions/runs/50475262972) — **SUCCESS**.
+- Vitest: **859/859 tests across 147/147 files**.
+- Build (Webpack), TypeScript, changed-file Prettier, Stylelint, QA fixture-safety checks, QA target guard, corrected read-only SQL guard, production npm audit, Knip and jscpd all passed. Production npm audit reported **0 vulnerabilities**. ESLint had **0 errors / 33 warnings**.
+- The corrected read-only guard scanned the selected 19 pgTAP files plus `rls-audit.sql` (20 total) and printed: `Verified 20 RLS/pgTAP files contain no application-row writes, fixture creation, or schema/permission mutations.`
+- The database gate explicitly recorded **Database security tests NOT RUN** and the actual RLS/pgTAP job was **SKIPPED**. This is not an RLS pass and no SQL tests were executed against QA or production.
+
+The earlier successful Quality Gate on `e97bd6e...` is not used as evidence for the scanner because its first regex version was over-escaped. The corrected source checkpoint above is the validated run.
 
 ## Fresh read-only production findings
 
@@ -114,9 +120,13 @@ The code callsites most relevant to the proposed `businesses_public_select TO an
 
 This source review found no intended ordinary buyer-discovery flow that requires a wide authenticated direct SELECT on the parent `businesses` row. It is a static assessment, not an end-to-end pass; signed-in discovery and merchant/admin journeys still require QA integration tests and browser verification after bootstrap.
 
-## Test-data prohibition and pgTAP redesign
+## Test-data prohibition and read-only pgTAP status
 
-The seven legacy fixture-writing/attempting tests are now explicitly excluded from automated RLS CI and marked DO NOT EXECUTE. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (83 assertions), while all data-dependent row visibility and trigger-behavior claims remain NOT VERIFIED. A static guard scans the 19 selected pgTAP files plus `rls-audit.sql`; the current source scan found no DML/DDL or privilege mutations. The QA workflow remains disabled because its migration step still performs DDL.
+The seven legacy fixture-writing/attempting tests are excluded from automated RLS CI and marked DO NOT EXECUTE. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (83 assertions), while all data-dependent row visibility and trigger-behavior claims remain **NOT VERIFIED**.
+
+The first implementation of `verify-rls-tests-read-only.mjs` had an over-escaped mutation regex. This was found during review, was not counted as valid protection, and was corrected in `d69adb7`. Direct pattern checks now prove the guard rejects INSERT, UPDATE, DELETE, GRANT, CREATE and EXECUTE but permits SELECT/ROLLBACK. The corrected Quality Gate log confirms all 20 selected SQL files (19 pgTAP plus `rls-audit.sql`) passed the mutation scan.
+
+The QA workflow remains disabled because the gated database job applies a curated DDL migration sequence when enabled. No RLS/pgTAP database execution has occurred; no app data or fake accounts were created.
 
 ## Safe next sequence
 
@@ -132,7 +142,9 @@ The seven legacy fixture-writing/attempting tests are now explicitly excluded fr
 
 - Read-only GitHub repository, commit, workflow-run, and source-file inspection.
 - Read-only Supabase project, migration-history, table metadata, Advisor, and catalog inspection.
-- Confirmed that the source test checkpoint and latest documentation-only HEAD differ only in four documentation files.
-- No database DDL/DML, no migrations, no account or fixture creation, no secrets read or changed, no hosting setting changed, and no deployment.
+- Reconciled the parent-visibility migration chain to one private helper; replaced fixture-writing pgTAP in the automatic test command with an 83-assertion catalog-only suite; added a correctly enforced no-DML/DDL scanner.
+- Corrected the scanner regex after review and verified the fix with direct negative/positive pattern tests and Quality Gate run `50475262973`.
+- Updated active QA, handoff, progress and launch-blocker documentation; preserved the retired fixture plan in a clearly marked archive.
+- No database DDL/DML, no migrations, no account or fixture creation, no secret values read or changed, no hosting setting changed, and no deployment.
 
 **Final disposition:** source quality gates are green; database security verification, production boundary remediation, QA backup/restore, canonical schema baseline, repository privacy, and commercial hosting authorization are still open. Do not add the first real activity yet.
