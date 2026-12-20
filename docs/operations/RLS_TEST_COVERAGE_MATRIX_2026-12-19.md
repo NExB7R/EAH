@@ -35,7 +35,7 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 16. `standing-and-trigger-rpc-permissions.test.sql`
 17. `public-child-privacy-boundaries.test.sql`
 18. `public-discovery-rpc-boundaries.test.sql`
-19. `security-boundary-catalog.test.sql` — 87 catalog assertions
+19. `security-boundary-catalog.test.sql` — 88 catalog assertions
 20. `audit-phone-search-rls-initplan.test.sql`
 21. `business-owner-trial-trigger-removal.test.sql`
 22. `business-type-rejection-status.test.sql`
@@ -50,7 +50,7 @@ The seven added tests perform read-only catalog checks or inspect configuration 
 
 ### Business-media catalog assertions — added 19 December 2026
 
-The 87-assertion catalog suite now includes four read-only checks for the primary logo/cover safety boundary:
+The 88-assertion catalog suite now includes four read-only checks for the primary logo/cover safety boundary:
 
 1. A valid partial unique index named `business_media_one_published_primary_per_business` on `(business_id, media_type)`, limited to published `logo` and `cover` rows.
 2. No effective table-level INSERT/UPDATE/DELETE/TRUNCATE/MAINTAIN or column-level INSERT/UPDATE privileges for `anon` or `authenticated`, while `service_role` retains the CRUD required by the server routes.
@@ -94,7 +94,7 @@ The source scanner now masks SQL comments and literals, preserves line numbers, 
 
 The RLS/pgTAP database job can run only through a manual `workflow_dispatch` on `main`, with four required boolean confirmations (all default false), the repository gate `EAH_RLS_TESTS_ENABLED=true`, and the `eah-qa-ddl` GitHub Environment. A normal push cannot run the migration sequence. Configure required reviewers on that environment before any approved DDL execution.
 
-The strengthened scanner/workflow and updated 87-assertion catalog source passed the Quality Gate on `43b5485` (`50528658700`). The database suite itself remains SKIPPED / NOT RUN; the catalog assertions have not been executed against a database.
+The strengthened scanner/workflow and updated 88-assertion catalog source passed the Quality Gate on `43b5485` (`50528658700`). The database suite itself remains SKIPPED / NOT RUN; the catalog assertions have not been executed against a database.
 
 
 ## Live production drift found after source CI — 19 December 2026
