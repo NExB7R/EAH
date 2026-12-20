@@ -186,7 +186,7 @@ export async function getAdminRecent(): Promise<AdminRecent> {
       .from('order_requests')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
-    supabase
+    adminProfiles
       .from('business_reviews')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
