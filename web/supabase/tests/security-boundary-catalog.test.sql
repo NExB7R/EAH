@@ -506,6 +506,57 @@ SELECT ok(
           AND policyname='businesses_admin_all'
           AND roles @> ARRAY['authenticated']::name[]
       )
+      AND ARRAY(
+        SELECT business_column.attname::text
+        FROM pg_attribute AS business_column
+        WHERE business_column.attrelid='public.businesses'::regclass
+          AND business_column.attnum > 0
+          AND NOT business_column.attisdropped
+          AND has_column_privilege('anon', business_column.attrelid, business_column.attname, 'SELECT')
+        ORDER BY business_column.attname
+      ) = ARRAY[
+        'accepts_orders',
+        'address_text',
+        'area',
+        'branches_count',
+        'business_type',
+        'city',
+        'cover_image_url',
+        'created_at',
+        'description',
+        'featured_order',
+        'featured_pin',
+        'featured_until',
+        'hook',
+        'id',
+        'is_featured',
+        'is_new_project',
+        'is_open',
+        'is_opportunity',
+        'is_published',
+        'is_verified',
+        'last_activity_at',
+        'latitude',
+        'longitude',
+        'map_url',
+        'name',
+        'new_until',
+        'offers_count',
+        'open_now_override',
+        'opportunity_note',
+        'opportunity_until',
+        'rating_avg',
+        'rating_count',
+        'response_rate',
+        'response_time_avg_seconds',
+        'slug',
+        'sub_category',
+        'subcategory',
+        'successful_orders',
+        'updated_at',
+        'verified_at',
+        'working_hours'
+      ]::text[]
     FROM pg_policies
     WHERE schemaname='public' AND tablename='businesses'
       AND policyname='businesses_public_select'
