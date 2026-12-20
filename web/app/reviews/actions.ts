@@ -242,6 +242,7 @@ export async function replyToReview(
     })
     .eq('id', reviewId)
     .eq('business_id', review.business_id)
+    .eq('status', 'approved')
     .is('merchant_reply', null)
     .select('id')
     .maybeSingle()
@@ -259,11 +260,11 @@ export async function replyToReview(
       type: 'review_reply',
       title: 'رد البايع المرتبط بالنشاط على تقييمك',
       body: 'شوف رده على تقييمك — يمكن يجاوب على استفسارك',
-      deepLink: `/businesses/${businessSlug}#reviews-section`,
+      deepLink: `/businesses/${linkedBusiness.slug}#reviews-section`,
       pushTag: 'review-reply',
     }).catch(() => {})
   }
 
-  revalidatePath(`/businesses/${businessSlug}`)
+  revalidatePath(`/businesses/${linkedBusiness.slug}`)
   return { ok: true }
 }
