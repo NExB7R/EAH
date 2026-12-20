@@ -206,10 +206,10 @@ try {
     adminRecentEnd < 0 ||
     !adminStatsSource.includes('createAdminServiceClient()') ||
     !adminRecentSource.includes('createAdminServiceClient()') ||
-    !/adminProfiles\\s*\\.from\\('business_reviews'\\)/.test(adminStatsSource) ||
-    !/adminProfiles\\s*\\.from\\('business_reviews'\\)/.test(adminRecentSource) ||
-    /supabase\\s*\\.from\\('business_reviews'\\)/.test(adminStatsSource) ||
-    /supabase\\s*\\.from\\('business_reviews'\\)/.test(adminRecentSource)
+    !/adminProfiles\s*\.from\('business_reviews'\)/.test(adminStatsSource) ||
+    !/adminProfiles\s*\.from\('business_reviews'\)/.test(adminRecentSource) ||
+    /supabase\s*\.from\('business_reviews'\)/.test(adminStatsSource) ||
+    /supabase\s*\.from\('business_reviews'\)/.test(adminRecentSource)
   ) {
     throw new Error('Admin review counts must use the requireAdmin-gated service client after browser review-table access is revoked.');
   }
