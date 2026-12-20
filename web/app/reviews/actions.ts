@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { reviewSchema, merchantReplySchema } from '@/lib/validations/review'
@@ -265,6 +265,9 @@ export async function replyToReview(
     }).catch(() => {})
   }
 
+  // The public review projection is independently cached with the `reviews` tag.
+  // Expire it immediately so the new merchant reply is visible on the next read.
+  updateTag('reviews')
   revalidatePath(`/businesses/${linkedBusiness.slug}`)
   return { ok: true }
 }
