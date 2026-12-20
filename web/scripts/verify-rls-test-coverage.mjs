@@ -288,6 +288,17 @@ try {
   ) {
     throw new Error('Branch owner policy must be authenticated-only and remain present in the guarded QA migration sequence.');
   }
+  const branchPolicySource = readFileSync(
+    path.join(repositoryRoot, branchOwnerPolicyMigration),
+    'utf8',
+  );
+  if (
+    !branchPolicySource.includes('FOR ALL') ||
+    !branchPolicySource.includes('TO authenticated') ||
+    !branchPolicySource.includes('WITH CHECK')
+  ) {
+    throw new Error('The branch owner policy migration must preserve owner/admin checks and scope them to authenticated.');
+  }
   if (
     !catalog.includes(reviewAssertion) ||
     !/SELECT plan\(88\);/.test(catalog) ||
