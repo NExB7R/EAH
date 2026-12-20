@@ -1,22 +1,37 @@
 # EAH — Read-only launch and database security recheck
 
-## Latest source-only validation — 19 December 2026
+## Current verified checkpoint — 20 December 2026
 
-**Latest tested application/source SHA:** `43b54851089deaa8880ef28d77e775654cb3a4e6` (Quality Gate and source workflows linked below). Subsequent `main` commits through `1d64d09ff646e392acadd07bdb6e92dfc8a939b6` changed documentation only; no application/source code changed after the tested SHA. The latest docs-only parent commit's Full Git History Secret Scan [50529653534](https://github.com/NExB7R/EAH/actions/runs/50529653534) succeeded.  
-**Release decision:** **NO-GO** for the first real activity, production migrations, public launch, or Vercel Preview.
+**Release decision: NO-GO.** No first real activity, Production migration, public launch, or Vercel Preview is approved.
 
-- Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700), CodeQL [50528658719](https://github.com/NExB7R/EAH/actions/runs/50528658719), Invariants [50528658691](https://github.com/NExB7R/EAH/actions/runs/50528658691), Context Map [50528658732](https://github.com/NExB7R/EAH/actions/runs/50528658732), and Full Git History Secret Scan [50528658708](https://github.com/NExB7R/EAH/actions/runs/50528658708) all completed **SUCCESS** on this SHA.
-- Quality Gate completed TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA fixture safety (60/60), QA DB-target guard (8/8), SQL scanner regression cases (11), SQL read-only source scan (27 files: 26 selected pgTAP + `rls-audit.sql`), full 34-test inventory/coverage guard, Vitest, production npm audit, Knip and jscpd successfully.
-- `security-boundary-catalog.test.sql` now contains **87 planned catalog assertions** (four newly added business-media checks). These are source assertions only; none were executed against a database. The actual RLS/pgTAP job is **SKIPPED**, and the companion job records **NOT RUN**. This is not an RLS pass.
-- The QA DDL job is manual-only on `main`, requires four required Boolean acknowledgements defaulting to false, `EAH_RLS_TESTS_ENABLED=true`, and GitHub Environment `eah-qa-ddl`. The owner must configure required reviewers on that Environment. QA backup/restore and clean-install schema baseline remain unverified; QA SQL/catalog reads still fail connector authentication.
-- **Fresh read-only production check for `business_media`:** 0 rows, 0 duplicate published logo/cover groups; the image-sync trigger and published/non-QA public SELECT policy exist; the required partial unique index `business_media_one_published_primary_per_business` is absent. `anon` has no DML table grants, but `authenticated` still has INSERT/UPDATE/DELETE table grants; application code writes only through the verified admin/merchant server routes using the service-role client. The new catalog assertions deliberately fail this current target state until an approved QA migration establishes the index and removes the extra browser-role grants. No migration creating that index exists yet.
-- Supabase Advisors: **0 critical security/performance issues** and no health warnings at the queried threshold. Remaining warnings include 5 anon-executable SECURITY DEFINER functions, 43 authenticated-executable SECURITY DEFINER functions, 114 multiple-permissive-policy overlaps, and disabled leaked-password protection. The five anonymous functions were reviewed: the two admin booleans are used by PUBLIC-target RLS policies and return false with no UID; the follower-count and business-search RPCs are bounded public discovery functions with publication/QA filters. Do not blanket-revoke these grants. The 43 authenticated functions and policy overlaps still need per-function/table review.
-- Production migration history last verified at `20261211110948`; nine later source migrations remain unrecorded in production. The existing source migrations do not yet implement the business-media unique index / browser-role grant revocation.
-- GitHub repository remains **Public**. Vercel Hobby is not cleared for EAH's commercial intent; Preview still lacks a dedicated QA Service Role key. Vercel deployment lookup for this SHA returned no matching deployment. This commit included `[skip netlify]`; Netlify history remains inaccessible from connected tools.
-- No production/QA DDL or DML, migration, synthetic fixture/account, Storage upload, secret change, provider-setting change, or deployment was performed. A Supabase CLI invocation needed to generate the migration timed out; no migration filename was fabricated and no DDL was run.
+### Source and CI
+- Current `main` is `a38d9a729ce87110459d5837b90af3f8a46ed893`. Quality Gate, CodeQL, Invariants, Context Map, and Full Git History Secret Scan completed SUCCESS on this commit.
+- PR #72 remains Draft/unmerged. Its application-code head `04d67a0202a43ec0ad071038d174183e5e491671` passed Quality Gate, CodeQL, and Invariants; later branch commits are documentation-only.
+- PR #72 stages a partial unique published logo/cover index and removal of browser table/column write and MAINTAIN grants. No database has received this migration.
+- RLS/pgTAP remains SKIPPED / NOT RUN. The 87 catalog assertions are source expectations only, not a database pass.
 
-This checkpoint supersedes older source SHAs, 83-assertion catalog counts, pending-CI statements, and prior live-media audit wording below.
+### Production database
+- Supabase reports 104 applied migration versions; latest is `20261211110948`. Nine timestamped migrations in `web/supabase/migrations` are not recorded in Production. The manual QA sequence contains 47 files on `main`; Draft PR #72 adds one staged media migration (48 on that branch). Neither is a clean-install schema baseline.
+- `business_media` has RLS and the published/non-QA read policy, but no partial unique index. Browser grants include `authenticated` table-level INSERT/UPDATE/DELETE/MAINTAIN and independent INSERT/UPDATE on all eight columns; `anon` has MAINTAIN but no DML. PR #72 contains the proposed QA-only correction; it is not merged/applied.
+- Production still has direct browser INSERT/UPDATE on `chats` and `messages`; participant UPDATE policies permit updating other participants' message rows. Live `start_chat`, promo review, partner invitation transitions, merchant report and referral summary differ from reviewed source fixes. The details and exact missing migration versions appear below.
+- The 8 RLS-enabled tables with no policies have no direct table SELECT/INSERT/UPDATE/DELETE grants for anon/authenticated; do not add public policies to silence Advisor warnings.
+- No Critical Supabase security/performance/health issues were reported at the queried severity. Warning findings remain, including 5 anon-executable and 43 authenticated-executable SECURITY DEFINER functions, 114 multiple-permissive-policy overlaps, and leaked-password protection disabled. The five public functions were individually reviewed; do not blanket-revoke. The 43 authenticated functions still require complete per-function review.
 
+### Synthetic Production data
+- Production contains 50 businesses, all published and all reserved `qa-test-` rows; 0 real/non-QA businesses, 0 unpublished businesses, 0 owners.
+- Associated children: 10 offers, 50 contact methods, 3 active subscriptions. Ten polymorphic audit-log rows are linked and must be preserved.
+- The 50 cover URLs point to Unsplash; no canonical media or Cloudinary objects are associated.
+- Exact selectors, all discovered child-row counts, cascade consequences and cleanup checks are in `PRODUCTION_QA_DATA_CLEANUP_INVENTORY_2026-12-20.md`. No deletion was executed.
+
+### QA and hosting
+- QA project metadata is ACTIVE_HEALTHY (PostgreSQL 17.12, eu-central-1), but SQL authentication fails. No verified QA backup/restore or canonical schema baseline exists.
+- Vercel remains Hobby, which is not eligible for EAH's planned commercial operation. Preview has QA URL/publishable key/allow-list but no QA-only Service Role key. No deployment was created.
+- GitHub repository remains Public; review repository visibility/collaborators before launch.
+- No Production/QA DDL or DML, migration, backup/restore, fake account, fixture, deletion, secret change, provider setting change, or deployment was performed.
+
+**Next gates:** restore authenticated access to the isolated QA database; establish a verified QA backup/restore and canonical schema baseline; run the manually approved QA-only migration/RLS sequence; then execute the precise backed-up synthetic-data cleanup with owner approval. Only after those checks may the first real activity be added.
+
+---
 ### Authenticated RPC and chat/write boundary — fresh read-only production review, 19 December 2026
 
 The 43 authenticated-executable SECURITY DEFINER functions were inventoried by name, signature, fixed search_path and return type; this is not yet a complete manual review of every body. A deeper review of the high-impact mutation paths found the following **live production** gaps. The relevant migration files and matching read-only catalog assertions already exist on `main`, but are not recorded in the production migration ledger.
