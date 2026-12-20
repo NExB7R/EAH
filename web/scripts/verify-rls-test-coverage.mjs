@@ -181,7 +181,8 @@ try {
     throw new Error('Merchant replies must atomically require an approved, unanswered review.');
   }
   if (
-    !reviewMigrationSource.includes('REVOKE SELECT, INSERT, UPDATE, DELETE') ||
+    !reviewMigrationSource.includes('REVOKE ALL PRIVILEGES') ||
+    !reviewMigrationSource.includes('REVOKE REFERENCES (') ||
     !reviewMigrationSource.includes('TO authenticated;') ||
     !reviewMigrationSource.includes('moderated_by')
   ) {
