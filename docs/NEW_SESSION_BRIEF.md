@@ -4,7 +4,7 @@
 
 ### Verified source and CI
 - `main` is at `a38d9a729ce87110459d5837b90af3f8a46ed893`. Quality Gate, CodeQL, Invariants, Context Map, and Full Git History Secret Scan all completed SUCCESS on that commit.
-- The previous PR #72 code head `04d67a0202a43ec0ad071038d174183e5e491671` passed Quality Gate, CodeQL, and Invariants. A further source-only review then found independent column-level INSERT/UPDATE grants on all columns of `chats` and `messages`; Draft PR #72 now adds a dedicated revoke migration, a catalog assertion, and a coverage-guard check. CI for this latest code head must pass before the source correction is validated.
+- The latest code-bearing PR #72 head `60ce6b9c49973793b7d52e95da1d658c532af904` passed Quality Gate, CodeQL, and Invariants. Quality Gate includes TypeScript, ESLint, Prettier, Stylelint, Webpack build, QA guard tests, SQL scanner/inventory guards, **147 test files / 859 tests**, production npm audit (0 vulnerabilities), Knip and jscpd. Subsequent PR commits are documentation-only.
 - RLS/pgTAP remains SKIPPED / NOT RUN. Source/catalog assertions are not a database security pass.
 - PR #72 remains DRAFT and unmerged: [business-media uniqueness and server-only writes](https://github.com/NExB7R/EAH/pull/72).
 
