@@ -21,7 +21,7 @@ EAH's SQL history is split across two repository paths. CI and QA documentation 
 | web/supabase/tests/ | 34 | SQL regression tests; not migration files |
 | Total | 141 | Filename inventory only; not proof of applied state |
 
-The current `main` CI workflow `.github/workflows/quality.yml` contains 47 explicitly listed migration files on `main`, drawn from both paths and applied with `psql` to the database supplied through `SUPABASE_DB_URL`. Draft PR #72 adds one more staged business-media migration, for 48 files on that branch. Neither list discovers and applies all SQL files automatically, and neither list is a clean-install baseline.
+The current `main` CI workflow `.github/workflows/quality.yml` contains 47 explicitly listed migration files on `main`, drawn from both paths and applied with `psql` to the database supplied through `SUPABASE_DB_URL`. Draft PR #72 adds four staged migrations (business-media, chat/message column grants, review projection, and branch owner policy), for 51 files on that branch. Neither list discovers and applies all SQL files automatically, and neither list is a clean-install baseline.
 
 The QA runbook docs/qa/README.md contains a separate, ordered 11-step security/fixture boundary sequence, also spanning both directories. One item is explicitly described as proposed-only pending owner approval. This sequence is not a complete application-schema bootstrap.
 
@@ -47,7 +47,7 @@ For each future migration, record three independent states: in Git, applied to a
 2. The database job requires a dedicated SUPABASE_DB_URL.
 3. It fails closed if the URL points to the primary EAH Project Ref.
 4. If the dedicated URL is absent, it reports the RLS/pgTAP work as skipped; that is not a pass.
-5. If present and valid, the job uses an explicit ordered list of 47 files on `main` (50 on Draft PR #72), runs them with `psql`, then executes the configured SQL regression suite and RLS audit.
+5. If present and valid, the job uses an explicit ordered list of 47 files on `main` (51 on Draft PR #72), runs them with `psql`, then executes the configured SQL regression suite and RLS audit.
 
 Do not add an arbitrary migration to a CI list without verifying dependencies, ordering, idempotency, and whether it belongs in every clean QA bootstrap.
 
@@ -61,7 +61,7 @@ The split means a new developer cannot safely infer:
 - which of the 141 files form the original schema baseline;
 - which older files were applied outside CI or before the current workflow;
 - which files are already represented in the target's supabase_migrations.schema_migrations;
-- whether the 47-file CI sequence (48 on Draft PR #72) is sufficient for an empty project or assumes a pre-existing baseline;
+- whether the 47-file CI sequence (51 on Draft PR #72) is sufficient for an empty project or assumes a pre-existing baseline;
 - which one-off SQL changes exist only in historical records.
 
 This is an open lineage/reproducibility risk, not proof that the current primary database is broken. Do not fix it by moving files, renaming migrations, applying all SQL alphabetically, or running supabase db push against the primary database.
