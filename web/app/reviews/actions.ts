@@ -268,6 +268,7 @@ export async function replyToReview(
   // The public review projection is independently cached with the `reviews` tag.
   // Expire it immediately so the new merchant reply is visible on the next read.
   updateTag('reviews')
+  updateTag('businesses')
   revalidatePath(`/businesses/${linkedBusiness.slug}`)
   return { ok: true }
 }
