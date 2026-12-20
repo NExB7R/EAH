@@ -923,3 +923,11 @@ A fresh GitHub repository API read confirms `NExB7R/EAH` currently has `private:
 - Owner policy remains enforced: no synthetic Auth users, activities, offers, fixture batches, Seeder, Cleanup, or account-based E2E. Local E2E commands are removed, the full Playwright config is fail-closed, and public Smoke runs only against a closed local Supabase port with placeholder keys. Twelve historical SQL seed/cleanup/registry files now raise an exception only; tests verify they contain no DML/DDL.
 - Database security remains **NOT RUN / NOT VERIFIED**. The isolated QA project is still not initialized with an approved schema baseline and has no verified Backup/Restore exercise. Production privacy/write-boundary findings have not been remediated; no database changes were made.
 - Repository visibility remains Public (`private: false`); owner review in GitHub Settings is still required. No Vercel/Netlify deployment was created.
+
+### Business review projection — staged, not applied
+
+- Production business_reviews contains zero rows. Existing triggers enforce pending submission, delivered-order verification, self-review prevention, moderation-field protection, and one-time owner replies.
+- Anonymous SELECT grants exist at column level but there is no anon SELECT policy; the public detail loader previously used the anon client, so it could not retrieve public reviews.
+- Authenticated has table SELECT/INSERT/UPDATE and column grants across all 19 review columns; RLS scopes rows, but moderation/verification fields exceed the merchant insights need.
+- Draft PR #72 stages 20261220130000_business_reviews_safe_server_projection.sql, moves public reads and writes/moderation to server-side service paths after validation, and limits authenticated browser reads to nine safe insights columns. The catalog suite is now 88 assertions.
+- No migration applied; RLS/pgTAP is still NOT RUN.
