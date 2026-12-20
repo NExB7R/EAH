@@ -469,6 +469,7 @@ jobs:
             web/supabase/migrations/20261220110000_revoke_chat_message_column_writes.sql \
             web/supabase/migrations/20261216123000_make_start_chat_idempotent_under_concurrency.sql \
             web/supabase/migrations/20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql \
+            web/supabase/migrations/20261220130000_business_reviews_safe_server_projection.sql \
           do
             echo "::group::Applying $migration to the isolated test database"
             psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
