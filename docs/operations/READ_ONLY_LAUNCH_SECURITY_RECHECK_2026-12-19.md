@@ -353,3 +353,23 @@ Warning-level performance findings include **114 multiple-permissive-policy find
 The eight RLS-enabled tables with no policies were separately checked for effective browser grants: none grants table SELECT/INSERT/UPDATE/DELETE to `anon` or `authenticated`. Do not add public policies merely to silence the advisor.
 
 Official remediation reference for leaked-password protection: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+
+
+### Business reviews — read access and moderation boundary (20 December 2026)
+
+A read-only check found `business_reviews` currently contains **0 rows**. The existing trigger layer enforces important business rules:
+- `guard_review_submission_state` forces authenticated user submissions to pending and clears moderation/reply fields.
+- `enforce_transaction_verified_review` checks for a delivered order and computes verification/quality fields.
+- `prevent_self_review` blocks self-reviews.
+- `guard_review_moderation_fields` protects moderation fields and allows an owner reply once on an approved review.
+  
+The current ACL/RLS combination is unnecessarily broad for browser clients: anon has column-level SELECT grants but no SELECT policy (so anonymous direct reads return 0 rows); authenticated has table-level SELECT/INSERT/UPDATE plus column-level grants across all 19 columns. Its RLS policies restrict rows to approved reviews, the review author, the activity owner, or an admin, but authenticated users can see moderation/verification metadata on rows they are allowed to read. The public business-detail loader attempted a direct anon query even though no anon SELECT policy exists, so public review cards could not be fetched through that path.
+
+Draft PR #72 now changes the application and stages `20261220130000_business_reviews_safe_server_projection.sql`:
+- Public review cards are fetched only server-side after the parent business is confirmed published and not a QA/demo slug; the response is an explicit projection and reviewer data is mapped through the existing public profile projection.
+- Review submission and merchant reply use service-role writes only after server-side session, non-QA business, delivered-order, standing, ownership, and rate-limit validation. Merchant reply update is conditional on status still being approved and no existing reply.
+- Admin approve/reject/delete actions use service-role only after `requireAdmin()`; approval/rejection updates are conditional on the row still being pending/flagged.
+- Browser table-level SELECT/INSERT/UPDATE/DELETE is revoked. All column-level browser SELECT/INSERT/UPDATE is revoked; authenticated merchants receive only the nine columns required for their own insights UI. The service role retains CRUD.
+- The catalog suite now plans **88 assertions** and verifies no anonymous reads, no browser writes, the exact authenticated safe-column projection, and service-role CRUD. The coverage guard checks the migration, public server projection, authenticated self-lookup, conditional reply, and conditional moderation source paths.
+
+This is a source/ACL target only. The migration is not merged or applied; no live review data exists to mutate. RLS/pgTAP remains SKIPPED / NOT RUN. Do not claim review privacy is runtime-verified until the migration and catalog assertions pass on isolated QA.
