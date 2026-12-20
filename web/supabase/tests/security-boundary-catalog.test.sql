@@ -914,10 +914,18 @@ SELECT ok(
     AND NOT has_table_privilege('anon', 'public.business_reviews', 'INSERT')
     AND NOT has_table_privilege('anon', 'public.business_reviews', 'UPDATE')
     AND NOT has_table_privilege('anon', 'public.business_reviews', 'DELETE')
+    AND NOT has_table_privilege('anon', 'public.business_reviews', 'TRUNCATE')
+    AND NOT has_table_privilege('anon', 'public.business_reviews', 'REFERENCES')
+    AND NOT has_table_privilege('anon', 'public.business_reviews', 'TRIGGER')
+    AND NOT has_table_privilege('anon', 'public.business_reviews', 'MAINTAIN')
     AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'SELECT')
     AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'INSERT')
     AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'UPDATE')
     AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'DELETE')
+    AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'TRUNCATE')
+    AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'REFERENCES')
+    AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'TRIGGER')
+    AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'MAINTAIN')
     AND NOT EXISTS (
       SELECT 1
       FROM pg_attribute AS review_column
@@ -930,6 +938,8 @@ SELECT ok(
           OR has_column_privilege('anon', review_column.attrelid, review_column.attname, 'UPDATE')
           OR has_column_privilege('authenticated', review_column.attrelid, review_column.attname, 'INSERT')
           OR has_column_privilege('authenticated', review_column.attrelid, review_column.attname, 'UPDATE')
+          OR has_column_privilege('anon', review_column.attrelid, review_column.attname, 'REFERENCES')
+          OR has_column_privilege('authenticated', review_column.attrelid, review_column.attname, 'REFERENCES')
         )
     )
     AND ARRAY(
