@@ -119,7 +119,7 @@ All five source migrations remain absent from the production migration ledger (l
 The read-only Production recheck confirms the unique `(business_id, customer_id)` chat index **already exists and is valid**; Production currently has zero chat rows and zero duplicate business/customer groups. The outstanding concurrency defect is in the live `start_chat` function: it uses SELECT-then-INSERT without `ON CONFLICT` / row lock, so a concurrent loser can receive a unique violation rather than reuse the winning chat. The source migration `20261216123000_make_start_chat_idempotent_under_concurrency.sql` adds the missing idempotent path and all three QA/demo slug exclusions.
 
 The same live recheck found:
-- Authenticated retains direct table INSERT/UPDATE grants on both `chats` and `messages`; anon does not.
+- Authenticated retains direct table INSERT/UPDATE grants and independent column-level INSERT/UPDATE grants on all 9 `chats` columns and all 6 `messages` columns; anon has no effective write grants.
 - The direct chat INSERT policy checks the caller's `customer_id` and registered-account status, but not parent-business publication or QA/demo visibility.
 - The message UPDATE policy authorizes either conversation participant and does not require the updated message's `sender_id` to remain the caller. With direct UPDATE still granted, a participant can alter the other side's message row.
 - Production has 50 published activities with the three QA/demo slug prefixes, so the missing direct-write revocation and missing `start_chat` prefix checks remain relevant even though no chat rows exist yet.
