@@ -107,7 +107,7 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 
 - تشغيل قاعدة البيانات مشروط بمتغير المستودع `EAH_RLS_TESTS_ENABLED=true`، ولا يجوز تفعيله حاليًا.
 - يتطلب `EAH_QA_ALLOWED_PROJECT_REF` و`SUPABASE_DB_URL` المطابقين لمشروع QA المنفصل. الحارس يرفض مشروع EAH الأساسي وأي وجهة غير مطابقة.
-- تسلسل CI يحتوي على 46 ملف SQL أمنيًا/تصحيحيًا لقاعدة لديها Schema التطبيق بالفعل؛ **ليس** clean-install baseline.
+- تسلسل CI على `main` يحتوي حاليًا على 47 ملف SQL أمنيًا/تصحيحيًا لقاعدة لديها Schema التطبيق بالفعل؛ فرع Draft PR #72 يضيف ترحيل وسائط واحدًا ليصبح العدد 48 على ذلك الفرع. هذه القوائم **ليست** clean-install baseline.
 - بعد إعادة التنظيم أصبح أمر pgTAP يشغّل 26 اختبار pgTAP فقط، كلها اجتازت فحصًا ساكنًا يمنع DML/DDL وتغيير الصلاحيات. ويفحص الحارس أيضًا `rls-audit.sql` قبل تشغيله.
 - أضيف `security-boundary-catalog.test.sql` ويحتوي 87 assertion كتالوجية عن السياسات والأدوار وgrants وRPCs؛ لا ينشئ أي صف تطبيقي.
 - جرى توحيد مساعد الرؤية إلى `private.is_public_non_qa_business(uuid)`. يجب إنشاء المساعد الخاص قبل ترحيلات parent/child التي تستخدمه؛ لا تُنشئ نسخة public منه.
@@ -163,4 +163,4 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - A read-only production query returned 0 rows in `business_media` and 0 duplicate published logo/cover groups. The existing image-column sync trigger and public SELECT policy are present.
 - The partial unique index `business_media_one_published_primary_per_business` is absent. The table has RLS enabled; `anon` has no DML grants, but `authenticated` still has table-level INSERT/UPDATE/DELETE grants despite no matching write RLS policy. Code search found writes only in the admin/merchant server routes using the service-role client after identity/ownership checks; other data-layer uses are reads.
 - The catalog-only test was expanded from 83 to 87 assertions to lock in the required partial index, browser-role write revocations, public media policy and hardened trigger. This is a source expectation only; live RLS/pgTAP remains NOT RUN.
-- No migration is present to create the index or revoke the extra grants. The Supabase CLI needed to generate the migration was unavailable in this session, so no filename was invented. Do not apply a hand-written or unreviewed DDL change to production. The QA backup/restore, canonical schema baseline, CLI-generated QA migration and concurrent first-logo/cover validation are still required.
+- Draft PR #72 now contains `web/supabase/migrations/20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql`, which fails closed on duplicate groups, creates the partial unique index, and revokes browser table/column write grants. It is **not merged or applied**. The QA backup/restore, canonical schema baseline, authenticated QA database run and concurrent first-logo/cover validation remain required. Do not apply this migration to Production.
