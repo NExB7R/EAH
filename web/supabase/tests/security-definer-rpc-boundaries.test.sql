@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(55);
+SELECT plan(56);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -225,6 +225,25 @@ SELECT is(
   has_table_privilege('authenticated', 'public.messages', 'UPDATE'),
   false,
   'authenticated clients cannot mutate messages directly'
+);
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_attribute AS chat_column
+    WHERE chat_column.attrelid IN (
+      'public.chats'::regclass,
+      'public.messages'::regclass
+    )
+      AND chat_column.attnum > 0
+      AND NOT chat_column.attisdropped
+      AND (
+        has_column_privilege('anon', chat_column.attrelid, chat_column.attname, 'INSERT')
+        OR has_column_privilege('anon', chat_column.attrelid, chat_column.attname, 'UPDATE')
+        OR has_column_privilege('authenticated', chat_column.attrelid, chat_column.attname, 'INSERT')
+        OR has_column_privilege('authenticated', chat_column.attrelid, chat_column.attname, 'UPDATE')
+      )
+  ),
+  'anon and authenticated have no independent column-level chat/message writes'
 );
 SELECT is(
   has_table_privilege('anon', 'public.chats', 'INSERT'),
