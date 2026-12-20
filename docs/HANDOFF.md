@@ -1,13 +1,17 @@
 ## Current verified handoff checkpoint — 20 December 2026
 
-**Release decision: NO-GO.** Do not add the first real activity, apply Production migrations, enable public launch, or create a Vercel Preview yet.
+**Release decision: NO-GO.** Do not merge PR #72, apply Production migrations, add the first real activity, enable public launch, or create a Vercel Preview yet.
 
 ### Verified source and CI
-- `main` was last confirmed at `a38d9a729ce87110459d5837b90af3f8a46ed893`; its recorded Quality Gate, CodeQL, Invariants, Context Map and Full Git History Secret Scan passed.
-- Draft PR #72 is open and unmerged. Its latest fully CI-verified head before the cache-invalidation follow-up was `7d94bb7213b2ed93558de30404b0737351e0168c`: Quality Gate, CodeQL and Invariants passed. The Quality Gate recorded **147 Vitest files / 861 tests**, full dependency audit 0 findings, production npm audit 0 vulnerabilities, TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA guards, SQL scanner/inventory checks, Knip and jscpd.
-- New source changes on current PR head `7e3e4c82f2e337b816351c358652ff51889eb7ba` add immediate public-review cache invalidation after merchant replies and admin approve/reject/delete. The new head's Quality Gate, CodeQL and Invariants were queued/in progress at this checkpoint; do not claim these latest changes passed until the new runs finish.
-- RLS/pgTAP remains **SKIPPED / NOT RUN**. Source/catalog assertions and successful app CI are not a database security pass.
-- PR #72 remains DRAFT: [business, media, chat and review access boundaries](https://github.com/NExB7R/EAH/pull/72).
+- `main` was last confirmed at `a38d9a729ce87110459d5837b90af3f8a46ed893`; no changes have been merged into main.
+- Draft PR #72 is open and unmerged. Its latest **code** head `eddd86a7f64bfd7f94b9608edcee8754cbef5362` completed Quality Gate, CodeQL and Invariants successfully.
+- Quality Gate result: **147 Vitest files / 861 tests passed**. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA fixture safety, QA database-target guard, read-only SQL scanner, RLS inventory/coverage guard, unit tests, production npm audit, Knip and jscpd all passed. Full dependency-tree audit: **0 findings**; production dependency audit: **0 vulnerabilities**.
+- Source follow-ups completed and included in that green code head:
+  - Public review mutations (merchant reply; admin approve/reject/delete) immediately expire both the `reviews` and `businesses` cache tags so review cards, average rating, count and similar-business ordering refresh together.
+  - Admin dashboard total/recent review counters now use `createAdminServiceClient()`, which validates the administrator session before using service-role access. They no longer rely on browser SELECT grants that the review migration revokes.
+  - Static coverage guard enforces these cache invalidation paths and service-only admin review counters.
+- RLS/pgTAP remains **SKIPPED / NOT RUN**. Green app CI and static catalog guards are not a live database security pass.
+- PR #72 remains DRAFT: [business, media, chat and review access boundaries](https://github.com/NExB7R/EAH/pull/72). The branch may have later documentation-only commits; the green code head above is unchanged.
 
 ### Database and launch facts
 - Production has 104 applied migration records; latest is `20261211110948`. Nine timestamped source migrations on `main` are not recorded in Production.
@@ -16,8 +20,8 @@
 - Production has a **P1 direct business read exposure**: anon has SELECT on 41 `businesses` columns and authenticated on 57; read-only role checks returned all 50 published synthetic activities to both roles because the live public policy still includes both roles and checks publication only. Branch/location read policies also lack the intended non-QA parent condition. The source fixes are not applied to Production.
 - Production chat/message browser write grants, permissive participant UPDATE policies, promo-approval replay, chat creation race/QA exclusion, partner invitation races, and unbounded merchant report periods remain live gaps documented in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
 - Business media/review/chat/branch ACL migrations remain staged only in PR #72, not merged or applied. Production remains read-only.
-- QA metadata reports ACTIVE_HEALTHY, but SQL authentication fails. No verified QA backup/restore or canonical schema baseline exists. Keep the manual QA DDL job disabled until all gates and owner approval exist.
-- No Production/QA DDL or DML, backup/restore, seed, fake account, fixture, deletion, or deployment was performed.
+- QA metadata reports ACTIVE_HEALTHY, but SQL authentication fails. No verified QA backup/restore or canonical schema baseline exists. The user asked to defer QA DB connection setup; a reminder is scheduled for **22 December 2026, 10:00 Africa/Cairo**. Keep the manual QA DDL job disabled until all gates and explicit owner approval exist.
+- No Production/QA DDL or DML, backup/restore, seed, fake account, fixture, upload, cleanup, deletion or deployment was performed.
 
 ### Hosting and release controls
 - Vercel account remains Hobby and is not eligible for EAH's planned commercial use. No trial, upgrade, payment, or deployment was initiated.
