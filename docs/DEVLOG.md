@@ -594,3 +594,12 @@
 - The live start_chat RPC only checks is_published and uses SELECT-then-INSERT; valid unique chat key exists but concurrent first contact may return a uniqueness error. It also lacks the QA/demo prefix guard from 20261211115000 and the ON CONFLICT reuse in 20261216123000.
 - The live review_promo_post RPC can replay a prior approval and extend active subscriptions by another 15 days; 20261216120000 makes the pending-state transition single-use. Live partner invitation accept/reject functions lack row locks; 20261211115000 locks and rechecks pending. merchant_business_report has no upper p_days bound; 20261216121000 clamps to 365.
 - The read-only catalog assertions for these contracts already exist in security-definer-rpc-boundaries.test.sql; no duplicate assertions were added. The CI source check passed on 43b5485 but database RLS/pgTAP remains SKIPPED / NOT RUN. No rows were created or changed.
+
+
+## 2026-12-20 — Terminal-first workflow and launch status documentation
+
+- Added `docs/OWNER_WORKING_GUIDE.md` with plain-language architecture terms, safe terminal commands, targeted test guidance and prohibited shortcuts.
+- Added `docs/operations/LAUNCH_READINESS_STATUS_2026-12-20.md` as the single current summary of completed checks, skipped database tests and ordered launch blockers.
+- Updated the project instructions, documentation index, Progress, Handoff and New Session Brief to point to the new current guides.
+- Recorded the QA PostgreSQL authentication failure as an open infrastructure blocker. The failed attempt was read-only; no database or provider changes were made.
+- Preserved historical documentation and links; no broad file moves or deletions were performed.
