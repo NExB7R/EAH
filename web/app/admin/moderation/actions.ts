@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidatePath, revalidateTag } from 'next/cache'
+import { revalidatePath, revalidateTag, updateTag } from 'next/cache'
 import { z } from 'zod'
 import { createNotification } from '@/lib/notifications/server'
 import { requireAdmin } from '@/lib/auth/admin'
@@ -42,6 +42,9 @@ export async function approveReview(reviewId: string): Promise<Result> {
     entityId: reviewId,
   })
 
+  // Public review cards are cached separately from the moderation page.
+  // Expire them after each moderation transition or deletion.
+  updateTag('reviews')
   revalidatePath('/admin/moderation')
   revalidateTag('admin-badges', 'default')
   return { ok: true }
