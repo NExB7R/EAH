@@ -7,7 +7,6 @@ import { reviewSchema, merchantReplySchema } from '@/lib/validations/review'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { createNotification } from '@/lib/notifications/server'
 import { runBadgeChecks } from '@/lib/data/badges'
-import { reviewQualityScore } from '@/lib/review-dimensions'
 import { checkCanInteract, getStandingErrorMessage } from '@/lib/auth/standing'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
 
@@ -66,13 +65,16 @@ export async function submitReview(
   if (ownerError) return { ok: false, error: 'تعذر التحقق من ملكية النشاط. حاول مرة أخرى.' }
   if (ownedBusiness) return { ok: false, error: 'مينفعش تقيّم نشاطك بنفسك.' }
 
-  const { data: existing } = await supabase
+  const { data: existing, error: existingError } = await privileged
     .from('business_reviews')
     .select('id')
     .eq('business_id', businessId)
     .eq('user_id', user.id)
     .maybeSingle()
 
+  if (existingError) {
+    return { ok: false, error: 'تعذر التحقق من التقييم السابق. حاول مرة أخرى.' }
+  }
   if (existing) return { ok: false, error: 'قيّمت النشاط ده قبل كده' }
 
   const dimensionsRaw = formData.get('dimensions')?.toString() ?? '{}'
@@ -117,16 +119,17 @@ export async function submitReview(
     return { ok: false, error: 'تقدر تقيّم النشاط بعد اكتمال طلب مسجل على EAH.' }
   }
 
-  const quality = reviewQualityScore(data.comment, true)
-
-  const { error } = await supabase.from('business_reviews').insert({
+  // The table has no browser write grants. The service client is created
+  // only after the authenticated user, public non-QA business, ownership,
+  // standing, rate-limit, schema, and delivered-order checks above.
+  // Database triggers independently force pending status and recompute
+  // transaction verification/quality metadata.
+  const { error } = await privileged.from('business_reviews').insert({
     business_id: businessId,
     user_id: user.id,
     dimensions: data.dimensions,
     comment: data.comment,
     status: 'pending',
-    review_quality_score: quality,
-    is_verified_transaction: true,
   })
 
   if (error) {
@@ -230,7 +233,7 @@ export async function replyToReview(
     return { ok: false, error: 'مش البايع المرتبط بالنشاط' }
   }
 
-  const { data: updatedReview, error } = await supabase
+  const { data: updatedReview, error } = await privileged
     .from('business_reviews')
     .update({
       merchant_reply: parsed.data.reply,
@@ -238,6 +241,7 @@ export async function replyToReview(
       merchant_reply_by: user.id,
     })
     .eq('id', reviewId)
+    .eq('business_id', review.business_id)
     .is('merchant_reply', null)
     .select('id')
     .maybeSingle()
