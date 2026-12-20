@@ -682,7 +682,7 @@ export const getAdminBadges = unstable_cache(
         .is('rejected_at', null),
       supabase
         .from('business_reviews')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('status', 'pending'),
       supabase.from('reports').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase
