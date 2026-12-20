@@ -547,11 +547,21 @@ export async function hasDeliveredOrderForReview(
 // ─── فحص هل المستخدم قيّم قبل كده ───
 export async function getUserReview(businessId: string, userId: string) {
   const supabase = await createClient()
-  const result = await supabase
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+
+  if (authError || !user || user.is_anonymous || user.id !== userId) return null
+
+  // user_id is deliberately not granted as a browser-readable column.
+  // Resolve only the signed-in caller's review through the server-only client.
+  const service = createServiceClient()
+  const result = await service
     .from('business_reviews')
     .select('id, status')
     .eq('business_id', businessId)
-    .eq('user_id', userId)
+    .eq('user_id', user.id)
     .maybeSingle()
   return requireSuccessfulQuery(
     result,
