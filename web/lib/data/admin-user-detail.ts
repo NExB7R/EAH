@@ -3,6 +3,7 @@ import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { requireSuccessfulQuery } from './query-result'
 import { buildViolationStats, type ViolationStats } from './violation-stats'
 import { buildStandingEventsResult, type StandingEventsResult } from './standing-events'
+import { averageReviewScore } from '@/lib/review-dimensions'
 
 export type { ViolationStats } from './violation-stats'
 export type { StandingEvent, StandingEventsResult } from './standing-events'
