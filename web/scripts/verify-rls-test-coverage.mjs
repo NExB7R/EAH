@@ -189,6 +189,31 @@ try {
   ) {
     throw new Error('The business-review migration must revoke browser access and preserve only the safe authenticated projection.');
   }
+  const adminData = readFileSync(
+    path.join(repositoryRoot, 'web/lib/data/admin.ts'),
+    'utf8',
+  );
+  const adminStatsStart = adminData.indexOf('export async function getAdminStats(');
+  const adminStatsEnd = adminData.indexOf('export async function getBusinessesByStatus(', adminStatsStart);
+  const adminRecentStart = adminData.indexOf('export async function getAdminRecent(');
+  const adminRecentEnd = adminData.indexOf('export async function getFeaturedBusinesses(', adminRecentStart);
+  const adminStatsSource = adminData.slice(adminStatsStart, adminStatsEnd);
+  const adminRecentSource = adminData.slice(adminRecentStart, adminRecentEnd);
+  if (
+    adminStatsStart < 0 ||
+    adminStatsEnd < 0 ||
+    adminRecentStart < 0 ||
+    adminRecentEnd < 0 ||
+    !adminStatsSource.includes('createAdminServiceClient()') ||
+    !adminRecentSource.includes('createAdminServiceClient()') ||
+    !/adminProfiles\\s*\\.from\\('business_reviews'\\)/.test(adminStatsSource) ||
+    !/adminProfiles\\s*\\.from\\('business_reviews'\\)/.test(adminRecentSource) ||
+    /supabase\\s*\\.from\\('business_reviews'\\)/.test(adminStatsSource) ||
+    /supabase\\s*\\.from\\('business_reviews'\\)/.test(adminRecentSource)
+  ) {
+    throw new Error('Admin review counts must use the requireAdmin-gated service client after browser review-table access is revoked.');
+  }
+
   const moderationActions = readFileSync(
     path.join(repositoryRoot, 'web/app/admin/moderation/actions.ts'),
     'utf8',
