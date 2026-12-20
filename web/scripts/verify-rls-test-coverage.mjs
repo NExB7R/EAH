@@ -175,6 +175,10 @@ try {
 
   const reviewAssertion =
     'review moderation data is server-only; authenticated merchants have only the safe insights projection';
+  const reviewMigration = 'web/supabase/migrations/20261220130000_business_reviews_safe_server_projection.sql';
+  if (!workflow.includes(reviewMigration)) {
+    throw new Error('The QA migration sequence is missing the server-only business-review access migration.');
+  }
   if (
     !catalog.includes(reviewAssertion) ||
     !/SELECT plan\(88\);/.test(catalog) ||
