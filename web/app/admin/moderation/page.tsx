@@ -22,7 +22,7 @@ async function getReviews(): Promise<ModerationReview[]> {
     .from('business_reviews')
     .select(
       `
-      id, user_id, comment, taste, value_for_money, speed, experience, status, created_at, flagged_reason,
+      id, user_id, dimensions, comment, status, created_at, flagged_reason,
       business:businesses(name, slug)
     `,
     )
