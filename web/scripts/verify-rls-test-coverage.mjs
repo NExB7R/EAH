@@ -105,11 +105,12 @@ try {
   if (
     !rlsJob.includes("github.event_name == 'workflow_dispatch'") ||
     !rlsJob.includes("github.ref == 'refs/heads/main'") ||
+    !rlsJob.includes("github.ref == 'refs/heads/security/business-media-first-upload-guard-20261219'") ||
     rlsJob.includes("github.event_name == 'push'") ||
     !rlsJob.includes('environment:') ||
     !rlsJob.includes('name: eah-qa-ddl')
   ) {
-    throw new Error('The RLS DDL job must be manual-only on main and use the eah-qa-ddl environment.');
+    throw new Error('The RLS DDL job must be manual-only on main or the dedicated security review branch and use the eah-qa-ddl environment.');
   }
   for (const input of dispatchInputs) {
     if (!rlsJob.includes('inputs.' + input + ' == true')) {
