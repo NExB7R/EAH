@@ -4,15 +4,15 @@
 
 ### Verified source and CI
 - `main` is at `a38d9a729ce87110459d5837b90af3f8a46ed893`. Quality Gate, CodeQL, Invariants, Context Map, and Full Git History Secret Scan all completed SUCCESS on that commit.
-- The latest PR #72 code head `04d67a0202a43ec0ad071038d174183e5e491671` passed Quality Gate, CodeQL, and Invariants. Subsequent PR commits are documentation-only.
+- The previous PR #72 code head `04d67a0202a43ec0ad071038d174183e5e491671` passed Quality Gate, CodeQL, and Invariants. A further source-only review then found independent column-level INSERT/UPDATE grants on all columns of `chats` and `messages`; Draft PR #72 now adds a dedicated revoke migration, a catalog assertion, and a coverage-guard check. CI for this latest code head must pass before the source correction is validated.
 - RLS/pgTAP remains SKIPPED / NOT RUN. Source/catalog assertions are not a database security pass.
 - PR #72 remains DRAFT and unmerged: [business-media uniqueness and server-only writes](https://github.com/NExB7R/EAH/pull/72).
 
 ### Database and launch facts
-- Production has 104 applied migration records; latest is `20261211110948`. Nine timestamped source migrations on `main` are not recorded in Production. The QA workflow now lists 47 migration files on `main`; PR #72 adds one staged business-media migration (48 on that branch). Neither list is a clean-install schema baseline.
-- The staged media migration revokes browser table-level INSERT/UPDATE/DELETE/TRUNCATE/MAINTAIN plus column-level INSERT/UPDATE, and creates a partial unique published logo/cover index. It has not been merged or applied.
+- Production has 104 applied migration records; latest is `20261211110948`. Nine timestamped source migrations on `main` are not recorded in Production. The QA workflow now lists 47 migration files on `main`; PR #72 adds two staged migrations (business-media index/grant hardening and chat/message column-grant revocation), for 49 files on that branch. Neither list is a clean-install schema baseline.
+- The staged media migration revokes browser table-level INSERT/UPDATE/DELETE/TRUNCATE/MAINTAIN plus column-level INSERT/UPDATE and creates a partial unique published logo/cover index. A second staged migration revokes column-level INSERT/UPDATE on all columns of `chats` and `messages`, because these independent grants survive a table-level REVOKE. Neither has been merged or applied.
 - Production contains 50 businesses, all published and all synthetic `qa-test-` rows; it contains zero real/non-QA businesses and zero owners. Related data: 10 offers, 50 contact methods, 3 active subscriptions. Ten related audit-log rows must be preserved. Exact scope/effects are recorded in `docs/operations/PRODUCTION_QA_DATA_CLEANUP_INVENTORY_2026-12-20.md`; no deletion was performed.
-- Production chat/message browser-write grants and permissive participant UPDATE policies remain live; `start_chat`, promo review, partner transitions, and merchant report still differ from their staged source fixes. Read-only evidence is in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
+- Production chat/message table-level and column-level browser-write grants and permissive participant UPDATE policies remain live; `start_chat`, promo review, partner transitions, and merchant report still differ from their staged source fixes. Read-only evidence is in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
 - QA metadata is ACTIVE_HEALTHY, but SQL authentication fails. No verified QA backup/restore or canonical schema baseline exists. Do not enable the manual DDL job before all gates and owner approval.
 - No Production/QA DDL or DML, backup/restore, seed, fake account, fixture, deletion, or deployment was performed.
 
