@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { createNotification } from '@/lib/notifications/server'
 import { requireAdmin } from '@/lib/auth/admin'
+import { createServiceClient } from '@/lib/supabase/service'
 import { logAudit } from '@/lib/logging/audit'
 
 // ═══════════════════════════════════════════════════════════
@@ -18,7 +19,8 @@ export async function approveReview(reviewId: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
-  const { error } = await ctx.supabase
+  const admin = createServiceClient()
+  const { data: updated, error } = await admin
     .from('business_reviews')
     .update({
       status: 'approved',
@@ -27,8 +29,10 @@ export async function approveReview(reviewId: string): Promise<Result> {
       moderated_at: new Date().toISOString(),
     })
     .eq('id', reviewId)
+    .select('id')
+    .maybeSingle()
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error || !updated) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
   await logAudit(ctx.supabase, {
     actorUserId: ctx.userId,
@@ -60,14 +64,16 @@ export async function rejectReview(reviewId: string, formData: FormData): Promis
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
   }
 
-  // جيب المستخدم صاحب التقييم
-  const { data: review } = await ctx.supabase
+  // The review owner ID is private; use the server-only service client
+  // after the admin session has been verified above.
+  const admin = createServiceClient()
+  const { data: review } = await admin
     .from('business_reviews')
     .select('user_id, business_id')
     .eq('id', reviewId)
     .maybeSingle()
 
-  const { error } = await ctx.supabase
+  const { data: updated, error } = await admin
     .from('business_reviews')
     .update({
       status: 'rejected',
@@ -76,8 +82,10 @@ export async function rejectReview(reviewId: string, formData: FormData): Promis
       moderated_at: new Date().toISOString(),
     })
     .eq('id', reviewId)
+    .select('id')
+    .maybeSingle()
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error || !updated) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
   // إشعار للمستخدم
   if (review?.user_id) {
@@ -109,9 +117,15 @@ export async function deleteReview(reviewId: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
-  const { error } = await ctx.supabase.from('business_reviews').delete().eq('id', reviewId)
+  const admin = createServiceClient()
+  const { data: deleted, error } = await admin
+    .from('business_reviews')
+    .delete()
+    .eq('id', reviewId)
+    .select('id')
+    .maybeSingle()
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error || !deleted) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
   await logAudit(ctx.supabase, {
     actorUserId: ctx.userId,
