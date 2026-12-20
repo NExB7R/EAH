@@ -192,6 +192,36 @@ try {
     path.join(repositoryRoot, 'web/app/admin/moderation/actions.ts'),
     'utf8',
   );
+  const moderationPage = readFileSync(
+    path.join(repositoryRoot, 'web/app/admin/moderation/page.tsx'),
+    'utf8',
+  );
+  const adminUserDetail = readFileSync(
+    path.join(repositoryRoot, 'web/lib/data/admin-user-detail.ts'),
+    'utf8',
+  );
+  const reviewDimensions = readFileSync(
+    path.join(repositoryRoot, 'web/lib/review-dimensions.ts'),
+    'utf8',
+  );
+  if (
+    !moderationPage.includes('createAdminServiceClient()') ||
+    !moderationPage.includes('id, user_id, dimensions, comment, status, created_at, flagged_reason') ||
+    !moderationPage.includes('averageReviewScore(r.dimensions)') ||
+    /taste, value_for_money, speed, experience/.test(moderationPage)
+  ) {
+    throw new Error('Admin review moderation must use the current dimensions JSONB projection and server-only reader.');
+  }
+  if (
+    !adminUserDetail.includes('adminProfiles\n      .from(\'business_reviews\')') ||
+    !adminUserDetail.includes('id, user_id, dimensions, comment, status, created_at') ||
+    !adminUserDetail.includes('averageReviewScore(dimensions)')
+  ) {
+    throw new Error('Admin user detail must read reviewer data with the admin service client and current dimensions schema.');
+  }
+  if (!reviewDimensions.includes('export function averageReviewScore(dimensions: unknown)')) {
+    throw new Error('The shared JSONB review score projection is missing.');
+  }
   if (
     !businessDetail.includes('The browser role has no direct SELECT on moderation records') ||
     !businessDetail.includes('isQaFixtureBusinessSlug(business.slug)') ||
