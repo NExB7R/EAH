@@ -1,3 +1,18 @@
+# Current session brief — 20 December 2026
+
+Read first:
+1. [دليل العمل اليومي من الطرفية](./OWNER_WORKING_GUIDE.md).
+2. [حالة الجاهزية قبل الإطلاق](./operations/LAUNCH_READINESS_STATUS_2026-12-20.md).
+3. [تعليمات المشروع](../AGENTS.md).
+
+**Current status:** application code checks passed on reviewed checkpoint `c6bef29b01b24ecfb442f848a04d9a930ec2a9cd` (147/861 tests, CodeQL and Invariants). Database RLS/pgTAP remains SKIPPED / NOT RUN. QA read-only SQL access returned PostgreSQL 28P01. PR #72 is Draft/unmerged; main SHA is `a38d9a729ce87110459d5837b90af3f8a46ed893`. No DB writes, synthetic accounts, data cleanup, or deployment occurred.
+
+**Continue in this order:** restore QA read access securely → verify QA backup/restore → reconcile the clean schema baseline → review and apply approved QA-only migrations → run read-only catalog checks → separately approve Production remediation and exact data cleanup → resolve commercial hosting and isolated Preview credentials → visual/functional QA → first real activity → launch.
+
+Keep the workflow terminal-first where safe, explain commands in plain Arabic, avoid unexplained acronyms, and keep project documentation professional. Never create fake/disposable accounts or synthetic persisted test records. Do not run heavy local builds due the previously observed SIGILL; use GitHub CI.
+
+---
+
 ## Current verified handoff checkpoint — 20 December 2026
 
 **Release decision: NO-GO.** Do not merge PR #72, apply Production migrations, add the first real activity, enable public launch, or create a Vercel Preview yet.

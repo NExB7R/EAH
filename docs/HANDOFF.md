@@ -1,3 +1,15 @@
+## Current hand-off — 20 December 2026 (latest documentation checkpoint)
+
+Read [OWNER_WORKING_GUIDE.md](./OWNER_WORKING_GUIDE.md) for the terminal-first working routine and [LAUNCH_READINESS_STATUS_2026-12-20.md](./operations/LAUNCH_READINESS_STATUS_2026-12-20.md) for the exact ordered release blockers. Those two documents supersede older checkpoint summaries below.
+
+- Reviewed code/workflow SHA: `c6bef29b01b24ecfb442f848a04d9a930ec2a9cd`; Quality Gate 147/861, CodeQL and Invariants passed.
+- Database RLS/pgTAP: SKIPPED / NOT RUN. QA SQL connection failed with PostgreSQL 28P01; no DB changes occurred.
+- Draft PR #72 is not merged. `main` remains at `a38d9a729ce87110459d5837b90af3f8a46ed893`.
+- No deployment, secret change, provider setting, billing or DNS change. No synthetic Auth accounts or persisted test records were created.
+- Documentation-only follow-up commit `b1f0890e15b46a2cee1113b60de161085bbb43b6` added the terminal guide and launch-status report; its new CI runs were still queued at the last status check.
+
+---
+
 ## Current verified handoff checkpoint — 20 December 2026
 
 **Release decision: NO-GO.** Do not merge PR #72, apply Production migrations, add the first real activity, enable public launch, or create a Vercel Preview yet.

@@ -1,3 +1,15 @@
+## Current checkpoint — 20 December 2026
+
+The current terminal-first guide is [OWNER_WORKING_GUIDE.md](./OWNER_WORKING_GUIDE.md), and the single current launch status is [LAUNCH_READINESS_STATUS_2026-12-20.md](./operations/LAUNCH_READINESS_STATUS_2026-12-20.md). Use those documents before relying on older session notes below.
+
+- The last code/workflow checkpoint reviewed was `c6bef29b01b24ecfb442f848a04d9a930ec2a9cd`. Quality Gate [50612602207] passed **147 test files / 861 tests**; CodeQL [50612602242] and Invariants [50612602284] passed.
+- RLS/pgTAP was **SKIPPED / NOT RUN**. QA project metadata is healthy, but a read-only SQL connection returned PostgreSQL `28P01`; no database change was made.
+- PR #72 remains Draft and unmerged. `main` remains `a38d9a729ce87110459d5837b90af3f8a46ed893`.
+- No fake accounts, synthetic test records, database writes, cleanup, deployment, secret edits or hosting changes were made.
+- The follow-up commit `b1f0890e15b46a2cee1113b60de161085bbb43b6` added documentation only. Its GitHub checks were queued at the last check; do not call them passed until they complete.
+
+---
+
 ## Latest verified progress checkpoint — 19 December 2026
 
 **Latest tested application/source SHA:** `43b54851089deaa8880ef28d77e775654cb3a4e6` (Quality Gate and source workflows linked below). Subsequent `main` commits through `1d64d09ff646e392acadd07bdb6e92dfc8a939b6` changed documentation only; no application/source code changed after the tested SHA. The latest docs-only parent commit's Full Git History Secret Scan [50529653534](https://github.com/NExB7R/EAH/actions/runs/50529653534) succeeded.  
