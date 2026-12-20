@@ -1,12 +1,12 @@
 # EAH — Isolated QA Project Bootstrap Status
 
-## Latest verified state — 19 December 2026
+## Latest verified state — 20 December 2026
 
-The current QA project metadata is ACTIVE_HEALTHY, but the SQL/catalog connector still fails authentication. No QA backup/restore, clean-install schema baseline, or database execution is verified. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) and the companion source workflows passed on `43b54851089deaa8880ef28d77e775654cb3a4e6`. RLS/pgTAP remains SKIPPED / NOT RUN.
+The current QA project metadata is ACTIVE_HEALTHY (PostgreSQL 17.12, eu-central-1), but the connected SQL/catalog operation still fails password authentication. No QA backup/restore, clean-install schema baseline, or database execution is verified. The current `main` head `a38d9a729ce87110459d5837b90af3f8a46ed893` passed Quality Gate, CodeQL, Invariants, Context Map, and the full Git-history secret scan. RLS/pgTAP remains SKIPPED / NOT RUN.
 
-The catalog suite now plans 87 read-only assertions. A fresh SELECT-only production audit of `business_media` found 0 rows, 0 duplicate published logo/cover groups, the existing image-sync trigger and public SELECT policy, but no `business_media_one_published_primary_per_business` partial unique index. It also found authenticated table-level INSERT/UPDATE/DELETE grants; anon has no DML grants. Four new catalog assertions document the required end state, but they have not run against a database. No migration creates the index or revokes the extra grants yet; the Supabase CLI required to generate that migration was unavailable in this session.
+The catalog suite remains at 87 read-only assertions. A fresh SELECT-only Production audit of `business_media` found 0 rows, 0 duplicate published logo/cover groups, the existing image-sync trigger and public SELECT policy, but no `business_media_one_published_primary_per_business` partial unique index. It found table-level INSERT/UPDATE/DELETE/MAINTAIN grants and independent column-level INSERT/UPDATE grants on all eight columns for `authenticated`; `anon` has MAINTAIN but no DML grants. Draft PR #72 now contains a QA-only migration to create the partial unique index and revoke table-level INSERT/UPDATE/DELETE/TRUNCATE/MAINTAIN plus column-level INSERT/UPDATE from browser roles. The matching catalog assertion and coverage guard are updated. This migration is not merged or applied; its catalog assertions remain unexecuted.
 
-Supabase Advisor review returned no critical security/performance findings or health warnings at the queried threshold. Five anonymous SECURITY DEFINER warnings were reviewed as policy booleans and bounded public discovery RPCs; 43 authenticated SECURITY DEFINER functions remain for per-function review, alongside 114 multiple-permissive-policy overlaps and disabled leaked-password protection.
+The current Supabase issue feed reports zero Critical findings in security, performance, and health. Warning-level findings include five anon-executable SECURITY DEFINER functions (individually reviewed as bounded public discovery/count functions and auth.uid()-based admin booleans), 43 authenticated SECURITY DEFINER functions requiring per-function review, 114 multiple-permissive-policy findings, and leaked-password protection disabled. The eight RLS-enabled tables with no policies were checked for effective browser grants; none grants direct table SELECT/INSERT/UPDATE/DELETE to anon or authenticated.
 
 ## Latest production RPC and chat-write findings — 19 December 2026
 
@@ -162,3 +162,18 @@ This is a file inventory, **not** an approved execution order. The legacy `docs/
 The timestamped `web/supabase/migrations/` sequence is also not a clean bootstrap: its first owner-link migration expects the pre-existing `public.businesses` and `public.app_settings` tables plus a specific legacy trigger/function and validates their live definitions before changing them. The sequence therefore assumes an already-running EAH schema.
 
 **Decision:** no automatic migration execution, no alphabetical replay, and no inferred baseline. Build a reviewed dependency map and reconstruct the canonical schema baseline from reliable provenance (schema dump/history), with every historical data-operation separated from structural migrations. Keep QA DDL/DML disabled until the private backup/restore and full baseline are independently verified.
+
+
+## Production synthetic-data inventory — 20 December 2026
+
+A read-only aggregate audit confirms Production currently has **50 total businesses, all 50 published and all 50 using the reserved `qa-test-` prefix**. There are 0 published non-QA businesses, 0 unpublished businesses, and 0 businesses with an owner profile. The production catalogue therefore contains no real activity yet.
+
+The related inventory is 10 offers, 50 contact methods, and 3 active subscriptions (2 non-trial, 1 trial). The subscriptions have no plan ID, approver, activator, custom price, or custom duration. All 50 cover URLs point to `images.unsplash.com`; no logo URLs, `business_media` rows, or Cloudinary assets are associated with the synthetic businesses. Across 39 discovered FK relationships, all other child counts are zero. There are 10 polymorphic audit log rows linked to these businesses; preserve them during cleanup. No owner accounts are attached to the synthetic rows.
+
+The exact cleanup inventory and gated sequence are documented in `docs/operations/PRODUCTION_QA_DATA_CLEANUP_INVENTORY_2026-12-20.md`. No delete/update was performed. Deletion remains blocked on QA validation, fresh Production backup/restore, unchanged pre-delete counts, and exact owner approval.
+
+## Current production migration ledger comparison — 20 December 2026
+
+The Production migration ledger contains 104 applied versions and ends at `20261211110948`. Comparing the timestamped files in `web/supabase/migrations` on `main` against that ledger found nine unrecorded source migrations: `20261211113000`, `20261211114000`, `20261211115000`, `20261211120000`, `20261211121000`, and `20261216120000` through `20261216123000`. All nine are present in the manual QA sequence; none has been applied by this workflow. The separately stored `docs/migrations/2026-12-19-referral-summary-volatility.sql` is also in the QA sequence but not in the timestamped directory.
+
+The complete source-to-production diff and current chat/RPC findings are in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`. The repository remains Public, Vercel remains Hobby, and no protected Vercel Preview deployment exists. Do not report launch readiness until each blocker is closed.
