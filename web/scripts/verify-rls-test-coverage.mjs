@@ -208,7 +208,8 @@ try {
   }
   if (
     !moderationActions.includes("import { createServiceClient } from '@/lib/supabase/service'") ||
-    !moderationActions.includes('const admin = createServiceClient()')
+    !moderationActions.includes('const admin = createServiceClient()') ||
+    (moderationActions.match(/\.in\('status', \['pending', 'flagged'\]\)/g) ?? []).length < 2
   ) {
     throw new Error('Review moderation writes must be restricted to the server-only admin action.');
   }
