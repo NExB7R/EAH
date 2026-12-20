@@ -294,3 +294,22 @@ This is a catalog/policy review, not a full end-to-end browser/RLS run. It suppo
 The Supabase Advisor reports eight public tables with RLS enabled and no policies: `ad_events`, `ad_slot_pricing`, `badge_catalog`, `loyalty_tiers`, `order_counters`, `rate_limits`, `standing_events`, and `user_2fa`. A read-only privilege check confirmed **none** grants table-level SELECT/INSERT/UPDATE/DELETE to either `anon` or `authenticated`. Therefore the no-policy warnings are not, by themselves, evidence of public data exposure; with RLS enabled and no browser grants, these tables remain inaccessible through direct browser table access.
 
 Some operational tables (`ad_events`, `loyalty_tiers`, `order_counters`, `rate_limits`) grant CRUD to `service_role`; `ad_slot_pricing`, `badge_catalog`, `standing_events`, and `user_2fa` do not grant direct table CRUD to the service role in the inspected ACL either. Do not add public policies merely to silence the advisor; trace each supported RPC/server/trigger path before making any permission changes.
+
+
+### Full source-to-production migration ledger diff — 20 December 2026
+
+The Supabase migration ledger returned **104 applied versions**, with latest recorded version **`20261211110948`**. A separate GitHub directory comparison of every timestamped SQL file under `web/supabase/migrations` on `main` found **9 source migrations not recorded in Production**:
+
+1. `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`
+2. `20261211114000_index_reviewed_foreign_key_columns.sql`
+3. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`
+4. `20261211120000_restrict_direct_business_reads_to_public_anon.sql`
+5. `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`
+6. `20261216120000_make_promo_post_review_transition_idempotent.sql`
+7. `20261216121000_bound_merchant_business_report_period.sql`
+8. `20261216122000_make_chat_writes_rpc_only.sql`
+9. `20261216123000_make_start_chat_idempotent_under_concurrency.sql`
+
+All nine are already included in the manual QA migration sequence in `.github/workflows/quality.yml`. The separately stored `docs/migrations/2026-12-19-referral-summary-volatility.sql` is also included in that sequence and is not represented by a timestamped filename in `web/supabase/migrations`.
+
+This is a direct version-set comparison, not an assumption based only on dates. It confirms the chat, direct-read, partner-transition, promo-idempotency, and merchant-report source fixes have not reached the current Production migration ledger. No attempt was made to apply any of them. Their ordered QA execution remains blocked on an authenticated QA DB connection, verified backup/restore, canonical baseline, and exact approvals.
