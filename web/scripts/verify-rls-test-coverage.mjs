@@ -285,7 +285,7 @@ try {
     !reviewActions.includes("updateTag('businesses')") ||
     (moderationActions.match(/updateTag\('reviews'\)/g) ?? []).length < 3 ||
     (moderationActions.match(/updateTag\('businesses'\)/g) ?? []).length < 3
-  ){
+  ) {
     throw new Error('Every public review mutation path must immediately invalidate public reviews and business-detail caches.');
   }
   const rpcBoundary = readFileSync(path.join(testDirectory, 'security-definer-rpc-boundaries.test.sql'), 'utf8');
