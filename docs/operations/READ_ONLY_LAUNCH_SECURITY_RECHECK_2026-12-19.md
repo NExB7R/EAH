@@ -373,3 +373,8 @@ Draft PR #72 now changes the application and stages `20261220130000_business_rev
 - The catalog suite now plans **88 assertions** and verifies no anonymous reads, no browser writes, the exact authenticated safe-column projection, and service-role CRUD. The coverage guard checks the migration, public server projection, authenticated self-lookup, conditional reply, and conditional moderation source paths.
 
 This is a source/ACL target only. The migration is not merged or applied; no live review data exists to mutate. RLS/pgTAP remains SKIPPED / NOT RUN. Do not claim review privacy is runtime-verified until the migration and catalog assertions pass on isolated QA.
+
+
+### Branch owner policy follow-up — 20 December 2026
+
+The branch-owner RLS follow-up migration 20261220140000_scope_branch_owner_policy_to_authenticated.sql is included in the Draft PR QA sequence; it scopes the owner/admin FOR ALL policy to authenticated so anon only uses the published/non-QA branch read policy.
