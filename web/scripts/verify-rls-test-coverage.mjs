@@ -150,6 +150,40 @@ try {
   }
 
   const catalog = readFileSync(path.join(testDirectory, 'security-boundary-catalog.test.sql'), 'utf8');
+  const businessDetail = readFileSync(
+    path.join(repositoryRoot, 'web/lib/data/business-detail.ts'),
+    'utf8',
+  );
+  const reviewActions = readFileSync(
+    path.join(repositoryRoot, 'web/app/reviews/actions.ts'),
+    'utf8',
+  );
+  const moderationActions = readFileSync(
+    path.join(repositoryRoot, 'web/app/admin/moderation/actions.ts'),
+    'utf8',
+  );
+  if (
+    !businessDetail.includes('The browser role has no direct SELECT on moderation records') ||
+    !businessDetail.includes('isQaFixtureBusinessSlug(business.slug)') ||
+    !businessDetail.includes(".from('business_reviews')") ||
+    !businessDetail.includes('const service = createServiceClient()')
+  ) {
+    throw new Error('Public review reads must use a server-only, published/non-QA projection.');
+  }
+  if (
+    !reviewActions.includes("privileged.from('business_reviews').insert") ||
+    !reviewActions.includes(".from('business_reviews')") ||
+    !reviewActions.includes('.eq(\'status\', \'approved\')') ||
+    !reviewActions.includes('const privileged = createServiceClient()')
+  ) {
+    throw new Error('Review submissions and replies must use validated server-side service actions.');
+  }
+  if (
+    !moderationActions.includes("import { createServiceClient } from '@/lib/supabase/service'") ||
+    !moderationActions.includes('const admin = createServiceClient()')
+  ) {
+    throw new Error('Review moderation writes must be restricted to the server-only admin action.');
+  }
   const rpcBoundary = readFileSync(path.join(testDirectory, 'security-definer-rpc-boundaries.test.sql'), 'utf8');
   if (
     !rpcBoundary.includes('anon and authenticated have no independent column-level chat/message writes') ||
