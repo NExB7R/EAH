@@ -29,10 +29,11 @@ export async function approveReview(reviewId: string): Promise<Result> {
       moderated_at: new Date().toISOString(),
     })
     .eq('id', reviewId)
+    .in('status', ['pending', 'flagged'])
     .select('id')
     .maybeSingle()
 
-  if (error || !updated) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error || !updated) return { ok: false, error: 'التقييم لم يعد في انتظار المراجعة. حدّث الصفحة وحاول مرة أخرى.' }
 
   await logAudit(ctx.supabase, {
     actorUserId: ctx.userId,
@@ -82,10 +83,11 @@ export async function rejectReview(reviewId: string, formData: FormData): Promis
       moderated_at: new Date().toISOString(),
     })
     .eq('id', reviewId)
+    .in('status', ['pending', 'flagged'])
     .select('id')
     .maybeSingle()
 
-  if (error || !updated) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error || !updated) return { ok: false, error: 'التقييم لم يعد في انتظار المراجعة. حدّث الصفحة وحاول مرة أخرى.' }
 
   // إشعار للمستخدم
   if (review?.user_id) {
