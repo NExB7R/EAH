@@ -389,3 +389,10 @@ Eight no-network tests now validate direct Supabase and Session Pooler connectio
 - QA migration/RLS job is manual-only on main with four required false-default boolean acknowledgements, repository gate `EAH_RLS_TESTS_ENABLED=true`, and GitHub Environment `eah-qa-ddl`. Pushes no longer trigger its DDL sequence. Owner must configure required reviewers on that Environment.
 - SUPERSEDED: Quality Gate 50495833150 on f5d672a validated the strengthened scanner and manual-only DDL workflow.
 - No SQL executed on QA/production, no Auth or app fixtures, no secret/settings changes and no deployment. Database security remains NOT RUN / NOT VERIFIED; launch remains NO-GO.
+
+### Business review projection — staged, not applied
+
+- Production business_reviews has zero rows and strong existing submission/moderation triggers. Its anon SELECT grants have no anon RLS SELECT policy, while authenticated grants cover all 19 columns.
+- Public review cards were attempting an anon direct query without a public policy; Draft PR #72 moves this to a server-only published/non-QA projection.
+- The PR also moves submission/reply/moderation writes to authorized server paths and grants authenticated only the nine merchant-insights columns. Catalog suite plan is 88.
+- Not merged/applied; QA database tests remain SKIPPED / NOT RUN.
