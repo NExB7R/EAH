@@ -173,8 +173,15 @@ try {
     }
   }
 
-  if (!/SELECT plan\(87\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
-    throw new Error('The 87-assertion catalog-only regression suite has an unexpected plan, media-safety assertions, or transaction ending.');
+  const reviewAssertion =
+    'review moderation data is server-only; authenticated merchants have only the safe insights projection';
+  if (
+    !catalog.includes(reviewAssertion) ||
+    !/SELECT plan\(88\);/.test(catalog) ||
+    !catalog.includes('SELECT * FROM finish();') ||
+    !/ROLLBACK;\s*$/.test(catalog)
+  ) {
+    throw new Error('The 88-assertion catalog suite must enforce the server-only review projection and end in a rollback.');
   }
 
   process.stdout.write(
