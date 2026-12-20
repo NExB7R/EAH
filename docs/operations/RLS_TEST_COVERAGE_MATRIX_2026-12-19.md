@@ -99,7 +99,7 @@ The strengthened scanner/workflow and updated 87-assertion catalog source passed
 
 ## Live production drift found after source CI — 19 December 2026
 
-The selected `security-definer-rpc-boundaries.test.sql` already asserts the correct future behavior for the high-impact RPC paths listed below. The assertions passed source-only scanner/Quality Gate checks on `43b5485`, but they have **not** been run against a database because RLS/pgTAP is SKIPPED / NOT RUN.
+The selected `security-definer-rpc-boundaries.test.sql` asserts the high-impact RPC boundaries listed below. On 20 December it was extended from 55 to 56 planned assertions with an effective column-privilege check covering every column in `chats` and `messages`. The latest assertion has not yet received a completed CI run and has **not** been executed against a database because RLS/pgTAP is SKIPPED / NOT RUN.
 
 | Live production finding (read-only verification) | Existing source migration | Catalog assertions already present |
 |---|---|---|
