@@ -487,15 +487,30 @@ SELECT ok(
 
 SELECT ok(
   (
-    SELECT roles @> ARRAY['anon']::name[]
-      AND NOT roles @> ARRAY['authenticated']::name[]
+    SELECT roles = ARRAY['anon']::name[]
+      AND cmd = 'SELECT'
+      AND permissive = 'PERMISSIVE'
+      AND qual ILIKE '%is_published%'
+      AND qual ILIKE '%demo-%'
       AND qual ILIKE '%qa-test-%'
       AND qual ILIKE '%eah-qa-test-%'
+      AND EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname='public' AND tablename='businesses'
+          AND policyname='businesses_owner_select'
+          AND roles @> ARRAY['authenticated']::name[]
+      )
+      AND EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname='public' AND tablename='businesses'
+          AND policyname='businesses_admin_all'
+          AND roles @> ARRAY['authenticated']::name[]
+      )
     FROM pg_policies
     WHERE schemaname='public' AND tablename='businesses'
       AND policyname='businesses_public_select'
   ),
-  'public business rows are not readable through authenticated table access'
+  'business parent SELECT is anon-only, published/non-QA, with owner/admin policies preserved'
 );
 
 SELECT ok(
