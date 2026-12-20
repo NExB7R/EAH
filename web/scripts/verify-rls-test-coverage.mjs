@@ -158,6 +158,34 @@ try {
     path.join(repositoryRoot, 'web/app/reviews/actions.ts'),
     'utf8',
   );
+  const reviewMigrationSource = readFileSync(
+    path.join(repositoryRoot, reviewMigration),
+    'utf8',
+  );
+  const userReviewStart = businessDetail.indexOf('export async function getUserReview(');
+  const userReviewSource = businessDetail.slice(userReviewStart);
+  if (
+    userReviewStart < 0 ||
+    !userReviewSource.includes('await supabase.auth.getUser()') ||
+    !userReviewSource.includes('user.id !== userId') ||
+    !userReviewSource.includes('const service = createServiceClient()') ||
+    !userReviewSource.includes(".eq('user_id', user.id)")
+  ) {
+    throw new Error('The review-status lookup must verify the current user and remain server-only.');
+  }
+  if (
+    !reviewActions.includes(".eq('status', 'approved')") ||
+    !reviewActions.includes(".is('merchant_reply', null)")
+  ) {
+    throw new Error('Merchant replies must atomically require an approved, unanswered review.');
+  }
+  if (
+    !reviewMigrationSource.includes('REVOKE SELECT, INSERT, UPDATE, DELETE') ||
+    !reviewMigrationSource.includes('TO authenticated;') ||
+    !reviewMigrationSource.includes('moderated_by')
+  ) {
+    throw new Error('The business-review migration must revoke browser access and preserve only the safe authenticated projection.');
+  }
   const moderationActions = readFileSync(
     path.join(repositoryRoot, 'web/app/admin/moderation/actions.ts'),
     'utf8',
