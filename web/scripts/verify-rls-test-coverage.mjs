@@ -158,6 +158,7 @@ try {
     path.join(repositoryRoot, 'web/app/reviews/actions.ts'),
     'utf8',
   );
+  const reviewMigration = 'web/supabase/migrations/20261220130000_business_reviews_safe_server_projection.sql';
   const reviewMigrationSource = readFileSync(
     path.join(repositoryRoot, reviewMigration),
     'utf8',
@@ -238,7 +239,6 @@ try {
 
   const reviewAssertion =
     'review moderation data is server-only; authenticated merchants have only the safe insights projection';
-  const reviewMigration = 'web/supabase/migrations/20261220130000_business_reviews_safe_server_projection.sql';
   if (!workflow.includes(reviewMigration)) {
     throw new Error('The QA migration sequence is missing the server-only business-review access migration.');
   }
