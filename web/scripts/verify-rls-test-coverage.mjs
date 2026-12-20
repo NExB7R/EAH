@@ -150,6 +150,14 @@ try {
   }
 
   const catalog = readFileSync(path.join(testDirectory, 'security-boundary-catalog.test.sql'), 'utf8');
+  const rpcBoundary = readFileSync(path.join(testDirectory, 'security-definer-rpc-boundaries.test.sql'), 'utf8');
+  if (
+    !rpcBoundary.includes('anon and authenticated have no independent column-level chat/message writes') ||
+    !rpcBoundary.includes("has_column_privilege('authenticated'") ||
+    !/SELECT plan\(56\);/.test(rpcBoundary)
+  ) {
+    throw new Error('The chat/message RPC boundary suite must assert the absence of browser column-level writes.');
+  }
   const requiredMediaAssertions = [
     'business_media_one_published_primary_per_business',
     'browser roles have no table- or column-level write/maintenance grants',
