@@ -6,7 +6,7 @@
 
 ### Source and CI
 - Current `main` is `a38d9a729ce87110459d5837b90af3f8a46ed893`. Quality Gate, CodeQL, Invariants, Context Map, and Full Git History Secret Scan completed SUCCESS on this commit.
-- PR #72 remains Draft/unmerged. Its application-code head `04d67a0202a43ec0ad071038d174183e5e491671` passed Quality Gate, CodeQL, and Invariants; later branch commits are documentation-only.
+- PR #72 remains Draft/unmerged. Its previous application-code head `04d67a0202a43ec0ad071038d174183e5e491671` passed Quality Gate, CodeQL, and Invariants. A further read-only ACL check found independent column-level writes on chats/messages; the PR now stages a follow-up revoke migration, expands the RPC boundary suite to 56 assertions, and adds a coverage-guard check. Quality Gate, CodeQL, and Invariants are currently rerunning for that code update.
 - PR #72 stages a partial unique published logo/cover index and removal of browser table/column write and MAINTAIN grants. No database has received this migration.
 - RLS/pgTAP remains SKIPPED / NOT RUN. The 87 catalog assertions are source expectations only, not a database pass.
 
