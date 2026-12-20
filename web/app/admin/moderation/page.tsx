@@ -9,6 +9,7 @@ import ModerationFilters from './moderation-filters'
 import FraudView from './fraud-view'
 import ReportList from '../reports/report-list'
 import type { ModerationReview } from './types'
+import { averageReviewScore } from '@/lib/review-dimensions'
 import styles from './moderation.module.css'
 import { requireSuccessfulQuery } from '@/lib/data/query-result'
 
