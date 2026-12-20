@@ -111,7 +111,7 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
 
   type AdminReviewRow = {
     id: string
-    rating: number
+    dimensions: Record<string, unknown> | null
     comment: string | null
     status: string
     created_at: string
@@ -119,10 +119,18 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
   }
 
   const reviewRows = (reviewData ?? []) as unknown as AdminReviewRow[]
-  const reviews = reviewRows.map(({ business, ...review }) => {
+  const reviews = reviewRows.map(({ business, dimensions, ...review }) => {
     const relatedBusiness = Array.isArray(business) ? business[0] : business
+    const dimensionScores = Object.values(dimensions ?? {}).filter(
+      (value): value is number => typeof value === 'number' && value > 0 && value <= 5,
+    )
+    const rating =
+      dimensionScores.length > 0
+        ? Math.round(dimensionScores.reduce((total, value) => total + value, 0) / dimensionScores.length)
+        : 0
     return {
       ...review,
+      rating,
       business_name: relatedBusiness?.name ?? null,
       business_slug: relatedBusiness?.slug ?? null,
     }
