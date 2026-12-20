@@ -280,6 +280,14 @@ try {
   if (!workflow.includes(reviewMigration)) {
     throw new Error('The QA migration sequence is missing the server-only business-review access migration.');
   }
+  const branchOwnerPolicyMigration =
+    'web/supabase/migrations/20261220140000_scope_branch_owner_policy_to_authenticated.sql';
+  if (
+    !workflow.includes(branchOwnerPolicyMigration) ||
+    !catalog.includes('branch owner/admin ALL policy is authenticated-only; public reads use the separate non-QA policy')
+  ) {
+    throw new Error('Branch owner policy must be authenticated-only and remain present in the guarded QA migration sequence.');
+  }
   if (
     !catalog.includes(reviewAssertion) ||
     !/SELECT plan\(88\);/.test(catalog) ||
