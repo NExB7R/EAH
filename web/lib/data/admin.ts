@@ -77,7 +77,7 @@ export async function getAdminStats(): Promise<AdminStats> {
       .eq('is_published', true),
     adminProfiles.from('profiles').select('id', { count: 'exact', head: true }),
     supabase.from('order_requests').select('id', { count: 'exact', head: true }),
-    supabase.from('business_reviews').select('id', { count: 'exact', head: true }),
+    adminProfiles.from('business_reviews').select('id', { count: 'exact', head: true }),
   ])
 
   const message = 'تعذر تحميل مؤشرات لوحة الإدارة. حاول إعادة تحميل الصفحة.'
