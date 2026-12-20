@@ -179,3 +179,15 @@ The exact cleanup inventory and gated sequence are documented in `docs/operation
 The Production migration ledger contains 104 applied versions and ends at `20261211110948`. Comparing the timestamped files in `web/supabase/migrations` on `main` against that ledger found nine unrecorded source migrations: `20261211113000`, `20261211114000`, `20261211115000`, `20261211120000`, `20261211121000`, and `20261216120000` through `20261216123000`. All nine are present in the manual QA sequence; none has been applied by this workflow. The separately stored `docs/migrations/2026-12-19-referral-summary-volatility.sql` is also in the QA sequence but not in the timestamped directory.
 
 The complete source-to-production diff and current chat/RPC findings are in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`. The repository remains Public, Vercel remains Hobby, and no protected Vercel Preview deployment exists. Do not report launch readiness until each blocker is closed.
+
+### Business reviews — safe server projection (20 December 2026)
+
+Production has 0 review rows. Existing triggers already validate submission state, delivered-order verification, self-review prevention, moderation-field changes and one-time merchant replies. However, the direct browser grants remain broader than necessary: anon has SELECT column grants without a SELECT policy (therefore 0 visible rows), while authenticated has table SELECT/INSERT/UPDATE and independent column grants across all 19 fields. Public review cards attempted an anon direct query without a public read policy.
+
+Draft PR #72 stages 20261220130000_business_reviews_safe_server_projection.sql and changes callers:
+- public review cards are fetched via a server-only service projection after checking published/non-QA parent;
+- submission and reply use service writes only after server-side auth, delivered-order and owner checks;
+- admin moderation uses service writes after requireAdmin(), with conditional pending/flagged transitions;
+- browser table grants are revoked, all column write/read grants are removed, then authenticated is granted only the nine safe insights columns.
+
+The catalog test plan is now 88 and the coverage guard requires these caller-side checks. This migration is source-only and not applied. Do not treat the public review path or authenticated field projection as live-verified until QA RLS/pgTAP runs successfully.
