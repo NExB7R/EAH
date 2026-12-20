@@ -8,7 +8,7 @@
 - Current `main` is `a38d9a729ce87110459d5837b90af3f8a46ed893`. Quality Gate, CodeQL, Invariants, Context Map, and Full Git History Secret Scan completed SUCCESS on this commit.
 - PR #72 remains Draft/unmerged. Its previous application-code head `04d67a0202a43ec0ad071038d174183e5e491671` passed Quality Gate, CodeQL, and Invariants. A further read-only ACL check found independent column-level writes on chats/messages; the PR now stages a follow-up revoke migration, expands the RPC boundary suite to 56 assertions, and adds a coverage-guard check. Quality Gate, CodeQL, and Invariants are currently rerunning for that code update.
 - PR #72 stages a partial unique published logo/cover index and removal of browser table/column write and MAINTAIN grants. No database has received this migration.
-- RLS/pgTAP remains SKIPPED / NOT RUN. The 87 catalog assertions are source expectations only, not a database pass.
+- RLS/pgTAP remains SKIPPED / NOT RUN. The 88 catalog assertions are source expectations only, not a database pass.
 
 ### Production database
 - Supabase reports 104 applied migration versions; latest is `20261211110948`. Nine timestamped migrations in `web/supabase/migrations` are not recorded in Production. The manual QA sequence contains 47 files on `main`; Draft PR #72 adds two staged privilege-hardening migrations (49 on that branch). Neither is a clean-install schema baseline.
@@ -178,7 +178,7 @@ This source review found no intended ordinary buyer-discovery flow that requires
 
 ## Test-data prohibition and read-only pgTAP status
 
-The seven legacy fixture-writing/attempting tests are excluded from automated RLS CI and marked DO NOT EXECUTE. Seven further read-only/catalog tests were added after dependency review; one behavioral SECURITY DEFINER RPC test remains deferred. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (87 assertions), while all data-dependent row visibility and trigger-behavior claims remain **NOT VERIFIED**.
+The seven legacy fixture-writing/attempting tests are excluded from automated RLS CI and marked DO NOT EXECUTE. Seven further read-only/catalog tests were added after dependency review; one behavioral SECURITY DEFINER RPC test remains deferred. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (88 assertions), while all data-dependent row visibility and trigger-behavior claims remain **NOT VERIFIED**.
 
 The first implementation of `verify-rls-tests-read-only.mjs` had an over-escaped mutation regex. This was found during review, was not counted as valid protection, and was corrected in `d69adb7`. Direct pattern checks now prove the guard rejects INSERT, UPDATE, DELETE, GRANT, CREATE and EXECUTE but permits SELECT/ROLLBACK. The corrected Quality Gate log confirms all 27 selected SQL files (26 pgTAP plus `rls-audit.sql`) passed the mutation scan, and the separate coverage guard verified the 34-test partition.
 
@@ -198,7 +198,7 @@ The QA workflow remains disabled because the gated database job applies a curate
 
 - Read-only GitHub repository, commit, workflow-run, and source-file inspection.
 - Read-only Supabase project, migration-history, table metadata, Advisor, and catalog inspection.
-- Reconciled the parent-visibility migration chain to one private helper; replaced fixture-writing pgTAP in the automatic test command with an 87-assertion catalog-only suite; added a correctly enforced no-DML/DDL scanner.
+- Reconciled the parent-visibility migration chain to one private helper; replaced fixture-writing pgTAP in the automatic test command with an 88-assertion catalog-only suite; added a correctly enforced no-DML/DDL scanner.
 - Corrected the scanner regex after review and verified the fix with direct negative/positive pattern tests; expanded the automatic suite to 26 read-only tests and added the full inventory guard, all passing in Quality Gate `50476445016`.
 - Updated active QA, handoff, progress and launch-blocker documentation; preserved the retired fixture plan in a clearly marked archive.
 - No database DDL/DML, no migrations, no account or fixture creation, no secret values read or changed, no hosting setting changed, and no deployment.
@@ -217,7 +217,7 @@ A second source-only review found that the previous read-only SQL scanner matche
 
 The QA RLS job is now manual-dispatch-only on `main`. All four required boolean acknowledgements default to false (schema changes, QA backup/restore, canonical schema baseline, and exact owner approval); the repository variable `EAH_RLS_TESTS_ENABLED=true` is still required. The job also targets the `eah-qa-ddl` GitHub Environment. Ordinary pushes to `main` cannot enter the DDL job. Before any future invocation, the owner must configure required reviewers/protection for that environment and complete all documented QA prerequisites.
 
-**Validation status:** the strengthened scanner, updated 87-assertion catalog source and coverage guard passed Quality Gate `50528658700` on `43b5485`. The database RLS/pgTAP job remains SKIPPED / NOT RUN. No QA or production SQL was executed, no database setting or repository secret was changed, and no deployment was created.
+**Validation status:** the strengthened scanner, updated 88-assertion catalog source and coverage guard passed Quality Gate `50528658700` on `43b5485`. The database RLS/pgTAP job remains SKIPPED / NOT RUN. No QA or production SQL was executed, no database setting or repository secret was changed, and no deployment was created.
 
 
 ## Business-media concurrency and least-privilege recheck — 19 December 2026
