@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(87);
+SELECT plan(88);
 -- Anonymous discovery must use the scoped RPC, not direct SELECT on the wide parent table.
 SELECT ok(
   NOT has_table_privilege('anon', 'public.businesses', 'SELECT'),
@@ -854,6 +854,58 @@ SELECT ok(
       ) > 0
   ),
   'business media image sync trigger calls the private SECURITY DEFINER helper with an empty search_path'
+);
+
+SELECT ok(
+  (
+    (SELECT relrowsecurity FROM pg_class WHERE oid='public.business_reviews'::regclass)
+    AND NOT has_table_privilege('anon', 'public.business_reviews', 'SELECT')
+    AND NOT has_table_privilege('anon', 'public.business_reviews', 'INSERT')
+    AND NOT has_table_privilege('anon', 'public.business_reviews', 'UPDATE')
+    AND NOT has_table_privilege('anon', 'public.business_reviews', 'DELETE')
+    AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'SELECT')
+    AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'INSERT')
+    AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'UPDATE')
+    AND NOT has_table_privilege('authenticated', 'public.business_reviews', 'DELETE')
+    AND NOT EXISTS (
+      SELECT 1
+      FROM pg_attribute AS review_column
+      WHERE review_column.attrelid='public.business_reviews'::regclass
+        AND review_column.attnum > 0
+        AND NOT review_column.attisdropped
+        AND (
+          has_column_privilege('anon', review_column.attrelid, review_column.attname, 'SELECT')
+          OR has_column_privilege('anon', review_column.attrelid, review_column.attname, 'INSERT')
+          OR has_column_privilege('anon', review_column.attrelid, review_column.attname, 'UPDATE')
+          OR has_column_privilege('authenticated', review_column.attrelid, review_column.attname, 'INSERT')
+          OR has_column_privilege('authenticated', review_column.attrelid, review_column.attname, 'UPDATE')
+        )
+    )
+    AND ARRAY(
+      SELECT review_column.attname::text
+      FROM pg_attribute AS review_column
+      WHERE review_column.attrelid='public.business_reviews'::regclass
+        AND review_column.attnum > 0
+        AND NOT review_column.attisdropped
+        AND has_column_privilege('authenticated', review_column.attrelid, review_column.attname, 'SELECT')
+      ORDER BY review_column.attname
+    ) = ARRAY[
+      'business_id',
+      'comment',
+      'created_at',
+      'dimensions',
+      'id',
+      'merchant_reply',
+      'merchant_reply_at',
+      'sentiment',
+      'status'
+    ]::text[]
+    AND has_table_privilege('service_role', 'public.business_reviews', 'SELECT')
+    AND has_table_privilege('service_role', 'public.business_reviews', 'INSERT')
+    AND has_table_privilege('service_role', 'public.business_reviews', 'UPDATE')
+    AND has_table_privilege('service_role', 'public.business_reviews', 'DELETE')
+  ),
+  'review moderation data is server-only; authenticated merchants have only the safe insights projection'
 );
 
 SELECT * FROM finish();
