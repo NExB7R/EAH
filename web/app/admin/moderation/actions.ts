@@ -45,6 +45,7 @@ export async function approveReview(reviewId: string): Promise<Result> {
   // Public review cards are cached separately from the moderation page.
   // Expire them after each moderation transition or deletion.
   updateTag('reviews')
+  updateTag('businesses')
   revalidatePath('/admin/moderation')
   revalidateTag('admin-badges', 'default')
   return { ok: true }
@@ -111,6 +112,8 @@ export async function rejectReview(reviewId: string, formData: FormData): Promis
     metadata: { reason: parsed.data.reason },
   })
 
+  updateTag('reviews')
+  updateTag('businesses')
   revalidatePath('/admin/moderation')
   revalidateTag('admin-badges', 'default')
   return { ok: true }
@@ -139,6 +142,8 @@ export async function deleteReview(reviewId: string): Promise<Result> {
     entityId: reviewId,
   })
 
+  updateTag('reviews')
+  updateTag('businesses')
   revalidatePath('/admin/moderation')
   revalidateTag('admin-badges', 'default')
   return { ok: true }
