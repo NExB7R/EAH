@@ -47,7 +47,7 @@ For each future migration, record three independent states: in Git, applied to a
 2. The database job requires a dedicated SUPABASE_DB_URL.
 3. It fails closed if the URL points to the primary EAH Project Ref.
 4. If the dedicated URL is absent, it reports the RLS/pgTAP work as skipped; that is not a pass.
-5. If present and valid, the job uses an explicit ordered list of 47 files on `main` (49 on Draft PR #72), runs them with `psql`, then executes the configured SQL regression suite and RLS audit.
+5. If present and valid, the job uses an explicit ordered list of 47 files on `main` (50 on Draft PR #72), runs them with `psql`, then executes the configured SQL regression suite and RLS audit.
 
 Do not add an arbitrary migration to a CI list without verifying dependencies, ordering, idempotency, and whether it belongs in every clean QA bootstrap.
 
