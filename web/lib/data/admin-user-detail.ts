@@ -79,9 +79,9 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
       .eq('owner_profile_id', userId)
       .order('created_at', { ascending: false })
       .limit(20),
-    supabase
+    adminProfiles
       .from('business_reviews')
-      .select('id, rating, comment, status, created_at, business:businesses(name, slug)')
+      .select('id, user_id, dimensions, comment, status, created_at, business:businesses(name, slug)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(10),
