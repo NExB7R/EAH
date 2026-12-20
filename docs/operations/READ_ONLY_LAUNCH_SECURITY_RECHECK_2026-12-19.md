@@ -313,3 +313,26 @@ The Supabase migration ledger returned **104 applied versions**, with latest rec
 All nine are already included in the manual QA migration sequence in `.github/workflows/quality.yml`. The separately stored `docs/migrations/2026-12-19-referral-summary-volatility.sql` is also included in that sequence and is not represented by a timestamped filename in `web/supabase/migrations`.
 
 This is a direct version-set comparison, not an assumption based only on dates. It confirms the chat, direct-read, partner-transition, promo-idempotency, and merchant-report source fixes have not reached the current Production migration ledger. No attempt was made to apply any of them. Their ordered QA execution remains blocked on an authenticated QA DB connection, verified backup/restore, canonical baseline, and exact approvals.
+
+
+### Current Supabase security/performance advisor recheck — 20 December 2026
+
+The current issue feed reports **zero Critical issues** across security, performance, and health categories. Warning-level security findings remain:
+
+- `auth_leaked_password_protection`: password breach checks are disabled in Supabase Auth. This is an Auth project setting; the available database connection does not expose a safe configuration write tool here.
+- `anon_security_definer_function_executable`: 5 functions.
+- `authenticated_security_definer_function_executable`: 43 functions.
+
+The 5 anon-executable functions were inspected individually:
+- `search_businesses` returns only published rows and explicitly excludes `demo-`, `qa-test-`, and `eah-qa-test-` prefixes; its limit and offset are bounded.
+- `get_business_follower_count` first checks `private.is_public_non_qa_business`.
+- `get_follower_counts` deduplicates/caps the requested input and filters to published non-QA parent businesses.
+- `auth_is_admin()` and `is_admin()` return only whether `auth.uid()` has the `super_admin` role; they do not accept an arbitrary user ID.
+  
+These are intentionally public surface functions in the current design. Do not revoke them as a group. The 43 authenticated SECURITY DEFINER functions also require per-function authorization/dependency review; three public delegators inspected in this pass route through private helpers that independently check the caller's identity, admin role, or business permission. This is not a complete re-audit of all 43 functions.
+
+Warning-level performance findings include **114 multiple-permissive-policy findings**. No blanket policy deletion was performed because permissive policies combine with OR semantics and seemingly duplicate policies may encode distinct owner/admin/public access. A prior warning list also includes unused indexes and unindexed foreign keys; remove or add indexes only after checking query plans and write overhead.
+
+The eight RLS-enabled tables with no policies were separately checked for effective browser grants: none grants table SELECT/INSERT/UPDATE/DELETE to `anon` or `authenticated`. Do not add public policies merely to silence the advisor.
+
+Official remediation reference for leaked-password protection: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
