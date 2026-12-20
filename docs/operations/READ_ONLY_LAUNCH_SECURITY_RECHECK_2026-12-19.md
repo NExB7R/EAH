@@ -46,7 +46,7 @@ The 43 authenticated-executable SECURITY DEFINER functions were inventoried by n
 
 5. **High — merchant report has no maximum date range.** Live `merchant_business_report` clamps `p_days` to at least one but has no upper limit, allowing unbounded historical scans. Source migration `20261216121000_bound_merchant_business_report_period.sql` clamps requests to 1–365 days.
 
-The selected `security-definer-rpc-boundaries.test.sql` already contains read-only catalog assertions for these intended boundaries: chat/business QA filters, partner invitation locks, promo single-use transition and benefit ordering, report-period cap, direct chat/message write revocations, and unique-key plus ON CONFLICT/row-lock idempotency. These tests passed the source-only scanner and Quality Gate on `43b5485`; they have **not** run against a database because RLS/pgTAP remains SKIPPED / NOT RUN.
+The selected `security-definer-rpc-boundaries.test.sql` contains catalog assertions for chat/business QA filters, partner invitation locks, promo single-use transition and benefit ordering, report-period cap, direct chat/message table and column write revocations, and unique-key plus ON CONFLICT/row-lock idempotency. It was extended from 55 to 56 planned assertions for the new all-column privilege check. The earlier 55-assertion version passed source CI; the latest 56-assertion code rerun is in progress and has **not** run against a database because RLS/pgTAP remains SKIPPED / NOT RUN.
 
 **No live changes were made.** No chats, messages, promo decisions, subscriptions, invitations, or other application rows were created or changed. All corresponding source migrations remain unapplied in Production pending QA backup/restore, a clean schema baseline and explicit QA DDL approval.
 
