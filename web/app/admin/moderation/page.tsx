@@ -45,11 +45,13 @@ async function getReviews(): Promise<ModerationReview[]> {
     const b = r.business as unknown as
       { name: string; slug: string }[] | { name: string; slug: string } | null
     const biz = Array.isArray(b) ? (b[0] ?? null) : b
-    const parts = [r.taste, r.value_for_money, r.speed, r.experience].filter(
-      (v): v is number => typeof v === 'number' && v > 0,
+    const dimensionScores = Object.values(r.dimensions ?? {}).filter(
+      (value): value is number => typeof value === 'number' && value > 0 && value <= 5,
     )
     const rating =
-      parts.length > 0 ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : 0
+      dimensionScores.length > 0
+        ? Math.round(dimensionScores.reduce((total, value) => total + value, 0) / dimensionScores.length)
+        : 0
 
     return {
       id: r.id,
