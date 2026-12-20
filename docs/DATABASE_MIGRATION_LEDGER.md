@@ -21,7 +21,7 @@ EAH's SQL history is split across two repository paths. CI and QA documentation 
 | web/supabase/tests/ | 34 | SQL regression tests; not migration files |
 | Total | 141 | Filename inventory only; not proof of applied state |
 
-The current `main` CI workflow `.github/workflows/quality.yml` contains 47 explicitly listed migration files, drawn from both paths and applied with `psql` to the database supplied through `SUPABASE_DB_URL`. Draft PR #72 adds one more staged business-media migration, for 48 files on that branch. Neither list discovers and applies all SQL files automatically, and neither list is a clean-install baseline.
+The current `main` CI workflow `.github/workflows/quality.yml` contains 47 explicitly listed migration files on `main`, drawn from both paths and applied with `psql` to the database supplied through `SUPABASE_DB_URL`. Draft PR #72 adds one more staged business-media migration, for 48 files on that branch. Neither list discovers and applies all SQL files automatically, and neither list is a clean-install baseline.
 
 The QA runbook docs/qa/README.md contains a separate, ordered 11-step security/fixture boundary sequence, also spanning both directories. One item is explicitly described as proposed-only pending owner approval. This sequence is not a complete application-schema bootstrap.
 
@@ -47,7 +47,7 @@ For each future migration, record three independent states: in Git, applied to a
 2. The database job requires a dedicated SUPABASE_DB_URL.
 3. It fails closed if the URL points to the primary EAH Project Ref.
 4. If the dedicated URL is absent, it reports the RLS/pgTAP work as skipped; that is not a pass.
-5. If present and valid, the job uses an explicit ordered list of 47 files on `main` (48 on Draft PR #72), runs them with `psql`, then executes the configured SQL regression suite and RLS audit.
+5. If present and valid, the job uses an explicit ordered list of 47 files on `main` (49 on Draft PR #72), runs them with `psql`, then executes the configured SQL regression suite and RLS audit.
 
 Do not add an arbitrary migration to a CI list without verifying dependencies, ordering, idempotency, and whether it belongs in every clean QA bootstrap.
 
@@ -150,7 +150,7 @@ The connected Production migration ledger contains **104 applied versions** and 
 - `20261216122000_make_chat_writes_rpc_only.sql`
 - `20261216123000_make_start_chat_idempotent_under_concurrency.sql`
 
-All nine appear in the manual QA workflow sequence. The staged media migration `20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql` exists only in Draft PR #72, not in `main` or Production. The separate `docs/migrations/2026-12-19-referral-summary-volatility.sql` is also included in the QA workflow and is not part of the timestamped `web/supabase/migrations/` set comparison.
+All nine appear in the manual QA workflow sequence. The staged migrations `20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql` and `20261220110000_revoke_chat_message_column_writes.sql` exist only in Draft PR #72, not in `main` or Production. The separate `docs/migrations/2026-12-19-referral-summary-volatility.sql` is also included in the QA workflow and is not part of the timestamped `web/supabase/migrations/` set comparison.
 
 This is a direct version-set comparison, not an assumption based on dates. It does not authorize applying any file. QA connectivity, private QA backup/restore, canonical baseline, dependency review and exact QA DDL approval remain prerequisites.
 
