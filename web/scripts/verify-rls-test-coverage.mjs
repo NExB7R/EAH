@@ -253,6 +253,14 @@ try {
   ) {
     throw new Error('Review moderation writes must be restricted to the server-only admin action.');
   }
+
+  if (
+    !reviewActions.includes("import { revalidatePath, updateTag } from 'next/cache'") ||
+    !reviewActions.includes("updateTag('reviews')") ||
+    (moderationActions.match(/updateTag\('reviews'\)/g) ?? []).length < 3
+  ) {
+    throw new Error('Every public review mutation path must immediately invalidate the shared public reviews cache.');
+  }
   const rpcBoundary = readFileSync(path.join(testDirectory, 'security-definer-rpc-boundaries.test.sql'), 'utf8');
   if (
     !rpcBoundary.includes('anon and authenticated have no independent column-level chat/message writes') ||
