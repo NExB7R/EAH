@@ -223,3 +223,17 @@ export function reviewQualityScore(comment: string, hasVerified: boolean): numbe
   if (hasVerified) score += 30
   return Math.min(100, score)
 }
+
+
+// Derive the moderation-card display score from the current JSONB schema.
+export function averageReviewScore(dimensions: unknown): number {
+  if (dimensions === null || typeof dimensions !== 'object' || Array.isArray(dimensions)) {
+    return 0
+  }
+
+  const scores = Object.values(dimensions as Record<string, unknown>).filter(
+    (value): value is number => typeof value === 'number' && value > 0 && value <= 5,
+  )
+  if (scores.length === 0) return 0
+  return Math.round(scores.reduce((total, value) => total + value, 0) / scores.length)
+}
