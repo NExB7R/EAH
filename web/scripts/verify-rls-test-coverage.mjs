@@ -164,6 +164,9 @@ try {
     'public business media reads require publication',
     'business media image sync trigger calls the private SECURITY DEFINER helper',
   ];
+  if (!catalog.includes('business parent SELECT is anon-only, published/non-QA, with owner/admin policies preserved')) {
+    throw new Error('The business-parent direct-read boundary assertion is missing.');
+  }
   for (const requirement of requiredMediaAssertions) {
     if (!catalog.includes(requirement)) {
       throw new Error('The business-media catalog regression assertion is missing: ' + requirement);
