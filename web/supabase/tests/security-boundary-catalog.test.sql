@@ -734,12 +734,13 @@ SELECT ok(
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'business_branches'
       AND policyname = 'branches_owner_write' AND cmd = 'ALL'
-      AND roles @> ARRAY['authenticated']::name[]
-      AND NOT roles @> ARRAY['anon']::name[]
+      AND roles = ARRAY['authenticated']::name[]
       AND qual ILIKE '%owner_profile_id%'
       AND qual ILIKE '%private.is_admin%'
+      AND with_check ILIKE '%owner_profile_id%'
+      AND with_check ILIKE '%private.is_admin%'
   ),
-  'branch writes remain restricted to the owner or admin'
+  'branch owner/admin ALL policy is authenticated-only; public reads use the separate non-QA policy'
 );
 
 SELECT ok(
