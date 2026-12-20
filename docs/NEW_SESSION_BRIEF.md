@@ -3,29 +3,31 @@
 **Release decision: NO-GO.** Do not add the first real activity, apply Production migrations, enable public launch, or create a Vercel Preview yet.
 
 ### Verified source and CI
-- `main` is at `a38d9a729ce87110459d5837b90af3f8a46ed893`. Quality Gate, CodeQL, Invariants, Context Map, and Full Git History Secret Scan all completed SUCCESS on that commit.
-- The latest code-bearing PR #72 head `60ce6b9c49973793b7d52e95da1d658c532af904` passed Quality Gate, CodeQL, and Invariants. Quality Gate includes TypeScript, ESLint, Prettier, Stylelint, Webpack build, QA guard tests, SQL scanner/inventory guards, **147 test files / 859 tests**, production npm audit (0 vulnerabilities), Knip and jscpd. Subsequent PR commits are documentation-only.
-- RLS/pgTAP remains SKIPPED / NOT RUN. Source/catalog assertions are not a database security pass.
-- PR #72 remains DRAFT and unmerged: [business-media uniqueness and server-only writes](https://github.com/NExB7R/EAH/pull/72).
+- `main` was last confirmed at `a38d9a729ce87110459d5837b90af3f8a46ed893`; its recorded Quality Gate, CodeQL, Invariants, Context Map and Full Git History Secret Scan passed.
+- Draft PR #72 is open and unmerged. Its latest fully CI-verified head before the cache-invalidation follow-up was `7d94bb7213b2ed93558de30404b0737351e0168c`: Quality Gate, CodeQL and Invariants passed. The Quality Gate recorded **147 Vitest files / 861 tests**, full dependency audit 0 findings, production npm audit 0 vulnerabilities, TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA guards, SQL scanner/inventory checks, Knip and jscpd.
+- New source changes on current PR head `7e3e4c82f2e337b816351c358652ff51889eb7ba` add immediate public-review cache invalidation after merchant replies and admin approve/reject/delete. The new head's Quality Gate, CodeQL and Invariants were queued/in progress at this checkpoint; do not claim these latest changes passed until the new runs finish.
+- RLS/pgTAP remains **SKIPPED / NOT RUN**. Source/catalog assertions and successful app CI are not a database security pass.
+- PR #72 remains DRAFT: [business, media, chat and review access boundaries](https://github.com/NExB7R/EAH/pull/72).
 
 ### Database and launch facts
-- Production has 104 applied migration records; latest is `20261211110948`. Nine timestamped source migrations on `main` are not recorded in Production. The QA workflow now lists 47 migration files on `main`; PR #72 adds four staged migrations (business-media index/grant, chat/message column grants, and server-only review projection), for 51 files on that branch. Neither list is a clean-install schema baseline.
-- The staged media migration revokes browser table-level INSERT/UPDATE/DELETE/TRUNCATE/MAINTAIN plus column-level INSERT/UPDATE and creates a partial unique published logo/cover index. A second staged migration revokes column-level INSERT/UPDATE on all columns of `chats` and `messages`, because these independent grants survive a table-level REVOKE. Neither has been merged or applied.
-- Production contains 50 businesses, all published and all synthetic `qa-test-` rows; it contains zero real/non-QA businesses and zero owners. Related data: 10 offers, 50 contact methods, 3 active subscriptions. Ten related audit-log rows must be preserved. Exact scope/effects are recorded in `docs/operations/PRODUCTION_QA_DATA_CLEANUP_INVENTORY_2026-12-20.md`; no deletion was performed.
-- Production has a **P1 direct business read exposure**: anon has column SELECT on 41 `businesses` columns and authenticated on 57; both read-only role checks returned all 50 published synthetic activities because `businesses_public_select` still includes both roles and checks only publication. Branch/location tables also grant column-level SELECT to anon/authenticated while live policies omit the non-QA parent helper; current QA businesses have 0 related branch/location rows. Source migrations `20261211120000_restrict_direct_business_reads_to_public_anon.sql` and `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql` are already in the QA sequence but absent from Production's ledger.
-- Production chat/message table-level and column-level browser-write grants and permissive participant UPDATE policies remain live; `start_chat`, promo review, partner transitions, and merchant report still differ from their staged source fixes. Read-only evidence is in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
-- QA metadata is ACTIVE_HEALTHY, but SQL authentication fails. No verified QA backup/restore or canonical schema baseline exists. Do not enable the manual DDL job before all gates and owner approval.
+- Production has 104 applied migration records; latest is `20261211110948`. Nine timestamped source migrations on `main` are not recorded in Production.
+- The QA workflow lists 47 migration files on `main`; PR #72 adds four staged migrations (business-media unique index/ACL, chat/message column ACL, server-only review projection/ACL, and authenticated-only branch owner policy), for 51 on the PR branch. Neither list is a canonical clean-install schema baseline.
+- Production contains 50 published synthetic `qa-test-` activities and zero real/non-QA activities. Related data: 10 offers, 50 contact methods, and 3 active subscriptions. Ten audit-log records must be preserved. Exact cleanup scope is documented in `docs/operations/PRODUCTION_QA_DATA_CLEANUP_INVENTORY_2026-12-20.md`; no deletion was performed.
+- Production has a **P1 direct business read exposure**: anon has SELECT on 41 `businesses` columns and authenticated on 57; read-only role checks returned all 50 published synthetic activities to both roles because the live public policy still includes both roles and checks publication only. Branch/location read policies also lack the intended non-QA parent condition. The source fixes are not applied to Production.
+- Production chat/message browser write grants, permissive participant UPDATE policies, promo-approval replay, chat creation race/QA exclusion, partner invitation races, and unbounded merchant report periods remain live gaps documented in `docs/operations/READ_ONLY_LAUNCH_SECURITY_RECHECK_2026-12-19.md`.
+- Business media/review/chat/branch ACL migrations remain staged only in PR #72, not merged or applied. Production remains read-only.
+- QA metadata reports ACTIVE_HEALTHY, but SQL authentication fails. No verified QA backup/restore or canonical schema baseline exists. Keep the manual QA DDL job disabled until all gates and owner approval exist.
 - No Production/QA DDL or DML, backup/restore, seed, fake account, fixture, deletion, or deployment was performed.
 
 ### Hosting and release controls
-- Vercel account remains Hobby, not eligible for EAH's planned commercial use. No trial/upgrade/payment/deployment was initiated.
-- Vercel Preview has QA URL/publishable key/allow-list, but no QA-only `SUPABASE_SERVICE_ROLE_KEY`. Never copy the Production key into Preview.
-- GitHub repository remains Public; owner review of repository visibility and collaborators remains open.
-- Full Git-history Gitleaks scan passed on the recorded source snapshot; this does not replace rotation of any independently exposed credentials.
-- The launch runbook now records the actual NO-GO gates: `docs/LAUNCH_DAY_RUNBOOK.md`.
+- Vercel account remains Hobby and is not eligible for EAH's planned commercial use. No trial, upgrade, payment, or deployment was initiated.
+- Vercel Preview has QA URL/publishable key/allow-list but no separate QA-only `SUPABASE_SERVICE_ROLE_KEY`. Never copy the Production key into Preview.
+- GitHub repository remains Public. Review repository visibility and collaborator permissions before launch.
+- Full Git-history Gitleaks scan passed on the recorded source snapshot; that does not replace rotation of any credentials independently exposed outside Git.
+- The launch runbook records the actual NO-GO gates: `docs/LAUNCH_DAY_RUNBOOK.md`.
 
 ### Non-negotiable test-data policy
-No fake/disposable accounts, generated activities, fixtures, storage uploads, or rolled-back application-row writes. Keep row-level behavior that requires fixtures marked NOT VERIFIED. The first real activity is added only after QA validation and exact, backed-up cleanup of the synthetic Production catalogue.
+No fake/disposable accounts, generated activities, fixtures, storage uploads, or rolled-back application-row writes. Keep row-level behavior requiring fixtures marked NOT VERIFIED. Add the first real activity only after QA validation and exact, backed-up cleanup of the synthetic Production catalogue.
 
 ---
 
