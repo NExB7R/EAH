@@ -466,9 +466,9 @@ jobs:
             web/supabase/migrations/20261216120000_make_promo_post_review_transition_idempotent.sql \
             web/supabase/migrations/20261216121000_bound_merchant_business_report_period.sql \
             web/supabase/migrations/20261216122000_make_chat_writes_rpc_only.sql \
-            web/supabase/migrations/20261220110000_revoke_chat_message_column_writes.sql \
             web/supabase/migrations/20261216123000_make_start_chat_idempotent_under_concurrency.sql \
             web/supabase/migrations/20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql \
+            web/supabase/migrations/20261220110000_revoke_chat_message_column_writes.sql \
             web/supabase/migrations/20261220130000_business_reviews_safe_server_projection.sql \
             web/supabase/migrations/20261220140000_scope_branch_owner_policy_to_authenticated.sql \
           do
