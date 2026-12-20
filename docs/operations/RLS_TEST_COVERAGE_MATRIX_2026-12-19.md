@@ -103,7 +103,7 @@ The selected `security-definer-rpc-boundaries.test.sql` already asserts the corr
 
 | Live production finding (read-only verification) | Existing source migration | Catalog assertions already present |
 |---|---|---|
-| Direct authenticated INSERT/UPDATE on `chats` and `messages`; participant policies still allow direct writes | `20261216122000_make_chat_writes_rpc_only.sql` | Authenticated/anon browser-role grants are expected false; service-role writes remain true |
+| Direct authenticated table-level and column-level INSERT/UPDATE on `chats` and `messages`; participant policies still allow direct writes | `20261216122000_make_chat_writes_rpc_only.sql` plus staged `20261220110000_revoke_chat_message_column_writes.sql` | Browser-role table grants and effective `has_column_privilege` checks are expected false; service-role writes remain true |
 | `start_chat` lacks QA/demo slug exclusions and uses SELECT-then-INSERT | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` + `20261216123000_make_start_chat_idempotent_under_concurrency.sql` | Published/non-QA guards; unique (business, customer) index; ON CONFLICT + row lock |
 | `review_promo_post` can replay an approval and extend the subscription again | `20261216120000_make_promo_post_review_transition_idempotent.sql` | Only pending rows transition; benefit follows successful transition |
 | Partner accept/reject functions lack row locks and pending-state transition checks | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` | Both invitation functions must contain FOR UPDATE |
