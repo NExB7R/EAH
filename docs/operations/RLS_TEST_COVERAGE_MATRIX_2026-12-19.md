@@ -126,3 +126,16 @@ The same live recheck found:
 - Production has 50 published activities with the three QA/demo slug prefixes, so the missing direct-write revocation and missing `start_chat` prefix checks remain relevant even though no chat rows exist yet.
 
 The existing source migrations and catalog tests express the target boundary, but the migrations are absent from the Production ledger and live RLS tests remain NOT RUN. Do not create a chat/message or activity fixture to test this. Verify the revoke and RPC boundary only on the isolated QA database after backup/restore and schema-baseline gates.
+
+### Business review moderation boundary — 20 December 2026
+
+Production currently has zero review rows. The table has strong existing insert/update triggers that force pending state, validate delivered-order verification, prevent self-review, protect moderation fields and allow one owner reply. Those triggers mean the broad grants are not by themselves proof of a moderation bypass.
+
+The read-only ACL/RLS check found:
+- anon has column-level SELECT grants but no SELECT policy, so anonymous direct reads return zero rows. The business-detail public review loader previously used the anon client, so public reviews could not be fetched through that path.
+- authenticated has table SELECT/INSERT/UPDATE plus column-level grants across all 19 columns. RLS restricts rows to approved reviews, the review author, the business owner or an admin, but readable moderation/verification fields exceed what merchant insights needs.
+- Draft PR #72 adds 20261220130000_business_reviews_safe_server_projection.sql: browser table writes/reads are revoked, independent column grants are removed, and authenticated users receive only id,business_id,dimensions,comment,status,created_at,merchant_reply,merchant_reply_at,sentiment.
+- Public reviews are moved to a server-side projection after published/non-QA parent verification. Submission/reply and moderation writes use the server-side service client after session/order/owner/admin checks. Reply requires the row still be approved and unanswered; admin status transitions require pending/flagged.
+- The catalog plan is now 88 assertions. It verifies no anonymous review reads, no browser write privileges, exact authenticated safe-column allowlist and service-role CRUD. The static coverage guard checks the source projection, owner-only status lookup, conditional reply/moderation and the QA migration sequence.
+
+No database received this migration, and no review rows exist to modify. These assertions have not been run against QA because RLS/pgTAP remains SKIPPED / NOT RUN.
