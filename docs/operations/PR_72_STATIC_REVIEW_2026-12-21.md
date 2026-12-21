@@ -78,6 +78,19 @@ A related conditional API-exposure gate was also identified in a read-only Produ
 - Before launch, verify that `private` is absent from Production's Exposed schemas. If it is exposed, keep launch blocked until the direct callable helper surface is tightened. No schema privilege or API setting was changed.
 
 
+## 3A. Recheck against current main — 21 December 2026
+
+The source changes described in Section 2 are present on the PR branch, not yet on current main. A direct read of current `main` confirms an important deployment-order dependency:
+
+- `web/app/reviews/actions.ts` still creates a session Supabase client and performs `business_reviews.insert(...)` for submission and `business_reviews.update(...)` for merchant replies through that client.
+- `web/app/admin/moderation/actions.ts` still performs approve/reject updates and delete through `ctx.supabase` obtained from the admin request context.
+- The staged `20261220130000_business_reviews_safe_server_projection.sql` revokes all table privileges from `anon` / `authenticated` and re-grants only a narrow authenticated SELECT projection. Applying that SQL before the PR's server-side review/moderation action changes are reconciled into main would break these existing writes.
+- The staged business-media revocation is less obviously incompatible: current admin/merchant upload and cleanup routes use `createServiceClient()` for their writes. This still requires testing every media lifecycle path, including race/failure cleanup, after the SQL is applied to a bootstrapped QA clone.
+- The chat column-revocation migration should be reconciled with the current RPC-only start/send-message path and the complete set of table/column grants; do not infer safety merely from the Server Action code.
+- The branch's `security-boundary-catalog.test.sql` contains repeated identical `ILIKE '%is_public_non_qa_business%'` terms in several policy assertions. These duplicate predicates do not add independent coverage; review and correct them before treating the expanded 88-assertion count as strong evidence.
+
+**Updated disposition:** retain PR #72 as Draft. Reconcile the server-side review source changes and migrations as one reviewed sequence on current main, verify all writes/reads and cache invalidation, remove duplicate SQL assertions, refresh the QA schema from a recoverable baseline, then execute the read-only pgTAP/catalog suite. Do not cherry-pick or run the four migrations independently against an empty/unverified QA project or Production. Current main at the latest comparison is 144 commits ahead / 165 commits behind the PR since merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`.
+
 ## 4. Workflow and automated checks
 
 The PR head previously completed:
