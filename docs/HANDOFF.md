@@ -3,6 +3,13 @@
 **Last verified:** 21 December 2026  
 **Release status:** **NO-GO**.
 
+## Latest QA connectivity finding — 21 December 2026
+
+- The owner’s local PostgreSQL TCP path is blocked/unreachable on pooler ports 5432 and 6543. DNS/HTTPS work; Supabase Network Restrictions allow all addresses. Do not repeat password resets or ask for a mobile hotspot test.
+- Supabase integration provides working read-only SQL against `eah-qa`. The application schema is empty: no public application objects, RLS policies, migration ledger, Auth users or Storage content.
+- Keep QA writes and migrations blocked. Backup/restore is still not verified; the existing `qa:backup:prelaunch` script is scoped to the primary EAH project and must not be used for QA.
+- Read [the connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md) before proceeding.
+
 ## Start here
 
 - [Owner terminal guide](./OWNER_WORKING_GUIDE.md)
