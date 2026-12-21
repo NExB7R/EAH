@@ -8,6 +8,23 @@ import {
 } from './seasonal-edition'
 
 describe('resolveSeasonalEdition', () => {
+  it('honors inclusive Cairo-local start and end dates for every edition', () => {
+    for (const id of SEASONAL_EDITION_IDS) {
+      const meta = SEASONAL_EDITION_CATALOG[id]
+      const start = new Date(`${meta.startDate}T12:00:00.000Z`)
+      const end = new Date(`${meta.endDate}T12:00:00.000Z`)
+      const beforeStart = new Date(start)
+      const afterEnd = new Date(end)
+      beforeStart.setUTCDate(beforeStart.getUTCDate() - 1)
+      afterEnd.setUTCDate(afterEnd.getUTCDate() + 1)
+
+      expect(resolveSeasonalEdition({ now: start }).edition).toBe(id)
+      expect(resolveSeasonalEdition({ now: end }).edition).toBe(id)
+      expect(resolveSeasonalEdition({ now: beforeStart }).edition).not.toBe(id)
+      expect(resolveSeasonalEdition({ now: afterEnd }).edition).not.toBe(id)
+    }
+  })
+
   it('uses Cairo-local dates for all automatic Egyptian seasonal windows', () => {
     expect(resolveSeasonalEdition({ now: new Date('2026-12-21T12:00:00.000Z') }).edition).toBe(
       'christmas-newyear-2027',
@@ -39,15 +56,12 @@ describe('resolveSeasonalEdition', () => {
   it('supports an explicit off switch and manual edition overrides', () => {
     const dateOutsideCampaigns = new Date('2027-04-10T12:00:00.000Z')
     expect(resolveSeasonalEdition({ now: dateOutsideCampaigns, mode: 'off' }).edition).toBeNull()
-    expect(
-      resolveSeasonalEdition({ now: dateOutsideCampaigns, mode: 'eid-fitr-2027' }).edition,
-    ).toBe('eid-fitr-2027')
-    expect(
-      resolveSeasonalEdition({ now: dateOutsideCampaigns, mode: 'eid-adha-2027' }).edition,
-    ).toBe('eid-adha-2027')
-    expect(
-      resolveSeasonalEdition({ now: dateOutsideCampaigns, mode: 'sham-nessim-2027' }).edition,
-    ).toBe('sham-nessim-2027')
+    for (const id of SEASONAL_EDITION_IDS) {
+      expect(resolveSeasonalEdition({ now: dateOutsideCampaigns, mode: id })).toEqual({
+        edition: id,
+        isPreview: false,
+      })
+    }
   })
 
   it('allows campaign preview only for a verified super-admin', () => {
@@ -64,6 +78,28 @@ describe('resolveSeasonalEdition', () => {
       isPreview: false,
     })
     expect(resolveSeasonalEdition({ ...preview, role: null })).toEqual({
+      edition: null,
+      isPreview: false,
+    })
+  })
+
+  it('authorizes all seven campaign previews only for a verified super-admin', () => {
+    for (const id of SEASONAL_EDITION_IDS) {
+      expect(resolveSeasonalEdition({ preview: id, role: 'super_admin' })).toEqual({
+        edition: id,
+        isPreview: true,
+      })
+      for (const role of ['customer', 'merchant', null]) {
+        expect(resolveSeasonalEdition({ preview: id, role })).toEqual({
+          edition: null,
+          isPreview: false,
+        })
+      }
+    }
+
+    expect(
+      resolveSeasonalEdition({ preview: 'not-a-seasonal-edition', role: 'super_admin' }),
+    ).toEqual({
       edition: null,
       isPreview: false,
     })
@@ -92,9 +128,21 @@ describe('resolveSeasonalEdition', () => {
     }
   })
 
-  it('keeps seasonal campaign eyebrows in Arabic without English copy', () => {
+  it('keeps all seasonal campaign copy in Arabic without English words', () => {
     for (const id of SEASONAL_EDITION_IDS) {
-      expect(SEASONAL_EDITION_CATALOG[id].eyebrow).not.toMatch(/[A-Za-z]/)
+      const meta = SEASONAL_EDITION_CATALOG[id]
+      const copy = [
+        meta.label,
+        meta.shortLabel,
+        meta.eyebrow,
+        meta.title,
+        meta.description,
+        meta.primaryCta,
+        meta.secondaryCta,
+        meta.dateHint,
+      ].join(' ')
+
+      expect(copy).not.toMatch(/[A-Za-z]/)
     }
   })
 
