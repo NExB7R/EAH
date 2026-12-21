@@ -1,3 +1,14 @@
+## 2026-12-21 — Gitleaks false-positive correction and final CI verification
+
+- Full-history scan `50797954499` initially failed on three Markdown references that were Git commit object IDs, not credentials. Added three exact fingerprint entries to `.gitleaksignore` and expanded the existing test to assert all seven exact entries with no wildcard or broad rule exceptions.
+- Follow-up Gitleaks run `50798374655` scanned 4,948 commits / 13.96 MB and completed SUCCESS with no leaks.
+- Quality Gate `50798368419`: SUCCESS, 147 test files / 859 tests. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target guards, SQL read-only scanners, production dependency audit, Knip and jscpd passed. RLS/pgTAP was explicitly SKIPPED / NOT RUN.
+- CodeQL `50798368360`, Invariants `50798368468`, and Context Map `50798368530` completed SUCCESS.
+- Additional Production SELECT-only SECURITY DEFINER review confirmed the legacy `reply_to_review` definition remains behind the hardened source migration `2026-12-02-public-search-definer-hardening.sql`; the live function lacks approved/single-reply/published-non-QA predicates. The migration is already in the curated workflow sequence but is not applied to Production. Invitation acceptance/rejection transition hardening is also staged, not live.
+- No application runtime code, DB schema/data, secrets, provider settings, billing, network restrictions or deployment state changed.
+
+---
+
 ## 2026-12-21 — Static source review of Draft PR #72
 
 - Reviewed all four staged SQL migrations for business media, chat/message column grants, business-review server-only projections, and authenticated-only branch owner policy; also traced review submission/reply/moderation and public reviewer display projection.
