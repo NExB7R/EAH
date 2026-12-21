@@ -41,7 +41,7 @@
 |-------|--------|
 | **الإصدار** | v1.0.0 |
 | **آخر commit** | شوف `PROGRESS.md` |
-| **الإنتاج** | https://eah-sq.vercel.app |
+| **الاستضافة** | الحالة الحالية في `docs/operations/HOSTING_POLICY.md`؛ الروابط القديمة ليست دليلًا على نشر حي |
 | **الفرع** | main |
 | **الجهاز** | SIGILL (ممنوع build محلي) |
 
@@ -191,7 +191,7 @@ EAH/
 3. npx eslint FILES
 4. commit برسالة type(scope): desc
 5. push
-6. Vercel هيبني تلقائياً (2-3 دقائق)
+6. النشر التلقائي على Vercel مقفول. لا تفعّله ولا تنشئ Preview قبل إغلاق شروط الخطة التجارية وجاهزية QA والموافقة الصريحة.
 
 تحديث الوثائق:
 - كود اتغير → SESSION_LOG.md + PROGRESS.md
@@ -229,11 +229,7 @@ EAH/
 
 ## 12. الحالة الأخيرة
 
-آخر جلسة: Session 20 — UI Polish + Safety Layers
-آخر feature: Free trial system (merchant + admin + cron)
-التالي: إضافة أنشطة حقيقية + اختبار ميداني
-
-اقرأ آخر سطر في SESSION_LOG.md عشان تعرف آخر شغل.
+هذا القسم تاريخي من 2026-10 ولا يصف حالة الإطلاق الحالية. راجع `docs/NEW_SESSION_BRIEF.md` و`docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md` لمعرفة المهام والاختبارات الحالية.
 
 ---
 
