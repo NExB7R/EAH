@@ -1,3 +1,16 @@
+## GITLEAKS-GIT-SHA-FALSE-POSITIVE-01 — 21 December 2026
+
+**Priority: P2 — RESOLVED WITH EXACT-FINGERPRINT ALLOWLIST AND REGRESSION TEST.**
+
+- Full-history Gitleaks run `50797954499` reported three `generic-api-key` detections in Markdown hand-off files. Inspection confirmed the matches were Git commit object identifiers, not passwords, API keys or credentials.
+- Added only three exact commit/file/rule/line fingerprints to `.gitleaksignore`; no detector-wide allowlist, regex, wildcard or rule suppression was added. The existing test now asserts the exact seven-entry allowlist (four historical 2FA fixture fingerprints plus these three documentation false positives) and rejects wildcards.
+- Follow-up Full Git History Secret Scan `50798374655` completed SUCCESS: 4,948 commits / 13.96 MB scanned; no leaks found.
+- Quality Gate `50798368419` completed SUCCESS: 147 test files / 859 tests, with changed-file formatting, TypeScript, ESLint, Stylelint, webpack build, dependency audit, Knip and jscpd passing. CodeQL `50798368360`, Invariants `50798368468`, and Context Map `50798368530` also succeeded.
+- Database security job remains SKIPPED / NOT RUN; the successful source checks do not validate live RLS/pgTAP.
+- No credential was exposed or rotated as part of this false-positive fix. The QA DB password reset remains a separate credential-management dependency for any future manually approved database workflow.
+
+---
+
 ## PR-72-BASE-DIVERGED-01 — 21 December 2026
 
 **Priority: P1 — MERGE BLOCKED UNTIL BRANCH RECONCILIATION AND REVALIDATION.**
