@@ -43,7 +43,7 @@ describe('MobileAppNavigation', () => {
     expect(screen.getByRole('navigation', { name: 'التنقل السريع' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute('href', '/nearby')
+    expect(screen.getByRole('link', { name: 'قريب' })).toHaveAttribute('href', '/nearby')
     expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers')
     expect(screen.queryByRole('link', { name: 'حسابي' })).not.toBeInTheDocument()
 
@@ -78,7 +78,7 @@ describe('MobileAppNavigation', () => {
     expect(screen.queryByRole('button', { name: 'فتح EAH AI' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'الرئيسية' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'اكتشف' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'قريب منك' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'قريب' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'العروض' })).toBeInTheDocument()
   })
 
@@ -113,7 +113,7 @@ describe('MobileAppNavigation', () => {
 
     expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/?qaPreview=1')
     expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('href', '/explore?qaPreview=1')
-    expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute('href', '/nearby?qaPreview=1')
+    expect(screen.getByRole('link', { name: 'قريب' })).toHaveAttribute('href', '/nearby?qaPreview=1')
     expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers?qaPreview=1')
   })
 
@@ -124,7 +124,7 @@ describe('MobileAppNavigation', () => {
 
     expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('href', '/explore')
-    expect(screen.getByRole('link', { name: 'قريب منك' })).toHaveAttribute('href', '/nearby')
+    expect(screen.getByRole('link', { name: 'قريب' })).toHaveAttribute('href', '/nearby')
     expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers')
   })
 })
