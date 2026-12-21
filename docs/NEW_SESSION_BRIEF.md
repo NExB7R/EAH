@@ -1,3 +1,9 @@
+## Conditional private-schema API gate — 21 December 2026
+
+- Production grants authenticated USAGE on schema `private` and EXECUTE on two helpers that accept user IDs as arguments. Direct Data API exposure is not confirmed.
+- Supabase's default exposes `public`; custom schemas require explicit API → Exposed schemas configuration. Verify Production does not expose `private` before launch. If exposed, review helper RPC grants/self-scoping.
+- No DB grant or dashboard setting was changed. See `PRIVATE-SCHEMA-API-EXPOSURE-REVIEW-01` in `docs/ERROR_REGISTER.md`.
+
 ## Latest PR #72 static review — 21 December 2026
 
 - PR #72 remains Draft/unmerged. Current main and PR head diverged; PR is 39 commits behind current main from merge base `a38d9a7`.
@@ -17,7 +23,7 @@
 
 - Latest application/source Quality Gate refresh [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS**, 147 test files / 859 tests. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target guards, SQL read-only scanners, production npm audit, Knip and jscpd passed.
 - CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360), Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468), and Context Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
-- Full Git History Secret Scan [50798374655](https://github.com/NExB7R/EAH/actions/runs/50798374655): **SUCCESS**, 4,948 commits / 13.96 MB scanned, no leaks. Three false-positive Git SHA detections were resolved by exact fingerprints; seven total allowlist entries are regression-tested with no wildcards.
+- Full Git History Secret Scan [50799350305](https://github.com/NExB7R/EAH/actions/runs/50799350305): **SUCCESS**, 4,957 commits / 13.96 MB scanned, no leaks. Three false-positive Git SHA detections were resolved by exact fingerprints; seven total allowlist entries are regression-tested with no wildcards.
 - Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
 - RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
 - The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
