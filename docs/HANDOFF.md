@@ -2,9 +2,9 @@
 
 ## Retired historical SQL — 21 December 2026
 
-- The two legacy `docs/qa/verify-launch*.sql` files and five `docs/rollback/*.sql` downgrade files are now exception-only stubs.
+- The two legacy `docs/qa/verify-launch*.sql` files, five `docs/rollback/*.sql` downgrade files, and one historical profile one-off are now exception-only stubs. In total, 20 SQL files are retired.
 - The old launch checks depended on prohibited synthetic records. The rollback files deliberately reopened weaker access controls. Their original text remains in Git history but is not an executable recovery path.
-- `qa:test` has a regression guard for all seven files. No SQL was run.
+- `qa:test` explicitly guards eight retired paths; all 20 stubs now contain a valid END; terminator. No SQL was run.
 
 **Last verified:** 21 December 2026  
 **Release status:** **NO-GO**.
@@ -41,8 +41,8 @@
 ## Latest verified main checks — 21 December 2026
 
 - Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Subsequent main updates are docs-only. Owner last confirmed local sync at ece69a30; pull subsequent remote updates before further terminal work.
-- Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL scanner regression **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), and Full Git History Secret Scan [50804422514](https://github.com/NExB7R/EAH/actions/runs/50804422514): **SUCCESS**. Gitleaks scanned 4,971 commits / 14.01 MB with no leaks.
+- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL scanner regression **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
+- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234), and Full Git History Secret Scan [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347): **SUCCESS**. Gitleaks scanned 4,991 commits / 14.06 MB with no leaks.
 - Seven legacy QA verification and rollback SQL files are fail-closed; regression test passed. No SQL was run.
 - Vercel team Hobby/free; live=false; filtered Preview query returned zero deployments. Old READY Production artifact from 14 Nov 2026 remains. Preview lacks a QA Service Role key; never copy Production key.
 - QA application schema remains empty. Backup/restore and canonical schema baseline are not verified. RLS/pgTAP is **SKIPPED / NOT RUN**; PR #72 remains Draft/unmerged.
