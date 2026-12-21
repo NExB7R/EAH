@@ -1,3 +1,12 @@
+## 2026-12-21 — Correct retired SQL block terminators and final CI
+
+- Reviewed all 20 fail-closed SQL stubs (19 ancillary QA/rollback/seed files plus the historical one-off profile migration). The DO blocks raised an exception but lacked a semicolon after END; all 20 now use a syntactically complete END; before the dollar-quote delimiter.
+- Extended web/scripts/seed-qa-accounts.disabled.test.mjs to require the explicit END; $eah_...$; terminator for each of the eight targeted retired SQL paths.
+- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): SUCCESS — 147 files / 859 tests, QA fixture safety 61/61, DB target guard 8/8, SQL scanner 11/11, and production npm audit 0 vulnerabilities.
+- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234), and Gitleaks [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347): SUCCESS; 4,991 commits / 14.06 MB scanned without leaks.
+- RLS/pgTAP remains SKIPPED / NOT RUN. No SQL file was executed and no QA/Production database write, backup, restore, migration or schema change occurred.
+
+---
 ## 2026-12-21 — Full SQL inventory and migration-lineage reclassification
 
 - Fresh complete recursive Git tree (`truncated=false`) at `0dce3e02fb4ba24c5ea1a29318347dafe7b8c53d` found 196 tracked SQL files: 112 `docs/migrations`, 30 `web/supabase/migrations`, 35 `web/supabase/tests`, and 19 ancillary files across QA/rollback/seeds.
