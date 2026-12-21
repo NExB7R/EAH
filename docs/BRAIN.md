@@ -6,7 +6,7 @@
 
 ## 0. ليه الملف ده؟
 
-BRAIN.md خلاصة SACRED + AI_CONTRACT + LESSONS. ممنوع تكتب كود قبل ما تقرأه + docs/CONTEXT_MAP.md.
+BRAIN.md مرجع تجميعي لمبادئ EAH. اقرأ الأقسام التي ترتبط بالمهمة فقط بعد بوابة البداية الموحدة؛ خريطة الكود الحالية في docs/CONTEXT_MAP.md مولّدة ويُرجع إليها عند استكشاف الملفات.
 
 ---
 
@@ -266,13 +266,13 @@ git push origin main
 
 ---
 
-## 11. أول 5 خطوات لأي شات جديد
+## 11. بداية أي جلسة جديدة — المرجع الحالي
 
-1. اقرأ AI_PLAYBOOK.md + BRAIN.md + ERROR_REGISTER.md — 15 دقيقة
-2. اقرأ docs/CONTEXT_MAP.md
-3. اسأل المالك: إيه آخر commit؟ + إيه المهمة؟
-4. شغّل git log --oneline -10
-5. ابدأ: قرأت. جاهز. أنا فاهم EAH — Next 16 + React 19 + Supabase. آخر commit X. إيه المهمة؟
+1. شغّل node scripts/session-start.mjs من جذر المستودع.
+2. اقرأ AGENTS.md ثم docs/SESSION_STATE.md.
+3. اقرأ AI_PLAYBOOK.md وBRAIN.md عند الحاجة إلى قواعد إضافية أو خلفية المنتج، ولا تقرأ كل السجلات التاريخية تلقائيًا.
+4. افتح docs/CONTEXT_MAP.md عند استكشاف الكود أو تحديد نقاط الأثر.
+5. افحص ملفات المهمة ونتائج CI على HEAD الحالي، ثم ابدأ التنفيذ ضمن قواعد AGENTS.md. لا تسأل المالك عن SHA؛ أداة البداية تعرضه محليًا، وGitHub هو المرجع للنسخة البعيدة.
 
 ---
 

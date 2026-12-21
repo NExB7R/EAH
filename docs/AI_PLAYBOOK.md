@@ -47,7 +47,7 @@ node scripts/session-start.mjs --check
 4. **عدّل أقل ما يمكن.** ممنوع تحسينات جانبية
 5. **راجع نفسك** بقائمة §6
 6. **افحص فعلياً** (§3)
-7. **وثّق:** ERROR_REGISTER + PROGRESS + SESSION_LOG + CHANGELOG
+7. **وثّق:** حدّث SESSION_STATE عند تغير الحالة أو الخطوة التالية، وأضف DEVLOG للأحداث والقرارات وERROR_REGISTER للأخطاء الجذرية. PROGRESS وHANDOFF أرشيفان تاريخيان؛ لا تنشئ فيهما ملخص حالة مكررًا لكل جلسة.
 
 ---
 
