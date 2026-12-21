@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -28,8 +28,20 @@ async function createRepository(branch = 'main') {
   run(['config', 'user.name', 'EAH bootstrap test'])
   run(['config', 'user.email', 'eah-bootstrap-test@example.invalid'])
   await writeFile(join(root, 'README.md'), 'temporary local Git test\n')
-  run(['add', 'README.md'])
-  run(['commit', '--quiet', '-m', 'temporary test fixture'])
+  await mkdir(join(root, 'web', 'app'), { recursive: true })
+  await writeFile(join(root, 'web', 'app', 'source.ts'), 'export const source = true\n')
+  run(['add', 'README.md', 'web/app/source.ts'])
+  run(['commit', '--quiet', '-m', 'temporary source fixture'])
+
+  const sourceCheckpoint = run(['rev-parse', 'HEAD'])
+  await mkdir(join(root, 'docs'), { recursive: true })
+  await writeFile(
+    join(root, 'docs', 'SESSION_STATE.md'),
+    '**Latest application/UI code:** `' + sourceCheckpoint + '`\n',
+  )
+  run(['add', 'docs/SESSION_STATE.md'])
+  run(['commit', '--quiet', '-m', 'temporary session snapshot'])
+
   return { root, run }
 }
 
@@ -45,6 +57,38 @@ test('reports local main HEAD and a clean working tree', async (t) => {
   assert.equal(state.changedCount, 0)
   assert.deepEqual(getCheckFailures(state), [])
   assert.match(formatReport(state), /read-only/i)
+})
+
+test('reports a current canonical session snapshot without network access', async (t) => {
+  const repo = await createRepository()
+  t.after(() => rm(repo.root, { recursive: true, force: true }))
+
+  const state = inspectRepository(repo.root)
+
+  assert.equal(state.sessionStateFreshness.status, 'current')
+  assert.equal(state.sessionStateFreshness.commitsBehind, 0)
+  assert.match(formatReport(state), /Session state: CURRENT/)
+})
+
+test('warns when application commits are newer than the canonical session snapshot', async (t) => {
+  const repo = await createRepository()
+  t.after(() => rm(repo.root, { recursive: true, force: true }))
+
+  await writeFile(
+    join(repo.root, 'web', 'app', 'new-feature.ts'),
+    'export const newFeature = true\n',
+  )
+  repo.run(['add', 'web/app/new-feature.ts'])
+  repo.run(['commit', '--quiet', '-m', 'new application change'])
+
+  const state = inspectRepository(repo.root)
+  const report = formatReport(state)
+
+  assert.equal(state.sessionStateFreshness.status, 'stale')
+  assert.equal(state.sessionStateFreshness.commitsBehind, 1)
+  assert.match(report, /Session state: STALE/)
+  assert.match(report, /Refresh docs\/SESSION_STATE\.md/)
+  assert.deepEqual(getCheckFailures(state), [])
 })
 
 test('detects tracked and untracked work without changing it', async (t) => {
