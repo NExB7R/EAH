@@ -20,13 +20,13 @@ type Props = {
 }
 
 const EDITION_STYLE: Record<SeasonalEdition, string> = {
-  'christmas-newyear-2027': styles.christmas,
-  'ramadan-2027': styles.ramadan,
-  'eid-fitr-2027': styles.eid,
-  'sham-nessim-2027': styles.spring,
-  'eid-adha-2027': styles.eidAdha,
-  'mawlid-2027': styles.mawlid,
-  'back-to-school-2027': styles.school,
+  'christmas-newyear-2027': styles.christmas!,
+  'ramadan-2027': styles.ramadan!,
+  'eid-fitr-2027': styles.eid!,
+  'sham-nessim-2027': styles.spring!,
+  'eid-adha-2027': styles.eidAdha!,
+  'mawlid-2027': styles.mawlid!,
+  'back-to-school-2027': styles.school!,
 }
 
 function getEditionIcon(edition: SeasonalEdition) {
