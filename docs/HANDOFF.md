@@ -10,6 +10,12 @@
 - Keep QA writes and migrations blocked. Backup/restore is still not verified; the existing `qa:backup:prelaunch` script is scoped to the primary EAH project and must not be used for QA.
 - Read [the connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md) before proceeding.
 
+## Conditional private-schema API gate — 21 December 2026
+
+- Production catalog shows authenticated USAGE and EXECUTE grants on two `private` helper functions that accept a user UUID parameter. Direct Data API exposure is not confirmed.
+- Verify that `private` is absent from Production **API → Exposed schemas** before launch. Supabase's default exposes `public`; custom schemas require explicit exposure. No grants or dashboard settings were changed.
+- See `PRIVATE-SCHEMA-API-EXPOSURE-REVIEW-01` in the Error Register.
+
 ## Latest PR #72 review — 21 December 2026
 
 - Draft PR #72 source changes were statically reviewed. Four SQL migrations target business-media browser writes, chat/message column writes, review-table projection/ACLs, and branch-owner policy scope. Public review display goes through a privacy-aware server projection; the existing trigger enforces delivered-order review eligibility and derives quality metadata.
@@ -30,14 +36,14 @@
 
 - Quality Gate [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS**, 147 test files / 859 tests. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target guards, SQL read-only scanners, production npm audit, Knip and jscpd passed.
 - CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360), Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468), and Context Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
-- Full Git History Secret Scan [50798374655](https://github.com/NExB7R/EAH/actions/runs/50798374655): **SUCCESS**, 4,948 commits / 13.96 MB scanned, no leaks. The three Git-SHA false positives are covered by exact fingerprint exceptions and a seven-entry no-wildcard regression test.
+- Full Git History Secret Scan [50799350305](https://github.com/NExB7R/EAH/actions/runs/50799350305): **SUCCESS**, 4,957 commits / 13.96 MB scanned, no leaks. The three Git-SHA false positives are covered by exact fingerprints and a seven-entry no-wildcard regression test.
 - Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
 - RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
 - The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
 - Current documented privacy cleanup removes personal identifiers from the reviewed file versions, but does not rewrite public Git history. Main remains unprotected and the repository Public.
 
 
-- Owner's terminal last showed a clean fast-forward through `9b137b6a`; remote `main` has since received documentation-only updates through `7a5c658f`. Fast-forward the local checkout before the next local task.
+- Owner's terminal last showed a clean fast-forward through `9b137b6a`; remote `main` has since received documentation-only and test-only scanner maintenance commits. Fast-forward the local checkout before the next local task.
 - Recent documentation-only work includes the terminal guide and launch report, professional neutralization of personal identifiers in project notes, and conversion of a historical destructive cleanup SQL file into an exception-only stub.
 - PR #72 is Draft, open and unmerged. Latest checked head `fb7a97e` has Quality Gate, CodeQL and Invariants **SUCCESS**. Its base is the earlier `a38d9a7` main checkpoint; update/reconcile with latest main before any eventual merge.
 - Do not merge PR #72 before QA database baseline, backup/restore and live RLS/pgTAP gates pass.
