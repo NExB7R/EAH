@@ -18,7 +18,7 @@
 - Dedicated QA project metadata is ACTIVE_HEALTHY, but read-only SQL authentication returned PostgreSQL `28P01`. No SQL, backup, migration or database mutation was performed.
 - Production QA-data inventory remains unchanged: 50 synthetic activities, 10 offers, 50 contact methods, 3 related subscriptions; preserve 10 audit-log rows.
 - Current docs now use project-focused, professional wording; individual names and an old phone number were removed from the current copies of the reviewed documents. A historic one-off demo cleanup SQL draft was made exception-only and recorded as not proven applied.
-- GitHub reports `main` unprotected and repository visibility Public; both are owner decisions.
+- GitHub reports `main` unprotected and repository visibility Public; both are owner decisions. Current documentation has been neutralized, but older Git history is unchanged. A named signature still exists in the public UI and needs a brand decision.
 - Vercel team is already on Hobby/free. Project has no Preview deployments, reports `live=false`, SSO protection is enabled, and an old Production deployment from 14 November 2026 remains with aliases.
 - `web/vercel.json` disables automatic Git deployments for every branch. Keep it locked.
 - Hobby is for personal/non-commercial use. EAH's planned ads and paid packages require written Vercel approval for any exact pre-launch Hobby staging exception or a commercially eligible plan before deploying.

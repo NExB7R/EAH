@@ -14,6 +14,7 @@
 - QA backup/restore and clean-install schema baseline are unverified. Production retains the inventoried QA/demo data: 50 activities, 10 offers, 50 contact methods, 3 related subscriptions; preserve 10 audit-log rows.
 - Vercel team is already Hobby/free. Project has no Preview deployment, reports `live=false`, has SSO protection enabled, and retains an old READY Production deployment from 14 November 2026 with three Vercel aliases. The source `web/vercel.json` disables all automatic Git deployments.
 - GitHub reports `main` unprotected with no required checks; repository visibility remains Public. Both require owner decisions before broad collaboration/launch.
+- Current copies of the reviewed docs now use neutral project wording and omit personal account identifiers. Old Git commits are unchanged, so the public history may still contain previous text. Named UI signature references were not changed pending a brand decision.
 - Vercel Hobby is personal/non-commercial. EAH has monetization intent; do not deploy on Hobby without written approval for the exact private staging use or an eligible plan. Preview also lacks a QA-only Service Role key.
 
 ## Next steps, in order

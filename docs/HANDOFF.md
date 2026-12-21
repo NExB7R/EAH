@@ -37,6 +37,7 @@
 - Vercel team is already Hobby/free. No Preview deployment exists. The project reports `live=false`, SSO protection is enabled, and one old READY Production deployment from 14 November 2026 remains mapped to three aliases.
 - `web/vercel.json` currently blocks all automatic Git deployments. Do not alter the lock until the plan/policy and QA prerequisites are resolved.
 - GitHub reports `main` unprotected with no required checks; the repository is Public. Configure branch rules and decide visibility before broader collaboration/launch.
+- Reviewed current docs have been neutralized; historical commits remain unchanged. The app's named signature remains in UI components pending explicit brand direction.
 - EAH has ads/paid-package intent. Hobby's personal/non-commercial terms and Vercel's own prototype guidance require written approval for the exact private staging use or an eligible plan before Preview.
 - Preview has QA URL/publishable key/ref allow-list only; the QA Service Role key is missing. Never copy the Production key. Other Preview provider credentials need separate verification.
 - No deployment, billing/plan, secret, environment, alias, domain, DNS or database setting was changed.

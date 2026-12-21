@@ -663,3 +663,12 @@
 - Replaced the current file contents with an exception-only PostgreSQL block and documented its status in the database migration ledger and error register.
 - This was a repository-file change only. No SQL was executed; no QA/Production data, accounts, logs, settings or credentials were changed.
 - Historical Git commits were preserved; the original destructive draft remains accessible in repository history and must not be restored or executed.
+
+
+## 2026-12-21 — Public documentation privacy cleanup and remaining owner decisions
+
+- Replaced personal identifiers and owner-directed skill language in current documentation with professional project terminology. Removed a historical phone number from the current session log copy.
+- Preserved the Palestinian support initiative as an EAH product intention while clarifying that any 2% financial allocation must be backed by an approved beneficiary, transfer method and reporting policy before it is publicly presented as a commitment.
+- Current `docs/migrations/2026-11-14-cleanup-demo-data.sql` was converted to an exception-only archived stub; no database execution occurred.
+- The Public repository's historical Git commits were not rewritten. The app's named signature remains in UI components pending explicit brand direction. No force-push or repository visibility change occurred.
+- GitHub main branch remains unprotected. No branch rules or required status checks were changed.
