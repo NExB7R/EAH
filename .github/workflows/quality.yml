@@ -365,7 +365,7 @@ jobs:
     timeout-minutes: 20
     if: >-
       ${{ github.event_name == 'workflow_dispatch'
-        && github.ref == 'refs/heads/main'
+        && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/security/business-media-first-upload-guard-20261219')
         && inputs.confirm_qa_schema_changes == true
         && inputs.confirm_qa_backup_restore == true
         && inputs.confirm_qa_schema_baseline == true
@@ -467,6 +467,10 @@ jobs:
             web/supabase/migrations/20261216121000_bound_merchant_business_report_period.sql \
             web/supabase/migrations/20261216122000_make_chat_writes_rpc_only.sql \
             web/supabase/migrations/20261216123000_make_start_chat_idempotent_under_concurrency.sql \
+            web/supabase/migrations/20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql \
+            web/supabase/migrations/20261220110000_revoke_chat_message_column_writes.sql \
+            web/supabase/migrations/20261220130000_business_reviews_safe_server_projection.sql \
+            web/supabase/migrations/20261220140000_scope_branch_owner_policy_to_authenticated.sql \
           do
             echo "::group::Applying $migration to the isolated test database"
             psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
@@ -485,7 +489,7 @@ jobs:
     name: Database security tests NOT RUN — QA database not enabled
     runs-on: ubuntu-latest
     if: >-
-      ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+      ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/security/business-media-first-upload-guard-20261219')))
         && !(github.event_name == 'workflow_dispatch'
           && inputs.confirm_qa_schema_changes == true
           && inputs.confirm_qa_backup_restore == true
@@ -500,7 +504,7 @@ jobs:
           {
             echo "## Database security tests: NOT RUN"
             echo
-            echo "- Automatic push-triggered schema changes are disabled. Only a manual dispatch on main with all four explicit confirmations and `EAH_RLS_TESTS_ENABLED=true` can enter the QA DDL job."
+            echo "- Automatic push-triggered schema changes are disabled. Only a manual dispatch on main or the dedicated security review branch, with all four explicit confirmations and `EAH_RLS_TESTS_ENABLED=true`, can enter the QA DDL job."
             echo "- This is **NOT a pass**. Production data was not used."
             echo "- The `eah-qa-ddl` GitHub Environment must have required reviewers configured before any approved run."
             echo "- Required configuration: `EAH_RLS_TESTS_ENABLED=true`, `EAH_QA_ALLOWED_PROJECT_REF`, the QA-only `SUPABASE_DB_URL` secret, verified QA backup/restore, and a canonical schema baseline."

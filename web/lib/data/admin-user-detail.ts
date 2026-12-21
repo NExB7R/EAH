@@ -3,6 +3,7 @@ import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { requireSuccessfulQuery } from './query-result'
 import { buildViolationStats, type ViolationStats } from './violation-stats'
 import { buildStandingEventsResult, type StandingEventsResult } from './standing-events'
+import { averageReviewScore } from '@/lib/review-dimensions'
 
 export type { ViolationStats } from './violation-stats'
 export type { StandingEvent, StandingEventsResult } from './standing-events'
@@ -79,9 +80,9 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
       .eq('owner_profile_id', userId)
       .order('created_at', { ascending: false })
       .limit(20),
-    supabase
+    adminProfiles
       .from('business_reviews')
-      .select('id, rating, comment, status, created_at, business:businesses(name, slug)')
+      .select('id, user_id, dimensions, comment, status, created_at, business:businesses(name, slug)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(10),
@@ -111,7 +112,7 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
 
   type AdminReviewRow = {
     id: string
-    rating: number
+    dimensions: Record<string, unknown> | null
     comment: string | null
     status: string
     created_at: string
@@ -119,10 +120,12 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
   }
 
   const reviewRows = (reviewData ?? []) as unknown as AdminReviewRow[]
-  const reviews = reviewRows.map(({ business, ...review }) => {
+  const reviews = reviewRows.map(({ business, dimensions, ...review }) => {
     const relatedBusiness = Array.isArray(business) ? business[0] : business
+    const rating = averageReviewScore(dimensions)
     return {
       ...review,
+      rating,
       business_name: relatedBusiness?.name ?? null,
       business_slug: relatedBusiness?.slug ?? null,
     }

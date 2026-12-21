@@ -9,6 +9,7 @@ import ModerationFilters from './moderation-filters'
 import FraudView from './fraud-view'
 import ReportList from '../reports/report-list'
 import type { ModerationReview } from './types'
+import { averageReviewScore } from '@/lib/review-dimensions'
 import styles from './moderation.module.css'
 import { requireSuccessfulQuery } from '@/lib/data/query-result'
 
@@ -22,7 +23,7 @@ async function getReviews(): Promise<ModerationReview[]> {
     .from('business_reviews')
     .select(
       `
-      id, user_id, comment, taste, value_for_money, speed, experience, status, created_at, flagged_reason,
+      id, user_id, dimensions, comment, status, created_at, flagged_reason,
       business:businesses(name, slug)
     `,
     )
@@ -45,11 +46,7 @@ async function getReviews(): Promise<ModerationReview[]> {
     const b = r.business as unknown as
       { name: string; slug: string }[] | { name: string; slug: string } | null
     const biz = Array.isArray(b) ? (b[0] ?? null) : b
-    const parts = [r.taste, r.value_for_money, r.speed, r.experience].filter(
-      (v): v is number => typeof v === 'number' && v > 0,
-    )
-    const rating =
-      parts.length > 0 ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : 0
+    const rating = averageReviewScore(r.dimensions)
 
     return {
       id: r.id,

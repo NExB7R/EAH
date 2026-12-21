@@ -403,8 +403,30 @@ export async function getAdminQaPreviewBusinessDetail(
 
 export const getBusinessReviews = unstable_cache(
   async (businessId: string, limit = 50): Promise<Review[]> => {
-    const supabase = createPublicClient()
-    const result = await supabase
+    // The browser role has no direct SELECT on moderation records. Resolve the
+    // public parent boundary server-side, then return only an explicit public
+    // projection through the service client.
+    const service = createServiceClient()
+    const { data: business, error: businessError } = await service
+      .from('businesses')
+      .select('slug, is_published')
+      .eq('id', businessId)
+      .maybeSingle()
+
+    if (
+      businessError ||
+      !business ||
+      business.is_published !== true ||
+      isQaFixtureBusinessSlug(business.slug)
+    ) {
+      if (businessError) {
+        console.error('[business-reviews] public parent lookup failed:', businessError.message)
+      }
+      return []
+    }
+
+    const safeLimit = Math.min(Math.max(Math.trunc(limit) || 1, 1), 100)
+    const result = await service
       .from('business_reviews')
       .select(
         'id, user_id, dimensions, comment, status, created_at, merchant_reply, merchant_reply_at',
@@ -412,7 +434,7 @@ export const getBusinessReviews = unstable_cache(
       .eq('business_id', businessId)
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
-      .limit(limit)
+      .limit(safeLimit)
 
     const reviews = requireSuccessfulQuery(
       result,
@@ -421,7 +443,6 @@ export const getBusinessReviews = unstable_cache(
     if (reviews.length === 0) return []
 
     const reviewerIds = [...new Set(reviews.map((review) => review.user_id).filter(Boolean))]
-    const service = createServiceClient()
     const { data: profiles, error: profilesError } = reviewerIds.length
       ? await service
           .from('profiles')
@@ -526,11 +547,21 @@ export async function hasDeliveredOrderForReview(
 // ─── فحص هل المستخدم قيّم قبل كده ───
 export async function getUserReview(businessId: string, userId: string) {
   const supabase = await createClient()
-  const result = await supabase
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+
+  if (authError || !user || user.is_anonymous || user.id !== userId) return null
+
+  // user_id is deliberately not granted as a browser-readable column.
+  // Resolve only the signed-in caller's review through the server-only client.
+  const service = createServiceClient()
+  const result = await service
     .from('business_reviews')
     .select('id, status')
     .eq('business_id', businessId)
-    .eq('user_id', userId)
+    .eq('user_id', user.id)
     .maybeSingle()
   return requireSuccessfulQuery(
     result,

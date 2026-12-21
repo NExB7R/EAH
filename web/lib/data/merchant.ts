@@ -328,7 +328,7 @@ export async function getMerchantStats(businessId: string): Promise<MerchantStat
       .eq('business_id', businessId),
     supabase
       .from('business_reviews')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .eq('business_id', businessId),
   ])
 

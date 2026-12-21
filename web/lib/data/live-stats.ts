@@ -50,16 +50,28 @@ export const getLiveStats = unstable_cache(
         .not('slug', 'ilike', 'qa-test-%')
         .not('slug', 'ilike', 'eah-qa-test-%'),
       privileged.from('profiles').select('id', { count: 'exact', head: true }),
-      supabase
+      privileged
         .from('business_reviews')
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'approved'),
+        .select('id, businesses!inner(slug, is_published)', { count: 'exact', head: true })
+        .eq('status', 'approved')
+        .eq('businesses.is_published', true)
+        .not('businesses.slug', 'ilike', 'demo-%')
+        .not('businesses.slug', 'ilike', 'qa-test-%')
+        .not('businesses.slug', 'ilike', 'eah-qa-test-%'),
       supabase.from('order_requests').select('*', { count: 'exact', head: true }),
       supabase
         .from('page_view_events')
         .select('*', { count: 'exact', head: true })
         .gte('occurred_at', todayIso),
-      supabase.from('business_reviews').select('dimensions').eq('status', 'approved').limit(5000),
+      privileged
+        .from('business_reviews')
+        .select('dimensions, businesses!inner(slug, is_published)')
+        .eq('status', 'approved')
+        .eq('businesses.is_published', true)
+        .not('businesses.slug', 'ilike', 'demo-%')
+        .not('businesses.slug', 'ilike', 'qa-test-%')
+        .not('businesses.slug', 'ilike', 'eah-qa-test-%')
+        .limit(5000),
       privileged.from('businesses')
         .select('area')
         .eq('is_published', true)

@@ -112,3 +112,16 @@ The Vercel repository-level deployment guard was added after the last observed V
 - Hobby is not approved for commercial EAH use, including Preview. Do not deploy until Pro/Enterprise is active and the owner separately authorizes one private Preview.
 - No Preview may run until the isolated QA project has a verified private backup, full application schema baseline, required migrations and successful RLS/pgTAP tests. The QA Service Role key must be set directly in Vercel Preview scope.
 - Keep Vercel SSO protection and Git auto-deploy locks enabled. Never expose Production service-role credentials to Preview or Development.
+
+
+## Terminal-first collaboration and clear hand-off (owner-confirmed 2026-12-20)
+
+- Prefer the local terminal for repository status, read-only inspection, focused Git operations and lightweight targeted checks whenever a safe local checkout is available.
+- When the owner needs to run a command, provide a small copy-ready command block, explain each line in plain Arabic, and state the expected result. Avoid unexplained acronyms or long command sequences.
+- Do not ask the owner to edit source files manually as a routine workaround. Make a focused patch, review it, and provide a clear terminal-based verification step.
+- Use GitHub Actions for heavyweight builds and full-suite checks when appropriate; the local development machine previously produced `SIGILL` during native build tooling. Do not repeatedly request a full local build.
+- Never claim access to the owner's local terminal unless an actual terminal session is available.
+- Explain what a change proves and what remains unverified. Keep explanations direct and suitable for someone learning the system while maintaining it.
+- Keep repository documentation, PR descriptions and hand-off notes professional and project-focused. Do not include private personal details or characterize the owner's education, experience or skill level.
+- No fake/disposable Auth accounts or synthetic saved application records for testing. Prefer source/unit tests, static checks, read-only catalog checks, non-persistent mocks, or a legitimate real workflow when authorized.
+

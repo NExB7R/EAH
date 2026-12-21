@@ -77,7 +77,7 @@ export async function getAdminStats(): Promise<AdminStats> {
       .eq('is_published', true),
     adminProfiles.from('profiles').select('id', { count: 'exact', head: true }),
     supabase.from('order_requests').select('id', { count: 'exact', head: true }),
-    supabase.from('business_reviews').select('id', { count: 'exact', head: true }),
+    adminProfiles.from('business_reviews').select('id', { count: 'exact', head: true }),
   ])
 
   const message = 'تعذر تحميل مؤشرات لوحة الإدارة. حاول إعادة تحميل الصفحة.'
@@ -186,7 +186,7 @@ export async function getAdminRecent(): Promise<AdminRecent> {
       .from('order_requests')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
-    supabase
+    adminProfiles
       .from('business_reviews')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
@@ -682,7 +682,7 @@ export const getAdminBadges = unstable_cache(
         .is('rejected_at', null),
       supabase
         .from('business_reviews')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('status', 'pending'),
       supabase.from('reports').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase

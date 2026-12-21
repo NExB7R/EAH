@@ -1,27 +1,44 @@
 # EAH — Read-only launch and database security recheck
 
-## Latest source-only validation — 19 December 2026
+## Current verified checkpoint — 20 December 2026
 
-**Latest tested application/source SHA:** `43b54851089deaa8880ef28d77e775654cb3a4e6` (Quality Gate and source workflows linked below). Subsequent `main` commits through `1d64d09ff646e392acadd07bdb6e92dfc8a939b6` changed documentation only; no application/source code changed after the tested SHA. The latest docs-only parent commit's Full Git History Secret Scan [50529653534](https://github.com/NExB7R/EAH/actions/runs/50529653534) succeeded.  
-**Release decision:** **NO-GO** for the first real activity, production migrations, public launch, or Vercel Preview.
+**Release decision: NO-GO.** No first real activity, Production migration, public launch, or Vercel Preview is approved.
 
-- Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700), CodeQL [50528658719](https://github.com/NExB7R/EAH/actions/runs/50528658719), Invariants [50528658691](https://github.com/NExB7R/EAH/actions/runs/50528658691), Context Map [50528658732](https://github.com/NExB7R/EAH/actions/runs/50528658732), and Full Git History Secret Scan [50528658708](https://github.com/NExB7R/EAH/actions/runs/50528658708) all completed **SUCCESS** on this SHA.
-- Quality Gate completed TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA fixture safety (60/60), QA DB-target guard (8/8), SQL scanner regression cases (11), SQL read-only source scan (27 files: 26 selected pgTAP + `rls-audit.sql`), full 34-test inventory/coverage guard, Vitest, production npm audit, Knip and jscpd successfully.
-- `security-boundary-catalog.test.sql` now contains **87 planned catalog assertions** (four newly added business-media checks). These are source assertions only; none were executed against a database. The actual RLS/pgTAP job is **SKIPPED**, and the companion job records **NOT RUN**. This is not an RLS pass.
-- The QA DDL job is manual-only on `main`, requires four required Boolean acknowledgements defaulting to false, `EAH_RLS_TESTS_ENABLED=true`, and GitHub Environment `eah-qa-ddl`. The owner must configure required reviewers on that Environment. QA backup/restore and clean-install schema baseline remain unverified; QA SQL/catalog reads still fail connector authentication.
-- **Fresh read-only production check for `business_media`:** 0 rows, 0 duplicate published logo/cover groups; the image-sync trigger and published/non-QA public SELECT policy exist; the required partial unique index `business_media_one_published_primary_per_business` is absent. `anon` has no DML table grants, but `authenticated` still has INSERT/UPDATE/DELETE table grants; application code writes only through the verified admin/merchant server routes using the service-role client. The new catalog assertions deliberately fail this current target state until an approved QA migration establishes the index and removes the extra browser-role grants. No migration creating that index exists yet.
-- Supabase Advisors: **0 critical security/performance issues** and no health warnings at the queried threshold. Remaining warnings include 5 anon-executable SECURITY DEFINER functions, 43 authenticated-executable SECURITY DEFINER functions, 114 multiple-permissive-policy overlaps, and disabled leaked-password protection. The five anonymous functions were reviewed: the two admin booleans are used by PUBLIC-target RLS policies and return false with no UID; the follower-count and business-search RPCs are bounded public discovery functions with publication/QA filters. Do not blanket-revoke these grants. The 43 authenticated functions and policy overlaps still need per-function/table review.
-- Production migration history last verified at `20261211110948`; nine later source migrations remain unrecorded in production. The existing source migrations do not yet implement the business-media unique index / browser-role grant revocation.
-- GitHub repository remains **Public**. Vercel Hobby is not cleared for EAH's commercial intent; Preview still lacks a dedicated QA Service Role key. Vercel deployment lookup for this SHA returned no matching deployment. This commit included `[skip netlify]`; Netlify history remains inaccessible from connected tools.
-- No production/QA DDL or DML, migration, synthetic fixture/account, Storage upload, secret change, provider-setting change, or deployment was performed. A Supabase CLI invocation needed to generate the migration timed out; no migration filename was fabricated and no DDL was run.
+### Source and CI
+- Current `main` is `a38d9a729ce87110459d5837b90af3f8a46ed893`. Quality Gate, CodeQL, Invariants, Context Map, and Full Git History Secret Scan completed SUCCESS on this commit.
+- PR #72 remains Draft/unmerged. Earlier application-code heads passed Quality Gate, CodeQL, and Invariants. The current PR also includes chat column grants, review server-projection, and branch owner-policy corrections. Re-check the current head's run IDs below before treating source CI as complete.
+- PR #72 stages a partial unique published logo/cover index and removal of browser table/column write and MAINTAIN grants. No database has received this migration.
+- RLS/pgTAP remains SKIPPED / NOT RUN. The 88 catalog assertions are source expectations only, not a database pass.
 
-This checkpoint supersedes older source SHAs, 83-assertion catalog counts, pending-CI statements, and prior live-media audit wording below.
+### Production database
+- Supabase reports 104 applied migration versions; latest is `20261211110948`. Nine timestamped migrations in `web/supabase/migrations` are not recorded in Production. The manual QA sequence contains 47 files on `main`; Draft PR #72 adds four staged privilege-hardening migrations (51 on that branch). Neither is a clean-install schema baseline.
+- `business_media` has RLS and the published/non-QA read policy, but no partial unique index. Browser grants include `authenticated` table-level INSERT/UPDATE/DELETE/MAINTAIN and independent INSERT/UPDATE on all eight columns; `anon` has MAINTAIN but no DML. PR #72 contains the proposed QA-only correction; it is not merged/applied.
+- **P1 direct business-parent read exposure:** `anon` has SELECT grants on 41 `businesses` columns and `authenticated` on 57 columns (including `owner_profile_id` and internal trust/engagement fields). The live `businesses_public_select` policy currently applies to both roles and checks only `is_published IS TRUE`; a `SET LOCAL ROLE` read-only check confirmed both `anon` and `authenticated` can read all 50 published QA activities. The source migration `20261211120000_restrict_direct_business_reads_to_public_anon.sql` narrows this to `anon` only and excludes `demo-`, `qa-test-`, and `eah-qa-test-`, preserving owner/admin policies. It is absent from Production's ledger. The catalog suite assertion and its coverage guard have now been strengthened to verify that exact contract.
+- **Related child-read boundary drift:** `business_branches` exposes column-level SELECT to `anon` and `authenticated`; its live `branches_public_read` policy checks active branch + published parent but omits the non-QA helper. `business_locations` also exposes column-level SELECT to both roles; live `bl_read_public` and `bl_read_owner_admin` permit any published parent without excluding QA. Current Production inventory found 0 branches and 0 locations attached to the 50 synthetic parents, so no current child rows were exposed by these policies. Source migration `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql` already fixes both policies using `private.is_public_non_qa_business` and preserves owner/admin access; it is also absent from Production's migration ledger. The catalog suite already asserts the helper-based parent boundary, but no live RLS test has run.
+- Production still has direct browser table-level INSERT/UPDATE and independent column-level INSERT/UPDATE on all 9 `chats` columns and all 6 `messages` columns; participant UPDATE policies permit updating other participants' message rows. The existing RPC-only migration revokes table grants, and Draft PR #72 now adds `20261220110000_revoke_chat_message_column_writes.sql` to revoke the independent column grants. The RPC boundary test checks effective column privileges; the catalog suite now plans 88 assertions. RLS/pgTAP remains SKIPPED / NOT RUN. Live `start_chat`, promo review, partner invitation transitions, merchant report and referral summary also differ from reviewed source fixes. The details and exact missing migration versions appear below.
+- The 8 RLS-enabled tables with no policies have no direct table SELECT/INSERT/UPDATE/DELETE grants for anon/authenticated; do not add public policies to silence Advisor warnings.
+- No Critical Supabase security/performance/health issues were reported at the queried severity. Warning findings remain, including 5 anon-executable and 43 authenticated-executable SECURITY DEFINER functions, 114 multiple-permissive-policy overlaps, and leaked-password protection disabled. The five public functions were individually reviewed; do not blanket-revoke. The 43 authenticated functions still require complete per-function review.
 
+### Synthetic Production data
+- Production contains 50 businesses, all published and all reserved `qa-test-` rows; 0 real/non-QA businesses, 0 unpublished businesses, 0 owners.
+- Associated children: 10 offers, 50 contact methods, 3 active subscriptions. Ten polymorphic audit-log rows are linked and must be preserved.
+- The 50 cover URLs point to Unsplash; no canonical media or Cloudinary objects are associated.
+- Exact selectors, all discovered child-row counts, cascade consequences and cleanup checks are in `PRODUCTION_QA_DATA_CLEANUP_INVENTORY_2026-12-20.md`. No deletion was executed.
+
+### QA and hosting
+- QA project metadata is ACTIVE_HEALTHY (PostgreSQL 17.12, eu-central-1), but SQL authentication fails. No verified QA backup/restore or canonical schema baseline exists.
+- Vercel remains Hobby, which is not eligible for EAH's planned commercial operation. Preview has QA URL/publishable key/allow-list but no QA-only Service Role key. No deployment was created.
+- GitHub repository remains Public; review repository visibility/collaborators before launch.
+- No Production/QA DDL or DML, migration, backup/restore, fake account, fixture, deletion, secret change, provider setting change, or deployment was performed.
+
+**Next gates:** restore authenticated access to the isolated QA database; establish a verified QA backup/restore and canonical schema baseline; run the manually approved QA-only migration/RLS sequence; then execute the precise backed-up synthetic-data cleanup with owner approval. Only after those checks may the first real activity be added.
+
+---
 ### Authenticated RPC and chat/write boundary — fresh read-only production review, 19 December 2026
 
 The 43 authenticated-executable SECURITY DEFINER functions were inventoried by name, signature, fixed search_path and return type; this is not yet a complete manual review of every body. A deeper review of the high-impact mutation paths found the following **live production** gaps. The relevant migration files and matching read-only catalog assertions already exist on `main`, but are not recorded in the production migration ledger.
 
-1. **P1 — direct chat/message writes remain available.** `authenticated` has direct INSERT/UPDATE grants on `public.chats` and `public.messages`. RLS is enabled and registered-account restrictive policies are present, but the permissive policies `chats_customer_insert`, `messages_chat_insert`, `chats_participants_update`, and `messages_chat_update` still allow a registered participant to create their own chat row for a supplied business ID, post messages in that chat, and update chat/message rows in conversations they participate in. A fresh read-only count found **50 published businesses** with `demo-`, `qa-test-`, or `eah-qa-test-` slug prefixes. The chat insert policy does not test publication or those prefixes. The direct write path therefore bypasses the stricter RPC boundary and can create chat/message rows for QA/demo activities. `anon` has no DML grants. Source migration `20261216122000_make_chat_writes_rpc_only.sql` revokes browser-role INSERT/UPDATE while preserving reads and service-role writes.
+1. **P1 — direct chat/message writes remain available.** `authenticated` has direct table-level INSERT/UPDATE and independent column-level INSERT/UPDATE grants on all 9 columns of `public.chats` and all 6 columns of `public.messages`. RLS is enabled and registered-account restrictive policies are present, but the permissive policies `chats_customer_insert`, `messages_chat_insert`, `chats_participants_update`, and `messages_chat_update` still allow a registered participant to create their own chat row for a supplied business ID, post messages in that chat, and update chat/message rows in conversations they participate in. A fresh read-only count found **50 published businesses** with `demo-`, `qa-test-`, or `eah-qa-test-` slug prefixes. The chat insert policy does not test publication or those prefixes. The direct write path therefore bypasses the stricter RPC boundary and can create chat/message rows for QA/demo activities. `anon` has no DML grants. Source migration `20261216122000_make_chat_writes_rpc_only.sql` revokes table-level browser INSERT/UPDATE while preserving reads and service-role writes. Draft PR #72 adds `20261220110000_revoke_chat_message_column_writes.sql` for the independent column grants; neither migration has been applied to Production.
 
 2. **P1 — promo approval can be replayed.** The live `review_promo_post` SECDEF body updates a row by id without `status = 'pending'`; repeated approvals can each extend an active subscription by another 15 days. Source migration `20261216120000_make_promo_post_review_transition_idempotent.sql` enforces a single pending-to-approved/rejected transition and only applies the benefit after a successful transition. The function already has an in-body super-admin check; anon cannot execute it.
 
@@ -31,7 +48,7 @@ The 43 authenticated-executable SECURITY DEFINER functions were inventoried by n
 
 5. **High — merchant report has no maximum date range.** Live `merchant_business_report` clamps `p_days` to at least one but has no upper limit, allowing unbounded historical scans. Source migration `20261216121000_bound_merchant_business_report_period.sql` clamps requests to 1–365 days.
 
-The selected `security-definer-rpc-boundaries.test.sql` already contains read-only catalog assertions for these intended boundaries: chat/business QA filters, partner invitation locks, promo single-use transition and benefit ordering, report-period cap, direct chat/message write revocations, and unique-key plus ON CONFLICT/row-lock idempotency. These tests passed the source-only scanner and Quality Gate on `43b5485`; they have **not** run against a database because RLS/pgTAP remains SKIPPED / NOT RUN.
+The selected `security-definer-rpc-boundaries.test.sql` contains catalog assertions for chat/business QA filters, partner invitation locks, promo single-use transition and benefit ordering, report-period cap, direct chat/message table and column write revocations, and unique-key plus ON CONFLICT/row-lock idempotency. It was extended from 55 to 56 planned assertions for the new all-column privilege check. The earlier 55-assertion version passed source CI; the latest 56-assertion code rerun is in progress and has **not** run against a database because RLS/pgTAP remains SKIPPED / NOT RUN.
 
 **No live changes were made.** No chats, messages, promo decisions, subscriptions, invitations, or other application rows were created or changed. All corresponding source migrations remain unapplied in Production pending QA backup/restore, a clean schema baseline and explicit QA DDL approval.
 
@@ -161,7 +178,7 @@ This source review found no intended ordinary buyer-discovery flow that requires
 
 ## Test-data prohibition and read-only pgTAP status
 
-The seven legacy fixture-writing/attempting tests are excluded from automated RLS CI and marked DO NOT EXECUTE. Seven further read-only/catalog tests were added after dependency review; one behavioral SECURITY DEFINER RPC test remains deferred. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (87 assertions), while all data-dependent row visibility and trigger-behavior claims remain **NOT VERIFIED**.
+The seven legacy fixture-writing/attempting tests are excluded from automated RLS CI and marked DO NOT EXECUTE. Seven further read-only/catalog tests were added after dependency review; one behavioral SECURITY DEFINER RPC test remains deferred. Their catalog-only replacements are in `security-boundary-catalog.test.sql` (88 assertions), while all data-dependent row visibility and trigger-behavior claims remain **NOT VERIFIED**.
 
 The first implementation of `verify-rls-tests-read-only.mjs` had an over-escaped mutation regex. This was found during review, was not counted as valid protection, and was corrected in `d69adb7`. Direct pattern checks now prove the guard rejects INSERT, UPDATE, DELETE, GRANT, CREATE and EXECUTE but permits SELECT/ROLLBACK. The corrected Quality Gate log confirms all 27 selected SQL files (26 pgTAP plus `rls-audit.sql`) passed the mutation scan, and the separate coverage guard verified the 34-test partition.
 
@@ -181,7 +198,7 @@ The QA workflow remains disabled because the gated database job applies a curate
 
 - Read-only GitHub repository, commit, workflow-run, and source-file inspection.
 - Read-only Supabase project, migration-history, table metadata, Advisor, and catalog inspection.
-- Reconciled the parent-visibility migration chain to one private helper; replaced fixture-writing pgTAP in the automatic test command with an 87-assertion catalog-only suite; added a correctly enforced no-DML/DDL scanner.
+- Reconciled the parent-visibility migration chain to one private helper; replaced fixture-writing pgTAP in the automatic test command with an 88-assertion catalog-only suite; added a correctly enforced no-DML/DDL scanner.
 - Corrected the scanner regex after review and verified the fix with direct negative/positive pattern tests; expanded the automatic suite to 26 read-only tests and added the full inventory guard, all passing in Quality Gate `50476445016`.
 - Updated active QA, handoff, progress and launch-blocker documentation; preserved the retired fixture plan in a clearly marked archive.
 - No database DDL/DML, no migrations, no account or fixture creation, no secret values read or changed, no hosting setting changed, and no deployment.
@@ -200,7 +217,7 @@ A second source-only review found that the previous read-only SQL scanner matche
 
 The QA RLS job is now manual-dispatch-only on `main`. All four required boolean acknowledgements default to false (schema changes, QA backup/restore, canonical schema baseline, and exact owner approval); the repository variable `EAH_RLS_TESTS_ENABLED=true` is still required. The job also targets the `eah-qa-ddl` GitHub Environment. Ordinary pushes to `main` cannot enter the DDL job. Before any future invocation, the owner must configure required reviewers/protection for that environment and complete all documented QA prerequisites.
 
-**Validation status:** the strengthened scanner, updated 87-assertion catalog source and coverage guard passed Quality Gate `50528658700` on `43b5485`. The database RLS/pgTAP job remains SKIPPED / NOT RUN. No QA or production SQL was executed, no database setting or repository secret was changed, and no deployment was created.
+**Validation status:** the strengthened scanner, updated 88-assertion catalog source and coverage guard passed Quality Gate `50528658700` on `43b5485`. The database RLS/pgTAP job remains SKIPPED / NOT RUN. No QA or production SQL was executed, no database setting or repository secret was changed, and no deployment was created.
 
 
 ## Business-media concurrency and least-privilege recheck — 19 December 2026
@@ -216,3 +233,148 @@ A fresh **read-only** production query verified the following for `public.busine
 The existing API handlers handle a matching `23505` error and perform exact read-back on ambiguous writes. That helps the losing request clean up its Cloudinary asset, but **does not prevent both requests inserting successfully when no database unique index exists**. The intended partial unique index is on `(business_id, media_type)` where `media_type IN ('logo','cover') AND is_published IS TRUE`. A four-assertion extension was added to the read-only catalog test (plan now **87**) to verify the index, browser DML grants, public read policy, and hardened sync trigger.
 
 **Not yet closed:** no source migration creating the index and revoking authenticated DML grants exists or was applied. The Supabase CLI required to create a correctly generated migration was not available in this session (the package invocation timed out); no filename was fabricated and no live migration was run. QA backup/restore, canonical schema baseline and owner-approved QA DDL remain prerequisites. The new catalog assertions intentionally express the target state and have not yet been run against any database. Production was queried only with SELECT; no rows or settings were changed.
+
+
+## Follow-up — full browser-role media ACL and referral RPC recheck (20 December 2026)
+
+A second read-only production catalog pass found that the first table-only privilege check understated the browser grant surface:
+
+- `anon` has no table-level INSERT/UPDATE/DELETE, but does retain the PostgreSQL 17 `MAINTAIN` privilege on `public.business_media`.
+- `authenticated` retains table-level INSERT/UPDATE/DELETE and `MAINTAIN`.
+- `authenticated` also has independent column-level INSERT and UPDATE grants on **all eight** `business_media` columns. A read-only `has_column_privilege` aggregate returned eight columns with effective browser write privileges.
+- No column-level write privileges were found for `anon`; the service-role server path retains the required CRUD. Current app routes use `requireAdmin()` or `requireMerchantBusiness()` before creating the service client.
+- The table still has zero rows and no published duplicate logo/cover groups. The required partial unique index is absent.
+
+Draft PR [#72](https://github.com/NExB7R/EAH/pull/72) now carries a QA-only migration which fails closed on duplicate groups, creates the partial unique index, revokes table-level INSERT/UPDATE/DELETE/TRUNCATE/MAINTAIN and column-level INSERT/UPDATE from browser roles, and adds catalog assertions for effective privileges across every live column. It remains **Draft / unmerged**. The migration has not been applied to QA or production; its database assertions remain unexecuted until QA credentials, backup/restore, and canonical schema baseline are verified.
+
+### Referral summary volatility drift
+
+A read-only production definition check found `public.get_my_referral_summary()` still marked `STABLE` with `search_path=public`, while its function body performs `UPDATE public.profiles` when a referral code is missing. PostgreSQL does not permit a STABLE function to perform that write. The source migration `docs/migrations/2026-12-19-referral-summary-volatility.sql` changes it to `VOLATILE` and pins `search_path` to `pg_catalog, public, extensions`, but that migration is not recorded in the production migration history.
+
+The current production profile aggregate is 1 profile and 0 profiles without a referral code. The enabled `auto_referral_code_trigger` is a `BEFORE INSERT` trigger on `public.profiles`, so new profiles receive a code during insert. This reduces current exposure but does not remove the latent failure for a legacy/missing-code row. Do not apply the source migration to production without the separate migration review and owner approval.
+
+### Current verification boundaries
+
+- GitHub source checks on the media PR are being rerun after aligning the coverage guard with the new assertion description. CodeQL and Invariants passed on the latest code head; Quality Gate is still in progress at the last check.
+- RLS/pgTAP remains SKIPPED / NOT RUN. QA metadata reports ACTIVE_HEALTHY, but the available database tools continue to fail password authentication.
+- The Preview environment inventory was read with decryption disabled. The QA URL, publishable key, and allow-list exist; the QA-only `SUPABASE_SERVICE_ROLE_KEY` is absent from Preview. Do not copy the production service key into Preview.
+- No QA or production SQL was written; no backup/restore was performed; no accounts, profiles, activities, offers, media, or fixtures were created; no Vercel deployment was created. GitHub previously reported a Netlify Deploy Preview before the PR title was changed to include `[skip netlify]`; that earlier preview was not deleted and Netlify logs are not connected here.
+
+**Disposition remains NO-GO for the first real activity.** Close QA connection, verified backup/restore, canonical schema baseline, and manually approved QA-only catalog/RLS validation before considering the media migration or any real activity.
+
+
+### Chat/message direct-write and RPC drift — read-only verification (20 December 2026)
+
+A fresh Production catalog review confirmed the previously recorded chat migration gap and sharpened its impact:
+
+- `authenticated` has table-level INSERT and UPDATE privileges on both `public.chats` and `public.messages`; `anon` has neither. RLS is enabled.
+- The direct `chats_customer_insert` policy requires only `customer_id = auth.uid()` plus the registered-account restrictive policy. It does not require a published non-QA parent business.
+- The direct `messages_chat_insert` policy requires the caller as `sender_id` and membership in the referenced chat, but it does not reuse the `start_chat` public-business/QA checks.
+- The `chats_participants_update` and `messages_chat_update` policies authorize any participant for row updates. The message update policy does not constrain edits to messages authored by the caller or to a safe subset of columns; with table-level UPDATE granted this lets a conversation participant alter the other side's message row.
+- Production currently has **0 chat rows** and **0 duplicate business/customer groups**. The valid, non-partial unique index `chats_business_id_customer_id_key` is present.
+- There are **50 published businesses** with `demo-`, `qa-test-`, or `eah-qa-test-` slug prefixes. The live `start_chat` RPC checks `is_published` but does not exclude those prefixes. It performs SELECT-then-INSERT without `ON CONFLICT` or `FOR UPDATE`; the unique index prevents duplicate rows, but a concurrent losing request can fail rather than re-use the existing chat.
+
+The reviewed source migrations already address these boundaries:
+- `20261216122000_make_chat_writes_rpc_only.sql` revokes browser-role INSERT/UPDATE from chats and messages (including PUBLIC).
+- `20261216123000_make_start_chat_idempotent_under_concurrency.sql` excludes all three QA/demo prefixes, uses the existing unique key with `ON CONFLICT DO NOTHING`, then locks/reuses the winning row with `FOR UPDATE`.
+- `security-definer-rpc-boundaries.test.sql` asserts browser-role write revocation, the public/non-QA guards, and the unique-key/row-lock contract.
+
+Production is still on the earlier function definitions and grants; these December migrations are not recorded in the production ledger. No SQL was applied. Keep the workflow manual-only and QA-only after the backup/restore and baseline prerequisites; do not test by inserting chats, messages, activities, or synthetic identities into Production.
+
+### Other live RPC transition and resource-boundary drift
+
+The same read-only function-definition check reconfirmed:
+- `review_promo_post` updates a promo row by ID without requiring its current status to be `pending`; repeated approval can extend an active subscription repeatedly. Source migration `20261216120000_make_promo_post_review_transition_idempotent.sql` adds the pending-state transition guard and only grants the benefit after a successful transition.
+- `accept_partner_invitation` and `reject_partner_invitation` perform a status precheck then update by ID without row locks. Source migration `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds row locking and state-transition protection.
+- `merchant_business_report` clamps `p_days` to a minimum of one but has no upper bound in Production. Source migration `20261216121000_bound_merchant_business_report_period.sql` caps history at 365 days.
+
+These are source fixes already present and listed in the gated QA sequence, not live fixes. The Production migration ledger still ends at `20261211110948`. Treat the migration chain as unapplied until the owner-controlled QA workflow has a verified backup/restore, reconciled baseline, and a successful catalog/RLS run.
+
+
+A targeted trigger catalog check on the same Production tables found only `trg_on_new_message` on `messages`, an **AFTER INSERT** notification/unread-counter trigger. No message UPDATE trigger was present to validate sender ownership, make message bodies immutable, or reconcile unread/last-message projections after direct updates. This reinforces the need to revoke browser-role UPDATE and keep supported transitions in narrowly scoped server/RPC paths; it is not evidence that any existing message row was altered (the table currently has zero chat rows).
+
+
+### QA/demo child-resource read-boundary recheck — 20 December 2026
+
+The production table grants and policies were rechecked to distinguish stored QA rows from actual direct API visibility:
+
+- `businesses`, `business_branches`, and `business_locations` have RLS enabled and no table-level SELECT grant for `anon` or `authenticated`; the corresponding public/owner policies do not independently grant SQL SELECT.
+- `business_media` and `offers` retain browser SELECT grants, but their public SELECT policies require a published row whose parent passes `private.is_public_non_qa_business(business_id)`. That helper requires `is_published IS TRUE` and rejects `demo-`, `qa-test-`, and `eah-qa-test-` slug prefixes.
+- `business_contact_methods` retains SELECT grants, but the public policy is limited to `facebook`, `instagram`, and `website` methods with `is_public IS TRUE` and the same parent visibility helper. Owner/admin reads are separate.
+- Direct branch/location SELECT remains unavailable to browser roles; application-side reads therefore depend on the reviewed server/service path and its explicit parent filtering.
+
+This is a catalog/policy review, not a full end-to-end browser/RLS run. It supports that the 50 published QA/demo parent rows are not automatically exposed through these child-table public SELECT policies. The chat path remains a separate exception: current direct chat INSERT and the live `start_chat` RPC do not enforce the non-QA parent helper.
+
+
+### RLS-enabled tables with no policies — privilege verification (20 December 2026)
+
+The Supabase Advisor reports eight public tables with RLS enabled and no policies: `ad_events`, `ad_slot_pricing`, `badge_catalog`, `loyalty_tiers`, `order_counters`, `rate_limits`, `standing_events`, and `user_2fa`. A read-only privilege check confirmed **none** grants table-level SELECT/INSERT/UPDATE/DELETE to either `anon` or `authenticated`. Therefore the no-policy warnings are not, by themselves, evidence of public data exposure; with RLS enabled and no browser grants, these tables remain inaccessible through direct browser table access.
+
+Some operational tables (`ad_events`, `loyalty_tiers`, `order_counters`, `rate_limits`) grant CRUD to `service_role`; `ad_slot_pricing`, `badge_catalog`, `standing_events`, and `user_2fa` do not grant direct table CRUD to the service role in the inspected ACL either. Do not add public policies merely to silence the advisor; trace each supported RPC/server/trigger path before making any permission changes.
+
+
+### Full source-to-production migration ledger diff — 20 December 2026
+
+The Supabase migration ledger returned **104 applied versions**, with latest recorded version **`20261211110948`**. A separate GitHub directory comparison of every timestamped SQL file under `web/supabase/migrations` on `main` found **9 source migrations not recorded in Production**:
+
+1. `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`
+2. `20261211114000_index_reviewed_foreign_key_columns.sql`
+3. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`
+4. `20261211120000_restrict_direct_business_reads_to_public_anon.sql`
+5. `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`
+6. `20261216120000_make_promo_post_review_transition_idempotent.sql`
+7. `20261216121000_bound_merchant_business_report_period.sql`
+8. `20261216122000_make_chat_writes_rpc_only.sql`
+9. `20261216123000_make_start_chat_idempotent_under_concurrency.sql`
+
+All nine are already included in the manual QA migration sequence in `.github/workflows/quality.yml`. The separately stored `docs/migrations/2026-12-19-referral-summary-volatility.sql` is also included in that sequence and is not represented by a timestamped filename in `web/supabase/migrations`.
+
+This is a direct version-set comparison, not an assumption based only on dates. It confirms the chat, direct-read, partner-transition, promo-idempotency, and merchant-report source fixes have not reached the current Production migration ledger. No attempt was made to apply any of them. Their ordered QA execution remains blocked on an authenticated QA DB connection, verified backup/restore, canonical baseline, and exact approvals.
+
+
+### Current Supabase security/performance advisor recheck — 20 December 2026
+
+The current issue feed reports **zero Critical issues** across security, performance, and health categories. Warning-level security findings remain:
+
+- `auth_leaked_password_protection`: password breach checks are disabled in Supabase Auth. This is an Auth project setting; the available database connection does not expose a safe configuration write tool here.
+- `anon_security_definer_function_executable`: 5 functions.
+- `authenticated_security_definer_function_executable`: 43 functions.
+
+The 5 anon-executable functions were inspected individually:
+- `search_businesses` returns only published rows and explicitly excludes `demo-`, `qa-test-`, and `eah-qa-test-` prefixes; its limit and offset are bounded.
+- `get_business_follower_count` first checks `private.is_public_non_qa_business`.
+- `get_follower_counts` deduplicates/caps the requested input and filters to published non-QA parent businesses.
+- `auth_is_admin()` and `is_admin()` return only whether `auth.uid()` has the `super_admin` role; they do not accept an arbitrary user ID.
+  
+These are intentionally public surface functions in the current design. Do not revoke them as a group. The 43 authenticated SECURITY DEFINER functions also require per-function authorization/dependency review; three public delegators inspected in this pass route through private helpers that independently check the caller's identity, admin role, or business permission. This is not a complete re-audit of all 43 functions.
+
+Warning-level performance findings include **114 multiple-permissive-policy findings**. No blanket policy deletion was performed because permissive policies combine with OR semantics and seemingly duplicate policies may encode distinct owner/admin/public access. A prior warning list also includes unused indexes and unindexed foreign keys; remove or add indexes only after checking query plans and write overhead.
+
+The eight RLS-enabled tables with no policies were separately checked for effective browser grants: none grants table SELECT/INSERT/UPDATE/DELETE to `anon` or `authenticated`. Do not add public policies merely to silence the advisor.
+
+Official remediation reference for leaked-password protection: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+
+
+### Business reviews — read access and moderation boundary (20 December 2026)
+
+A read-only check found `business_reviews` currently contains **0 rows**. The existing trigger layer enforces important business rules:
+- `guard_review_submission_state` forces authenticated user submissions to pending and clears moderation/reply fields.
+- `enforce_transaction_verified_review` checks for a delivered order and computes verification/quality fields.
+- `prevent_self_review` blocks self-reviews.
+- `guard_review_moderation_fields` protects moderation fields and allows an owner reply once on an approved review.
+  
+The current ACL/RLS combination is unnecessarily broad for browser clients: anon has column-level SELECT grants but no SELECT policy (so anonymous direct reads return 0 rows); authenticated has table-level SELECT/INSERT/UPDATE plus column-level grants across all 19 columns. Its RLS policies restrict rows to approved reviews, the review author, the activity owner, or an admin, but authenticated users can see moderation/verification metadata on rows they are allowed to read. The public business-detail loader attempted a direct anon query even though no anon SELECT policy exists, so public review cards could not be fetched through that path.
+
+Draft PR #72 now changes the application and stages `20261220130000_business_reviews_safe_server_projection.sql`:
+- Public review cards are fetched only server-side after the parent business is confirmed published and not a QA/demo slug; the response is an explicit projection and reviewer data is mapped through the existing public profile projection.
+- Review submission and merchant reply use service-role writes only after server-side session, non-QA business, delivered-order, standing, ownership, and rate-limit validation. Merchant reply update is conditional on status still being approved and no existing reply.
+- Admin approve/reject/delete actions use service-role only after `requireAdmin()`; approval/rejection updates are conditional on the row still being pending/flagged.
+- Browser table-level SELECT/INSERT/UPDATE/DELETE is revoked. All column-level browser SELECT/INSERT/UPDATE is revoked; authenticated merchants receive only the nine columns required for their own insights UI. The service role retains CRUD.
+- The catalog suite now plans **88 assertions** and verifies no anonymous reads, no browser writes, the exact authenticated safe-column projection, and service-role CRUD. The coverage guard checks the migration, public server projection, authenticated self-lookup, conditional reply, and conditional moderation source paths.
+
+This is a source/ACL target only. The migration is not merged or applied; no live review data exists to mutate. RLS/pgTAP remains SKIPPED / NOT RUN. Do not claim review privacy is runtime-verified until the migration and catalog assertions pass on isolated QA.
+
+
+### Branch owner policy follow-up — 20 December 2026
+
+The branch-owner RLS follow-up migration 20261220140000_scope_branch_owner_policy_to_authenticated.sql is included in the Draft PR QA sequence; it scopes the owner/admin FOR ALL policy to authenticated so anon only uses the published/non-QA branch read policy.
