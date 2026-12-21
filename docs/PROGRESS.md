@@ -5,6 +5,11 @@
 
 ## Current truth
 
+## Conditional private-schema API gate — 21 December 2026
+
+- Production grants authenticated USAGE on `private` and EXECUTE on two identity-parameter helper functions. Supabase does not expose custom schemas through Data API unless explicitly added; Production Exposed Schemas configuration was not verified.
+- Verify `private` is absent from API → Exposed schemas before launch. No grants or settings changed. See `PRIVATE-SCHEMA-API-EXPOSURE-REVIEW-01`.
+
 ## QA connectivity recheck — 21 December 2026
 
 - Owner-confirmed local `psql` cannot reach the shared pooler on TCP 5432 or 6543. Network Restrictions allow all IPs; DNS works; HTTPS 443 responds. Do not reset the database password again for this TCP timeout.
@@ -18,7 +23,7 @@
 
 - Quality Gate [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS**, 147 test files / 859 tests. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target guards, SQL read-only scanners, production npm audit, Knip and jscpd passed.
 - CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360), Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468), and Context Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
-- Full Git History Secret Scan [50798374655](https://github.com/NExB7R/EAH/actions/runs/50798374655): **SUCCESS**, 4,948 commits / 13.96 MB scanned, no leaks. The three Git-SHA false positives are now covered by exact fingerprint exceptions and a seven-entry no-wildcard regression test.
+- Full Git History Secret Scan [50799350305](https://github.com/NExB7R/EAH/actions/runs/50799350305): **SUCCESS**, 4,957 commits / 13.96 MB scanned, no leaks. The three Git-SHA false positives are covered by exact fingerprints and a seven-entry no-wildcard regression test.
 - Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
 - RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
 - The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
