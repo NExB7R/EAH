@@ -1,3 +1,13 @@
+## 2026-12-21 — Retire legacy verification queries and security-downgrade rollbacks
+
+- Found two active historical launch-verification SQL files that expected synthetic Auth accounts, demo businesses, delivered orders and reviews. They were not run. Both are now fail-closed exception-only stubs; their original read-only queries remain in Git history.
+- Found five active rollback SQL files that would restore weaker policies or grants, including public activity/profile reads, anonymous businesses SELECT, and nullable order identity. None was run. All five are now fail-closed exception-only stubs; original statements remain in Git history.
+- Extended `web/scripts/seed-qa-accounts.disabled.test.mjs` so `qa:test` asserts all seven retired files raise an exception and contain no executable DDL/DML/GRANT/REVOKE statements.
+- Updated the QA runbook and launch/handoff records to identify these paths as retired and prohibit using them for launch validation or rollback.
+- No database was queried for writes, and no SQL file was executed. No production/QA schema or data, secrets, settings, billing, branches, PR metadata or deployments were changed.
+
+---
+
 ## 2026-12-21 — Conditional private-schema API exposure gate
 
 - Read-only Production inspection found authenticated schema USAGE and EXECUTE grants on two helper functions in schema `private` that accept caller-supplied user IDs. Their current internal callers pass a trusted identity; direct API reachability is not established.

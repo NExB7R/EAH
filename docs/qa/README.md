@@ -1,6 +1,32 @@
+## الحالة المعتمدة حاليًا — 21 ديسمبر 2026
+
+**قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
+
+- مزامنة المالك المحلية وصلت إلى `main` بنجاح؛ آخر تحديث عن بُعد بعد المزامنة يضم تحديثات وثائقية وحماية ملفات SQL القديمة. ملفات التطبيق لم تتغير في هذه الجولة.
+- Quality Gate [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا. TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وحراس QA/SQL وnpm audit الإنتاجي وKnip وjscpd نجحت.
+- CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360)، Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468)، وContext Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
+- Full Git History Secret Scan [50799959478](https://github.com/NExB7R/EAH/actions/runs/50799959478): **SUCCESS** — فحص 4,966 commit / 13.97 MB دون تسريبات.
+- قاعدة QA `eah-qa` نشطة على PostgreSQL 17.12. استعلامات Supabase integration للقراءة فقط نجحت: لا جداول تطبيق أو Views أو Functions أو Sequences أو سياسات RLS في `public`، ولا migration ledger أو ترحيلات، ولا Auth users/identities أو Storage buckets/objects. القاعدة فارغة من مخطط EAH وليست بيئة جاهزة.
+- اتصال `psql` المحلي لا يصل إلى Session Pooler 5432 أو Transaction Pooler 6543؛ هذا لا يمنع استكمال فحص الكتالوج عبر Supabase integration، ولا يستدعي تجارب Hotspot أو إعادة تعيين كلمة المرور.
+- لا يوجد Backup/Restore موثّق ولا canonical schema baseline. لا DDL/DML/ترحيلات/pgTAP. Workflow قاعدة البيانات يظل manual-only ومقفولًا بأربع موافقات وEnvironment؛ لا تشغّله لاختبار الاتصال لأنه يطبق DDL.
+- PR #72 ما زال Draft وغير مدمج؛ فرعه متباعد عن main ومتأخر 39 commit عند نقطة المقارنة. إصلاحات الوسائط والمحادثات والتقييمات والفروع داخله لم تُطبق على قاعدة حية.
+- PR #72 يضيف توقعات كتالوجية إلى 88 assertion على فرعه؛ main الحالي يخطط 87. كلها assertions مصدرية، وليست نتيجة تشغيل RLS/pgTAP على قاعدة.
+- Vercel Hobby غير معتمد للاستخدام التجاري المقصود، ولا يوجد Preview جاهز. لا نشر أو تغيير فوترة/إعدادات.
+
+### ملفات SQL التاريخية المتقاعدة
+
+- `docs/qa/verify-launch.sql` و`verify-launch-unified.sql` أصبحا fail-closed؛ كانا يعتمدان على حسابات Auth وأنشطة وطلبات وتقييمات اصطناعية. لا تنفذهما ولا تستخدم نتيجتهما لاتخاذ قرار إطلاق.
+- ملفات `docs/rollback/*.sql` الخمسة أصبحت fail-closed لأنها تعيد سياسات/صلاحيات أضعف. لا تستخدمها كمسار rollback. النص الأصلي محفوظ في Git history للمراجعة التاريخية فقط.
+- ملفات البذور والتنظيف والسجل التجريبي كانت متقاعدة أصلًا وتظل fail-closed.
+- اختبار Node ضمن `qa:test` يمنع إعادة هذه الملفات إلى صيغة SQL قابلة للتنفيذ.
+
+**لا توجد حاجة لأي اختبار هاتف أو حسابات وهمية.** تفاصيل الحالة وأدلتها: `docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`.
+
+---
+
 # EAH — سياسة QA الحالية وما قبل الإطلاق
 
-## Latest automated checkpoint — 19 December 2026
+## Historical automated checkpoint — 19 December 2026 (superseded by the current status above)
 
 **Latest tested application/source SHA:** `43b54851089deaa8880ef28d77e775654cb3a4e6` (Quality Gate and source workflows linked below). Subsequent `main` commits through `1d64d09ff646e392acadd07bdb6e92dfc8a939b6` changed documentation only; no application/source code changed after the tested SHA. The latest docs-only parent commit's Full Git History Secret Scan [50529653534](https://github.com/NExB7R/EAH/actions/runs/50529653534) succeeded.  
 **Release decision:** **NO-GO** for the first real activity, production migrations, public launch, or Vercel Preview.
@@ -68,7 +94,7 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 
 ## 3. وضع مشروع QA
 
-المشروع المنفصل `eah-qa` ذو Project Ref `qtuiklyvlboazwcgyvoz` يظهر في metadata بتاريخ 19 ديسمبر بحالة `ACTIVE_HEALTHY` على PostgreSQL `17.12.0.002` في `eu-central-1`. لكن استعلامات SQL/catalog فشلت في المصادقة بحساب `supabase_read_only_user`، لذلك Schema الحالي غير متحقق. آخر فحص لمحتوى القاعدة بتاريخ 16 ديسمبر وصف مخطط التطبيق بأنه فارغ وامتداد pgTAP غير مثبت؛ لا تعتبر خطأ مصادقة موصل القراءة دليلًا على توقف المشروع.
+المشروع المنفصل `eah-qa` ذو Project Ref `qtuiklyvlboazwcgyvoz` ACTIVE_HEALTHY على PostgreSQL `17.12.0.002` في `eu-central-1`. فحص Supabase integration للقراءة فقط نجح يوم 21 ديسمبر وأكد أن مخطط التطبيق فارغ ولا توجد migrations أو سياسات RLS أو سجلات Auth/Storage. الاتصال المحلي عبر TCP إلى Pooler غير متاح، لكنه ليس شرطًا لمتابعة فحص الكتالوج عبر التكامل. لا يوجد Backup/Restore ولا Schema Baseline حتى الآن.
 
 لا DDL ولا ترحيلات على QA قبل استيفاء كل الآتي:
 
@@ -98,7 +124,7 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - يتطلب `EAH_QA_ALLOWED_PROJECT_REF` و`SUPABASE_DB_URL` المطابقين لمشروع QA المنفصل. الحارس يرفض مشروع EAH الأساسي وأي وجهة غير مطابقة.
 - تسلسل CI يحتوي على 46 ملف SQL أمنيًا/تصحيحيًا لقاعدة لديها Schema التطبيق بالفعل؛ **ليس** clean-install baseline.
 - بعد إعادة التنظيم أصبح أمر pgTAP يشغّل 26 اختبار pgTAP فقط، كلها اجتازت فحصًا ساكنًا يمنع DML/DDL وتغيير الصلاحيات. ويفحص الحارس أيضًا `rls-audit.sql` قبل تشغيله.
-- أضيف `security-boundary-catalog.test.sql` ويحتوي 87 assertion كتالوجية عن السياسات والأدوار وgrants وRPCs؛ لا ينشئ أي صف تطبيقي.
+- على `main` الحالي يحتوي `security-boundary-catalog.test.sql` على 87 assertion كتالوجية عن السياسات والأدوار وgrants وRPCs؛ فرع PR #72 يضيف assertion إضافية. لا ينشئ أي صف تطبيقي.
 - جرى توحيد مساعد الرؤية إلى `private.is_public_non_qa_business(uuid)`. يجب إنشاء المساعد الخاص قبل ترحيلات parent/child التي تستخدمه؛ لا تُنشئ نسخة public منه.
 - سبعة اختبارات قديمة تكتب Fixtures أو تحاول DML تم استبعادها من المسار الآلي ووُسمت بأنها Legacy/Do Not Execute: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, `branch-location-qa-visibility.test.sql`.
 
@@ -149,7 +175,7 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 
 ### Business-media first-upload concurrency — source and live catalog recheck (19 Dec 2026)
 
-- A read-only production query returned 0 rows in `business_media` and 0 duplicate published logo/cover groups. The existing image-column sync trigger and public SELECT policy are present.
-- The partial unique index `business_media_one_published_primary_per_business` is absent. The table has RLS enabled; `anon` has no DML grants, but `authenticated` still has table-level INSERT/UPDATE/DELETE grants despite no matching write RLS policy. Code search found writes only in the admin/merchant server routes using the service-role client after identity/ownership checks; other data-layer uses are reads.
-- The catalog-only test was expanded from 83 to 87 assertions to lock in the required partial index, browser-role write revocations, public media policy and hardened trigger. This is a source expectation only; live RLS/pgTAP remains NOT RUN.
-- No migration is present to create the index or revoke the extra grants. The Supabase CLI needed to generate the migration was unavailable in this session, so no filename was invented. Do not apply a hand-written or unreviewed DDL change to production. The QA backup/restore, canonical schema baseline, CLI-generated QA migration and concurrent first-logo/cover validation are still required.
+- A read-only Production query returned 0 rows in `business_media` and 0 duplicate published logo/cover groups. The existing image-column sync trigger and public SELECT policy are present.
+- The partial unique index `business_media_one_published_primary_per_business` is absent. `authenticated` still has browser-side INSERT/UPDATE/DELETE/MAINTAIN grants; `anon` has no DML. No migration was applied.
+- Draft PR #72 now contains a reviewed migration to add the partial unique index and revoke browser table/column write grants. It is not merged and is not part of current `main`; its catalog assertions remain unexecuted on a live database.
+- The QA backup/restore, canonical schema baseline and RLS/pgTAP remain prerequisites; do not hand-run this migration on Production.

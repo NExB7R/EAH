@@ -1,3 +1,9 @@
+## Retired historical SQL — 21 December 2026
+
+- The two legacy `docs/qa/verify-launch*.sql` files and five `docs/rollback/*.sql` downgrade files are now exception-only stubs.
+- The old launch checks depended on prohibited synthetic records. The rollback files deliberately reopened weaker access controls. Their original text remains in Git history but is not an executable recovery path.
+- `qa:test` has a regression guard for all seven files. No SQL was run.
+
 # EAH — Developer Handoff (current)
 
 **Last verified:** 21 December 2026  

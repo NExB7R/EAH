@@ -1,6 +1,8 @@
--- EAH-008 rollback — يعيد activities_select_public
-BEGIN;
-DROP POLICY IF EXISTS activities_select_self ON public.business_activities;
-CREATE POLICY activities_select_public ON public.business_activities
-FOR SELECT USING (true);
-COMMIT;
+-- RETIRED / DISABLED BY OWNER POLICY (2026-12-21): DO NOT EXECUTE.
+-- The historical downgrade recreates public activity reads with USING (true).
+-- That weakens account isolation. Its original SQL remains in Git history only.
+DO $eah_retired_rollback$
+BEGIN
+  RAISE EXCEPTION 'Retired EAH activity-read security downgrade; do not execute.';
+END
+$eah_retired_rollback$;

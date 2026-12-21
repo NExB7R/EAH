@@ -1,3 +1,10 @@
+## Retired legacy SQL safety files — 21 December 2026
+
+- `docs/qa/verify-launch.sql` and `verify-launch-unified.sql` were retired as they rely on synthetic accounts, demo activities, orders and reviews.
+- Five `docs/rollback/*.sql` files were retired because they restore weaker security policies/grants. All seven are exception-only stubs; original statements remain in Git history only.
+- The `qa:test` regression test checks these files remain fail-closed. None was executed.
+- QA remains empty and read-only. No QA/Production writes, DDL, migrations, backup, restore, or pgTAP have occurred.
+
 ## Conditional private-schema API gate — 21 December 2026
 
 - Production grants authenticated USAGE on schema `private` and EXECUTE on two helpers that accept user IDs as arguments. Direct Data API exposure is not confirmed.

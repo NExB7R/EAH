@@ -72,6 +72,35 @@ test('all legacy seed SQL files fail closed without database writes', () => {
   }
 })
 
+
+test('retired launch verification and security rollback SQL stays fail-closed', () => {
+  const retiredFiles = [
+    ['../../docs/qa/verify-launch.sql', 'verification'],
+    ['../../docs/qa/verify-launch-unified.sql', 'verification'],
+    ['../../docs/rollback/2026-12-09-activities-self-read-down.sql', 'rollback'],
+    ['../../docs/rollback/2026-12-09-ads-insert-down.sql', 'rollback'],
+    ['../../docs/rollback/2026-12-09-businesses-grants-down.sql', 'rollback'],
+    ['../../docs/rollback/2026-12-09-orders-identity-down.sql', 'rollback'],
+    ['../../docs/rollback/2026-12-09-profiles-read-down.sql', 'rollback'],
+  ]
+
+  for (const [relativePath, kind] of retiredFiles) {
+    const sql = readFileSync(new URL(relativePath, import.meta.url), 'utf8')
+    const executableSql = sql.replace(/--.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')
+
+    assert.match(sql, /DO \$eah_retired_(?:verification|rollback)\$/)
+    assert.match(sql, /RAISE EXCEPTION/)
+    assert.doesNotMatch(executableSql, /\b(?:CREATE|ALTER|DROP|GRANT|REVOKE|INSERT|UPDATE|DELETE|TRUNCATE|MERGE)\b/i)
+
+    if (kind === 'verification') {
+      assert.match(sql, /prohibited synthetic data/)
+    } else {
+      assert.match(sql, /RETIRED \/ DISABLED BY OWNER POLICY/)
+    }
+  }
+})
+
+
 test('secret history workflow scans all fetched refs with redaction and no artifact upload', () => {
   const workflowPath = new URL('../../.github/workflows/secret-history-scan.yml', import.meta.url)
   const workflow = readFileSync(workflowPath, 'utf8')

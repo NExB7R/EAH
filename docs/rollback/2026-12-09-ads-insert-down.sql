@@ -1,22 +1,8 @@
--- EAH-003 rollback — يعيد ads_insert إلى النسخة القديمة (2026-10-29)
--- الاستخدام: Supabase SQL Editor → Run
-
-DROP POLICY IF EXISTS ads_insert ON public.ads;
-CREATE POLICY ads_insert
-ON public.ads
-FOR INSERT
-TO authenticated
-WITH CHECK (
-  owner_profile_id = (SELECT auth.uid())
-  AND status = 'pending'
-  AND rejected_reason IS NULL
-  AND business_id IS NOT NULL
-  AND EXISTS (
-    SELECT 1 FROM public.businesses AS owned_business
-    WHERE owned_business.id = public.ads.business_id
-      AND owned_business.owner_profile_id = (SELECT auth.uid())
-  )
-);
-
-COMMENT ON POLICY ads_insert ON public.ads IS
-  'Rollback to 2026-10-29 — owners may insert pending ads for their own activity.';
+-- RETIRED / DISABLED BY OWNER POLICY (2026-12-21): DO NOT EXECUTE.
+-- The historical downgrade restores the older ads INSERT policy.
+-- Its behavior is not an approved recovery path. Original SQL remains in Git history.
+DO $eah_retired_rollback$
+BEGIN
+  RAISE EXCEPTION 'Retired EAH ads-policy downgrade; do not execute.';
+END
+$eah_retired_rollback$;
