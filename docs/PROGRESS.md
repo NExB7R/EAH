@@ -16,21 +16,21 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Current documentation-only main checkpoint before this update: `0267bab4229c7fe88fa676481849010148d8f77a`.
+- Latest docs-only `main` checkpoint: `7a5c658f4be9e84f0ef2f8a502464c52c8986d5a`; no application source changed in the latest connectivity documentation work.
 - Main Quality Gate [50709578859](https://github.com/NExB7R/EAH/actions/runs/50709578859): **SUCCESS**. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target checks, SQL read-only scanners, **147 test files / 859 tests**, and production npm audit (**0 vulnerabilities**) passed.
-- Full Git History Secret Scan on the latest main checkpoint [50709938540](https://github.com/NExB7R/EAH/actions/runs/50709938540): **SUCCESS**.
+- Full Git History Secret Scan on latest `main` [50796526848](https://github.com/NExB7R/EAH/actions/runs/50796526848): **SUCCESS**.
 - Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
 - RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
 - The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
 - Current documented privacy cleanup removes personal identifiers from the reviewed file versions, but does not rewrite public Git history. Main remains unprotected and the repository Public.
 
 
-- Owner last confirmed local `main` clean and synchronized through `a53a95d7`. Subsequent work on remote `main` has been documentation-only; refresh and fast-forward the local checkout before any new local task.
+- Owner last confirmed local `main` clean and synchronized through `9b137b6a`. Remote `main` has since received documentation-only commits through `7a5c658f`; fast-forward the local checkout before any new local task.
 - Recent documentation-only work: terminal-first onboarding, current Vercel/launch state, professional neutralization of personal identifiers in project notes, and fail-closed archival of the old demo-cleanup SQL draft.
 - PR #72 remains Draft/open/unmerged. Latest checked PR head `fb7a97e`: Quality Gate, CodeQL, Invariants **SUCCESS**. Quality Gate: **147 test files / 861 tests**, TypeScript, ESLint, Stylelint, Webpack build, changed-file Prettier and production npm audit (**0 vulnerabilities**) passed.
 - Repository-wide Prettier baseline reports **439 legacy files** as informational debt; changed-file formatting remains clean and blocking.
 - RLS/pgTAP and database-security execution remain **SKIPPED / NOT RUN**. This is not a database security pass.
-- Dedicated QA project metadata is ACTIVE_HEALTHY, but its read-only SQL connection attempt failed with PostgreSQL `28P01: password authentication failed`. No database operation followed.
+- Dedicated QA project metadata is ACTIVE_HEALTHY. Supabase integration read-only SQL access now succeeds; local `psql` remains unable to reach TCP 5432/6543. The QA application schema and related Auth/Storage records are empty; no database mutation followed.
 - QA backup/restore and clean-install schema baseline are unverified. Production retains the inventoried QA/demo data: 50 activities, 10 offers, 50 contact methods, 3 related subscriptions; preserve 10 audit-log rows.
 - Vercel team is already Hobby/free. Project has no Preview deployment, reports `live=false`, has SSO protection enabled, and retains an old READY Production deployment from 14 November 2026 with three Vercel aliases. The source `web/vercel.json` disables all automatic Git deployments.
 - GitHub reports `main` unprotected with no required checks; repository visibility remains Public. Both require owner decisions before broad collaboration/launch.
@@ -39,8 +39,8 @@
 
 ## Next steps, in order
 
-1. Owner updates local Git checkout to the latest docs commit.
-2. Establish secure read-only SQL access to the dedicated QA project.
+1. Owner updates the local Git checkout to the latest docs commit before the next terminal task.
+2. Establish a private/encrypted `pg_dump` path; the Supabase integration already provides read-only catalog access.
 3. Verify private QA backup and restore.
 4. Reconcile a reproducible clean-schema baseline and migration order.
 5. Apply reviewed changes to QA only and run real catalog/RLS/pgTAP tests.
