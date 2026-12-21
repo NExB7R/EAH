@@ -22,16 +22,16 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Current documentation-only main checkpoint before this update: `0267bab4229c7fe88fa676481849010148d8f77a`.
+- Latest docs-only `main` checkpoint: `7a5c658f4be9e84f0ef2f8a502464c52c8986d5a`; application source did not change in the connectivity documentation updates.
 - Main Quality Gate [50709578859](https://github.com/NExB7R/EAH/actions/runs/50709578859): **SUCCESS**. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target checks, SQL read-only scanners, **147 test files / 859 tests**, and production npm audit (**0 vulnerabilities**) passed.
-- Full Git History Secret Scan on the latest main checkpoint [50709938540](https://github.com/NExB7R/EAH/actions/runs/50709938540): **SUCCESS**.
+- Full Git History Secret Scan on latest `main` [50796526848](https://github.com/NExB7R/EAH/actions/runs/50796526848): **SUCCESS**.
 - Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
 - RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
 - The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
 - Current documented privacy cleanup removes personal identifiers from the reviewed file versions, but does not rewrite public Git history. Main remains unprotected and the repository Public.
 
 
-- Owner's terminal last showed a clean fast-forward through `a53a95d7`; remote `main` has since received documentation-only updates. Run a final fetch/status/fast-forward-only pull before the next local task.
+- Owner's terminal last showed a clean fast-forward through `9b137b6a`; remote `main` has since received documentation-only updates through `7a5c658f`. Fast-forward the local checkout before the next local task.
 - Recent documentation-only work includes the terminal guide and launch report, professional neutralization of personal identifiers in project notes, and conversion of a historical destructive cleanup SQL file into an exception-only stub.
 - PR #72 is Draft, open and unmerged. Latest checked head `fb7a97e` has Quality Gate, CodeQL and Invariants **SUCCESS**. Its base is the earlier `a38d9a7` main checkpoint; update/reconcile with latest main before any eventual merge.
 - Do not merge PR #72 before QA database baseline, backup/restore and live RLS/pgTAP gates pass.
@@ -45,7 +45,7 @@
 
 ## Database and data protection
 
-- QA project metadata is ACTIVE_HEALTHY, but read-only SQL authentication returned PostgreSQL `28P01`. Stop; do not repeat the same connector attempt loop.
+- QA project metadata is ACTIVE_HEALTHY. Supabase integration read-only SQL now succeeds; native local `psql` is blocked before authentication because TCP 5432/6543 are unreachable from the owner's current network.
 - QA backup/restore and clean-install schema baseline remain unverified. The 141 SQL files are not a safe alphabetical bootstrap.
 - Production has 50 synthetic QA activities, 10 offers, 50 contact methods, 3 related subscriptions and 10 audit-log records that must be preserved during any approved cleanup.
 - No fake Auth accounts, synthetic persisted records, database writes, migrations, cleanup or Storage uploads have been created during these checks.
@@ -62,7 +62,7 @@
 
 ## Next safe action
 
-Owner performs a fast-forward-only local pull of the latest docs commit, then we establish secure QA read access and verify backup/restore before any database schema work.
+Before the next terminal task, fast-forward local `main`; Supabase integration read-only catalog access is working. Next, establish a private/encrypted `pg_dump` path and verify QA backup/restore before any schema work.
 
 ---
 
