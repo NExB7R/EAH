@@ -1,3 +1,12 @@
+## SQL baseline inventory — 21 December 2026
+
+- Complete recursive Git tree: **196 SQL files** — 142 migration-path entries (112 historical + 30 timestamped), 35 SQL tests and 19 retired/fail-closed ancillary scripts. No clean-install schema baseline is present. Read `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` before migration work.
+
+# EAH — Current Session Brief
+
+**Last verified:** 21 December 2026  
+**Release status:** NO-GO. Keep Production locked; no Preview deployment yet.
+
 ## Retired legacy SQL safety files — 21 December 2026
 
 - `docs/qa/verify-launch.sql` and `verify-launch-unified.sql` were retired as they rely on synthetic accounts, demo activities, orders and reviews.
@@ -39,11 +48,6 @@
 - No database writes, migrations, backup/restore, deployment, billing, environment-secret or provider-setting changes occurred.
 
 
-# EAH — Current Session Brief
-
-**Last verified:** 21 December 2026  
-**Release status:** NO-GO. Keep Production locked; no Preview deployment yet.
-
 ## Read these first
 
 1. [Owner terminal guide](./OWNER_WORKING_GUIDE.md).
@@ -53,7 +57,7 @@
 
 ## Verified state
 
-- Owner last confirmed local `main` fast-forwarded cleanly to `ece69a30`. Remote `main` now includes the source/test checkpoint d51a0aa9 and documentation checkpoint a50bdbe0; fast-forward the local checkout before the next terminal task.
+- Owner last confirmed local `main` fast-forwarded cleanly to `ece69a30`. Remote `main` now includes the SQL safety fixes and complete 196-file inventory; fast-forward the local checkout before the next terminal task.
 - Draft PR #72 remains open/unmerged. Latest checked PR head `fb7a97e`: Quality Gate, CodeQL and Invariants passed. Quality Gate: 147 files / 861 tests; production npm audit 0 vulnerabilities.
 - RLS/pgTAP and database-security jobs were SKIPPED / NOT RUN. No database security pass is claimed.
 - Dedicated QA project is ACTIVE_HEALTHY. The Supabase integration now provides successful read-only SQL access; local `psql` cannot reach TCP 5432/6543 from the owner's current network. QA public application schema, migrations, Auth users and Storage objects are empty. No backup, migration or database mutation was performed.
