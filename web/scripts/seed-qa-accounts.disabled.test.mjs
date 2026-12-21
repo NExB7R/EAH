@@ -94,6 +94,7 @@ test('retired historical SQL stays fail-closed', () => {
 
     assert.match(sql, /DO \$eah_retired_(?:verification|rollback|oneoff)\$/)
     assert.match(sql, /RAISE EXCEPTION/)
+    assert.match(sql, /\bEND;\s*\$eah_[a-z_]+\$;/i)
     assert.doesNotMatch(executableSql, /\b(?:CREATE|ALTER|DROP|GRANT|REVOKE|INSERT|UPDATE|DELETE|TRUNCATE|MERGE)\b/i)
 
     if (kind === 'verification') {
