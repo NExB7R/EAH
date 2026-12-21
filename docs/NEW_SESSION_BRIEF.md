@@ -1,11 +1,11 @@
-## SQL baseline inventory — 21 December 2026
-
-- Complete recursive Git tree: **196 SQL files** — 142 migration-path entries (112 historical + 30 timestamped), 35 SQL tests and 19 retired/fail-closed ancillary scripts. No clean-install schema baseline is present. Read `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` before migration work.
-
 # EAH — Current Session Brief
 
 **Last verified:** 21 December 2026  
 **Release status:** NO-GO. Keep Production locked; no Preview deployment yet.
+
+## SQL baseline inventory — 21 December 2026
+
+- Complete recursive Git tree: **196 SQL files** — 142 migration-path entries (112 historical + 30 timestamped), 35 SQL tests and 19 retired/fail-closed ancillary scripts. No clean-install schema baseline is present. Read `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` before migration work.
 
 ## Retired legacy SQL safety files — 21 December 2026
 
