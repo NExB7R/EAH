@@ -1,3 +1,18 @@
+## QA-LOCAL-POSTGRES-TCP-01 — 21 December 2026
+
+**Priority: P1 — LOCAL DATABASE TOOLING BLOCKED / QA READ-ONLY INTEGRATION AVAILABLE.**
+
+- The owner’s local `psql` connection to the dedicated `eah-qa` shared Session Pooler timed out on TCP 5432. A separate TCP check also found Transaction Pooler port 6543 unreachable.
+- DNS resolved to three IPv4 addresses. The HTTPS REST endpoint on port 443 responded with HTTP 401. Supabase Dashboard Network Restrictions explicitly showed access allowed from all IP addresses; no IP restriction was active.
+- A connected Supabase integration successfully executed explicit `BEGIN READ ONLY ... ROLLBACK` checks against the exact QA project. It verified PostgreSQL 17.12, empty public application schema, no migration ledger, zero Auth users/identities and zero Storage buckets/objects. `list_migrations` returned an empty list.
+- **Confirmed:** local PostgreSQL TCP reachability is unavailable from the current network. **Not confirmed:** whether the exact cause is the ISP/router, local firewall, VPN/security software or another network path. This is not evidence of an invalid password because the connection times out before authentication.
+- The previous script `qa:backup:prelaunch` is scoped by code to the primary EAH project ref; it must not be used for the separate QA project.
+- **Prevention:** do not repeat database-password resets for TCP timeouts; do not loosen Network Restrictions (already unrestricted); do not run QA DDL/DML/migrations/pgTAP; do not claim an empty-state catalog read is a backup.
+- **Next safe path:** continue read-only inventory through the Supabase integration. Before QA writes, arrange a private/encrypted backup destination and a verified restore path, then establish the canonical schema baseline. Supabase documents IPv4-only GitHub-hosted runners and use of the shared pooler as a possible remote backup route; never upload a cleartext backup artifact to this Public repository.
+- No database writes, migrations, settings changes, credentials, backups, restores or deployments occurred.
+
+---
+
 ## HOST-VERCEL-BUSINESS-IMAGE-BODY-01 — 16 December 2026
 
 **Priority: P2 — BUSINESS IMAGE PATH MITIGATED IN CODE / VERCEL RUNTIME NOT YET VERIFIED.**
