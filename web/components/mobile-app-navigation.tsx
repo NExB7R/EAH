@@ -25,7 +25,7 @@ type Props = {
 const PUBLIC_ITEMS = [
   { href: '/', label: 'الرئيسية', Icon: HomeIcon },
   { href: '/explore', label: 'اكتشف', Icon: CompassIcon },
-  { href: '/nearby', label: 'قريب منك', Icon: MapPinIcon },
+  { href: '/nearby', label: 'قريب', Icon: MapPinIcon },
   { href: '/offers', label: 'العروض', Icon: GiftIcon },
 ]
 
