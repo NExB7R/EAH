@@ -3,7 +3,7 @@
 **Review date:** 21 December 2026  
 **Reviewed PR:** [#72 — Harden business, media, chat and review access boundaries](https://github.com/NExB7R/EAH/pull/72)  
 **Reviewed head:** `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`  
-**Current main at review:** `21866605faf13cc0ea19748db2fa199b0c5f1dd1`  
+**Current main at latest review refresh:** `24b16ec42e917026d389a592f443da6805a20eca`  
 **Disposition:** Keep Draft and unmerged. Reconcile with latest main, rerun CI, and complete isolated QA database validation before merge.
 
 ## 1. Branch relationship
@@ -11,7 +11,7 @@
 GitHub compare reports:
 
 - PR head is 144 commits ahead of the merge base.
-- Current main is 39 commits ahead of the merge base.
+- Current main is 172 commits ahead of the merge base.
 - Merge base is `a38d9a729ce87110459d5837b90af3f8a46ed893`.
 - PR and current main are **diverged**, not a simple current-main ancestor relationship.
 
@@ -89,7 +89,7 @@ The source changes described in Section 2 are present on the PR branch, not yet 
 - The chat column-revocation migration should be reconciled with the current RPC-only start/send-message path and the complete set of table/column grants; do not infer safety merely from the Server Action code.
 - The branch's `security-boundary-catalog.test.sql` contains repeated identical `ILIKE '%is_public_non_qa_business%'` terms in several policy assertions. These duplicate predicates do not add independent coverage; review and correct them before treating the expanded 88-assertion count as strong evidence.
 
-**Updated disposition:** retain PR #72 as Draft. Reconcile the server-side review source changes and migrations as one reviewed sequence on current main, verify all writes/reads and cache invalidation, remove duplicate SQL assertions, refresh the QA schema from a recoverable baseline, then execute the read-only pgTAP/catalog suite. Do not cherry-pick or run the four migrations independently against an empty/unverified QA project or Production. Current main at the latest comparison is 144 commits ahead / 165 commits behind the PR since merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`.
+**Updated disposition:** retain PR #72 as Draft. Reconcile the server-side review source changes and migrations as one reviewed sequence on current main, verify all writes/reads and cache invalidation, remove duplicate SQL assertions, refresh the QA schema from a recoverable baseline, then execute the read-only pgTAP/catalog suite. Do not cherry-pick or run the four migrations independently against an empty/unverified QA project or Production. Current main at the latest comparison (`24b16ec`) is 144 commits ahead / 172 commits behind the PR since merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`.
 
 ## 4. Workflow and automated checks
 
