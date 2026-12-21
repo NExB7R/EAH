@@ -81,10 +81,14 @@ function inspectSessionStateFreshness(root) {
       latestSourceSha: latestFullSha.slice(0, 12),
       commitsBehind,
     }
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error
+      ? error.message.replaceAll(root, '<repository>').slice(0, 180)
+      : 'Unknown local comparison error'
+
     return {
       status: 'unavailable',
-      reason: 'The local snapshot or Git history could not be compared safely.',
+      reason: 'The local snapshot or Git history could not be compared safely: ' + detail,
     }
   }
 }
