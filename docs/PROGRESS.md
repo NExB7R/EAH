@@ -5,6 +5,15 @@
 
 ## Current truth
 
+## QA connectivity recheck — 21 December 2026
+
+- Owner-confirmed local `psql` cannot reach the shared pooler on TCP 5432 or 6543. Network Restrictions allow all IPs; DNS works; HTTPS 443 responds. Do not reset the database password again for this TCP timeout.
+- Supabase integration read-only SQL succeeds against `eah-qa`: PostgreSQL 17.12, no application objects/RLS policies/migration ledger, zero Auth users/identities and Storage buckets/objects.
+- This is useful for safe catalog review but not a native `pg_dump` or verified backup. QA backup/restore and canonical schema baseline remain blockers; no migrations or pgTAP.
+- Exact evidence: [QA connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md).
+
+
+
 ## Latest verified main checks — 21 December 2026
 
 - Current documentation-only main checkpoint before this update: `0267bab4229c7fe88fa676481849010148d8f77a`.
