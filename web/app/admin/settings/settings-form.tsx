@@ -158,7 +158,7 @@ export default function SettingsForm({ initial }: Props) {
                 onChange={() => setSeasonalMode('auto')}
                 className={styles.seasonRadio}
               />
-              <span className={styles.seasonDot} style={{ background: 'var(--teal)' }} aria-hidden />
+              <span className={styles.seasonDot} style={{ background: 'var(--purple-primary)' }} aria-hidden />
               <span className={styles.seasonInfo}>
                 <strong>تلقائي (تقويم القاهرة)</strong>
                 <small>يفعّل الموسم تلقائيًا حسب تاريخ مصر</small>
