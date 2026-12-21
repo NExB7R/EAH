@@ -420,7 +420,7 @@
 | `search/normalize.ts` | normalizeArabic, tokenize, cachedNormalize | EAH — Text Normalization (Arabic + Egyptian) |
 | `search/online-orders.ts` | canReceiveInAppOrders, filterInAppOrderBusinesses | The public in-app order flag is independent from direct WhatsApp contact. |
 | `search/synonyms.ts` | extractTypes | EAH — Synonyms Dictionary (Egyptian Dialect) |
-| `seasonal-edition.ts` | resolveSeasonalEdition | — |
+| `seasonal-edition.ts` | SEASONAL_EDITION_IDS, SEASONAL_EDITION_CATALOG, SEASONAL_EDITION_LIST, isSeasonalEdition, normalizeSeasonalEditionMode, … | — |
 | `seo/area-directory.ts` | PHASE_ONE_LOCAL_SEO_AREAS, MIN_INDEXABLE_AREA_BUSINESSES, isIndexableAreaDirectory, getIndexableAreaDirectories | Phase-one local SEO scope: Shibin El-Qanater city and matching names in EAH's |
 | `seo/business-schema.ts` | normalizeSeoDescription, buildBusinessJsonLd | — |
 | `seo/public-indexing.ts` | isPublicSearchIndexingEnabled | Only identified production deployments may be indexed. |
