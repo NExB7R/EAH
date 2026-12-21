@@ -32,7 +32,7 @@ The Supabase CLI config currently contains `project_id = "eah"` and PostgreSQL m
 
 ## 2A. Complete SQL inventory snapshot — 21 December 2026
 
-A complete recursive Git tree scan at commit `0dce3e02fb4ba24c5ea1a29318347dafe7b8c53d` returned `truncated=false` and **196 tracked SQL files**: 142 migration-path entries (112 historical `docs/migrations/` + 30 timestamped `web/supabase/migrations/`), 35 SQL test files, and 19 ancillary files (5 QA + 5 rollback + 9 seed/cleanup). All 19 ancillary files were inspected and verified fail-closed with no executable DDL/DML/GRANT/REVOKE tokens after stripping comments and quoted literals.
+A complete recursive Git tree scan at commit `0dce3e02fb4ba24c5ea1a29318347dafe7b8c53d` returned `truncated=false` and **196 tracked SQL files**: 142 migration-path entries (112 historical `docs/migrations/` + 30 timestamped `web/supabase/migrations/`), 35 SQL test files, and 19 ancillary files (5 QA + 5 rollback + 9 seed/cleanup). All 19 ancillary files were inspected and verified fail-closed with no executable DDL/DML/GRANT/REVOKE tokens after stripping comments and quoted literals. After that snapshot, one additional one-off data migration (`docs/migrations/2026-09-25-normalize-profiles.sql`, already included in the 112-file historical path count) was retired too. The current branch therefore has 20 syntactically complete exception-only SQL stubs; eight paths are explicitly covered by the regression guard.
 
 The 142 migration-path files are not necessarily 142 independently applicable migrations. The historical `docs/migrations/` path is not a canonical CLI chain. Full path, byte size and Git blob ID are recorded in [SQL Baseline Inventory](operations/SQL_BASELINE_INVENTORY_2026-12-21.md).
 
