@@ -44,11 +44,21 @@ EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من ا�
 
 ## 2. نتائج الكود والاختبارات على main
 
-**آخر commit مصدر/اختبار شمله Quality Gate:** d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. التحديثات التالية على main توثيقية وتسليمية ولا تغيّر Runtime التطبيق.
+## إغلاق ملفات SQL التاريخية — 21 ديسمبر 2026
+
+- تم تعطيل 20 ملف SQL: 19 ملفًا تحت QA/rollback/seeds، إضافة إلى one-off docs/migrations/2026-09-25-normalize-profiles.sql الذي كان ينفذ UPDATE للملفات الشخصية ويضيف دورًا لمعرّف اختبار ثابت.
+- جميع الملفات الـ20 تنتهي الآن بكتلة PL/pgSQL صحيحة (END;) قبل علامة الإغلاق وترفع استثناءً صريحًا. اختبار Regression يحرس 8 مسارات صريحة: ملفي التحقق، خمسة rollback، وملف one-off.
+- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297) نجح بعد التعديل: 147 ملف اختبار / 859 اختبارًا، QA fixture safety 61/61، DB target guard 8/8، SQL read-only scanner 11/11، و0 vulnerabilities في npm audit الإنتاجي.
+- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254)، Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352)، Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234)، وGitleaks [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347) نجحت. فحص التاريخ شمل 4,991 commit / 14.06 MB دون تسريبات.
+- لم تُنفذ أي من الملفات المتقاعدة ولم يحدث أي DDL/DML/Backup/Restore. RLS/pgTAP ما زالت SKIPPED / NOT RUN.
+
+
+
+**آخر commit مصدر/اختبار شمله Quality Gate:** 2bca238ea619bfb923747a5499640e5529ac449f. يتضمن إصلاح 20 stub SQL تاريخيًا وإضافة تحقق من نهاية كتلة END;؛ تحديثات التوثيق التالية لا تغيّر Runtime التطبيق.
 
 | الفحص | النتيجة |
 |---|---|
-| Quality Gate | [SUCCESS — run 50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958) |
+| Quality Gate | [SUCCESS — run 50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297) |
 | Vitest | **859/859** عبر 147 ملف اختبار |
 | QA fixture safety | **61/61** |
 | QA database-target guard | **8/8** |
@@ -56,10 +66,10 @@ EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من ا�
 | TypeScript / ESLint / Prettier للملفات المتغيرة / Stylelint / Webpack Build | **SUCCESS** |
 | Production npm audit | **0 vulnerabilities** |
 | Knip / jscpd | **SUCCESS** |
-| CodeQL | [SUCCESS — run 50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893) |
-| Invariants | [SUCCESS — run 50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705) |
-| Context Map | [SUCCESS — run 50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942) |
-| Full Git History Secret Scan | [SUCCESS — run 50804422514](https://github.com/NExB7R/EAH/actions/runs/50804422514): 4,971 commits / 14.01 MB دون تسريبات |
+| CodeQL | [SUCCESS — run 50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254) |
+| Invariants | [SUCCESS — run 50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352) |
+| Context Map | [SUCCESS — run 50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234) |
+| Full Git History Secret Scan | [SUCCESS — run 50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347): 4,991 commits / 14.06 MB دون تسريبات |
 | RLS / pgTAP على قاعدة QA | **SKIPPED / NOT RUN** |
 
 اختبار حماية ملفات SQL التاريخية نجح بعد تعديل الفاحص ليستبعد التعليقات والنصوص الحرفية قبل البحث عن أوامر SQL. لم يتم تشغيل أي من ملفات SQL المتقاعدة. اختبارات RLS/pgTAP الحية ما زالت غير منفذة.
@@ -67,7 +77,7 @@ EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من ا�
 ## 3. GitHub وحالة الكود
 
 - آخر مزامنة محلية أكدها المالك وصلت إلى ece69a30 وكانت نظيفة ومتزامنة. آخر commit مصدر/اختبار على main هو d51a0aa9، وتلته تحديثات توثيقية فقط؛ اسحب main إلى أحدث رأس قبل أي عمل طرفية جديد.
-- التغيير الأخير يغلق سبعة ملفات SQL تاريخية ويضيف Regression Test، مع تحديث التوثيق. لم تتغير مسارات Runtime للواجهة أو الخدمات.
+- التغيير الأخير يعطّل 20 ملف SQL تاريخيًا بصياغة END; صحيحة، ويضيف Regression Test يحرس 8 مسارات صريحة. لم تتغير مسارات Runtime للواجهة أو الخدمات.
 - [PR #72](https://github.com/NExB7R/EAH/pull/72) ما زال Draft ومفتوحًا وغير مدمج. عند المقارنة السابقة كان متباعدًا عن main ومتأخرًا 39 commit عن نقطة الدمج المشتركة a38d9a7. لا تدمجه قبل تحديث الفرع ومراجعة الفرق وإعادة CI، فضلًا عن بوابات QA.
 - إصلاحات PR #72 تخص الأنشطة والوسائط والمحادثات والتقييمات والفروع. وجودها في PR لا يعني أنها دخلت main أو قاعدة Production.
 - لا دمج، ولا نشر، ولا تغيير في إعدادات قاعدة البيانات أو الأسرار.
