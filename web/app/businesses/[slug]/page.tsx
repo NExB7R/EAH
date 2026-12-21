@@ -185,8 +185,8 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            // escape < → \\u003c يمنع XSS لو اسم النشاط فيه </script>
-            __html: JSON.stringify(buildBusinessJsonLd(business, contacts)).replace(/</g, '\\\\u003c'),
+            // escape < → \u003c يمنع XSS لو اسم النشاط فيه </script>
+            __html: JSON.stringify(buildBusinessJsonLd(business, contacts)).replace(/</g, '\\u003c'),
           }}
         />
       )}

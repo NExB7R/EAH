@@ -1,3 +1,18 @@
+## 2026-12-21 — Egyptian seasonal editions, admin command center, and mobile/surface polish
+
+- Expanded `web/lib/seasonal-edition.ts` into a shared 7-edition Egyptian calendar (`christmas-newyear-2027`, `ramadan-2027`, `eid-fitr-2027`, `sham-nessim-2027`, `eid-adha-2027`, `mawlid-2027`, `back-to-school-2027`) with Cairo-local dates, Arabic metadata catalog, `isSeasonalEdition`, and `normalizeSeasonalEditionMode`. Updated `web/lib/seasonal-edition.test.ts` with regression coverage for all seven seasons, overrides, and the `super_admin`-only preview guard.
+- Upgraded `web/components/seasonal-edition-banner.tsx` and `.module.css` with custom minimal SVG artwork and tonal color palettes for every Egyptian season, preserving RTL layout, touch targets, and reduced-motion compliance.
+- Wired `seasonal_edition_mode` into the existing `app_settings` JSONB key `'site'` via `web/lib/data/site-settings.ts` and `web/app/admin/settings/actions.ts` (`zod` enum validation + `requireAdmin()` + existing audit log), with no DB migration required.
+- Upgraded `web/app/admin/settings/settings-form.tsx` and `.module.css` with a responsive Egyptian Seasons control section (`#seasonal-editions`) and direct `/?season=...` preview links; removed the empty `<label>إيميل الدعم الرسمي</label>` bug with no input.
+- Reorganized `web/app/admin/page.tsx` and `.module.css` quick actions into 4 clear operational groups (الأنشطة والمحتوى، التشغيل والمتابعة، المواسم والتواصل، النظام والتحكم).
+- Polished Material-3-inspired tonal surfaces, active icon pill, tactile `:active` press feedback, and fine-pointer hover guards in `web/components/mobile-app-navigation.module.css` (preserving the remote `var(--bg-surface)` opaque compositing optimization and readable `0.7rem` labels), `web/components/dashboard/stat-card.module.css`, and `web/components/dashboard/panel.module.css`. No `transition: all`, no looping/overlong animations, and `prefers-reduced-motion` preserved.
+- Fixed a real JSON-LD double-escape bug in `web/app/businesses/[slug]/page.tsx` (`'\\\\u003c'` → `'\\u003c'`), matching `web/app/page.tsx`, so structured data renders valid `\u003c` escapes instead of literal backslashes.
+- Centered the RTL toggle thumb vertically (`top: 3px`) with symmetric travel (`translateX(-20px)`) in `web/app/admin/settings/settings.module.css`.
+- `web/app/page.tsx` was left untouched per the Sacred home page boundary; reading `seasonal_edition_mode` from `app_settings` on the home page awaits separate owner approval.
+- Verified locally: Node runtime assertion suite passed for all 7 seasonal editions and guards; repo-wide CSS scan confirmed zero `transition: all` / `infinite` animations; TS static scan found zero `any` introductions; zero `TODO`/`FIXME`/`console.log(` in `web/app`, `web/components`, `web/lib`. Full `vitest`, `tsc`, ESLint, Prettier, Stylelint, and Next.js build run in GitHub Actions CI.
+
+---
+
 ## 2026-12-21 — Mobile dock readability and compositing refinement verified
 
 - Refined `web/components/mobile-app-navigation.module.css`: mobile labels now use a readable 0.7rem scale (0.69rem at very narrow widths), and the fixed dock uses the existing opaque surface token instead of a 22px backdrop blur. This reduces continuous compositing work on mobile while retaining EAH's dark visual surface, spacing, focus and short transitions.

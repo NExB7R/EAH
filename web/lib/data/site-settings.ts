@@ -2,6 +2,10 @@ import 'server-only'
 
 import { unstable_cache } from 'next/cache'
 import { createServiceClient } from '@/lib/supabase/service'
+import {
+  normalizeSeasonalEditionMode,
+  type SeasonalEditionMode,
+} from '@/lib/seasonal-edition'
 
 export type SiteSettings = {
   site_name: string
@@ -13,6 +17,7 @@ export type SiteSettings = {
   whatsapp_channel_url: string
   public_contacts_enabled: boolean
   announcement_banner: string
+  seasonal_edition_mode: SeasonalEditionMode
   maintenance_mode: boolean
   new_signups_enabled: boolean
   featured_enabled: boolean
@@ -38,6 +43,7 @@ export const SITE_SETTINGS_DEFAULTS: SiteSettings = {
   whatsapp_channel_url: '',
   public_contacts_enabled: false,
   announcement_banner: '',
+  seasonal_edition_mode: 'auto',
   maintenance_mode: false,
   new_signups_enabled: true,
   featured_enabled: true,
@@ -81,6 +87,9 @@ async function readStoredSettings(): Promise<{ settings: SiteSettings; updatedAt
       public_contacts_enabled: raw.public_contacts_enabled === true,
       announcement_banner:
         typeof raw.announcement_banner === 'string' ? raw.announcement_banner : '',
+      seasonal_edition_mode: normalizeSeasonalEditionMode(
+        typeof raw.seasonal_edition_mode === 'string' ? raw.seasonal_edition_mode : 'auto',
+      ),
       maintenance_mode: raw.maintenance_mode === true,
       new_signups_enabled:
         typeof raw.new_signups_enabled === 'boolean' ? raw.new_signups_enabled : true,

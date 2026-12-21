@@ -11,6 +11,11 @@ import {
   ShieldCheckIcon,
   BellIcon,
   AlertIcon,
+  SparklesIcon,
+  TagIcon,
+  BroadcastIcon,
+  SettingsIcon,
+  TrendingUpIcon,
 } from '@/components/icons'
 import { getAdminStats, getAdminRecent, getAdminBadges } from '@/lib/data/admin'
 import { getAdminOrderFlowStats } from '@/lib/data/admin-orders'
@@ -34,43 +39,54 @@ type Alert = {
   Icon: React.ComponentType<{ size?: number }>
 }
 
-const QUICK_ACTIONS = [
-  { href: '/admin/businesses/new', label: 'إضافة نشاط', desc: 'أنشئ صفحة نشاط جديدة', Icon: StoreIcon },
+const CONTROL_GROUPS = [
   {
-    href: '/admin/businesses?status=pending',
-    label: 'مراجعة الأنشطة',
-    desc: 'اعتماد أو استكمال البيانات',
-    Icon: CheckCircleIcon,
+    title: 'الأنشطة والمحتوى',
+    items: [
+      { href: '/admin/businesses/new', label: 'إضافة نشاط', desc: 'أنشئ صفحة نشاط جديدة', Icon: StoreIcon },
+      {
+        href: '/admin/businesses?status=pending',
+        label: 'مراجعة الأنشطة',
+        desc: 'اعتماد أو استكمال البيانات',
+        Icon: CheckCircleIcon,
+      },
+      { href: '/admin/business-types', label: 'التصنيفات', desc: 'أنواع الأنشطة والطلبات', Icon: TagIcon },
+      { href: '/admin/featured', label: 'المميزون', desc: 'ترتيب وإدارة الظهور المميز', Icon: CrownGoldIcon },
+    ],
   },
   {
-    href: '/admin/orders',
-    label: 'إدارة الطلبات',
-    desc: 'تابع حالة الطلبات',
-    Icon: FileTextIcon,
+    title: 'التشغيل والمتابعة',
+    items: [
+      { href: '/admin/orders', label: 'إدارة الطلبات', desc: 'تابع حالة الطلبات اليومية', Icon: FileTextIcon },
+      { href: '/admin/users', label: 'المستخدمون', desc: 'الحسابات والأدوار والحالة', Icon: UserIcon },
+      {
+        href: '/admin/moderation',
+        label: 'المراجعة والإشراف',
+        desc: 'التقييمات والبلاغات',
+        Icon: ShieldCheckIcon,
+      },
+    ],
   },
   {
-    href: '/admin/users',
-    label: 'المستخدمون',
-    desc: 'الحسابات والأدوار والحالة',
-    Icon: UserIcon,
+    title: 'المواسم والتواصل',
+    items: [
+      {
+        href: '/admin/settings#seasonal-editions',
+        label: 'المواسم المصرية',
+        desc: 'رمضان، العيد، الكريسماس، والمزيد',
+        Icon: SparklesIcon,
+      },
+      { href: '/admin/announcements', label: 'الإعلانات', desc: 'البانرات ورسائل الواجهة', Icon: BroadcastIcon },
+      { href: '/admin/notifications', label: 'مركز الإشعارات', desc: 'رسائل المنصة وسجلها', Icon: BellIcon },
+    ],
   },
   {
-    href: '/admin/moderation',
-    label: 'المراجعة والإشراف',
-    desc: 'التقييمات والبلاغات',
-    Icon: ShieldCheckIcon,
-  },
-  {
-    href: '/admin/notifications',
-    label: 'مركز الإشعارات',
-    desc: 'رسائل المنصة وسجلها',
-    Icon: BellIcon,
-  },
-  {
-    href: '/admin/health',
-    label: 'صحة النظام',
-    desc: 'المراقبة وجاهزية التشغيل',
-    Icon: AlertIcon,
+    title: 'النظام والتحكم',
+    items: [
+      { href: '/admin/settings', label: 'إعدادات المنصة', desc: 'التواصل والتشغيل والمواسم', Icon: SettingsIcon },
+      { href: '/admin/studio', label: 'استوديو الميزات', desc: 'تفعيل الأقسام والنصوص', Icon: TrendingUpIcon },
+      { href: '/admin/health', label: 'صحة النظام', desc: 'المراقبة وجاهزية التشغيل', Icon: AlertIcon },
+    ],
   },
 ]
 
@@ -335,23 +351,30 @@ export default async function AdminDashboard() {
           </Panel>
         </div>
         <aside className={styles.colSide}>
-          <Panel title="وصول سريع" description="اختصارات للمهام الأكثر استخدامًا">
-            <ul className={styles.quickList}>
-              {QUICK_ACTIONS.map(({ href, label, desc, Icon }) => (
-                <li key={href}>
-                  <Link href={href} className={styles.quickLink}>
-                    <span className={styles.quickIcon} aria-hidden="true">
-                      <Icon size={17} />
-                    </span>
-                    <span className={styles.quickText}>
-                      <span className={styles.quickLabel}>{label}</span>
-                      <span className={styles.quickDesc}>{desc}</span>
-                    </span>
-                    <ArrowLeftIcon size={13} className={styles.quickArrow} aria-hidden="true" />
-                  </Link>
-                </li>
+          <Panel title="مركز التحكم السريع" description="كل أدوات الإدارة مرتّبة حسب القسم">
+            <div className={styles.quickGroups}>
+              {CONTROL_GROUPS.map((group) => (
+                <div key={group.title} className={styles.quickGroup}>
+                  <span className={styles.quickGroupTitle}>{group.title}</span>
+                  <ul className={styles.quickList}>
+                    {group.items.map(({ href, label, desc, Icon }) => (
+                      <li key={href}>
+                        <Link href={href} className={styles.quickLink}>
+                          <span className={styles.quickIcon} aria-hidden="true">
+                            <Icon size={17} />
+                          </span>
+                          <span className={styles.quickText}>
+                            <span className={styles.quickLabel}>{label}</span>
+                            <span className={styles.quickDesc}>{desc}</span>
+                          </span>
+                          <ArrowLeftIcon size={13} className={styles.quickArrow} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </Panel>
         </aside>
       </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import {
   CheckCircleIcon,
@@ -11,8 +12,14 @@ import {
   ShieldCheckIcon,
   StoreIcon,
   CrownGoldIcon,
+  SparklesIcon,
+  ExternalLinkIcon,
 } from '@/components/icons'
 import ConfirmModal from '@/components/ui/confirm-modal'
+import {
+  SEASONAL_EDITION_LIST,
+  type SeasonalEditionMode,
+} from '@/lib/seasonal-edition'
 import { saveSettings } from './actions'
 import styles from './settings.module.css'
 
@@ -27,6 +34,7 @@ type Props = {
     whatsapp_channel_url: string
     public_contacts_enabled: boolean
     announcement_banner: string
+    seasonal_edition_mode: SeasonalEditionMode
     maintenance_mode: boolean
     new_signups_enabled: boolean
     featured_enabled: boolean
@@ -40,16 +48,17 @@ export default function SettingsForm({ initial }: Props) {
   const [pending, startTransition] = useTransition()
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
 
-  // state للـ toggles الحساسة
+  // Controlled state for sensitive toggles and active seasonal mode.
   const [maintenance, setMaintenance] = useState(initial.maintenance_mode)
   const [signups, setSignups] = useState(initial.new_signups_enabled)
+  const [seasonalMode, setSeasonalMode] = useState<SeasonalEditionMode>(
+    initial.seasonal_edition_mode,
+  )
 
-  // modal state
   const [pendingToggle, setPendingToggle] = useState<PendingToggle>(null)
 
   const handleMaintenanceToggle = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = e.target.checked
-    // لو بنشغل الصيانة → تأكيد. لو بنطفيها → مباشر
     if (next) {
       setPendingToggle({ kind: 'maintenance', next })
     } else {
@@ -59,7 +68,6 @@ export default function SettingsForm({ initial }: Props) {
 
   const handleSignupsToggle = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = e.target.checked
-    // لو بنقفل التسجيل → تأكيد. لو بنفتحه → مباشر
     if (!next) {
       setPendingToggle({ kind: 'signups', next })
     } else {
@@ -79,13 +87,13 @@ export default function SettingsForm({ initial }: Props) {
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
-    // نضمن القيم الفعلية للـ toggles
     formData.set('maintenance_mode', maintenance ? 'on' : '')
     formData.set('new_signups_enabled', signups ? 'on' : '')
+    formData.set('seasonal_edition_mode', seasonalMode)
     startTransition(async () => {
       const res = await saveSettings(formData)
-      setMsg(res.ok ? { type: 'ok', text: 'اتحفظ ✓' } : { type: 'err', text: res.error })
-      setTimeout(() => setMsg(null), 3000)
+      setMsg(res.ok ? { type: 'ok', text: 'تم حفظ الإعدادات بنجاح' } : { type: 'err', text: res.error })
+      setTimeout(() => setMsg(null), 3500)
     })
   }
 
@@ -120,10 +128,99 @@ export default function SettingsForm({ initial }: Props) {
               name="announcement_banner"
               defaultValue={initial.announcement_banner}
               maxLength={200}
-              placeholder="اتركه فاضي عشان يختفي"
+              placeholder="اتركه فاضي لإخفائه"
               dir="rtl"
             />
           </label>
+        </fieldset>
+
+        {/* المواسم المصرية */}
+        <fieldset id="seasonal-editions" className={styles.section}>
+          <legend className={styles.legend}>
+            <SparklesIcon size={14} />
+            <span>المواسم والهوية المصرية</span>
+          </legend>
+
+          <p className={styles.sectionNote}>
+            اختر وضع عرض المواسم (رمضان، عيد الفطر، عيد الأضحى، الكريسماس ورأس السنة، شم النسيم، المولد النبوي، وموسم المدارس).
+            تُحفظ القيمة في إعدادات المنصة وتُسجّل في سجل التدقيق.
+          </p>
+
+          <div className={styles.seasonModeGrid} role="radiogroup" aria-label="وضع المواسم المصرية">
+            <label
+              className={`${styles.seasonCard} ${seasonalMode === 'auto' ? styles.seasonCardActive : ''}`}
+            >
+              <input
+                type="radio"
+                name="seasonal_edition_mode"
+                value="auto"
+                checked={seasonalMode === 'auto'}
+                onChange={() => setSeasonalMode('auto')}
+                className={styles.seasonRadio}
+              />
+              <span className={styles.seasonDot} style={{ background: 'var(--teal)' }} aria-hidden />
+              <span className={styles.seasonInfo}>
+                <strong>تلقائي (تقويم القاهرة)</strong>
+                <small>يفعّل الموسم تلقائيًا حسب تاريخ مصر</small>
+              </span>
+            </label>
+
+            <label
+              className={`${styles.seasonCard} ${seasonalMode === 'off' ? styles.seasonCardActive : ''}`}
+            >
+              <input
+                type="radio"
+                name="seasonal_edition_mode"
+                value="off"
+                checked={seasonalMode === 'off'}
+                onChange={() => setSeasonalMode('off')}
+                className={styles.seasonRadio}
+              />
+              <span className={styles.seasonDot} style={{ background: 'var(--text-tertiary)' }} aria-hidden />
+              <span className={styles.seasonInfo}>
+                <strong>إيقاف المواسم</strong>
+                <small>إظهار التصميم القياسي طوال الوقت</small>
+              </span>
+            </label>
+
+            {SEASONAL_EDITION_LIST.map((season) => {
+              const active = seasonalMode === season.id
+              return (
+                <div
+                  key={season.id}
+                  className={`${styles.seasonCard} ${active ? styles.seasonCardActive : ''}`}
+                >
+                  <label className={styles.seasonCardLabel}>
+                    <input
+                      type="radio"
+                      name="seasonal_edition_mode"
+                      value={season.id}
+                      checked={active}
+                      onChange={() => setSeasonalMode(season.id)}
+                      className={styles.seasonRadio}
+                    />
+                    <span
+                      className={styles.seasonDot}
+                      style={{ background: season.accent }}
+                      aria-hidden
+                    />
+                    <span className={styles.seasonInfo}>
+                      <strong>{season.label}</strong>
+                      <small>{season.dateHint}</small>
+                    </span>
+                  </label>
+                  <Link
+                    href={`/?season=${season.id}`}
+                    className={styles.seasonPreviewLink}
+                    title={`معاينة ${season.label}`}
+                  >
+                    <span>معاينة</span>
+                    <ExternalLinkIcon size={12} />
+                  </Link>
+                </div>
+              )
+            })}
+          </div>
         </fieldset>
 
         {/* التواصل */}
@@ -133,23 +230,18 @@ export default function SettingsForm({ initial }: Props) {
             <span>التواصل</span>
           </legend>
 
-          <div className={styles.row}>
-            <label className={styles.field}>
-              <span className={styles.label}>إيميل الدعم الرسمي</span>
-            </label>
-            <label className={styles.field}>
-              <span className={styles.label}>رقم واتساب الدعم الرسمي</span>
-              <input
-                className={styles.input}
-                name="support_whatsapp"
-                type="tel"
-                defaultValue={initial.support_whatsapp}
-                maxLength={30}
-                dir="ltr"
-                placeholder="يُضاف بعد اعتماد الرقم"
-              />
-            </label>
-          </div>
+          <label className={styles.field}>
+            <span className={styles.label}>رقم واتساب الدعم الرسمي</span>
+            <input
+              className={styles.input}
+              name="support_whatsapp"
+              type="tel"
+              defaultValue={initial.support_whatsapp}
+              maxLength={30}
+              dir="ltr"
+              placeholder="يُضاف بعد اعتماد الرقم"
+            />
+          </label>
 
           <div className={styles.row}>
             <label className={styles.field}>
@@ -180,18 +272,42 @@ export default function SettingsForm({ initial }: Props) {
           <div className={styles.row}>
             <label className={styles.field}>
               <span className={styles.label}>حساب إنستجرام الرسمي</span>
-              <input className={styles.input} name="support_instagram_url" type="url" defaultValue={initial.support_instagram_url} maxLength={300} dir="ltr" placeholder="https://instagram.com/..." />
+              <input
+                className={styles.input}
+                name="support_instagram_url"
+                type="url"
+                defaultValue={initial.support_instagram_url}
+                maxLength={300}
+                dir="ltr"
+                placeholder="https://instagram.com/..."
+              />
             </label>
             <label className={styles.field}>
               <span className={styles.label}>قناة تيليجرام الرسمية</span>
-              <input className={styles.input} name="support_telegram_url" type="url" defaultValue={initial.support_telegram_url} maxLength={300} dir="ltr" placeholder="https://t.me/..." />
+              <input
+                className={styles.input}
+                name="support_telegram_url"
+                type="url"
+                defaultValue={initial.support_telegram_url}
+                maxLength={300}
+                dir="ltr"
+                placeholder="https://t.me/..."
+              />
             </label>
           </div>
 
           <div className={styles.row}>
             <label className={styles.field}>
               <span className={styles.label}>حساب تيك توك الرسمي</span>
-              <input className={styles.input} name="support_tiktok_url" type="url" defaultValue={initial.support_tiktok_url} maxLength={300} dir="ltr" placeholder="https://tiktok.com/@..." />
+              <input
+                className={styles.input}
+                name="support_tiktok_url"
+                type="url"
+                defaultValue={initial.support_tiktok_url}
+                maxLength={300}
+                dir="ltr"
+                placeholder="https://tiktok.com/@..."
+              />
             </label>
           </div>
 
@@ -219,7 +335,7 @@ export default function SettingsForm({ initial }: Props) {
         <fieldset className={styles.section}>
           <legend className={styles.legend}>
             <CrownGoldIcon size={14} />
-            <span>Feature Flags</span>
+            <span>التحكم السريع في التشغيل</span>
           </legend>
 
           <label className={styles.toggle}>
@@ -234,7 +350,7 @@ export default function SettingsForm({ initial }: Props) {
               <ShieldCheckIcon size={14} />
               <span>
                 <strong>وضع الصيانة</strong>
-                <small>يوقف الموقع مؤقتاً للصيانة — يحتاج تأكيد</small>
+                <small>يوقف الموقع مؤقتًا للصيانة — يحتاج تأكيد</small>
               </span>
             </span>
           </label>
@@ -268,7 +384,7 @@ export default function SettingsForm({ initial }: Props) {
               <CrownGoldIcon size={14} />
               <span>
                 <strong>نظام التمييز</strong>
-                <small>إظهار الأنشطة المميزة في Home</small>
+                <small>إظهار الأنشطة المميزة في الصفحة الرئيسية</small>
               </span>
             </span>
           </label>
@@ -278,12 +394,15 @@ export default function SettingsForm({ initial }: Props) {
         <div className={styles.warning}>
           <BellIcon size={14} />
           <span>
-            التعديلات الحساسة بتتسجل في سجل التدقيق. الصيانة وإيقاف التسجيل بيحتاجوا تأكيد إضافي.
+            التعديلات الحساسة تُسجّل في سجل التدقيق. الصيانة وإيقاف التسجيل يحتاجان تأكيدًا إضافيًا.
           </span>
         </div>
 
         {msg && (
-          <div className={`${styles.msg} ${msg.type === 'ok' ? styles.msgOk : styles.msgErr}`}>
+          <div
+            className={`${styles.msg} ${msg.type === 'ok' ? styles.msgOk : styles.msgErr}`}
+            role="status"
+          >
             {msg.type === 'ok' ? <CheckCircleIcon size={14} /> : <AlertIcon size={14} />}
             <span>{msg.text}</span>
           </div>
@@ -292,16 +411,15 @@ export default function SettingsForm({ initial }: Props) {
         <div className={styles.actions}>
           <button type="submit" className={styles.submit} disabled={pending}>
             <SettingsIcon size={14} />
-            <span>{pending ? 'بيحفظ…' : 'حفظ الإعدادات'}</span>
+            <span>{pending ? 'جارٍ الحفظ…' : 'حفظ الإعدادات'}</span>
           </button>
         </div>
       </form>
 
-      {/* Confirmation modals */}
       <ConfirmModal
         open={pendingToggle?.kind === 'maintenance'}
         title="تشغيل وضع الصيانة؟"
-        message="هيوقف الموقع مؤقتاً — كل الزوار هيشوفوا 'الموقع تحت الصيانة'. متأكد؟"
+        message="هيوقف الموقع مؤقتًا — كل الزوار هيشوفوا 'الموقع تحت الصيانة'. متأكد؟"
         confirmLabel="تشغيل الصيانة"
         tone="danger"
         pending={pending}

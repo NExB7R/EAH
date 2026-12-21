@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
+import { SEASONAL_EDITION_IDS } from '@/lib/seasonal-edition'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -45,6 +46,7 @@ const schema = z
       ),
     public_contacts_enabled: z.boolean(),
     announcement_banner: z.string().max(200).or(z.literal('')),
+    seasonal_edition_mode: z.enum(['auto', 'off', ...SEASONAL_EDITION_IDS]),
     maintenance_mode: z.boolean(),
     new_signups_enabled: z.boolean(),
     featured_enabled: z.boolean(),
@@ -93,6 +95,7 @@ export async function saveSettings(formData: FormData): Promise<Result> {
     whatsapp_channel_url: String(formData.get('whatsapp_channel_url') ?? '').trim(),
     public_contacts_enabled: formData.get('public_contacts_enabled') === 'on',
     announcement_banner: String(formData.get('announcement_banner') ?? '').trim(),
+    seasonal_edition_mode: String(formData.get('seasonal_edition_mode') ?? 'auto').trim(),
     maintenance_mode: formData.get('maintenance_mode') === 'on',
     new_signups_enabled: formData.get('new_signups_enabled') === 'on',
     featured_enabled: formData.get('featured_enabled') === 'on',

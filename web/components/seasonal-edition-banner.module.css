@@ -31,6 +31,13 @@
   pointer-events: none;
 }
 
+.christmas {
+  --campaign-accent: #9bd8ff;
+  --campaign-border: rgba(155, 216, 255, 0.36);
+  --campaign-glow: rgba(155, 216, 255, 0.14);
+  --campaign-dot: rgba(155, 216, 255, 0.28);
+}
+
 .ramadan {
   --campaign-accent: #f2d29a;
   --campaign-border: rgba(232, 199, 154, 0.38);
@@ -43,6 +50,34 @@
   --campaign-border: rgba(142, 229, 213, 0.35);
   --campaign-glow: rgba(142, 229, 213, 0.13);
   --campaign-dot: rgba(142, 229, 213, 0.26);
+}
+
+.spring {
+  --campaign-accent: #b7f0a3;
+  --campaign-border: rgba(183, 240, 163, 0.35);
+  --campaign-glow: rgba(183, 240, 163, 0.13);
+  --campaign-dot: rgba(183, 240, 163, 0.26);
+}
+
+.eidAdha {
+  --campaign-accent: #f6c78d;
+  --campaign-border: rgba(246, 199, 141, 0.38);
+  --campaign-glow: rgba(246, 199, 141, 0.14);
+  --campaign-dot: rgba(246, 199, 141, 0.28);
+}
+
+.mawlid {
+  --campaign-accent: #e2b8ff;
+  --campaign-border: rgba(226, 184, 255, 0.36);
+  --campaign-glow: rgba(226, 184, 255, 0.14);
+  --campaign-dot: rgba(226, 184, 255, 0.28);
+}
+
+.school {
+  --campaign-accent: #ffd88a;
+  --campaign-border: rgba(255, 216, 138, 0.36);
+  --campaign-glow: rgba(255, 216, 138, 0.13);
+  --campaign-dot: rgba(255, 216, 138, 0.28);
 }
 
 .content {
