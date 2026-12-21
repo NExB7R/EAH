@@ -13,6 +13,17 @@
 
 ## Source control
 
+## Latest verified main checks — 21 December 2026
+
+- Current documentation-only main checkpoint before this update: `0267bab4229c7fe88fa676481849010148d8f77a`.
+- Main Quality Gate [50709578859](https://github.com/NExB7R/EAH/actions/runs/50709578859): **SUCCESS**. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target checks, SQL read-only scanners, **147 test files / 859 tests**, and production npm audit (**0 vulnerabilities**) passed.
+- Full Git History Secret Scan on the latest main checkpoint [50709938540](https://github.com/NExB7R/EAH/actions/runs/50709938540): **SUCCESS**.
+- Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
+- RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
+- The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
+- Current documented privacy cleanup removes personal identifiers from the reviewed file versions, but does not rewrite public Git history. Main remains unprotected and the repository Public.
+
+
 - Owner's terminal last showed a clean fast-forward through `a53a95d7`; remote `main` has since received documentation-only updates. Run a final fetch/status/fast-forward-only pull before the next local task.
 - Recent documentation-only work includes the terminal guide and launch report, professional neutralization of personal identifiers in project notes, and conversion of a historical destructive cleanup SQL file into an exception-only stub.
 - PR #72 is Draft, open and unmerged. Latest checked head `fb7a97e` has Quality Gate, CodeQL and Invariants **SUCCESS**. Its base is the earlier `a38d9a7` main checkpoint; update/reconcile with latest main before any eventual merge.

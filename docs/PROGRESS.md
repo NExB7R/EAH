@@ -5,6 +5,17 @@
 
 ## Current truth
 
+## Latest verified main checks — 21 December 2026
+
+- Current documentation-only main checkpoint before this update: `0267bab4229c7fe88fa676481849010148d8f77a`.
+- Main Quality Gate [50709578859](https://github.com/NExB7R/EAH/actions/runs/50709578859): **SUCCESS**. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target checks, SQL read-only scanners, **147 test files / 859 tests**, and production npm audit (**0 vulnerabilities**) passed.
+- Full Git History Secret Scan on the latest main checkpoint [50709938540](https://github.com/NExB7R/EAH/actions/runs/50709938540): **SUCCESS**.
+- Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
+- RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
+- The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
+- Current documented privacy cleanup removes personal identifiers from the reviewed file versions, but does not rewrite public Git history. Main remains unprotected and the repository Public.
+
+
 - Owner last confirmed local `main` clean and synchronized through `a53a95d7`. Subsequent work on remote `main` has been documentation-only; refresh and fast-forward the local checkout before any new local task.
 - Recent documentation-only work: terminal-first onboarding, current Vercel/launch state, professional neutralization of personal identifiers in project notes, and fail-closed archival of the old demo-cleanup SQL draft.
 - PR #72 remains Draft/open/unmerged. Latest checked PR head `fb7a97e`: Quality Gate, CodeQL, Invariants **SUCCESS**. Quality Gate: **147 test files / 861 tests**, TypeScript, ESLint, Stylelint, Webpack build, changed-file Prettier and production npm audit (**0 vulnerabilities**) passed.
