@@ -1,3 +1,48 @@
+## Latest Vercel-only / Preview hold recheck — 21 December 2026
+
+**Owner request:** keep EAH on the free tier before launch, use a private Preview rather than public Production, and subscribe before the eventual Production launch.
+
+### What the connected account currently shows
+
+- The EAH team `eah-74a0` is already on Vercel **Hobby**. It is the free plan; no downgrade or cancellation is necessary.
+- The linked project is `eah` (`prj_Wat1k5gK0vWXRi0n9bMhpQD20j9T`), framework Next.js, Node 24.x. Vercel reports `live=false`.
+- No Vercel Preview deployments are currently listed.
+- The latest listed Production deployment is an old deployment from **14 November 2026**, built from SHA `62e152d3a1d834416a4a307a279a9403298fb18f`. No new Production or Preview was created in this recheck.
+- SSO protection is enabled for `all_except_custom_domains`. Keep it enabled for private review.
+- The project environment inventory was read without decrypting secret values. Preview has QA Supabase URL, publishable key and `EAH_QA_ALLOWED_PROJECT_REF`; the Production Supabase Service Role key is scoped to Production only and is absent from Preview. The QA-only Service Role key is still missing.
+- Preview records also exist for Cloudinary, Upstash, Turnstile and OpenRouter. Their values were not compared, so do not assume those services are isolated from Production or safe to use in Preview.
+
+### Deployment lock already present in source
+
+The current `main` version of `web/vercel.json` contains:
+
+- `git.deploymentEnabled: false` — disables automatic Git deployments for all branches.
+- `github.enabled: false` — deprecated, but Vercel documents that this also disables GitHub deployments regardless of the GitHub App connection.
+
+Therefore source configuration currently blocks both Preview and Production Git-triggered deployments. Do not remove either lock or push a Preview-enabling change until the plan/policy, QA database and environment prerequisites are resolved. Vercel documents that `git.deploymentEnabled` can later be narrowed to selected branches, allowing an explicit Preview branch while keeping `main` disabled; see [Git Configuration](https://vercel.com/docs/project-configuration/git-configuration).
+
+### Important Hobby policy boundary
+
+Vercel's current [Terms of Service](https://vercel.com/legal/terms) say Hobby Services may only be used for personal or non-commercial use. EAH is being developed as a discovery/marketing product with intended advertising and paid packages. The terms do not state a clear exception for a private pre-launch Preview of a future commercial service. Do not create an EAH deployment on Hobby unless Vercel confirms in writing that this exact private pre-launch use is allowed. Otherwise, keep free local/CI development and wait for an eligible subscription before the first Vercel Preview. The user has said a subscription is planned before Production; this does not itself authorize a commercial Hobby Preview.
+
+### Ordered path to a private Preview, then Production
+
+1. Keep Hobby as-is; no payment or plan change is required now.
+2. Obtain Vercel's written answer for private pre-launch Preview on Hobby, or activate a commercially eligible plan later with explicit budget approval.
+3. Complete the isolated QA project's secure SQL access, verified private backup/restore and canonical schema baseline; then run approved QA-only database security checks.
+4. Add the dedicated QA `SUPABASE_SERVICE_ROLE_KEY` directly in Vercel Preview scope only. Never copy the Production key. Verify Preview values for Cloudinary, Upstash, Turnstile and OpenRouter are separate/safe before using those capabilities.
+5. Keep Git auto-deployment locked until the exact Preview branch and deployment settings are reviewed. When authorized, allow only the selected private Preview path; keep `main` excluded from automatic Production deployment.
+6. Create one protected private Preview only after the user explicitly authorizes it. Verify its environment, host, QA database, uploads and role boundaries.
+7. Production is a later, separate release: subscription/plan eligibility, separate environment settings, full QA, final data cleanup and explicit public-launch approval are all required.
+
+### Repository synchronization note
+
+The owner reported local `main` and its locally cached `origin/main` at `ed2206cc68f0af3908319050600162565abc6cee`. GitHub currently reports remote `main` at `a38d9a729ce87110459d5837b90af3f8a46ed893`; the former commit is an ancestor and is **111 commits behind** that remote checkpoint. The previous `git status` compared two local references; it did not fetch GitHub. Run `git fetch origin --prune` to refresh the tracking reference, inspect status, then fast-forward only after the expected result is confirmed.
+
+**Actions taken in this recheck:** read-only inspection only. No deployment, plan/billing change, project setting, environment variable, secret, domain, DNS or database change was made.
+
+---
+
 # EAH hosting and release policy — reviewed 2026-12-16
 
 ## Purpose and current state

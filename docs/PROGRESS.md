@@ -1,12 +1,13 @@
-## Current checkpoint — 20 December 2026
+## Current checkpoint — 21 December 2026 — Vercel plan and Preview hold
 
-The current terminal-first guide is [OWNER_WORKING_GUIDE.md](./OWNER_WORKING_GUIDE.md), and the single current launch status is [LAUNCH_READINESS_STATUS_2026-12-20.md](./operations/LAUNCH_READINESS_STATUS_2026-12-20.md). Use those documents before relying on older session notes below.
+- Owner's local terminal reported `main` and local `origin/main` both at `ed2206cc68f0af3908319050600162565abc6cee`, but GitHub's remote `main` was `a38d9a729ce87110459d5837b90af3f8a46ed893`. The local commit is an ancestor, 111 commits behind. The local `origin/main` tracking ref was stale because no fetch had been performed. Run `git fetch origin --prune`; inspect before fast-forward.
+- Vercel team `eah-74a0` is already on free Hobby. Project `eah` reports `live=false`, SSO protection enabled, no Preview deployments, and only an old Production deployment dated 14 November 2026.
+- `web/vercel.json` on remote main has `git.deploymentEnabled=false` and `github.enabled=false`; the repository currently blocks all automatic Git deployments, not Preview alone.
+- Vercel Hobby Terms restrict the plan to personal/non-commercial use. EAH has commercial intent; a private Preview exception is not stated in the terms. Do not deploy on Hobby without written Vercel confirmation for this exact use, or a commercially eligible plan.
+- Preview has QA Supabase URL/publishable key/project-ref allow-list only. QA Service Role key is missing; Production Service Role remains Production-only. Other Preview provider credentials (Cloudinary, Upstash, Turnstile, OpenRouter) have not been value-compared and must be verified as QA-safe.
+- No Preview/Production deployment, account-plan/billing change, project-setting/environment/secret change, DNS/domain operation or database action occurred.
 
-- The last code/workflow checkpoint reviewed was `c6bef29b01b24ecfb442f848a04d9a930ec2a9cd`. Quality Gate [50612602207] passed **147 test files / 861 tests**; CodeQL [50612602242] and Invariants [50612602284] passed.
-- RLS/pgTAP was **SKIPPED / NOT RUN**. QA project metadata is healthy, but a read-only SQL connection returned PostgreSQL `28P01`; no database change was made.
-- PR #72 remains Draft and unmerged. `main` remains `a38d9a729ce87110459d5837b90af3f8a46ed893`.
-- No fake accounts, synthetic test records, database writes, cleanup, deployment, secret edits or hosting changes were made.
-- The follow-up commit `b1f0890e15b46a2cee1113b60de161085bbb43b6` added documentation only. Its GitHub checks were queued at the last check; do not call them passed until they complete.
+See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/HOSTING_POLICY.md` for the full recheck and ordered Preview/Production gates.
 
 ---
 

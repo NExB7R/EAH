@@ -596,10 +596,13 @@
 - The read-only catalog assertions for these contracts already exist in security-definer-rpc-boundaries.test.sql; no duplicate assertions were added. The CI source check passed on 43b5485 but database RLS/pgTAP remains SKIPPED / NOT RUN. No rows were created or changed.
 
 
-## 2026-12-20 — Terminal-first workflow and launch status documentation
+## 2026-12-21 — Vercel free-plan and Preview-only request recheck
 
-- Added `docs/OWNER_WORKING_GUIDE.md` with plain-language architecture terms, safe terminal commands, targeted test guidance and prohibited shortcuts.
-- Added `docs/operations/LAUNCH_READINESS_STATUS_2026-12-20.md` as the single current summary of completed checks, skipped database tests and ordered launch blockers.
-- Updated the project instructions, documentation index, Progress, Handoff and New Session Brief to point to the new current guides.
-- Recorded the QA PostgreSQL authentication failure as an open infrastructure blocker. The failed attempt was read-only; no database or provider changes were made.
-- Preserved historical documentation and links; no broad file moves or deletions were performed.
+- Read the connected Vercel team/project, deployment history, deployment protection summary, domains and environment-variable scopes without decrypting any secret.
+- Confirmed the EAH Vercel team is already on Hobby/free; no downgrade is needed. Project `eah` reports `live=false`, SSO protection enabled, no Preview deployments, and an old Production deployment dated 14 November 2026.
+- Confirmed `web/vercel.json` in remote main disables all Git deployments using `git.deploymentEnabled=false` and `github.enabled=false`. Kept the guard unchanged.
+- Preview contains QA Supabase URL, publishable key and allowed Project Ref, but no QA Service Role key. Production Service Role remains Production-only. Separate Preview records for third-party providers are not value-verified.
+- Rechecked official Vercel Terms: Hobby is limited to personal/non-commercial use. No Preview exception for this future commercial project is stated; no Hobby deployment was triggered. A written Vercel exception or eligible plan is required before Preview.
+- Found owner local SHA `ed2206cc` is an ancestor of current remote main `a38d9a7` and 111 commits behind; the local `origin/main` tracking ref needs fetch.
+- No deployment, plan/billing, project setting, environment/secret, DNS/domain or database change was performed.
+
