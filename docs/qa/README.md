@@ -2,9 +2,9 @@
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
-- آخر commit تم التحقق منه على main: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. التعديل يوقف سبعة ملفات SQL تاريخية ويضيف اختبار حماية؛ مسارات Runtime للواجهة والخدمات لم تتغير.
+- أحدث commit توثيقي على main: a50bdbe006c0ca3e84d2bbc05292b156db48a521. آخر commit source/test شمله Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. التعديل يوقف سبعة ملفات SQL تاريخية ويضيف اختبار حماية؛ مسارات Runtime للواجهة والخدمات لم تتغير.
 - Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا، QA safety **61/61**، DB target guard **8/8**، SQL scanner **11/11**، و0 ثغرات في npm audit الإنتاجي.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893)، Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705)، Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942)، وFull Git History Secret Scan [50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): **SUCCESS**. فحص Gitleaks شمل 4,968 commit / 13.99 MB دون تسريبات.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893)، Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705)، Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942)، وFull Git History Secret Scan [50803900015](https://github.com/NExB7R/EAH/actions/runs/50803900015): **SUCCESS**. فحص Gitleaks شمل 4,969 commit / 14.01 MB دون تسريبات على آخر commit توثيقي.
 - RLS/pgTAP على QA ما زالت **SKIPPED / NOT RUN**؛ لا تُعتبر فحوص الكود إثباتًا لأمان قاعدة البيانات.
 - قاعدة QA eah-qa نشطة على PostgreSQL 17.12، لكن مخطط التطبيق فارغ: لا جداول أو Views أو Functions أو Sequences أو سياسات RLS في public، ولا migration ledger أو سجلات Auth/Storage.
 - اتصال psql المحلي لا يصل إلى Session Pooler 5432 أو Transaction Pooler 6543. تكامل Supabase يتيح فحصًا إداريًا للقراءة فقط، لكنه لا ينتج Backup قابلًا للاستعادة.

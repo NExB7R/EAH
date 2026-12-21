@@ -21,28 +21,14 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Latest verified main: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local main at ece69a30; local checkout needs the subsequent security/test commits and the final docs checkpoint.
+- Latest docs-only main checkpoint: a50bdbe006c0ca3e84d2bbc05292b156db48a521. Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local main at ece69a30; pull remote updates before further terminal work.
 - Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, npm audit production (0 vulnerabilities), Knip and jscpd passed.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), Full Git History Secret Scan [50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): **SUCCESS**. Gitleaks checked 4,968 commits / 13.99 MB, no leaks.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), Full Git History Secret Scan [50803900015](https://github.com/NExB7R/EAH/actions/runs/50803900015): **SUCCESS**. Gitleaks checked 4,969 commits / 14.01 MB, no leaks on the latest docs checkpoint.
 - Seven historical launch-check/rollback SQL files are now fail-closed and covered by QA safety regression tests. None was executed; originals remain in Git history only.
 - Vercel recheck: Hobby/free, live=false, zero Preview deployments; old READY Production artifact from 14 Nov 2026 remains. Preview has QA URL/publishable key/ref only; no QA Service Role key. No deployment or setting changed.
 - RLS/pgTAP remains **SKIPPED / NOT RUN**. QA backup/restore and clean-install schema baseline remain unverified. PR #72 remains Draft/unmerged.
 
 
-- Owner last confirmed local main clean and synchronized through ece69a30. Remote main has since advanced through d51a0aa9 and will receive a final docs checkpoint; fast-forward local main before the next terminal task.
-
-
-- Owner last confirmed local `main` clean and synchronized through `9b137b6a`. Remote `main` has since received documentation-only commits after `9b137b6a`; fast-forward the local checkout before any new local task.
-- Recent documentation-only work: terminal-first onboarding, current Vercel/launch state, professional neutralization of personal identifiers in project notes, and fail-closed archival of the old demo-cleanup SQL draft.
-- PR #72 remains Draft/open/unmerged. Latest checked PR head `fb7a97e`: Quality Gate, CodeQL, Invariants **SUCCESS**. Quality Gate: **147 test files / 861 tests**, TypeScript, ESLint, Stylelint, Webpack build, changed-file Prettier and production npm audit (**0 vulnerabilities**) passed.
-- Repository-wide Prettier baseline reports **439 legacy files** as informational debt; changed-file formatting remains clean and blocking.
-- RLS/pgTAP and database-security execution remain **SKIPPED / NOT RUN**. This is not a database security pass.
-- Dedicated QA project metadata is ACTIVE_HEALTHY. Supabase integration read-only SQL access now succeeds; local `psql` remains unable to reach TCP 5432/6543. The QA application schema and related Auth/Storage records are empty; no database mutation followed.
-- QA backup/restore and clean-install schema baseline are unverified. Production retains the inventoried QA/demo data: 50 activities, 10 offers, 50 contact methods, 3 related subscriptions; preserve 10 audit-log rows.
-- Vercel team is already Hobby/free. Project has no Preview deployment, reports `live=false`, has SSO protection enabled, and retains an old READY Production deployment from 14 November 2026 with three Vercel aliases. The source `web/vercel.json` disables all automatic Git deployments.
-- GitHub reports `main` unprotected with no required checks; repository visibility remains Public. Both require owner decisions before broad collaboration/launch.
-- Current copies of the reviewed docs now use neutral project wording and omit personal account identifiers. Old Git commits are unchanged, so the public history may still contain previous text. Named UI signature references were not changed pending a brand decision.
-- Vercel Hobby is personal/non-commercial. EAH has monetization intent; do not deploy on Hobby without written approval for the exact private staging use or an eligible plan. Preview also lacks a QA-only Service Role key.
 
 ## Next steps, in order
 

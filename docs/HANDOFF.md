@@ -40,22 +40,15 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Latest verified main: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local sync at ece69a30; pull the subsequent security/test commits and final docs checkpoint before further terminal work.
+- Latest docs-only main checkpoint: a50bdbe006c0ca3e84d2bbc05292b156db48a521. Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local sync at ece69a30; pull subsequent remote updates before further terminal work.
 - Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL scanner regression **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), and Full Git History Secret Scan [50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): **SUCCESS**. Gitleaks scanned 4,968 commits / 13.99 MB with no leaks.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), and Full Git History Secret Scan [50803900015](https://github.com/NExB7R/EAH/actions/runs/50803900015): **SUCCESS**. Gitleaks scanned 4,969 commits / 14.01 MB with no leaks.
 - Seven legacy QA verification and rollback SQL files are fail-closed; regression test passed. No SQL was run.
 - Vercel team Hobby/free; live=false; filtered Preview query returned zero deployments. Old READY Production artifact from 14 Nov 2026 remains. Preview lacks a QA Service Role key; never copy Production key.
 - QA application schema remains empty. Backup/restore and canonical schema baseline are not verified. RLS/pgTAP is **SKIPPED / NOT RUN**; PR #72 remains Draft/unmerged.
 - No DB writes, migrations, deployments, secret edits, billing, domains or hosting changes occurred.
 
 
-- Owner's terminal last showed a clean fast-forward through ece69a30; remote main has since advanced through d51a0aa9 and this final docs checkpoint. Fast-forward local main before the next terminal task.
-
-
-- Owner's terminal last showed a clean fast-forward through `9b137b6a`; remote `main` has since received documentation-only and test-only scanner maintenance commits. Fast-forward the local checkout before the next local task.
-- Recent documentation-only work includes the terminal guide and launch report, professional neutralization of personal identifiers in project notes, and conversion of a historical destructive cleanup SQL file into an exception-only stub.
-- PR #72 is Draft, open and unmerged. Latest checked head `fb7a97e` has Quality Gate, CodeQL and Invariants **SUCCESS**. Its base is the earlier `a38d9a7` main checkpoint; update/reconcile with latest main before any eventual merge.
-- Do not merge PR #72 before QA database baseline, backup/restore and live RLS/pgTAP gates pass.
 
 ## Verified quality
 
