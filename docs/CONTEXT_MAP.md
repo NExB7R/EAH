@@ -129,7 +129,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (116)
+## Components (117)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -229,6 +229,7 @@
 | `section-layout.test.tsx` | — | — |
 | `section-layout.tsx` | SectionLayout | — |
 | `section-nav.tsx` | SectionNav | EAH — Section Nav (Desktop: tooltip | Mobile: label) |
+| `section-title.test.tsx` | — | — |
 | `section-title.tsx` | SectionTitle | EAH — Section Title |
 | `signature.tsx` | Signature | EAH — Signature (HTML text, Great Vibes cursive) |
 | `signup-prompt.tsx` | SignupPrompt | لو مسجل → متظهرش |
