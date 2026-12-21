@@ -1,3 +1,15 @@
+## PRIVATE-SCHEMA-API-EXPOSURE-REVIEW-01 — 21 December 2026
+
+**Priority: P2 — CONDITIONAL CONFIGURATION CHECK / NOT A CONFIRMED API EXPOSURE.**
+
+- A read-only Production catalog inspection found `authenticated` has schema USAGE on `private` and EXECUTE on `private.has_business_permission(uuid,text,uuid)` and `private.is_admin(uuid)`. These helpers accept a supplied user UUID and do not independently bind it to `auth.uid()`; trusted internal callers currently pass a verified identity or call them within guarded flows.
+- Supabase documents that only `public` is exposed by default; custom schemas such as `private` must be explicitly added in **API → Exposed schemas** before they can be reached through the Data API. The Production dashboard's current exposed-schema list was not readable through the available integration, so direct exposure is **unverified**, not confirmed.
+- **Required gate:** before launch, verify that `private` is absent from Production Exposed schemas. If it is exposed, do not launch until direct execution of identity-parameter helper RPCs is removed or self-scoped, without breaking RLS helper usage.
+- Reference: https://supabase.com/docs/guides/api/using-custom-schemas
+- No grant, schema, API setting, database row or deployment was changed.
+
+---
+
 ## GITLEAKS-GIT-SHA-FALSE-POSITIVE-01 — 21 December 2026
 
 **Priority: P2 — RESOLVED WITH EXACT-FINGERPRINT ALLOWLIST AND REGRESSION TEST.**
