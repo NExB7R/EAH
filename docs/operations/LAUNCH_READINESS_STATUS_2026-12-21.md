@@ -3,6 +3,18 @@
 **آخر تحقق:** 21 ديسمبر 2026  
 **قرار الإطلاق:** **NO-GO — لا نضيف أول نشاط حقيقي ولا نفتح Production حتى إغلاق البوابات أدناه.**
 
+## أحدث تحقق للكود والواجهة واستمرارية العمل — 21 ديسمبر 2026
+
+- آخر نسخة منتج/واجهة اجتازت كل الفحوص هي `89bcbd73477d7edbc2f5bf38e3a0a93172f21163`. Quality Gate [50819303096](https://github.com/NExB7R/EAH/actions/runs/50819303096) نجح: **149 ملف اختبار / 868 اختبار وحدة**، TypeScript وESLint وPrettier وStylelint وWebpack وSQL/QA static guards وKnip وjscpd؛ تدقيق الاعتماديات الإنتاجية أبلغ عن صفر ثغرات.
+- Public UI Smoke [50819303151](https://github.com/NExB7R/EAH/actions/runs/50819303151) نجح **24/24** عبر 320/360/390/430/768/1280 بكسل، بما يشمل أهداف لمس 44px وعناوين مقروءة وعدم تجاوز العرض وPWA والصفحات العامة دون اتصال قاعدة البيانات.
+- CodeQL [50819303087](https://github.com/NExB7R/EAH/actions/runs/50819303087)، Invariants [50819303026](https://github.com/NExB7R/EAH/actions/runs/50819303026)، Context Map [50819303127](https://github.com/NExB7R/EAH/actions/runs/50819303127) ومسح تاريخ الأسرار [50819303015](https://github.com/NExB7R/EAH/actions/runs/50819303015) جميعها نجحت.
+- آلية اكتشاف حالة الجلسة القديمة اجتازت بدورها Quality Gate [50820278961](https://github.com/NExB7R/EAH/actions/runs/50820278961) (149/149 ملفات، 868/868 اختبارًا)، CodeQL [50820278895](https://github.com/NExB7R/EAH/actions/runs/50820278895)، Invariants [50820278956](https://github.com/NExB7R/EAH/actions/runs/50820278956)، Context Map [50820278992](https://github.com/NExB7R/EAH/actions/runs/50820278992) ومسح تاريخ الأسرار [50820278996](https://github.com/NExB7R/EAH/actions/runs/50820278996).
+- أحدث تحديث GitHub main عند هذه المراجعة هو `9e9d23fc840b56cbe5d46ffbfdc87b2f2442d46f`؛ التغييرات بعد نسخة الواجهة المذكورة توثيقية وأداة الاستمرارية فقط. لا يوجد نشر Vercel أو Netlify.
+- PR #72 ما زال Draft ومفتوحًا. المقارنة الحالية مع main تُظهر تباعدًا: 144 commit في اتجاه PR و152 commit خلف main منذ merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`. لا تدمجه أو تحدّثه آليًا؛ يلزم reconcile كامل ومراجعة وإعادة CI ثم QA حي.
+- PR #73 لتحديث 12 اعتمادًا ما زال مفتوحًا وغير قابل للدمج حسب GitHub، ومبنيًا على main قديم `9b137b6a`. لا دمج جماعي؛ حدّثه وراجع التغييرات الأمنية والتوافق وأعد الاختبارات أولًا.
+- RLS/pgTAP على QA ما زالت **SKIPPED / NOT RUN**، وQA لا تحتوي مخطط تطبيق. لا توجد نسخة QA احتياطية مع استعادة مثبتة أو خط أساس Schema. لذلك نجاح الكود والواجهة لا يرفع قرار الإطلاق عن **NO-GO**.
+
+
 ## إيقاف ملفات SQL التاريخية الخطرة — 21 ديسمبر 2026
 
 - ملفا `docs/qa/verify-launch.sql` و`verify-launch-unified.sql` كانا يعتمدان على حسابات وبيانات اختبار اصطناعية.
