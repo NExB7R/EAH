@@ -24,6 +24,13 @@
 - إعادة فحص Production للقراءة فقط أكدت أن RPC الحي `reply_to_review` ما زال قابلًا للتنفيذ من `authenticated`، لكن تعريفه الحالي لا يشترط حالة approved أو عدم وجود رد سابق أو نشاطًا منشورًا غير QA. Migration `2026-12-02-public-search-definer-hardening.sql` في المصدر تعالج ذلك، وهي موجودة في تسلسل Quality Gate قبل ACL التقييمات، لكنها غير مطبقة على Production. كذلك دالتا قبول/رفض دعوة الشريك ما زالتا تحتاجان انتقال حالة مقفولًا كما في migration القائمة. لا تغيير حي.
 
 
+## مراجعة مخطط الدوال الداخلية — 21 ديسمبر 2026
+
+- فحص كتالوج Production للقراءة فقط أكد أن مخطط `private` يمنح `authenticated` صلاحية USAGE وتنفيذ دالتي `private.has_business_permission` و`private.is_admin`. الدالتان تقبلان معرّف مستخدم كوسيط ولا تربطان هذا الوسيط داخليًا دائمًا بـ`auth.uid()`؛ استخدامهما الحالي داخل سياسات/دوال خادمية يمرر هوية موثوقة.
+- وفق توثيق Supabase، مخطط `private` لا يُعرض عبر Data API افتراضيًا؛ يلزم إضافته يدويًا إلى إعدادات **API → Exposed schemas**. لم تتوفر لنا قراءة لإعداد Exposed Schemas الفعلي في مشروع Production، لذا لا نثبت أن الدوال مكشوفة.
+- **بوابة ما قبل الإطلاق:** تحقق أن `private` غير موجود في Exposed schemas. إذا كان مضافًا، أوقف الإطلاق إلى أن تُراجع صلاحيات الدوال المساعدة وتُزال إمكانية استدعائها المباشر غير المقيد. لم يتم تغيير أي grants أو إعدادات.
+- مرجع Supabase: [Using Custom Schemas](https://supabase.com/docs/guides/api/using-custom-schemas).
+
 ## 1. أين وصل المشروع؟
 
 EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من الصفر. الواجهة والخدمات وقاعدة Supabase واختبارات الكود موجودة. المرحلة الحالية هي إغلاق مخاطر ما قبل الإطلاق، وإثبات سلامة قاعدة البيانات والاستضافة، ثم مراجعة الرحلات الحقيقية.
@@ -47,9 +54,10 @@ Draft PR #72، عند الرأس الذي تم فحصه `fb7a97ebe8ecb241a91c27f
 
 ## 3. GitHub وحالة الكود
 
-- بعد آخر فحص كودي موثق، تتابعت تحديثات توثيقية فقط على `main`؛ أحدث handoff checkpoint الذي اكتمل عليه فحص الأسرار هو `56a712d689faadc37891bdc2925457cfe833e0ae`. آخر مزامنة محلية أكدها المالك وصلت إلى `9b137b6a`؛ اسحب التحديثات التوثيقية قبل أي عمل طرفية جديد.
-- Quality Gate على main في [50709578859](https://github.com/NExB7R/EAH/actions/runs/50709578859) نجح: **147 ملف اختبار / 859 اختبارًا**، Webpack Build، TypeScript، ESLint، Prettier للملفات المتغيرة، فحوص SQL الساكنة، و0 ثغرات في npm audit الإنتاجي.
-- فحص Git history للأسرار على checkpoint `56a712d6` نجح في [run 50796893779](https://github.com/NExB7R/EAH/actions/runs/50796893779). التحديثات التالية في هذا التسليم توثيقية فقط.
+- آخر مزامنة محلية أكدها المالك وصلت إلى `9b137b6a` وكانت نظيفة. `main` البعيد تلقى منذ ذلك الحين تحديثات توثيقية واختبار Gitleaks فقط؛ اسحبها محليًا قبل أي عمل طرفية جديد. لم تتغير ملفات تشغيل التطبيق في هذه الجولة.
+- أحدث Quality Gate على `main` [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419) نجح: **147 ملف اختبار / 859 اختبارًا**، TypeScript، ESLint، Prettier للملفات المتغيرة، Stylelint، Webpack Build، حراس QA/SQL، npm audit الإنتاجي، Knip وjscpd.
+- CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360)، Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468)، وContext Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530) نجحت.
+- أحدث فحص كامل للتاريخ [50799350305](https://github.com/NExB7R/EAH/actions/runs/50799350305) نجح: 4,957 commit و13.96 MB، دون تسريبات.
 - PR #72 له مجموعة فحوص منفصلة ناجحة: 861/861 على رأسه، لكنه Draft وغير مدمج وقاعدته أقدم من main الحالي.
 
 
