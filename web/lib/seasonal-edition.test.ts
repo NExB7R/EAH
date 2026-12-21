@@ -92,6 +92,12 @@ describe('resolveSeasonalEdition', () => {
     }
   })
 
+  it('keeps seasonal campaign eyebrows in Arabic without English copy', () => {
+    for (const id of SEASONAL_EDITION_IDS) {
+      expect(SEASONAL_EDITION_CATALOG[id].eyebrow).not.toMatch(/[A-Za-z]/)
+    }
+  })
+
   it('keeps complete metadata for every Egyptian seasonal edition', () => {
     for (const id of SEASONAL_EDITION_IDS) {
       expect(isSeasonalEdition(id)).toBe(true)
