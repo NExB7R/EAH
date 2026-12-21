@@ -1,13 +1,13 @@
 ## OPS-SESSION-CONTEXT-DRIFT-01 — 21 December 2026
 
-**Priority: P2 — FIXED IN SOURCE; BOOTSTRAP CI VERIFICATION PENDING.**
+**Priority: P2 — VERIFIED FIXED IN SOURCE AND CI (21 December 2026).**
 
 - **Symptom:** new coding sessions repeatedly rediscovered the same project state and sometimes treated older SHA/status snapshots as current.
 - **Evidence:** operational facts were duplicated across NEW_SESSION_BRIEF.md, the top of HANDOFF.md, PROGRESS.md, AI_HANDOFF.md, AI_ONBOARDING.md, NEXT_SESSION.md and long session logs. Several current-looking sections referenced earlier heads and different CI run IDs. SESSION_STATE.md did not previously exist as the single operational source.
 - **Root cause:** there was no mandatory, low-cost session bootstrap that reported the actual local branch/HEAD/working-tree state, and no explicit precedence rule separating current state from historical evidence.
-- **Correction:** introduce a read-only scripts/session-start.mjs, native Node regression tests, a mandatory bootstrap skill and one docs/SESSION_STATE.md. Convert NEW_SESSION_BRIEF.md to a pointer; mark HANDOFF.md/PROGRESS.md as evidence archives; update AGENTS.md, AI contract, quick start and documentation index to use the same precedence.
+- **Correction:** introduced a read-only scripts/session-start.mjs, five native Node regression tests, a mandatory bootstrap skill and one docs/SESSION_STATE.md. Converted NEW_SESSION_BRIEF.md to a pointer; marked HANDOFF.md/PROGRESS.md/SESSION_LOG.md as archives; aligned AGENTS.md, AI_PLAYBOOK.md, BRAIN.md, AI_HANDOFF.md, AI_ONBOARDING.md, NEXT_SESSION.md, WORKFLOW_CONSTRAINED.md, DEVELOPER_HANDBOOK.md, PROJECT_CONTINUITY.md, OWNER_WORKING_GUIDE.md, MASTER_BRIEF.md and DEVELOPMENT_GUIDE.md.
 - **Safety:** the bootstrap must not fetch/pull, switch branches, stage/commit, read environment files, print secrets, contact GitHub/Supabase/Vercel or mutate project state. It reports only local Git metadata; synchronization remains a deliberate separately reviewed action.
-- **Verification:** pending the exact GitHub Actions run for the commit introducing the script and tests. Do not mark this issue VERIFIED until the bootstrap test and applicable source CI actually pass.
+- **Verification:** all five bootstrap tests passed in Invariants on afd1584 (run 50811260576) and again on UI checkpoint ac60ad7 (run 50813694030). Quality Gate (50813694028), CodeQL (50813694280), Context Map (50813694100), Full Git History Secret Scan (50813694072) and Public UI Smoke (50813694085, 24/24) also passed on ac60ad7.
 - **Prevention:** every future material status change updates SESSION_STATE.md and its supporting chronological record; old snapshots are explicitly superseded, never silently reused.
 
 ---

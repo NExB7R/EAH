@@ -1,3 +1,17 @@
+## 2026-12-21 — Verified session continuity, responsive shared UI and LCP priority
+
+- Established docs/SESSION_STATE.md as the single live operational snapshot and node scripts/session-start.mjs as a read-only local Git bootstrap. The helper checks branch, HEAD, cleanliness and last-fetched upstream divergence without network access, mutation or secret-file reads.
+- Added five native Node regression tests for the bootstrap and wired them into the Invariants workflow. Invariants passed on afd1584 (run 50811260576) and again on UI code checkpoint ac60ad7 (run 50813694030).
+- Reconciled old competing onboarding paths across AGENTS.md, AI_PLAYBOOK.md, BRAIN.md, AI_HANDOFF.md, AI_ONBOARDING.md, NEXT_SESSION.md, WORKFLOW_CONSTRAINED.md, DEVELOPER_HANDBOOK.md, PROJECT_CONTINUITY.md, OWNER_WORKING_GUIDE.md, SESSION_LOG.md, MASTER_BRIEF.md and DEVELOPMENT_GUIDE.md. Historical evidence is preserved; only the status authority and first-step instructions were changed.
+- Refined the shared PageHeader, SectionNav and SectionTitle styling: clearer hierarchy, consistent EAH palette, better touch targets, mobile labels, focus-visible states and reduced-motion handling. Sacred brand files remained untouched.
+- Added a no-database Playwright check for the shared section nav at 320/360/390/430/768/1280 CSS-pixel widths. Public UI Smoke on ac60ad7 passed 24/24.
+- Fixed the recurring above-the-fold /eah-word.webp lazy-load warning by enabling the existing Logo component's highPriority mode only in the shared page header. Added assertions for eager loading and fetchpriority=high; the no-DB browser suite passed.
+- Quality Gate on ac60ad7 passed: 148 test files / 862 unit tests, TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack production build, Knip, jscpd and production dependency audit (0 reported vulnerabilities). CodeQL, Context Map and full-history secret scan also passed.
+- RLS/pgTAP remained SKIPPED because isolated QA has no application schema. No Supabase writes, migration, cleanup, storage upload, test Auth account, deployment, plan/billing/secret/DNS/hosting change occurred.
+- The UI work is a verified shared foundation, not completion of the full redesign of every route family. Remaining design work is tracked in SESSION_STATE.md.
+
+---
+
 ## 2026-12-21 — Canonical session continuity and modern UI standard
 
 - Confirmed latest GitHub main at 6086c72d9214db824a765a63c8e3627509072ef6. Its 14 commits after source-validation SHA 2bca238 were documentation-only; the latest Full Git History Secret Scan [50810757157](https://github.com/NExB7R/EAH/actions/runs/50810757157) succeeded on the current main history.
