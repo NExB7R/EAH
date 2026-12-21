@@ -1,3 +1,16 @@
+## FEATURE-SEASONAL-ADMIN-HOME-INTEGRATION-01 — 21 December 2026
+
+**Priority: P1 — OPEN; protected home-page change requires owner approval.**
+
+- **Symptom:** the new admin seasonal-edition control and its seven preview links look complete, but the selection and most preview actions do not reach the public homepage's resolver.
+- **Evidence:** `web/app/admin/settings/settings-form.tsx` emits `/?season=<edition-id>`; `web/app/page.tsx` accepts `campaignPreview`. The page only fetches a verified session for `ramadan-2027` and `eid-fitr-2027`, while the resolver supports seven edition IDs. Separately, page mode is still read from `EAH_SEASONAL_EDITION` and ignores the persisted `app_settings.seasonal_edition_mode`.
+- **Impact:** the saved admin mode does not control the public campaign; the seven preview links are not all functional. This is a real integration gap, not a styling issue.
+- **Required fix after specific owner approval:** update protected `web/app/page.tsx` to use a narrow server-only typed mode accessor with safe fallback/cache invalidation, normalize/validate all seven `campaignPreview` IDs before fetching a server-verified session, preserve the `super_admin` check and environment override policy, and correct the admin links to use the canonical parameter. Keep seasonal preview fully separate from `qaPreview=1`.
+- **Verification:** add tests for all seven IDs, invalid IDs, non-admin and null roles, environment override precedence, cache refresh after save, and safe fallback. Re-run Quality Gate and Public UI Smoke on the exact resulting SHA.
+- **Safety:** the protected home page was read-only reviewed but not edited. No database, Auth, Storage or deployment operation was performed.
+
+---
+
 ## OPS-SESSION-CONTEXT-FRESHNESS-01 — 21 December 2026
 
 **Priority: P2 — SOURCE FIX IMPLEMENTED; REGRESSION TESTED IN INVARIANTS.**
