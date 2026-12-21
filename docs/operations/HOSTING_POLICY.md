@@ -1,3 +1,20 @@
+## Vercel legacy deployment and alias recheck — 21 December 2026
+
+- The current project API reports `live=false` and SSO protection enabled for `all_except_custom_domains`.
+- No Preview deployments are returned for the project.
+- One old deployment still exists with target `production`: deployment ID `dpl_BQXxyVzXpPFKDusQYAR2krW5mU8e`, source branch `main`, SHA `62e152d3a1d834416a4a307a279a9403298fb18f`, created **14 November 2026**, state READY.
+- Three non-deleted aliases currently point to that old deployment: `eah-sq.vercel.app`, `eah-eah-74a0.vercel.app`, and `eah-git-main-eah-74a0.vercel.app`. The project API says SSO protects all deployment types except custom domains; access was not separately tested. An old share-link bypass on `eah-sq.vercel.app` has an expiry timestamp in November and is not current.
+- The Vercel project API's `live=false` flag is not proof that the old deployment or aliases were deleted. Do not state that no Production deployment exists; state that no new Production deployment has been created and the only listed current Production target is stale and SSO-protected by project configuration.
+- The alias inventory also includes three older Dependabot/hotfix branch alias records. Do not delete aliases or deployments during pre-launch preparation without owner approval and a clear retention need.
+- This check was read-only. No deployment, alias, SSO, password, domain, DNS, or project setting was changed.
+
+## Current Hobby prototype interpretation — 21 December 2026
+
+- Vercel Terms last updated 19 October 2026; Section 4 limits Hobby to personal or non-commercial use: https://vercel.com/legal/terms
+- Vercel Pricing describes Hobby as personal/non-commercial, with Pro designed for professionals, freelancers and businesses: https://vercel.com/pricing
+- An official Vercel staff accepted answer says Hobby can be used to try ideas/build a prototype, but once it becomes commercial — including when the owner intends to charge users — it should move to Pro: https://community.vercel.com/t/is-hobby-plan-suitable-for-a-saas-prototype/7205
+- This distinction does not approve an EAH deployment on Hobby: EAH's established plan includes ads and paid packages. Unless Vercel gives written confirmation that this exact private pre-launch staging use is permitted, do not create a Vercel Preview on Hobby. The private label alone does not override commercial eligibility.
+- The owner does not need to cancel or downgrade; the team is already Hobby/free. Do not upgrade or incur charges without explicit budget approval.
 ## Updated Hobby / prototype eligibility interpretation — 21 December 2026
 
 - Vercel Terms of Service, last updated **19 October 2026**, Section 4 says the Hobby plan may only be used for personal or non-commercial use: https://vercel.com/legal/terms

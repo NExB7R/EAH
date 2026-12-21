@@ -620,3 +620,14 @@
 - A Vercel staff accepted community answer distinguishes non-commercial prototyping (permitted on Hobby) from commercial use, including intending to charge users, which requires Pro.
 - EAH has intended ad and paid-package monetization; a private Preview label alone does not establish eligibility. Written Vercel confirmation for this exact pre-launch use or a commercially eligible plan is required before deployment.
 - No Vercel settings, plan, deployment, secrets, domains, billing or database state were changed.
+
+
+## 2026-12-21 — Final local sync, CI result and Vercel alias inventory
+
+- Verified owner terminal fast-forward from `ed2206cc` to `a53a95d7` with final clean status.
+- Main follow-up secret scan [50708342691] succeeded.
+- Draft PR #72 head `fb7a97e`: Quality Gate, CodeQL and Invariants all succeeded; Quality Gate reports 147/861 tests and production npm audit zero vulnerabilities. RLS/pgTAP remains skipped.
+- Vercel still lists one old READY Production deployment from 14 Nov 2026 (SHA `62e152d`) and three aliases pointing to it; project API reports `live=false` and SSO protection enabled for all except custom domains. No Preview deployment exists and no new deployment was created.
+- Current Vercel Terms/Pricing and official staff clarification distinguish non-commercial prototyping on Hobby from commercial use or intended monetization. EAH has planned ads/paid packages, so require written approval for exact private staging use or an eligible plan before a deployment.
+- No DB, deployment, alias, plan, billing, secret or DNS changes.
+

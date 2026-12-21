@@ -1,3 +1,26 @@
+## Latest checkpoint — 21 December 2026
+
+## Final verification checkpoint — 21 December 2026 (owner terminal + CI)
+
+- Owner terminal successfully fetched origin and fast-forwarded local `main) from `ed2206cc` to `a53a95d7`; final local status was clean and exactly synchronized with `origin/main`.
+- Follow-up documentation-only main commit: `c70351002bf94015641e4c1ea6d2d099a69df6ed`. Full Git History Secret Scan [50708342691](https://github.com/NExB7R/EAH/actions/runs/50708342691): **SUCCESS**.
+- Draft PR #72 latest checked head: `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Quality Gate [50705732238](https://github.com/NExB7R/EAH/actions/runs/50705732238), CodeQL [50705732205](https://github.com/NExB7R/EAH/actions/runs/50705732205), and Invariants [50705732298](https://github.com/NExB7R/EAH/actions/runs/50705732298): **SUCCESS**.
+- Quality Gate: **147 test files / 861 tests passed**, TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (**0 vulnerabilities**), Knip and jscpd passed. The repository-wide Prettier baseline reported 439 legacy files as informational debt; its step succeeded and changed-file formatting remained blocking/clean.
+- Database security / RLS and pgTAP jobs are **SKIPPED / NOT RUN**. They are not a database pass.
+- The user has since synced local main to `a53a95d7`; another documentation commit may require one final `git pull --ff-only origin main` after this checkpoint.
+
+
+## Vercel legacy deployment and alias recheck — 21 December 2026
+
+- The current project API reports `live=false` and SSO protection enabled for `all_except_custom_domains`.
+- No Preview deployments are returned for the project.
+- One old deployment still exists with target `production`: deployment ID `dpl_BQXxyVzXpPFKDusQYAR2krW5mU8e`, source branch `main`, SHA `62e152d3a1d834416a4a307a279a9403298fb18f`, created **14 November 2026**, state READY.
+- Three non-deleted aliases currently point to that old deployment: `eah-sq.vercel.app`, `eah-eah-74a0.vercel.app`, and `eah-git-main-eah-74a0.vercel.app`. The project API says SSO protects all deployment types except custom domains; access was not separately tested. An old share-link bypass on `eah-sq.vercel.app` has an expiry timestamp in November and is not current.
+- The Vercel project API's `live=false` flag is not proof that the old deployment or aliases were deleted. Do not state that no Production deployment exists; state that no new Production deployment has been created and the only listed current Production target is stale and SSO-protected by project configuration.
+- The alias inventory also includes three older Dependabot/hotfix branch alias records. Do not delete aliases or deployments during pre-launch preparation without owner approval and a clear retention need.
+- This check was read-only. No deployment, alias, SSO, password, domain, DNS, or project setting was changed.
+
+
 ## Verified local main synchronization — 21 December 2026
 
 The owner ran the following terminal sequence successfully: `git fetch origin --prune`, `git status -sb`, `git pull --ff-only origin main`, final status and last commit inspection.
