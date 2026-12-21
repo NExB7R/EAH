@@ -1,60 +1,74 @@
 # EAH Seasonal Editions 2027
 
-## Scope
+**Status:** presentation layer implemented; admin-to-homepage schedule wiring remains incomplete.
 
-The seasonal layer is a presentation-only edition of the existing EAH directory. It does not create seasonal activity records, alter business visibility, change prices, or require a database migration.
+## 1. Scope and safety
 
-Two separate editions are prepared:
+Seasonal editions are presentation variants of the existing EAH directory. They must not create duplicate activities, alter publication eligibility, manufacture offers, change prices, or introduce separate seasonal business records. Existing activity, search, navigation, offers, ads and accessibility rules remain authoritative.
 
-- **Ramadan 1448:** warm night-sky treatment, crescent and lantern artwork, local discovery and available offers.
-- **Eid al-Fitr 1448:** a brighter teal-and-gold treatment, celebratory arch artwork, local outings and available offers.
+The canonical implementation is:
+- `web/lib/seasonal-edition.ts` — edition identifiers, Arabic content, Cairo-local date windows, mode normalization and role-gated preview resolution.
+- `web/components/seasonal-edition-banner.tsx` and its CSS module — artwork and presentation.
+- `web/app/admin/settings/settings-form.tsx` — admin control UI.
+- `web/app/admin/settings/actions.ts` — validation, authorization, persistence and audit logging.
+- `web/lib/data/site-settings.ts` — typed parsing of the stored `seasonal_edition_mode`.
 
-Both editions keep the existing EAH identity, navigation, activity cards, search, and accessibility behavior. The campaign banner links to the existing Explore and Offers pages; it does not imply a special category or offer filter that does not exist.
+Do not hand-edit the generated Context Map. No database migration is required for the seasonal mode key because it is stored in the existing `app_settings.value` JSON object.
 
-## Egypt 2027 date handling
+## 2. Current Egyptian edition catalogue
 
-The current astronomical estimate places the first day of Ramadan on **8 February 2027**. Eid al-Fitr is expected around **9–10 March 2027**. These are planning estimates, not official religious dates; Egypt's final dates depend on the crescent sighting and the announcement of Dar al-Ifta.
+The catalogue currently contains seven editions. The dates below are the current product configuration, not a guarantee that a religious or public holiday date is official.
 
-The default automatic windows are:
+| Edition | Cairo-local window in code | Theme/content |
+|---|---|---|
+| Christmas and New Year 2027 | 20 December 2026 – 8 January 2027 | Winter, gifts, cafés and local celebrations |
+| Ramadan 1448 | 8 February – 8 March 2027 | Ramadan night atmosphere, nearby activities and existing offers |
+| Eid al-Fitr 1448 | 9 – 12 March 2027 | Eid outings and existing offers |
+| Sham El-Nessim / spring | 1 – 5 May 2027 | Parks, family outings and spring activities |
+| Eid al-Adha 1448 | 15 – 20 May 2027 | Nearby services, activities and existing offers |
+| Mawlid al-Nabi 1448 | 12 – 17 August 2027 | Sweets shops and nearby activities |
+| Back to school 2027 | 15 September – 5 October 2027 | Stationery, school supplies, clothing and education services |
 
-| Edition | Cairo-local window |
-|---|---|
-| Ramadan | 8 February – 8 March 2027 |
-| Eid al-Fitr | 9–12 March 2027 |
+Islamic-date windows are planning values and may need adjustment following Egypt's official crescent-sighting announcement. Keep the manual override available for that adjustment. Never present an estimated date as an official religious announcement.
 
-A one-day adjustment may be required after the official announcement. The server-only environment variable EAH_SEASONAL_EDITION supports:
+## 3. Resolution and authorization
 
-- auto — use the planning windows (default).
-- ramadan-2027 — manually keep the Ramadan edition active.
-- eid-fitr-2027 — manually activate the Eid edition.
-- off — turn the seasonal layer off.
+The resolver uses Cairo-local calendar dates through `Africa/Cairo`.
 
-Set the variable in the private Netlify branch-deploy context when needed. Do not use NEXT_PUBLIC_; the value is resolved server-side. Do not unlock or publish the production branch to configure the QA preview.
+The resolver supports:
+- `auto` — choose the edition whose configured window contains the Cairo-local date.
+- `off` — show the standard EAH presentation.
+- A valid edition ID — manually select that edition.
+- `campaignPreview=<edition-id>` — preview an edition only when the server has verified the session role as `super_admin`.
 
-## Admin-only previews
+The server-only `EAH_SEASONAL_EDITION` environment override is currently passed by the public home page to the resolver. Never prefix it with `NEXT_PUBLIC_`. Preview query parameters are not authorization; the server-verified role check is mandatory.
 
-A super-admin can preview the editions without changing the live schedule:
+## 4. Known integration gap — do not claim admin scheduling is complete
 
-- /?campaignPreview=ramadan-2027
-- /?campaignPreview=eid-fitr-2027
+The admin form currently writes `seasonal_edition_mode` into `app_settings` through the existing authenticated admin action, Zod validation, service-side write and audit log. `site-settings.ts` also parses the stored value.
 
-The query parameter is only a preview request. A server-verified super_admin session is required. Visitors, buyers, and sellers cannot use it to activate an edition.
+However, the current public home page calls `resolveSeasonalEdition` with `process.env.EAH_SEASONAL_EDITION ?? 'auto'`; it does not pass the stored `seasonal_edition_mode` from `app_settings`. Therefore the saved admin selection is **not yet connected to the public seasonal resolver**. The UI control must not be described as an effective live schedule control until this gap is resolved and tested.
 
-Combine with qaPreview=1 only when also reviewing the existing QA activity fixtures. Fixture visibility remains subject to its separate server-side role check.
+The required integration touches `web/app/page.tsx`, which is listed as a protected file in `docs/SACRED.md`. Do not edit it without the specific owner approval required by `AGENTS.md` and `SACRED.md`. A future change must preserve server-side authorization, the super-admin-only preview rule, environment override precedence (or document a deliberate replacement), safe defaults when settings are unavailable, and revalidation behavior.
 
-## Content and operational safeguards
+## 5. Content and presentation safeguards
 
-- Keep the two editions separate; switch the edition after the official crescent announcement.
-- Do not publish specific Iftar, Suhoor, or prayer times from a generic city value. Any future time feature must use a documented Egyptian source and the visitor's selected locality.
-- Only refer to offers as available when the existing active-offer query returns them.
-- Keep paid placements clearly labeled as ads; seasonal styling must not make organic placements look sponsored.
-- Do not create duplicate Ramadan/Eid business records. Businesses remain the same EAH directory records; only the presentation layer changes.
-- Before launch, remove QA fixtures through a reviewed, backed-up cleanup procedure. Do not delete them as part of a UI/theme deployment.
+- Keep the existing EAH identity, typography, colors, RTL behavior and navigation.
+- Keep copy natural and locally understandable; avoid forced slang, exaggerated claims and noisy promotional styling.
+- Use only real eligible activities and current offer queries. Never invent counts, reviews, availability, locations or ratings.
+- Keep paid placements clearly marked as advertisements. Seasonal decoration must not make an ad look organic.
+- Do not publish specific prayer, Iftar or Suhoor times from a generic city value.
+- Respect reduced-motion preferences, keyboard focus, readable Arabic text and 320px mobile layouts.
+- Do not create or expose QA fixtures through seasonal rendering.
 
-## Release checklist
+## 6. Verification and release
 
-1. Review both admin-only preview links on a narrow phone viewport and desktop.
-2. Check the official date announcement before the Ramadan-to-Eid transition.
-3. Set EAH_SEASONAL_EDITION only in the intended Netlify context and verify the private branch build.
-4. Review Arabic copy, asset quality, contrast, reduced-motion behavior, and link destinations.
-5. Keep production publishing locked until the owner separately approves public launch.
+Before marking the feature complete:
+1. Resolve the admin-setting/public-home integration gap under the required protected-file approval.
+2. Add tests proving the effective precedence of admin mode, server-only environment override, automatic Cairo date and authorized preview.
+3. Run TypeScript, ESLint, formatting, Stylelint, production Webpack build and unit tests.
+4. Run the no-database Playwright suite at 320, 360, 390, 430, 768 and desktop widths; test labels, safe areas, focus, reduced motion and overflow.
+5. Verify campaign content and estimated dates against current authoritative Egyptian announcements before each relevant transition.
+6. Keep production publishing and hosting settings locked until their separate commercial, security, recovery and owner-approval gates are satisfied.
+
+A successful UI/build test does not establish database RLS/pgTAP, backup/restore, or launch readiness.
