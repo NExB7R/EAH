@@ -40,13 +40,16 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Quality Gate [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS**, 147 test files / 859 tests. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target guards, SQL read-only scanners, production npm audit, Knip and jscpd passed.
-- CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360), Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468), and Context Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
-- Full Git History Secret Scan [50799350305](https://github.com/NExB7R/EAH/actions/runs/50799350305): **SUCCESS**, 4,957 commits / 13.96 MB scanned, no leaks. The three Git-SHA false positives are covered by exact fingerprints and a seven-entry no-wildcard regression test.
-- Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
-- RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
-- The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
-- Current documented privacy cleanup removes personal identifiers from the reviewed file versions, but does not rewrite public Git history. Main remains unprotected and the repository Public.
+- Latest verified main: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local sync at ece69a30; pull the subsequent security/test commits and final docs checkpoint before further terminal work.
+- Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL scanner regression **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), and Full Git History Secret Scan [50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): **SUCCESS**. Gitleaks scanned 4,968 commits / 13.99 MB with no leaks.
+- Seven legacy QA verification and rollback SQL files are fail-closed; regression test passed. No SQL was run.
+- Vercel team Hobby/free; live=false; filtered Preview query returned zero deployments. Old READY Production artifact from 14 Nov 2026 remains. Preview lacks a QA Service Role key; never copy Production key.
+- QA application schema remains empty. Backup/restore and canonical schema baseline are not verified. RLS/pgTAP is **SKIPPED / NOT RUN**; PR #72 remains Draft/unmerged.
+- No DB writes, migrations, deployments, secret edits, billing, domains or hosting changes occurred.
+
+
+- Owner's terminal last showed a clean fast-forward through ece69a30; remote main has since advanced through d51a0aa9 and this final docs checkpoint. Fast-forward local main before the next terminal task.
 
 
 - Owner's terminal last showed a clean fast-forward through `9b137b6a`; remote `main` has since received documentation-only and test-only scanner maintenance commits. Fast-forward the local checkout before the next local task.
@@ -75,7 +78,7 @@
 - GitHub reports `main` unprotected with no required checks; the repository is Public. Configure branch rules and decide visibility before broader collaboration/launch.
 - Reviewed current docs have been neutralized; historical commits remain unchanged. The app's named signature remains in UI components pending explicit brand direction.
 - EAH has ads/paid-package intent. Hobby's personal/non-commercial terms and Vercel's own prototype guidance require written approval for the exact private staging use or an eligible plan before Preview.
-- Preview has QA URL/publishable key/ref allow-list only; the QA Service Role key is missing. Never copy the Production key. Other Preview provider credentials need separate verification.
+- Preview has QA URL/publishable key/ref allow-list only; a fresh Vercel metadata query confirms the QA Service Role key is missing and the Production key is Production-scoped only. Never copy the Production key. Other Preview provider credentials need separate verification.
 - No deployment, billing/plan, secret, environment, alias, domain, DNS or database setting was changed.
 
 ## Next safe action

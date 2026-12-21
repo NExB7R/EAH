@@ -13,7 +13,7 @@
 | Framework / Node | Next.js / Node 24.x |
 | Project API `live` | `false` |
 | SSO protection | Enabled: `all_except_custom_domains` |
-| Current Preview deployments | None |
+| Current Preview deployments | **0 confirmed by a target=preview query on 21 Dec 2026** |
 | Automatic Git deploys in source | Disabled for all branches |
 
 No plan change is needed to remain on free Hobby. No Vercel deployment was created in this recheck.
@@ -63,7 +63,7 @@ The Vercel environment inventory was inspected without decrypting secret values.
 - `EAH_QA_ALLOWED_PROJECT_REF=qtuiklyvlboazwcgyvoz`.
 
 **Preview does not have:**
-- QA-only `SUPABASE_SERVICE_ROLE_KEY`. Add it directly from the `eah-qa` dashboard to Vercel Preview scope only after QA bootstrap and approval. Never paste it into chat/Git and never copy the Production key.
+- QA-only `SUPABASE_SERVICE_ROLE_KEY`. A fresh environment metadata query confirmed the key is Production-scoped only. Add a QA key directly from `eah-qa` to Preview scope only after QA bootstrap and approval. Never paste it into chat/Git and never copy the Production key.
 
 **Production-only Supabase values:**
 - `SUPABASE_SERVICE_ROLE_KEY`
@@ -91,7 +91,7 @@ Business logo/cover uploads have a prepared-image path bounded below Vercel's de
 ## 8. Required sequence to private Preview then Production
 
 1. Resolve Hobby eligibility: written Vercel confirmation for this exact private use, or a commercially eligible plan.
-2. Restore secure QA SQL access (current read-only connector attempt failed with PostgreSQL 28P01).
+2. Establish a private/encrypted pg_dump path. Supabase integration read-only catalog access works; local TCP pooler access on 5432/6543 is blocked before authentication. This is a backup-path prerequisite, not a reason to repeat password resets.
 3. Create and verify a private QA backup/restore.
 4. Reconcile a clean-install schema baseline and migration dependencies.
 5. Apply reviewed migrations to QA only; run real catalog and RLS/pgTAP tests.
@@ -101,4 +101,4 @@ Business logo/cover uploads have a prepared-image path bounded below Vercel's de
 9. Complete visual/functional QA before first real activity.
 10. Production remains a separate later release: subscription, environment review, Production remediation/data cleanup, and explicit public-launch approval.
 
-**No deployment, plan/billing change, secret edit, alias/domain/DNS change or database operation was performed in this recheck.**
+**No Preview deployment exists.** A fresh project/deployment query reconfirmed live=false, SSO all_except_custom_domains, and the old READY Production artifact from 14 Nov 2026. No deployment, plan/billing change, secret edit, alias/domain/DNS change or database operation was performed in this recheck.

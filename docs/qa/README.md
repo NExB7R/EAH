@@ -2,25 +2,23 @@
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
-- المزامنة المحلية وصلت إلى `main` بنجاح قبل هذا التحديث. التعديل الحالي يوقف سبعة ملفات SQL تاريخية ويضيف اختبار حماية في `web/scripts`؛ لم تتغير مسارات تشغيل التطبيق.
-- Quality Gate [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا. TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وحراس QA/SQL وnpm audit الإنتاجي وKnip وjscpd نجحت.
-- CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360)، Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468)، وContext Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
-- Full Git History Secret Scan [50799959478](https://github.com/NExB7R/EAH/actions/runs/50799959478): **SUCCESS** — فحص 4,966 commit / 13.97 MB دون تسريبات.
-- قاعدة QA `eah-qa` نشطة على PostgreSQL 17.12. استعلامات Supabase integration للقراءة فقط نجحت: لا جداول تطبيق أو Views أو Functions أو Sequences أو سياسات RLS في `public`، ولا migration ledger أو ترحيلات، ولا Auth users/identities أو Storage buckets/objects. القاعدة فارغة من مخطط EAH وليست بيئة جاهزة.
-- اتصال `psql` المحلي لا يصل إلى Session Pooler 5432 أو Transaction Pooler 6543؛ هذا لا يمنع استكمال فحص الكتالوج عبر Supabase integration، ولا يستدعي تجارب Hotspot أو إعادة تعيين كلمة المرور.
-- لا يوجد Backup/Restore موثّق ولا canonical schema baseline. لا DDL/DML/ترحيلات/pgTAP. Workflow قاعدة البيانات يظل manual-only ومقفولًا بأربع موافقات وEnvironment؛ لا تشغّله لاختبار الاتصال لأنه يطبق DDL.
-- PR #72 ما زال Draft وغير مدمج؛ فرعه متباعد عن main ومتأخر 39 commit عند نقطة المقارنة. إصلاحات الوسائط والمحادثات والتقييمات والفروع داخله لم تُطبق على قاعدة حية.
-- PR #72 يضيف توقعات كتالوجية إلى 88 assertion على فرعه؛ main الحالي يخطط 87. كلها assertions مصدرية، وليست نتيجة تشغيل RLS/pgTAP على قاعدة.
-- Vercel Hobby غير معتمد للاستخدام التجاري المقصود، ولا يوجد Preview جاهز. لا نشر أو تغيير فوترة/إعدادات.
+- آخر commit تم التحقق منه على main: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. التعديل يوقف سبعة ملفات SQL تاريخية ويضيف اختبار حماية؛ مسارات Runtime للواجهة والخدمات لم تتغير.
+- Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا، QA safety **61/61**، DB target guard **8/8**، SQL scanner **11/11**، و0 ثغرات في npm audit الإنتاجي.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893)، Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705)، Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942)، وFull Git History Secret Scan [50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): **SUCCESS**. فحص Gitleaks شمل 4,968 commit / 13.99 MB دون تسريبات.
+- RLS/pgTAP على QA ما زالت **SKIPPED / NOT RUN**؛ لا تُعتبر فحوص الكود إثباتًا لأمان قاعدة البيانات.
+- قاعدة QA eah-qa نشطة على PostgreSQL 17.12، لكن مخطط التطبيق فارغ: لا جداول أو Views أو Functions أو Sequences أو سياسات RLS في public، ولا migration ledger أو سجلات Auth/Storage.
+- اتصال psql المحلي لا يصل إلى Session Pooler 5432 أو Transaction Pooler 6543. تكامل Supabase يتيح فحصًا إداريًا للقراءة فقط، لكنه لا ينتج Backup قابلًا للاستعادة.
+- لا يوجد Backup/Restore موثّق ولا canonical schema baseline. لا DDL/DML/ترحيلات/pgTAP. Workflow قاعدة البيانات Manual-only وينفذ DDL؛ لا تشغّله لاختبار الاتصال.
+- PR #72 ما زال Draft وغير مدمج؛ فرعه متباعد عن main ومتأخر 39 commit عند نقطة المقارنة. إصلاحاته لم تُطبق على قاعدة حية.
+- Vercel Hobby ما زالت الخطة الحالية، واستعلام target=preview أعاد صفر deployments. لا Preview Service Role key، ولا نشر مسموح به قبل حسم الأهلية التجارية وتجهيز QA.
 
 ### ملفات SQL التاريخية المتقاعدة
 
-- `docs/qa/verify-launch.sql` و`verify-launch-unified.sql` أصبحا fail-closed؛ كانا يعتمدان على حسابات Auth وأنشطة وطلبات وتقييمات اصطناعية. لا تنفذهما ولا تستخدم نتيجتهما لاتخاذ قرار إطلاق.
-- ملفات `docs/rollback/*.sql` الخمسة أصبحت fail-closed لأنها تعيد سياسات/صلاحيات أضعف. لا تستخدمها كمسار rollback. النص الأصلي محفوظ في Git history للمراجعة التاريخية فقط.
-- ملفات البذور والتنظيف والسجل التجريبي كانت متقاعدة أصلًا وتظل fail-closed.
-- اختبار Node ضمن `qa:test` يمنع إعادة هذه الملفات إلى صيغة SQL قابلة للتنفيذ.
+- docs/qa/verify-launch.sql وverify-launch-unified.sql أصبحا fail-closed؛ كانا يعتمدان على حسابات Auth وأنشطة وطلبات وتقييمات اصطناعية.
+- ملفات docs/rollback/*.sql الخمسة أصبحت fail-closed لأنها تعيد سياسات/صلاحيات أضعف. لا تستخدمها كمسار rollback. النص الأصلي محفوظ في Git history للمراجعة التاريخية فقط.
+- اختبار Node ضمن qa:test يحرس الملفات السبعة: **61/61** اختبار QA safety نجحت في آخر Quality Gate.
 
-**لا توجد حاجة لأي اختبار هاتف أو حسابات وهمية.** تفاصيل الحالة وأدلتها: `docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`.
+**لا توجد حاجة لأي اختبار هاتف أو حسابات وهمية.** تفاصيل الحالة وأدلتها: docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md.
 
 ---
 

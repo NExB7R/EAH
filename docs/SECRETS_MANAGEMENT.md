@@ -32,7 +32,7 @@
 
 - **محليًا:** `web/.env.local` فقط؛ الملف مستثنى من Git.
 - **Netlify QA:** عبر Manage → Keys and secrets، مع تقييد القيم بفرع `main` في سياق `branch-deploy` فقط. لا تضع مفاتيح QA في Production أو Deploy Previews، ولا تستخدم بيانات EAH الأساسية لأغراض QA.
-- **Vercel:** لا تنسخ أو تحذف أو تدوّر أي مفتاح دون قرار انتقال مستقل. جرد 13 ديسمبر (دون فك التشفير) أظهر أن `SUPABASE_SERVICE_ROLE_KEY` يستهدف Production/Preview/Development؛ Preview وDevelopment ممنوعان حتى إنشاء مشروع QA منفصل ومفتاح QA مخصص، ولا يجوز إتاحة مفتاح قاعدة EAH الأساسية لهما.
+- **Vercel (إعادة تحقق 21 ديسمبر 2026، دون فك تشفير):** `SUPABASE_SERVICE_ROLE_KEY` يستهدف Production فقط. Preview يحتوي URL ومفتاح Supabase العام لمشروع QA ومرجع السماح `EAH_QA_ALLOWED_PROJECT_REF`، لكنه لا يحتوي Service Role key. لا تنسخ مفتاح Production إلى Preview أو Development؛ أضف مفتاح QA مستقلًا إلى Preview فقط بعد تجهيز قاعدة QA والنسخ الاحتياطي والموافقة.
 - **Git:** `web/.env.example` للأسماء والقيم الوهمية فقط. يمنع وضع أسرار حقيقية في أي ملف committed.
 
 ## 3. متغيرات QA والاختبارات الموقوفة
@@ -74,6 +74,6 @@ The corresponding age **private identity** must remain under the owner's control
 
 A full-history Gitleaks workflow is now part of the repository. It checks out all refs with `fetch-depth: 0`, downloads a pinned Gitleaks 8.30.1 release, verifies its SHA-256 checksum, scans all reachable commits with redaction, and does not upload or retain a SARIF artifact.
 
-Latest verified full-history scan on 21 December 2026 [run 50799350305](https://github.com/NExB7R/EAH/actions/runs/50799350305): **4,957 commits / 13.96 MB; no leaks found**. The `.gitleaksignore` contains four exact commit/file/rule/line fingerprints for historical 2FA test fixtures and three exact false-positive fingerprints for Git commit identifiers in Markdown hand-off records. The regression test enforces all seven exact entries and forbids wildcards or broad rule exclusions. The three documentation matches are Git object IDs, not credentials.
+Latest verified full-history scan on 21 December 2026 [run 50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): **4,968 commits / 13.99 MB; no leaks found**. The `.gitleaksignore` contains four exact commit/file/rule/line fingerprints for historical 2FA test fixtures and three exact false-positive fingerprints for Git commit identifiers in Markdown hand-off records. The regression test enforces all seven exact entries and forbids wildcards or broad rule exclusions. The three documentation matches are Git object IDs, not credentials.
 
 This scan result does not replace the requirement to keep the workflow enabled or to rotate any independently confirmed exposed credential. Repository visibility remains Public and still needs owner review.

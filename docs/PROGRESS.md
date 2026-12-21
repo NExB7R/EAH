@@ -21,13 +21,15 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Quality Gate [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS**, 147 test files / 859 tests. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target guards, SQL read-only scanners, production npm audit, Knip and jscpd passed.
-- CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360), Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468), and Context Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
-- Full Git History Secret Scan [50799350305](https://github.com/NExB7R/EAH/actions/runs/50799350305): **SUCCESS**, 4,957 commits / 13.96 MB scanned, no leaks. The three Git-SHA false positives are covered by exact fingerprints and a seven-entry no-wildcard regression test.
-- Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
-- RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
-- The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
-- Current documented privacy cleanup removes personal identifiers from the reviewed file versions, but does not rewrite public Git history. Main remains unprotected and the repository Public.
+- Latest verified main: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local main at ece69a30; local checkout needs the subsequent security/test commits and the final docs checkpoint.
+- Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, npm audit production (0 vulnerabilities), Knip and jscpd passed.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), Full Git History Secret Scan [50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): **SUCCESS**. Gitleaks checked 4,968 commits / 13.99 MB, no leaks.
+- Seven historical launch-check/rollback SQL files are now fail-closed and covered by QA safety regression tests. None was executed; originals remain in Git history only.
+- Vercel recheck: Hobby/free, live=false, zero Preview deployments; old READY Production artifact from 14 Nov 2026 remains. Preview has QA URL/publishable key/ref only; no QA Service Role key. No deployment or setting changed.
+- RLS/pgTAP remains **SKIPPED / NOT RUN**. QA backup/restore and clean-install schema baseline remain unverified. PR #72 remains Draft/unmerged.
+
+
+- Owner last confirmed local main clean and synchronized through ece69a30. Remote main has since advanced through d51a0aa9 and will receive a final docs checkpoint; fast-forward local main before the next terminal task.
 
 
 - Owner last confirmed local `main` clean and synchronized through `9b137b6a`. Remote `main` has since received documentation-only commits after `9b137b6a`; fast-forward the local checkout before any new local task.

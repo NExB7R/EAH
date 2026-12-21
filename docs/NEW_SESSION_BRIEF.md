@@ -28,13 +28,16 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Latest application/source Quality Gate refresh [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS**, 147 test files / 859 tests. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA safety/target guards, SQL read-only scanners, production npm audit, Knip and jscpd passed.
-- CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360), Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468), and Context Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
-- Full Git History Secret Scan [50799350305](https://github.com/NExB7R/EAH/actions/runs/50799350305): **SUCCESS**, 4,957 commits / 13.96 MB scanned, no leaks. Three false-positive Git SHA detections were resolved by exact fingerprints; seven total allowlist entries are regression-tested with no wildcards.
-- Draft PR #72 separately remains **SUCCESS** on Quality Gate/CodeQL/Invariants with **147 files / 861 tests** on PR head `fb7a97e`. It remains Draft and unmerged, and its base is behind the latest main documentation commits.
-- RLS/pgTAP execution against QA remains **SKIPPED / NOT RUN**. No live database security pass is claimed.
-- The archived demo cleanup file is now exception-only and has no DML/DDL. Its previous applied state is unknown; no database was touched.
-- Current documented privacy cleanup removes personal identifiers from the reviewed file versions, but does not rewrite public Git history. Main remains unprotected and the repository Public.
+- Latest verified main: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local main through ece69a30; pull the two subsequent commits and this final docs checkpoint before the next local task.
+- Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), and Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942): **SUCCESS**.
+- Full Git History Secret Scan [50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): **SUCCESS**, 4,968 commits / 13.99 MB scanned, no leaks. Seven exact no-wildcard fingerprints remain regression-tested.
+- Seven legacy SQL files are retired fail-closed; the new regression test passes. They were not executed; original statements remain in Git history only.
+- Vercel team is Hobby/free; project live=false; target=preview query confirmed **zero Preview deployments**. Old READY Production artifact from 14 Nov 2026 remains.
+- Preview has QA Supabase URL/key/ref only. QA Service Role key is missing; Production Service Role key is scoped to Production only. Do not copy it to Preview.
+- PR #72 remains Draft/unmerged and diverged from current main. RLS/pgTAP remains **SKIPPED / NOT RUN**.
+- No database writes, migrations, backup/restore, deployment, billing, environment-secret or provider-setting changes occurred.
+
 
 # EAH — Current Session Brief
 
@@ -50,7 +53,7 @@
 
 ## Verified state
 
-- Owner last confirmed local `main` fast-forwarded cleanly to `9b137b6a`. Remote `main` has since received documentation-only commits after `9b137b6a`; fast-forward the local checkout before the next terminal task.
+- Owner last confirmed local `main` fast-forwarded cleanly to `ece69a30`. Remote `main` has since advanced through `d51a0aa9` and will receive a final docs checkpoint; fast-forward the local checkout before the next terminal task.
 - Draft PR #72 remains open/unmerged. Latest checked PR head `fb7a97e`: Quality Gate, CodeQL and Invariants passed. Quality Gate: 147 files / 861 tests; production npm audit 0 vulnerabilities.
 - RLS/pgTAP and database-security jobs were SKIPPED / NOT RUN. No database security pass is claimed.
 - Dedicated QA project is ACTIVE_HEALTHY. The Supabase integration now provides successful read-only SQL access; local `psql` cannot reach TCP 5432/6543 from the owner's current network. QA public application schema, migrations, Auth users and Storage objects are empty. No backup, migration or database mutation was performed.
