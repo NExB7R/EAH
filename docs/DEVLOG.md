@@ -1,3 +1,12 @@
+## 2026-12-21 — Conditional private-schema API exposure gate
+
+- Read-only Production inspection found authenticated schema USAGE and EXECUTE grants on two helper functions in schema `private` that accept caller-supplied user IDs. Their current internal callers pass a trusted identity; direct API reachability is not established.
+- Supabase documentation confirms custom schemas must be explicitly added to **API → Exposed schemas**; `private` is not exposed by default. The actual Production dashboard configuration was not visible to the connected integration.
+- Recorded a conditional pre-launch gate: verify `private` is absent from exposed schemas. If present, review direct helper execute privileges before launch. No grants or project settings were changed.
+- Reference: https://supabase.com/docs/guides/api/using-custom-schemas
+
+---
+
 ## 2026-12-21 — Gitleaks false-positive correction and final CI verification
 
 - Full-history scan `50797954499` initially failed on three Markdown references that were Git commit object IDs, not credentials. Added three exact fingerprint entries to `.gitleaksignore` and expanded the existing test to assert all seven exact entries with no wildcard or broad rule exceptions.
