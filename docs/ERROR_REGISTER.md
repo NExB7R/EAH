@@ -1,3 +1,16 @@
+## OPS-SESSION-CONTEXT-FRESHNESS-01 — 21 December 2026
+
+**Priority: P2 — SOURCE FIX IMPLEMENTED; REGRESSION TESTED IN INVARIANTS.**
+
+- **Symptom:** even with a canonical `docs/SESSION_STATE.md`, a later agent could read it without knowing that newer application code had landed after the documented checkpoint.
+- **Root cause:** the read-only session bootstrap reported local HEAD and upstream divergence but did not compare the recorded application-code checkpoint with the latest local application/source commit.
+- **Correction:** `scripts/session-start.mjs` now reads only the canonical session snapshot and local Git history. It prints CURRENT, STALE, CHECK REQUIRED or UNAVAILABLE. Staleness is a non-blocking warning; it does not fetch, modify refs, stage files, access provider APIs, read environment files or fail `--check`. The count excludes documentation-only commits and the bootstrap implementation/test files themselves.
+- **Regression evidence:** Invariants [50820278956](https://github.com/NExB7R/EAH/actions/runs/50820278956) completed SUCCESS on `9030d872897149fa30206d2676860794ef20ceb2`, including the two new native Node tests for current and stale checkpoints. The first CI iterations caught two test/implementation details and were corrected: Markdown bold delimiters after the checkpoint heading, and counting intervening docs-only commits as source changes.
+- **Prevention:** every session starts with `node scripts/session-start.mjs`, reads AGENTS.md and then SESSION_STATE.md, and must reconcile/refresh the canonical snapshot before relying on release claims when the tool reports STALE or CHECK REQUIRED.
+- This work does not establish QA database recovery, RLS/pgTAP, or launch readiness.
+
+---
+
 ## OPS-SESSION-CONTEXT-DRIFT-01 — 21 December 2026
 
 **Priority: P2 — VERIFIED FIXED IN SOURCE AND CI (21 December 2026).**
