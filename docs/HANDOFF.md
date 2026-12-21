@@ -964,7 +964,7 @@ The Quality Gate completed successfully on source SHA `c762802b6fb083cb069e482a9
 
 ## SQL migration inventory — 19 December 2026
 
-A fresh complete recursive tree scan found 141 SQL migration-path files (111 in `docs/migrations/`, 30 in `web/supabase/migrations/`) and 34 SQL test files. The CI hardening allowlist has 46 files and is not a clean-install manifest.
+Historical 19 December inventory snapshot (superseded on 21 December): 141 migration-path files / 34 SQL tests. The current 21 December inventory is 196 SQL files (142 migration-path entries, 35 tests, 19 retired ancillary scripts); see `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md`.
 
 Do not replay `docs/migrations/` wholesale: it mixes historical manual/data operations, fixed UUID writes, and guarded destructive DDL. The timestamped Supabase migrations also assume the pre-existing EAH schema and legacy objects. There is still no verified empty-database bootstrap. No database SQL was run during this inventory.
 
