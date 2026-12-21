@@ -90,7 +90,7 @@ describe('resolveSeasonalEdition', () => {
         isPreview: true,
       })
       for (const role of ['customer', 'merchant', null]) {
-        expect(resolveSeasonalEdition({ preview: id, role })).toEqual({
+        expect(resolveSeasonalEdition({ preview: id, role, mode: 'off' })).toEqual({
           edition: null,
           isPreview: false,
         })
@@ -98,7 +98,11 @@ describe('resolveSeasonalEdition', () => {
     }
 
     expect(
-      resolveSeasonalEdition({ preview: 'not-a-seasonal-edition', role: 'super_admin' }),
+      resolveSeasonalEdition({
+        preview: 'not-a-seasonal-edition',
+        role: 'super_admin',
+        mode: 'off',
+      }),
     ).toEqual({
       edition: null,
       isPreview: false,
