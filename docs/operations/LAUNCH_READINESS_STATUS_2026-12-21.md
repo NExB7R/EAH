@@ -59,7 +59,7 @@ EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من ا�
 | CodeQL | [SUCCESS — run 50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893) |
 | Invariants | [SUCCESS — run 50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705) |
 | Context Map | [SUCCESS — run 50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942) |
-| Full Git History Secret Scan | [SUCCESS — run 50804205687](https://github.com/NExB7R/EAH/actions/runs/50804205687): 4,970 commits / 14.01 MB دون تسريبات |
+| Full Git History Secret Scan | [SUCCESS — run 50804422514](https://github.com/NExB7R/EAH/actions/runs/50804422514): 4,971 commits / 14.01 MB دون تسريبات |
 | RLS / pgTAP على قاعدة QA | **SKIPPED / NOT RUN** |
 
 اختبار حماية ملفات SQL التاريخية نجح بعد تعديل الفاحص ليستبعد التعليقات والنصوص الحرفية قبل البحث عن أوامر SQL. لم يتم تشغيل أي من ملفات SQL المتقاعدة. اختبارات RLS/pgTAP الحية ما زالت غير منفذة.

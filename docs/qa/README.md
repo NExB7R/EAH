@@ -4,7 +4,7 @@
 
 - آخر commit source/test شمله Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. تتابعت بعده تحديثات توثيقية على main. التعديل يوقف سبعة ملفات SQL تاريخية ويضيف اختبار حماية؛ مسارات Runtime للواجهة والخدمات لم تتغير.
 - Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا، QA safety **61/61**، DB target guard **8/8**، SQL scanner **11/11**، و0 ثغرات في npm audit الإنتاجي.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893)، Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705)، Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942)، وFull Git History Secret Scan [50804205687](https://github.com/NExB7R/EAH/actions/runs/50804205687): **SUCCESS**. فحص Gitleaks شمل 4,970 commit / 14.01 MB دون تسريبات.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893)، Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705)، Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942)، وFull Git History Secret Scan [50804422514](https://github.com/NExB7R/EAH/actions/runs/50804422514): **SUCCESS**. فحص Gitleaks شمل 4,971 commit / 14.01 MB دون تسريبات.
 - RLS/pgTAP على QA ما زالت **SKIPPED / NOT RUN**؛ لا تُعتبر فحوص الكود إثباتًا لأمان قاعدة البيانات.
 - قاعدة QA eah-qa نشطة على PostgreSQL 17.12، لكن مخطط التطبيق فارغ: لا جداول أو Views أو Functions أو Sequences أو سياسات RLS في public، ولا migration ledger أو سجلات Auth/Storage.
 - اتصال psql المحلي لا يصل إلى Session Pooler 5432 أو Transaction Pooler 6543. تكامل Supabase يتيح فحصًا إداريًا للقراءة فقط، لكنه لا ينتج Backup قابلًا للاستعادة.
