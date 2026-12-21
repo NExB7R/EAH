@@ -1,3 +1,17 @@
+## Current hand-off — 21 December 2026 — Vercel Preview-only request
+
+**Current result:** the Vercel team is already on the free Hobby plan. The project is not currently deploying Preview builds. The source guard in `web/vercel.json` disables all Git-triggered deployments, so both Preview and Production stay stopped. Do not remove the lock until eligibility and isolated QA are proven.
+
+- Hobby is free but restricted by Vercel's Terms to personal/non-commercial use; the terms do not state a private pre-launch exception for a future commercial app. Obtain written permission for this exact preview use or wait for a commercial plan. Do not create a Hobby deployment for EAH without that permission.
+- Project `eah` reports `live=false`, SSO protection enabled. No Preview deployment exists. The latest listed Production deployment is old (14 Nov 2026, SHA `62e152d3a1d834416a4a307a279a9403298fb18f`).
+- Preview environment has QA Supabase URL, publishable key and ref allow-list. The QA Service Role secret is missing; Production Service Role stays scoped to Production. Other Preview-provider secrets are present as records but their values have not been checked for QA isolation.
+- The owner terminal showed local SHA `ed2206cc68f0af3908319050600162565abc6cee`, while GitHub remote main is `a38d9a729ce87110459d5837b90af3f8a46ed893`; local commit is an ancestor, 111 commits behind. Run `git fetch origin --prune` and inspect. Do not reset or force-push.
+- No Vercel deploy, plan/billing change, environment/secret update, domain/DNS change, or database operation occurred.
+
+**Next safe action:** refresh the local Git tracking ref with `git fetch origin --prune`, then fast-forward main only if the status confirms it is simply behind. Continue Vercel Preview work only after the Hobby policy is resolved and QA readiness gates pass.
+
+---
+
 ## Latest verified source checkpoint — 19 December 2026
 
 **Latest tested application/source SHA:** `43b54851089deaa8880ef28d77e775654cb3a4e6` (Quality Gate and source workflows linked below). Subsequent `main` commits through `1d64d09ff646e392acadd07bdb6e92dfc8a939b6` changed documentation only; no application/source code changed after the tested SHA. The latest docs-only parent commit's Full Git History Secret Scan [50529653534](https://github.com/NExB7R/EAH/actions/runs/50529653534) succeeded.  

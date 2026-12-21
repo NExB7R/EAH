@@ -1,3 +1,15 @@
+# Current session checkpoint — 21 December 2026
+
+Read first: [the Vercel Preview setup/status](./operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [the hosting policy](./operations/HOSTING_POLICY.md), then the project instructions in `AGENTS.md`.
+
+- Vercel team is already Hobby/free. The project has no Preview deployments; its latest Production deployment is old (14 November 2026).
+- `web/vercel.json` disables Git deployments globally. Do not remove this protection until a compliant private Preview route has been approved.
+- Vercel Hobby terms are personal/non-commercial only. EAH has commercial intent. Written Vercel confirmation or a suitable paid plan is needed before deploying the app.
+- Preview has QA public Supabase variables and exact project-ref allow-list; the QA Service Role key is missing. Production Service Role must never be copied to Preview. Verify all third-party Preview credentials separately.
+- QA database auth still fails with PostgreSQL 28P01; backup/restore and clean schema baseline are not verified. No database changes.
+- Local terminal reports SHA `ed2206cc`; GitHub remote main is `a38d9a7`, 111 commits ahead. Fetch and fast-forward safely; do not reset or force push.
+- No Vercel deploy, billing/plan change, env/secret edit, domain/DNS change or database write was performed.
+
 ## Latest verified handoff checkpoint — 19 December 2026
 
 **Latest tested application/source SHA:** `43b54851089deaa8880ef28d77e775654cb3a4e6` (Quality Gate and source workflows linked below). Subsequent `main` commits through `1d64d09ff646e392acadd07bdb6e92dfc8a939b6` changed documentation only; no application/source code changed after the tested SHA. The latest docs-only parent commit's Full Git History Secret Scan [50529653534](https://github.com/NExB7R/EAH/actions/runs/50529653534) succeeded.  
