@@ -109,3 +109,11 @@ See PROJECT_CONTINUITY.md before claiming that EAH is fully recoverable.
 ## 9. Owner test-data restriction — 19 December 2026
 
 The owner's explicit prohibition on fake/disposable accounts and generated test activities supersedes any older test instructions in this ledger or the QA runbook. Do not create synthetic Supabase Auth users, fixture batches, seeded businesses, offers, orders, or any test records. Do not run `qa:seed:accounts` or account/fixture-creating E2E flows. Do not use or mutate a real account as a substitute. After the QA backup/restore and baseline prerequisites are met, permitted checks are read-only inspection and transaction-local SQL/JWT-claim tests that roll back their changes. The database itself remains off-limits until those gates are complete.
+
+
+## Archived one-off cleanup draft — 21 December 2026
+
+- `docs/migrations/2026-11-14-cleanup-demo-data.sql` was a historical manual cleanup draft containing direct DELETE statements. It is **not** a timestamped Supabase application migration, and no evidence establishes that it was applied to any database.
+- The file has now been converted to an exception-only stub. Executing it stops with an explicit error; it performs no DDL or DML.
+- It is not referenced by the current Quality Gate or curated QA migration sequence. Do not restore its historical DELETE statements or derive a new cleanup list from Git history.
+- Any future QA/Production cleanup must use the current dated inventory, verified backup/restore, exact live target checks and explicit approval.

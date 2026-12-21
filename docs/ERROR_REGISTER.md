@@ -2326,3 +2326,12 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Action:** record as an owner configuration task. Before broader collaboration/launch, add a main-branch ruleset requiring Pull Requests and the appropriate successful CI checks, prevent force-push/deletion, and define an explicit emergency bypass policy.
 - **Limit:** connected GitHub integration is read-only for branch protection/ruleset administration; no settings were changed.
 - **Status:** OPEN — owner must configure and verify in GitHub Settings.
+
+
+## LEGACY-CLEANUP-DRAFT-2026-11-14 — CONTAINED / INERT
+
+- **Finding:** `docs/migrations/2026-11-14-cleanup-demo-data.sql` contained direct DELETE statements targeting demo businesses, test Auth users, phone-search logs and audit logs.
+- **Context:** the file is in the historical documentation migration directory, not `web/supabase/migrations/`; repository search found no current workflow or application reference to it. Its applied state is unknown and must not be inferred.
+- **Action:** converted the current file to a single exception-only PostgreSQL block. It now stops with an explicit archived-script error and contains no DELETE/UPDATE/INSERT/DDL statements. Added a classification note to `DATABASE_MIGRATION_LEDGER.md`.
+- **Safety:** no SQL was executed against any database, no record was deleted, and Git history was not rewritten.
+- **Status:** current working-tree file is inert. Historical versions remain in Git history; do not restore or copy the deleted statements.

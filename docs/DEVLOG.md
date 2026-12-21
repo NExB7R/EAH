@@ -654,3 +654,12 @@
 - Reconfirmed Supabase Advisor warning classes: 43 authenticated SECURITY DEFINER functions still need body review, 114 policy overlaps need careful classification, leaked-password protection disabled, plus performance notices. No blanket grants or policies are proposed.
 - GitHub reports `main` unprotected with no required checks; added an owner configuration task. The repository remains Public and visibility is an owner decision.
 - No DDL, DML, migration, secret, GitHub settings, hosting setting or deployment was changed.
+
+
+## 2026-12-21 — Disable archived one-off demo cleanup SQL
+
+- Found a historical SQL draft under `docs/migrations/` containing direct DELETE statements for demo activities, test Auth accounts and operational logs.
+- Repository search found no current application or workflow reference to the file. It is not a Supabase migration and no applied-state evidence exists.
+- Replaced the current file contents with an exception-only PostgreSQL block and documented its status in the database migration ledger and error register.
+- This was a repository-file change only. No SQL was executed; no QA/Production data, accounts, logs, settings or credentials were changed.
+- Historical Git commits were preserved; the original destructive draft remains accessible in repository history and must not be restored or executed.
