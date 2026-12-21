@@ -78,6 +78,20 @@ describe('resolveSeasonalEdition', () => {
     ).toBeNull()
   })
 
+  it('keeps seasonal accents inside the approved EAH brand palette', () => {
+    const approvedAccents = new Set([
+      '#9d4edd',
+      '#a855f7',
+      '#c77dff',
+      '#e8c79a',
+      '#f5d9a7',
+    ])
+
+    for (const id of SEASONAL_EDITION_IDS) {
+      expect(approvedAccents.has(SEASONAL_EDITION_CATALOG[id].accent.toLowerCase())).toBe(true)
+    }
+  })
+
   it('keeps complete metadata for every Egyptian seasonal edition', () => {
     for (const id of SEASONAL_EDITION_IDS) {
       expect(isSeasonalEdition(id)).toBe(true)
