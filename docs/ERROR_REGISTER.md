@@ -85,7 +85,10 @@
 - Quality Gate, CodeQL and Invariants passed on the older PR head, but that evidence does not validate a combined result after syncing current main.
 - **Prevention:** keep PR Draft/unmerged; reconcile branch with current main deliberately, inspect the full changed-file diff, and rerun Quality Gate/CodeQL/Invariants on the exact new head. Do not force-push or merge as a shortcut.
 - Database RLS/pgTAP still SKIPPED / NOT RUN. No DDL, migration or merge approval is implied.
-- Static review: `docs/operations/PR_72_STATIC_REVIEW_2026-12-21.md`.
+- **New integration blocker on current main:** `web/app/reviews/actions.ts` still writes submissions and merchant replies via the session Supabase client; `web/app/admin/moderation/actions.ts` still writes approve/reject/delete via `ctx.supabase`. PR migration `20261220130000_business_reviews_safe_server_projection.sql` revokes browser table privileges. Applying it before those PR server-action changes are reconciled would break review submission/replies/moderation. Do not run this migration first.
+- The PR catalog test also repeats identical `ILIKE '%is_public_non_qa_business%'` predicates in several assertions; duplicate checks must be corrected before treating the 88-count as independent coverage.
+- Business-media route writes on current main use the service client, but every upload/cleanup/failure path still needs QA verification after a recoverable schema baseline exists.
+- Static review and current-main recheck: `docs/operations/PR_72_STATIC_REVIEW_2026-12-21.md`.
 
 ---
 
