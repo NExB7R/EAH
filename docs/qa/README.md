@@ -2,7 +2,7 @@
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
-- مزامنة المالك المحلية وصلت إلى `main` بنجاح؛ آخر تحديث عن بُعد بعد المزامنة يضم تحديثات وثائقية وحماية ملفات SQL القديمة. ملفات التطبيق لم تتغير في هذه الجولة.
+- المزامنة المحلية وصلت إلى `main` بنجاح قبل هذا التحديث. التعديل الحالي يوقف سبعة ملفات SQL تاريخية ويضيف اختبار حماية في `web/scripts`؛ لم تتغير مسارات تشغيل التطبيق.
 - Quality Gate [50798368419](https://github.com/NExB7R/EAH/actions/runs/50798368419): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا. TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وWebpack Build وحراس QA/SQL وnpm audit الإنتاجي وKnip وjscpd نجحت.
 - CodeQL [50798368360](https://github.com/NExB7R/EAH/actions/runs/50798368360)، Invariants [50798368468](https://github.com/NExB7R/EAH/actions/runs/50798368468)، وContext Map [50798368530](https://github.com/NExB7R/EAH/actions/runs/50798368530): **SUCCESS**.
 - Full Git History Secret Scan [50799959478](https://github.com/NExB7R/EAH/actions/runs/50799959478): **SUCCESS** — فحص 4,966 commit / 13.97 MB دون تسريبات.

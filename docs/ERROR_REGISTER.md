@@ -5,7 +5,7 @@
 - Two historical launch-verification SQL files queried synthetic test Auth accounts, demo activities, delivered orders and reviews. Those assumptions conflict with the owner's no-synthetic-data policy and are not a valid current launch gate.
 - Five old rollback files would re-enable weaker access: public activity reads, older ads INSERT policy, broad anon/authenticated business SELECT, NULL customer order identity, and authenticated-wide profile SELECT.
 - None of the seven files was executed. Each is now an exception-only stub with an explicit RETIRED / DO NOT EXECUTE banner. Historical original content remains in Git history and is not an approved recovery command.
-- Regression coverage in `web/scripts/seed-qa-accounts.disabled.test.mjs` (run by `qa:test`) verifies the seven files contain `RAISE EXCEPTION` and no executable DDL, DML, GRANT or REVOKE statements.
+- Regression coverage in `web/scripts/seed-qa-accounts.disabled.test.mjs` (run by `qa:test`) verifies the seven files contain `RAISE EXCEPTION` and no executable DDL, DML, GRANT or REVOKE statements. The first CI attempt (`50802177831`) correctly caught a test-scanner false positive because the forbidden word `grant` appeared in the exception message; the scanner now strips SQL comments and single-quoted string literals before checking executable text.
 - **Prevention:** do not restore these statements or run them from Git history. Any required rollback needs a new forward-safe recovery plan, exact target review and owner approval; never roll back to weaker security policies.
 - No database operations or data changes occurred.
 

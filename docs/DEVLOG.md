@@ -4,6 +4,7 @@
 - Found five active rollback SQL files that would restore weaker policies or grants, including public activity/profile reads, anonymous businesses SELECT, and nullable order identity. None was run. All five are now fail-closed exception-only stubs; original statements remain in Git history.
 - Extended `web/scripts/seed-qa-accounts.disabled.test.mjs` so `qa:test` asserts all seven retired files raise an exception and contain no executable DDL/DML/GRANT/REVOKE statements.
 - Updated the QA runbook and launch/handoff records to identify these paths as retired and prohibit using them for launch validation or rollback.
+- First CI attempt (`50802177831`) reported a false positive in the new scanner because `grant` appeared only inside a quoted exception message. The regression scanner was tightened to strip comments and SQL string literals before checking for executable DDL/DML/privilege statements.
 - No database was queried for writes, and no SQL file was executed. No production/QA schema or data, secrets, settings, billing, branches, PR metadata or deployments were changed.
 
 ---

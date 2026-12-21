@@ -86,7 +86,10 @@ test('retired launch verification and security rollback SQL stays fail-closed', 
 
   for (const [relativePath, kind] of retiredFiles) {
     const sql = readFileSync(new URL(relativePath, import.meta.url), 'utf8')
-    const executableSql = sql.replace(/--.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')
+    const executableSql = sql
+      .replace(/--.*$/gm, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/'(?:''|[^'])*'/g, "''")
 
     assert.match(sql, /DO \$eah_retired_(?:verification|rollback)\$/)
     assert.match(sql, /RAISE EXCEPTION/)
