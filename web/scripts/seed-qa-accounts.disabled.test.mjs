@@ -73,7 +73,7 @@ test('all legacy seed SQL files fail closed without database writes', () => {
 })
 
 
-test('retired launch verification and security rollback SQL stays fail-closed', () => {
+test('retired historical SQL stays fail-closed', () => {
   const retiredFiles = [
     ['../../docs/qa/verify-launch.sql', 'verification'],
     ['../../docs/qa/verify-launch-unified.sql', 'verification'],
@@ -82,6 +82,7 @@ test('retired launch verification and security rollback SQL stays fail-closed', 
     ['../../docs/rollback/2026-12-09-businesses-grants-down.sql', 'rollback'],
     ['../../docs/rollback/2026-12-09-orders-identity-down.sql', 'rollback'],
     ['../../docs/rollback/2026-12-09-profiles-read-down.sql', 'rollback'],
+    ['../../docs/migrations/2026-09-25-normalize-profiles.sql', 'historical-one-off'],
   ]
 
   for (const [relativePath, kind] of retiredFiles) {
@@ -91,14 +92,17 @@ test('retired launch verification and security rollback SQL stays fail-closed', 
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/'(?:''|[^'])*'/g, "''")
 
-    assert.match(sql, /DO \$eah_retired_(?:verification|rollback)\$/)
+    assert.match(sql, /DO \$eah_retired_(?:verification|rollback|oneoff)\$/)
     assert.match(sql, /RAISE EXCEPTION/)
     assert.doesNotMatch(executableSql, /\b(?:CREATE|ALTER|DROP|GRANT|REVOKE|INSERT|UPDATE|DELETE|TRUNCATE|MERGE)\b/i)
 
     if (kind === 'verification') {
       assert.match(sql, /prohibited synthetic data/)
-    } else {
+    } else if (kind === 'rollback') {
       assert.match(sql, /RETIRED \/ DISABLED BY OWNER POLICY/)
+    } else {
+      assert.match(sql, /RETIRED \/ ONE-OFF HISTORICAL DATA OPERATION/)
+      assert.match(sql, /fixed test-role insert/)
     }
   }
 })
