@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 21 December 2026  
-**Snapshot basis:** GitHub main 61f776e17f9605548fc7e1ee4202e817e8ebab9d (latest verified application/UI code). Any later documentation-only descendants do not alter this application-code evidence.  
+**Snapshot basis:** GitHub main `210124acf4d8f0b5403dfed74a1db3fa4722dc76` (documentation-only descendant); latest application/UI code checkpoint `459ae3fa1d3dcd84a2c8c8c79ee580440f04a8a0`. Current CI evidence is recorded below and must be refreshed when the in-progress Quality Gate and Public UI Smoke runs finish.  
 **Release decision:** **NO-GO** — no first real activity, Production migration, public launch or Vercel Preview.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
@@ -24,31 +24,36 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 
 ## 2. Latest verified source and CI snapshot
 
-The latest application/UI code checkpoint is 61f776e17f9605548fc7e1ee4202e817e8ebab9d.
+**Current remote main:** `210124acf4d8f0b5403dfed74a1db3fa4722dc76`.  
+**Latest application/UI code:** `459ae3fa1d3dcd84a2c8c8c79ee580440f04a8a0`. The current main descendant after that code commit changes only `docs/SEASONAL_EDITION_2027.md`.
 
-| Gate | SHA covered | Run | Result |
+### Latest CI for the current application/UI code
+
+| Gate | SHA covered | Run | Last verified result |
 |---|---|---:|---|
-| Quality Gate | 61f776e | [50815223604](https://github.com/NExB7R/EAH/actions/runs/50815223604) | **SUCCESS** |
-| Public UI Smoke (no DB) | 61f776e | [50815223385](https://github.com/NExB7R/EAH/actions/runs/50815223385) | **SUCCESS — 24/24** |
-| CodeQL | 61f776e | [50815223476](https://github.com/NExB7R/EAH/actions/runs/50815223476) | **SUCCESS** |
-| Invariants + session bootstrap tests | 61f776e | [50815223429](https://github.com/NExB7R/EAH/actions/runs/50815223429) | **SUCCESS** |
-| Context Map | 61f776e | [50815223605](https://github.com/NExB7R/EAH/actions/runs/50815223605) | **SUCCESS** |
-| Full Git History Secret Scan | 61f776e | [50815225371](https://github.com/NExB7R/EAH/actions/runs/50815225371) | **SUCCESS** |
+| Quality Gate | 459ae3f | [50818030565](https://github.com/NExB7R/EAH/actions/runs/50818030565) | **IN PROGRESS** — TypeScript, ESLint, Prettier, Stylelint, Webpack build and QA/SQL static guards passed; Unit Tests and final checks still running |
+| Public UI Smoke (no DB) | 459ae3f | [50818030661](https://github.com/NExB7R/EAH/actions/runs/50818030661) | **IN PROGRESS** — responsive Playwright suite running |
+| CodeQL | 459ae3f | [50818030622](https://github.com/NExB7R/EAH/actions/runs/50818030622) | **SUCCESS** |
+| Invariants + session bootstrap tests | 459ae3f | [50818030607](https://github.com/NExB7R/EAH/actions/runs/50818030607) | **SUCCESS** |
+| Context Map | 459ae3f | [50818030702](https://github.com/NExB7R/EAH/actions/runs/50818030702) | **SUCCESS** |
+| Full Git History Secret Scan | 459ae3f | [50818030600](https://github.com/NExB7R/EAH/actions/runs/50818030600) | **SUCCESS** |
 
-Quality Gate passed TypeScript, ESLint, changed-file Prettier, Stylelint, the Webpack production build, Unit Tests, production dependency audit, Knip and jscpd. The run reports **148 test files / 862 tests passed**, with **0 reported dependency vulnerabilities**. The repository-wide formatting backlog and pre-existing lint warnings remain informational/non-blocking; changed files passed their blocking checks.
+The first run on the new seasonal UI exposed three source issues, all corrected on main before the latest run: (1) CSS-module class keys required explicit non-null assertions for the seven verified selectors; (2) the nearby dock label was shortened from "قريب منك" to "قريب" so it fits the 320px layout; (3) the seasonal banner now renders a stable icon component instead of creating a dynamic component during render. The latest run has passed TypeScript, ESLint, changed-file Prettier, repository Prettier, Stylelint, the Webpack production build, QA fixture safety checks, the QA database-target guard and all static SQL/RLS inventory guards. Unit Tests and later Quality Gate steps were still running at the last check; do not report the Quality Gate as passed yet.
 
-The no-database Playwright workflow passed **24/24** public route and responsive-shell checks. The responsive shared-navigation test now also verifies the bottom mobile dock at **320, 360, 390, 430 and 768 CSS pixels**: five destination controls remain within the viewport, touch targets are at least 44px, labels are at least 11px and not clipped; the dock is hidden at 1280px. It also continues to check the section-nav layout at 320/360/390/430/768/1280px and the shared header's eager/high-priority EAH wordmark. This is automated route/responsive smoke evidence, not a claim of full manual pixel-by-pixel visual QA.
+The no-database Playwright run is also still in progress. Its preceding run found the 320px "قريب منك" label overflow; the shorter label is now included in the source checkpoint being tested. No owner phone, real device or persisted test data is required for this CI suite.
 
-The session bootstrap regression suite contains **5 tests** and passed in Invariants. The root-cause issue OPS-SESSION-CONTEXT-DRIFT-01 is source-fixed and CI-verified.
+CodeQL's three pinned actions (`init`, `autobuild`, `analyze`) are now all pinned to the patched `v4.39.7` SHA `536ab0cf61cdc964bbc218ac93b5274e7c297b2c`. The CodeQL run on the current source checkpoint succeeded. Dependabot PRs #74, #75 and #76 were closed as redundant after the same update was applied directly to main; they were not separately merged.
 
-**Database security was not tested:** the separate "Database security tests NOT RUN" report completed while the RLS/pgTAP job was **SKIPPED**. This is not a database security pass.
+The existing session-bootstrap regression suite and OPS-SESSION-CONTEXT-DRIFT-01 fix remain covered by the successful Invariants workflow. The one-source-of-truth rule remains: read `AGENTS.md` then this file; use HANDOFF/PROGRESS/DEVLOG as evidence archives, not parallel live status.
 
+**Database security was not tested:** the companion "Database security tests NOT RUN" job records the unverified status, while the RLS/pgTAP job is **SKIPPED**. Passing source/static SQL guards is not a database-security pass.
+  
 ## 3. Database and data-protection state
 
 
 
-- The isolated eah-qa Supabase project is active, and read-only catalog SQL through the connected integration works.
-- Its application schema remains empty: no application tables/policies, migration ledger, Auth users or Storage objects. Local PostgreSQL TCP to the shared pooler on ports 5432/6543 is unreachable from the owner's current network. Do not repeat password resets or request a hotspot/mobile test.
+- The isolated `eah-qa` Supabase project (ref `qtuiklyvlboazwcgyvoz`) is `ACTIVE_HEALTHY` in `eu-central-1` on PostgreSQL 17.12.0.002. Read-only catalog inspection confirms no application tables in `public` or `private`; the Supabase migration list is empty. The project has not been bootstrapped with the EAH application schema.
+- Supabase Advisors returned no reported issues for QA, but the project has no application tables to test. This does not prove RLS, grants, RPC boundaries or application behavior. No SQL, DDL, DML, migration, backup, restore, seed or Auth/storage mutation was performed.
 - QA backup/restore is not verified. No canonical clean-install schema baseline or safe migration chain exists.
 - The Git tree inventory contains 196 SQL files: 112 historical files under docs/migrations/, 30 timestamped source migrations, 35 SQL tests and 20 retired fail-closed stubs (19 ancillary QA/rollback/seed files plus one historical profile one-off). The 142 migration-path entries are **not** a clean-install order. Never execute them alphabetically or treat the curated CI list as a full bootstrap.
 - All 20 retired SQL stubs have valid END; terminators and raise exceptions. Regression coverage checks eight targeted paths. None was executed; original statements remain in Git history only.
@@ -58,14 +63,15 @@ The session bootstrap regression suite contains **5 tests** and passed in Invari
 
 ## 4. Security review and pull request state
 
-- PR [#72](https://github.com/NExB7R/EAH/pull/72) remains **open and Draft**. Its head is fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b; it diverged from current main at the latest static review. Reconcile against the current base and rerun all applicable checks before considering a merge.
-- Its older Quality Gate/CodeQL evidence does not validate a future synchronized head.
+- PR [#72](https://github.com/NExB7R/EAH/pull/72) remains **open and Draft**. Its head is `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Against current main at the last comparison, the PR branch is **144 commits ahead and 128 commits behind** (diverged; merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`). Do not merge it; it requires a deliberate reconciliation and re-review against the latest source, then isolated QA validation.
+- PR [#73](https://github.com/NExB7R/EAH/pull/73) is an open grouped dependency update touching `web/package.json` and `web/package-lock.json`; it is based on stale main SHA `9b137b6a` and GitHub reports it non-mergeable. Do not merge blindly; rebase/refresh and rerun the full suite before considering the update.
+- Dependabot PRs #74/#75/#76 were closed because all three CodeQL actions were updated to the same patched SHA in main and the CodeQL scan succeeded. No live Production security remediation is authorized by the existence of source migrations. First prove recovery, establish QA schema lineage, apply reviewed changes to isolated QA and execute RLS/pgTAP.
 - No live Production security remediation is authorized by the existence of source migrations. First prove recovery, establish QA schema lineage, apply reviewed changes to isolated QA and execute RLS/pgTAP.
 
 ## 5. Hosting and release restrictions
 
-- Vercel team is Hobby/free. EAH has commercial intent through planned ads/paid packages; Hobby is not approved for commercial EAH use without written provider approval for the exact use or an owner-approved commercially eligible plan.
-- No Preview deployment is currently recorded. Keep web/vercel.json deployment locks and Vercel SSO protection intact. Do not create Preview/Production deployments, redeploy, invoke deploy hooks or consume paid resources without the required separate authorization.
+- Earlier project records identify the Vercel team as Hobby/free, which is not approved for EAH's planned commercial use without written provider approval or an owner-approved commercially eligible plan. During this check the connected Vercel API returned **403** for project/deployment reads, so current plan and deployment inventory could not be independently reverified.
+- Repository-side deployment locks were rechecked: `web/vercel.json` has Git deployments disabled and `github.enabled=false`; `netlify.toml` continues to lock Production and Deploy Preview. No Preview deployment was created, and no hosting settings were changed.
 - The QA-specific Supabase Service Role key is missing from Preview. Never copy or reuse the Production Service Role key in Preview or Development.
 - No plan, billing, secret, environment, alias, domain, DNS or hosting setting was changed in the checks above.
 
@@ -73,19 +79,20 @@ The session bootstrap regression suite contains **5 tests** and passed in Invari
 
 - GitHub reports the repository is **Public** and main is **not protected**. Treat visibility and branch protection as owner decisions; do not change either silently.
 - Work directly on main for routine tasks, per AGENTS.md. Do not create routine feature branches or multiple concurrent writers.
-- The owner last confirmed their local checkout at ece69a30. At this snapshot, GitHub main 61f776e is **52 commits ahead** of that checkpoint; the local checkout should be fast-forwarded before any further code work. The bootstrap utility reports the current local state and its last-fetched upstream relationship but never fetches or updates it automatically.
+- The owner last confirmed their local checkout at `ece69a30d000018ebbb21fb9f0c7b4894c4c5f2c`. Current GitHub main `210124acf4d8f0b5403dfed74a1db3fa4722dc76` is **62 commits ahead** of that local checkpoint with no remote commits behind it. The local checkout should be fast-forwarded before local code work. The bootstrap utility is deliberately read-only and never fetches or updates refs automatically.
 - Local full production builds previously hit SIGILL; prefer GitHub Actions for heavyweight validation and run focused local checks only.
 
 ## 7. Ordered next work
 
 1. **Owner local sync:** fast-forward the owner's local main from the verified remote head after confirming the working tree is clean; then run node scripts/session-start.mjs --check.
-2. **Design modernization:** the shared page header, section navigation, section-title foundation and mobile dock have been refined and verified by automated browser/unit checks. Continue with bounded page-family work (public discovery, activity details, buyer, seller and admin), preserving SACRED files and adding responsive/accessibility evidence before each completion claim.
-3. Establish a private, encrypted QA backup path and complete a verified restore drill.
-4. Reconcile a reproducible clean-install schema baseline and migration lineage.
-5. Apply reviewed migrations to isolated QA only and execute real RLS/pgTAP and catalog tests.
-6. Review Production remediation and the exact QA-data cleanup separately, each with a recovery plan and explicit approval.
-7. Resolve commercial hosting eligibility and QA-only Preview credentials; only then run an authorized private Preview.
-8. Complete functional/visual role journeys, add the first real activity only after all gates pass, and make a separate launch decision.
+2. **Seasonal admin wiring:** the admin settings form persists `seasonal_edition_mode` in `app_settings`, but the public home page still resolves the season from `EAH_SEASONAL_EDITION` only. The integration touches protected `web/app/page.tsx`; obtain the specific owner approval required by `SACRED.md` before editing it. Then add precedence and fallback tests. The gap is recorded in `docs/SEASONAL_EDITION_2027.md`.
+3. **Design modernization:** the shared page header, section navigation, section-title foundation and mobile dock have been refined. Latest responsive Playwright results are pending. Continue bounded page-family work (public discovery, activity details, buyer, seller and admin), preserving SACRED files and adding automated responsive/accessibility evidence before each completion claim.
+4. Establish a private, encrypted QA backup path and complete a verified restore drill.
+5. Reconcile a reproducible clean-install schema baseline and migration lineage.
+6. Apply reviewed migrations to isolated QA only and execute real RLS/pgTAP and catalog tests.
+7. Review Production remediation and the exact QA-data cleanup separately, each with a recovery plan and explicit approval.
+8. Resolve commercial hosting eligibility and QA-only Preview credentials; only then run an authorized private Preview.
+9. Complete functional/visual role journeys, add the first real activity only after all gates pass, and make a separate launch decision.
 
 ## 8. Mandatory stop conditions
 
