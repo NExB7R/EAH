@@ -1,3 +1,15 @@
+## 2026-12-21 — QA local TCP connectivity recheck and Supabase read-only fallback
+
+- Local PostgreSQL TCP checks from the owner’s workstation returned NOT REACHABLE for both shared pooler ports 5432 and 6543. DNS resolves; HTTPS 443 returns 401; Supabase Network Restrictions allow all IPs. The timeout occurs before PostgreSQL password authentication.
+- The connected Supabase integration successfully ran explicit read-only catalog checks against `eah-qa`: PostgreSQL 17.12; no public application objects or RLS policies, no migration ledger; zero Auth users/identities and Storage buckets/objects; no applied migrations.
+- Production recheck was read-only: 50 businesses, 10 offers, 50 contact methods, 3 business subscriptions and 10 audit logs. Latest migration record remains `20261211110948`; no DDL/DML was executed.
+- Fresh Production advisor scan still lists 5 anon-executable and 43 authenticated-executable SECURITY DEFINER functions, 114 permissive-policy overlaps, 8 RLS-enabled/no-policy tables, 3 unindexed foreign keys and 65 unused-index notices. These require item-level review, not bulk revocation/deletion.
+- Confirmed script boundary: `qa:backup:prelaunch` only accepts the primary EAH project ref; it is not a QA backup utility. No backup or restore was created.
+- No schema, policy, data, extension, secret, network restriction, billing, hosting or deployment changes occurred. QA RLS/pgTAP remains NOT RUN.
+- Evidence: [QA connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md).
+
+---
+
 ## 2026-12-16 — Vercel business-image payload mitigation
 
 - Kept the 5 MiB source-image selection contract while adding shared browser-side WebP compression for selected images over 3.75 MiB. Dimensions are bounded to 2048 px; re-encoding removes EXIF/GPS metadata.
