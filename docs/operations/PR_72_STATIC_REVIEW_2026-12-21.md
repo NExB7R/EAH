@@ -53,7 +53,18 @@ These were source inspections, not live request tests. The database-side behavio
 
 The staged migration scopes the legacy owner/admin `FOR ALL` branch policy to `authenticated`, retaining owner and admin checks in both USING and WITH CHECK. Public branch reads remain assigned to the separate non-QA parent visibility policy.
 
-## 3. Workflow and automated checks
+## 3. Production RPC cross-check — read-only
+
+A separate read-only inspection of the live Production SECURITY DEFINER RPCs confirmed an important sequencing dependency for review safety:
+
+- Live `public.reply_to_review(uuid,text)` is executable by `authenticated`. Its current Production body checks that the caller is the business owner, but does not require an approved review, an empty existing reply, or a published non-QA parent.
+- Existing source migration `docs/migrations/2026-12-02-public-search-definer-hardening.sql` replaces this RPC with those approval, single-reply, and published/non-QA checks, while retaining the authenticated self-service RPC grant. The migration is included in the curated Quality Gate SQL sequence before the later review-table ACL/projection migration. It has not been applied to Production.
+- This RPC is a separate database entry point from the PR's updated Server Action. The PR action uses the server-only service client after session, rate-limit, standing, review-state and ownership checks, then performs a compare-and-set update. The review ACL migration removes direct browser table writes but does not itself repair the older Production function body.
+- Live `accept_partner_invitation` and `reject_partner_invitation` also still lack the row-lock/pending-transition guards present in the existing staged migration. The live promo-approval replay and chat creation gaps remain as previously documented.
+
+The 43 authenticated-executable SECURITY DEFINER functions remain a larger item-by-item review set. This targeted inspection is not a claim that every function body has been completely audited. Do not blanket-revoke EXECUTE grants: several are scoped self-service functions, admin wrappers, or bounded public aggregates/search functions.
+
+## 4. Workflow and automated checks
 
 The PR head previously completed:
 
@@ -65,7 +76,7 @@ These checks apply to the recorded PR head, not a future rebased/updated head. R
 
 The PR workflow makes its manual DDL job available from `main` or the dedicated security branch, with four Boolean acknowledgements and the protected `eah-qa-ddl` environment. Do not dispatch this workflow as a connectivity test: it installs pgTAP and applies a curated SQL migration sequence before running tests. Environment required-reviewer configuration and current DB URL secret validity were not inspected.
 
-## 4. Current QA and credential prerequisites
+## 5. Current QA and credential prerequisites
 
 The dedicated `eah-qa` project is ACTIVE_HEALTHY on PostgreSQL 17.12, but it is an empty application database:
 
@@ -77,7 +88,7 @@ The connected Supabase integration can run explicit read-only queries. The owner
 
 No verified private QA backup/restore exists, and no canonical clean-install schema baseline exists. The current 46/47-file workflow patch list is not a clean install bootstrap. Do not apply any migration or run pgTAP yet.
 
-## 5. Decision and next engineering action
+## 6. Decision and next engineering action
 
 **Do not merge PR #72 now.** Its source direction is materially aligned with the identified production gaps, but the branch is 39 commits behind current main and live DB validation has not occurred.
 
@@ -90,6 +101,6 @@ The next engineering sequence is:
 5. Obtain explicit approval for the exact QA-only DDL run, run the protected manual QA job only after all gates are verified, and record real RLS/pgTAP results.
 6. Review Production remediation separately. No Production migration is approved by this PR review.
 
-## 6. Safety record
+## 7. Safety record
 
 No code was changed by this static review. No PR comments/reviews, branch updates, merges, SQL writes, DDL/DML, migrations, extensions, backups, restores, test accounts, fixtures, activities, offers, chats, reviews, uploads, secret edits, hosting settings, billing changes, DNS changes or deployments were performed. Production checks were SELECT-only.
