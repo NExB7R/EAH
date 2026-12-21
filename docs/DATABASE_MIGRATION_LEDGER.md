@@ -1,12 +1,12 @@
 # EAH — Database Migration Ledger
 
-**Reviewed:** 19 December 2026 (QA provisioning state and repository SQL inventory).  
+**Reviewed:** 21 December 2026 (QA catalog recheck and complete recursive Git SQL inventory).  
 **Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
 **Method:** read-only Git-tree/workflow and database-catalog inspection. No production database was changed.
 
-### Current isolated QA environment — 16 December 2026
+### Current isolated QA environment — 21 December 2026
 
-A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region `eu-central-1`, PostgreSQL 17.12) was created and verified `ACTIVE_HEALTHY`. The project-creation cost quote was USD 0/month. Read-only catalog checks found zero public application tables, views, functions, policies, or recorded migrations. pgTAP is available but not installed. No backup artifact or restore drill is verified yet; no DDL, DML, migration, registry, fixture, or seed has been applied. See [QA_PROJECT_BOOTSTRAP_2026-12-16.md](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
+A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region `eu-central-1`, PostgreSQL 17.12) is `ACTIVE_HEALTHY`. Supabase integration read-only SQL on 21 December confirmed zero public application tables, views, routines, sequences or RLS policies, no migration ledger/applied application migrations, zero Auth users/identities and zero Storage buckets/objects. Local `psql` TCP to pooler ports 5432/6543 is unreachable before authentication. No QA backup/restore or clean-install baseline is verified; no DDL, DML, migration, registry, fixture or seed has been applied. See [QA_PROJECT_BOOTSTRAP_2026-12-16.md](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
 
 ## 1. Why this ledger exists
 
@@ -24,11 +24,17 @@ EAH's SQL history is split across two repository paths. CI and QA documentation 
 | docs/seeds/ | 9 | Retired fail-closed seed/cleanup scripts |
 | **Total** | **196** | Complete tracked `.sql` inventory; not proof of applied state |
 
-The CI workflow .github/workflows/quality.yml contains 46 explicitly listed migration files, drawn from both paths and applied with psql to the database supplied through SUPABASE_DB_URL. It does not discover and apply all SQL files in the repository automatically.
+The CI workflow `.github/workflows/quality.yml` contains a curated list of 46 explicitly selected migration/patch files, drawn from both migration paths and applied with `psql` to the database supplied through `SUPABASE_DB_URL`. It does not discover and apply all SQL files automatically, and it assumes the application schema already exists.
 
 The QA runbook docs/qa/README.md contains a separate, ordered 11-step security/fixture boundary sequence, also spanning both directories. One item is explicitly described as proposed-only pending owner approval. This sequence is not a complete application-schema bootstrap.
 
-The Supabase CLI config currently contains project_id = "eah" and PostgreSQL major version 17. It does not define a reconciled baseline or custom migration-path mapping for the two directories.
+The Supabase CLI config currently contains `project_id = "eah"` and PostgreSQL major version 17. It does not define a reconciled baseline or custom migration-path mapping for the two historical directories.
+
+## 2A. Complete SQL inventory snapshot — 21 December 2026
+
+A complete recursive Git tree scan at commit `0dce3e02fb4ba24c5ea1a29318347dafe7b8c53d` returned `truncated=false` and **196 tracked SQL files**: 142 migration-path entries (112 historical `docs/migrations/` + 30 timestamped `web/supabase/migrations/`), 35 SQL test files, and 19 ancillary files (5 QA + 5 rollback + 9 seed/cleanup). All 19 ancillary files were inspected and verified fail-closed with no executable DDL/DML/GRANT/REVOKE tokens after stripping comments and quoted literals.
+
+The 142 migration-path files are not necessarily 142 independently applicable migrations. The historical `docs/migrations/` path is not a canonical CLI chain. Full path, byte size and Git blob ID are recorded in [SQL Baseline Inventory](operations/SQL_BASELINE_INVENTORY_2026-12-21.md).
 
 ## 3. Known applied-state evidence
 
@@ -61,10 +67,10 @@ docs/qa/README.md lists the currently required sequence for public visibility, c
 ## 5. Main risk: fresh-project reproducibility
 
 The split means a new developer cannot safely infer:
-- which of the 141 files form the original schema baseline;
+- which of the 142 migration-path files form the original schema baseline;
 - which older files were applied outside CI or before the current workflow;
 - which files are already represented in the target's supabase_migrations.schema_migrations;
-- whether the 42-file CI sequence is sufficient for an empty project or assumes a pre-existing baseline;
+- whether the 46-file CI patch sequence is sufficient for an empty project (it is not a proven clean-install baseline);
 - which one-off SQL changes exist only in historical records.
 
 This is an open lineage/reproducibility risk, not proof that the current primary database is broken. Do not fix it by moving files, renaming migrations, applying all SQL alphabetically, or running supabase db push against the primary database.
