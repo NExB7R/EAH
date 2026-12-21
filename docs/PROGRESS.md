@@ -5,14 +5,15 @@
 
 ## Current truth
 
-- Remote `main` latest documentation commit: `165404fda43c06a92b972c4291357d402482187e`.
-- Owner last confirmed the local checkout was clean and synchronized to `a53a95d7`; the documentation commits after that mean the local checkout needs one final fast-forward pull.
+- Owner last confirmed local `main` clean and synchronized through `a53a95d7`. Subsequent work on remote `main` has been documentation-only; refresh and fast-forward the local checkout before any new local task.
+- Recent documentation-only work: terminal-first onboarding, current Vercel/launch state, professional neutralization of personal identifiers in project notes, and fail-closed archival of the old demo-cleanup SQL draft.
 - PR #72 remains Draft/open/unmerged. Latest checked PR head `fb7a97e`: Quality Gate, CodeQL, Invariants **SUCCESS**. Quality Gate: **147 test files / 861 tests**, TypeScript, ESLint, Stylelint, Webpack build, changed-file Prettier and production npm audit (**0 vulnerabilities**) passed.
 - Repository-wide Prettier baseline reports **439 legacy files** as informational debt; changed-file formatting remains clean and blocking.
 - RLS/pgTAP and database-security execution remain **SKIPPED / NOT RUN**. This is not a database security pass.
 - Dedicated QA project metadata is ACTIVE_HEALTHY, but its read-only SQL connection attempt failed with PostgreSQL `28P01: password authentication failed`. No database operation followed.
 - QA backup/restore and clean-install schema baseline are unverified. Production retains the inventoried QA/demo data: 50 activities, 10 offers, 50 contact methods, 3 related subscriptions; preserve 10 audit-log rows.
 - Vercel team is already Hobby/free. Project has no Preview deployment, reports `live=false`, has SSO protection enabled, and retains an old READY Production deployment from 14 November 2026 with three Vercel aliases. The source `web/vercel.json` disables all automatic Git deployments.
+- GitHub reports `main` unprotected with no required checks; repository visibility remains Public. Both require owner decisions before broad collaboration/launch.
 - Vercel Hobby is personal/non-commercial. EAH has monetization intent; do not deploy on Hobby without written approval for the exact private staging use or an eligible plan. Preview also lacks a QA-only Service Role key.
 
 ## Next steps, in order

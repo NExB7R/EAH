@@ -13,8 +13,8 @@
 
 ## Source control
 
-- Remote `main` latest docs-only commit: `165404fda43c06a92b972c4291357d402482187e`.
-- Owner's terminal last showed a clean fast-forward through `a53a95d7`; pull the subsequent docs-only commits before the next local task.
+- Owner's terminal last showed a clean fast-forward through `a53a95d7`; remote `main` has since received documentation-only updates. Run a final fetch/status/fast-forward-only pull before the next local task.
+- Recent documentation-only work includes the terminal guide and launch report, professional neutralization of personal identifiers in project notes, and conversion of a historical destructive cleanup SQL file into an exception-only stub.
 - PR #72 is Draft, open and unmerged. Latest checked head `fb7a97e` has Quality Gate, CodeQL and Invariants **SUCCESS**. Its base is the earlier `a38d9a7` main checkpoint; update/reconcile with latest main before any eventual merge.
 - Do not merge PR #72 before QA database baseline, backup/restore and live RLS/pgTAP gates pass.
 
@@ -36,6 +36,7 @@
 
 - Vercel team is already Hobby/free. No Preview deployment exists. The project reports `live=false`, SSO protection is enabled, and one old READY Production deployment from 14 November 2026 remains mapped to three aliases.
 - `web/vercel.json` currently blocks all automatic Git deployments. Do not alter the lock until the plan/policy and QA prerequisites are resolved.
+- GitHub reports `main` unprotected with no required checks; the repository is Public. Configure branch rules and decide visibility before broader collaboration/launch.
 - EAH has ads/paid-package intent. Hobby's personal/non-commercial terms and Vercel's own prototype guidance require written approval for the exact private staging use or an eligible plan before Preview.
 - Preview has QA URL/publishable key/ref allow-list only; the QA Service Role key is missing. Never copy the Production key. Other Preview provider credentials need separate verification.
 - No deployment, billing/plan, secret, environment, alias, domain, DNS or database setting was changed.
