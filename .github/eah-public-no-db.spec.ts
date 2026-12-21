@@ -97,6 +97,53 @@ for (const route of ADDITIONAL_PUBLIC_PAGES) {
   })
 }
 
+test('shared section navigation stays responsive and preserves touch targets', async ({
+  page,
+}) => {
+  const response = await page.goto('/explore', { waitUntil: 'domcontentloaded' })
+  expect(response?.status()).toBe(200)
+
+  const nav = page.getByRole('navigation', { name: 'التنقل بين الأقسام' })
+  await expect(nav).toBeVisible()
+
+  for (const width of [320, 360, 390, 430, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+
+    const metrics = await nav.evaluate((element) => {
+      const firstLink = element.querySelector('a')
+      const label = firstLink?.querySelector('span')
+      const navRect = element.getBoundingClientRect()
+      const itemRect = firstLink?.getBoundingClientRect()
+      const labelStyle = label ? getComputedStyle(label) : null
+
+      return {
+        viewportWidth: document.documentElement.clientWidth,
+        navLeft: navRect.left,
+        navRight: navRect.right,
+        itemWidth: itemRect?.width ?? 0,
+        itemHeight: itemRect?.height ?? 0,
+        labelDisplay: labelStyle?.display ?? 'missing',
+        labelFontSize: labelStyle ? Number.parseFloat(labelStyle.fontSize) : 0,
+      }
+    })
+
+    expect(metrics.navLeft, 'navigation left edge at ' + width + 'px').toBeGreaterThanOrEqual(-1)
+    expect(
+      metrics.navRight,
+      'navigation right edge at ' + width + 'px',
+    ).toBeLessThanOrEqual(metrics.viewportWidth + 1)
+    expect(metrics.itemWidth, 'first navigation target width at ' + width + 'px').toBeGreaterThanOrEqual(44)
+    expect(metrics.itemHeight, 'first navigation target height at ' + width + 'px').toBeGreaterThanOrEqual(44)
+
+    if (width <= 640) {
+      expect(metrics.labelDisplay).toBe('block')
+      expect(metrics.labelFontSize).toBeGreaterThanOrEqual(10)
+    } else {
+      expect(metrics.labelDisplay).toBe('none')
+    }
+  }
+})
+
 test('PWA manifest is served as valid Arabic RTL JSON', async ({ page }) => {
   const response = await page.request.get('/manifest.webmanifest')
 
