@@ -3,19 +3,28 @@
 This is the entry point for every developer and AI session. Read it before changing code.
 Canonical product, permission and security decisions live in the linked documents, not in old chat history.
 
-## Read before work
+## Required session bootstrap — every developer and AI session
 
-1. `docs/PALESTINE_POLICY.md` — mandatory owner policy for Palestine solidarity, boycotts, responsible sourcing and vendor review.
-2. `docs/DEVELOPER_HANDBOOK.md` — practical onboarding, code map, test rules and required hand-off.
-3. `docs/PROJECT_CONTINUITY.md` — account custody, recovery, backup coverage and successor process.
-4. `docs/DEVELOPMENT_GUIDE.md` — architecture, commands, security boundaries, testing and hand-off.
-5. `docs/LOCAL_AGENT_SETUP.md` — safe local Codex CLI setup; reusable EAH workflows live in `.agents/skills/`.
-6. `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md` and `docs/SECURITY.md` — product contracts, roles and permissions.
-7. `docs/CONTEXT_MAP.md` — generated route/component/lib map. Run `npm run context-map` to update it; never edit it by hand.
-8. `docs/ERROR_REGISTER.md`, `docs/PROGRESS.md` and `docs/LAUNCH_CHECKLIST.md` — current debt and recorded decisions. Verify historical notes against code and CI.
-9. `docs/DATABASE_MIGRATION_LEDGER.md` — migration inventory, CI list and fresh-QA lineage gate. Read it before touching SQL or schema.
-10. `docs/STORAGE_AND_MEDIA_ARCHITECTURE.md` — upload, media references, private delivery, provider replacement and safe object lifecycle. Read it before changing file/storage code.
-11. `docs/qa/README.md` and `docs/qa/FIXTURE_COVERAGE.md` — fixture registry and test-data boundaries. All fixture writes, cleanup, Playwright E2E, migrations, Registry DDL and pgTAP must use a dedicated non-production Supabase project. The connected EAH project is categorically forbidden as a QA target; there is no same-project exception. Historical QA records remain read-only.
+1. From the repository root, run node scripts/session-start.mjs. It is a local, read-only Git inspection: it does not fetch, pull, switch branches, stage files, read environment files or contact providers.
+2. Read docs/SESSION_STATE.md. It is the single current operational snapshot for release status, verified evidence, blockers and the next safe task. The live Git HEAD printed by the script takes precedence over any SHA recorded in a document.
+3. Read this AGENTS.md completely before changing code. If the bootstrap reports a non-main branch or a dirty tree, preserve and inspect that state before proceeding; never discard unexplained work.
+4. Read only the domain references required by the task, using the index below. Do not read the entire historical session log or all progress archives as a substitute for checking current code and CI.
+5. Inspect the target files, callers, tests and latest relevant CI on the exact commit. Work directly on main as specified below, with only one writer touching the shared checkout at a time.
+
+docs/SESSION_STATE.md replaces repeated session summaries as the current source of operational truth. docs/HANDOFF.md, docs/PROGRESS.md, docs/DEVLOG.md and docs/ERROR_REGISTER.md preserve decisions and evidence over time; their older snapshots are historical unless explicitly re-verified.
+
+## Read domain references when relevant
+
+- Product and roles: docs/PRODUCT_SPEC.md, docs/ROLES_MATRIX.md.
+- Security and data access: docs/SECURITY.md, docs/DATABASE_RULES.md, docs/STORAGE_AND_MEDIA_ARCHITECTURE.md.
+- Database or migrations: docs/DATABASE_MIGRATION_LEDGER.md, docs/qa/README.md, docs/qa/FIXTURE_COVERAGE.md, and the current QA/launch evidence linked from docs/SESSION_STATE.md.
+- Architecture and code discovery: docs/ARCHITECTURE.md and generated docs/CONTEXT_MAP.md. Never hand-edit the context map.
+- Testing and release: docs/QUALITY_GATES.md, docs/TEST_ENVIRONMENT.md, docs/LAUNCH_CHECKLIST.md and docs/operations/HOSTING_POLICY.md.
+- Provider, purchasing or routing decisions: docs/PALESTINE_POLICY.md before adding, renewing, paying for or routing data through an external provider.
+- Recovery, custody or succession: docs/PROJECT_CONTINUITY.md.
+- UI and brand: docs/SACRED.md, docs/DESIGN_SYSTEM.md, docs/DESIGN_TOKENS.md and docs/HOME_BRIEF_2026_v2.md.
+
+Do not use chat history, an old AI handoff or a date-stamped session note to override the current repository state or the owner-approved rules.
 
 ## Palestine solidarity and responsible sourcing
 

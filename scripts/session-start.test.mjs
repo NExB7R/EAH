@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import {
+  formatReport,
+  getCheckFailures,
+  inspectRepository,
+} from './session-start.mjs'
+
+async function createRepository(branch = 'main') {
+  const root = await mkdtemp(join(tmpdir(), 'eah-session-bootstrap-'))
+  const run = (args) =>
+    execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        GIT_CONFIG_GLOBAL: '/dev/null',
+        GIT_TERMINAL_PROMPT: '0',
+      },
+    }).trim()
+
+  run(['init', '--quiet', '--initial-branch=' + branch])
+  run(['config', 'user.name', 'EAH bootstrap test'])
+  run(['config', 'user.email', 'eah-bootstrap-test@example.invalid'])
+  await writeFile(join(root, 'README.md'), 'temporary local Git test\n')
+  run(['add', 'README.md'])
+  run(['commit', '--quiet', '-m', 'temporary test fixture'])
+  return { root, run }
+}
+
+test('reports local main HEAD and a clean working tree', async (t) => {
+  const repo = await createRepository()
+  t.after(() => rm(repo.root, { recursive: true, force: true }))
+
+  const state = inspectRepository(repo.root)
+
+  assert.equal(state.branch, 'main')
+  assert.match(state.head, /^[0-9a-f]{12}$/)
+  assert.equal(state.dirty, false)
+  assert.equal(state.changedCount, 0)
+  assert.deepEqual(getCheckFailures(state), [])
+  assert.match(formatReport(state), /read-only/i)
+})
+
+test('detects tracked and untracked work without changing it', async (t) => {
+  const repo = await createRepository()
+  t.after(() => rm(repo.root, { recursive: true, force: true }))
+
+  await writeFile(join(repo.root, 'README.md'), 'local edit\n')
+  await writeFile(join(repo.root, 'notes.txt'), 'untracked\n')
+
+  const headBefore = repo.run(['rev-parse', 'HEAD'])
+  const statusBefore = repo.run(['status', '--porcelain=v1', '--untracked-files=normal'])
+  const state = inspectRepository(repo.root)
+  const headAfter = repo.run(['rev-parse', 'HEAD'])
+  const statusAfter = repo.run(['status', '--porcelain=v1', '--untracked-files=normal'])
+
+  assert.equal(state.dirty, true)
+  assert.equal(state.changedCount, 2)
+  assert.ok(getCheckFailures(state).some((failure) => failure.includes('Working tree')))
+  assert.equal(headAfter, headBefore)
+  assert.equal(statusAfter, statusBefore)
+})
+
+test('rejects a non-main branch in check mode', async (t) => {
+  const repo = await createRepository('feature/inspection-only')
+  t.after(() => rm(repo.root, { recursive: true, force: true }))
+
+  const state = inspectRepository(repo.root)
+
+  assert.equal(state.branch, 'feature/inspection-only')
+  assert.ok(getCheckFailures(state).some((failure) => failure.includes('not main')))
+})
+
+test('rejects local commits that differ from the last-fetched upstream', () => {
+  const state = {
+    branch: 'main',
+    dirty: false,
+    upstream: 'origin/main',
+    ahead: 0,
+    behind: 3,
+  }
+
+  assert.ok(getCheckFailures(state).some((failure) => failure.includes('last-fetched upstream')))
+})
+
+test('reports missing upstream without attempting network access', async (t) => {
+  const repo = await createRepository()
+  t.after(() => rm(repo.root, { recursive: true, force: true }))
+
+  const state = inspectRepository(repo.root)
+  const report = formatReport(state)
+
+  assert.equal(state.upstream, null)
+  assert.match(report, /no remote was contacted/i)
+  assert.match(report, /no fetch\/pull/i)
+})

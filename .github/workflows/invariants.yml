@@ -35,6 +35,9 @@ jobs:
       - name: Verify invariants (strict)
         run: node scripts/verify-invariants.mjs --strict
 
+      - name: Verify EAH session bootstrap utility
+        run: node --test scripts/session-start.test.mjs
+
       - name: Report on failure
         if: failure()
         run: |

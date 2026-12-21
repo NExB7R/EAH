@@ -1,3 +1,16 @@
+## 2026-12-21 — Canonical session continuity and modern UI standard
+
+- Confirmed latest GitHub main at 6086c72d9214db824a765a63c8e3627509072ef6. Its 14 commits after source-validation SHA 2bca238 were documentation-only; the latest Full Git History Secret Scan [50810757157](https://github.com/NExB7R/EAH/actions/runs/50810757157) succeeded on the current main history.
+- Identified the operational root cause of repeated session restarts: current-looking state was copied into multiple brief/handoff/progress files, while historical onboarding documents remained discoverable and sometimes contradicted newer evidence.
+- Added a single operational status source (docs/SESSION_STATE.md), a read-only local Git bootstrap utility with regression tests, a mandatory session-bootstrap skill, and a common instruction path through AGENTS.md.
+- Converted NEW_SESSION_BRIEF.md into a short entry pointer; clarified HANDOFF.md and PROGRESS.md as historical evidence archives; updated the AI contract, quick start, documentation index and limitations.
+- Replaced the outdated September 2026 design guide with a 2026/2027 implementation standard that preserves SACRED.md identity values while defining a restrained, fast, accessible and locally Egyptian UI direction.
+- Added a regression test for the bootstrap utility to the Invariants workflow. The new commit's own Quality Gate and Invariants results remain pending until GitHub Actions completes.
+- No UI component or Sacred source file was changed in this continuity/design-system change. No database, secret, billing, provider, hosting, domain or deployment operation occurred.
+- No fake accounts or synthetic persisted test data were created.
+
+---
+
 ## 2026-12-21 — Correct retired SQL block terminators and final CI
 
 - Reviewed all 20 fail-closed SQL stubs (19 ancillary QA/rollback/seed files plus the historical one-off profile migration). The DO blocks raised an exception but lacked a semicolon after END; all 20 now use a syntactically complete END; before the dollar-quote delimiter.

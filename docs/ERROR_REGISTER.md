@@ -1,3 +1,17 @@
+## OPS-SESSION-CONTEXT-DRIFT-01 — 21 December 2026
+
+**Priority: P2 — FIXED IN SOURCE; BOOTSTRAP CI VERIFICATION PENDING.**
+
+- **Symptom:** new coding sessions repeatedly rediscovered the same project state and sometimes treated older SHA/status snapshots as current.
+- **Evidence:** operational facts were duplicated across NEW_SESSION_BRIEF.md, the top of HANDOFF.md, PROGRESS.md, AI_HANDOFF.md, AI_ONBOARDING.md, NEXT_SESSION.md and long session logs. Several current-looking sections referenced earlier heads and different CI run IDs. SESSION_STATE.md did not previously exist as the single operational source.
+- **Root cause:** there was no mandatory, low-cost session bootstrap that reported the actual local branch/HEAD/working-tree state, and no explicit precedence rule separating current state from historical evidence.
+- **Correction:** introduce a read-only scripts/session-start.mjs, native Node regression tests, a mandatory bootstrap skill and one docs/SESSION_STATE.md. Convert NEW_SESSION_BRIEF.md to a pointer; mark HANDOFF.md/PROGRESS.md as evidence archives; update AGENTS.md, AI contract, quick start and documentation index to use the same precedence.
+- **Safety:** the bootstrap must not fetch/pull, switch branches, stage/commit, read environment files, print secrets, contact GitHub/Supabase/Vercel or mutate project state. It reports only local Git metadata; synchronization remains a deliberate separately reviewed action.
+- **Verification:** pending the exact GitHub Actions run for the commit introducing the script and tests. Do not mark this issue VERIFIED until the bootstrap test and applicable source CI actually pass.
+- **Prevention:** every future material status change updates SESSION_STATE.md and its supporting chronological record; old snapshots are explicitly superseded, never silently reused.
+
+---
+
 ## LEGACY-SQL-ROLLBACK-AND-LAUNCH-CHECK-01 — 21 December 2026
 
 **Priority: P1 — RESOLVED IN WORKING TREE; SQL FILES RETIRED FAIL-CLOSED.**
@@ -6,7 +20,7 @@
 - Five old rollback files would re-enable weaker access: public activity reads, older ads INSERT policy, broad anon/authenticated business SELECT, NULL customer order identity, and authenticated-wide profile SELECT.
 - None of the 20 retired SQL files was executed: 19 ancillary QA/rollback/seed files plus the historical docs/migrations/2026-09-25-normalize-profiles.sql one-off. Each is now an exception-only stub with an explicit RETIRED / DO NOT EXECUTE banner and a syntactically complete END;. Historical original content remains in Git history and is not an approved recovery command.
 - Regression coverage in `web/scripts/seed-qa-accounts.disabled.test.mjs` (run by `qa:test`) verifies eight targeted paths contain `RAISE EXCEPTION`, including the historical one-off migration and no executable DDL, DML, GRANT or REVOKE statements. The first CI attempt (`50802177831`) correctly caught a test-scanner false positive because the forbidden word `grant` appeared in the exception message; the scanner now strips SQL comments and single-quoted string literals before checking executable text.
-- Final verification after the END; syntax correction: Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297) **SUCCESS**; QA safety 61/61, DB target guard 8/8, SQL scanner 11/11 and 147 files / 859 unit tests passed. CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234) and full-history Gitleaks [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463) also succeeded (5,004 commits / 14.07 MB; no leaks).
+- Final verification after the END; syntax correction: Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297) **SUCCESS**; QA safety 61/61, DB target guard 8/8, SQL scanner 11/11 and 147 files / 859 unit tests passed. CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234) and full-history Gitleaks [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347) also succeeded (4,991 commits / 14.06 MB; no leaks).
 - **Prevention:** do not restore these statements or run them from Git history. Any required rollback needs a new forward-safe recovery plan, exact target review and owner approval; never roll back to weaker security policies.
 - No database operations or data changes occurred.
 

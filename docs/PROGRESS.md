@@ -1,52 +1,22 @@
-# EAH — Progress (current status)
+# EAH — Progress and Verification Archive
 
-**Last verified:** 21 December 2026  
-**Release decision:** **NO-GO** — no first real activity, Production migration, or public launch yet.
+> **Live operational state:** docs/SESSION_STATE.md. This file is a chronological evidence archive. Older "current truth" sections and dated SHA snapshots below are historical checkpoints and must not be treated as the live state for a new session.
 
-## Current truth
+**Latest snapshot checked:** 21 December 2026  
+**Verified GitHub main at snapshot:** 6086c72d9214db824a765a63c8e3627509072ef6  
+**Release decision:** **NO-GO**.
 
-## SQL inventory and clean-install gap — 21 December 2026
+The latest application/source validation checkpoint is 2bca238:
+- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297).
+- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254).
+- Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352).
+- Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234).
 
-- Current complete Git tree contains 196 SQL files: 112 historical files in `docs/migrations/`, 30 timestamped source migrations, 35 SQL tests, and 20 retired fail-closed SQL scripts (19 QA/rollback/seed plus one profile one-off). The 142 migration-path entries are not a canonical chain.
-- The 46-file CI hardening list and 11-step QA security sequence assume an existing schema. No clean-install baseline, verified QA backup or restore drill exists. See `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` and `docs/DATABASE_MIGRATION_LEDGER.md`.
+The 14 commits after that checkpoint through 6086c72 were documentation-only. Full Git History Secret Scan [50810757157](https://github.com/NExB7R/EAH/actions/runs/50810757157) passed on the current main head.
 
-## Conditional private-schema API gate — 21 December 2026
+Quality/build/source gates passed. RLS/pgTAP was **SKIPPED / NOT RUN**; no live database pass is claimed. QA backup/restore and clean schema baseline remain unresolved. Vercel Preview, Production migration, cleanup and launch remain blocked by SESSION_STATE.md.
 
-- Production grants authenticated USAGE on `private` and EXECUTE on two identity-parameter helper functions. Supabase does not expose custom schemas through Data API unless explicitly added; Production Exposed Schemas configuration was not verified.
-- Verify `private` is absent from API → Exposed schemas before launch. No grants or settings changed. See `PRIVATE-SCHEMA-API-EXPOSURE-REVIEW-01`.
-
-## QA connectivity recheck — 21 December 2026
-
-- Owner-confirmed local `psql` cannot reach the shared pooler on TCP 5432 or 6543. Network Restrictions allow all IPs; DNS works; HTTPS 443 responds. Do not reset the database password again for this TCP timeout.
-- Supabase integration read-only SQL succeeds against `eah-qa`: PostgreSQL 17.12, no application objects/RLS policies/migration ledger, zero Auth users/identities and Storage buckets/objects.
-- This is useful for safe catalog review but not a native `pg_dump` or verified backup. QA backup/restore and canonical schema baseline remain blockers; no migrations or pgTAP.
-- Exact evidence: [QA connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md).
-
-
-
-## Latest verified main checks — 21 December 2026
-
-- Latest source/test checkpoint covered by Quality Gate: 2bca238ea619bfb923747a5499640e5529ac449f. Subsequent main updates are docs-only. Owner last confirmed local main at ece69a30; pull remote updates before further terminal work.
-- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, npm audit production (0 vulnerabilities), Knip and jscpd passed.
-- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234), Full Git History Secret Scan [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): **SUCCESS**. Gitleaks checked 5,004 commits / 14.07 MB, no leaks.
-- Twenty historical SQL scripts are now fail-closed with valid END; blocks; eight targeted paths are covered by QA safety regression tests. None was executed; originals remain in Git history only.
-- Vercel recheck: Hobby/free, live=false, zero Preview deployments; old READY Production artifact from 14 Nov 2026 remains. Preview has QA URL/publishable key/ref only; no QA Service Role key. No deployment or setting changed.
-- RLS/pgTAP remains **SKIPPED / NOT RUN**. QA backup/restore and clean-install schema baseline remain unverified. PR #72 remains Draft/unmerged.
-
-
-
-## Next steps, in order
-
-1. Owner updates the local Git checkout to the latest docs commit before the next terminal task.
-2. Establish a private/encrypted `pg_dump` path; the Supabase integration already provides read-only catalog access.
-3. Verify private QA backup and restore.
-4. Reconcile a reproducible clean-schema baseline and migration order.
-5. Apply reviewed changes to QA only and run real catalog/RLS/pgTAP tests.
-6. Review Production remediation and QA-data cleanup with a current backup and exact approval.
-7. Resolve commercial Vercel eligibility and QA-only Preview secrets; keep Production disabled.
-8. Run one private Preview, visual/functional QA, first real activity, then public-launch decision.
-
-**Current operator entry point:** `docs/OWNER_WORKING_GUIDE.md` and `docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`.
+The following historic checkpoints are retained for traceability and should be read only when their specific incident, decision or code change is relevant.
 
 ---
 

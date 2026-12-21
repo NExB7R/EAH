@@ -1,82 +1,45 @@
-# EAH — Developer Handoff (current)
+# EAH — Developer Handoff Archive
 
-## Retired historical SQL — 21 December 2026
+> **Current operational state:** docs/SESSION_STATE.md is the only current status snapshot. This file preserves detailed handoff evidence and historical checkpoints; do not treat older "current" headings below as newer than the live state file.
 
-- The two legacy `docs/qa/verify-launch*.sql` files, five `docs/rollback/*.sql` downgrade files, and one historical profile one-off are now exception-only stubs. In total, 20 SQL files are retired.
-- The old launch checks depended on prohibited synthetic records. The rollback files deliberately reopened weaker access controls. Their original text remains in Git history but is not an executable recovery path.
-- `qa:test` explicitly guards eight retired paths; all 20 stubs now contain a valid END; terminator. No SQL was run.
+**Snapshot basis:** 21 December 2026 — GitHub main at 6086c72d9214db824a765a63c8e3627509072ef6.  
+**Release decision:** **NO-GO**.
 
-**Last verified:** 21 December 2026  
-**Release status:** **NO-GO**.
+## Latest source validation
 
-## Latest QA connectivity finding — 21 December 2026
+- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA fixture/target/scanner checks, Unit Tests, production-only npm audit, Knip and jscpd passed on source SHA 2bca238.
+- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), and Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234) passed on the same source checkpoint.
+- Full Git History Secret Scan [50810757157](https://github.com/NExB7R/EAH/actions/runs/50810757157) completed successfully on main at 6086c72.
+- The 14 commits between 2bca238 and 6086c72 were documentation-only. The source-validation evidence remains applicable to application/source code.
 
-- The owner’s local PostgreSQL TCP path is blocked/unreachable on pooler ports 5432 and 6543. DNS/HTTPS work; Supabase Network Restrictions allow all addresses. Do not repeat password resets or ask for a mobile hotspot test.
-- Supabase integration provides working read-only SQL against `eah-qa`. The application schema is empty: no public application objects, RLS policies, migration ledger, Auth users or Storage content.
-- Keep QA writes and migrations blocked. Backup/restore is still not verified; the existing `qa:backup:prelaunch` script is scoped to the primary EAH project and must not be used for QA.
-- Read [the connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md) before proceeding.
+**RLS/pgTAP was SKIPPED / NOT RUN.** The separate database-security report job succeeded only in reporting that database tests were not run. No database security pass is claimed.
 
-## Conditional private-schema API gate — 21 December 2026
+## Current blockers
 
-- Production catalog shows authenticated USAGE and EXECUTE grants on two `private` helper functions that accept a user UUID parameter. Direct Data API exposure is not confirmed.
-- Verify that `private` is absent from Production **API → Exposed schemas** before launch. Supabase's default exposes `public`; custom schemas require explicit exposure. No grants or dashboard settings were changed.
-- See `PRIVATE-SCHEMA-API-EXPOSURE-REVIEW-01` in the Error Register.
+1. QA backup/restore and a canonical clean-install schema baseline are absent; the QA application schema is empty. The 196-file SQL inventory is not a bootstrap order.
+2. QA RLS/pgTAP has not run. No QA or Production migrations/DDL/DML were performed.
+3. Production private-schema API exposure setting is unverified; confirm it is not exposed before launch.
+4. PR #72 is still Draft/unmerged and diverged from main; reconcile against the current base and rerun all applicable checks before considering a merge.
+5. Vercel Hobby is not approved for EAH's commercial intent. No Preview deployment; QA Preview Service Role credential is missing. Keep hosting locks and credentials unchanged.
+6. Production cleanup is not approved. Preserve existing QA/demo-related activities, offers, contact methods, subscriptions and audit-log history until there is a separate reviewed recovery and cleanup plan.
+7. Repository visibility is Public and main is unprotected; these are owner decisions.
 
-## Latest PR #72 review — 21 December 2026
+## Safe continuation
 
-- Draft PR #72 source changes were statically reviewed. Four SQL migrations target business-media browser writes, chat/message column writes, review-table projection/ACLs, and branch-owner policy scope. Public review display goes through a privacy-aware server projection; the existing trigger enforces delivered-order review eligibility and derives quality metadata.
-- PR branch is **39 commits behind** current `main` and diverged from it. Keep it Draft; update/review/retest before any merge. Its previous Quality Gate, CodeQL and Invariants results do not validate a future synced head.
-- RLS/pgTAP remains SKIPPED / NOT RUN; no migration applied. Read [PR #72 static review](./operations/PR_72_STATIC_REVIEW_2026-12-21.md).
+- Start every session with node scripts/session-start.mjs, then read AGENTS.md and docs/SESSION_STATE.md.
+- For design work, use docs/DESIGN_SYSTEM.md, docs/DESIGN_TOKENS.md, docs/SACRED.md and generated docs/CONTEXT_MAP.md.
+- Continue with bounded, source-reviewed changes and focused tests. Use GitHub Actions for expensive builds; do not repeat local build attempts that previously failed with SIGILL.
+- No fake Auth accounts or synthetic persisted records. No Production SQL, deployment, secrets, billing, domains/DNS or host setting changes without exact approval.
 
-## Start here
+## Frequently used references
 
-- [Owner terminal guide](./OWNER_WORKING_GUIDE.md)
-- [Launch-readiness report](./operations/LAUNCH_READINESS_STATUS_2026-12-21.md)
-- [Vercel Preview setup](./operations/VERCEL_PREVIEW_SETUP_2026-12-16.md)
-- [Hosting/release policy](./operations/HOSTING_POLICY.md)
-- [Project instructions](../AGENTS.md)
-
-## Source control
-
-## Latest verified main checks — 21 December 2026
-
-- Latest source/test checkpoint covered by Quality Gate: 2bca238ea619bfb923747a5499640e5529ac449f. Subsequent main updates are docs-only. Owner last confirmed local sync at ece69a30; pull subsequent remote updates before further terminal work.
-- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL scanner regression **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
-- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234), and Full Git History Secret Scan [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): **SUCCESS**. Gitleaks scanned 5,004 commits / 14.07 MB with no leaks.
-- Twenty historical SQL files are retired fail-closed (19 QA/rollback/seed plus one fixed-test-role profile one-off); eight targeted paths are covered by regression tests. All twenty have valid `END;` terminators. No SQL was run.
-- Vercel team Hobby/free; live=false; filtered Preview query returned zero deployments. Old READY Production artifact from 14 Nov 2026 remains. Preview lacks a QA Service Role key; never copy Production key.
-- QA application schema remains empty. Backup/restore and canonical schema baseline are not verified. RLS/pgTAP is **SKIPPED / NOT RUN**; PR #72 remains Draft/unmerged.
-- No DB writes, migrations, deployments, secret edits, billing, domains or hosting changes occurred.
-
-
-
-## Verified quality
-
-- 147 test files / 861 tests passed on the older PR #72 head (separate from the current-main 859-test Quality Gate).
-- TypeScript, ESLint, Stylelint, Webpack Build, changed-file Prettier, production npm audit (0 vulnerabilities), Knip and jscpd passed.
-- Full-repository Prettier baseline: 439 existing legacy files; informational only. Changed-file formatting is blocking and passed.
-- RLS/pgTAP: **SKIPPED / NOT RUN**. Do not report a live database security pass.
-
-## Database and data protection
-
-- QA project metadata is ACTIVE_HEALTHY. Supabase integration read-only SQL now succeeds; native local `psql` is blocked before authentication because TCP 5432/6543 are unreachable from the owner's current network.
-- QA backup/restore and clean-install schema baseline remain unverified. The complete tree has 196 SQL files (142 migration-path entries, 35 tests, 20 retired stubs: 19 ancillary plus one historical profile one-off); this is not a safe alphabetical bootstrap. See `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md`.
-- Production has 50 synthetic QA activities, 10 offers, 50 contact methods, 3 related subscriptions and 10 audit-log records that must be preserved during any approved cleanup.
-- No fake Auth accounts, synthetic persisted records, database writes, migrations, cleanup or Storage uploads have been created during these checks.
-
-## Hosting and release
-
-- Vercel team is already Hobby/free. No Preview deployment exists. The project reports `live=false`, SSO protection is enabled, and one old READY Production deployment from 14 November 2026 remains mapped to three aliases.
-- `web/vercel.json` currently blocks all automatic Git deployments. Do not alter the lock until the plan/policy and QA prerequisites are resolved.
-- GitHub reports `main` unprotected with no required checks; the repository is Public. Configure branch rules and decide visibility before broader collaboration/launch.
-- Reviewed current docs have been neutralized; historical commits remain unchanged. The app's named signature remains in UI components pending explicit brand direction.
-- EAH has ads/paid-package intent. Hobby's personal/non-commercial terms and Vercel's own prototype guidance require written approval for the exact private staging use or an eligible plan before Preview.
-- Preview has QA URL/publishable key/ref allow-list only; a fresh Vercel metadata query confirms the QA Service Role key is missing and the Production key is Production-scoped only. Never copy the Production key. Other Preview provider credentials need separate verification.
-- No deployment, billing/plan, secret, environment, alias, domain, DNS or database setting was changed.
-
-## Next safe action
-
-Before the next terminal task, fast-forward local `main`; Supabase integration read-only catalog access is working. Next, establish a private/encrypted `pg_dump` path and verify QA backup/restore before any schema work.
+- Owner terminal guide: docs/OWNER_WORKING_GUIDE.md
+- Launch-readiness report: docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md
+- QA connectivity recheck: docs/operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md
+- SQL baseline inventory: docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md
+- PR #72 static review: docs/operations/PR_72_STATIC_REVIEW_2026-12-21.md
+- Hosting policy: docs/operations/HOSTING_POLICY.md
+- Project instructions: AGENTS.md
 
 ---
 

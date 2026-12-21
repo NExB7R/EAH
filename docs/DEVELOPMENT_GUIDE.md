@@ -1,6 +1,13 @@
 # EAH — Development guide and hand-off
 
-> Last reviewed: 13 December 2026. Verify the current branch, CI runs and provider state before acting.
+> Last reviewed: 21 December 2026. Verify the current branch, CI runs and provider state before acting.
+
+## Session continuity (mandatory)
+
+- Start with node scripts/session-start.mjs, then read AGENTS.md and docs/SESSION_STATE.md.
+- SESSION_STATE.md is the single current operational snapshot. A SHA in documentation is a dated fact; the live Git HEAD and current CI evidence take precedence.
+- Do not restart discovery from zero or reread the full historical session log. Read the smallest relevant source-of-truth documents for the task.
+- Update the state snapshot and evidence logs when a task changes the next safe action or verified status. Preserve history; explicitly supersede stale snapshots.
 
 ## 1. Product contract
 
