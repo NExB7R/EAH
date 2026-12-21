@@ -160,7 +160,7 @@ EAH/
 | المشكلة | الحالة |
 |---------|--------|
 | AI models deprecation | محمي بـ test |
-| Vercel Git integration | شغال |
+| Vercel Git integration | مقفول حاليًا؛ راجع `docs/operations/HOSTING_POLICY.md` |
 | ads FK ambiguity | fixed |
 | announcements RLS | fixed |
 | Build (Turbopack/Serwist) | --webpack |
