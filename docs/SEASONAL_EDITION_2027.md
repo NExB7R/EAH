@@ -47,9 +47,19 @@ The server-only `EAH_SEASONAL_EDITION` environment override is currently passed 
 
 The admin form currently writes `seasonal_edition_mode` into `app_settings` through the existing authenticated admin action, Zod validation, service-side write and audit log. `site-settings.ts` also parses the stored value.
 
-However, the current public home page calls `resolveSeasonalEdition` with `process.env.EAH_SEASONAL_EDITION ?? 'auto'`; it does not pass the stored `seasonal_edition_mode` from `app_settings`. Therefore the saved admin selection is **not yet connected to the public seasonal resolver**. The UI control must not be described as an effective live schedule control until this gap is resolved and tested.
+There are currently **two separate integration defects**:
 
-The required integration touches `web/app/page.tsx`, which is listed as a protected file in `docs/SACRED.md`. Do not edit it without the specific owner approval required by `AGENTS.md` and `SACRED.md`. A future change must preserve server-side authorization, the super-admin-only preview rule, environment override precedence (or document a deliberate replacement), safe defaults when settings are unavailable, and revalidation behavior.
+1. The public home page calls `resolveSeasonalEdition` with `process.env.EAH_SEASONAL_EDITION ?? 'auto'`; it does not pass the stored `seasonal_edition_mode` from `app_settings`. The saved admin selection is therefore **not connected to the public seasonal resolver**.
+2. The admin form emits links as `/?season=<edition-id>`, but the home page reads `campaignPreview`, not `season`. In addition, the home page only calls `getUserSession()` for `ramadan-2027` and `eid-fitr-2027`; the other five catalog entries cannot reach the resolver's super-admin preview check through the current page flow. The seven seasonal preview links are therefore not all functional.
+
+Do not describe the admin control as a live schedule or any of the seven preview links as working until both defects are resolved and tested.
+
+The required integration touches `web/app/page.tsx`, which is listed as a protected file in `docs/SACRED.md`. Do not edit it without the specific owner approval required by `AGENTS.md` and `SACRED.md`. A future approved change must:
+- Read only the typed `seasonal_edition_mode` value through a narrow server-only accessor; never pass unrelated settings or secrets to the public page.
+- Preserve the server-only `EAH_SEASONAL_EDITION` override precedence (or document an intentional replacement), safe fallback to `auto` when settings are unavailable, and `site-settings` cache invalidation on admin save.
+- Use one canonical query parameter (`campaignPreview`) and authorize preview only after a server-verified `super_admin` session for **all seven valid edition IDs**.
+- Add tests for all seven preview IDs, non-admin/null roles, invalid IDs, override precedence, cached settings refresh and safe failure behavior.
+- Keep `qaPreview=1` and campaign preview authorization completely separate; seasonal previews must not enable QA activities or offers.
 
 ## 5. Content and presentation safeguards
 
