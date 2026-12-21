@@ -1,3 +1,11 @@
+## Latest QA connectivity recheck — 21 December 2026
+
+- Local `psql` TCP to shared pooler ports 5432 and 6543 is NOT REACHABLE; DNS and HTTPS work. Network Restrictions allow all IP addresses. Do not reset the password again or request hotspot testing.
+- Supabase integration SQL succeeds read-only against QA: Postgres 17.12; empty public application schema; no migration ledger; zero Auth users/identities and Storage buckets/objects.
+- QA has no applied migrations. Backup/restore and canonical schema baseline are still missing. No DDL/DML/migration/pgTAP may run.
+- `qa:backup:prelaunch` is restricted in code to the primary EAH project and is not the QA backup path.
+- Full evidence: [QA connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md).
+
 ## Latest verified main checks — 21 December 2026
 
 - Current documentation-only main checkpoint before this update: `0267bab4229c7fe88fa676481849010148d8f77a`.
