@@ -53,7 +53,7 @@ EAH is maintained by the owner with one primary AI coding assistant. Keep the wo
 - Work in one reviewable task at a time. Prefer the smallest safe patch; do not combine an unrelated UI change with database/security changes.
 - When local tooling is unavailable, use GitHub Actions or repository inspection where valid. A skipped or unavailable test remains unverified; never replace it with an assumption.
 - The owner provides a screenshot or runs a manual step only when the task needs access to a real device, local environment or account permission the assistant does not have.
-- End every task with the exact SHA, changed files, tests and results, unverified parts, blockers and next single task. Update `PROGRESS.md` and `ERROR_REGISTER.md` when the work changes project status.
+- End every task with the exact SHA, changed files, tests and results, unverified parts, blockers and next single task. Update `SESSION_STATE.md` when verified status or the next safe task changes; add chronological evidence to `DEVLOG.md`, and add an `ERROR_REGISTER.md` entry for material defects or risks.
 
 This section implements the owner-confirmed direct-`main` operating mode in `AGENTS.md`; it does not override its safety or approval boundaries.
 
@@ -63,8 +63,8 @@ Do not wait for the owner to request documentation. At the end of any task that 
 
 1. Add a dated, uniquely identified entry to `docs/ERROR_REGISTER.md` when there is a defect, incident, risk, failed approach or important diagnostic lesson. State severity and whether the issue is open, fixed in source, runtime-verified, blocked, or an expected provider skip.
 2. Add the chronological change, fix, temporary mitigation/revert and evidence to `docs/DEVLOG.md`.
-3. Update `docs/PROGRESS.md` with the current status and remaining blockers.
-4. Update `docs/HANDOFF.md` and `docs/NEW_SESSION_BRIEF.md` when the result changes the next safe action or the context a new session needs.
+3. Update `docs/SESSION_STATE.md` with the current verified status, blockers and one next safe task whenever they change.
+4. Preserve dated evidence in `docs/DEVLOG.md` and incidents in `docs/ERROR_REGISTER.md`. Keep `PROGRESS.md` and `HANDOFF.md` as archives; do not duplicate the live state into each one.
 5. Promote repeated lessons into `AGENTS.md` and this guide as explicit prevention rules.
 
 Every record should make it possible for a new maintainer to answer: what happened, how it was detected, what the evidence proves, what the root cause was (or what remains a hypothesis), what was changed, what must not be repeated, how the fix was verified, and what remains unverified. Include exact SHAs and CI/deploy IDs where available. Preserve old evidence and mark it superseded rather than erasing it. Never copy secrets or private credential values into logs.

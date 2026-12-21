@@ -36,7 +36,7 @@
 | البند | القيمة |
 |-------|--------|
 | **الإصدار** | v1.0.0 |
-| **آخر commit** | شوف `PROGRESS.md` |
+| **آخر commit محلي** | شغّل `node scripts/session-start.mjs` |
 | **الاستضافة** | الحالة الحالية في `docs/operations/HOSTING_POLICY.md`؛ الروابط القديمة ليست دليلًا على نشر حي |
 | **الفرع** | main |
 | **الجهاز** | SIGILL (ممنوع build محلي) |
@@ -90,7 +90,7 @@ EAH/
   │   ├── CONTEXT_MAP.md     ← auto-generated
   │   ├── AI_CONTRACT.md
   │   ├── LESSONS.md
-  │   ├── PROGRESS.md        ← commit + version
+  │   ├── SESSION_STATE.md   ← الحالة التشغيلية الحالية
   │   └── ...
   ├── web/               ← Next.js 16
   │   ├── app/           ← 90 route
@@ -190,7 +190,7 @@ EAH/
 6. النشر التلقائي على Vercel مقفول. لا تفعّله ولا تنشئ Preview قبل إغلاق شروط الخطة التجارية وجاهزية QA والموافقة الصريحة.
 
 تحديث الوثائق:
-- كود اتغير → SESSION_LOG.md + PROGRESS.md
+- كود اتغير → DEVLOG.md + SESSION_STATE.md عند تغير الحالة
 - feature → CHANGELOG.md
 - bug → LESSONS.md
 - migration → docs/migrations/
@@ -225,8 +225,8 @@ EAH/
 
 ## 12. الحالة الأخيرة
 
-هذا القسم تاريخي من 2026-10 ولا يصف حالة الإطلاق الحالية. راجع `docs/NEW_SESSION_BRIEF.md` و`docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md` لمعرفة المهام والاختبارات الحالية.
+هذا القسم تاريخي من 2026-10 ولا يصف حالة الإطلاق الحالية. راجع `docs/SESSION_STATE.md` للحالة والمهام والاختبارات الحالية، ثم افتح تقارير التشغيل المرتبطة عند الحاجة إلى الدليل التفصيلي.
 
 ---
 
-هذا مستند تاريخي مساعد. تعليمات التشغيل الحالية في `AGENTS.md` و`docs/NEW_SESSION_BRIEF.md`.
+هذا مستند تاريخي مساعد. تعليمات التشغيل الحالية في `AGENTS.md` والحالة الحالية في `docs/SESSION_STATE.md`.
