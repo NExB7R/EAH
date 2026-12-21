@@ -10,6 +10,12 @@
 - Keep QA writes and migrations blocked. Backup/restore is still not verified; the existing `qa:backup:prelaunch` script is scoped to the primary EAH project and must not be used for QA.
 - Read [the connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md) before proceeding.
 
+## Latest PR #72 review — 21 December 2026
+
+- Draft PR #72 source changes were statically reviewed. Four SQL migrations target business-media browser writes, chat/message column writes, review-table projection/ACLs, and branch-owner policy scope. Public review display goes through a privacy-aware server projection; the existing trigger enforces delivered-order review eligibility and derives quality metadata.
+- PR branch is **39 commits behind** current `main` and diverged from it. Keep it Draft; update/review/retest before any merge. Its previous Quality Gate, CodeQL and Invariants results do not validate a future synced head.
+- RLS/pgTAP remains SKIPPED / NOT RUN; no migration applied. Read [PR #72 static review](./operations/PR_72_STATIC_REVIEW_2026-12-21.md).
+
 ## Start here
 
 - [Owner terminal guide](./OWNER_WORKING_GUIDE.md)
