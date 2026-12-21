@@ -168,6 +168,15 @@ test('shared section navigation stays responsive and preserves touch targets', a
         itemHeight: itemRect?.height ?? 0,
         labelDisplay: labelStyle?.display ?? 'missing',
         labelFontSize: labelStyle ? Number.parseFloat(labelStyle.fontSize) : 0,
+        sectionLabels: Array.from(element.children).map((item) => {
+          const itemLabel = item.querySelector('span')
+          const itemStyle = itemLabel ? getComputedStyle(itemLabel) : null
+          return {
+            display: itemStyle?.display ?? 'missing',
+            fontSize: itemStyle ? Number.parseFloat(itemStyle.fontSize) : 0,
+            fits: itemLabel ? itemLabel.scrollWidth <= itemLabel.clientWidth : false,
+          }
+        }),
       }
     })
 
@@ -181,7 +190,13 @@ test('shared section navigation stays responsive and preserves touch targets', a
 
     if (width <= 640) {
       expect(metrics.labelDisplay).toBe('block')
-      expect(metrics.labelFontSize).toBeGreaterThanOrEqual(10)
+      expect(metrics.labelFontSize).toBeGreaterThanOrEqual(11)
+    expect(metrics.sectionLabels).toHaveLength(8)
+    for (const [index, label] of metrics.sectionLabels.entries()) {
+      expect(label.display, 'section label display ' + index + ' at ' + width + 'px').toBe('block')
+      expect(label.fontSize, 'section label font size ' + index + ' at ' + width + 'px').toBeGreaterThanOrEqual(11)
+      expect(label.fits, 'section label must not truncate ' + index + ' at ' + width + 'px').toBe(true)
+    }
     } else {
       expect(metrics.labelDisplay).toBe('none')
     }
