@@ -1,3 +1,14 @@
+## 2026-12-21 — Mobile dock readability and compositing refinement verified
+
+- Refined `web/components/mobile-app-navigation.module.css`: mobile labels now use a readable 0.7rem scale (0.69rem at very narrow widths), and the fixed dock uses the existing opaque surface token instead of a 22px backdrop blur. This reduces continuous compositing work on mobile while retaining EAH's dark visual surface, spacing, focus and short transitions.
+- Extended the no-database Playwright responsive-shell test to check the five public mobile-dock controls at 320, 360, 390, 430 and 768 CSS-pixel widths: each target is at least 44px, each label is at least 11px and fits without horizontal clipping, the dock remains within the viewport, and it is hidden at 1280px.
+- Corrected the product-spec description of shell visibility: mobile dock is hidden on /auth and /businesses/*; activity details use FixedCta at the bottom and EAH AI remains available above it; role-aware admin and seller destinations remain in their respective workspaces.
+- Verified on `61f776e17f9605548fc7e1ee4202e817e8ebab9d`: Quality Gate [50815223604], Public UI Smoke [50815223385] (**24/24**), CodeQL [50815223476], Invariants [50815223429], Context Map [50815223605] and Full Git History Secret Scan [50815225371] all succeeded.
+- Quality Gate reported **148 test files / 862 unit tests passed**, Webpack production build success and zero reported dependency vulnerabilities. The five session-bootstrap tests also remained green in Invariants.
+- RLS/pgTAP remained **SKIPPED / NOT RUN**. No database writes, deployments, environment/secret, hosting, billing, domain or DNS changes occurred.
+
+---
+
 ## 2026-12-21 — Verified session continuity, responsive shared UI and LCP priority
 
 - Established docs/SESSION_STATE.md as the single live operational snapshot and node scripts/session-start.mjs as a read-only local Git bootstrap. The helper checks branch, HEAD, cleanliness and last-fetched upstream divergence without network access, mutation or secret-file reads.

@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 21 December 2026  
-**Snapshot basis:** GitHub main 199c27cd4fff97e0e4312fa33ea7041b6983fbb3 (documentation snapshot); latest application/UI code validation is ac60ad7c952557b674bce5efb472c4b66ddd8058. Subsequent changes to this state file are documentation-only.  
+**Snapshot basis:** GitHub main 61f776e17f9605548fc7e1ee4202e817e8ebab9d (latest verified application/UI code). Any later documentation-only descendants do not alter this application-code evidence.  
 **Release decision:** **NO-GO** — no first real activity, Production migration, public launch or Vercel Preview.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
@@ -24,26 +24,27 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 
 ## 2. Latest verified source and CI snapshot
 
-The latest application/UI code checkpoint is ac60ad7c952557b674bce5efb472c4b66ddd8058. Documentation-only descendants through 199c27c do not change application runtime code. The source and browser evidence below therefore applies to the current application code.
+The latest application/UI code checkpoint is 61f776e17f9605548fc7e1ee4202e817e8ebab9d.
 
 | Gate | SHA covered | Run | Result |
 |---|---|---:|---|
-| Quality Gate | ac60ad7 | [50813694028](https://github.com/NExB7R/EAH/actions/runs/50813694028) | **SUCCESS** |
-| Public UI Smoke (no DB) | ac60ad7 | [50813694085](https://github.com/NExB7R/EAH/actions/runs/50813694085) | **SUCCESS — 24/24** |
-| CodeQL | ac60ad7 | [50813694280](https://github.com/NExB7R/EAH/actions/runs/50813694280) | **SUCCESS** |
-| Invariants + session bootstrap tests | ac60ad7 | [50813694030](https://github.com/NExB7R/EAH/actions/runs/50813694030) | **SUCCESS** |
-| Context Map | ac60ad7 | [50813694100](https://github.com/NExB7R/EAH/actions/runs/50813694100) | **SUCCESS** |
-| Full Git History Secret Scan | ac60ad7 | [50813694072](https://github.com/NExB7R/EAH/actions/runs/50813694072) | **SUCCESS** |
+| Quality Gate | 61f776e | [50815223604](https://github.com/NExB7R/EAH/actions/runs/50815223604) | **SUCCESS** |
+| Public UI Smoke (no DB) | 61f776e | [50815223385](https://github.com/NExB7R/EAH/actions/runs/50815223385) | **SUCCESS — 24/24** |
+| CodeQL | 61f776e | [50815223476](https://github.com/NExB7R/EAH/actions/runs/50815223476) | **SUCCESS** |
+| Invariants + session bootstrap tests | 61f776e | [50815223429](https://github.com/NExB7R/EAH/actions/runs/50815223429) | **SUCCESS** |
+| Context Map | 61f776e | [50815223605](https://github.com/NExB7R/EAH/actions/runs/50815223605) | **SUCCESS** |
+| Full Git History Secret Scan | 61f776e | [50815225371](https://github.com/NExB7R/EAH/actions/runs/50815225371) | **SUCCESS** |
 
-Quality Gate passed TypeScript, ESLint, changed-file Prettier, Stylelint, the Webpack production build, Unit Tests, production dependency audit, Knip and jscpd. The recorded run reports **148 test files / 862 tests passed**, with **0 reported dependency vulnerabilities**. The repository-wide formatting backlog and existing lint warnings remain informational/non-blocking; changed files passed their blocking checks.
+Quality Gate passed TypeScript, ESLint, changed-file Prettier, Stylelint, the Webpack production build, Unit Tests, production dependency audit, Knip and jscpd. The run reports **148 test files / 862 tests passed**, with **0 reported dependency vulnerabilities**. The repository-wide formatting backlog and pre-existing lint warnings remain informational/non-blocking; changed files passed their blocking checks.
 
-The no-database browser workflow passed **24/24** public route and responsive-shell checks. The shared section navigation was checked at **320, 360, 390, 430, 768 and 1280 CSS pixels**, including viewport boundaries, 44px minimum touch targets and mobile label visibility. The shared header's above-the-fold EAH wordmark was changed to eager/high-priority loading; the browser test verifies both attributes. This is automated route/responsive smoke evidence, not a claim of full manual pixel-by-pixel visual QA.
+The no-database Playwright workflow passed **24/24** public route and responsive-shell checks. The responsive shared-navigation test now also verifies the bottom mobile dock at **320, 360, 390, 430 and 768 CSS pixels**: five destination controls remain within the viewport, touch targets are at least 44px, labels are at least 11px and not clipped; the dock is hidden at 1280px. It also continues to check the section-nav layout at 320/360/390/430/768/1280px and the shared header's eager/high-priority EAH wordmark. This is automated route/responsive smoke evidence, not a claim of full manual pixel-by-pixel visual QA.
 
 The session bootstrap regression suite contains **5 tests** and passed in Invariants. The root-cause issue OPS-SESSION-CONTEXT-DRIFT-01 is source-fixed and CI-verified.
 
 **Database security was not tested:** the separate "Database security tests NOT RUN" report completed while the RLS/pgTAP job was **SKIPPED**. This is not a database security pass.
 
 ## 3. Database and data-protection state
+
 
 
 - The isolated eah-qa Supabase project is active, and read-only catalog SQL through the connected integration works.
@@ -72,13 +73,13 @@ The session bootstrap regression suite contains **5 tests** and passed in Invari
 
 - GitHub reports the repository is **Public** and main is **not protected**. Treat visibility and branch protection as owner decisions; do not change either silently.
 - Work directly on main for routine tasks, per AGENTS.md. Do not create routine feature branches or multiple concurrent writers.
-- The owner last confirmed their local checkout at ece69a30. At the snapshot parent 199c27c, GitHub main was **50 commits ahead** of that checkpoint (recalculate after synchronization because main can advance). The bootstrap utility reports the current local state and its last-fetched upstream relationship but never fetches or updates it automatically.
+- The owner last confirmed their local checkout at ece69a30. At this snapshot, GitHub main 61f776e is **52 commits ahead** of that checkpoint; the local checkout should be fast-forwarded before any further code work. The bootstrap utility reports the current local state and its last-fetched upstream relationship but never fetches or updates it automatically.
 - Local full production builds previously hit SIGILL; prefer GitHub Actions for heavyweight validation and run focused local checks only.
 
 ## 7. Ordered next work
 
 1. **Owner local sync:** fast-forward the owner's local main from the verified remote head after confirming the working tree is clean; then run node scripts/session-start.mjs --check.
-2. **Design modernization:** the shared page header, section navigation and section-title foundation is improved and covered by automated browser/unit checks. Continue with bounded page-family work (public discovery, activity details, buyer, seller and admin), preserving SACRED files and adding responsive/accessibility evidence before each completion claim.
+2. **Design modernization:** the shared page header, section navigation, section-title foundation and mobile dock have been refined and verified by automated browser/unit checks. Continue with bounded page-family work (public discovery, activity details, buyer, seller and admin), preserving SACRED files and adding responsive/accessibility evidence before each completion claim.
 3. Establish a private, encrypted QA backup path and complete a verified restore drill.
 4. Reconcile a reproducible clean-install schema baseline and migration lineage.
 5. Apply reviewed migrations to isolated QA only and execute real RLS/pgTAP and catalog tests.
