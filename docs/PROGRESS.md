@@ -7,7 +7,7 @@
 
 ## SQL inventory and clean-install gap — 21 December 2026
 
-- Current complete Git tree contains 196 SQL files: 112 historical files in `docs/migrations/`, 30 timestamped source migrations, 35 SQL tests, and 19 retired fail-closed QA/rollback/seed scripts. The 142 migration-path entries are not a canonical chain.
+- Current complete Git tree contains 196 SQL files: 112 historical files in `docs/migrations/`, 30 timestamped source migrations, 35 SQL tests, and 20 retired fail-closed SQL scripts (19 QA/rollback/seed plus one profile one-off). The 142 migration-path entries are not a canonical chain.
 - The 46-file CI hardening list and 11-step QA security sequence assume an existing schema. No clean-install baseline, verified QA backup or restore drill exists. See `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` and `docs/DATABASE_MIGRATION_LEDGER.md`.
 
 ## Conditional private-schema API gate — 21 December 2026
@@ -27,9 +27,9 @@
 ## Latest verified main checks — 21 December 2026
 
 - Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Subsequent main updates are docs-only. Owner last confirmed local main at ece69a30; pull remote updates before further terminal work.
-- Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, npm audit production (0 vulnerabilities), Knip and jscpd passed.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), Full Git History Secret Scan [50804422514](https://github.com/NExB7R/EAH/actions/runs/50804422514): **SUCCESS**. Gitleaks checked 4,971 commits / 14.01 MB, no leaks.
-- Seven historical launch-check/rollback SQL files are now fail-closed and covered by QA safety regression tests. None was executed; originals remain in Git history only.
+- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, npm audit production (0 vulnerabilities), Knip and jscpd passed.
+- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234), Full Git History Secret Scan [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347): **SUCCESS**. Gitleaks checked 4,991 commits / 14.06 MB, no leaks.
+- Twenty historical SQL scripts are now fail-closed with valid END; blocks; eight targeted paths are covered by QA safety regression tests. None was executed; originals remain in Git history only.
 - Vercel recheck: Hobby/free, live=false, zero Preview deployments; old READY Production artifact from 14 Nov 2026 remains. Preview has QA URL/publishable key/ref only; no QA Service Role key. No deployment or setting changed.
 - RLS/pgTAP remains **SKIPPED / NOT RUN**. QA backup/restore and clean-install schema baseline remain unverified. PR #72 remains Draft/unmerged.
 
