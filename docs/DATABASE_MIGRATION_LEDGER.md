@@ -14,12 +14,15 @@ EAH's SQL history is split across two repository paths. CI and QA documentation 
 
 ## 2. Repository inventory
 
-| Path | Files in Git at review | Observed role |
+| Path | Files in Git at 21 Dec 2026 | Observed role |
 |---|---:|---|
-| docs/migrations/ | 111 | Older SQL history; a subset is still explicitly consumed by CI and QA documentation |
-| web/supabase/migrations/ | 30 | Timestamped application migrations in the Supabase application tree |
-| web/supabase/tests/ | 34 | SQL regression tests; not migration files |
-| Total | 141 | Filename inventory only; not proof of applied state |
+| docs/migrations/ | 112 | Historical SQL path; not a single automatically ordered CLI migration chain |
+| web/supabase/migrations/ | 30 | Timestamped application migration path |
+| web/supabase/tests/ | 35 | SQL regression tests; not migrations |
+| docs/qa/ | 5 | Retired fail-closed QA scripts |
+| docs/rollback/ | 5 | Retired fail-closed rollback scripts |
+| docs/seeds/ | 9 | Retired fail-closed seed/cleanup scripts |
+| **Total** | **196** | Complete tracked `.sql` inventory; not proof of applied state |
 
 The CI workflow .github/workflows/quality.yml contains 46 explicitly listed migration files, drawn from both paths and applied with psql to the database supplied through SUPABASE_DB_URL. It does not discover and apply all SQL files in the repository automatically.
 
