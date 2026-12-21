@@ -5,6 +5,10 @@
 
 > **قرار أمني نافذ — 2026-12-19:** مشروع QA المستقل موجود باسم `eah-qa`، لكنه ليس بيئة اختبار جاهزة. لا Backup/Restore موثقة ولا schema baseline معتمدة؛ لذلك تبقى كل عمليات DB writes وMigrations وpgTAP متوقفة. ويُمنع إنشاء الحسابات والأنشطة والـFixtures الوهمية في أي مشروع، كما أُزيلت أدوات Seed/Cleanup/E2E.
 
+## جرد ملفات SQL — 21 ديسمبر 2026
+
+الجرد الكامل للشجرة يحتوي 196 ملف SQL: 112 في `docs/migrations/`، و30 في `web/supabase/migrations/`، و35 اختبارًا في `web/supabase/tests/`، و19 ملفًا تاريخيًا معطلًا في `docs/qa/` و`docs/rollback/` و`docs/seeds/`. هذه القائمة ليست خط أساس قابلًا للتنفيذ. راجع [SQL Baseline Inventory](./operations/SQL_BASELINE_INVENTORY_2026-12-21.md) و[Database Migration Ledger](./DATABASE_MIGRATION_LEDGER.md).
+
 ## آخر تحديث اتصال QA — 21 ديسمبر 2026
 
 نجح اتصال Supabase integration في فحوص كتالوج للقراءة فقط على المشروع المستقل `eah-qa`. قاعدة التطبيق `public` فارغة: صفر جداول وViews وFunctions وSequences وPolicies، ولا سجل migrations؛ كما أن Auth users/identities وStorage buckets/objects تساوي صفرًا. PostgreSQL 17.12 وحالة المشروع ACTIVE_HEALTHY.
@@ -23,12 +27,12 @@
 - فحص السياسات الفرعية وجد أن `branches_public_read` و`bl_read_public` لا يستخدمان `private.is_public_non_qa_business`. أضيفت migration `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql` في Git فقط. اختبار الـ12 assertion القديم كان ينشئ أنشطة وفروعًا ومواقع وهمية، لذا استُبعد ووُسم DO NOT EXECUTE؛ توجد بدائل كتالوجية read-only لكنها لا تثبت سلوك الصفوف. لم تُطبق الترحيلات ولم تُشغّل اختبارات قاعدة البيانات.
 - لا توجد عملية Backup مكتملة وموثقة تصلح أساسًا لتغيير قاعدة EAH. ملف `qa:backup:prelaunch` خاص بنسخة أمان من EAH ولا يسمح باستعمال EAH كهدف Seeder أو Cleanup.
 
-## حالة مشروع QA الحالي — 19 ديسمبر 2026
+## لقطة تاريخية — 19 ديسمبر 2026 (استُبدلت بنتيجة 21 ديسمبر أعلاه)
 
-- مشروع Supabase المستقل: `eah-qa`، Project Ref `qtuiklyvlboazwcgyvoz`، metadata بحالة `ACTIVE_HEALTHY` على PostgreSQL `17.12.0.002` في `eu-central-1`. اتصال SQL/catalog بحساب `supabase_read_only_user` فشل مصادقة؛ المخطط الحالي غير متحقق.
+- مشروع Supabase المستقل: `eah-qa`، Project Ref `qtuiklyvlboazwcgyvoz`، metadata بحالة `ACTIVE_HEALTHY` على PostgreSQL `17.12.0.002` في `eu-central-1`. فشل موصل SQL في قراءة 19 ديسمبر لقطة تاريخية؛ حل محله فحص Supabase integration الناجح للقراءة فقط يوم 21 ديسمبر.
 - مخطط التطبيق `public` فارغ بحسب آخر قراءة موثقة: لا جداول أو Views أو Functions أو Policies أو migrations مطبقة. امتداد pgTAP متاح لكنه غير مثبت.
 - لا توجد نسخة Backup/Restore خاصة بهذا المشروع تم التحقق منها، ولا توجد تجربة استعادة ناجحة أو Schema Baseline نظيفة قابلة لإعادة البناء.
-- جرد Git الحالي: 141 ملف SQL ضمن مجلدي الترحيلات و34 ملف اختبار SQL. قائمة CI ذات 46 ملفًا عبارة عن حزمة hardening لقاعدة موجودة، وليست مسار bootstrap لقاعدة فارغة. راجع `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
+- لقطة جرد Git في 21 ديسمبر: 196 ملف SQL؛ 142 migration-path entries، و35 ملف اختبار SQL، و19 ملف QA/rollback/seed متقاعد fail-closed. قائمة CI ذات 46 ملفًا حزمة hardening لقاعدة موجودة، وليست مسار bootstrap لقاعدة فارغة. راجع `docs/operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md`.
 - لذلك **لا تشغّل** على QA أي DDL أو DML أو Migration أو Extension install أو Registry أو Seed أو Cleanup أو pgTAP في الوضع الحالي.
 
 ## الاختبارات المسموحة حاليًا
