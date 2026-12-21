@@ -5,11 +5,13 @@
 
 ## SQL baseline inventory — 21 December 2026
 
+- Complete recursive Git tree: **196 SQL files** — 142 migration-path entries (112 historical + 30 timestamped), 35 SQL tests and 20 retired/fail-closed stubs (19 ancillary plus one profile one-off). No clean-install schema baseline is present. Read `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` before migration work.
+
 ## Latest source/test verification — 21 December 2026
 
 - Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): SUCCESS — 147 files / 859 tests, QA safety 61/61, DB target guard 8/8, SQL scanner 11/11, production npm audit 0 vulnerabilities.
 - CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234): SUCCESS.
-- Full Git History Secret Scan [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347): SUCCESS, 4,991 commits / 14.06 MB; no leaks.
+- Full Git History Secret Scan [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): SUCCESS, 5,004 commits / 14.07 MB; no leaks.
 - RLS/pgTAP remains SKIPPED / NOT RUN; QA backup/restore and clean-install baseline remain blockers.
 
 
@@ -42,19 +44,6 @@
 - QA has no applied migrations. Backup/restore and canonical schema baseline are still missing. No DDL/DML/migration/pgTAP may run.
 - `qa:backup:prelaunch` is restricted in code to the primary EAH project and is not the QA backup path.
 - Full evidence: [QA connectivity recheck](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md).
-
-## Latest verified main checks — 21 December 2026
-
-- Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Subsequent main updates are docs-only. Owner last confirmed local main through ece69a30; pull the subsequent updates before the next local task.
-- Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), and Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942): **SUCCESS**.
-- Full Git History Secret Scan [50804422514](https://github.com/NExB7R/EAH/actions/runs/50804422514): **SUCCESS**, 4,971 commits / 14.01 MB scanned, no leaks. Seven exact no-wildcard fingerprints remain regression-tested.
-- Seven legacy SQL files are retired fail-closed; the new regression test passes. They were not executed; original statements remain in Git history only.
-- Vercel team is Hobby/free; project live=false; target=preview query confirmed **zero Preview deployments**. Old READY Production artifact from 14 Nov 2026 remains.
-- Preview has QA Supabase URL/key/ref only. QA Service Role key is missing; Production Service Role key is scoped to Production only. Do not copy it to Preview.
-- PR #72 remains Draft/unmerged and diverged from current main. RLS/pgTAP remains **SKIPPED / NOT RUN**.
-- No database writes, migrations, backup/restore, deployment, billing, environment-secret or provider-setting changes occurred.
-
 
 ## Read these first
 

@@ -49,7 +49,7 @@ EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من ا�
 - تم تعطيل 20 ملف SQL: 19 ملفًا تحت QA/rollback/seeds، إضافة إلى one-off docs/migrations/2026-09-25-normalize-profiles.sql الذي كان ينفذ UPDATE للملفات الشخصية ويضيف دورًا لمعرّف اختبار ثابت.
 - جميع الملفات الـ20 تنتهي الآن بكتلة PL/pgSQL صحيحة (END;) قبل علامة الإغلاق وترفع استثناءً صريحًا. اختبار Regression يحرس 8 مسارات صريحة: ملفي التحقق، خمسة rollback، وملف one-off.
 - Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297) نجح بعد التعديل: 147 ملف اختبار / 859 اختبارًا، QA fixture safety 61/61، DB target guard 8/8، SQL read-only scanner 11/11، و0 vulnerabilities في npm audit الإنتاجي.
-- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254)، Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352)، Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234)، وGitleaks [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347) نجحت. فحص التاريخ شمل 4,991 commit / 14.06 MB دون تسريبات.
+- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254)، Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352)، Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234)، وGitleaks [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463) نجحت. فحص التاريخ شمل 5,004 commits / 14.07 MB دون تسريبات.
 - لم تُنفذ أي من الملفات المتقاعدة ولم يحدث أي DDL/DML/Backup/Restore. RLS/pgTAP ما زالت SKIPPED / NOT RUN.
 
 
@@ -69,7 +69,7 @@ EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من ا�
 | CodeQL | [SUCCESS — run 50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254) |
 | Invariants | [SUCCESS — run 50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352) |
 | Context Map | [SUCCESS — run 50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234) |
-| Full Git History Secret Scan | [SUCCESS — run 50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347): 4,991 commits / 14.06 MB دون تسريبات |
+| Full Git History Secret Scan | [SUCCESS — run 50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): 5,004 commits / 14.07 MB دون تسريبات |
 | RLS / pgTAP على قاعدة QA | **SKIPPED / NOT RUN** |
 
 اختبار حماية ملفات SQL التاريخية نجح بعد تعديل الفاحص ليستبعد التعليقات والنصوص الحرفية قبل البحث عن أوامر SQL. لم يتم تشغيل أي من ملفات SQL المتقاعدة. اختبارات RLS/pgTAP الحية ما زالت غير منفذة.
