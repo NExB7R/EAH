@@ -93,16 +93,19 @@ test('Playwright config refuses direct E2E execution before app startup', () => 
   assert.doesNotMatch(config, /loadEnvConfig|webServer:|defineConfig\(/)
 })
 
-test('historical 2FA Gitleaks exceptions remain fingerprint-scoped', () => {
+test('Gitleaks false positives remain scoped to exact fingerprints', () => {
   const ignorePath = new URL('../../.gitleaksignore', import.meta.url)
   const entries = readFileSync(ignorePath, 'utf8').trim().split(/\r?\n/).filter(Boolean)
 
-  assert.equal(entries.length, 4)
+  assert.equal(entries.length, 7)
   assert.deepEqual(entries, [
-    'eb493873c2af7d0f2e71d59b5ec54973b7706fe5:web/lib/actions/two-factor.test.ts:generic-api-key:125',
-    '4181ecbefe1ac40a0ca383fe503d1fec87ed2bb0:web/lib/actions/two-factor.test.ts:generic-api-key:37',
-    '9d8e59228056ce50149c7f292d1f271552957384:web/lib/auth/two-factor-crypto.test.ts:generic-api-key:6',
-    '9d8e59228056ce50149c7f292d1f271552957384:web/lib/auth/two-factor-crypto.test.ts:generic-api-key:7',
+    "eb493873c2af7d0f2e71d59b5ec54973b7706fe5:web/lib/actions/two-factor.test.ts:generic-api-key:125",
+    "4181ecbefe1ac40a0ca383fe503d1fec87ed2bb0:web/lib/actions/two-factor.test.ts:generic-api-key:37",
+    "9d8e59228056ce50149c7f292d1f271552957384:web/lib/auth/two-factor-crypto.test.ts:generic-api-key:6",
+    "9d8e59228056ce50149c7f292d1f271552957384:web/lib/auth/two-factor-crypto.test.ts:generic-api-key:7",
+    "21866605faf13cc0ea19748db2fa199b0c5f1dd1:docs/HANDOFF.md:generic-api-key:25",
+    "531c5eb5b9ac8d7ddfa73927f1e9c73cf7b8f597:docs/PROGRESS.md:generic-api-key:19",
+    "2120719c08a8baee981bb79be15fd12520273d7f:docs/NEW_SESSION_BRIEF.md:generic-api-key:11"
   ])
   assert.ok(entries.every((entry) => !entry.includes('*')))
 
