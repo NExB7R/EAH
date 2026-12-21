@@ -1,3 +1,13 @@
+## 2026-12-21 — Full SQL inventory and migration-lineage reclassification
+
+- Fresh complete recursive Git tree (`truncated=false`) at `0dce3e02fb4ba24c5ea1a29318347dafe7b8c53d` found 196 tracked SQL files: 112 `docs/migrations`, 30 `web/supabase/migrations`, 35 `web/supabase/tests`, and 19 ancillary files across QA/rollback/seeds.
+- Inspected all 19 ancillary SQL files: each is fail-closed and contains no executable DDL/DML/GRANT/REVOKE after stripping comments and quoted literals.
+- Added a complete path/size/Git-blob manifest at `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md`, and updated the migration ledger, QA bootstrap, test-environment notes, launch readiness, PR #72 review and handoff index.
+- The 142 migration-path files do not form a verified clean-install sequence. The curated 46-file CI patch list and 11-step QA security sequence are not full schema bootstrap manifests. QA backup/restore and canonical baseline remain blockers.
+- Read-only Git inventory only; no SQL executed, no DB writes/DDL/DML, no migration, backup, restore, secret, provider or deployment changes.
+
+---
+
 ## 2026-12-21 — Final QA-safety CI and Vercel metadata recheck
 
 - Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Subsequent main updates are docs-only.
