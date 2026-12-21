@@ -1,4 +1,4 @@
-# Current release status — 16 December 2026
+# Current release status — 21 December 2026
 
 **NOT READY for the first real activity.**
 
@@ -10,7 +10,9 @@
 - No Vercel/Netlify deployment, Production DB changes, billing or DNS changes occurred.
 - Do not create first real business until QA backup, reproducible baseline, required migrations, RLS/pgTAP role tests and full admin create → optional owner link → image upload → publish → public search/detail QA journey pass.
 
-The seasonal admin/homepage integration is also incomplete: admin links use `?season=`, the home route reads `campaignPreview`, only two of seven editions trigger the super-admin session check, and persisted `seasonal_edition_mode` is not read by the homepage. The required fix touches protected `web/app/page.tsx` and is awaiting explicit owner approval. See [seasonal integration record](SEASONAL_EDITION_2027.md) and [error register](ERROR_REGISTER.md).\n\nSee [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md), and [database migration ledger](DATABASE_MIGRATION_LEDGER.md).
+The seasonal admin/homepage integration is also incomplete: admin links use `?season=`, the home route reads `campaignPreview`, only two of seven editions trigger the super-admin session check, and persisted `seasonal_edition_mode` is not read by the homepage. The required fix touches protected `web/app/page.tsx` and is awaiting explicit owner approval. See [seasonal integration record](SEASONAL_EDITION_2027.md) and [error register](ERROR_REGISTER.md).
+
+See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md), and [database migration ledger](DATABASE_MIGRATION_LEDGER.md).
 
 ---
 
