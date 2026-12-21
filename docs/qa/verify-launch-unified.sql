@@ -7,5 +7,5 @@
 DO $eah_retired_verification$
 BEGIN
   RAISE EXCEPTION 'Retired EAH launch verification depends on prohibited synthetic data; do not execute.';
-END
+END;
 $eah_retired_verification$;

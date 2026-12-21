@@ -8,5 +8,5 @@
 DO $eah_retired_oneoff$
 BEGIN
   RAISE EXCEPTION 'Retired one-off profile normalization and fixed test-role insert; do not replay.';
-END
+END;
 $eah_retired_oneoff$;

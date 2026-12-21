@@ -4,5 +4,5 @@
 DO $eah_retired_rollback$
 BEGIN
   RAISE EXCEPTION 'Retired EAH business-read grant downgrade; do not execute.';
-END
+END;
 $eah_retired_rollback$;

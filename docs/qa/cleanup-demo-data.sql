@@ -7,5 +7,5 @@
 DO $eah_owner_policy$
 BEGIN
   RAISE EXCEPTION 'EAH demo/QA cleanup SQL is disabled by owner policy (2026-12-19).';
-END
+END;
 $eah_owner_policy$;
