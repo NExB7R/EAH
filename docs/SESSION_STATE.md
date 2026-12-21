@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 21 December 2026  
-**Snapshot basis:** GitHub main `24b16ec42e917026d389a592f443da6805a20eca` before this documentation-only state refresh; latest application/UI source checkpoint `126f07eac806953dcbd631984bbb8e6bf15f012d`. Live local HEAD from the bootstrap always takes precedence.  
+**Snapshot basis:** GitHub main `75b4494573765b171609a918483e3b3553d07464` before this documentation-only state refresh; latest application/UI source checkpoint `126f07eac806953dcbd631984bbb8e6bf15f012d`. Live local HEAD from the bootstrap always takes precedence.  
 **Release decision:** **NO-GO** — no first real activity, Production migration, public launch or Vercel Preview.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
@@ -24,7 +24,7 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 
 ## 2. Latest verified source and CI snapshot
 
-**Remote main at verification:** `24b16ec42e917026d389a592f443da6805a20eca`. This state refresh is documentation-only; the live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
+**Remote main at verification:** `75b4494573765b171609a918483e3b3553d07464`. This state refresh is documentation-only; the live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
 **Latest application/UI source checkpoint:** `126f07eac806953dcbd631984bbb8e6bf15f012d`. A GitHub compare confirmed that the six commits after this source checkpoint changed only `docs/DEVLOG.md`, `docs/ERROR_REGISTER.md`, `docs/LAUNCH_CHECKLIST.md`, `docs/SESSION_STATE.md`, `docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md` and `docs/operations/PR_72_STATIC_REVIEW_2026-12-21.md`; no later application source changes were present at this snapshot.  
 **Latest continuity tooling checkpoint:** `9030d872897149fa30206d2676860794ef20ceb2`.
 
@@ -74,7 +74,7 @@ The first bootstrap CI attempts caught and corrected two real issues: parsing th
 
 ## 4. Security review and pull request state
 
-- PR [#72](https://github.com/NExB7R/EAH/pull/72) remains **open and Draft**. Its head is `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Against main at the latest comparison (`24b16ec`), the PR branch is **144 commits ahead and 172 commits behind** (diverged; merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`). Do not merge it; it requires a deliberate reconciliation and re-review against the latest source, then isolated QA validation.
+- PR [#72](https://github.com/NExB7R/EAH/pull/72) remains **open and Draft**. Its head is `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Against main at the latest comparison (`75b4494`), the PR branch is **144 commits ahead and 179 commits behind** (diverged; merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`). Do not merge it; it requires a deliberate reconciliation and re-review against the latest source, then isolated QA validation.
 - PR [#73](https://github.com/NExB7R/EAH/pull/73) is an open grouped dependency update touching `web/package.json` and `web/package-lock.json`; it is based on stale main SHA `9b137b6a` and GitHub reports it non-mergeable. Do not merge blindly; rebase/refresh and rerun the full suite before considering the update.
 - Dependabot PRs #74/#75/#76 were closed because all three CodeQL actions were updated to the same patched SHA in main and the CodeQL scan succeeded. No live Production security remediation is authorized by the existence of source migrations. First prove recovery, establish QA schema lineage, apply reviewed changes to isolated QA and execute RLS/pgTAP.
 
@@ -89,7 +89,7 @@ The first bootstrap CI attempts caught and corrected two real issues: parsing th
 
 - GitHub reports the repository is **Public** and main is **not protected**. Treat visibility and branch protection as owner decisions; do not change either silently.
 - Work directly on main for routine tasks, per AGENTS.md. Do not create routine feature branches or multiple concurrent writers.
-- The owner last confirmed their local checkout at `ece69a30d000018ebbb21fb9f0c7b4894c4c5f2c`. Current GitHub main at verification `24b16ec42e917026d389a592f443da6805a20eca` is **105 commits ahead** of that local checkpoint with no remote commits behind it. The local checkout should be fast-forwarded before local code work. The bootstrap utility is deliberately read-only and never fetches or updates refs automatically; it now also warns when SESSION_STATE.md is older than local application code.
+- The owner last confirmed their local checkout at `ece69a30d000018ebbb21fb9f0c7b4894c4c5f2c`. Current GitHub main at verification `75b4494573765b171609a918483e3b3553d07464` is **112 commits ahead** of that local checkpoint with no remote commits behind it. The local checkout should be fast-forwarded before local code work. The bootstrap utility is deliberately read-only and never fetches or updates refs automatically; it now also warns when SESSION_STATE.md is older than local application code.
 - Local full production builds previously hit SIGILL; prefer GitHub Actions for heavyweight validation and run focused local checks only.
 
 ## 7. Ordered next work
