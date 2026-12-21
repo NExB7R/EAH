@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 21 December 2026  
-**Snapshot basis:** GitHub main `46c2df51ecbded1cd90ee73cc554dd885bc628d2` before this documentation-only state refresh; latest application/UI source checkpoint `89bcbd73477d7edbc2f5bf38e3a0a93172f21163`. Live local HEAD from the bootstrap always takes precedence.  
+**Snapshot basis:** GitHub main `9078e8c91038b7333c2651a9ba55185a2de5b17a` before this documentation-only state refresh; latest application/UI source checkpoint `89bcbd73477d7edbc2f5bf38e3a0a93172f21163`. Live local HEAD from the bootstrap always takes precedence.  
 **Release decision:** **NO-GO** — no first real activity, Production migration, public launch or Vercel Preview.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
@@ -24,7 +24,7 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 
 ## 2. Latest verified source and CI snapshot
 
-**Remote main at verification:** `46c2df51ecbded1cd90ee73cc554dd885bc628d2`. This session-state refresh itself is a documentation-only descendant; the live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
+**Remote main at verification:** `9078e8c91038b7333c2651a9ba55185a2de5b17a`. This session-state refresh itself is a documentation-only descendant; the live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
 **Latest application/UI source checkpoint:** `89bcbd73477d7edbc2f5bf38e3a0a93172f21163`. GitHub compare confirms the ten commits after this checkpoint change only `AGENTS.md`, `docs/**`, `scripts/session-start.mjs` and its test file; no later application/UI source change was found.  
 **Latest continuity tooling checkpoint:** `9030d872897149fa30206d2676860794ef20ceb2`.
 
@@ -51,9 +51,9 @@ The tested seasonal UI source fixes include: explicit CSS module selector typing
 | Context Map | 9030d87 | [50820278992](https://github.com/NExB7R/EAH/actions/runs/50820278992) | **SUCCESS** |
 | Full Git History Secret Scan | 9030d87 | [50820278996](https://github.com/NExB7R/EAH/actions/runs/50820278996) | **SUCCESS** |
 | CodeQL | 9030d87 | [50820278895](https://github.com/NExB7R/EAH/actions/runs/50820278895) | **SUCCESS** |
-| Quality Gate | 9030d87 | [50820278961](https://github.com/NExB7R/EAH/actions/runs/50820278961) | **IN PROGRESS at last verification** — TypeScript, ESLint, formatting and Stylelint had passed; Webpack build and later checks had not yet reported a final result |
+| Quality Gate | 9030d87 | [50820278961](https://github.com/NExB7R/EAH/actions/runs/50820278961) | **SUCCESS** — 149 test files / 868 unit tests; TypeScript, ESLint, formatting, Stylelint, Webpack build, QA/static SQL guards, production audit (0 vulnerabilities), Knip and jscpd passed |
 
-The first two bootstrap CI attempts found real implementation/test issues rather than being suppressed: the parser initially missed the Markdown closing bold markers in the checkpoint heading, then the stale-commit count included an intervening docs-only commit. Both were corrected. Invariants passed on 9030d87 after those fixes.
+The first two bootstrap CI attempts found real implementation/test issues rather than being suppressed: the parser initially missed the Markdown closing bold markers in the checkpoint heading, then the stale-commit count included an intervening docs-only commit. Both were corrected. Invariants, CodeQL, Quality Gate, Context Map and Full Git History Secret Scan all passed on 9030d87.
 
 **Database security was not tested:** the companion "Database security tests NOT RUN" job records the unverified status, and RLS/pgTAP remains **SKIPPED**. Source tests, static SQL checks and public no-database Playwright do not prove live RLS, grants, RPC boundaries, Auth or Storage behavior.
 
@@ -87,7 +87,7 @@ The first two bootstrap CI attempts found real implementation/test issues rather
 
 - GitHub reports the repository is **Public** and main is **not protected**. Treat visibility and branch protection as owner decisions; do not change either silently.
 - Work directly on main for routine tasks, per AGENTS.md. Do not create routine feature branches or multiple concurrent writers.
-- The owner last confirmed their local checkout at `ece69a30d000018ebbb21fb9f0c7b4894c4c5f2c`. Current GitHub main at verification `46c2df51ecbded1cd90ee73cc554dd885bc628d2` is **79 commits ahead** of that local checkpoint with no remote commits behind it. The local checkout should be fast-forwarded before local code work. The bootstrap utility is deliberately read-only and never fetches or updates refs automatically; it now also warns when SESSION_STATE.md is older than local application code.
+- The owner last confirmed their local checkout at `ece69a30d000018ebbb21fb9f0c7b4894c4c5f2c`. Current GitHub main at verification `46c2df51ecbded1cd90ee73cc554dd885bc628d2` is **80 commits ahead** of that local checkpoint with no remote commits behind it. The local checkout should be fast-forwarded before local code work. The bootstrap utility is deliberately read-only and never fetches or updates refs automatically; it now also warns when SESSION_STATE.md is older than local application code.
 - Local full production builds previously hit SIGILL; prefer GitHub Actions for heavyweight validation and run focused local checks only.
 
 ## 7. Ordered next work
