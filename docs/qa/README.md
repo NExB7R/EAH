@@ -2,9 +2,9 @@
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
-- آخر commit source/test شمله Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. تتابعت بعده تحديثات توثيقية على main. التعديل يوقف سبعة ملفات SQL تاريخية ويضيف اختبار حماية؛ مسارات Runtime للواجهة والخدمات لم تتغير.
+- آخر commit source/test شمله Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. تتابعت بعده تحديثات توثيقية على main. التعديل يوقف 20 ملف SQL تاريخيًا ويضيف اختبار حماية يحرس 8 مسارات صريحة؛ مسارات Runtime للواجهة والخدمات لم تتغير.
 - Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا، QA safety **61/61**، DB target guard **8/8**، SQL scanner **11/11**، و0 ثغرات في npm audit الإنتاجي.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893)، Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705)، Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942)، وFull Git History Secret Scan [50804422514](https://github.com/NExB7R/EAH/actions/runs/50804422514): **SUCCESS**. فحص Gitleaks شمل 4,971 commit / 14.01 MB دون تسريبات.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893)، Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705)، Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942)، وFull Git History Secret Scan [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347): **SUCCESS**. فحص Gitleaks شمل 4,991 commit / 14.06 MB دون تسريبات.
 - RLS/pgTAP على QA ما زالت **SKIPPED / NOT RUN**؛ لا تُعتبر فحوص الكود إثباتًا لأمان قاعدة البيانات.
 - قاعدة QA eah-qa نشطة على PostgreSQL 17.12، لكن مخطط التطبيق فارغ: لا جداول أو Views أو Functions أو Sequences أو سياسات RLS في public، ولا migration ledger أو سجلات Auth/Storage.
 - اتصال psql المحلي لا يصل إلى Session Pooler 5432 أو Transaction Pooler 6543. تكامل Supabase يتيح فحصًا إداريًا للقراءة فقط، لكنه لا ينتج Backup قابلًا للاستعادة.
@@ -16,7 +16,7 @@
 
 - docs/qa/verify-launch.sql وverify-launch-unified.sql أصبحا fail-closed؛ كانا يعتمدان على حسابات Auth وأنشطة وطلبات وتقييمات اصطناعية.
 - ملفات docs/rollback/*.sql الخمسة أصبحت fail-closed لأنها تعيد سياسات/صلاحيات أضعف. لا تستخدمها كمسار rollback. النص الأصلي محفوظ في Git history للمراجعة التاريخية فقط.
-- اختبار Node ضمن qa:test يحرس الملفات السبعة: **61/61** اختبار QA safety نجحت في آخر Quality Gate.
+- اختبار Node ضمن qa:test يحرس 8 مسارات SQL صريحة. إجمالي الملفات المتقاعدة 20 (19 ancillary + ملف profile one-off)، وكل كتلة تنتهي بـ END; سليمة. QA fixture safety نجحت **61/61** في آخر Quality Gate.
 
 **لا توجد حاجة لأي اختبار هاتف أو حسابات وهمية.** تفاصيل الحالة وأدلتها: docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md.
 
