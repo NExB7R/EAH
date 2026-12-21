@@ -72,7 +72,22 @@ function inspectSessionStateFreshness(root) {
     }
 
     const commitsBehind = Number(
-      git(['rev-list', '--count', recordedSha + '..' + latestFullSha], root),
+      git(
+        [
+          'rev-list',
+          '--count',
+          recordedSha + '..' + latestFullSha,
+          '--',
+          '.',
+          ':(exclude)docs/**',
+          ':(exclude)**/*.md',
+          ':(exclude)LICENSE',
+          ':(exclude).gitignore',
+          ':(exclude)scripts/session-start.mjs',
+          ':(exclude)scripts/session-start.test.mjs',
+        ],
+        root,
+      ),
     )
 
     return {
