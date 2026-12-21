@@ -17,6 +17,12 @@
 
 The previous inventory of 141 migration-path files / 34 tests is superseded. This snapshot records 196 SQL files in total, including the additional historical/test files. It does not mean 196 migrations exist or need to run.
 
+## Post-snapshot safety update — 21 December 2026
+
+After the inventory snapshot commit above, `docs/migrations/2026-09-25-normalize-profiles.sql` was retired as a one-off historical data operation. It previously normalized existing profile phone values and inserted a role for a fixed test account. Its current `main` version is an exception-only stub; its original content remains in Git history. The path is already included within the snapshot's 112 `docs/migrations/` files, so the 196-file inventory total is unchanged. The snapshot Git blob ID records the original file content at the stated inventory commit.
+
+The 19 ancillary QA/rollback/seed files plus this one historical migration now form **20 retired SQL stubs**. All 20 have a syntactically complete PL/pgSQL block ending in `END;` before the dollar-quote delimiter and raise an explicit exception. The regression update protects eight targeted paths: two launch checks, five security downgrade files, and the fixed-test-role one-off migration. None of these stubs was executed against any database.
+
 ## 2. Path does not prove migration status
 
 - `docs/migrations/` is historical SQL. Its 112 files are not one automatically ordered Supabase CLI migration chain; some are one-off changes, some have been selectively consumed by CI/runbooks, and their exact application history is not fully reconciled.
