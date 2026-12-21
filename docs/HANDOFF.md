@@ -1,10 +1,10 @@
+# EAH — Developer Handoff (current)
+
 ## Retired historical SQL — 21 December 2026
 
 - The two legacy `docs/qa/verify-launch*.sql` files and five `docs/rollback/*.sql` downgrade files are now exception-only stubs.
 - The old launch checks depended on prohibited synthetic records. The rollback files deliberately reopened weaker access controls. Their original text remains in Git history but is not an executable recovery path.
 - `qa:test` has a regression guard for all seven files. No SQL was run.
-
-# EAH — Developer Handoff (current)
 
 **Last verified:** 21 December 2026  
 **Release status:** **NO-GO**.
@@ -60,7 +60,7 @@
 ## Database and data protection
 
 - QA project metadata is ACTIVE_HEALTHY. Supabase integration read-only SQL now succeeds; native local `psql` is blocked before authentication because TCP 5432/6543 are unreachable from the owner's current network.
-- QA backup/restore and clean-install schema baseline remain unverified. The 141 SQL files are not a safe alphabetical bootstrap.
+- QA backup/restore and clean-install schema baseline remain unverified. The complete tree has 196 SQL files (142 migration-path entries, 35 tests, 19 retired ancillary files); this is not a safe alphabetical bootstrap. See `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md`.
 - Production has 50 synthetic QA activities, 10 offers, 50 contact methods, 3 related subscriptions and 10 audit-log records that must be preserved during any approved cleanup.
 - No fake Auth accounts, synthetic persisted records, database writes, migrations, cleanup or Storage uploads have been created during these checks.
 
