@@ -1,3 +1,10 @@
+## Updated Hobby / prototype eligibility interpretation — 21 December 2026
+
+- Vercel Terms of Service, last updated **19 October 2026**, Section 4 says the Hobby plan may only be used for personal or non-commercial use: https://vercel.com/legal/terms
+- The current Vercel Pricing page repeats that Hobby is for personal, non-commercial use, while Pro is intended for professional developers/freelancers/businesses: https://vercel.com/pricing
+- A Vercel staff accepted answer in the official community clarifies that Hobby can be used to try ideas/build a non-commercial prototype, but the project should move to Pro as soon as it becomes commercial — including when the owner intends to charge users: https://community.vercel.com/t/is-hobby-plan-suitable-for-a-saas-prototype/7205
+- EAH's established product direction includes advertising and paid packages. Therefore, do not assume that calling the Vercel target a private Preview or a pre-launch staging environment makes this particular use eligible for Hobby. The safe gate is written confirmation from Vercel for the exact pre-launch private use, or an eligible paid plan before deploying EAH.
+- No deployment was created and no paid plan was activated in this review. The project remains intentionally deployment-locked.
 ## Latest Vercel-only / Preview hold recheck — 21 December 2026
 
 **Owner request:** keep EAH on the free tier before launch, use a private Preview rather than public Production, and subscribe before the eventual Production launch.

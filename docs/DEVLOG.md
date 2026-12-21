@@ -606,3 +606,17 @@
 - Found owner local SHA `ed2206cc` is an ancestor of current remote main `a38d9a7` and 111 commits behind; the local `origin/main` tracking ref needs fetch.
 - No deployment, plan/billing, project setting, environment/secret, DNS/domain or database change was performed.
 
+
+
+## 2026-12-21 — Owner local repository synchronization verified
+
+- Owner completed `git fetch origin --prune` and a clean `git pull --ff-only origin main`.
+- The local branch fast-forwarded from `ed2206cc` to `a53a95d`; final `git status -sb` showed `main...origin/main` with no divergence and `git log -1` confirmed the new HEAD.
+- No reset, force-push, stash, local edits or conflict resolution was required.
+
+## 2026-12-21 — Vercel Hobby eligibility clarified from current policy
+
+- Current ToS (last updated 19 October 2026) limits Hobby to personal/non-commercial use. Current Pricing repeats this classification.
+- A Vercel staff accepted community answer distinguishes non-commercial prototyping (permitted on Hobby) from commercial use, including intending to charge users, which requires Pro.
+- EAH has intended ad and paid-package monetization; a private Preview label alone does not establish eligibility. Written Vercel confirmation for this exact pre-launch use or a commercially eligible plan is required before deployment.
+- No Vercel settings, plan, deployment, secrets, domains, billing or database state were changed.

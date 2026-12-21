@@ -1,3 +1,13 @@
+## Verified local main synchronization — 21 December 2026
+
+The owner ran the following terminal sequence successfully: `git fetch origin --prune`, `git status -sb`, `git pull --ff-only origin main`, final status and last commit inspection.
+
+- Before pull: local `main) and refreshed `origin/main` showed `behind 112`; the working tree was clean.
+- `git pull --ff-only origin main` completed as a fast-forward from `ed2206cc68f0af3908319050600162565abc6cee` to `a53a95d78b671fc69fce240f2a2610a9dc1d60d7`.
+- The final status was `## main...origin/main` (no ahead/behind marker), and `git log -1 --oneline` returned `a53a95d7 [skip netlify] docs: record Vercel preview-only hold and sync status`.
+- Git updated 30 files (2,553 insertions / 230 deletions) and fetched remote branch references. No merge conflict or local modification is shown.
+- This confirms the local checkout is synchronized to the remote main commit at the time of the command. It does not prove a build or database test; it is a Git synchronization result only.
+
 ## Current checkpoint — 21 December 2026 — Vercel plan and Preview hold
 
 - Owner's local terminal reported `main` and local `origin/main` both at `ed2206cc68f0af3908319050600162565abc6cee`, but GitHub's remote `main` was `a38d9a729ce87110459d5837b90af3f8a46ed893`. The local commit is an ancestor, 111 commits behind. The local `origin/main` tracking ref was stale because no fetch had been performed. Run `git fetch origin --prune`; inspect before fast-forward.
