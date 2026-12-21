@@ -26,7 +26,7 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Subsequent main updates are docs-only. Owner last confirmed local main at ece69a30; pull remote updates before further terminal work.
+- Latest source/test checkpoint covered by Quality Gate: 2bca238ea619bfb923747a5499640e5529ac449f. Subsequent main updates are docs-only. Owner last confirmed local main at ece69a30; pull remote updates before further terminal work.
 - Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, npm audit production (0 vulnerabilities), Knip and jscpd passed.
 - CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234), Full Git History Secret Scan [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): **SUCCESS**. Gitleaks checked 5,004 commits / 14.07 MB, no leaks.
 - Twenty historical SQL scripts are now fail-closed with valid END; blocks; eight targeted paths are covered by QA safety regression tests. None was executed; originals remain in Git history only.

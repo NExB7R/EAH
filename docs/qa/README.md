@@ -1,8 +1,10 @@
+# EAH — سياسة QA الحالية وما قبل الإطلاق
+
 ## الحالة المعتمدة حاليًا — 21 ديسمبر 2026
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
-- آخر commit source/test شمله Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. تتابعت بعده تحديثات توثيقية على main. التعديل يوقف 20 ملف SQL تاريخيًا ويضيف اختبار حماية يحرس 8 مسارات صريحة؛ مسارات Runtime للواجهة والخدمات لم تتغير.
+- آخر commit source/test شمله Quality Gate: 2bca238ea619bfb923747a5499640e5529ac449f. تتابعت بعده تحديثات توثيقية على main. التعديل يوقف 20 ملف SQL تاريخيًا ويضيف اختبار حماية يحرس 8 مسارات صريحة؛ مسارات Runtime للواجهة والخدمات لم تتغير.
 - Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا، QA safety **61/61**، DB target guard **8/8**، SQL scanner **11/11**، و0 ثغرات في npm audit الإنتاجي.
 - CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254)، Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352)، Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234)، وFull Git History Secret Scan [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): **SUCCESS**. فحص Gitleaks شمل 5,004 commits / 14.07 MB دون تسريبات.
 - RLS/pgTAP على QA ما زالت **SKIPPED / NOT RUN**؛ لا تُعتبر فحوص الكود إثباتًا لأمان قاعدة البيانات.
@@ -21,8 +23,6 @@
 **لا توجد حاجة لأي اختبار هاتف أو حسابات وهمية.** تفاصيل الحالة وأدلتها: docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md.
 
 ---
-
-# EAH — سياسة QA الحالية وما قبل الإطلاق
 
 ## Historical automated checkpoint — 19 December 2026 (superseded by the current status above)
 

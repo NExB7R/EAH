@@ -15,7 +15,7 @@
 - RLS/pgTAP remains SKIPPED / NOT RUN; QA backup/restore and clean-install baseline remain blockers.
 
 
-- Complete recursive Git tree: **196 SQL files** — 142 migration-path entries (112 historical + 30 timestamped), 35 SQL tests and 20 retired/fail-closed stubs (19 ancillary plus one profile one-off). No clean-install schema baseline is present. Read `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` before migration work.
+
 
 ## Retired legacy SQL safety files — 21 December 2026
 

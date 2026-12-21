@@ -40,7 +40,7 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Subsequent main updates are docs-only. Owner last confirmed local sync at ece69a30; pull subsequent remote updates before further terminal work.
+- Latest source/test checkpoint covered by Quality Gate: 2bca238ea619bfb923747a5499640e5529ac449f. Subsequent main updates are docs-only. Owner last confirmed local sync at ece69a30; pull subsequent remote updates before further terminal work.
 - Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL scanner regression **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
 - CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234), and Full Git History Secret Scan [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): **SUCCESS**. Gitleaks scanned 5,004 commits / 14.07 MB with no leaks.
 - Twenty historical SQL files are retired fail-closed (19 QA/rollback/seed plus one fixed-test-role profile one-off); eight targeted paths are covered by regression tests. All twenty have valid `END;` terminators. No SQL was run.
@@ -52,7 +52,7 @@
 
 ## Verified quality
 
-- 147 test files / 861 tests passed on the PR head.
+- 147 test files / 861 tests passed on the older PR #72 head (separate from the current-main 859-test Quality Gate).
 - TypeScript, ESLint, Stylelint, Webpack Build, changed-file Prettier, production npm audit (0 vulnerabilities), Knip and jscpd passed.
 - Full-repository Prettier baseline: 439 existing legacy files; informational only. Changed-file formatting is blocking and passed.
 - RLS/pgTAP: **SKIPPED / NOT RUN**. Do not report a live database security pass.
@@ -60,7 +60,7 @@
 ## Database and data protection
 
 - QA project metadata is ACTIVE_HEALTHY. Supabase integration read-only SQL now succeeds; native local `psql` is blocked before authentication because TCP 5432/6543 are unreachable from the owner's current network.
-- QA backup/restore and clean-install schema baseline remain unverified. The complete tree has 196 SQL files (142 migration-path entries, 35 tests, 19 retired ancillary files); this is not a safe alphabetical bootstrap. See `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md`.
+- QA backup/restore and clean-install schema baseline remain unverified. The complete tree has 196 SQL files (142 migration-path entries, 35 tests, 20 retired stubs: 19 ancillary plus one historical profile one-off); this is not a safe alphabetical bootstrap. See `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md`.
 - Production has 50 synthetic QA activities, 10 offers, 50 contact methods, 3 related subscriptions and 10 audit-log records that must be preserved during any approved cleanup.
 - No fake Auth accounts, synthetic persisted records, database writes, migrations, cleanup or Storage uploads have been created during these checks.
 
