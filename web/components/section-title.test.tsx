@@ -30,6 +30,6 @@ describe('SectionTitle', () => {
     render(<SectionTitle label="قريب منك" Icon={MockIcon} tone="purple" />)
 
     expect(screen.getByRole('heading', { name: 'قريب منك' })).toBeInTheDocument()
-    expect(screen.queryByTestId('section-icon')).toBeNull()
+    expect(screen.getByTestId('section-icon').closest('[aria-hidden="true"]')).toBeInTheDocument()
   })
 })
