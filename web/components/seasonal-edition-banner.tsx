@@ -29,19 +29,19 @@ const EDITION_STYLE: Record<SeasonalEdition, string> = {
   'back-to-school-2027': styles.school!,
 }
 
-function getEditionIcon(edition: SeasonalEdition) {
+function SeasonalPrimaryIcon({ edition }: { edition: SeasonalEdition }) {
   switch (edition) {
     case 'christmas-newyear-2027':
-      return SparkleStarIcon
+      return <SparkleStarIcon size={17} />
     case 'sham-nessim-2027':
-      return SunriseIcon
+      return <SunriseIcon size={17} />
     case 'eid-fitr-2027':
     case 'eid-adha-2027':
-      return GiftIcon
+      return <GiftIcon size={17} />
     case 'mawlid-2027':
-      return SparklesIcon
+      return <SparklesIcon size={17} />
     default:
-      return StarIcon
+      return <StarIcon size={17} />
   }
 }
 
@@ -188,7 +188,6 @@ export default function SeasonalEditionBanner({
   qaPreview = false,
 }: Props) {
   const meta = SEASONAL_EDITION_CATALOG[edition]
-  const PrimaryIcon = getEditionIcon(edition)
   const exploreHref = qaPreview ? '/explore?qaPreview=1' : '/explore'
   const offersHref = qaPreview ? '/offers?qaPreview=1' : '/offers'
 
@@ -214,7 +213,7 @@ export default function SeasonalEditionBanner({
           <p className={styles.description}>{meta.description}</p>
           <div className={styles.actions}>
             <Link href={exploreHref} className={styles.primaryAction}>
-              <PrimaryIcon size={17} />
+              <SeasonalPrimaryIcon edition={edition} />
               <span>{meta.primaryCta}</span>
               <ArrowLeftIcon size={15} />
             </Link>
