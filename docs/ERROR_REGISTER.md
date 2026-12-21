@@ -81,7 +81,7 @@
 
 **Priority: P1 — MERGE BLOCKED UNTIL BRANCH RECONCILIATION AND REVALIDATION.**
 
-- The initial static review compared Draft PR #72 head `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b` with main and found 144 commits ahead / 39 behind. The latest 21 December recheck against main `24b16ec42e917026d389a592f443da6805a20eca` shows it has drifted further: **144 commits ahead / 172 behind**, merge base unchanged at `a38d9a729ce87110459d5837b90af3f8a46ed893`.
+- The initial static review compared Draft PR #72 head `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b` with main and found 144 commits ahead / 39 behind. The latest 21 December recheck against main `f0a02972cc42a90d4feb56e9ef52bb170ec378cb` shows it has drifted further: **144 commits ahead / 176 behind**, merge base unchanged at `a38d9a729ce87110459d5837b90af3f8a46ed893`.
 - Quality Gate, CodeQL and Invariants passed on the older PR head, but that evidence does not validate a combined result after syncing current main.
 - **Prevention:** keep PR Draft/unmerged; reconcile branch with current main deliberately, inspect the full changed-file diff, and rerun Quality Gate/CodeQL/Invariants on the exact new head. Do not force-push or merge as a shortcut.
 - Database RLS/pgTAP still SKIPPED / NOT RUN. No DDL, migration or merge approval is implied.
