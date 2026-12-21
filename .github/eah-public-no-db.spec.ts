@@ -109,9 +109,49 @@ test('shared section navigation stays responsive and preserves touch targets', a
   const primaryLogo = page.locator('header img[alt="EAH"]').first()
   await expect(primaryLogo).toHaveAttribute('loading', 'eager')
   await expect(primaryLogo).toHaveAttribute('fetchpriority', 'high')
+  const mobileDock = page.getByRole('navigation', { name: 'التنقل السريع' })
 
   for (const width of [320, 360, 390, 430, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 })
+
+    if (width <= 768) {
+      await expect(mobileDock).toBeVisible()
+
+      const dockMetrics = await mobileDock.evaluate((element) => {
+        const controls = Array.from(element.querySelectorAll('a, button'))
+        const rect = element.getBoundingClientRect()
+
+        return {
+          viewportWidth: document.documentElement.clientWidth,
+          left: rect.left,
+          right: rect.right,
+          controls: controls.map((control) => {
+            const label = control.querySelector('span:last-child')
+            const controlRect = control.getBoundingClientRect()
+            const labelStyle = label ? getComputedStyle(label) : null
+
+            return {
+              width: controlRect.width,
+              height: controlRect.height,
+              fontSize: labelStyle ? Number.parseFloat(labelStyle.fontSize) : 0,
+              labelFits: label ? label.scrollWidth <= label.clientWidth : true,
+            }
+          }),
+        }
+      })
+
+      expect(dockMetrics.left, 'mobile dock left edge at ' + width + 'px').toBeGreaterThanOrEqual(-1)
+      expect(dockMetrics.right, 'mobile dock right edge at ' + width + 'px').toBeLessThanOrEqual(dockMetrics.viewportWidth + 1)
+      expect(dockMetrics.controls).toHaveLength(5)
+      for (const [index, control] of dockMetrics.controls.entries()) {
+        expect(control.width, 'dock control width ' + index + ' at ' + width + 'px').toBeGreaterThanOrEqual(44)
+        expect(control.height, 'dock control height ' + index + ' at ' + width + 'px').toBeGreaterThanOrEqual(44)
+        expect(control.fontSize, 'dock label font size ' + index + ' at ' + width + 'px').toBeGreaterThanOrEqual(11)
+        expect(control.labelFits, 'dock label must remain readable ' + index + ' at ' + width + 'px').toBe(true)
+      }
+    } else {
+      await expect(mobileDock).toBeHidden()
+    }
 
     const metrics = await nav.evaluate((element) => {
       const firstLink = element.querySelector('a')
