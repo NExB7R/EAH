@@ -19,6 +19,12 @@ The green PR checks therefore do not prove that the combined result after updati
 
 ## 2. Source changes reviewed
 
+### Retired one-off migration found during lineage review
+
+`docs/migrations/2026-09-25-normalize-profiles.sql` was not a bootstrap migration: it updated existing profile phone values and inserted a role for a fixed test-account UUID. Its applied state was not inferred. The file is now an exception-only stub with a complete `END;` terminator. The regression test explicitly covers this one-off path; its historical original remains in Git history only.
+
+
+
 ### Business media
 
 The staged migration:
@@ -105,7 +111,7 @@ The next engineering sequence is:
 1. Reconcile the PR with current main and inspect the resulting diff for conflicts/behavioral changes.
 2. Rerun Quality Gate, CodeQL and Invariants on the exact new head.
 3. Arrange a private/encrypted QA backup path and prove restore without uploading plaintext database artifacts to the public repository.
-4. Establish a canonical clean-install schema baseline; reconcile 142 migration-path files (112 historical plus 30 timestamped), 35 SQL tests and 19 retired ancillary SQL files. Use the [full SQL inventory](./SQL_BASELINE_INVENTORY_2026-12-21.md); do not treat the 196 total SQL paths as one runnable migration chain.
+4. Establish a canonical clean-install schema baseline; reconcile 142 migration-path files (112 historical plus 30 timestamped), 35 SQL tests and 20 retired SQL stubs (19 ancillary plus one historical one-off). Use the [full SQL inventory](./SQL_BASELINE_INVENTORY_2026-12-21.md); do not treat the 196 total SQL paths as one runnable migration chain.
 5. Obtain explicit approval for the exact QA-only DDL run, run the protected manual QA job only after all gates are verified, and record real RLS/pgTAP results.
 6. Review Production remediation separately. No Production migration is approved by this PR review.
 
