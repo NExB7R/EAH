@@ -14,7 +14,7 @@
   border-radius: 24px;
   background:
     radial-gradient(ellipse at 8% 8%, var(--campaign-glow), transparent 55%),
-    linear-gradient(125deg, rgba(15, 10, 28, 0.98), rgba(8, 5, 18, 0.98));
+    var(--surface-gradient-strong);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.045);
   isolation: isolate;
 }
@@ -32,52 +32,52 @@
 }
 
 .christmas {
-  --campaign-accent: #9bd8ff;
-  --campaign-border: rgba(155, 216, 255, 0.36);
-  --campaign-glow: rgba(155, 216, 255, 0.14);
-  --campaign-dot: rgba(155, 216, 255, 0.28);
+  --campaign-accent: var(--gold-light);
+  --campaign-border: rgba(245, 217, 167, 0.36);
+  --campaign-glow: rgba(245, 217, 167, 0.14);
+  --campaign-dot: rgba(245, 217, 167, 0.28);
 }
 
 .ramadan {
-  --campaign-accent: #f2d29a;
+  --campaign-accent: var(--gold-primary);
   --campaign-border: rgba(232, 199, 154, 0.38);
   --campaign-glow: rgba(232, 199, 154, 0.14);
-  --campaign-dot: rgba(242, 210, 154, 0.3);
+  --campaign-dot: rgba(232, 199, 154, 0.3);
 }
 
 .eid {
-  --campaign-accent: #8ee5d5;
-  --campaign-border: rgba(142, 229, 213, 0.35);
-  --campaign-glow: rgba(142, 229, 213, 0.13);
-  --campaign-dot: rgba(142, 229, 213, 0.26);
+  --campaign-accent: var(--gold-light);
+  --campaign-border: rgba(245, 217, 167, 0.35);
+  --campaign-glow: rgba(245, 217, 167, 0.13);
+  --campaign-dot: rgba(245, 217, 167, 0.26);
 }
 
 .spring {
-  --campaign-accent: #b7f0a3;
-  --campaign-border: rgba(183, 240, 163, 0.35);
-  --campaign-glow: rgba(183, 240, 163, 0.13);
-  --campaign-dot: rgba(183, 240, 163, 0.26);
+  --campaign-accent: var(--purple-neon);
+  --campaign-border: rgba(168, 85, 247, 0.35);
+  --campaign-glow: rgba(168, 85, 247, 0.13);
+  --campaign-dot: rgba(168, 85, 247, 0.26);
 }
 
 .eidAdha {
-  --campaign-accent: #f6c78d;
-  --campaign-border: rgba(246, 199, 141, 0.38);
-  --campaign-glow: rgba(246, 199, 141, 0.14);
-  --campaign-dot: rgba(246, 199, 141, 0.28);
+  --campaign-accent: var(--gold-primary);
+  --campaign-border: rgba(232, 199, 154, 0.38);
+  --campaign-glow: rgba(232, 199, 154, 0.14);
+  --campaign-dot: rgba(232, 199, 154, 0.28);
 }
 
 .mawlid {
-  --campaign-accent: #e2b8ff;
-  --campaign-border: rgba(226, 184, 255, 0.36);
-  --campaign-glow: rgba(226, 184, 255, 0.14);
-  --campaign-dot: rgba(226, 184, 255, 0.28);
+  --campaign-accent: var(--purple-light);
+  --campaign-border: rgba(199, 125, 255, 0.36);
+  --campaign-glow: rgba(199, 125, 255, 0.14);
+  --campaign-dot: rgba(199, 125, 255, 0.28);
 }
 
 .school {
-  --campaign-accent: #ffd88a;
-  --campaign-border: rgba(255, 216, 138, 0.36);
-  --campaign-glow: rgba(255, 216, 138, 0.13);
-  --campaign-dot: rgba(255, 216, 138, 0.28);
+  --campaign-accent: var(--gold-primary);
+  --campaign-border: rgba(232, 199, 154, 0.36);
+  --campaign-glow: rgba(232, 199, 154, 0.13);
+  --campaign-dot: rgba(232, 199, 154, 0.28);
 }
 
 .content {
@@ -109,7 +109,7 @@
   border: 1px solid var(--campaign-border);
   border-radius: 999px;
   color: var(--campaign-accent);
-  background: rgba(7, 2, 13, 0.72);
+  background: var(--bg-base);
   font-size: 0.64rem;
   font-weight: 850;
 }
@@ -161,14 +161,14 @@
 }
 
 .primaryAction {
-  color: #100b13;
+  color: var(--bg-base);
   background: var(--campaign-accent);
   border-color: var(--campaign-accent);
 }
 
 .secondaryAction {
   color: var(--campaign-accent);
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--purple-soft);
 }
 
 .primaryAction:hover,
@@ -223,7 +223,7 @@
 }
 
 .lantern {
-  fill: rgba(232, 199, 154, 0.12);
+  fill: var(--gold-soft);
   stroke: var(--campaign-accent);
   stroke-width: 2.2;
   stroke-linecap: round;
