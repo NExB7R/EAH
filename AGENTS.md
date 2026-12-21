@@ -112,3 +112,16 @@ The Vercel repository-level deployment guard was added after the last observed V
 - Hobby is not approved for commercial EAH use, including Preview. Do not deploy until Pro/Enterprise is active and the owner separately authorizes one private Preview.
 - No Preview may run until the isolated QA project has a verified private backup, full application schema baseline, required migrations and successful RLS/pgTAP tests. The QA Service Role key must be set directly in Vercel Preview scope.
 - Keep Vercel SSO protection and Git auto-deploy locks enabled. Never expose Production service-role credentials to Preview or Development.
+
+
+## Terminal-first collaboration and professional hand-off (owner-confirmed 2026-12-21)
+
+- Prefer the local terminal for Git status, safe repository inspection, focused Git operations and lightweight targeted tests.
+- When a command is needed, provide a short copy-ready block and explain every line in plain Arabic, including what a normal result looks like.
+- Do not ask the owner to edit source files manually as a routine workaround. Make a focused reviewed patch and provide a small terminal verification step.
+- Use GitHub Actions for heavyweight builds and full test suites. A previous local build hit `SIGILL`; do not repeatedly request a full local build.
+- Do not claim access to the owner's local terminal unless a real terminal session is available.
+- Explain the purpose of material changes and what remains unverified. Keep explanations direct and suitable for a project owner learning the system.
+- Keep repository documentation professional and project-focused; do not include private personal details or characterize the owner's education or experience.
+- Never create fake/disposable Auth users or synthetic persisted activities, offers, orders, uploads or fixture batches. Prefer source/unit tests, static checks, read-only catalog checks and non-persistent mocks.
+- Do not treat `SKIPPED`, `CANCELED` or `NOT RUN` as successful validation.

@@ -30,3 +30,7 @@ EAH منصة تساعد الناس على اكتشاف الأنشطة والخد
 - الذهبي: `#E8C79A` / `#F5D9A7`
 - الخطوط: Cairo Variable + Tajawal Variable
 - الاتجاه: RTL، داكن، نيون ناعم
+
+## دليل المشروع
+
+ابدأ من [فهرس الوثائق](./docs/README.md)، ثم [دليل العمل اليومي من الطرفية](./docs/OWNER_WORKING_GUIDE.md) و[حالة الجاهزية الحالية](./docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md).
