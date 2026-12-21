@@ -2306,3 +2306,14 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - The successful 2026-12-13 Branch Deploy proves build/deploy but not that `SUPABASE_SERVICE_ROLE_KEY` and Upstash values are readable by server functions. Do not infer runtime secret scope from `npm run build` success.
 - Next step is read-only validation using the existing private deployment: a read-only server-rendered Supabase-backed page and a guarded rate-limited read. No writes, seed, cleanup, auth mutation or migration. Do not create a new build solely for this check.
 - Free-plan scope controls may be coarse-grained; do not upgrade to obtain granular scopes. Keep server variables marked secret and branch-scoped to the private main deployment context.
+
+
+## QA-DB-CONNECTOR-AUTH-2026-12-20 — OPEN / BLOCKED
+
+**Date:** 20 December 2026. **Scope:** read-only migration-list inspection on dedicated QA project `eah-qa`.
+
+- Project metadata reports `ACTIVE_HEALTHY` (PostgreSQL 17.12, `eu-central-1`), but the read-only SQL/catalog request returned PostgreSQL `28P01: password authentication failed`.
+- This proves an authentication failure on that connector operation; it does not prove the database is offline or establish the precise cause.
+- The attempt stopped after the failure. No retry loop, SQL write, DDL, DML, migration, backup, credential edit or provider-setting change was performed.
+- **Prevention:** verify the QA-only credential source through a trusted channel before retrying. Never place passwords or full connection strings in chat, Git, logs or this register.
+- **Status:** OPEN — blocks QA catalog verification, backup/restore verification and subsequent schema work.

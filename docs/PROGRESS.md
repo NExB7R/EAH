@@ -1,48 +1,36 @@
-## Latest checkpoint — 21 December 2026
+# EAH — Progress (current status)
 
-## Final verification checkpoint — 21 December 2026 (owner terminal + CI)
+**Last verified:** 21 December 2026  
+**Release decision:** **NO-GO** — no first real activity, Production migration, or public launch yet.
 
-- Owner terminal successfully fetched origin and fast-forwarded local `main) from `ed2206cc` to `a53a95d7`; final local status was clean and exactly synchronized with `origin/main`.
-- Follow-up documentation-only main commit: `c70351002bf94015641e4c1ea6d2d099a69df6ed`. Full Git History Secret Scan [50708342691](https://github.com/NExB7R/EAH/actions/runs/50708342691): **SUCCESS**.
-- Draft PR #72 latest checked head: `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Quality Gate [50705732238](https://github.com/NExB7R/EAH/actions/runs/50705732238), CodeQL [50705732205](https://github.com/NExB7R/EAH/actions/runs/50705732205), and Invariants [50705732298](https://github.com/NExB7R/EAH/actions/runs/50705732298): **SUCCESS**.
-- Quality Gate: **147 test files / 861 tests passed**, TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (**0 vulnerabilities**), Knip and jscpd passed. The repository-wide Prettier baseline reported 439 legacy files as informational debt; its step succeeded and changed-file formatting remained blocking/clean.
-- Database security / RLS and pgTAP jobs are **SKIPPED / NOT RUN**. They are not a database pass.
-- The user has since synced local main to `a53a95d7`; another documentation commit may require one final `git pull --ff-only origin main` after this checkpoint.
+## Current truth
 
+- Remote `main` latest documentation commit: `165404fda43c06a92b972c4291357d402482187e`.
+- Owner last confirmed the local checkout was clean and synchronized to `a53a95d7`; the documentation commits after that mean the local checkout needs one final fast-forward pull.
+- PR #72 remains Draft/open/unmerged. Latest checked PR head `fb7a97e`: Quality Gate, CodeQL, Invariants **SUCCESS**. Quality Gate: **147 test files / 861 tests**, TypeScript, ESLint, Stylelint, Webpack build, changed-file Prettier and production npm audit (**0 vulnerabilities**) passed.
+- Repository-wide Prettier baseline reports **439 legacy files** as informational debt; changed-file formatting remains clean and blocking.
+- RLS/pgTAP and database-security execution remain **SKIPPED / NOT RUN**. This is not a database security pass.
+- Dedicated QA project metadata is ACTIVE_HEALTHY, but its read-only SQL connection attempt failed with PostgreSQL `28P01: password authentication failed`. No database operation followed.
+- QA backup/restore and clean-install schema baseline are unverified. Production retains the inventoried QA/demo data: 50 activities, 10 offers, 50 contact methods, 3 related subscriptions; preserve 10 audit-log rows.
+- Vercel team is already Hobby/free. Project has no Preview deployment, reports `live=false`, has SSO protection enabled, and retains an old READY Production deployment from 14 November 2026 with three Vercel aliases. The source `web/vercel.json` disables all automatic Git deployments.
+- Vercel Hobby is personal/non-commercial. EAH has monetization intent; do not deploy on Hobby without written approval for the exact private staging use or an eligible plan. Preview also lacks a QA-only Service Role key.
 
-## Vercel legacy deployment and alias recheck — 21 December 2026
+## Next steps, in order
 
-- The current project API reports `live=false` and SSO protection enabled for `all_except_custom_domains`.
-- No Preview deployments are returned for the project.
-- One old deployment still exists with target `production`: deployment ID `dpl_BQXxyVzXpPFKDusQYAR2krW5mU8e`, source branch `main`, SHA `62e152d3a1d834416a4a307a279a9403298fb18f`, created **14 November 2026**, state READY.
-- Three non-deleted aliases currently point to that old deployment: `eah-sq.vercel.app`, `eah-eah-74a0.vercel.app`, and `eah-git-main-eah-74a0.vercel.app`. The project API says SSO protects all deployment types except custom domains; access was not separately tested. An old share-link bypass on `eah-sq.vercel.app` has an expiry timestamp in November and is not current.
-- The Vercel project API's `live=false` flag is not proof that the old deployment or aliases were deleted. Do not state that no Production deployment exists; state that no new Production deployment has been created and the only listed current Production target is stale and SSO-protected by project configuration.
-- The alias inventory also includes three older Dependabot/hotfix branch alias records. Do not delete aliases or deployments during pre-launch preparation without owner approval and a clear retention need.
-- This check was read-only. No deployment, alias, SSO, password, domain, DNS, or project setting was changed.
+1. Owner updates local Git checkout to the latest docs commit.
+2. Establish secure read-only SQL access to the dedicated QA project.
+3. Verify private QA backup and restore.
+4. Reconcile a reproducible clean-schema baseline and migration order.
+5. Apply reviewed changes to QA only and run real catalog/RLS/pgTAP tests.
+6. Review Production remediation and QA-data cleanup with a current backup and exact approval.
+7. Resolve commercial Vercel eligibility and QA-only Preview secrets; keep Production disabled.
+8. Run one private Preview, visual/functional QA, first real activity, then public-launch decision.
 
-
-## Verified local main synchronization — 21 December 2026
-
-The owner ran the following terminal sequence successfully: `git fetch origin --prune`, `git status -sb`, `git pull --ff-only origin main`, final status and last commit inspection.
-
-- Before pull: local `main) and refreshed `origin/main` showed `behind 112`; the working tree was clean.
-- `git pull --ff-only origin main` completed as a fast-forward from `ed2206cc68f0af3908319050600162565abc6cee` to `a53a95d78b671fc69fce240f2a2610a9dc1d60d7`.
-- The final status was `## main...origin/main` (no ahead/behind marker), and `git log -1 --oneline` returned `a53a95d7 [skip netlify] docs: record Vercel preview-only hold and sync status`.
-- Git updated 30 files (2,553 insertions / 230 deletions) and fetched remote branch references. No merge conflict or local modification is shown.
-- This confirms the local checkout is synchronized to the remote main commit at the time of the command. It does not prove a build or database test; it is a Git synchronization result only.
-
-## Current checkpoint — 21 December 2026 — Vercel plan and Preview hold
-
-- Owner's local terminal reported `main` and local `origin/main` both at `ed2206cc68f0af3908319050600162565abc6cee`, but GitHub's remote `main` was `a38d9a729ce87110459d5837b90af3f8a46ed893`. The local commit is an ancestor, 111 commits behind. The local `origin/main` tracking ref was stale because no fetch had been performed. Run `git fetch origin --prune`; inspect before fast-forward.
-- Vercel team `eah-74a0` is already on free Hobby. Project `eah` reports `live=false`, SSO protection enabled, no Preview deployments, and only an old Production deployment dated 14 November 2026.
-- `web/vercel.json` on remote main has `git.deploymentEnabled=false` and `github.enabled=false`; the repository currently blocks all automatic Git deployments, not Preview alone.
-- Vercel Hobby Terms restrict the plan to personal/non-commercial use. EAH has commercial intent; a private Preview exception is not stated in the terms. Do not deploy on Hobby without written Vercel confirmation for this exact use, or a commercially eligible plan.
-- Preview has QA Supabase URL/publishable key/project-ref allow-list only. QA Service Role key is missing; Production Service Role remains Production-only. Other Preview provider credentials (Cloudinary, Upstash, Turnstile, OpenRouter) have not been value-compared and must be verified as QA-safe.
-- No Preview/Production deployment, account-plan/billing change, project-setting/environment/secret change, DNS/domain operation or database action occurred.
-
-See `docs/operations/VERCEL_PREVIEW_SETUP_2026-12-16.md` and `docs/operations/HOSTING_POLICY.md` for the full recheck and ordered Preview/Production gates.
+**Current operator entry point:** `docs/OWNER_WORKING_GUIDE.md` and `docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`.
 
 ---
+
+## Historical verified checkpoints (preserved)
 
 ## Latest verified progress checkpoint — 19 December 2026
 

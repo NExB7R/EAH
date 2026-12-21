@@ -631,3 +631,16 @@
 - Current Vercel Terms/Pricing and official staff clarification distinguish non-commercial prototyping on Hobby from commercial use or intended monetization. EAH has planned ads/paid packages, so require written approval for exact private staging use or an eligible plan before a deployment.
 - No DB, deployment, alias, plan, billing, secret or DNS changes.
 
+
+
+## 2026-12-21 — Consolidated owner workflow, QA blocker and Vercel preflight
+
+- Published a clear terminal-first owner guide, updated Quick Start and project documentation index, and added a single current launch-readiness report.
+- Rewrote the session brief as a concise current hand-off and added terminal-first rules to AGENTS.md. Historical Progress and Handoff records remain preserved below their current summaries.
+- Recorded the owner-confirmed local Git fast-forward to `a53a95d7`; subsequent documentation-only commits require one final local pull.
+- PR #72 head `fb7a97e`: Quality Gate, CodeQL and Invariants passed; 147 test files / 861 tests; production npm audit zero vulnerabilities; 439-file repository-wide Prettier baseline remains informational. RLS/pgTAP was skipped.
+- Recorded the QA PostgreSQL `28P01` authentication blocker; the attempt was read-only and no database changes occurred.
+- Vercel team is Hobby/free, no Preview deployment exists, project SSO is enabled, and one old Production deployment from 14 November 2026 retains three aliases. No deploy or alias action was taken.
+- Clarified current Hobby prototype/commercial policy using Vercel Terms, Pricing and staff guidance: EAH's planned ads and paid packages require written approval for exact Hobby staging use or a commercially eligible plan before deployment.
+- No database, deployment, plan/billing, secret, environment, alias, domain, DNS or provider-setting changes were made.
+
