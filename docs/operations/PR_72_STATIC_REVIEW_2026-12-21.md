@@ -1,0 +1,95 @@
+# EAH — Static review of Draft PR #72
+
+**Review date:** 21 December 2026  
+**Reviewed PR:** [#72 — Harden business, media, chat and review access boundaries](https://github.com/NExB7R/EAH/pull/72)  
+**Reviewed head:** `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`  
+**Current main at review:** `21866605faf13cc0ea19748db2fa199b0c5f1dd1`  
+**Disposition:** Keep Draft and unmerged. Reconcile with latest main, rerun CI, and complete isolated QA database validation before merge.
+
+## 1. Branch relationship
+
+GitHub compare reports:
+
+- PR head is 144 commits ahead of the merge base.
+- Current main is 39 commits ahead of the merge base.
+- Merge base is `a38d9a729ce87110459d5837b90af3f8a46ed893`.
+- PR and current main are **diverged**, not a simple current-main ancestor relationship.
+
+The green PR checks therefore do not prove that the combined result after updating this branch with current main will remain green. Update/reconcile the branch only as a deliberate reviewed step, then rerun the full relevant workflows on the exact new head. No branch update or merge was performed during this review.
+
+## 2. Source changes reviewed
+
+### Business media
+
+The staged migration:
+
+- Checks for duplicate published logo/cover groups and fails closed before creating the partial unique index.
+- Adds the unique partial index for one published logo and one published cover per business.
+- Revokes browser-role INSERT/UPDATE/DELETE/TRUNCATE/MAINTAIN privileges, including independent column-level INSERT/UPDATE grants.
+- Preserves browser SELECT and trusted server writes.
+
+A fresh Production read-only privilege check confirmed the currently observed boundary: `anon` can SELECT but has no INSERT/UPDATE/DELETE; `authenticated` still has INSERT/UPDATE/DELETE and MAINTAIN; neither browser role has TRUNCATE/REFERENCES/TRIGGER. PUBLIC has no effective table privileges. This matches the main write/maintenance gap targeted by the staged migration. The migration has not been applied.
+
+### Chats and messages
+
+The additional column-level revocation migration removes direct INSERT/UPDATE column grants inherited independently of table-level grants, while preserving participant reads and service-role writes. It complements the earlier RPC-only chat-write migration. No live migration was applied and no chat/message rows were created.
+
+### Business reviews
+
+The staged review migration removes browser-role table and column privileges, then grants authenticated only the nine columns needed for merchant insights. Public and administrative review reads are routed through server-only projections.
+
+The source review path was traced:
+
+- Public review queries filter to approved reviews, cap the requested result count, fetch only required reviewer profile fields, and pass those fields through `toPublicReviewer`. That helper applies anonymous/alias/name display modes and avatar hiding, and the final public projection omits the reviewer's account ID.
+- The existing database trigger in `docs/migrations/2026-10-29-review-dimensions-integrity.sql` enforces known dimension keys and integer scores from 1–5, requires a 10–500 character comment and a delivered order for the same business/customer, and computes `is_verified_transaction` and `review_quality_score`. Removing duplicate client-supplied values from the action is consistent with this database authority.
+- Review submission is handled server-side after registered-user, rate-limit, standing, published/non-QA business, no-self-review, validation and delivered-order checks. The service-role insert is constrained by those checks and the database trigger.
+- Merchant replies use a server-side ownership check and a conditional approved/unreplied update.
+- Admin approve/reject/delete actions call `requireAdmin()` before service-role access. Approve/reject are conditional on pending/flagged state, preventing replay.
+- Admin moderation and user-detail review reads use the guarded admin service client. Public review/business cache tags are invalidated after review mutations.
+
+These were source inspections, not live request tests. The database-side behavior remains unverified until the QA schema exists and RLS/pgTAP are actually run.
+
+### Branch/location policy
+
+The staged migration scopes the legacy owner/admin `FOR ALL` branch policy to `authenticated`, retaining owner and admin checks in both USING and WITH CHECK. Public branch reads remain assigned to the separate non-QA parent visibility policy.
+
+## 3. Workflow and automated checks
+
+The PR head previously completed:
+
+- Quality Gate: [50705732238](https://github.com/NExB7R/EAH/actions/runs/50705732238) — SUCCESS, 147 test files / 861 tests.
+- CodeQL: [50705732205](https://github.com/NExB7R/EAH/actions/runs/50705732205) — SUCCESS.
+- Invariants: [50705732298](https://github.com/NExB7R/EAH/actions/runs/50705732298) — SUCCESS.
+
+These checks apply to the recorded PR head, not a future rebased/updated head. RLS/pgTAP and live database validation were SKIPPED / NOT RUN. The 88 catalog assertions are source files only.
+
+The PR workflow makes its manual DDL job available from `main` or the dedicated security branch, with four Boolean acknowledgements and the protected `eah-qa-ddl` environment. Do not dispatch this workflow as a connectivity test: it installs pgTAP and applies a curated SQL migration sequence before running tests. Environment required-reviewer configuration and current DB URL secret validity were not inspected.
+
+## 4. Current QA and credential prerequisites
+
+The dedicated `eah-qa` project is ACTIVE_HEALTHY on PostgreSQL 17.12, but it is an empty application database:
+
+- 0 public application tables, views, routines, sequences or RLS policies.
+- No migration ledger or applied application migrations.
+- 0 Auth users/identities and 0 Storage buckets/objects.
+
+The connected Supabase integration can run explicit read-only queries. The owner's local network cannot reach shared pooler TCP ports 5432 or 6543; DNS and HTTPS work, and Supabase Network Restrictions allow all IP addresses. This is a TCP reachability issue, not evidence of a bad password. The QA database password was reset during this session; if GitHub's `eah-qa-ddl` environment has a `SUPABASE_DB_URL` secret, it may need a secure password update before any future explicitly approved workflow. Secret presence/value are not visible here and must never be printed.
+
+No verified private QA backup/restore exists, and no canonical clean-install schema baseline exists. The current 46/47-file workflow patch list is not a clean install bootstrap. Do not apply any migration or run pgTAP yet.
+
+## 5. Decision and next engineering action
+
+**Do not merge PR #72 now.** Its source direction is materially aligned with the identified production gaps, but the branch is 39 commits behind current main and live DB validation has not occurred.
+
+The next engineering sequence is:
+
+1. Reconcile the PR with current main and inspect the resulting diff for conflicts/behavioral changes.
+2. Rerun Quality Gate, CodeQL and Invariants on the exact new head.
+3. Arrange a private/encrypted QA backup path and prove restore without uploading plaintext database artifacts to the public repository.
+4. Establish a canonical clean-install schema baseline; classify all 141 migration files and their dependencies before execution.
+5. Obtain explicit approval for the exact QA-only DDL run, run the protected manual QA job only after all gates are verified, and record real RLS/pgTAP results.
+6. Review Production remediation separately. No Production migration is approved by this PR review.
+
+## 6. Safety record
+
+No code was changed by this static review. No PR comments/reviews, branch updates, merges, SQL writes, DDL/DML, migrations, extensions, backups, restores, test accounts, fixtures, activities, offers, chats, reviews, uploads, secret edits, hosting settings, billing changes, DNS changes or deployments were performed. Production checks were SELECT-only.
