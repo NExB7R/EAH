@@ -13,7 +13,7 @@ Then read, in order:
 2. docs/SESSION_STATE.md — current verified status, blockers and next safe task.
 3. The specific product, architecture, security, database, design or testing references required by the task.
 
-The bootstrap script reports the actual local branch, HEAD, working-tree state and the last-fetched upstream relationship. It never contacts the network or changes the repository. A SHA written in a document is only a dated snapshot; live Git state wins.
+The bootstrap script reports the actual local branch, HEAD, working-tree state and the last-fetched upstream relationship. It never contacts the network or changes the repository. A SHA written in a document is only a dated snapshot; live Git state wins. It also compares the recorded application-code checkpoint in `docs/SESSION_STATE.md` with the latest application/source commit already present locally and prints `CURRENT`, `STALE` or `CHECK REQUIRED`. If stale, verify current code and CI, then refresh the single canonical snapshot before relying on release claims. This freshness check is local and read-only; it does not fetch or infer remote state.
 
 ## Continuity rules
 
