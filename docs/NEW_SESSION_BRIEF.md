@@ -28,10 +28,10 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Latest docs-only main checkpoint: a50bdbe006c0ca3e84d2bbc05292b156db48a521. The latest source/test checkpoint covered by Quality Gate is d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local main through ece69a30; pull the subsequent updates before the next local task.
+- Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Subsequent main updates are docs-only. Owner last confirmed local main through ece69a30; pull the subsequent updates before the next local task.
 - Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, production npm audit (0 vulnerabilities), Knip and jscpd passed.
 - CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), and Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942): **SUCCESS**.
-- Full Git History Secret Scan [50803900015](https://github.com/NExB7R/EAH/actions/runs/50803900015): **SUCCESS**, 4,969 commits / 14.01 MB scanned, no leaks. Seven exact no-wildcard fingerprints remain regression-tested.
+- Full Git History Secret Scan [50804205687](https://github.com/NExB7R/EAH/actions/runs/50804205687): **SUCCESS**, 4,970 commits / 14.01 MB scanned, no leaks. Seven exact no-wildcard fingerprints remain regression-tested.
 - Seven legacy SQL files are retired fail-closed; the new regression test passes. They were not executed; original statements remain in Git history only.
 - Vercel team is Hobby/free; project live=false; target=preview query confirmed **zero Preview deployments**. Old READY Production artifact from 14 Nov 2026 remains.
 - Preview has QA Supabase URL/key/ref only. QA Service Role key is missing; Production Service Role key is scoped to Production only. Do not copy it to Preview.

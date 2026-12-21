@@ -21,9 +21,9 @@
 
 ## Latest verified main checks — 21 December 2026
 
-- Latest docs-only main checkpoint: a50bdbe006c0ca3e84d2bbc05292b156db48a521. Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Owner last confirmed local main at ece69a30; pull remote updates before further terminal work.
+- Latest source/test checkpoint covered by Quality Gate: d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. Subsequent main updates are docs-only. Owner last confirmed local main at ece69a30; pull remote updates before further terminal work.
 - Quality Gate [50802710958](https://github.com/NExB7R/EAH/actions/runs/50802710958): **SUCCESS**, 147 test files / 859 tests. QA fixture safety **61/61**, DB target guard **8/8**, SQL read-only scanner **11/11**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack Build, npm audit production (0 vulnerabilities), Knip and jscpd passed.
-- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), Full Git History Secret Scan [50803900015](https://github.com/NExB7R/EAH/actions/runs/50803900015): **SUCCESS**. Gitleaks checked 4,969 commits / 14.01 MB, no leaks on the latest docs checkpoint.
+- CodeQL [50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893), Invariants [50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705), Context Map [50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942), Full Git History Secret Scan [50804205687](https://github.com/NExB7R/EAH/actions/runs/50804205687): **SUCCESS**. Gitleaks checked 4,970 commits / 14.01 MB, no leaks.
 - Seven historical launch-check/rollback SQL files are now fail-closed and covered by QA safety regression tests. None was executed; originals remain in Git history only.
 - Vercel recheck: Hobby/free, live=false, zero Preview deployments; old READY Production artifact from 14 Nov 2026 remains. Preview has QA URL/publishable key/ref only; no QA Service Role key. No deployment or setting changed.
 - RLS/pgTAP remains **SKIPPED / NOT RUN**. QA backup/restore and clean-install schema baseline remain unverified. PR #72 remains Draft/unmerged.

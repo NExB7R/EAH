@@ -44,7 +44,7 @@ EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من ا�
 
 ## 2. نتائج الكود والاختبارات على main
 
-**أحدث commit توثيقي على main:** a50bdbe006c0ca3e84d2bbc05292b156db48a521. **آخر commit مصدر/اختبار شمله Quality Gate:** d51a0aa91e23bdda3fa8befb4a4dab663115c0fe.
+**آخر commit مصدر/اختبار شمله Quality Gate:** d51a0aa91e23bdda3fa8befb4a4dab663115c0fe. التحديثات التالية على main توثيقية وتسليمية ولا تغيّر Runtime التطبيق.
 
 | الفحص | النتيجة |
 |---|---|
@@ -59,14 +59,14 @@ EAH تطبيق قائم بالفعل، وليس مشروعًا يبدأ من ا�
 | CodeQL | [SUCCESS — run 50802710893](https://github.com/NExB7R/EAH/actions/runs/50802710893) |
 | Invariants | [SUCCESS — run 50802710705](https://github.com/NExB7R/EAH/actions/runs/50802710705) |
 | Context Map | [SUCCESS — run 50802710942](https://github.com/NExB7R/EAH/actions/runs/50802710942) |
-| Full Git History Secret Scan | [SUCCESS — run 50802710787](https://github.com/NExB7R/EAH/actions/runs/50802710787): 4,968 commits / 13.99 MB دون تسريبات |
+| Full Git History Secret Scan | [SUCCESS — run 50804205687](https://github.com/NExB7R/EAH/actions/runs/50804205687): 4,970 commits / 14.01 MB دون تسريبات |
 | RLS / pgTAP على قاعدة QA | **SKIPPED / NOT RUN** |
 
 اختبار حماية ملفات SQL التاريخية نجح بعد تعديل الفاحص ليستبعد التعليقات والنصوص الحرفية قبل البحث عن أوامر SQL. لم يتم تشغيل أي من ملفات SQL المتقاعدة. اختبارات RLS/pgTAP الحية ما زالت غير منفذة.
 
 ## 3. GitHub وحالة الكود
 
-- آخر مزامنة محلية أكدها المالك وصلت إلى ece69a30 وكانت نظيفة ومتزامنة. أحدث commit اختبارات مصدر/كود على main هو d51a0aa9، ثم أضيف commit توثيقي نهائي a50bdbe0؛ اسحب main حتى a50bdbe0 قبل أي عمل طرفية جديد.
+- آخر مزامنة محلية أكدها المالك وصلت إلى ece69a30 وكانت نظيفة ومتزامنة. آخر commit مصدر/اختبار على main هو d51a0aa9، وتلته تحديثات توثيقية فقط؛ اسحب main إلى أحدث رأس قبل أي عمل طرفية جديد.
 - التغيير الأخير يغلق سبعة ملفات SQL تاريخية ويضيف Regression Test، مع تحديث التوثيق. لم تتغير مسارات Runtime للواجهة أو الخدمات.
 - [PR #72](https://github.com/NExB7R/EAH/pull/72) ما زال Draft ومفتوحًا وغير مدمج. عند المقارنة السابقة كان متباعدًا عن main ومتأخرًا 39 commit عن نقطة الدمج المشتركة a38d9a7. لا تدمجه قبل تحديث الفرع ومراجعة الفرق وإعادة CI، فضلًا عن بوابات QA.
 - إصلاحات PR #72 تخص الأنشطة والوسائط والمحادثات والتقييمات والفروع. وجودها في PR لا يعني أنها دخلت main أو قاعدة Production.
