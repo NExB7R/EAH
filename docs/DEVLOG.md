@@ -1,3 +1,15 @@
+## 2026-12-21 — Static source review of Draft PR #72
+
+- Reviewed all four staged SQL migrations for business media, chat/message column grants, business-review server-only projections, and authenticated-only branch owner policy; also traced review submission/reply/moderation and public reviewer display projection.
+- Verified the existing review trigger computes transaction verification and quality score after checking dimensions, comment length and a delivered order for the same business/customer.
+- A fresh Production SELECT-only privilege check confirmed browser `business_media` permissions currently still include authenticated INSERT/UPDATE/DELETE/MAINTAIN; anon has SELECT and MAINTAIN but no DML; PUBLIC has no effective table privileges. The staged migration targets the current write/maintenance gap. Nothing was applied.
+- GitHub compare: PR head `fb7a97e` and current main are diverged; PR is 39 commits behind current main from merge base `a38d9a7`. Keep Draft, reconcile later, and rerun CI on the resulting head.
+- Existing PR Quality Gate/CodeQL/Invariants runs succeeded on the previously reviewed head (147 files / 861 tests), but database RLS/pgTAP was skipped. Do not treat source/catalog assertions as a live database pass.
+- Evidence and next gates: [PR #72 static review](./operations/PR_72_STATIC_REVIEW_2026-12-21.md).
+- No code, PR metadata, branch, database, secret, provider, billing or deployment changes were performed in this review.
+
+---
+
 ## 2026-12-21 — QA local TCP connectivity recheck and Supabase read-only fallback
 
 - Local PostgreSQL TCP checks from the owner’s workstation returned NOT REACHABLE for both shared pooler ports 5432 and 6543. DNS resolves; HTTPS 443 returns 401; Supabase Network Restrictions allow all IPs. The timeout occurs before PostgreSQL password authentication.
