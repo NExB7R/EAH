@@ -64,6 +64,14 @@ A separate read-only inspection of the live Production SECURITY DEFINER RPCs con
 
 The 43 authenticated-executable SECURITY DEFINER functions remain a larger item-by-item review set. This targeted inspection is not a claim that every function body has been completely audited. Do not blanket-revoke EXECUTE grants: several are scoped self-service functions, admin wrappers, or bounded public aggregates/search functions.
 
+A related conditional API-exposure gate was also identified in a read-only Production catalog check:
+
+- `authenticated` has USAGE on schema `private` and EXECUTE on `private.has_business_permission(uuid,text,uuid)` and `private.is_admin(uuid)`.
+- Both helpers accept an explicit user UUID and do not themselves bind that argument to `auth.uid()`; current trusted callers pass their authenticated user or use them inside guarded server/database paths.
+- Supabase documents that `private` is not exposed through the Data API by default; custom schemas must be added explicitly in **API → Exposed schemas**. The Production dashboard's actual exposed-schema list was not available through the connected tools, so direct API exposure is **not confirmed**.
+- Before launch, verify that `private` is absent from Production's Exposed schemas. If it is exposed, keep launch blocked until the direct callable helper surface is tightened. No schema privilege or API setting was changed.
+
+
 ## 4. Workflow and automated checks
 
 The PR head previously completed:
