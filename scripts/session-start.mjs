@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -15,6 +16,77 @@ function git(args, cwd) {
       GIT_TERMINAL_PROMPT: '0',
     },
   }).trim()
+}
+
+/**
+ * Compare the canonical session snapshot with the latest application/source
+ * commit already present in the local checkout. This is read-only and offline.
+ */
+function inspectSessionStateFreshness(root) {
+  try {
+    const sessionState = readFileSync(resolve(root, 'docs/SESSION_STATE.md'), 'utf8')
+    const recorded = sessionState.match(
+      /Latest application\/UI code:\s*`([0-9a-f]{7,40})`/i,
+    )
+
+    if (!recorded) {
+      return { status: 'unavailable', reason: 'No application-code checkpoint is recorded.' }
+    }
+
+    const latestSourceSha = git(
+      [
+        'log',
+        '-1',
+        '--format=%H',
+        '--',
+        '.',
+        ':(exclude)docs/**',
+        ':(exclude)**/*.md',
+        ':(exclude)LICENSE',
+        ':(exclude).gitignore',
+        ':(exclude)scripts/session-start.mjs',
+        ':(exclude)scripts/session-start.test.mjs',
+      ],
+      root,
+    )
+
+    if (!latestSourceSha) {
+      return {
+        status: 'unavailable',
+        recordedSha: recorded[1],
+        reason: 'No application/source commit is available in the local history.',
+      }
+    }
+
+    const recordedSha = git(['rev-parse', recorded[1] + '^{commit}'], root)
+    const latestFullSha = git(['rev-parse', latestSourceSha + '^{commit}'], root)
+    const mergeBase = git(['merge-base', recordedSha, latestFullSha], root)
+
+    if (mergeBase !== recordedSha) {
+      return {
+        status: 'diverged',
+        recordedSha: recordedSha.slice(0, 12),
+        latestSourceSha: latestFullSha.slice(0, 12),
+        reason: 'The recorded checkpoint is not an ancestor of the latest source commit.',
+      }
+    }
+
+    const commitsBehind = Number(
+      git(['rev-list', '--count', recordedSha + '..' + latestFullSha], root),
+    )
+
+    return {
+      status: commitsBehind === 0 ? 'current' : 'stale',
+      recordedSha: recordedSha.slice(0, 12),
+      latestSourceSha: latestFullSha.slice(0, 12),
+      commitsBehind,
+    }
+  } catch {
+    return {
+      status: 'unavailable',
+      reason: 'The local snapshot or Git history could not be compared safely.',
+    }
+  }
 }
 
 /**
@@ -71,6 +143,7 @@ export function inspectRepository(cwd = process.cwd()) {
     upstream,
     ahead,
     behind,
+    sessionStateFreshness: inspectSessionStateFreshness(root),
   }
 }
 
@@ -131,6 +204,27 @@ export function formatReport(state) {
     lines.push('Upstream: not configured; no remote was contacted.')
   }
 
+  const freshness = state.sessionStateFreshness
+  if (freshness?.status === 'current') {
+    lines.push(
+      'Session state: CURRENT — latest source ' + freshness.latestSourceSha +
+      ' matches the recorded checkpoint.',
+    )
+  } else if (freshness?.status === 'stale') {
+    lines.push(
+      'Session state: STALE — recorded ' + freshness.recordedSha +
+      ', latest source ' + freshness.latestSourceSha +
+      ' (' + freshness.commitsBehind + ' newer source commit(s)). Refresh docs/SESSION_STATE.md before relying on its release status.',
+    )
+  } else if (freshness?.status === 'diverged') {
+    lines.push(
+      'Session state: CHECK REQUIRED — recorded checkpoint ' + freshness.recordedSha +
+      ' is not an ancestor of latest source ' + freshness.latestSourceSha + '. Review repository history before relying on the snapshot.',
+    )
+  } else if (freshness?.status === 'unavailable') {
+    lines.push('Session state freshness: UNAVAILABLE — ' + freshness.reason)
+  }
+
   lines.push(
     'Next: read AGENTS.md, then docs/SESSION_STATE.md, then only the domain docs required.',
   )
@@ -150,7 +244,7 @@ export function main(args = process.argv.slice(2), cwd = process.cwd()) {
     process.stdout.write(
       'Usage: node scripts/session-start.mjs [--check]\n' +
       '  Default: print local Git state and the required reading order.\n' +
-      '  --check: return non-zero unless main is clean and aligned with its last-fetched upstream.\n',
+      '  --check: return non-zero unless main is clean and aligned with its last-fetched upstream.\n  Session-state freshness is reported as a warning; this check never accesses the network.\n',
     )
     return 0
   }
