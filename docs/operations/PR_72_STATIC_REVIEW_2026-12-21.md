@@ -105,7 +105,7 @@ The next engineering sequence is:
 1. Reconcile the PR with current main and inspect the resulting diff for conflicts/behavioral changes.
 2. Rerun Quality Gate, CodeQL and Invariants on the exact new head.
 3. Arrange a private/encrypted QA backup path and prove restore without uploading plaintext database artifacts to the public repository.
-4. Establish a canonical clean-install schema baseline; classify all 141 migration files and their dependencies before execution.
+4. Establish a canonical clean-install schema baseline; reconcile 142 migration-path files (112 historical plus 30 timestamped), 35 SQL tests and 19 retired ancillary SQL files. Use the [full SQL inventory](./SQL_BASELINE_INVENTORY_2026-12-21.md); do not treat the 196 total SQL paths as one runnable migration chain.
 5. Obtain explicit approval for the exact QA-only DDL run, run the protected manual QA job only after all gates are verified, and record real RLS/pgTAP results.
 6. Review Production remediation separately. No Production migration is approved by this PR review.
 
