@@ -5,6 +5,14 @@
 
 > **قرار أمني نافذ — 2026-12-19:** مشروع QA المستقل موجود باسم `eah-qa`، لكنه ليس بيئة اختبار جاهزة. لا Backup/Restore موثقة ولا schema baseline معتمدة؛ لذلك تبقى كل عمليات DB writes وMigrations وpgTAP متوقفة. ويُمنع إنشاء الحسابات والأنشطة والـFixtures الوهمية في أي مشروع، كما أُزيلت أدوات Seed/Cleanup/E2E.
 
+## آخر تحديث اتصال QA — 21 ديسمبر 2026
+
+نجح اتصال Supabase integration في فحوص كتالوج للقراءة فقط على المشروع المستقل `eah-qa`. قاعدة التطبيق `public` فارغة: صفر جداول وViews وFunctions وSequences وPolicies، ولا سجل migrations؛ كما أن Auth users/identities وStorage buckets/objects تساوي صفرًا. PostgreSQL 17.12 وحالة المشروع ACTIVE_HEALTHY.
+
+اتصال `psql` من شبكة جهاز التطوير لا يصل إلى Session Pooler على 5432 أو Transaction Pooler على 6543 (TCP timeout). لوحة Network Restrictions تسمح بجميع عناوين IP؛ لا تغيرها ولا تكرر Reset لكلمة المرور بسبب هذا الخطأ. فشل TCP يحدث قبل مصادقة PostgreSQL.
+
+هذا يتيح متابعة الاستعلامات الإدارية الموثّقة للقراءة فقط، لكنه لا يوفر `pg_dump` ولا Backup قابلًا للاستعادة. لا DDL أو DML أو migrations أو pgTAP حتى اكتمال Backup/Restore وخط أساس Schema. راجع [تقرير اتصال QA](./operations/QA_CONNECTIVITY_RECHECK_2026-12-21.md).
+
 ## الواقع المسجل لقاعدة EAH الأساسية
 
 - آخر قراءة موثقة: Project Ref الأساسي هو `npmpiivmdksdirrumbmt` وحالته `ACTIVE_HEALTHY`.
