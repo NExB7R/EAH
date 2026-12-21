@@ -1,3 +1,10 @@
+## Latest PR #72 static review — 21 December 2026
+
+- PR #72 remains Draft/unmerged. Current main and PR head diverged; PR is 39 commits behind current main from merge base `a38d9a7`.
+- Static review of the four staged ACL/policy migrations and review server paths found the changes directionally consistent with the known Production findings. No live database behavior is proven.
+- Previous PR Quality Gate/CodeQL/Invariants passed on the older head (147 test files / 861 tests). Reconcile with current main, review the diff and rerun workflows before merge.
+- QA RLS/pgTAP remains NOT RUN. Read [PR #72 static review](./operations/PR_72_STATIC_REVIEW_2026-12-21.md).
+
 ## Latest QA connectivity recheck — 21 December 2026
 
 - Local `psql` TCP to shared pooler ports 5432 and 6543 is NOT REACHABLE; DNS and HTTPS work. Network Restrictions allow all IP addresses. Do not reset the password again or request hotspot testing.
