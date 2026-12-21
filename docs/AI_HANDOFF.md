@@ -3,6 +3,10 @@
 > **ملاحظة:** هذا سجل تاريخي لجلسة 2026-11-19 وليس مصدر الحالة الحالية. المرجع الحالي: `AGENTS.md` و`docs/NEW_SESSION_BRIEF.md` و`docs/HANDOFF.md`. EAH قبل الإطلاق ولم تدخل السوق، والعمل على `main` فقط.
 
 
+## مرجع تاريخي — لا تعتمد تفاصيل الحالة القديمة للتشغيل الحالي
+
+ابدأ من `docs/NEW_SESSION_BRIEF.md` و`docs/OWNER_WORKING_GUIDE.md` و`docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`.
+
 ## اقرأ قبل أي شيء (بالترتيب):
 1. HANDOFF.md — حالة عامة
 2. QUALITY_GATES.md — 5 بوابات
@@ -16,7 +20,7 @@
 - Git: clean (آخر commit = 8e3c2d7)
 - 25+ commit ليلة 2026-11-18/19
 - Vercel: paused حتى 2026-12-15
-- DB: 13 باقة + 1 مستخدم (NourEldin) + 0 نشاط
+- DB: لقطة تاريخية للحالة؛ أُزيلت معرّفات الحسابات من نسخة التوثيق العامة. راجع تقارير العمليات المؤرخة للحالة الحالية.
 - AI: مفعّل (GROQ + Upstash Redis)
 
 ## ما تم إنجازه

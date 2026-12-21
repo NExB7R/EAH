@@ -960,12 +960,12 @@
 - 9 عروض تجريبية
 - 9 صور unsplash
 - 1 تقييم تجريبي
-- 1 TEST user (01016701686)
+- 1 TEST user (رقم الهاتف محذوف من النسخة العامة)
 - 54 audit_logs
 - 1 notification
 
 **اللي فاضل:**
-- ✅ profile: NourEldin B7R (super_admin)
+- ✅ سجل حساب إداري (معرّف الحساب محذوف من النسخة العامة)
 - ✅ 4 subscription_plans
 - ✅ 4 ad_slots
 - ✅ 18 badge_catalog
