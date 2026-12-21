@@ -644,3 +644,13 @@
 - Clarified current Hobby prototype/commercial policy using Vercel Terms, Pricing and staff guidance: EAH's planned ads and paid packages require written approval for exact Hobby staging use or a commercially eligible plan before deployment.
 - No database, deployment, plan/billing, secret, environment, alias, domain, DNS or provider-setting changes were made.
 
+
+
+## 2026-12-21 — Production security debt and repository controls documented
+
+- Consolidated known read-only Production findings into the launch-readiness report: public business parent/child access, direct chat/message writes, promo/invitation/report bounds, business-media uniqueness/ACL, and review projections.
+- Clarified 104 Production migration records ending at `20261211110948`, nine later source migrations not recorded in Production, and four additional staged PR #72 migrations.
+- Recorded that the 88 catalog assertions are source-only and RLS/pgTAP remains SKIPPED / NOT RUN.
+- Reconfirmed Supabase Advisor warning classes: 43 authenticated SECURITY DEFINER functions still need body review, 114 policy overlaps need careful classification, leaked-password protection disabled, plus performance notices. No blanket grants or policies are proposed.
+- GitHub reports `main` unprotected with no required checks; added an owner configuration task. The repository remains Public and visibility is an owner decision.
+- No DDL, DML, migration, secret, GitHub settings, hosting setting or deployment was changed.

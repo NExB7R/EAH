@@ -2317,3 +2317,12 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - The attempt stopped after the failure. No retry loop, SQL write, DDL, DML, migration, backup, credential edit or provider-setting change was performed.
 - **Prevention:** verify the QA-only credential source through a trusted channel before retrying. Never place passwords or full connection strings in chat, Git, logs or this register.
 - **Status:** OPEN — blocks QA catalog verification, backup/restore verification and subsequent schema work.
+
+
+## GITHUB-MAIN-BRANCH-UNPROTECTED-2026-12-21 — OPEN / OWNER CONFIGURATION
+
+- **Evidence:** GitHub branch metadata for `main` returned `protected=false`, protection `enabled=false`, and no required status-check contexts.
+- **Impact:** the branch does not enforce Pull Request review or required CI before changes reach the default branch. This is a release-governance gap, not evidence of a code vulnerability.
+- **Action:** record as an owner configuration task. Before broader collaboration/launch, add a main-branch ruleset requiring Pull Requests and the appropriate successful CI checks, prevent force-push/deletion, and define an explicit emergency bypass policy.
+- **Limit:** connected GitHub integration is read-only for branch protection/ruleset administration; no settings were changed.
+- **Status:** OPEN — owner must configure and verify in GitHub Settings.
