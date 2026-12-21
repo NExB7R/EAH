@@ -304,4 +304,4 @@
 - HANDOFF.md — الملف الشامل
 - VISION.md — الرؤية 2026-2027
 - NEXT_SESSION.md — المهام
-- USER_PREFERENCES.md — تفضيلات المالك
+- USER_PREFERENCES.md — تفضيلات المنتج وطريقة العمل
