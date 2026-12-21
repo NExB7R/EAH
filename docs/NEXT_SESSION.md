@@ -1,5 +1,10 @@
 # EAH — NEXT_SESSION.md
 
+> **أرشيف جلسات تاريخي فقط.** أحدث نقطة تشغيل لا تُقرأ من هذا الملف: شغّل \`node scripts/session-start.mjs\` ثم اقرأ \`AGENTS.md\` و\`docs/SESSION_STATE.md\`. كل SHA أو قرار استضافة أو عدد اختبارات في السجل أدناه يخص تاريخه فقط، ولا يصف الحالة الحالية دون إعادة التحقق.
+
+---
+
+
 ## متابعة 2026-11-05 — ترتيب الترند والمميزين
 
 - آخر Commit: `2b32699`; Vercel READY ومطابق للـSHA. Build/TypeScript/54 pages نجحت؛ Vercel runtime errors في آخر 30 دقيقة: لا توجد أخطاء مرصودة.

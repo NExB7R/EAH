@@ -1,16 +1,17 @@
 # EAH — Workflow للموارد المحدودة
 
-**آخر مراجعة:** 13 ديسمبر 2026  
-**الحالة:** Netlify private Branch Deploy من `main` متاح كبيئة QA؛ Vercel migration غير معتمد بعد.
+**آخر مواءمة:** 21 ديسمبر 2026  
+**تنبيه:** أي حالة استضافة أو رصيد موارد أو تاريخ استئناف وارد في هذا الدليل هو لقطة تاريخية. المرجع الحالي للمنع/السماح وحالة QA والاستضافة هو \`docs/SESSION_STATE.md\` و\`docs/operations/HOSTING_POLICY.md\`.
 
 ## المبدأ
 
 الجودة وقابلية الصيانة أولًا. لا نستخدم الاستضافة كبيئة اختبار، ولا نكرر Build أو Deployment بلا سبب. كل إجراء يجب أن يكون له هدف، وحدود أثر، ودليل نجاح واضح.
 
-## قبل بدء أي جلسة
+## قبل بدء كل جلسة
 
-- اقرأ `AGENTS.md` و`docs/DEVELOPMENT_GUIDE.md` و`docs/PROJECT_OPERATING_GUIDE.md` إن كان موجودًا، ثم `docs/PROGRESS.md` و`docs/ERROR_REGISTER.md` و`docs/RESOURCE_BUDGET.md`.
-- تحقق من SHA الحالي، والفرع، وملفات العمل غير المحفوظة، وأحدث نتائج CI.
+- شغّل \`node scripts/session-start.mjs\`، ثم اقرأ \`AGENTS.md\` و\`docs/SESSION_STATE.md\`.
+- اقرأ هذا الدليل لتقدير أثر الموارد فقط، ولا تعتمد تواريخ أو حالات أرصدة قديمة.
+- تحقق من SHA الحالي، والفرع، وملفات العمل غير المحفوظة، وأحدث نتائج CI الخاصة بالتغيير.
 - افحص ما إذا كان أي إجراء سيطلق GitHub Actions أو Netlify Build أو Vercel Deployment أو Supabase operation.
 - اقرأ تعريف Workflow أو Script قبل تشغيله؛ لا تفترض أنه اختبار محلي أو للقراءة فقط.
 

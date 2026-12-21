@@ -1,38 +1,41 @@
 # EAH — AI_PLAYBOOK.md
 
-> **نقطة البداية الوحيدة لأي شات AI على EAH.**
-> آخر تحديث: 2026-12-13
+> **مرجع مساعد لطريقة العمل، وليس نقطة بداية الجلسة أو مصدر الحالة الحالية.**
+> تعليمات العمل الملزمة: AGENTS.md.
+> الحالة التشغيلية الوحيدة: docs/SESSION_STATE.md.
+> آخر مواءمة مع نظام الاستمرارية: 21 ديسمبر 2026.
 
----
+## ترتيب البداية الإلزامي
 
-## 0. ترتيب القراءة (15 دقيقة)
+1. من جذر المستودع نفّذ: \`node scripts/session-start.mjs\`.
+2. اقرأ \`AGENTS.md\` بالكامل.
+3. اقرأ \`docs/SESSION_STATE.md\` للحالة والبوابات والعوائق والخطوة الآمنة التالية.
+4. اقرأ هذا الدليل فقط للأجزاء المرتبطة بالمهمة، ثم مراجع المنتج/الأمن/قاعدة البيانات/التصميم المتخصصة عند الحاجة.
 
-1. **هذا الملف**
-2. `docs/BRAIN.md` — ملخص سريع
-3. `docs/ERROR_REGISTER.md` — الأخطاء المعروفة
-4. `docs/SACRED.md` — الهوية (ممنوع بدون إذن)
-5. `docs/ROLES_MATRIX.md`
-6. `docs/CONTEXT_MAP.md`
-7. `docs/LESSONS.md`
+هذا الملف لا يطلب من المساعد التوقف بعد القراءة؛ المطلوب فهم الحالة ومواصلة المهمة ضمن الصلاحيات الموثقة.
 
-بعدها قول: **"قرأت. جاهز."** واستنى.
+## المزامنة الآمنة
 
----
+لا تنفذ \`git pull\` عمياء. افحص أولًا:
 
-## 1. بداية كل جلسة (3 دقائق)
+\`\`\`bash
+git status -sb
+git branch --show-current
+git log -1 --oneline
+\`\`\`
 
-```bash
-git pull --ff-only
-git log --oneline -10
-cd web && npx tsc --noEmit && npx eslint . 2>&1 | head -10
-```
+بعد التأكد أن التعديلات المحلية مفهومة ومحفوظة، حدّث upstream ثم اسحب fast-forward فقط:
 
-في Supabase SQL Editor (قراءة فقط):
-```sql
-SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename;
-```
+\`\`\`bash
+git fetch origin --prune
+git status -sb
+git pull --ff-only origin main
+node scripts/session-start.mjs --check
+\`\`\`
 
-**ليه؟** الـ DB بتتغير من SQL Editor، والوثائق بتتأخر.
+لا تستخدم \`reset --hard\` أو \`clean -fd\` لإخفاء اختلافات أو إزالة تغييرات غير مفهومة. لا تقرأ ملفات الأسرار ولا تطبع قيمها.
+
+**قاعدة قاعدة البيانات:** لا تجعل استعلام SQL أو تشغيل Migration خطوة تلقائية في كل جلسة. أي اتصال أو SQL يجب أن يكون له هدف موثق وحدود قراءة/كتابة واضحة وموافقة مناسبة. لا تستخدم Production للاختبار ولا تشغّل DDL/DML لمجرد اكتشاف الحالة.
 
 ---
 

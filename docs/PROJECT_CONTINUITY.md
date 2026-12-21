@@ -1,7 +1,9 @@
 # EAH — Project Continuity and Successor Plan
 
-**Reviewed:** 14 December 2026  
+**Reviewed:** 21 December 2026  
 **Purpose:** make EAH transferable to another responsible maintainer without relying on one person's memory or on access to this chat.
+
+> **Current operating state:** always start with `node scripts/session-start.mjs`, then read `AGENTS.md` and `docs/SESSION_STATE.md`. This document is the long-term ownership, recovery and succession checklist; it is not the live release or hosting status.
 
 This is an engineering continuity checklist, not a legal will, account-transfer instrument or place to store credentials. It deliberately contains no passwords, API keys, recovery codes, private keys, personal phone numbers or connection strings.
 

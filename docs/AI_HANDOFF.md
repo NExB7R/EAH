@@ -1,11 +1,11 @@
 # AI Handoff — Session 2026-11-19
 
-> **ملاحظة:** هذا سجل تاريخي لجلسة 2026-11-19 وليس مصدر الحالة الحالية. المرجع الحالي: `AGENTS.md` و`docs/NEW_SESSION_BRIEF.md` و`docs/HANDOFF.md`. EAH قبل الإطلاق ولم تدخل السوق، والعمل على `main` فقط.
+> **ملاحظة:** هذا سجل تاريخي لجلسة 2026-11-19 وليس مصدر الحالة الحالية. ابدأ من `node scripts/session-start.mjs` ثم `AGENTS.md` و`docs/SESSION_STATE.md`. EAH قبل الإطلاق ولم تدخل السوق، والعمل على `main` فقط.
 
 
 ## مرجع تاريخي — لا تعتمد تفاصيل الحالة القديمة للتشغيل الحالي
 
-ابدأ من `docs/NEW_SESSION_BRIEF.md` و`docs/OWNER_WORKING_GUIDE.md` و`docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`.
+ابدأ من `AGENTS.md` و`docs/SESSION_STATE.md`؛ ثم استخدم `docs/OWNER_WORKING_GUIDE.md` والمراجع المؤرخة عند الحاجة إلى دليل تاريخي.
 
 ## اقرأ قبل أي شيء (بالترتيب):
 1. HANDOFF.md — حالة عامة

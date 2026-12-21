@@ -1,9 +1,9 @@
 # EAH — Developer Handbook
 
-**Last reviewed:** 14 December 2026  
+**Last reviewed:** 21 December 2026  
 **Purpose:** the shortest reliable route for a developer who has never worked on EAH.
 
-This is an operational hand-off guide, not a replacement for product, security or database specifications. When documents disagree, use the source-of-truth order below and verify the code/CI state on the current commit.
+This is an operational hand-off guide, not a replacement for product, security or database specifications. The mandatory start is: run `node scripts/session-start.mjs`, read `AGENTS.md`, then read `docs/SESSION_STATE.md`. When documents disagree, that state file and current GitHub evidence take precedence over historical onboarding notes.
 
 ## 1. What the product is
 
@@ -21,15 +21,17 @@ A visitor is an access state, not a fourth role. Keep role, owner relationship, 
 
 ## 2. Read in this order
 
-1. AGENTS.md — binding project rules, owner approvals and forbidden operations.
-2. PROJECT_CONTINUITY.md — account, recovery, backup and successor responsibilities.
-3. DEVELOPMENT_GUIDE.md — architecture, workflow and hand-off.
-4. PRODUCT_SPEC.md and ROLES_MATRIX.md — product behavior and permissions.
-5. ARCHITECTURE.md and CONTEXT_MAP.md — code structure; the context map is generated.
-6. SECURITY.md, DATABASE_RULES.md and DATABASE_MIGRATION_LEDGER.md — security and DB change control.
-7. STORAGE_AND_MEDIA_ARCHITECTURE.md — media classes, authorization, private delivery, provider coupling and safe object lifecycle.
-8. QUALITY_GATES.md, TEST_ENVIRONMENT.md, qa/README.md and qa/FIXTURE_COVERAGE.md — what is actually tested and what remains blocked.
-9. The newest entries in PROGRESS.md, ERROR_REGISTER.md, HANDOFF.md and NEW_SESSION_BRIEF.md — current work state. Older entries are historical evidence, not current instructions.
+1. Run `node scripts/session-start.mjs` from the repository root.
+2. AGENTS.md — binding project rules, owner approvals and forbidden operations.
+3. SESSION_STATE.md — the single current operational status, evidence, blockers and next action.
+4. DEVELOPMENT_GUIDE.md — architecture, workflow and hand-off.
+5. PRODUCT_SPEC.md and ROLES_MATRIX.md — product behavior and permissions.
+6. ARCHITECTURE.md and generated CONTEXT_MAP.md — code structure.
+7. SECURITY.md, DATABASE_RULES.md and DATABASE_MIGRATION_LEDGER.md — security and DB change control, only for relevant tasks.
+8. STORAGE_AND_MEDIA_ARCHITECTURE.md — media classes and authorization, when relevant.
+9. QUALITY_GATES.md, TEST_ENVIRONMENT.md, qa/README.md and qa/FIXTURE_COVERAGE.md — test scope and blockers.
+10. PROJECT_CONTINUITY.md — account, recovery, backup and successor responsibilities.
+11. PROGRESS.md, ERROR_REGISTER.md and HANDOFF.md are historical evidence archives; do not use them instead of SESSION_STATE.md.
 
 ## 3. Repository map
 
