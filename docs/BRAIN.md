@@ -320,10 +320,10 @@ e59f5a0 chore(admin): remove unused imports (user detail)
 
 ## 14. جهات الاتصال
 
-- المالك: NourEldin B7R
+- الإدارة: تُدار صلاحيات الحسابات من لوحات المزودين؛ لا تُدرج أسماء أفراد أو وسائل تواصل خاصة في المستودع.
 - Repo: https://github.com/NExB7R/EAH
-- Production: https://eah-sq.vercel.app
-- Vercel: iad1 (Washington D.C.)
+- رابط الاستضافة: راجع `docs/operations/HOSTING_POLICY.md` قبل استخدام أي عنوان قديم.
+- Vercel Region: راجع بيانات المشروع الحالية في لوحة Vercel.
 
 ---
 
