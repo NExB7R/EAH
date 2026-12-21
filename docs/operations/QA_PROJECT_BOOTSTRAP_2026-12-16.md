@@ -1,8 +1,12 @@
 # EAH — Isolated QA Project Bootstrap Status
 
-## Latest verified state — 19 December 2026
+## Latest verified state — 21 December 2026, afternoon recheck
 
-The current QA project metadata is ACTIVE_HEALTHY, but the SQL/catalog connector still fails authentication. No QA backup/restore, clean-install schema baseline, or database execution is verified. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) and the companion source workflows passed on `43b54851089deaa8880ef28d77e775654cb3a4e6`. RLS/pgTAP remains SKIPPED / NOT RUN.
+The project `eah-qa` (`qtuiklyvlboazwcgyvoz`) is ACTIVE_HEALTHY on PostgreSQL 17.12. The owner’s local TCP connections to its shared pooler are NOT REACHABLE on ports 5432 and 6543; DNS resolves and the Supabase HTTPS endpoint responds. Supabase Network Restrictions currently allow all IP addresses, so do not change them or reset the database password again in response to these timeouts.
+
+The connected Supabase integration now succeeds with explicit read-only SQL. It confirms zero public application tables, views, routines, sequences and RLS policies; no migration ledger or applied migrations; zero Auth users/identities and zero Storage buckets/objects. The prior 19 December note saying the SQL connector failed authentication is historical and superseded for the Supabase integration. Native local `psql` access remains blocked by TCP reachability.
+
+No backup/restore or clean-install schema baseline is verified. RLS/pgTAP remains SKIPPED / NOT RUN. See [the 21 December QA connectivity recheck](./QA_CONNECTIVITY_RECHECK_2026-12-21.md) for exact evidence and the safe continuation path.
 
 The catalog suite now plans 87 read-only assertions. A fresh SELECT-only production audit of `business_media` found 0 rows, 0 duplicate published logo/cover groups, the existing image-sync trigger and public SELECT policy, but no `business_media_one_published_primary_per_business` partial unique index. It also found authenticated table-level INSERT/UPDATE/DELETE grants; anon has no DML grants. Four new catalog assertions document the required end state, but they have not run against a database. No migration creates the index or revokes the extra grants yet; the Supabase CLI required to generate that migration was unavailable in this session.
 
