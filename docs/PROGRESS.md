@@ -5,6 +5,11 @@
 
 ## Current truth
 
+## SQL inventory and clean-install gap — 21 December 2026
+
+- Current complete Git tree contains 196 SQL files: 112 historical files in `docs/migrations/`, 30 timestamped source migrations, 35 SQL tests, and 19 retired fail-closed QA/rollback/seed scripts. The 142 migration-path entries are not a canonical chain.
+- The 46-file CI hardening list and 11-step QA security sequence assume an existing schema. No clean-install baseline, verified QA backup or restore drill exists. See `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` and `docs/DATABASE_MIGRATION_LEDGER.md`.
+
 ## Conditional private-schema API gate — 21 December 2026
 
 - Production grants authenticated USAGE on `private` and EXECUTE on two identity-parameter helper functions. Supabase does not expose custom schemas through Data API unless explicitly added; Production Exposed Schemas configuration was not verified.
