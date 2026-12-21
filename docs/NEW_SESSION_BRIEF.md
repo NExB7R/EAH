@@ -12,7 +12,7 @@
 
 ## Verified state
 
-- Owner last confirmed local `main) fast-forwarded cleanly to remote commit `a53a95d7`. Later documentation-only commits mean a final local pull may now be needed.
+- Owner last confirmed local `main` fast-forwarded cleanly to remote commit `a53a95d7`. Remote `main` is now at `8cd6c714`; a final fast-forward pull is needed to include the latest documentation updates.
 - Draft PR #72 remains open/unmerged. Latest checked PR head `fb7a97e`: Quality Gate, CodeQL and Invariants passed. Quality Gate: 147 files / 861 tests; production npm audit 0 vulnerabilities.
 - RLS/pgTAP and database-security jobs were SKIPPED / NOT RUN. No database security pass is claimed.
 - Dedicated QA project metadata is ACTIVE_HEALTHY, but read-only SQL authentication returned PostgreSQL `28P01`. No SQL, backup, migration or database mutation was performed.
