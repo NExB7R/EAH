@@ -65,7 +65,7 @@ test('reports a current canonical session snapshot without network access', asyn
 
   const state = inspectRepository(repo.root)
 
-  assert.equal(state.sessionStateFreshness.status, 'current')
+  assert.equal(state.sessionStateFreshness.status, 'current', JSON.stringify(state.sessionStateFreshness))
   assert.equal(state.sessionStateFreshness.commitsBehind, 0)
   assert.match(formatReport(state), /Session state: CURRENT/)
 })
@@ -84,7 +84,7 @@ test('warns when application commits are newer than the canonical session snapsh
   const state = inspectRepository(repo.root)
   const report = formatReport(state)
 
-  assert.equal(state.sessionStateFreshness.status, 'stale')
+  assert.equal(state.sessionStateFreshness.status, 'stale', JSON.stringify(state.sessionStateFreshness))
   assert.equal(state.sessionStateFreshness.commitsBehind, 1)
   assert.match(report, /Session state: STALE/)
   assert.match(report, /Refresh docs\/SESSION_STATE\.md/)
