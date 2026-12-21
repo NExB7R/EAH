@@ -31,6 +31,16 @@ The catalogue currently contains seven editions. The dates below are the current
 
 Islamic-date windows are planning values and may need adjustment following Egypt's official crescent-sighting announcement. Keep the manual override available for that adjustment. Never present an estimated date as an official religious announcement.
 
+## 2A. Date-source verification — 21 December 2026
+
+The configured windows are campaign-planning windows, not official government holiday announcements.
+
+- The National Research Institute of Astronomy and Geophysics (NRIAG) 1448 AH astronomical guide lists 2027 Eid al-Fitr on 9 March, Sham El-Nessim on 3 May, Arafah on 15 May and Eid al-Adha on 16 May in its official-holidays table (printed page 109): [NRIAG guide PDF](https://www.nriag.sci.eg/wp-content/uploads/2026/11/arabic2026-Final-WEB.pdf#page=109).
+- Egypt Independent's 11 November 2026 report, citing astronomical calculations, expected Ramadan to start on 8 February 2027 and projected Eid al-Fitr on 10 March 2027: [Ramadan 2027 dates](https://www.egyptindependent.com/when-is-ramadan-2027-and-eid-al-fitr-all-you-need-to-know/). This differs by one day from the NRIAG holiday table's 9 March entry.
+- Timeanddate lists 15 August 2027 as a tentative Mawlid date for Egypt: [Egypt holidays 2027](https://www.timeanddate.com/holidays/egypt/2027). This remains a forecast, not a final local moon-sighting notice.
+
+The app windows deliberately cover the expected date ranges and preserve manual override. Before each relevant campaign, check the current Dar al-Ifta announcement and any Prime Minister holiday-shift decision; update the mode/window only through a reviewed release. Never describe a forecast as a final religious date.
+
 ## 3. Resolution and authorization
 
 The resolver uses Cairo-local calendar dates through `Africa/Cairo`.
