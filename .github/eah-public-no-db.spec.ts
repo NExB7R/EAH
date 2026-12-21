@@ -106,6 +106,10 @@ test('shared section navigation stays responsive and preserves touch targets', a
   const nav = page.getByRole('navigation', { name: 'التنقل بين الأقسام' })
   await expect(nav).toBeVisible()
 
+  const primaryLogo = page.locator('header img[alt="EAH"]').first()
+  await expect(primaryLogo).toHaveAttribute('loading', 'eager')
+  await expect(primaryLogo).toHaveAttribute('fetchpriority', 'high')
+
   for (const width of [320, 360, 390, 430, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 })
 

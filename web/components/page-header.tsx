@@ -32,7 +32,7 @@ export default function PageHeader({
         )}
         <div className={styles.logoWrap}>
           <Link href="/" aria-label="EAH — الرئيسية">
-            <Logo size={logoSize} variant="full" href={null} />
+            <Logo size={logoSize} variant="full" href={null} highPriority />
           </Link>
         </div>
       </div>
