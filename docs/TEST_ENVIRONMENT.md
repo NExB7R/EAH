@@ -5,9 +5,13 @@
 
 > **قرار أمني نافذ — 2026-12-19:** مشروع QA المستقل موجود باسم `eah-qa`، لكنه ليس بيئة اختبار جاهزة. لا Backup/Restore موثقة ولا schema baseline معتمدة؛ لذلك تبقى كل عمليات DB writes وMigrations وpgTAP متوقفة. ويُمنع إنشاء الحسابات والأنشطة والـFixtures الوهمية في أي مشروع، كما أُزيلت أدوات Seed/Cleanup/E2E.
 
+## إيقاف one-off تاريخي — 21 ديسمبر 2026
+
+ملف `docs/migrations/2026-09-25-normalize-profiles.sql` كان يحدّث بيانات ملفات شخصية ويضيف دورًا لمعرّف حساب اختبار ثابت. تم تحويله إلى stub يرفع استثناء، مع `END;` سليم. لا تُعد تشغيله، ولا يُعتبر جزءًا من clean-install bootstrap. اختبار `qa:test` يحرس هذا الملف مع ملفي التحقق وخمسة ملفات rollback (8 مسارات صريحة).
+
 ## جرد ملفات SQL — 21 ديسمبر 2026
 
-الجرد الكامل للشجرة يحتوي 196 ملف SQL: 112 في `docs/migrations/`، و30 في `web/supabase/migrations/`، و35 اختبارًا في `web/supabase/tests/`، و19 ملفًا تاريخيًا معطلًا في `docs/qa/` و`docs/rollback/` و`docs/seeds/`. هذه القائمة ليست خط أساس قابلًا للتنفيذ. راجع [SQL Baseline Inventory](./operations/SQL_BASELINE_INVENTORY_2026-12-21.md) و[Database Migration Ledger](./DATABASE_MIGRATION_LEDGER.md).
+الجرد الكامل للشجرة يحتوي 196 ملف SQL: 112 في `docs/migrations/`، و30 في `web/supabase/migrations/`، و35 اختبارًا في `web/supabase/tests/`، و20 ملف SQL تاريخيًا معطلًا (19 ancillary + ملف one-off ضمن docs/migrations) في `docs/qa/` و`docs/rollback/` و`docs/seeds/`. هذه القائمة ليست خط أساس قابلًا للتنفيذ. راجع [SQL Baseline Inventory](./operations/SQL_BASELINE_INVENTORY_2026-12-21.md) و[Database Migration Ledger](./DATABASE_MIGRATION_LEDGER.md).
 
 ## آخر تحديث اتصال QA — 21 ديسمبر 2026
 
