@@ -5,13 +5,21 @@
 
 ## SQL baseline inventory — 21 December 2026
 
-- Complete recursive Git tree: **196 SQL files** — 142 migration-path entries (112 historical + 30 timestamped), 35 SQL tests and 19 retired/fail-closed ancillary scripts. No clean-install schema baseline is present. Read `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` before migration work.
+## Latest source/test verification — 21 December 2026
+
+- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): SUCCESS — 147 files / 859 tests, QA safety 61/61, DB target guard 8/8, SQL scanner 11/11, production npm audit 0 vulnerabilities.
+- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254), Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352), Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234): SUCCESS.
+- Full Git History Secret Scan [50808005347](https://github.com/NExB7R/EAH/actions/runs/50808005347): SUCCESS, 4,991 commits / 14.06 MB; no leaks.
+- RLS/pgTAP remains SKIPPED / NOT RUN; QA backup/restore and clean-install baseline remain blockers.
+
+
+- Complete recursive Git tree: **196 SQL files** — 142 migration-path entries (112 historical + 30 timestamped), 35 SQL tests and 20 retired/fail-closed stubs (19 ancillary plus one profile one-off). No clean-install schema baseline is present. Read `docs/operations/SQL_BASELINE_INVENTORY_2026-12-21.md` before migration work.
 
 ## Retired legacy SQL safety files — 21 December 2026
 
-- `docs/qa/verify-launch.sql` and `verify-launch-unified.sql` were retired as they rely on synthetic accounts, demo activities, orders and reviews.
-- Five `docs/rollback/*.sql` files were retired because they restore weaker security policies/grants. All seven are exception-only stubs; original statements remain in Git history only.
-- The `qa:test` regression test checks these files remain fail-closed. None was executed.
+- `docs/qa/verify-launch.sql` and `verify-launch-unified.sql` were retired because they rely on synthetic accounts, demo activities, orders and reviews.
+- Five `docs/rollback/*.sql` files were retired because they restore weaker security policies/grants. One additional historical `docs/migrations/2026-09-25-normalize-profiles.sql` file was retired because it normalizes live profiles and inserts a role for a fixed test-account ID.
+- All 20 retired SQL stubs now have valid `END;` terminators and raise an exception. The `qa:test` regression test checks eight targeted paths. None was executed; originals remain in Git history only.
 - QA remains empty and read-only. No QA/Production writes, DDL, migrations, backup, restore, or pgTAP have occurred.
 
 ## Conditional private-schema API gate — 21 December 2026
