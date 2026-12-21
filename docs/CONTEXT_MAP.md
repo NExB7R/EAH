@@ -129,7 +129,7 @@
 | `/trends` | `app/trends/page.tsx` |
 | `/trust` | `app/trust/page.tsx` |
 
-## Components (117)
+## Components (118)
 
 | File | Export | Purpose |
 |------|--------|---------|
@@ -233,6 +233,7 @@
 | `section-title.tsx` | SectionTitle | EAH — Section Title |
 | `signature.tsx` | Signature | EAH — Signature (HTML text, Great Vibes cursive) |
 | `signup-prompt.tsx` | SignupPrompt | لو مسجل → متظهرش |
+| `site-chrome-gate.test.tsx` | — | — |
 | `site-chrome-gate.tsx` | SiteChromeGate | — |
 | `site-footer.test.tsx` | — | — |
 | `site-footer.tsx` | SiteFooter | — |
