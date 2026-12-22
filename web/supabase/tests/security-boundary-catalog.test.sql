@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(87);
+SELECT plan(108);
 -- Public parent rows are readable only through the anon-scoped, non-QA policy;
 -- authenticated owners/admins retain their separate policy, not blanket public row access.
 SELECT ok(
@@ -864,6 +864,125 @@ SELECT ok(
       ) > 0
   ),
   'business media image sync trigger calls the private SECURITY DEFINER helper with an empty search_path'
+);
+
+
+-- Order creation is a server-only write. Column grants must not let browser
+-- roles bypass the validated Server Action through direct PostgREST inserts.
+SELECT ok(
+  NOT has_table_privilege('authenticated', 'public.order_requests', 'INSERT')
+    AND NOT has_any_column_privilege('authenticated', 'public.order_requests', 'INSERT'),
+  'authenticated clients cannot insert order_requests at table or column level'
+);
+SELECT ok(
+  NOT has_table_privilege('anon', 'public.order_requests', 'INSERT')
+    AND NOT has_any_column_privilege('anon', 'public.order_requests', 'INSERT'),
+  'anonymous clients cannot insert order_requests at table or column level'
+);
+SELECT ok(
+  has_any_column_privilege('service_role', 'public.order_requests', 'INSERT'),
+  'the server-only service role retains the column INSERT grants required by the order Server Action'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_trigger AS order_trigger
+    WHERE order_trigger.tgrelid = 'public.order_requests'::regclass
+      AND order_trigger.tgname = 'a_enforce_order_request_business_eligibility'
+      AND NOT order_trigger.tgisinternal
+      AND order_trigger.tgenabled = 'O'
+      AND pg_get_triggerdef(order_trigger.oid, true) ILIKE '%BEFORE INSERT ON public.order_requests%'
+  ),
+  'every order insert runs the business-eligibility trigger before the row is written'
+);
+SELECT ok(
+  (
+    SELECT trigger_function.prosecdef
+      AND trigger_function.proconfig @> ARRAY['search_path=pg_catalog, public, auth']
+    FROM pg_trigger AS order_trigger
+    JOIN pg_proc AS trigger_function ON trigger_function.oid = order_trigger.tgfoid
+    WHERE order_trigger.tgrelid = 'public.order_requests'::regclass
+      AND order_trigger.tgname = 'a_enforce_order_request_business_eligibility'
+      AND NOT order_trigger.tgisinternal
+  ),
+  'the order eligibility trigger uses SECURITY DEFINER and a fixed search_path'
+);
+SELECT is(
+  has_function_privilege('authenticated', 'public.enforce_order_request_business_eligibility()', 'EXECUTE'),
+  false,
+  'authenticated users cannot invoke the trigger function as an RPC'
+);
+SELECT is(
+  has_function_privilege('anon', 'public.enforce_order_request_business_eligibility()', 'EXECUTE'),
+  false,
+  'anonymous users cannot invoke the trigger function as an RPC'
+);
+SELECT is(
+  has_function_privilege('service_role', 'public.enforce_order_request_business_eligibility()', 'EXECUTE'),
+  false,
+  'service_role cannot invoke the trigger function as an RPC'
+);
+
+SELECT ok(
+  position('NEW.customer_profile_id IS NULL' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'the database trigger always rejects an order without a customer profile'
+);
+SELECT ok(
+  position('v_request_role = ''authenticated''' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('NEW.customer_profile_id IS DISTINCT FROM v_user_id' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('v_request_role = ''anon''' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'authenticated order writes are bound to auth.uid() and anonymous requests are rejected'
+);
+SELECT ok(
+  position('v_business.is_published IS NOT TRUE' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'order insertion requires a currently published business'
+);
+SELECT ok(
+  position('v_business.slug ILIKE ''demo-%''' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('v_business.slug ILIKE ''qa-test-%''' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('v_business.slug ILIKE ''eah-qa-test-%''' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'order insertion excludes all demo and QA business prefixes'
+);
+SELECT ok(
+  position('v_owner_role IS DISTINCT FROM ''merchant''' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('v_business.owner_profile_id IS NULL' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'order insertion requires a linked owner with the merchant role'
+);
+SELECT ok(
+  position('v_business.accepts_online_orders IS NOT TRUE' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'order insertion requires the business online-order flag'
+);
+SELECT ok(
+  position('v_settings.orders_enabled IS NOT TRUE' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'order insertion requires merchant_order_settings.orders_enabled'
+);
+SELECT ok(
+  position('v_settings.deadline_minutes <= 0' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('v_settings.delivery_eta_minutes <= 0' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'order insertion rejects incomplete or non-positive deadline and delivery ETA settings'
+);
+SELECT ok(
+  position('v_settings.offline_until > v_now' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('v_settings.suspended_until > v_now' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'order insertion respects active offline and suspension windows'
+);
+SELECT ok(
+  (length(upper(pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)))
+    - length(replace(upper(pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)), 'FOR SHARE', ''))) >= 24,
+  'business, owner-role and order-settings rows are locked during eligibility validation'
+);
+SELECT ok(
+  position('NEW.status := ''sent''' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('NEW.accepted_at := NULL' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('NEW.delivered_at := NULL' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('NEW.feedback_rating := NULL' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'new order state and privileged lifecycle fields are reset by the database'
+);
+SELECT ok(
+  position('NEW.deadline_at := v_now + make_interval(mins => v_settings.deadline_minutes)' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0
+    AND position('NEW.expected_delivery_at := v_now + make_interval(mins => v_settings.delivery_eta_minutes)' IN pg_get_functiondef('public.enforce_order_request_business_eligibility()'::regprocedure)) > 0,
+  'order deadlines and delivery ETA are derived from the locked server settings'
 );
 
 SELECT * FROM finish();
