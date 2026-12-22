@@ -111,3 +111,26 @@
   font-weight: 750;
   line-height: 1.6;
 }
+
+/* Settings destinations read as full, comfortable tap targets. */
+@media (max-width: 640px) {
+  .item {
+    min-height: 72px;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .itemIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .itemBody strong {
+    font-size: 0.9rem;
+  }
+
+  .itemBody small {
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+}

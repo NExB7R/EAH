@@ -526,3 +526,44 @@
     transition: none;
   }
 }
+
+/* Branch search, filters and row actions fit touch-first layouts. */
+@media (max-width: 640px) {
+  .searchWrap {
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    padding-block: 4px;
+  }
+
+  .searchInput {
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .filterTabs {
+    gap: 6px;
+  }
+
+  .filterTab {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 11px;
+  }
+
+  .newBtn,
+  .primaryBtn,
+  .secondaryBtn,
+  .actionBtn {
+    min-height: 44px;
+  }
+
+  .form input:not([type='checkbox']):not([type='radio']),
+  .form select,
+  .form textarea {
+    min-height: 48px;
+    font-size: 16px;
+  }
+}
