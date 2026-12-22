@@ -953,3 +953,11 @@
 - Read-only Production catalog inventory found one public-schema view, `businesses_missing_location`, owned by `postgres` with no `security_invoker` reloption (default owner-rights view semantics). Its projection contains only business ID/name/slug/type/area and it filters to published rows missing coordinates.
 - Direct privilege checks returned `SELECT=false` for `anon`, `authenticated` and `service_role`; the current view therefore has no client/server API read grant and no current exposure path was confirmed. No other public views or materialized views were found in the inventory.
 - Treat any future SELECT grant as a separate review: prefer `security_invoker=true` and re-check non-QA parent filtering before making a view reachable. No SELECT or application data was queried through the view; no grant or database change was made.
+
+
+## 2026-12-22 — Anonymous SECURITY DEFINER routine review
+
+- Re-read the exact five Production SECURITY DEFINER routines flagged as anon-executable by Supabase Advisor. `auth_is_admin()` and `is_admin()` only compare the current `auth.uid()` against `user_roles` and return a boolean; anonymous `auth.uid()` is NULL, so they do not expose arbitrary account-role lookups.
+- `get_business_follower_count(uuid)` returns only an aggregate count when `private.is_public_non_qa_business()` is true, otherwise zero. `get_follower_counts(uuid[])` accepts at most the first 100 distinct non-null IDs and joins only published businesses whose slugs do not start with the three QA/demo prefixes. `search_businesses(...)` caps query text at 120 chars, clamps limit to 1–100 and offset to 0–5000, returns an explicit public projection, and excludes unpublished plus QA/demo-prefixed businesses.
+- These sampled anon-executable functions have fixed explicit `search_path` values. Their grants are intentional public/boolean/count/search surfaces as currently defined; the Supabase Advisor warning is a review signal, not evidence of an authorization bypass in these five bodies. The separate P1 direct-table business policy remains open and is not cured by the safe search RPC.
+- No Data API function invocation, row-level data read, grant/revoke, migration, Auth setting or database mutation was performed.
