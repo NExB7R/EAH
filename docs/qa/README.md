@@ -18,8 +18,8 @@
 - **RPCs متأخرة عن المصدر:** `start_chat` ما زالت بلا QA prefix guard وبلا معالجة التزامن؛ `request_promo_post` بلا public/non-QA parent guard؛ `reply_to_review` بلا approved/single-reply/parent guard؛ `review_promo_post` تقبل replay؛ وaccept/reject invitation بلا row lock. توجد migrations مصدرية مقابلة، لكنها غير مسجلة في Production.
 - عدد الصفوف وقت الفحص كان 0 في `chats`, `messages`, `promo_posts`, `business_reviews`. هذا لا يلغي خطر مسارات الكتابة قبل إدخال بيانات حقيقية.
 - Supabase Advisor/Issues: 0 نتائج Critical؛ لا تزال تحذيرات 5 anon و43 authenticated SECURITY DEFINER، و114 تداخلًا لسياسات permissive، وتعطيل Leaked Password Protection. راجع `docs/SECURITY.md` و`docs/ERROR_REGISTER.md`.
-- Quality Gate على تغييرات حماية الكتالوج في 22 ديسمبر قيد التشغيل عند آخر تحديث لهذه الوثيقة؛ RLS/pgTAP ما زالت SKIPPED / NOT RUN، ولا يُدعى نجاح اختبار قاعدة البيانات.
-- PR #72 ما زال Draft وغير مدمج؛ عند مقارنة main الحالي `8989c8e` كان فرعه 144 commit ahead / 200 behind منذ merge base `a38d9a7`. لا تدمجه أو تحدثه تلقائيًا؛ إصلاحاته غير مطبقة على Production.
+- Quality Gate على تغييرات حماية الكتالوج في 22 ديسمبر اكتمل SUCCESS [50948906378](https://github.com/NExB7R/EAH/actions/runs/50948906378)، مع CodeQL/Invariants/Context Map/Full Git History Secret Scan كلها SUCCESS على source/tooling SHA `d2272f6`. RLS/pgTAP ما زالت SKIPPED / NOT RUN؛ لا يُدعى نجاح اختبار قاعدة البيانات.
+- PR #72 ما زال Draft وغير مدمج؛ عند مقارنة main `76063f0` بتاريخ 22 ديسمبر كان فرعه 144 commit ahead / 204 behind منذ merge base `a38d9a7`. لا تدمجه أو تحدثه تلقائيًا؛ إصلاحاته غير مطبقة على Production.
 - سجلات المشروع السابقة تصف Vercel على Hobby، لكن API المتصل أعاد 403 في آخر إعادة فحص، لذا الخطة وdeployment inventory الحاليان غير قابلين لإعادة التحقق. لا توجد QA Preview Service Role key؛ لا Preview/deploy أو اشتراك قبل حسم الأهلية التجارية وموافقة المالك وتجهيز QA.
 
 ### ملفات SQL التاريخية المتقاعدة
