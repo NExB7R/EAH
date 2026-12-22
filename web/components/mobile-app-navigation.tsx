@@ -13,6 +13,7 @@ import {
   CrownGoldIcon,
   StoreIcon,
   TagIcon,
+  UserIcon,
 } from './icons'
 import type { UserSession } from '@/lib/data/user'
 import styles from './mobile-app-navigation.module.css'
