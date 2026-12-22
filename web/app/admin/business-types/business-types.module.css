@@ -257,3 +257,38 @@
     width: 100%;
   }
 }
+
+/* Business-type confirmation dialogs remain fully reachable above the mobile dock. */
+@media (max-width: 640px) {
+  .modalBackdrop {
+    align-items: flex-end;
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px;
+  }
+
+  .cardActions,
+  .modalActions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cardActions > *,
+  .modalActions > * {
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 124px;
+    justify-content: center;
+  }
+
+  .textarea {
+    min-height: 88px;
+    font-size: 16px;
+  }
+}

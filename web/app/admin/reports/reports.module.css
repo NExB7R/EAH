@@ -297,3 +297,32 @@
   font-weight: 600;
   line-height: 1.6;
 }
+
+/* Report actions stay easy to reach without crowding the report details. */
+@media (max-width: 640px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .filterBtn {
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    padding: 8px 7px;
+    text-align: center;
+  }
+
+  .actions > * {
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 128px;
+    justify-content: center;
+  }
+
+  .adminNoteInput {
+    min-height: 48px;
+    font-size: 16px;
+  }
+}

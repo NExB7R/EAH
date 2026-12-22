@@ -376,3 +376,47 @@
   margin-bottom: 12px;
   flex-wrap: wrap;
 }
+
+/* Audit filters expand with their 48px inputs instead of clipping on touch screens. */
+@media (max-width: 640px) {
+  .filterWrap {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .filterGroup {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .filterTab {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+
+  .searchWrap {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    min-height: 48px;
+    padding-block: 4px;
+  }
+
+  .select,
+  .clearAll {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    height: auto;
+    justify-content: center;
+  }
+
+  .searchInput {
+    min-height: 40px;
+    font-size: 16px;
+  }
+}

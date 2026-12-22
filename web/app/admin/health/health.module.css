@@ -470,3 +470,43 @@
     transition: none;
   }
 }
+
+/* Health filters retain readable controls and never force a 220px minimum on narrow phones. */
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .filterWrap {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .filterGroup {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .filterTab {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+
+  .searchWrap {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    min-height: 48px;
+    padding-block: 4px;
+  }
+
+  .searchInput {
+    min-height: 40px;
+    font-size: 16px;
+  }
+}

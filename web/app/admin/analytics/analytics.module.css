@@ -694,3 +694,47 @@
     transition: none;
   }
 }
+
+/* Mobile analytics: keep the workspace and period choices visible without stacking long rows. */
+@media (max-width: 640px) {
+  .tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .tab {
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 4px;
+    font-size: 0.72rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .periodBar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    overflow: visible;
+  }
+
+  .periodBtn {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 4px;
+    font-size: 0.72rem;
+    white-space: normal;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .periodBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

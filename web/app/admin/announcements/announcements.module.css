@@ -399,3 +399,34 @@
     width: 100%;
   }
 }
+
+/* Announcement actions are large enough for touch and wrap without overflowing. */
+@media (max-width: 640px) {
+  .newBtn {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  .rowActions,
+  .actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rowActions > *,
+  .actions > *,
+  .toggleBtn,
+  .deleteBtn {
+    min-height: 44px;
+  }
+
+  .rowActions > * {
+    flex: 1 1 124px;
+    justify-content: center;
+  }
+
+  .form {
+    padding: 14px;
+  }
+}

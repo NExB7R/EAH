@@ -1008,3 +1008,51 @@
   font-weight: 650;
   line-height: 1.65;
 }
+
+/* Ad-management filters and pricing controls remain thumb-friendly on small phones. */
+@media (max-width: 640px) {
+  .tabs {
+    gap: 6px;
+    padding: 6px;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab {
+    min-height: 44px;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+  }
+
+  .searchWrap {
+    height: auto;
+    min-height: 48px;
+    padding-block: 4px;
+  }
+
+  .searchInput {
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .filterTab {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .approvalFields input,
+  .approvalFields select,
+  .approvalFields textarea {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .okBtn,
+  .dangerBtn,
+  .mutedBtn {
+    min-height: 44px;
+  }
+}
