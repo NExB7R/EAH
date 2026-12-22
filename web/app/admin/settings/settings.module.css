@@ -481,3 +481,42 @@
   font-variant-numeric: tabular-nums;
   word-break: break-all;
 }
+
+/* Admin settings controls remain readable and touch-safe on mobile. */
+@media (max-width: 640px) {
+  .field input:not([type='checkbox']):not([type='radio']),
+  .field select,
+  .field textarea,
+  .input {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .field textarea {
+    min-height: 96px;
+  }
+
+  .submit {
+    min-height: 48px;
+  }
+
+  .seasonCard {
+    min-height: 68px;
+    padding: 12px;
+  }
+
+  .seasonPreviewLink {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .infoLabel {
+    font-size: 0.7rem;
+    letter-spacing: 0;
+  }
+
+  .infoValue {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
