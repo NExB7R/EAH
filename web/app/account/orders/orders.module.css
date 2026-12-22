@@ -428,3 +428,44 @@
   color: rgb(255, 255, 255);
   font-weight: 900;
 }
+
+/* Buyer order tracking stays readable and touch-friendly on phones. */
+@media (max-width: 640px) {
+  .tlLabel {
+    min-width: 54px;
+    font-size: 0.7rem;
+    line-height: 1.35;
+  }
+
+  .timeline {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .repeatBtn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .searchInput {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .filters {
+    gap: 7px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filterBtn {
+    min-height: 44px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}

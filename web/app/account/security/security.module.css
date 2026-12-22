@@ -79,3 +79,22 @@
     padding: 18px;
   }
 }
+
+/* Account security fields remain readable without mobile browser zoom. */
+@media (max-width: 640px) {
+  .form {
+    width: 100%;
+    padding: 16px;
+  }
+
+  .input {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .submit {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+}

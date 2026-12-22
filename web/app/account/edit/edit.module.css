@@ -406,3 +406,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Profile fields and submit actions use touch-sized mobile controls. */
+@media (max-width: 640px) {
+  .input,
+  .textarea {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .textarea {
+    min-height: 96px;
+  }
+
+  .submit {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+}

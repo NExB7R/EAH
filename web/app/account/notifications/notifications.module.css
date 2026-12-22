@@ -203,3 +203,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Notification cards and badges remain comfortably legible on mobile. */
+@media (max-width: 640px) {
+  .card {
+    min-height: 68px;
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .date {
+    font-size: 0.7rem;
+  }
+
+  .announcementBadge {
+    min-height: 24px;
+    align-items: center;
+    font-size: 0.68rem;
+  }
+}
