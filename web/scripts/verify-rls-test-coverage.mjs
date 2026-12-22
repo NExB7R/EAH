@@ -182,7 +182,7 @@ try {
     }
   }
 
-  if (!/SELECT plan\\(107\\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\\s*$/.test(catalog)) {
+  if (!/SELECT plan\(107\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
     throw new Error('The 107-assertion catalog-only regression suite has an unexpected plan, order/media assertions, or transaction ending.');
   }
 
