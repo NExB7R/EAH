@@ -902,3 +902,13 @@
 - PR #72 remains Draft/unmerged; its separate Quality Gate/CodeQL/Invariants succeeded on head `fb7a97e`, 147 files / 861 tests. RLS/pgTAP remains SKIPPED / NOT RUN.
 - No database, Vercel, Netlify, plan, billing, DNS, environment or credential mutation occurred.
 
+
+
+## 2026-12-22 — Read-only Production RLS and browser DML surface sweep
+
+- Reviewed public base-table RLS flags, anon/authenticated table and column DML grants, write-policy definitions, and selected review/order trigger bodies using catalog-only queries. The sweep did not select application row contents. No public base table with browser-role INSERT/UPDATE/DELETE grants was found with RLS disabled.
+- business_media and business_contact_methods retain authenticated DML grants but have no live INSERT/UPDATE/DELETE policies in the inspected policy catalog; the current RLS definitions therefore block direct browser writes. For business_media, the separate partial unique primary-media index is also absent. This is catalog evidence, not a behavioural RLS test.
+- business_partners has no anon/authenticated DML grants. user_roles exposes authenticated SELECT only and keeps writes behind super-admin policies. profiles updates are self-scoped to an explicit column allowlist; notifications updates are self-scoped; merchant_order_settings updates are owner/admin-scoped, with a trigger protecting the admin-only order-enable flag. business_follows and user_preferences are self-scoped.
+- Review and order definitions include additional guards: non-admin review content/moderation fields are trigger-protected, a merchant reply is limited to one reply on an approved review, and order triggers restrict buyer feedback and seller state transitions/managed fields. These function/policy inspections do not prove runtime behavior; no RLS/pgTAP or authenticated-role behavioral test ran.
+- Existing exceptions remain open: businesses_public_select still permits direct reads of published QA/demo-prefixed activities to browser roles, and chats/messages still expose authenticated direct INSERT/UPDATE grants with participant policies outside the intended RPC-only path. Existing remediation migrations remain unapplied in Production.
+- No Production or QA data, schema, grants, indexes, policies, functions, Auth/Storage objects or provider settings were changed. No DDL/DML, fixture, account, deployment, secret or billing operation was performed.
