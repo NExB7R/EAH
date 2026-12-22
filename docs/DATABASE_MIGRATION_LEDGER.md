@@ -28,6 +28,57 @@ A separate hardening patch, `docs/migrations/2026-12-02-public-search-definer-ha
 
 **Interpretation:** this table is a source-vs-live inventory, **not an approved execution order**. The nine files do not form a self-sufficient clean-install baseline, and the historical `docs/migrations/` path remains separate. Do not apply them directly to Production or run them alphabetically. Reconcile exact dependencies and the complete curated patch sequence on a backed-up, fully bootstrapped isolated QA project first, execute the permitted read-only/catalog tests plus authorized behavioural tests there, then prepare a separate Production diff/recovery plan for explicit approval.
 
+### Source-order and test-boundary reconciliation — 22 December 2026
+
+A version-by-version comparison of the 30 timestamped files currently in `web/supabase/migrations/` against the read-only Production migration list found **21 source version IDs present in the live ledger and exactly nine absent**. The nine absent entries are the table above. This is a version comparison, not a claim that every historic Production migration is represented in the current source folder: the 104-record live ledger also contains historical/renamed versions whose IDs do not map one-to-one to the 30 current filenames.
+
+The earlier helper migration `20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql` is **confirmed present in Production's applied-migration list**. It creates `private.is_public_non_qa_business(uuid)`, used by the later branch/location policy migration. It is therefore a verified prerequisite already applied to Production, not an outstanding tenth migration.
+
+The current `.github/workflows/quality.yml` database job lists this dependency-aware migration segment in the following order (the first item is already recorded in Production; the remaining nine are not):
+
+1. `20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql` — prerequisite helper and earlier child-resource hardening.
+2. `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`.
+3. `20261211114000_index_reviewed_foreign_key_columns.sql`.
+4. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`.
+5. `20261211120000_restrict_direct_business_reads_to_public_anon.sql`.
+6. `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql` — consumes the helper from step 1.
+7. `20261216120000_make_promo_post_review_transition_idempotent.sql`.
+8. `20261216121000_bound_merchant_business_report_period.sql`.
+9. `20261216122000_make_chat_writes_rpc_only.sql`.
+10. `20261216123000_make_start_chat_idempotent_under_concurrency.sql` — final `start_chat` definition, following the QA guard in step 4.
+
+This confirms the intended order of this **curated security patch segment only**. The workflow still selects a total of 46 migrations/patches and assumes a complete pre-existing EAH schema. It is not a clean-install manifest and must not be used to initialize the empty QA project by itself. The separate `docs/migrations/2026-12-02-public-search-definer-hardening.sql` patch also remains a distinct dependency/order item; it is not part of the nine timestamped delta or the ten-item segment above.
+
+#### Source caller review
+
+A focused read-only review of public discovery/detail, seller authorization/data access, admin activity operations, reviews, activity actions, contact/action tracking, sitemap and AI discovery callers found:
+
+- General public lists use the server-only data layer and apply published/non-QA filtering.
+- Public detail lookup uses a server service client, rejects QA slugs unless an explicitly allowed local preview mode is active, and removes `owner_profile_id` before returning the public payload.
+- Signed-in owner checks in seller/role paths filter by the current `owner_profile_id` and rely on the dedicated owner policy; admin reads/writes use server-side privileged clients after their admin authorization path.
+- Review, activity, tracking and contact actions check published state and reject QA/demo slugs before proceeding.
+
+This is a **focused source/caller review**, not an exhaustive repository-wide proof and not a live authorization test. It did not identify a clear normal public-page dependency on the broad authenticated public-parent SELECT policy, but the reviewed production policy remains a confirmed P1 boundary defect until the migration is tested and approved. Source inspection does not establish runtime RLS behavior.
+
+#### Test coverage and prohibited fixture tests
+
+The curated database workflow includes the following relevant read-only/catalog coverage:
+
+- `security-definer-rpc-boundaries.test.sql`: 55 declared assertions, covering QA parent validation, invitation row locks, promo single-use behavior, report bounds, RPC-only chat/message writes and concurrent chat reuse.
+- `server-only-table-read-grants.test.sql`: 14 catalog assertions for service-role-only SELECT and absence of service-role mutation grants.
+- `foreign-key-indexes.test.sql`: 3 catalog assertions for the additive FK indexes.
+- `security-boundary-catalog.test.sql`: 87 catalog assertions; includes parent-table grants/policy scope and branch/location policy metadata.
+- The workflow also runs `public-child-privacy-boundaries.test.sql` and the comprehensive RLS audit as part of its selected suite.
+
+Two direct behavioural row-visibility tests are explicitly excluded from automatic execution because they insert synthetic fixture rows, even though their transaction ends with `ROLLBACK`:
+
+- `business-direct-read-role-boundary.test.sql` — 7 assertions, synthetic parent-business rows.
+- `branch-location-qa-visibility.test.sql` — 12 assertions, synthetic businesses, branches and locations.
+
+They remain **DO NOT EXECUTE** under the owner's no-synthetic-data rule. Their row-level behavior is therefore **unverified**; the 87-assertion catalog test checks policy definitions only and is not a substitute for row-level RLS behavior. No fixture data or database test was run during this reconciliation.
+
+**Disposition:** the source delta and curated patch order are now documented. The QA database is still empty, has no verified private backup/restore or canonical schema baseline, and RLS/pgTAP has not run. Do not add the QA Service Role key to Vercel or apply any of these migrations until those prerequisites, the required owner approvals and the separate commercial hosting gate are resolved.
+
 No Production or QA DDL/DML, grant/revoke, index creation, migration application, cleanup, Auth/Storage write, backup/restore or deployment was performed during this recheck.
 
 ## 1. Why this ledger exists
