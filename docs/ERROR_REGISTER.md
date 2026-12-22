@@ -1,3 +1,17 @@
+## UI-ADMIN-MOBILE-NAV-USER-ICON-01 — 22 December 2026
+
+**Priority: P2 — SOURCE CORRECTION APPLIED; LATEST QUALITY/RESPONSIVE VERIFICATION IN PROGRESS.**
+
+- **Symptom:** the mobile admin navigation introduced a shortcut to `/admin/users` using `UserIcon`, but the symbol was not imported. Quality Gate on parent UI commit `0e140586ccf7fa4c3ed027d177dbd948ee984c83` failed at TypeScript with `TS2304: Cannot find name 'UserIcon'`.
+- **Root cause:** the new shortcut referenced an existing icon export without adding it to the import list in `web/components/mobile-app-navigation.tsx`.
+- **Correction:** commit `d1cb953a71eaf1e35ce326f1ceb68034005a221e` imports the existing `UserIcon` from `./icons`. No icon component or asset was duplicated.
+- **Related responsive refinements:** `2cc0b9ede0ba9d730ac3e500373cf5314b0605cd` places the admin business wizard action controls in normal flow on mobile; `977d2ddd9937bc6db33a1643ab7a20d03e1a990c` surfaces the admin quick-control groups above the main feed across mobile widths.
+- **Verification on latest commit `977d2ddd9937bc6db33a1643ab7a20d03e1a990c`:** Quality Gate [50959066882](https://github.com/NExB7R/EAH/actions/runs/50959066882), Public UI Smoke [50959066903](https://github.com/NExB7R/EAH/actions/runs/50959066903), and CodeQL [50959066777](https://github.com/NExB7R/EAH/actions/runs/50959066777) were **IN PROGRESS** at the time this entry was written. Invariants [50959066727](https://github.com/NExB7R/EAH/actions/runs/50959066727), Context Map [50959066782](https://github.com/NExB7R/EAH/actions/runs/50959066782), and Full Git History Secret Scan [50959066778](https://github.com/NExB7R/EAH/actions/runs/50959066778) were **SUCCESS**. Do not mark the UI change VERIFIED until Quality Gate, CodeQL and the latest non-database Public UI Smoke complete successfully.
+- **Database boundary:** RLS/pgTAP is SKIPPED and the database job is NOT RUN because QA lacks the EAH application schema. No synthetic data or database writes were made.
+- **Status:** FIXED — VERIFY.
+
+---
+
 ## PROD-ACTIVE-RLS-RPC-DRIFT-01 — 22 December 2026
 
 **Priority: P1 — CONFIRMED LIVE POLICY/PRIVILEGE GAPS; SOURCE FIXES STAGED, NOT APPLIED. NO DATABASE WRITE.**
