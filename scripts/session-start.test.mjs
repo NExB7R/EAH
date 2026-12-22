@@ -10,7 +10,7 @@ import {
   inspectRepository,
 } from './session-start.mjs'
 
-async function createRepository(branch = 'main') {
+async function createRepository(branch = 'main', checkpointLabel = 'source checkpoint') {
   const root = await mkdtemp(join(tmpdir(), 'eah-session-bootstrap-'))
   const run = (args) =>
     execFileSync('git', args, {
@@ -37,7 +37,7 @@ async function createRepository(branch = 'main') {
   await mkdir(join(root, 'docs'), { recursive: true })
   await writeFile(
     join(root, 'docs', 'SESSION_STATE.md'),
-    '**Latest application/UI code:** `' + sourceCheckpoint + '`\n',
+    '**Latest application/UI ' + checkpointLabel + ':** `' + sourceCheckpoint + '`\n',
   )
   run(['add', 'docs/SESSION_STATE.md'])
   run(['commit', '--quiet', '-m', 'temporary session snapshot'])
@@ -68,6 +68,16 @@ test('reports a current canonical session snapshot without network access', asyn
   assert.equal(state.sessionStateFreshness.status, 'current', JSON.stringify(state.sessionStateFreshness))
   assert.equal(state.sessionStateFreshness.commitsBehind, 0)
   assert.match(formatReport(state), /Session state: CURRENT/)
+})
+
+test('accepts the legacy application/UI code checkpoint heading', async (t) => {
+  const repo = await createRepository('main', 'code')
+  t.after(() => rm(repo.root, { recursive: true, force: true }))
+
+  const state = inspectRepository(repo.root)
+
+  assert.equal(state.sessionStateFreshness.status, 'current', JSON.stringify(state.sessionStateFreshness))
+  assert.equal(state.sessionStateFreshness.commitsBehind, 0)
 })
 
 test('warns when application commits are newer than the canonical session snapshot', async (t) => {
