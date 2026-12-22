@@ -115,6 +115,7 @@
 - Supabase documents that only `public` is exposed by default; custom schemas must be explicitly added. Before launch, verify that `private` is absent from Production Exposed schemas. If it is exposed, keep launch blocked until direct execution of identity-parameter helpers is constrained without breaking RLS usage.
 - Reference: https://supabase.com/docs/guides/api/using-custom-schemas
 - No grant, schema, API setting, database row or deployment was changed.
+- **Further body review — 22 December:** the public `admin_review_business_change_request` wrapper delegates to `private.apply_business_change_request`, whose body explicitly requires `private.is_admin(auth.uid())`, row-locks the request, and rejects non-pending states. The public `submit_business_change_request` wrapper delegates to `private.submit_business_change_request`, which requires an authenticated UID and `business.edit` permission. `private.admin_set_business_owner` also checks the calling user's admin status, and direct authenticated EXECUTE is false for that helper; `private.apply_business_change_request` and `private.submit_business_change_request` likewise have no direct authenticated EXECUTE grant. These reviewed paths did not demonstrate a privilege-escalation bypass. The conditional concern remains the identity/permission boolean oracle if `private` is added to the hosted API Exposed schemas list.
 
 
 ---
