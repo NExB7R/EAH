@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 22 December 2026  
-**Snapshot basis:** GitHub main `2d3290e139928faef80e71aaf6d6f6b78e62ac10` immediately before this state refresh. The owner last confirmed local `main` clean and aligned at `8515df03e1009ef5a7051505c39928707c06352c`; remote main is 58 commits ahead / 0 behind that checkpoint. The latest fully completed source verification is `b388c586ae4e3687a281c096c96cd61e2f26b387`; the three commits after it are documentation-only.  
+**Snapshot basis:** GitHub main `168ad9eeb549200a4bc46bbb0a7c387f7a53a383` immediately before this state refresh. The owner last confirmed local `main` clean and aligned at `8515df03e1009ef5a7051505c39928707c06352c`; remote main is 60 commits ahead / 0 behind that checkpoint. The latest fully completed source verification is `b388c586ae4e3687a281c096c96cd61e2f26b387`; the six commits after it are documentation-only.  
 **Release decision:** **NO-GO** — no first real activity, Production migration, public launch or successful Vercel Preview. One manual Preview attempt failed closed; see the hosting section.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
@@ -24,7 +24,7 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 
 ## 2. Latest verified source and CI snapshot
 
-**Remote main at verification:** `2d3290e139928faef80e71aaf6d6f6b78e62ac10`; the owner-provided local checkout last matched `8515df03e1009ef5a7051505c39928707c06352c` (58 commits behind, 0 ahead at this snapshot). The live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
+**Remote main at verification:** `2d3290e139928faef80e71aaf6d6f6b78e62ac10`; the owner-provided local checkout last matched `8515df03e1009ef5a7051505c39928707c06352c` (60 commits behind, 0 ahead at this snapshot). The live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
 **Latest source/tooling checkpoint:** `b388c586ae4e3687a281c096c96cd61e2f26b387` (latest non-documentation source commit at this refresh). **Latest session-bootstrap implementation/test checkpoint:** `159d59ea5429c1912405dd82bfc1fc1e94590809`; its implementation/test files are excluded from the freshness comparison to avoid self-staleness.  
 **Latest full Quality Gate:** [50963219179](https://github.com/NExB7R/EAH/actions/runs/50963219179) **SUCCESS** — 149/149 test files and 871/871 unit tests. TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack, QA fixture safety, DB-target guards, read-only SQL scanner/RLS inventory checks, Knip and jscpd all passed. Production-only npm audit: **0 vulnerabilities**.  
 **Latest public UI Smoke:** [50963219183](https://github.com/NExB7R/EAH/actions/runs/50963219183) **SUCCESS — 24/24 Playwright tests**. This no-database suite covers public routes/PWA, no horizontal overflow from 320px through desktop, shared navigation labels, and 44px touch targets/label fit across phone/tablet/desktop widths. It intentionally uses a closed local Supabase endpoint and no user/service credentials.  
