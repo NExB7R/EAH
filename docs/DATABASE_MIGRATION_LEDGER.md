@@ -1,12 +1,34 @@
 # EAH — Database Migration Ledger
 
-**Reviewed:** 21 December 2026 (QA catalog recheck and complete recursive Git SQL inventory).  
+**Reviewed:** 22 December 2026 (Production migration history recheck, post-ledger source delta and QA catalog status).  
 **Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
 **Method:** read-only Git-tree/workflow and database-catalog inspection. No production database was changed.
 
 ### Current isolated QA environment — 21 December 2026
 
 A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region `eu-central-1`, PostgreSQL 17.12) is `ACTIVE_HEALTHY`. Supabase integration read-only SQL on 21 December confirmed zero public application tables, views, routines, sequences or RLS policies, no migration ledger/applied application migrations, zero Auth users/identities and zero Storage buckets/objects. Local `psql` TCP to pooler ports 5432/6543 is unreachable before authentication. No QA backup/restore or clean-install baseline is verified; no DDL, DML, migration, registry, fixture or seed has been applied. See [QA_PROJECT_BOOTSTRAP_2026-12-16.md](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
+
+### Primary Production migration delta — read-only recheck 22 December 2026
+
+The live Production Supabase migration history was re-read through the Supabase integration. It still ends at `20261211110948_harden_badge_and_verification_caller_identity`. Exactly **nine later timestamped files** exist in `web/supabase/migrations/` but are absent from the live applied-migration list:
+
+| Source migration | Intended scope | Live evidence on 22 December |
+|---|---|---|
+| `20261211113000_grant_server_reads_for_badges_and_standing_events.sql` | Grant SELECT only to service_role for badge definitions and admin standing history; no browser SELECT or server mutation grants. | Neither table currently grants SELECT to anon, authenticated **or service_role**. RLS is enabled and there are zero policies. The guarded application server readers therefore cannot read these tables. |
+| `20261211114000_index_reviewed_foreign_key_columns.sql` | Additive indexes for `business_subscriptions.approved_by`, `standing_events.admin_id` and `standing_events.user_id`. | None of the three named indexes exists in the live catalog. |
+| `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` | Require published/non-QA parent for start_chat; serialize partner invitation accept/reject state changes. | Live function bodies lack the new parent exclusion and row-lock/pending-state transition. |
+| `20261211120000_restrict_direct_business_reads_to_public_anon.sql` | Restrict direct public business SELECT to anon and exclude the three QA/demo slug prefixes while retaining owner/admin policies. | Live `businesses_public_select` still targets anon + authenticated with only `is_published = true`; selected-column grants plus the policy expose 50 published QA/demo-prefixed parent rows to direct column reads. |
+| `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql` | Apply the shared non-QA parent visibility helper to branch/location reads and scope branch owner-write to authenticated. | Live policies lack the helper. Both child tables currently contain zero rows; no branch/location row disclosure was confirmed. |
+| `20261216120000_make_promo_post_review_transition_idempotent.sql` | Enforce one pending-to-approved/rejected promo decision and grant subscription benefit only after the successful transition. | Live approval function is replayable by row ID and can extend an active subscription repeatedly. |
+| `20261216121000_bound_merchant_business_report_period.sql` | Bound merchant report windows to 1–365 days. | Live report RPC has no maximum period clamp. |
+| `20261216122000_make_chat_writes_rpc_only.sql` | Revoke browser-role INSERT/UPDATE on chats/messages so writes go through the guarded RPC. | authenticated still has direct INSERT/UPDATE grants and permissive participant policies; current chats/messages row counts were zero. |
+| `20261216123000_make_start_chat_idempotent_under_concurrency.sql` | Reuse the unique business/customer chat row under concurrent first-contact requests while retaining the non-QA parent guard. | Live function still uses SELECT-then-INSERT; the unique constraint prevents duplicates but a concurrent losing request can fail instead of reusing the row. |
+
+A separate hardening patch, `docs/migrations/2026-12-02-public-search-definer-hardening.sql`, is not one of the nine timestamped migrations and must not be silently folded into that count. It contains additional replacements for `request_promo_post` and `reply_to_review`, plus public search/legacy RPC restrictions. It belongs to the separate curated patch chain and needs its own dependency/order review.
+
+**Interpretation:** this table is a source-vs-live inventory, **not an approved execution order**. The nine files do not form a self-sufficient clean-install baseline, and the historical `docs/migrations/` path remains separate. Do not apply them directly to Production or run them alphabetically. Reconcile exact dependencies and the complete curated patch sequence on a backed-up, fully bootstrapped isolated QA project first, execute the permitted read-only/catalog tests plus authorized behavioural tests there, then prepare a separate Production diff/recovery plan for explicit approval.
+
+No Production or QA DDL/DML, grant/revoke, index creation, migration application, cleanup, Auth/Storage write, backup/restore or deployment was performed during this recheck.
 
 ## 1. Why this ledger exists
 
