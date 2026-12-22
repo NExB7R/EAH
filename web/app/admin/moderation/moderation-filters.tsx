@@ -42,7 +42,7 @@ export default function ModerationFilters() {
 
   return (
     <div className={styles.filterWrap}>
-      <nav className={styles.tabs} aria-label="تصفية المراجعات">
+      <nav className={styles.filterTabs} aria-label="تصفية المراجعات">
         {STATUS_TABS.map((t) => {
           const active = t.key === current
           const params = new URLSearchParams(searchParams.toString())
