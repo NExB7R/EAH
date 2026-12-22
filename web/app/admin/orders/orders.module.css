@@ -531,3 +531,35 @@
     width: 100%;
   }
 }
+
+/* Order filters and actions are designed for thumb use on narrow screens. */
+@media (max-width: 640px) {
+  .filters {
+    gap: 7px;
+    padding-block: 2px 6px;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filterBtn {
+    min-height: 44px;
+    padding-inline: 13px;
+    scroll-snap-align: start;
+  }
+
+  .searchWrap {
+    min-height: 48px;
+  }
+
+  .cardActions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cardActions > * {
+    min-height: 44px;
+    flex: 1 1 124px;
+    justify-content: center;
+  }
+}

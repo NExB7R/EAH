@@ -1655,3 +1655,30 @@
   background: #ef4444;
   box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
 }
+
+/* Mobile status filters remain one horizontal, touch-friendly control row. */
+@media (max-width: 640px) {
+  .tabs {
+    gap: 6px;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab {
+    min-height: 44px;
+    flex: 0 0 auto;
+    padding-inline: 12px;
+    scroll-snap-align: start;
+  }
+
+  .tabCount {
+    min-width: 22px;
+    min-height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

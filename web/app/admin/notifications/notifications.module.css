@@ -495,3 +495,27 @@
     margin-inline-start: 36px;
   }
 }
+
+/* Four notification workspaces fit into two clear rows on mobile. */
+@media (max-width: 640px) {
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .tab {
+    min-width: 0;
+    min-height: 60px;
+    gap: 6px;
+    padding: 9px 6px;
+  }
+
+  .tabLabel {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

@@ -413,3 +413,32 @@
   margin-bottom: 12px;
   flex-wrap: wrap;
 }
+
+/* Six subscription states become a stable three-column, two-row filter grid. */
+@media (max-width: 640px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    overflow: visible;
+    padding: 6px;
+  }
+
+  .tab {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 5px;
+    font-size: 0.72rem;
+    white-space: normal;
+  }
+
+  .searchWrap {
+    min-height: 48px;
+  }
+
+  .searchClear {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+  }
+}

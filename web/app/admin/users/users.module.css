@@ -1072,3 +1072,44 @@
   margin-bottom: 12px;
   flex-wrap: wrap;
 }
+
+/* Six user filters become a compact two-row grid instead of tiny scrolling tabs. */
+@media (max-width: 640px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    overflow: visible;
+    padding: 6px;
+  }
+
+  .tab {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px;
+    font-size: 0.72rem;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .searchForm {
+    align-items: stretch;
+  }
+
+  .searchInput {
+    min-width: 0;
+    min-height: 48px;
+  }
+
+  .clearBtn {
+    display: inline-flex;
+    min-width: 48px;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+  }
+}

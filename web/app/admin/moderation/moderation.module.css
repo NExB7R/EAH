@@ -564,3 +564,34 @@
     transition: none;
   }
 }
+
+/* The three moderation destinations stay visible together on phone screens. */
+@media (max-width: 640px) {
+  .tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .tab {
+    min-width: 0;
+    min-height: 68px;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 3px;
+    font-size: 0.7rem;
+  }
+
+  .tabLabel {
+    font-size: 0.68rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tabIcon {
+    width: 28px;
+    height: 28px;
+  }
+}
