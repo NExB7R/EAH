@@ -1,3 +1,30 @@
+## OPS-SESSION-STATE-PARSER-01 — 22 December 2026
+
+**Priority: P2 — SOURCE FIX APPLIED; INVARIANTS VERIFIED.**
+
+- **Symptom:** after the owner fast-forwarded local `main` to `41e29fb5`, `node scripts/session-start.mjs --check` reported `Session state freshness: UNAVAILABLE` although `docs/SESSION_STATE.md` contains the application checkpoint.
+- **Root cause:** the parser matched only `Latest application/UI code:`, while the canonical snapshot uses `Latest application/UI source checkpoint:`. The parser's diagnostic was correct for its unmatched pattern but did not support the current canonical heading.
+- **Correction:** `scripts/session-start.mjs` accepts both the current `source checkpoint` label and the legacy `code` label. The fixture in `scripts/session-start.test.mjs` now uses the exact canonical heading and includes a backward-compatibility test for the old heading.
+- **Verification:** Invariants [50939859363](https://github.com/NExB7R/EAH/actions/runs/50939859363) passed on `53b5e25291774451cea01577befd47ce2cab7af1`; the dedicated Node test log confirms **8 tests**, including `reports a current canonical session snapshot` and `accepts the legacy application/UI code checkpoint heading`. Quality Gate [50939859187](https://github.com/NExB7R/EAH/actions/runs/50939859187) and CodeQL [50939859131](https://github.com/NExB7R/EAH/actions/runs/50939859131) were still running at this entry.
+- **Prevention:** keep a regression fixture tied to the exact label in `docs/SESSION_STATE.md`; when that heading changes, update parser and test together. The bootstrap remains offline, read-only and non-blocking.
+- The owner's last confirmed local HEAD is `41e29fb5d46ac7feec9a1cd84df1e549e188fecb`; the two commits containing this fix are pending local fast-forward.
+
+---
+
+## PROD-SUPABASE-ADVISOR-WARNINGS-01 — 22 December 2026
+
+**Priority: P1 — OPEN; READ-ONLY REVIEW / NO DATABASE CHANGE.**
+
+- **Target:** primary Supabase project `EAH` (PostgreSQL 17.6.1.166), status `ACTIVE_HEALTHY`.
+- **Fresh advisor result:** all check categories reported complete; the Critical-severity query returned **0 findings**. Warning-level results include 5 anon-executable `SECURITY DEFINER` functions, 43 authenticated-executable `SECURITY DEFINER` functions, 114 multiple-permissive-policy combinations, and disabled leaked-password protection.
+- **Interpretation:** advisor findings are risk indicators, not proof that every function is exploitable. Some public search/follower RPCs and admin wrappers are intentional; the 114 policy overlaps need table/action-by-table/action review because permissive policies combine by OR, and may be intentional. Do not blanket-revoke EXECUTE or drop policies.
+- **Prior evidence:** the 5 anon-executable functions were previously inspected as bounded public discovery or admin-boolean helpers; the 43 authenticated functions have not all received a complete body/caller audit. Existing source migrations address selected gaps, but have not been applied to Production.
+- **Next safe work:** continue a per-function inventory from source and callers, prioritize functions accepting explicit user/business IDs and state-changing operations, correlate each with exact grants and tests, and prepare reviewed SQL only after an isolated QA schema/baseline and recovery plan exist. Evaluate enabling leaked-password protection as a separate owner-approved Auth setting.
+- **Limits:** the QA project is active but has zero application tables in `public/private`, zero migrations and no Auth identities; its clean advisor result is not evidence that EAH application security has passed.
+- **Safety:** no Production SQL, DDL, DML, GRANT/REVOKE, function change, policy change, Auth setting, migration, backup, deploy, secret or billing change was performed.
+
+---
+
 ## FEATURE-SEASONAL-ADMIN-HOME-INTEGRATION-01 — 21 December 2026
 
 **Priority: P1 — OPEN; protected home-page change requires owner approval.**
