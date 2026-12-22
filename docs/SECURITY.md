@@ -374,6 +374,12 @@ The following migrations were applied to the owner-authorized development/testin
 - `authenticated` لديه INSERT على الجدول. Trigger `prevent_self_order()` يقارن مالك النشاط بـ`NEW.customer_profile_id` فقط؛ لذلك تمر قيمة NULL من فحص منع الطلب الذاتي. وTrigger إدخال الطلب يثبت الحالة والحقول الحساسة، لكنه لا يفرض هوية صاحب الجلسة أو شروط نشاط منشور/يقبل الطلبات.
 - لم يظهر في البحث عن مسارات الإدخال سوى Server Action الطلب وSeeder، وكلاهما يرسل معرف حساب. Server Action يتحقق من الجلسة والملكية والنشر وقبول الطلبات والإعدادات ووقت التوقف وETA. لذا لا يوجد مسار ضيف نشط في واجهة التطبيق، لكن direct REST يظل أوسع من عقد الخادم.
 - سُجلت النتيجة `ORDER-RLS-NULL-CUSTOMER-01` (P2). لا يُعد هذا انتحال UUID لحساب آخر لأن سياسة المالك الذاتي تمنع ذلك؛ المسار المرصود هو طلب يتيم بـNULL وقد يتجاوز منع الطلب الذاتي وبوابات قبول الطلبات. يلزم حسم دعم guest orders قبل تغيير السياسة. لا DDL/DML أو سياسة حية تغيرت.
+### تحديث نزاهة الطلبات — 2026-12-22
+
+- **إغلاق NULL customer:** سجل DEVLOG يوثق تطبيق EAH-005 في 9 ديسمبر. فحص `pg_policies` الحالي يؤكد أن `order_requests_customer_insert` يشترط `customer_profile_id IS NOT NULL AND customer_profile_id = auth.uid()`، مع سياسة الحساب المسجل غير المجهول. لذلك `ORDER-RLS-NULL-CUSTOMER-01` مغلق في RLS الحية؛ لا تستخدم الملاحظة التاريخية أعلاه كحالة راهنة.
+- **فجوة مستقلة مفتوحة:** لا يزال `authenticated` يملك Column-level INSERT على `order_requests`، وسياسة الإدخال لا تتحقق من أن النشاط المستهدف منشور وغير QA، أو أن مالكه بايع، أو أن `accepts_online_orders` و`merchant_order_settings.orders_enabled` ونوافذ التشغيل تسمح بالطلب. Triggers تمنع الطلب الذاتي وتفرض حالة أولية آمنة، لكنها لا تفرض أهلية النشاط أو rate limit.
+- Server Action في `web/app/businesses/[slug]/order-actions.ts` يفرض هذه الشروط، ويرفض QA slugs، ويطبق حدًا مغلقًا 5 طلبات/15 دقيقة. إدخال PostgREST مباشر يتجاوز فحوص Server Action؛ هذه فجوة بين عقد الخادم وحد قاعدة البيانات، وليست دليلًا على استغلال أو تزوير هوية العميل. لم يتم إرسال طلب أو كتابة أي صف.
+- راجع `ORDER-RLS-BUSINESS-ELIGIBILITY-01` في `ERROR_REGISTER.md`. المسار المفضل للإصلاح هو إزالة INSERT المباشر من browser roles ثم الكتابة عبر عملية خادم محدودة ومتحقق منها، أو بناء حارس مكافئ عند DB boundary. لا تطبق GRANT/REVOKE أو Trigger/Migration على Production قبل QA مستقلة متكاملة ونسخة احتياطية وموافقة صريحة.
 
 ### قراءة مباشرة غير مقيدة لأعمدة النشاط المنشور — 2026-12-05 (تأكيد حي 2026-12-11)
 
