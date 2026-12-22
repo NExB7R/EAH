@@ -292,7 +292,10 @@ export async function submitOrder(
   // ═══════════════════════════════════════════════════════════════════
   // 4. Insert order (get id back for deep link)
   // ═══════════════════════════════════════════════════════════════════
-  const { data: inserted, error } = await supabase
+  // Browser roles no longer have order_requests INSERT grants. The server-only
+  // service client is used only after session, rate-limit, business, settings,
+  // and attachment-proof validation above; a DB trigger rechecks eligibility.
+  const { data: inserted, error } = await privileged
     .from('order_requests')
     .insert({
       business_id: businessId,
