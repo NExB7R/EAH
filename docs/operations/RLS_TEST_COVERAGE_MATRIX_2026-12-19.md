@@ -35,7 +35,7 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 16. `standing-and-trigger-rpc-permissions.test.sql`
 17. `public-child-privacy-boundaries.test.sql`
 18. `public-discovery-rpc-boundaries.test.sql`
-19. `security-boundary-catalog.test.sql` — 87 catalog assertions
+19. `security-boundary-catalog.test.sql` — 107 catalog assertions (current source; +20 order-write boundary assertions on 22 December)
 20. `audit-phone-search-rls-initplan.test.sql`
 21. `business-owner-trial-trigger-removal.test.sql`
 22. `business-type-rejection-status.test.sql`
@@ -50,7 +50,7 @@ The seven added tests perform read-only catalog checks or inspect configuration 
 
 ### Business-media catalog assertions — added 19 December 2026
 
-The 87-assertion catalog suite now includes four read-only checks for the primary logo/cover safety boundary:
+The original 87-assertion catalog baseline included four read-only checks for the primary logo/cover safety boundary:
 
 1. A valid partial unique index named `business_media_one_published_primary_per_business` on `(business_id, media_type)`, limited to published `logo` and `cover` rows.
 2. No direct table-level INSERT/UPDATE/DELETE/TRUNCATE privileges for `anon` or `authenticated`, while `service_role` retains the CRUD required by the server routes.
@@ -112,3 +112,20 @@ The selected `security-definer-rpc-boundaries.test.sql` already asserts the corr
 The live chat/message policies involved are `chats_customer_insert`, `messages_chat_insert`, `chats_participants_update`, and `messages_chat_update`. A read-only count found 50 published activities with demo/QA slug prefixes; the direct chat INSERT policy itself does not enforce publication or QA exclusions. This is why RPC-level checks alone are insufficient while direct table grants remain.
 
 All five source migrations remain absent from the production migration ledger (latest recorded version `20261211110948`). No migration was applied to Production or QA. The QA backup/restore, canonical schema baseline, exact migration provenance and owner-approved manual DDL workflow remain prerequisites.
+
+
+
+## Follow-up: server-only order creation boundary — 22 December 2026
+
+The current source version of `security-boundary-catalog.test.sql` now plans **107 assertions**: the previous 87 catalog assertions plus 20 read-only catalog assertions for the new order-creation boundary. The additional checks require:
+
+1. No table-level or column-level INSERT privilege for `anon` or `authenticated`; `service_role` retains the INSERT capability required by the server-only action.
+2. An enabled `BEFORE INSERT` trigger, `a_enforce_order_request_business_eligibility`, backed by a non-RPC-executable SECURITY DEFINER function with fixed `search_path`.
+3. The trigger binds authenticated customers to `auth.uid()`, rejects anonymous/NULL identities, requires a published non-QA business, a linked merchant owner, online ordering, active `merchant_order_settings`, positive deadline/ETA values, and no active offline/suspension window.
+4. Business, owner-role and settings rows are locked during eligibility validation; the trigger resets client-supplied lifecycle state and derives deadlines from the locked settings.
+
+The paired source migration is `web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql`. It is appended to the existing-schema manual QA migration sequence only. The migration does not form part of a clean-install baseline and has **not** been applied to Production or QA. The server action now writes through its server-only service client after session, rate-limit, business, settings and attachment-proof validation; the database trigger independently rechecks the business boundary.
+
+A Quality Gate run on the first catalog update failed only because this coverage guard still hard-coded the historical 87 assertion plan. The guard has now been corrected to require plan 107, all 20 named order assertions, a safe transaction ending, and inclusion of the paired migration in the manual QA chain. The rerun result must be recorded separately; the database suite remains **SKIPPED / NOT RUN** because QA has no EAH schema. This is source/CI coverage, not proof of live RLS behavior.
+
+No synthetic order, account, business or fixture is created by these catalog assertions. Do not enable the manual QA DDL gate or apply the migration until the QA backup/restore, clean-install schema baseline, migration lineage and exact owner approvals are complete.
