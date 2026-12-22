@@ -1,3 +1,23 @@
+## Fresh live Production RLS/RPC boundary checkpoint — 22 December 2026 (read-only)
+
+The primary EAH project is ACTIVE_HEALTHY on PostgreSQL 17.6.1.166. Read-only catalog inspection now confirms that Production has not caught up with the later source security migrations. Its migration history ends at `20261211110948`. The following gaps are **live**, not hypothetical source concerns:
+
+| Boundary | Live Production state | Source remediation (not yet applied) |
+|---|---|---|
+| Direct `businesses` read | `businesses_public_select` applies to `anon, authenticated` and checks only `is_published = true`. Selected-column grants exist for both roles. A read-only count found **50 published QA/demo-prefixed businesses**. | `20261211120000_restrict_direct_business_reads_to_public_anon.sql` makes the public row policy anon-only and excludes all three QA/demo prefixes while retaining separate owner/admin policies. |
+| Chat/message writes | `authenticated` retains direct INSERT/UPDATE privileges on `chats` and `messages`; permissive participant policies leave direct write paths outside the validated RPC contract. Counts were 0 rows in both tables at the check. | `20261216122000_make_chat_writes_rpc_only.sql` revokes browser-role INSERT/UPDATE; `20261211115000` and `20261216123000` harden parent checks and chat idempotency. |
+| `start_chat` RPC | Current body checks publication only and uses SELECT-then-INSERT; missing QA/demo prefixes and concurrency-safe reuse. | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` plus `20261216123000_make_start_chat_idempotent_under_concurrency.sql`. |
+| `request_promo_post` RPC | Requires a registered account and owner match but lacks the published/non-QA parent rule. | `docs/migrations/2026-12-02-public-search-definer-hardening.sql`. |
+| `reply_to_review` RPC | Current body does not require approved review state, single reply, or published non-QA parent. | `docs/migrations/2026-12-02-public-search-definer-hardening.sql`. |
+| `review_promo_post` RPC | Replayed approval can extend an active subscription again because UPDATE does not require pending status. | `20261216120000_make_promo_post_review_transition_idempotent.sql` uses a pending-only state transition before granting the 15-day extension. |
+| Partner invitations | Accept/reject functions read pending rows without `FOR UPDATE` and update by ID without a pending-state condition. | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds row locks and guarded state transitions. |
+
+The public search RPC itself does exclude the three QA/demo prefixes, and the public follower-count functions return counts only for published non-QA parents with bounded inputs. That does **not** close direct `businesses` table reads; both access paths must be reviewed independently.
+
+A separate read-only count returned **0** rows in `chats`, `messages`, `promo_posts` and `business_reviews` at this check. This is not evidence that the write paths are safe; it only establishes that no rows were present in those tables at the snapshot.
+
+The source CI chain includes the corresponding migrations and catalog assertions, but RLS/pgTAP remains **SKIPPED / NOT RUN** because isolated QA has no EAH schema. No Production or QA SQL, grants, policies, migrations, cleanup, backup/restore, Auth/Storage writes or deployments were performed. Production stays NO-GO.
+
 ## Current Production Advisor checkpoint — 22 December 2026 (read-only)
 
 The primary Supabase project `EAH` was confirmed `ACTIVE_HEALTHY` on PostgreSQL 17.6.1.166. The current Supabase Issues API reported all check categories complete. Its Critical-severity query returned **0 findings**; warning-level results remain open:
