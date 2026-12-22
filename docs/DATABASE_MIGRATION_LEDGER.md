@@ -32,11 +32,11 @@ A second historical one-off patch, `docs/migrations/2026-12-19-referral-summary-
 
 ### Source-order and test-boundary reconciliation — 22 December 2026
 
-A version-by-version comparison of the 30 timestamped files currently in `web/supabase/migrations/` against the read-only Production migration list found **21 source version IDs present in the live ledger and exactly nine absent**. The nine absent entries are the table above. This is a version comparison, not a claim that every historic Production migration is represented in the current source folder: the 104-record live ledger also contains historical/renamed versions whose IDs do not map one-to-one to the 30 current filenames.
+The original version-by-version comparison of 30 timestamped files found 21 source IDs present in the live Production ledger and the nine older missing entries listed above. On 22 December a tenth, separate order-write hardening migration was added to the source tree; the current source inventory is therefore **31 timestamped files, 21 known IDs present in the previously verified live ledger, and 10 source migrations not applied**. The live Production ledger still ends at `20261211110948`; no new migration was applied. This is a version comparison, not a claim that every historic Production migration is represented in the current source folder: the 104-record live ledger also contains historical/renamed versions whose IDs do not map one-to-one to the 30 current filenames.
 
 The earlier helper migration `20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql` is **confirmed present in Production's applied-migration list**. It creates `private.is_public_non_qa_business(uuid)`, used by the later branch/location policy migration. It is therefore a verified prerequisite already applied to Production, not an outstanding tenth migration.
 
-The current `.github/workflows/quality.yml` database job lists this dependency-aware migration segment in the following order (the first item is already recorded in Production; the remaining nine are not):
+The current `.github/workflows/quality.yml` database job lists this dependency-aware migration segment in the following order (the first item is already recorded in Production; the next nine form the older delta; the final order-write migration is newly staged and not applied):
 
 1. `20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql` — prerequisite helper and earlier child-resource hardening.
 2. `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`.
@@ -48,8 +48,16 @@ The current `.github/workflows/quality.yml` database job lists this dependency-a
 8. `20261216121000_bound_merchant_business_report_period.sql`.
 9. `20261216122000_make_chat_writes_rpc_only.sql`.
 10. `20261216123000_make_start_chat_idempotent_under_concurrency.sql` — final `start_chat` definition, following the QA guard in step 4.
+11. `20261222160000_restrict_order_requests_to_validated_server_writes.sql` — revoke direct browser INSERT on `order_requests` and add a locked, fail-closed database eligibility trigger. This is a staged source patch only; it must not run until the full QA baseline, backup/restore and explicit DDL approvals exist.
 
-This confirms the intended order of this **curated security patch segment only**. The workflow still selects a total of 46 migrations/patches and assumes a complete pre-existing EAH schema. It is not a clean-install manifest and must not be used to initialize the empty QA project by itself. The separate `docs/migrations/2026-12-02-public-search-definer-hardening.sql` patch also remains a distinct dependency/order item; it is not part of the nine timestamped delta or the ten-item segment above.
+This confirms the intended order of this **curated security patch segment only**. The workflow now selects a total of 47 curated migration/patch files and assumes a complete pre-existing EAH schema. It is not a clean-install manifest and must not be used to initialize the empty QA project by itself. The separate `docs/migrations/2026-12-02-public-search-definer-hardening.sql` patch also remains a distinct dependency/order item; it is not part of the nine timestamped delta or the ten-item segment above.
+
+
+### Additional order-request write-boundary migration — 22 December 2026
+
+`web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql` is the tenth unrecorded source migration beyond the original nine-file Production delta. It removes table-level and column-level `INSERT` from `PUBLIC`, `anon` and `authenticated` on `public.order_requests`, preserves the existing server-role INSERT grants, and adds a non-RPC SECURITY DEFINER trigger that rechecks the registered customer identity, published/non-QA business, linked merchant role, online-order flag, active settings, positive deadline/ETA, offline state and suspension window under row locks. It resets server-managed initial state and derives deadlines from the locked settings. The only current application INSERT callsite was moved to the server-only service client in `submitOrder`, after its existing session, fail-closed rate-limit, business/settings and attachment-proof checks.
+
+The curated manual QA chain includes this migration as item 11 after the earlier chat idempotency patch. The paired catalog suite now plans 107 assertions (87 prior assertions plus 20 order-boundary assertions); the read-only coverage guard requires the new assertions, the 107 plan and the migration's presence in the manual QA sequence. This provides source/CI coverage only. The migration has not been applied to Production or QA, and the QA/pgTAP job remains disabled/NOT RUN. The previously reported nine-migration Production delta is now ten source migrations in total; do not change the live migration ledger or execute any patch without the recovery, clean-install baseline and approval prerequisites.
 
 #### Source caller review
 
