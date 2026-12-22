@@ -1,3 +1,26 @@
+## Current Production Advisor checkpoint — 22 December 2026 (read-only)
+
+The primary Supabase project `EAH` was confirmed `ACTIVE_HEALTHY` on PostgreSQL 17.6.1.166. The current Supabase Issues API reported all check categories complete. Its Critical-severity query returned **0 findings**; warning-level results remain open:
+
+| Finding | Count | Interpretation / handling |
+|---|---:|---|
+| Anon can execute SECURITY DEFINER functions | 5 | Previously reviewed as bounded public discovery or admin-boolean helpers. Recheck bodies, search paths and return projections before deciding whether any grant is unnecessary. |
+| Authenticated can execute SECURITY DEFINER functions | 43 | Not a complete body-level audit. Prioritize identity-parameter and state-changing functions; retain intentionally authenticated self-service/admin RPCs only with in-body authorization. |
+| Multiple permissive RLS policies | 114 | Performance lint warning. PostgreSQL permissive policies combine with OR; inspect table/action combinations for unintended broadening, but do not remove policies solely to silence the count. |
+| Leaked-password protection disabled | 1 Auth setting | Review enabling through the Supabase Auth configuration as a separate owner-approved security-setting change. |
+
+The Advisor sample includes `auth_is_admin()`, `is_admin()`, `get_business_follower_count()`, `get_follower_counts()` and `search_businesses(...)` in the anonymous SECURITY DEFINER group. The first two are helper booleans; discovery/follower RPCs are expected public capabilities only if their body, query bounds, public projection and QA/publication filters remain safe. No blanket EXECUTE revocation is appropriate.
+
+The authenticated finding includes admin wrappers (for example `admin_manage_standing`, `admin_review_business_change_request`, `admin_set_business_permission`), participant/self-service paths (for example `accept_partner_invitation`, `award_daily_login`, `can_interact`, `claim_referral`) and read projections. Each requires an owner/session gate or self-scope check in the function body; the warning itself does not tell whether that check is present.
+
+The isolated `eah-qa` project is currently blank of EAH application tables in `public/private`, has no migration history, and no Auth identities. Its Advisor response has no findings because there is no EAH schema to assess. Do not interpret this as a passing EAH RLS/pgTAP run.
+
+**No database mutation was performed:** no SQL, DDL/DML, GRANT/REVOKE, function/policy edit, Auth setting, migration, backup/restore, fixture, deployment or secret/billing change. The launch gate remains NO-GO until a recoverable QA schema is established and the high-impact boundaries are tested there.
+
+References: [Supabase database linter — anon SECURITY DEFINER](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable), [authenticated SECURITY DEFINER](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable), [multiple permissive policies](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies), [leaked password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+
+---
+
 ## Latest security checkpoint — 19 December 2026
 
 **Latest tested application/source SHA:** `43b54851089deaa8880ef28d77e775654cb3a4e6` (Quality Gate and source workflows linked below). Subsequent `main` commits through `1d64d09ff646e392acadd07bdb6e92dfc8a939b6` changed documentation only; no application/source code changed after the tested SHA. The latest docs-only parent commit's Full Git History Secret Scan [50529653534](https://github.com/NExB7R/EAH/actions/runs/50529653534) succeeded.  
