@@ -18,6 +18,15 @@
 - **Required path:** verify QA backup/restore and a canonical clean baseline; apply the ordered reviewed set to isolated QA only; execute the no-fixture catalog and functional RLS suites; review Production migration diff and recovery plan; then seek separate explicit approval for any Production migration. Do not run this SQL against Production or treat a source migration as live remediation.
 - **Safety:** no SQL, DDL, DML, GRANT/REVOKE, migration, fixture, Auth/Storage change, backup/restore, deployment, secret, provider setting or billing change was performed during this review.
 
+
+### Source-order and caller review addendum — 22 December 2026
+
+- Compared all 30 current timestamped source migration version IDs with the read-only Production ledger: 21 are present and nine are absent. The separate prerequisite helper migration `20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql` is already recorded as applied. The relevant Quality workflow segment places that helper before the branch/location policy fix and places the concurrency-safe `start_chat` replacement after the earlier QA/partner guard.
+- Reviewed the related source callers in public discovery/detail, seller ownership, admin business operations, reviews, activities, tracking and contact endpoints, sitemap and AI discovery. The reviewed public reads use server-side data access; owner checks are scoped by the caller's own `owner_profile_id`; reviewed review/activity/tracking paths reject QA/demo slugs. This focused source review found no clear normal public-page dependency on the broad authenticated public-parent policy, but it is not an exhaustive repository proof or runtime authorization test.
+- The catalog suite can inspect the intended parent policy, grants, private helper use, branch/location policies, RPC bodies, chat write grants and index metadata without inserting application rows. The direct business and branch/location behavioural RLS tests create synthetic rows and remain **DO NOT EXECUTE**. Do not run them, even if they roll back.
+- The workflow's ten-item security migration segment has a documented dependency order, but its 46-file curated migration sequence still assumes an existing EAH schema. It is not a clean-install baseline. The separate historical `docs/migrations/2026-12-02-public-search-definer-hardening.sql` remains outside the nine-file delta and requires separate lineage review.
+- **Status unchanged:** confirmed Production P1/P2 findings remain open; all nine fixes are source-only. QA has no application schema, private backup/restore or canonical bootstrap; RLS/pgTAP remains SKIPPED/NOT RUN. No SQL, data, grants, indexes, Auth/Storage objects or provider settings were changed.
+
 ---
 
 ## PROD-SERVER-ONLY-READ-GRANTS-AND-INDEXES-01 — 22 December 2026
