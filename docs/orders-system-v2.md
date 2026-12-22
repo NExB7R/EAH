@@ -64,7 +64,7 @@
 
 | Table | SELECT | INSERT | UPDATE |
 |---|---|---|---|
-| `order_requests` | customer + owner + admin | customer (self) | owner + admin |
+| `order_requests` | customer + owner + admin | **Server-only target:** validated Server Action → `service_role`; browser INSERT revoked | owner + admin |
 | `merchant_order_settings` | owner + admin (scoped)؛ service_role لفحص أهلية الطلبات خادميًا | admin | owner (except orders_enabled) + admin |
 | `order_reactions` | related (customer/owner/admin) | related | — (immutable) |
 | `customer_order_stats` | own + admin | trigger | trigger |
@@ -149,3 +149,12 @@
 - WhatsApp Business API — يحتاج Meta verification
 - Payment gateway — cash/instapay/wallet فقط
 - Multi-item cart — items = نص حر
+
+
+## Server-only order creation boundary — 22 December 2026
+
+- **Current Production state:** `authenticated` still has column-level INSERT on 52 `order_requests` columns. The live `order_requests_customer_insert` policy requires a registered customer bound to `auth.uid()`, but it does not validate the target business's publication/non-QA status, merchant ownership, `accepts_online_orders`, operational settings or rate limits. The old nullable-customer issue is fixed; this is a separate remaining database boundary gap.
+- **Current source target:** `submitOrder` authenticates with the request session, rejects anonymous users, validates the order payload, applies the fail-closed strict limiter (5 attempts per 15 minutes), verifies the exact published merchant-owned business and order settings, and validates attachment proofs. Only after those checks does it insert through the server-only service client. No other `order_requests` INSERT callsite was found.
+- **Database second boundary:** source migration `20261222160000_restrict_order_requests_to_validated_server_writes.sql` revokes table and all current column INSERT grants from `PUBLIC`, `anon` and `authenticated`, preserving service-role INSERT. A `BEFORE INSERT` SECURITY DEFINER trigger locks the business, merchant-role and order-settings rows; rechecks registered identity, published/non-QA business, merchant owner, online-order flag, positive deadline/ETA, offline and suspension windows; and derives the initial order state/deadlines itself.
+- **Verification:** `security-boundary-catalog.test.sql` now contains 107 read-only catalog assertions, including 20 for this boundary. Quality Gate [51066942523](https://github.com/NExB7R/EAH/actions/runs/51066942523), CodeQL [51066942432](https://github.com/NExB7R/EAH/actions/runs/51066942432), Invariants [51066942402](https://github.com/NExB7R/EAH/actions/runs/51066942402), Context Map [51066942439](https://github.com/NExB7R/EAH/actions/runs/51066942439) and Full Git History Secret Scan [51066942417](https://github.com/NExB7R/EAH/actions/runs/51066942417) passed on the corrected source. The database companion records NOT RUN; RLS/pgTAP is SKIPPED because isolated QA has no EAH schema. These are static/source checks, not live RLS proof.
+- **Important:** this migration is staged in Git and included only in the manual QA DDL chain. It has not been applied to Production or QA. The Production bypass remains open until the migration has been validated on a complete isolated QA baseline and separately approved for application.
