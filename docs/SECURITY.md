@@ -14,6 +14,12 @@ The primary EAH project is ACTIVE_HEALTHY on PostgreSQL 17.6.1.166. Read-only ca
 
 The public search RPC itself does exclude the three QA/demo prefixes, and the public follower-count functions return counts only for published non-QA parents with bounded inputs. That does **not** close direct `businesses` table reads; both access paths must be reviewed independently.
 
+### Conditional private-schema API exposure
+
+Read-only catalog inspection confirms schema USAGE for `anon` and `authenticated` on `private`. Authenticated EXECUTE is granted on the SECURITY DEFINER helpers `private.admin_set_business_permission`, `private.authorize`, `private.has_business_permission`, `private.has_role` and `private.is_admin`; anon EXECUTE is granted only on `private.is_public_non_qa_business` in this set. Several helpers accept explicit user/business UUIDs and return boolean authorization/role state. The admin permission mutator still checks `private.is_admin(auth.uid())` before changing permissions.
+
+Whether these functions are directly reachable through PostgREST depends on the project's API → Exposed schemas setting. Attempts to read a `pgrst.db_schemas` setting or database/role override returned no value, and the connected integration does not expose the hosted API schema allow-list. Therefore exposure is **unverified**, not confirmed. Keep the launch gate open until the Production Exposed schemas list is inspected and `private` is confirmed absent. Do not revoke helper execution blindly: several functions are required by RLS policies and guarded internal RPCs.
+
 A separate read-only count returned **0** rows in `chats`, `messages`, `promo_posts` and `business_reviews` at this check. This is not evidence that the write paths are safe; it only establishes that no rows were present in those tables at the snapshot.
 
 The source CI chain includes the corresponding migrations and catalog assertions, but RLS/pgTAP remains **SKIPPED / NOT RUN** because isolated QA has no EAH schema. No Production or QA SQL, grants, policies, migrations, cleanup, backup/restore, Auth/Storage writes or deployments were performed. Production stays NO-GO.
