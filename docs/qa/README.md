@@ -1,16 +1,22 @@
 # EAH — سياسة QA الحالية وما قبل الإطلاق
 
-## الحالة المعتمدة حاليًا — 21 ديسمبر 2026
+## الحالة المعتمدة حاليًا — 22 ديسمبر 2026
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
-- آخر commit source/test شمله Quality Gate: 2bca238ea619bfb923747a5499640e5529ac449f. تتابعت بعده تحديثات توثيقية على main. التعديل يوقف 20 ملف SQL تاريخيًا ويضيف اختبار حماية يحرس 8 مسارات صريحة؛ مسارات Runtime للواجهة والخدمات لم تتغير.
+- آخر source/UI runtime checkpoint: `126f07eac806953dcbd631984bbb8e6bf15f012d`؛ تغييرات 22 ديسمبر اللاحقة تخص أداة استمرارية الجلسة واختبارات الكتالوج/الحواجز والتوثيق، ولا يوجد ادعاء بإنجاز إعادة تصميم كل المسارات.
 - Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا، QA safety **61/61**، DB target guard **8/8**، SQL scanner **11/11**، و0 ثغرات في npm audit الإنتاجي.
 - CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254)، Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352)، Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234)، وFull Git History Secret Scan [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): **SUCCESS**. فحص Gitleaks شمل 5,004 commits / 14.07 MB دون تسريبات.
 - RLS/pgTAP على QA ما زالت **SKIPPED / NOT RUN**؛ لا تُعتبر فحوص الكود إثباتًا لأمان قاعدة البيانات.
 - قاعدة QA eah-qa نشطة على PostgreSQL 17.12، لكن مخطط التطبيق فارغ: لا جداول أو Views أو Functions أو Sequences أو سياسات RLS في public، ولا migration ledger أو سجلات Auth/Storage.
 - اتصال psql المحلي لا يصل إلى Session Pooler 5432 أو Transaction Pooler 6543. تكامل Supabase يتيح فحصًا إداريًا للقراءة فقط، لكنه لا ينتج Backup قابلًا للاستعادة.
 - لا يوجد Backup/Restore موثّق ولا canonical schema baseline. لا DDL/DML/ترحيلات/pgTAP. Workflow قاعدة البيانات Manual-only وينفذ DDL؛ لا تشغّله لاختبار الاتصال.
+- **إعادة فحص Production للقراءة فقط — 22 ديسمبر:** آخر migration مسجلة هي `20261211110948`. السياسة الحية `businesses_public_select` ما زالت تستهدف `anon, authenticated` وتتحقق من `is_published` فقط؛ مع column-level SELECT grants، يوجد **50 نشاطًا منشورًا** ببادئات QA/demo قابلًا للوصول عبر القراءة المباشرة. الترحيل `20261211120000_restrict_direct_business_reads_to_public_anon.sql` يحصر السياسة في anon ويستبعد البادئات الثلاث، لكنه غير مسجل على Production.
+- **P1 — كتابة المحادثات:** `authenticated` لديه INSERT/UPDATE على `chats/messages` مع سياسات permissive تسمح بمسارات مباشرة خارج `start_chat`. المصدر يحتوي `20261216122000_make_chat_writes_rpc_only.sql` لسحب هذه الصلاحيات؛ غير مطبق حيًا. كان عداد rows في الجدولين 0 وقت الفحص.
+- **RPCs متأخرة عن المصدر:** `start_chat` ما زالت بلا QA prefix guard وبلا معالجة التزامن؛ `request_promo_post` بلا public/non-QA parent guard؛ `reply_to_review` بلا approved/single-reply/parent guard؛ `review_promo_post` تقبل replay؛ وaccept/reject invitation بلا row lock. توجد migrations مصدرية مقابلة، لكنها غير مسجلة في Production.
+- عدد الصفوف وقت الفحص كان 0 في `chats`, `messages`, `promo_posts`, `business_reviews`. هذا لا يلغي خطر مسارات الكتابة قبل إدخال بيانات حقيقية.
+- Supabase Advisor/Issues: 0 نتائج Critical؛ لا تزال تحذيرات 5 anon و43 authenticated SECURITY DEFINER، و114 تداخلًا لسياسات permissive، وتعطيل Leaked Password Protection. راجع `docs/SECURITY.md` و`docs/ERROR_REGISTER.md`.
+- Quality Gate على تغييرات حماية الكتالوج في 22 ديسمبر قيد التشغيل عند آخر تحديث لهذه الوثيقة؛ RLS/pgTAP ما زالت SKIPPED / NOT RUN، ولا يُدعى نجاح اختبار قاعدة البيانات.
 - PR #72 ما زال Draft وغير مدمج؛ فرعه متباعد عن main ومتأخر 39 commit عند نقطة المقارنة. إصلاحاته لم تُطبق على قاعدة حية.
 - Vercel Hobby ما زالت الخطة الحالية، واستعلام target=preview أعاد صفر deployments. لا Preview Service Role key، ولا نشر مسموح به قبل حسم الأهلية التجارية وتجهيز QA.
 
