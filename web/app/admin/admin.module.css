@@ -48,3 +48,13 @@
     transition: none;
   }
 }
+
+/* Keep admin form controls comfortable on touch screens and prevent iOS input zoom. */
+@media (max-width: 640px) {
+  .content :global(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden'])),
+  .content :global(select),
+  .content :global(textarea) {
+    min-height: 48px;
+    font-size: 16px;
+  }
+}
