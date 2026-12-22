@@ -1,3 +1,10 @@
+
+## 2026-12-22 clarification — Partner invitation state transitions
+
+The precise live distinction is recorded above: accept already checks pending but lacks an atomic lock/conditional update; reject lacks both the pending check and row lock. The original summary wording that both omitted the pending-state check was too broad. The reviewed source migration hardens both paths. No database action was performed.
+
+---
+
 ## PROD-REFERRAL-SUMMARY-VOLATILITY-01 — 22 December 2026
 
 **Priority: P2 — AUTHENTICATED RPC FUNCTIONALITY DEFECT; CORRECTION EXISTS AS A HISTORICAL PATCH BUT IS NOT APPLIED IN PRODUCTION.**
@@ -56,7 +63,7 @@
   - `request_promo_post` checks registration and ownership but does not require a published non-QA parent. `docs/migrations/2026-12-02-public-search-definer-hardening.sql` contains the stricter parent check.
   - `reply_to_review` does not require an approved review, prevent an existing reply, or exclude QA/demo parents. The reviewed public-search hardening migration contains the single-reply/approved/non-QA contract.
   - `review_promo_post` updates by ID without `status = 'pending'`; replayed approval can repeatedly extend active subscriptions by 15 days. `20261216120000_make_promo_post_review_transition_idempotent.sql` makes the pending transition single-use.
-  - `accept_partner_invitation` and `reject_partner_invitation` read and update without `FOR UPDATE`/pending-state recheck. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds row locks and conditional state transitions.
+  - `accept_partner_invitation` checks that the invite is `pending` but reads without `FOR UPDATE` and updates by ID without an atomic `status = 'pending'` condition, leaving an accept/reject race. `reject_partner_invitation` verifies the caller is the invitee but does not check `pending` or lock the row, so an already accepted invitation can be changed to rejected by that same invitee. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds row locks and pending-only conditional transitions to both.
 - **Current empty tables:** `chats`, `messages`, `promo_posts` and `business_reviews` each had 0 rows. This narrows evidence to policy/function reachability; it does not eliminate the risk once real activity begins.
 - **Verification boundary:** the CI source catalog and pgTAP files contain relevant assertions, and the Quality Gate's SQL scanner checks read-only test source. RLS/pgTAP remains SKIPPED/NOT RUN because QA has no application schema. Source tests are not a live database pass.
 - **Required path:** verify QA backup/restore and a canonical clean baseline; apply the ordered reviewed set to isolated QA only; execute the no-fixture catalog and functional RLS suites; review Production migration diff and recovery plan; then seek separate explicit approval for any Production migration. Do not run this SQL against Production or treat a source migration as live remediation.
@@ -808,7 +815,7 @@
 ## DB-PARTNER-INVITATION-RACE-05 — 2026-12-11
 **الأولوية: P2 — الحالة: SOURCE MIGRATION STAGED; RUNTIME TEST BLOCKED BY ISOLATED QA.**
 
-- Live definitions of `accept_partner_invitation(uuid)` and `reject_partner_invitation(uuid)` read a pending row without `FOR UPDATE`, then change its status. Concurrent accept/reject requests can both observe the pending state and attempt conflicting transitions.
+- Live `accept_partner_invitation(uuid)` checks `status = 'pending'` but reads without `FOR UPDATE` and updates without a conditional pending predicate, so a concurrent accept/reject can race. Live `reject_partner_invitation(uuid)` verifies the caller is the invitee but neither locks the row nor verifies pending status; the invitee can call it after acceptance and change the invitation back to rejected. The source migration adds `FOR UPDATE` and pending-only transitions to both.
 - The staged migration `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` locks the invitation row, rechecks pending status after the lock, and uses a conditional update.
 - Three static assertions were added to `security-definer-rpc-boundaries.test.sql`. CI now includes this test and migration, but the RLS job skipped DB execution because no isolated QA URL is configured.
 
