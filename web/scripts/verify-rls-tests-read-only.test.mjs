@@ -1,7 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { scanSqlForMutations } from './verify-rls-tests-read-only.mjs';
+import { scanDuplicatePolicyCatalogPredicates, scanSqlForMutations } from './verify-rls-tests-read-only.mjs';
+
+test('rejects repeated identical catalog policy predicates that add no independent coverage', () => {
+  const sql = `SELECT ok(
+    qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+  );`;
+  assert.deepEqual(
+    scanDuplicatePolicyCatalogPredicates(sql).map((item) => item.statement),
+    ["duplicate qual ILIKE predicate: %is_public_non_qa_business%"],
+  );
+});
+
+test('accepts independent catalog policy predicates', () => {
+  const sql = `SELECT ok(
+    qual ILIKE '%approved%'
+      AND qual ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
+  );`;
+  assert.deepEqual(scanDuplicatePolicyCatalogPredicates(sql), []);
+});
 
 test('rejects mutation statements at the beginning of a file', () => {
   assert.equal(scanSqlForMutations('INSERT INTO public.example(id) VALUES (1);').length, 1);
