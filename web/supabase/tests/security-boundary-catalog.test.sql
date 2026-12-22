@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(108);
+SELECT plan(107);
 -- Public parent rows are readable only through the anon-scoped, non-QA policy;
 -- authenticated owners/admins retain their separate policy, not blanket public row access.
 SELECT ok(
