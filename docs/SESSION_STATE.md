@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 22 December 2026  
-**Snapshot basis:** GitHub main `eaa1e44e55452a32f392d4e3e393084d81a8d400` before this documentation-only state refresh; latest application/UI source checkpoint `126f07eac806953dcbd631984bbb8e6bf15f012d`. Live local HEAD from the bootstrap always takes precedence.  
+**Snapshot basis:** GitHub main `e7354c46f162ceb11251337752f2ddf155306c54` before this documentation-only state refresh; latest application/UI source checkpoint `126f07eac806953dcbd631984bbb8e6bf15f012d`. Live local HEAD from the bootstrap always takes precedence.  
 **Release decision:** **NO-GO** — no first real activity, Production migration, public launch or Vercel Preview.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
@@ -24,7 +24,7 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 
 ## 2. Latest verified source and CI snapshot
 
-**Remote main at verification:** `eaa1e44e55452a32f392d4e3e393084d81a8d400`. The live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
+**Remote main at verification:** `e7354c46f162ceb11251337752f2ddf155306c54`. The live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
 **Latest application/UI source checkpoint:** `126f07eac806953dcbd631984bbb8e6bf15f012d`. A GitHub compare confirmed that the 34 commits after this source checkpoint changed only `docs/CONTEXT_MAP.md`, `docs/DEVLOG.md`, `docs/ERROR_REGISTER.md`, `docs/LAUNCH_CHECKLIST.md`, `docs/SECURITY.md`, `docs/SESSION_STATE.md`, `docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`, `docs/operations/PR_72_STATIC_REVIEW_2026-12-21.md`, `docs/qa/README.md`, `scripts/session-start.mjs`, `scripts/session-start.test.mjs`, `web/scripts/verify-rls-tests-read-only.mjs`, `web/scripts/verify-rls-tests-read-only.test.mjs` and `web/supabase/tests/security-boundary-catalog.test.sql`; no public application/UI runtime changes were present.  
 **Latest continuity / SQL-test tooling checkpoint:** `d2272f699144e7563e3cab71a32e8fc915514090`.
 
@@ -94,7 +94,7 @@ The catalog suite's 15 repeated identical parent-helper predicates were replaced
 
 ## 4. Security review and pull request state
 
-- PR [#72](https://github.com/NExB7R/EAH/pull/72) remains **open and Draft**. Its head is `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Against main at the latest comparison (`eaa1e44`), the PR branch is **144 commits ahead and 207 commits behind** (diverged; merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`). Do not merge it; it requires a deliberate reconciliation and re-review against the latest source, then isolated QA validation.
+- PR [#72](https://github.com/NExB7R/EAH/pull/72) remains **open and Draft**. Its head is `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Against main at the latest comparison (`e7354c4`), the PR branch is **144 commits ahead and 208 commits behind** (diverged; merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`). Do not merge it; it requires a deliberate reconciliation and re-review against the latest source, then isolated QA validation.
 - PR [#73](https://github.com/NExB7R/EAH/pull/73) is an open grouped dependency update touching `web/package.json` and `web/package-lock.json`; it is based on stale main SHA `9b137b6a` and GitHub reports it non-mergeable. Do not merge blindly; rebase/refresh and rerun the full suite before considering the update.
 - Dependabot PRs #74/#75/#76 were closed because all three CodeQL actions were updated to the same patched SHA in main and the CodeQL scan succeeded. No live Production security remediation is authorized by the existence of source migrations. First prove recovery, establish QA schema lineage, apply reviewed changes to isolated QA and execute RLS/pgTAP.
 
@@ -110,12 +110,12 @@ The catalog suite's 15 repeated identical parent-helper predicates were replaced
 
 - GitHub reports the repository is **Public** and main is **not protected**. Treat visibility and branch protection as owner decisions; do not change either silently.
 - Work directly on main for routine tasks, per AGENTS.md. Do not create routine feature branches or multiple concurrent writers.
-- The owner last confirmed their local checkout at `41e29fb5d46ac7feec9a1cd84df1e549e188fecb` on 22 December. At this snapshot basis, GitHub main `eaa1e44e55452a32f392d4e3e393084d81a8d400` was **26 commits ahead** of that local checkpoint, with no local-only commits. After fetching/pulling these commits and this final state refresh, the bootstrap should report `Session state: CURRENT`.
+- The owner last confirmed their local checkout at `41e29fb5d46ac7feec9a1cd84df1e549e188fecb` on 22 December. At this snapshot basis, GitHub main `e7354c46f162ceb11251337752f2ddf155306c54` was **27 commits ahead** of that local checkpoint, with no local-only commits. After fetching/pulling these commits and this final state refresh, the bootstrap should report `Session state freshness: CURRENT`.
 - Local full production builds previously hit SIGILL; prefer GitHub Actions for heavyweight validation and run focused local checks only.
 
 ## 7. Ordered next work
 
-1. **Owner local sync:** fast-forward the owner's local main from `41e29fb5` to the current verified main (27 commits including this final state refresh), then run `node scripts/session-start.mjs --check`; expected result after the pull is `Session state: CURRENT`.
+1. **Owner local sync:** fast-forward the owner's local main from `41e29fb5` to the current verified main (28 commits including this final correction), then run `node scripts/session-start.mjs --check`; expected result after the pull is `Session state freshness: CURRENT`.
 2. **No-cost Production source reconciliation:** prepare an ordered, reviewed remediation set for the confirmed businesses direct-read and chat/message-write P1 gaps plus the stale RPCs; keep all SQL source-only until the QA schema baseline, recovery path, QA-only test run and explicit target approvals exist. Inspect private schema Exposure in Supabase Dashboard before launch; do not revoke internal helper grants blindly.
 3. **Seasonal admin and preview wiring:** the saved `seasonal_edition_mode` is ignored by the public home resolver; admin links emit `?season=` while the page accepts `campaignPreview`; and session lookup is currently limited to Ramadan/Eid al-Fitr although seven previews are offered. Obtain the specific owner approval required by `SACRED.md` before editing protected `web/app/page.tsx`. Then correct the links, connect a narrow typed settings accessor, support all seven IDs through a verified `super_admin` session, and test role/override/cache/fallback behavior. Full evidence is in `docs/SEASONAL_EDITION_2027.md` and `docs/ERROR_REGISTER.md`.
 4. **Design modernization:** the shared page header, section navigation, section-title foundation and mobile dock have been refined. Quality Gate passed 149/149 files and 871/871 unit tests, and Public UI Smoke passed 24/24 on the latest UI source checkpoint; this is not a full route-by-route redesign or authenticated role-flow sign-off. Continue bounded page-family work (public discovery, activity details, buyer, seller and admin), preserving SACRED files and adding automated responsive/accessibility evidence before each completion claim.
