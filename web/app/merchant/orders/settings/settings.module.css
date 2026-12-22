@@ -380,3 +380,47 @@
     width: 100%;
   }
 }
+
+/* Order settings dialogs must sit above the app dock and remain scrollable on short screens. */
+.backdrop {
+  z-index: 240;
+}
+
+@media (max-width: 640px) {
+  .backdrop {
+    align-items: center;
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+  }
+
+  .offlineOption {
+    min-height: 48px;
+  }
+
+  .modalActions {
+    flex-wrap: wrap;
+  }
+
+  .modalActions > * {
+    min-height: 44px;
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+
+  .etaInput {
+    min-height: 48px;
+    width: min(100%, 140px);
+    font-size: 16px;
+  }
+
+  .etaSaveBtn {
+    min-height: 44px;
+  }
+}

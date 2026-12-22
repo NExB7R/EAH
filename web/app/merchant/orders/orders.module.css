@@ -684,3 +684,21 @@
 .buyerSignalNeutral {
   color: var(--text-tertiary);
 }
+
+/* Keep the sticky order filters below the shared top capsule and size actions for thumbs. */
+@media (max-width: 640px) {
+  .stickyBar {
+    top: calc(68px + env(safe-area-inset-top));
+    z-index: 20;
+    padding-block: 6px;
+  }
+
+  .searchInput {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .actionBtn {
+    min-height: 44px;
+  }
+}
