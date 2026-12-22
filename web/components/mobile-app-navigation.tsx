@@ -37,10 +37,10 @@ const SELLER_ITEMS = [
 ]
 
 const ADMIN_ITEMS = [
-  { href: '/admin', label: 'لوحة التحكم', Icon: LayoutDashboardIcon },
+  { href: '/admin', label: 'الرئيسية', Icon: LayoutDashboardIcon },
   { href: '/admin/businesses', label: 'الأنشطة', Icon: StoreIcon },
+  { href: '/admin/users', label: 'المستخدمون', Icon: UserIcon },
   { href: '/admin/orders', label: 'الطلبات', Icon: FileTextIcon },
-  { href: '/admin/ads', label: 'الإعلانات', Icon: TagIcon },
 ]
 
 export default function MobileAppNavigation({ session, aiEnabled = true }: Props) {

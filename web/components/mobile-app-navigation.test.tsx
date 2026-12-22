@@ -88,10 +88,10 @@ describe('MobileAppNavigation', () => {
     render(<MobileAppNavigation session={session('super_admin')} />)
 
     expect(screen.getByRole('navigation', { name: 'تنقل الأدمن السريع' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'لوحة التحكم' })).toHaveAttribute('href', '/admin')
+    expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/admin')
     expect(screen.getByRole('link', { name: 'الأنشطة' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'المستخدمون' })).toHaveAttribute('href', '/admin/users')
     expect(screen.getByRole('link', { name: 'الطلبات' })).toHaveAttribute('href', '/admin/orders')
-    expect(screen.getByRole('link', { name: 'الإعلانات' })).toHaveAttribute('href', '/admin/ads')
   })
 
   it('uses dedicated seller destinations inside the seller workspace', () => {

@@ -620,10 +620,85 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .alertsGrid,
+  .alertsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Keep the dashboard scannable on narrow phones without shrinking labels. */
   .kpiGrid,
   .orderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Put the control hub before the long audit feed on mobile. */
+  .twoCol {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .colSide {
+    order: -1;
+  }
+
+  .colMain {
+    order: 1;
+  }
+
+  .quickGroups {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .quickGroup {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--purple-line);
+    border-radius: 16px;
+    background: var(--bg-surface);
+  }
+
+  .quickGroupTitle {
+    display: block;
+    padding-inline: 2px;
+    margin-bottom: 3px;
+  }
+
+  .quickList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .quickLink {
+    min-height: 58px;
+    gap: 7px;
+    padding: 8px;
+    border-color: rgba(199, 125, 255, 0.12);
+    border-radius: 12px;
+    background: rgba(168, 85, 247, 0.035);
+  }
+
+  .quickIcon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .quickLabel {
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .quickDesc {
+    display: none;
+  }
+
+  .quickArrow {
+    width: 12px;
+    height: 12px;
   }
 
   .sectionLink {
