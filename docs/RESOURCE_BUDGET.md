@@ -1,6 +1,6 @@
 # EAH — Resource Budget & Incident Policy
 
-**آخر مراجعة:** 15 ديسمبر 2026  
+**آخر مراجعة:** 22 ديسمبر 2026  
 **قاعدة الإنفاق:** لا ترقية، أو شراء رصيد، أو Auto-recharge، أو مورد مدفوع، أو نشر Production دون طلب صريح من المالك.
 
 ## 1. حدود الاستضافة الحالية
@@ -34,6 +34,7 @@
 | 2026-12-05 | Vercel | المالك طلب تعطيل النشر التلقائي وعدم إنشاء Production بعد العودة | تجنب استهلاك الحصص ونشر غير مصرح | `git.deploymentEnabled=false` في `web/vercel.json`; لم يُنشأ Deployment جديد في فحص ما بعد التغيير. |
 | 2026-12-05 | Netlify | تجهيز استضافة مؤقتة خاصة | إعداد فقط؛ لا موقع متصل أو Deployment بعد | `netlify.toml` يحدد `web` ويمنع production/deploy-preview contexts. انتظار ربط المالك للحساب واختبار branch deploy. |
 | 2026-12-13 | Vercel | Preflight read-only inventory | No deployment/CPU quota consumed by this review; identified Preview secret-scope and request-triggered housekeeping risks | Keep Git deployment locks; isolate Preview credentials; no test deployment until explicit approval. |
+| 2026-12-22 | Vercel | One owner-requested manual Preview for `main` / `63e14b5` failed in 19s at the QA-only Service Role fail-closed check (`dpl_J2NPHp7iXMPSMPNETHB7xFXnWSgk`) | One build attempt; exact CPU charge not independently measured; no Production deployment or secret/database change | Record failure; stop further builds until Hobby eligibility, QA backup/schema/RLS gates, and QA-only secret setup are resolved. |
 
 ## 4. نقطة مراجعة العودة إلى Vercel
 
