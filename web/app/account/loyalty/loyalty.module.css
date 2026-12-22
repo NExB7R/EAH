@@ -177,3 +177,22 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Loyalty tiers stay readable on the narrowest phones. */
+@media (max-width: 640px) {
+  .tierCard {
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .currentBadge {
+    min-height: 24px;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .tiersGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

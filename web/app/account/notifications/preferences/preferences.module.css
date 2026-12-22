@@ -155,3 +155,36 @@
     padding-right: 12px;
   }
 }
+
+/* Notification preference rows and the save action are easy to operate by touch. */
+@media (max-width: 640px) {
+  .row {
+    min-height: 72px;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .switchWrap {
+    width: 48px;
+    height: 28px;
+  }
+
+  .switchTrack::after {
+    width: 20px;
+    height: 20px;
+  }
+
+  .trackOn::after {
+    transform: translateX(-20px);
+  }
+
+  .saveBtn {
+    min-height: 48px;
+    width: 100%;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+  }
+}

@@ -141,3 +141,29 @@
     grid-column: span 2;
   }
 }
+
+/* Point history rows keep their values from colliding on compact phones. */
+@media (max-width: 640px) {
+  .row {
+    min-width: 0;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .reason {
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .delta {
+    min-width: 56px;
+    text-align: end;
+  }
+
+  .balance,
+  .date {
+    font-size: 0.7rem;
+  }
+}

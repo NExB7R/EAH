@@ -314,3 +314,34 @@
   font-weight: 900;
   color: var(--teal, #55e7d1);
 }
+
+/* Referral code actions and sharing buttons remain touch-friendly on mobile. */
+@media (max-width: 640px) {
+  .codeBox {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+  }
+
+  .shareRow > *,
+  .btnPrimary,
+  .btnGhost,
+  .btnWa {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .shareRow > * {
+    flex: 1 1 132px;
+  }
+
+  .steps li {
+    min-height: 60px;
+    padding: 12px;
+  }
+
+  .stepNum {
+    width: 32px;
+    height: 32px;
+  }
+}
