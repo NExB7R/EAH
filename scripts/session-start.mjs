@@ -26,7 +26,7 @@ function inspectSessionStateFreshness(root) {
   try {
     const sessionState = readFileSync(resolve(root, 'docs/SESSION_STATE.md'), 'utf8')
     const recorded = sessionState.match(
-      /Latest application\/UI (?:code|source checkpoint):\s*\*{0,2}\s*`([0-9a-f]{7,40})`/i,
+      /Latest (?:source\/tooling checkpoint|application\/UI (?:code|source checkpoint)):\s*\*{0,2}\s*`([0-9a-f]{7,40})`/i,
     )
 
     if (!recorded) {
