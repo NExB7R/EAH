@@ -154,6 +154,7 @@ SELECT ok(
 );
 SELECT ok(
   (SELECT roles @> ARRAY['anon']::name[]
+      AND roles @> ARRAY['authenticated']::name[]
       AND qual ILIKE '%private.is_public_non_qa_business%'
       AND qual ILIKE '%business_id%'
    FROM pg_policies
@@ -359,6 +360,7 @@ SELECT ok(
       AND qual ILIKE '%auth.uid%'
       AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%approved%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_likes'
       AND policyname='registered_account_only_comment_likes_delete'
