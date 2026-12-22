@@ -33,7 +33,7 @@ export default function ModerationTabs({
   const current = (searchParams.get('tab') ?? 'reviews') as TabKey
 
   return (
-    <nav className={styles.tabs} aria-label="أقسام المراجعة">
+    <nav className={styles.sectionTabs} aria-label="أقسام المراجعة">
       {TABS.map((t) => {
         const active = t.key === current
         const href = t.key === 'reviews' ? '/admin/moderation' : `/admin/moderation?tab=${t.key}`
