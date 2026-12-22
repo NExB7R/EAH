@@ -150,20 +150,45 @@ try {
   }
 
   const catalog = readFileSync(path.join(testDirectory, 'security-boundary-catalog.test.sql'), 'utf8');
-  const requiredMediaAssertions = [
+  const requiredCatalogAssertions = [
     'business_media_one_published_primary_per_business',
     'browser roles cannot mutate business media',
     'public business media reads require publication',
     'business media image sync trigger calls the private SECURITY DEFINER helper',
+    'authenticated clients cannot insert order_requests at table or column level',
+    'anonymous clients cannot insert order_requests at table or column level',
+    'the server-only service role retains the column INSERT grants required by the order Server Action',
+    'every order insert runs the business-eligibility trigger before the row is written',
+    'the order eligibility trigger uses SECURITY DEFINER and a fixed search_path',
+    'authenticated users cannot invoke the trigger function as an RPC',
+    'anonymous users cannot invoke the trigger function as an RPC',
+    'service_role cannot invoke the trigger function as an RPC',
+    'the database trigger always rejects an order without a customer profile',
+    'authenticated order writes are bound to auth.uid() and anonymous requests are rejected',
+    'order insertion requires a currently published business',
+    'order insertion excludes all demo and QA business prefixes',
+    'order insertion requires a linked owner with the merchant role',
+    'order insertion requires the business online-order flag',
+    'order insertion requires merchant_order_settings.orders_enabled',
+    'order insertion rejects incomplete or non-positive deadline and delivery ETA settings',
+    'order insertion respects active offline and suspension windows',
+    'business, owner-role and order-settings rows are locked during eligibility validation',
+    'new order state and privileged lifecycle fields are reset by the database',
+    'order deadlines and delivery ETA are derived from the locked server settings',
   ];
-  for (const requirement of requiredMediaAssertions) {
+  for (const requirement of requiredCatalogAssertions) {
     if (!catalog.includes(requirement)) {
-      throw new Error('The business-media catalog regression assertion is missing: ' + requirement);
+      throw new Error('A required catalog regression assertion is missing: ' + requirement);
     }
   }
 
-  if (!/SELECT plan\(87\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
-    throw new Error('The 87-assertion catalog-only regression suite has an unexpected plan, media-safety assertions, or transaction ending.');
+  if (!/SELECT plan\\(107\\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\\s*$/.test(catalog)) {
+    throw new Error('The 107-assertion catalog-only regression suite has an unexpected plan, order/media assertions, or transaction ending.');
+  }
+
+  const orderMigration = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
+  if (!workflow.includes(orderMigration)) {
+    throw new Error('The validated server-only order migration is missing from the manual QA migration sequence.');
   }
 
   process.stdout.write(
