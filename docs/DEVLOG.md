@@ -1,3 +1,11 @@
+## 2026-12-22 — Mobile moderation tab CSS cascade correction
+
+- Reviewed the mobile admin filters and workspace tabs introduced in `d31dcc091ceb095cbed445efb96bef4cc7857a45`. The moderation stylesheet has two `.tabs` declarations; the later base declaration changes the container to `display: flex`, so the new max-640px `grid-template-columns` override alone did not activate CSS Grid.
+- Corrected the final mobile rule in `web/app/admin/moderation/moderation.module.css` with an explicit `display: grid` in commit `00cd035f66914c60af5a3328802f6bbc266c35f0`. The change is CSS-only and does not alter routes, role checks, data access or database state.
+- At the time of this note, Invariants, Context Map and Full Git History Secret Scan on `00cd035f` had passed; Quality Gate, CodeQL and Public UI Smoke were still running. Protected authenticated admin visual QA remains unverified, and RLS/pgTAP remains SKIPPED because isolated QA has no application schema.
+
+---
+
 ## 2026-12-22 — Mobile admin navigation and responsive workspace actions
 
 - Added a dedicated mobile admin navigation destination set: Home, Activities, Users and Orders. The Users destination uses the already-exported `UserIcon`; the ads page remains available elsewhere in the admin workspace and was removed only from this four-slot mobile shortcut set.
