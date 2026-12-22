@@ -5,8 +5,10 @@
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
 - آخر source/UI runtime checkpoint: `126f07eac806953dcbd631984bbb8e6bf15f012d`؛ تغييرات 22 ديسمبر اللاحقة تخص أداة استمرارية الجلسة واختبارات الكتالوج/الحواجز والتوثيق، ولا يوجد ادعاء بإنجاز إعادة تصميم كل المسارات.
-- Quality Gate [50808005297](https://github.com/NExB7R/EAH/actions/runs/50808005297): **SUCCESS** — 147 ملف اختبار / 859 اختبارًا، QA safety **61/61**، DB target guard **8/8**، SQL scanner **11/11**، و0 ثغرات في npm audit الإنتاجي.
-- CodeQL [50808005254](https://github.com/NExB7R/EAH/actions/runs/50808005254)، Invariants [50808005352](https://github.com/NExB7R/EAH/actions/runs/50808005352)، Context Map [50808005234](https://github.com/NExB7R/EAH/actions/runs/50808005234)، وFull Git History Secret Scan [50809570463](https://github.com/NExB7R/EAH/actions/runs/50809570463): **SUCCESS**. فحص Gitleaks شمل 5,004 commits / 14.07 MB دون تسريبات.
+- Quality Gate الأحدث [50948906378](https://github.com/NExB7R/EAH/actions/runs/50948906378) على source/tooling `d2272f6`: **SUCCESS** — 149 ملف اختبار / 871 اختبارًا، 13 SQL scanner regression tests، فحص 27 ملف SQL للقراءة فقط، inventory يحوي 34 اختبار SQL (26 read-only / 7 blocked legacy / 1 deferred)، وبناء Webpack وتدقيق الإنتاج (**0 vulnerabilities**).
+- حارس كتالوج RLS أُصلح: 15 predicate مكررًا استُبدلت بفحوص مستقلة، وأضيفت قاعدة regression تمنع تكرار شرط `qual/with_check ILIKE` نفسه. هذه static/catalog evidence فقط وليست تشغيلًا لـRLS/pgTAP.
+
+- CodeQL [50948906348](https://github.com/NExB7R/EAH/actions/runs/50948906348)، Invariants [50948906493](https://github.com/NExB7R/EAH/actions/runs/50948906493)، Context Map [50948906435](https://github.com/NExB7R/EAH/actions/runs/50948906435)، وFull Git History Secret Scan [50948906395](https://github.com/NExB7R/EAH/actions/runs/50948906395): **SUCCESS**. Invariants تؤكد اختبارات bootstrap، ومسح الأسرار شمل تاريخ Git الكامل دون finding.
 - RLS/pgTAP على QA ما زالت **SKIPPED / NOT RUN**؛ لا تُعتبر فحوص الكود إثباتًا لأمان قاعدة البيانات.
 - قاعدة QA eah-qa نشطة على PostgreSQL 17.12، لكن مخطط التطبيق فارغ: لا جداول أو Views أو Functions أو Sequences أو سياسات RLS في public، ولا migration ledger أو سجلات Auth/Storage.
 - اتصال psql المحلي لا يصل إلى Session Pooler 5432 أو Transaction Pooler 6543. تكامل Supabase يتيح فحصًا إداريًا للقراءة فقط، لكنه لا ينتج Backup قابلًا للاستعادة.
@@ -17,8 +19,8 @@
 - عدد الصفوف وقت الفحص كان 0 في `chats`, `messages`, `promo_posts`, `business_reviews`. هذا لا يلغي خطر مسارات الكتابة قبل إدخال بيانات حقيقية.
 - Supabase Advisor/Issues: 0 نتائج Critical؛ لا تزال تحذيرات 5 anon و43 authenticated SECURITY DEFINER، و114 تداخلًا لسياسات permissive، وتعطيل Leaked Password Protection. راجع `docs/SECURITY.md` و`docs/ERROR_REGISTER.md`.
 - Quality Gate على تغييرات حماية الكتالوج في 22 ديسمبر قيد التشغيل عند آخر تحديث لهذه الوثيقة؛ RLS/pgTAP ما زالت SKIPPED / NOT RUN، ولا يُدعى نجاح اختبار قاعدة البيانات.
-- PR #72 ما زال Draft وغير مدمج؛ فرعه متباعد عن main ومتأخر 39 commit عند نقطة المقارنة. إصلاحاته لم تُطبق على قاعدة حية.
-- Vercel Hobby ما زالت الخطة الحالية، واستعلام target=preview أعاد صفر deployments. لا Preview Service Role key، ولا نشر مسموح به قبل حسم الأهلية التجارية وتجهيز QA.
+- PR #72 ما زال Draft وغير مدمج؛ عند مقارنة main الحالي `8989c8e` كان فرعه 144 commit ahead / 200 behind منذ merge base `a38d9a7`. لا تدمجه أو تحدثه تلقائيًا؛ إصلاحاته غير مطبقة على Production.
+- سجلات المشروع السابقة تصف Vercel على Hobby، لكن API المتصل أعاد 403 في آخر إعادة فحص، لذا الخطة وdeployment inventory الحاليان غير قابلين لإعادة التحقق. لا توجد QA Preview Service Role key؛ لا Preview/deploy أو اشتراك قبل حسم الأهلية التجارية وموافقة المالك وتجهيز QA.
 
 ### ملفات SQL التاريخية المتقاعدة
 
