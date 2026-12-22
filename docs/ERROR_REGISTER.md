@@ -1,3 +1,23 @@
+## PROD-ACTIVE-RLS-RPC-DRIFT-01 — 22 December 2026
+
+**Priority: P1 — CONFIRMED LIVE POLICY/PRIVILEGE GAPS; SOURCE FIXES STAGED, NOT APPLIED. NO DATABASE WRITE.**
+
+- **Target and evidence:** primary Supabase project `EAH`, PostgreSQL 17.6.1.166, ACTIVE_HEALTHY. A read-only catalog query returned the current policy definitions, table/column privileges, live SECURITY DEFINER bodies and row counts. Production migration history currently ends at `20261211110948`; the later boundary fixes described below are present in Git but not recorded as applied.
+- **Direct business-row exposure:** `businesses_public_select` still targets `anon, authenticated` with only `is_published = true`; it does not exclude `demo-*`, `qa-test-*` or `eah-qa-test-*`. Both browser roles have selected-column SELECT grants (not table-wide SELECT); the current broad permissive policy combines with those grants to expose **50 published QA/demo-prefixed businesses** to direct column reads. The scoped `search_businesses` RPC is not a substitute for direct-table RLS. Source fix `web/supabase/migrations/20261211120000_restrict_direct_business_reads_to_public_anon.sql` narrows the direct-read policy to `anon` and excludes all three prefixes while retaining owner/admin policies. It remains unapplied to Production.
+- **Direct chat/message writes:** `authenticated` currently has SELECT/INSERT/UPDATE privileges on `public.chats` and `public.messages`. Permissive policies `chats_customer_insert`, `chats_participants_update`, `messages_chat_insert` and `messages_chat_update` allow participant writes outside the validated `start_chat` workflow; the restrictive registered-account checks do not enforce public/non-QA parent visibility. Current table counts were **0 chats / 0 messages** at the check, so this is a reachable write path, not evidence of prior abuse. Source migration `20261216122000_make_chat_writes_rpc_only.sql` revokes browser-role INSERT/UPDATE; it is not applied.
+- **Live SECURITY DEFINER definitions are behind the reviewed source:**
+  - `start_chat` checks publication but not QA/demo slug prefixes and uses SELECT-then-INSERT. Source `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds the non-QA guard; `20261216123000_make_start_chat_idempotent_under_concurrency.sql` adds concurrency-safe reuse.
+  - `request_promo_post` checks registration and ownership but does not require a published non-QA parent. `docs/migrations/2026-12-02-public-search-definer-hardening.sql` contains the stricter parent check.
+  - `reply_to_review` does not require an approved review, prevent an existing reply, or exclude QA/demo parents. The reviewed public-search hardening migration contains the single-reply/approved/non-QA contract.
+  - `review_promo_post` updates by ID without `status = 'pending'`; replayed approval can repeatedly extend active subscriptions by 15 days. `20261216120000_make_promo_post_review_transition_idempotent.sql` makes the pending transition single-use.
+  - `accept_partner_invitation` and `reject_partner_invitation` read and update without `FOR UPDATE`/pending-state recheck. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds row locks and conditional state transitions.
+- **Current empty tables:** `chats`, `messages`, `promo_posts` and `business_reviews` each had 0 rows. This narrows evidence to policy/function reachability; it does not eliminate the risk once real activity begins.
+- **Verification boundary:** the CI source catalog and pgTAP files contain relevant assertions, and the Quality Gate's SQL scanner checks read-only test source. RLS/pgTAP remains SKIPPED/NOT RUN because QA has no application schema. Source tests are not a live database pass.
+- **Required path:** verify QA backup/restore and a canonical clean baseline; apply the ordered reviewed set to isolated QA only; execute the no-fixture catalog and functional RLS suites; review Production migration diff and recovery plan; then seek separate explicit approval for any Production migration. Do not run this SQL against Production or treat a source migration as live remediation.
+- **Safety:** no SQL, DDL, DML, GRANT/REVOKE, migration, fixture, Auth/Storage change, backup/restore, deployment, secret, provider setting or billing change was performed during this review.
+
+---
+
 ## OPS-SESSION-STATE-PARSER-01 — 22 December 2026
 
 **Priority: P2 — SOURCE FIX APPLIED; INVARIANTS VERIFIED.**
