@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 22 December 2026  
-**Snapshot basis:** GitHub main `474074b8a74bb0af0d3fdbd1916d5f159d5ab7f3` before this documentation-only state refresh; latest application/UI source checkpoint `126f07eac806953dcbd631984bbb8e6bf15f012d`. Live local HEAD from the bootstrap always takes precedence.  
+**Snapshot basis:** GitHub main `bb039f955b24974ac97cb4ab9eb4d48cc564c0cd` before this documentation-only state refresh; latest application/UI source checkpoint `126f07eac806953dcbd631984bbb8e6bf15f012d`. Live local HEAD from the bootstrap always takes precedence.  
 **Release decision:** **NO-GO** — no first real activity, Production migration, public launch or Vercel Preview.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
@@ -24,9 +24,9 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 
 ## 2. Latest verified source and CI snapshot
 
-**Remote main at verification:** `474074b8a74bb0af0d3fdbd1916d5f159d5ab7f3`. The live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
-**Latest application/UI source checkpoint:** `126f07eac806953dcbd631984bbb8e6bf15f012d`. A GitHub compare confirmed that the 23 commits after this source checkpoint changed only `docs/CONTEXT_MAP.md`, `docs/DEVLOG.md`, `docs/ERROR_REGISTER.md`, `docs/LAUNCH_CHECKLIST.md`, `docs/SECURITY.md`, `docs/SESSION_STATE.md`, `docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`, `docs/operations/PR_72_STATIC_REVIEW_2026-12-21.md`, `scripts/session-start.mjs` and `scripts/session-start.test.mjs`; no public application/UI runtime changes were present.  
-**Latest continuity tooling checkpoint:** `53b5e25291774451cea01577befd47ce2cab7af1`.
+**Remote main at verification:** `bb039f955b24974ac97cb4ab9eb4d48cc564c0cd`. The live local HEAD reported by `node scripts/session-start.mjs` always takes precedence.  
+**Latest application/UI source checkpoint:** `126f07eac806953dcbd631984bbb8e6bf15f012d`. A GitHub compare confirmed that the 34 commits after this source checkpoint changed only `docs/CONTEXT_MAP.md`, `docs/DEVLOG.md`, `docs/ERROR_REGISTER.md`, `docs/LAUNCH_CHECKLIST.md`, `docs/SECURITY.md`, `docs/SESSION_STATE.md`, `docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md`, `docs/operations/PR_72_STATIC_REVIEW_2026-12-21.md`, `docs/qa/README.md`, `scripts/session-start.mjs`, `scripts/session-start.test.mjs`, `web/scripts/verify-rls-tests-read-only.mjs`, `web/scripts/verify-rls-tests-read-only.test.mjs` and `web/supabase/tests/security-boundary-catalog.test.sql`; no public application/UI runtime changes were present.  
+**Latest continuity / SQL-test tooling checkpoint:** `d2272f699144e7563e3cab71a32e8fc915514090`.
 
 ### Application/UI verification — exact source SHA 126f07e
 
@@ -59,6 +59,18 @@ The responsive browser tests run in a no-database environment. Expected missing-
 
 The first bootstrap CI attempts caught and corrected two real issues: parsing the Markdown-bold checkpoint and excluding documentation-only commits from the stale-source count. The 22 December recheck found a separate label mismatch and added compatibility coverage for both canonical and legacy headings. No warning was suppressed.
 
+### No-cost RLS catalog assertion guard — source/tooling SHA d2272f6
+
+| Gate | Run | Result |
+|---|---:|---|
+| Quality Gate | [50948906378](https://github.com/NExB7R/EAH/actions/runs/50948906378) | **SUCCESS** — 149/149 test files, 871/871 tests; 13 SQL scanner unit tests, 27 SQL files scanned read-only, 34-test SQL inventory, Webpack and production npm audit (**0 vulnerabilities**) |
+| CodeQL | [50948906348](https://github.com/NExB7R/EAH/actions/runs/50948906348) | **SUCCESS** |
+| Invariants | [50948906493](https://github.com/NExB7R/EAH/actions/runs/50948906493) | **SUCCESS** |
+| Context Map | [50948906435](https://github.com/NExB7R/EAH/actions/runs/50948906435) | **SUCCESS** |
+| Full Git History Secret Scan | [50948906395](https://github.com/NExB7R/EAH/actions/runs/50948906395) | **SUCCESS** |
+
+The catalog suite's 15 repeated identical parent-helper predicates were replaced with independent policy checks; the SQL guard now rejects future duplicate `qual/with_check ILIKE` predicates. This is source-level/catalog verification only. RLS/pgTAP remains **SKIPPED / NOT RUN**.
+
 **Database security was not tested:** the companion database job records **NOT RUN**, and RLS/pgTAP is **SKIPPED**. Source tests, static SQL checks and no-database Playwright do not prove live RLS, grants, RPC boundaries, Auth or Storage behavior.
 
 ## 3. Database and data-protection state
@@ -72,11 +84,16 @@ The first bootstrap CI attempts caught and corrected two real issues: parsing th
 - All 20 retired SQL stubs have valid END; terminators and raise exceptions. Regression coverage checks eight targeted paths. None was executed; original statements remain in Git history only.
 - Production has existing QA/demo-related records that must be preserved during any approved cleanup: 50 activities, 10 offers, 50 contact methods, 3 related subscriptions and 10 audit-log records. Cleanup is not authorized by this status note.
 - A fresh read-only Supabase Issues check for Production (22 December, PostgreSQL 17.6.1.166) returned zero Critical findings and complete checks, but open warnings remain: 5 anon-executable SECURITY DEFINER functions, 43 authenticated-executable SECURITY DEFINER functions, 114 multiple-permissive-policy combinations, and leaked-password protection disabled. These are review signals, not proof every RPC is exploitable; see `docs/SECURITY.md` and `docs/ERROR_REGISTER.md`. Do not blanket-revoke functions or policies. The separate `private` Exposed schemas setting remains unverified.
+- **Confirmed P1 direct business read exposure:** live `businesses_public_select` remains targeted to `anon, authenticated` with only `is_published = true`; both browser roles have selected-column SELECT grants. A read-only count found **50 published QA/demo-prefixed activities**. Source fix `20261211120000_restrict_direct_business_reads_to_public_anon.sql` is not recorded as applied; Production migration ledger ends at `20261211110948`.
+- **Confirmed P1 direct chat/message write paths:** `authenticated` still has INSERT/UPDATE privileges on `public.chats` and `public.messages` with permissive participant policies outside the guarded RPC. Source fix `20261216122000_make_chat_writes_rpc_only.sql` remains unapplied. At the snapshot, chats/messages each had 0 rows; this is reachable-path risk, not evidence of prior abuse.
+- **Further live RPC drift:** `start_chat` lacks QA-prefix and concurrency guards; `request_promo_post` lacks a published/non-QA parent guard; `reply_to_review` lacks approved/single-reply/parent constraints; `review_promo_post` can replay subscription extension; accept/reject partner invitations lack row locks; `merchant_business_report` has no upper period bound. Matching source migrations exist but are not recorded in Production.
+- **Business media:** 0 rows; authenticated still has INSERT/UPDATE/DELETE grants and the canonical partial unique primary-media index is absent. RLS currently exposes only read policies; retain as a hardening item pending QA and reviewed reconciliation.
+- No application rows existed in chats, messages, promo_posts or business_reviews at the check; that does not make their write paths safe. No database or API changes were performed.
 - No QA or Production DDL/DML, migrations, cleanup, backup, restore, seed, test account or Storage upload has been performed in this verification.
 
 ## 4. Security review and pull request state
 
-- PR [#72](https://github.com/NExB7R/EAH/pull/72) remains **open and Draft**. Its head is `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Against main at the latest comparison (`474074b`), the PR branch is **144 commits ahead and 189 commits behind** (diverged; merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`). Do not merge it; it requires a deliberate reconciliation and re-review against the latest source, then isolated QA validation.
+- PR [#72](https://github.com/NExB7R/EAH/pull/72) remains **open and Draft**. Its head is `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`. Against main at the latest comparison (`bb039f9`), the PR branch is **144 commits ahead and 206 commits behind** (diverged; merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`). Do not merge it; it requires a deliberate reconciliation and re-review against the latest source, then isolated QA validation.
 - PR [#73](https://github.com/NExB7R/EAH/pull/73) is an open grouped dependency update touching `web/package.json` and `web/package-lock.json`; it is based on stale main SHA `9b137b6a` and GitHub reports it non-mergeable. Do not merge blindly; rebase/refresh and rerun the full suite before considering the update.
 - Dependabot PRs #74/#75/#76 were closed because all three CodeQL actions were updated to the same patched SHA in main and the CodeQL scan succeeded. No live Production security remediation is authorized by the existence of source migrations. First prove recovery, establish QA schema lineage, apply reviewed changes to isolated QA and execute RLS/pgTAP.
 
@@ -92,13 +109,13 @@ The first bootstrap CI attempts caught and corrected two real issues: parsing th
 
 - GitHub reports the repository is **Public** and main is **not protected**. Treat visibility and branch protection as owner decisions; do not change either silently.
 - Work directly on main for routine tasks, per AGENTS.md. Do not create routine feature branches or multiple concurrent writers.
-- The owner last confirmed their local checkout at `41e29fb5d46ac7feec9a1cd84df1e549e188fecb` on 22 December. At this snapshot basis, GitHub main `474074b8a74bb0af0d3fdbd1916d5f159d5ab7f3` was **8 commits ahead** of that local checkpoint, with no local-only commits. After fetching/pulling these commits and the subsequent documentation-only state refresh, the bootstrap should report `Session state: CURRENT`.
+- The owner last confirmed their local checkout at `41e29fb5d46ac7feec9a1cd84df1e549e188fecb` on 22 December. At this snapshot basis, GitHub main `bb039f955b24974ac97cb4ab9eb4d48cc564c0cd` was **25 commits ahead** of that local checkpoint, with no local-only commits. After fetching/pulling these commits and this final state refresh, the bootstrap should report `Session state: CURRENT`.
 - Local full production builds previously hit SIGILL; prefer GitHub Actions for heavyweight validation and run focused local checks only.
 
 ## 7. Ordered next work
 
-1. **Owner local sync:** fast-forward the owner's local main from `41e29fb5` to the current verified main (9 commits including this documentation-only refresh), then run `node scripts/session-start.mjs --check`; expected result after the pull is `Session state: CURRENT`.
-2. **No-cost Production security review:** inventory the 5 anon/43 authenticated SECURITY DEFINER function warnings and 114 overlapping permissive-policy warnings one function/table-action at a time; correlate definitions, callers and tests. Evaluate leaked-password protection as a separately approved Auth setting. No SQL or settings write.
+1. **Owner local sync:** fast-forward the owner's local main from `41e29fb5` to the current verified main (26 commits including this final state refresh), then run `node scripts/session-start.mjs --check`; expected result after the pull is `Session state: CURRENT`.
+2. **No-cost Production source reconciliation:** prepare an ordered, reviewed remediation set for the confirmed businesses direct-read and chat/message-write P1 gaps plus the stale RPCs; keep all SQL source-only until the QA schema baseline, recovery path, QA-only test run and explicit target approvals exist. Inspect private schema Exposure in Supabase Dashboard before launch; do not revoke internal helper grants blindly.
 3. **Seasonal admin and preview wiring:** the saved `seasonal_edition_mode` is ignored by the public home resolver; admin links emit `?season=` while the page accepts `campaignPreview`; and session lookup is currently limited to Ramadan/Eid al-Fitr although seven previews are offered. Obtain the specific owner approval required by `SACRED.md` before editing protected `web/app/page.tsx`. Then correct the links, connect a narrow typed settings accessor, support all seven IDs through a verified `super_admin` session, and test role/override/cache/fallback behavior. Full evidence is in `docs/SEASONAL_EDITION_2027.md` and `docs/ERROR_REGISTER.md`.
 4. **Design modernization:** the shared page header, section navigation, section-title foundation and mobile dock have been refined. Quality Gate passed 149/149 files and 871/871 unit tests, and Public UI Smoke passed 24/24 on the latest UI source checkpoint; this is not a full route-by-route redesign or authenticated role-flow sign-off. Continue bounded page-family work (public discovery, activity details, buyer, seller and admin), preserving SACRED files and adding automated responsive/accessibility evidence before each completion claim.
 5. Establish a private, encrypted QA backup path and complete a verified restore drill.
