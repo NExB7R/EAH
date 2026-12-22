@@ -57,7 +57,7 @@ This confirms the intended order of this **curated security patch segment only**
 
 ### Current SQL inventory after the order boundary patch — 22 December 2026
 
-The latest source tree adds one timestamped migration and one read-only catalog pgTAP file compared with the earlier 196-file inventory snapshot: **197 tracked SQL files** are now present (112 historical `docs/migrations/` entries + 31 timestamped `web/supabase/migrations/` files + 36 SQL tests + 19 ancillary files). Of the 31 timestamped source IDs, 21 were present in the previously read 104-record Production ledger; ten are currently un-applied. The new `20261222160000_restrict_order_requests_to_validated_server_writes.sql` is the tenth un-applied source migration. The old 196-file statement above remains a historical count at its named Git commit, not the current tree count.
+The latest source tree adds one timestamped migration compared with the earlier 196-file inventory snapshot: **197 tracked SQL files** are now present (112 historical `docs/migrations/` entries + 31 timestamped `web/supabase/migrations/` files + 35 SQL tests + 19 ancillary files). The existing `security-boundary-catalog.test.sql` was expanded from 87 to 107 assertions; no new SQL test file was added. Of the 31 timestamped source IDs, 21 were present in the previously read 104-record Production ledger; ten are currently un-applied. The new `20261222160000_restrict_order_requests_to_validated_server_writes.sql` is the tenth un-applied source migration. The old 196-file statement above remains a historical count at its named Git commit, not the current tree count.
 
 ### Additional order-request write-boundary migration — 22 December 2026
 
