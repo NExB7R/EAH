@@ -1,9 +1,9 @@
 # EAH — Static review of Draft PR #72
 
-**Review date:** 21 December 2026  
+**Review date:** 22 December 2026  
 **Reviewed PR:** [#72 — Harden business, media, chat and review access boundaries](https://github.com/NExB7R/EAH/pull/72)  
 **Reviewed head:** `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`  
-**Current main at latest review refresh:** `f0a02972cc42a90d4feb56e9ef52bb170ec378cb`  
+**Current main at latest review refresh:** `4aae6a6824cdf84cc83c9a1c770e81f728078b34`  
 **Disposition:** Keep Draft and unmerged. Reconcile with latest main, rerun CI, and complete isolated QA database validation before merge.
 
 ## 1. Branch relationship
@@ -11,7 +11,7 @@
 GitHub compare reports:
 
 - PR head is 144 commits ahead of the merge base.
-- Current main is 176 commits ahead of the merge base.
+- Current main is 203 commits ahead of the merge base.
 - Merge base is `a38d9a729ce87110459d5837b90af3f8a46ed893`.
 - PR and current main are **diverged**, not a simple current-main ancestor relationship.
 
@@ -89,7 +89,15 @@ The source changes described in Section 2 are present on the PR branch, not yet 
 - The chat column-revocation migration should be reconciled with the current RPC-only start/send-message path and the complete set of table/column grants; do not infer safety merely from the Server Action code.
 - The branch's `security-boundary-catalog.test.sql` contains repeated identical `ILIKE '%is_public_non_qa_business%'` terms in several policy assertions. These duplicate predicates do not add independent coverage; review and correct them before treating the expanded 88-assertion count as strong evidence.
 
-**Updated disposition:** retain PR #72 as Draft. Reconcile the server-side review source changes and migrations as one reviewed sequence on current main, verify all writes/reads and cache invalidation, remove duplicate SQL assertions, refresh the QA schema from a recoverable baseline, then execute the read-only pgTAP/catalog suite. Do not cherry-pick or run the four migrations independently against an empty/unverified QA project or Production. Current main at the latest comparison (`24b16ec`) is 144 commits ahead / 176 commits behind the PR since merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`.
+**Updated disposition:** retain PR #72 as Draft. Reconcile the server-side review source changes and migrations as one reviewed sequence on current main, verify all writes/reads and cache invalidation, remove duplicate SQL assertions, refresh the QA schema from a recoverable baseline, then execute the read-only pgTAP/catalog suite. Do not cherry-pick or run the four migrations independently against an empty/unverified QA project or Production. Current main at the 22 December comparison (`4aae6a6`) is 144 commits ahead / 203 commits behind the PR since merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`.
+
+## 3B. Live Production and main-branch recheck — 22 December 2026
+
+- GitHub still reports PR #72 open, Draft, not merged and non-mergeable. Head remains `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`; main at comparison `4aae6a6824cdf84cc83c9a1c770e81f728078b34` is 144 commits ahead / 203 behind since merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`. Do not force-update, merge, cherry-pick or close it as part of this review.
+- The PR's own `security-boundary-catalog.test.sql` still contains eight duplicate `qual ILIKE '%is_public_non_qa_business%'` pairs in its branch blob `1d3f47d`. These do not add independent checks. The current main catalog assertions have been corrected (main change series `b8c9068`, `36ac702`, `e101d65`) with distinct role/approval/identity/parent predicates.
+- Main now also includes a source regression guard in `web/scripts/verify-rls-tests-read-only.mjs` that flags identical `qual/with_check ILIKE` predicates in the catalog file, with two unit tests. Quality Gate [50948906378](https://github.com/NExB7R/EAH/actions/runs/50948906378), CodeQL [50948906348](https://github.com/NExB7R/EAH/actions/runs/50948906348), Invariants [50948906493](https://github.com/NExB7R/EAH/actions/runs/50948906493), Context Map [50948906435](https://github.com/NExB7R/EAH/actions/runs/50948906435) and Full Git History Secret Scan [50948906395](https://github.com/NExB7R/EAH/actions/runs/50948906395) succeeded on main source/tooling SHA `d2272f699144e7563e3cab71a32e8fc915514090`. The fix is on main, not in the stale PR branch.
+- Production recheck confirms the relevant PR/source migrations are not applied: live migration history ends at `20261211110948`. The 50-row direct business read exposure, authenticated direct chat/message INSERT/UPDATE, and stale RPC boundaries remain live. `business_media` has 0 rows, but authenticated still has INSERT/UPDATE/DELETE table privileges and its expected partial unique index is absent; no browser-role DML grant revocation was applied. These are separate live drift findings, not evidence that PR #72 alone is sufficient to remediate them.
+- Keep the PR Draft. Any future reconciliation must include its review Server Action refactor, media ACL/index migration, chat/message column/table grant changes, the main-only catalog assertion corrections, and the fresh production source drift. The result must pass full CI and isolated QA from a recoverable clean baseline before merge consideration. No database/provider/PR operation was executed from this review.
 
 ## 4. Workflow and automated checks
 
