@@ -2567,16 +2567,16 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Status:** OPEN — owner must configure and verify in GitHub Settings.
 
 
-## UI-ADMIN-MODERATION-MOBILE-TABS-01 — 2026-12-22 — FIXED — VERIFY
+## UI-ADMIN-MODERATION-MOBILE-TABS-01 — 2026-12-22 — FIXED — SOURCE/CI VERIFIED; AUTHENTICATED VISUAL QA OPEN
 
 **Priority:** P2 — mobile admin usability.
 
-- **Symptom:** the new three-destination moderation tab layout did not reliably render as a three-column grid on phone widths.
-- **Root cause:** `moderation.module.css` contains more than one `.tabs` rule. A later base rule set `display: flex`; the new max-640px override changed `grid-template-columns` but did not restore `display: grid`, so the grid columns declaration was ineffective.
-- **Fix:** commit `00cd035f66914c60af5a3328802f6bbc266c35f0` adds `display: grid` to the final max-640px `.tabs` override. No route, authorization, persistence, database or hosting behavior changed.
-- **Verification boundary:** source diff reviewed. Quality Gate / Stylelint / Webpack, CodeQL and Public UI Smoke were pending when recorded; the public smoke has no database and does not authenticate an admin. Keep protected admin visual verification open until a permitted private QA environment is available.
-- **Prevention:** when adding responsive overrides to a CSS module with repeated selectors, verify the final computed display/layout property as well as grid/flex sizing declarations; inspect cascade order, not only the appended media block.
-
+- **Symptom:** the moderation section tabs and four status filters shared a CSS-module class; the late mobile grid override could conflict with the base flex declaration and unintentionally affect the four filters.
+- **Root cause:** repeated `.tabs` selectors represented two distinct navigation components with different responsive layouts.
+- **Fix:** the section navigation now uses `sectionTabs` and an explicit three-column mobile grid; the four state filters use `filterTabs`, remain a horizontally scrollable flex row and have touch-sized targets. The change spans `web/app/admin/moderation/moderation-tabs.tsx`, `moderation-filters.tsx` and `moderation.module.css`.
+- **Verification:** latest source checkpoint `b388c586ae4e3687a281c096c96cd61e2f26b387`; Quality Gate [50963219179](https://github.com/NExB7R/EAH/actions/runs/50963219179) SUCCESS (149/149 files, 871/871 tests, TypeScript/ESLint/Prettier changed files/Stylelint/Webpack and static SQL guards). Public UI Smoke [50963219183](https://github.com/NExB7R/EAH/actions/runs/50963219183) SUCCESS (24/24), but the public no-database suite does not sign in as admin or visually exercise the protected moderation workspace.
+- **Remaining boundary:** authenticated admin visual QA and live RLS/pgTAP remain unverified because QA has no application schema. No synthetic account or database fixture was created. Do not close the protected-role verification item on the basis of public smoke alone.
+- **Prevention:** when responsive components share a visual pattern but have different layouts, give them distinct CSS-module selectors and verify the final cascade for each component independently.
 
 ## LEGACY-CLEANUP-DRAFT-2026-11-14 — CONTAINED / INERT
 
