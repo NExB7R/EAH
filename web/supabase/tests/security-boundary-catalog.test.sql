@@ -97,35 +97,46 @@ SELECT is(has_function_privilege('authenticated', 'public.search_businesses(text
 
 
 SELECT ok(
-  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
+  (SELECT qual ILIKE '%private.is_public_non_qa_business%'
+      AND qual ILIKE '%business_food_categories.business_id%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_food_categories'
      AND policyname='bfc_read'),
   'public food categories are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
+  (SELECT qual ILIKE '%approved%'
+      AND qual ILIKE '%private.is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_comments'
      AND policyname='comments_public_read'),
   'approved comments are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
+  (SELECT roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%approved%'
+      AND qual ILIKE '%private.is_public_non_qa_business%'
+      AND qual ILIKE '%auth.uid%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_reviews'
      AND policyname='reviews_select_approved_or_self'),
   'approved reviews are scoped to non-QA published businesses while own review access is preserved'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
+  (SELECT qual ILIKE '%status = ''approved''%'
+      AND qual ILIKE '%is_active%'
+      AND qual ILIKE '%starts_at%'
+      AND qual ILIKE '%ends_at%'
+      AND qual ILIKE '%private.is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='coupons'
      AND policyname='coupons_public_read'),
   'public coupons are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
+  (SELECT qual ILIKE '%is_active%'
+      AND qual ILIKE '%business_id IS NULL%'
+      AND qual ILIKE '%private.is_public_non_qa_business%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='reward_catalog'
      AND policyname='reward_catalog_public_read'),
@@ -133,21 +144,28 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
+  (SELECT qual ILIKE '%is_active%'
+      AND qual ILIKE '%private.is_public_non_qa_business%'
+      AND qual ILIKE '%business_id%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_branches'
      AND policyname='branches_public_read'),
   'public branches are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
+  (SELECT roles @> ARRAY['anon']::name[]
+      AND qual ILIKE '%private.is_public_non_qa_business%'
+      AND qual ILIKE '%business_id%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_locations'
      AND policyname='bl_read_public'),
   'public business locations are scoped to non-QA published businesses'
 );
 SELECT ok(
-  (SELECT qual ILIKE '%is_public_non_qa_business%' AND qual ILIKE '%is_public_non_qa_business%'
+  (SELECT roles @> ARRAY['anon']::name[]
+      AND roles @> ARRAY['authenticated']::name[]
+      AND qual ILIKE '%private.is_public_non_qa_business%'
+      AND qual ILIKE '%business_id%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_menu_items'
      AND policyname='menu_read_all'),
@@ -196,7 +214,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_activities'
@@ -208,7 +227,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_comments'
@@ -220,9 +240,11 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%auth.uid%'
+      AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
-      AND qual ILIKE '%is_public_non_qa_business%'
-      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_comments'
@@ -234,7 +256,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_reviews'
@@ -246,9 +269,11 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%auth.uid%'
+      AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
-      AND qual ILIKE '%is_public_non_qa_business%'
-      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_reviews'
@@ -260,8 +285,10 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
-      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%approved%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_likes'
       AND policyname='registered_account_only_comment_likes_insert'
@@ -272,9 +299,11 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
       AND with_check ILIKE '%root_comment_id%'
+      AND with_check ILIKE '%approved%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_thread_follows'
       AND policyname='registered_account_only_comment_thread_follows_insert'
@@ -285,9 +314,11 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
+      AND qual ILIKE '%auth.uid%'
+      AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
-      AND qual ILIKE '%is_public_non_qa_business%'
-      AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%auth.uid%'
+      AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_thread_follows'
@@ -299,7 +330,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%auth.uid%'
+      AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_activities'
@@ -311,7 +343,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%auth.uid%'
+      AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_comments'
@@ -323,7 +356,8 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%auth.uid%'
+      AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_likes'
@@ -335,9 +369,11 @@ SELECT ok(
 SELECT ok(
   (
     SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%auth.uid%'
+      AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
       AND qual ILIKE '%root_comment_id%'
+      AND qual ILIKE '%approved%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_thread_follows'
       AND policyname='registered_account_only_comment_thread_follows_delete'
