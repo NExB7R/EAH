@@ -2545,6 +2545,17 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Status:** OPEN — owner must configure and verify in GitHub Settings.
 
 
+## UI-ADMIN-MODERATION-MOBILE-TABS-01 — 2026-12-22 — FIXED — VERIFY
+
+**Priority:** P2 — mobile admin usability.
+
+- **Symptom:** the new three-destination moderation tab layout did not reliably render as a three-column grid on phone widths.
+- **Root cause:** `moderation.module.css` contains more than one `.tabs` rule. A later base rule set `display: flex`; the new max-640px override changed `grid-template-columns` but did not restore `display: grid`, so the grid columns declaration was ineffective.
+- **Fix:** commit `00cd035f66914c60af5a3328802f6bbc266c35f0` adds `display: grid` to the final max-640px `.tabs` override. No route, authorization, persistence, database or hosting behavior changed.
+- **Verification boundary:** source diff reviewed. Quality Gate / Stylelint / Webpack, CodeQL and Public UI Smoke were pending when recorded; the public smoke has no database and does not authenticate an admin. Keep protected admin visual verification open until a permitted private QA environment is available.
+- **Prevention:** when adding responsive overrides to a CSS module with repeated selectors, verify the final computed display/layout property as well as grid/flex sizing declarations; inspect cascade order, not only the appended media block.
+
+
 ## LEGACY-CLEANUP-DRAFT-2026-11-14 — CONTAINED / INERT
 
 - **Finding:** `docs/migrations/2026-11-14-cleanup-demo-data.sql` contained direct DELETE statements targeting demo businesses, test Auth users, phone-search logs and audit logs.
