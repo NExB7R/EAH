@@ -1,3 +1,16 @@
+## 2026-12-22 — Cross-role mobile UX and public discovery verification
+
+- Consolidated responsive refinements across the admin workspace, seller workflows and insights, buyer account/loyalty/preferences, and public discovery/business-detail surfaces. The reviewed source span includes commits `0e140586` through `b388c586`; the latest application source checkpoint is `b388c586ae4e3687a281c096c96cd61e2f26b387`.
+- Reviewed and corrected the moderation navigation/filter class collision: the three section tabs now use `sectionTabs`, while the four status filters use `filterTabs` and retain horizontal scrolling on narrow screens. Public business cards now include container-width-specific typography adjustments; fixed activity CTAs are offset above the shared mobile dock and safe area.
+- Quality Gate [50963219179](https://github.com/NExB7R/EAH/actions/runs/50963219179) completed **SUCCESS**: **149/149 test files and 871/871 unit tests**; TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack, QA fixture safety, database-target guards, read-only SQL scanner/RLS-test inventory checks, production-only npm audit (**0 vulnerabilities**), Knip and jscpd passed.
+- CodeQL [50963219127](https://github.com/NExB7R/EAH/actions/runs/50963219127), Invariants [50963219116](https://github.com/NExB7R/EAH/actions/runs/50963219116), Context Map [50963219119](https://github.com/NExB7R/EAH/actions/runs/50963219119), and Full Git History Secret Scan [50963219289](https://github.com/NExB7R/EAH/actions/runs/50963219289) completed **SUCCESS**.
+- Public UI Smoke (no database) [50963219183](https://github.com/NExB7R/EAH/actions/runs/50963219183) completed **SUCCESS — 24/24 Playwright tests**. Coverage includes public routes, PWA behavior, no horizontal overflow from 320px through desktop, navigation labels and 44px touch targets across the configured phone/tablet/desktop widths. The harness intentionally uses a closed local Supabase endpoint and no user/service credentials.
+- Verification boundary: this does not authenticate admin, seller or buyer accounts, does not validate protected role journeys or the fixed CTA against a real published activity, and does not prove Production RLS/RPC behavior. Database security job status is explicitly **NOT RUN**; RLS/pgTAP is **SKIPPED** because isolated QA has no EAH application schema.
+- Informational debt remains: full dependency-tree audit reports two High findings — direct `jsdom` and transitive `parse5` (fix proposal requires major `jsdom@31.3.0`; dry-run proposed zero changes); production dependency audit remains clean. Repository-wide Prettier still reports legacy style issues in 440 files; all changed files passed. No broad formatting rewrite was applied.
+- No Production SQL, migration, QA schema write, Auth account, synthetic persisted fixture, provider secret, deployment, DNS, or billing setting was changed.
+
+---
+
 ## 2026-12-22 — Mobile moderation tab CSS cascade correction
 
 - Reviewed the mobile admin filters and workspace tabs introduced in `d31dcc091ceb095cbed445efb96bef4cc7857a45`. The moderation stylesheet has two `.tabs` declarations; the later base declaration changes the container to `display: flex`, so the new max-640px `grid-template-columns` override alone did not activate CSS Grid.
