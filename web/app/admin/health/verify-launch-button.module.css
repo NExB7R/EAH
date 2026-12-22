@@ -104,3 +104,34 @@
   .btn { width: 100%; }
   .summary { flex-wrap: wrap; }
 }
+
+/* Launch verification status remains legible and executable from a phone. */
+@media (max-width: 640px) {
+  .wrap {
+    padding: 16px;
+  }
+
+  .header {
+    align-items: stretch;
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .summary {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .item {
+    padding: 12px;
+  }
+
+  .category,
+  .message {
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+}

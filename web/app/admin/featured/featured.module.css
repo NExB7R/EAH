@@ -635,3 +635,45 @@
     animation: none;
   }
 }
+
+/* Mobile reorder controls stay below the app capsule and remain usable by touch. */
+@media (max-width: 640px) {
+  .dragToolbar {
+    top: calc(68px + env(safe-area-inset-top));
+    z-index: 30;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .dragToolbarRight {
+    flex-wrap: wrap;
+  }
+
+  .dragToolbarRight > *,
+  .addBtn,
+  .orderBtn,
+  .btn {
+    min-height: 44px;
+  }
+
+  .searchWrap {
+    height: auto;
+    min-height: 48px;
+  }
+
+  .searchInput {
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .dragHandle {
+    width: 36px;
+    height: 44px;
+  }
+
+  .dragItem {
+    min-height: 56px;
+    grid-template-columns: 36px 32px minmax(0, 1fr);
+  }
+}

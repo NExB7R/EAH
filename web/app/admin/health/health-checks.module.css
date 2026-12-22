@@ -303,3 +303,31 @@
   background: var(--teal-06);
   color: var(--teal-bright);
 }
+
+/* Health-check actions and confirmations need consistent mobile touch targets. */
+@media (max-width: 640px) {
+  .runBtn {
+    min-height: 48px;
+  }
+
+  .fixBtn {
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+
+  .confirmActions > *,
+  .cancelBtn {
+    min-height: 44px;
+  }
+
+  .confirmActions > * {
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+
+  .details {
+    font-size: 0.7rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+}
