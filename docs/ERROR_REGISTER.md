@@ -1,3 +1,18 @@
+## PROD-REFERRAL-SUMMARY-VOLATILITY-01 — 22 December 2026
+
+**Priority: P2 — AUTHENTICATED RPC FUNCTIONALITY DEFECT; CORRECTION EXISTS AS A HISTORICAL PATCH BUT IS NOT APPLIED IN PRODUCTION.**
+
+- **Live definition:** Production `public.get_my_referral_summary()` is `SECURITY DEFINER`, executable by `authenticated` and not `anon`, but its `pg_proc.provolatile` is `s` (`STABLE`). The function body conditionally performs `UPDATE public.profiles SET referral_code = ...` when the current caller's code is NULL/empty.
+- **Root cause:** a PostgreSQL `STABLE` function is not permitted to perform data-changing SQL. Calls that reach the lazy-code-generation branch can fail instead of creating the caller's referral code. This is a functional availability/integrity issue, not evidence of cross-user access or data disclosure.
+- **Current observed scope:** an aggregate-only read of Production profiles returned 0 rows without a referral code and 1 row with a referral code at this check. No profile contents were read. Therefore no currently counted profile was observed to hit the lazy-generation branch; legacy/future rows without a code remain affected. A GitHub source search surfaced the migration/test but no active application caller, so current UI reachability was not confirmed.
+- **Existing source correction:** `docs/migrations/2026-12-19-referral-summary-volatility.sql` changes the function to `VOLATILE` and fixes `search_path` to `pg_catalog, public, extensions`. `web/supabase/tests/security-definer-rpc-boundaries.test.sql` includes a catalog assertion for both properties and the persisted-code behavior. The patch is in the historical `docs/migrations/` path, is not one of the nine timestamped pending source migrations, is not listed in the current migration ledger sequence, and is absent from the live Production migration history (which ends at `20261211110948`).
+- **Verification limits:** the source test is not a live pass; the isolated QA database still has no application schema and RLS/pgTAP is SKIPPED/NOT RUN. No function invocation, SQL mutation, migration, GRANT/REVOKE or profile update was performed.
+- **Required path:** explicitly add this patch to the reviewed historical-patch dependency list; validate it against a complete isolated QA schema and the read-only catalog assertion; then prepare a separate Production diff/recovery plan and obtain exact owner approval before any application.
+
+**Status: OPEN — SOURCE PATCH EXISTS; PRODUCTION FIX NOT APPLIED.**
+
+---
+
 ## PROD-PRIVATE-SCHEMA-API-BOUNDARY-01 — 22 December 2026
 
 **Priority: P2 — CONDITIONAL API EXPOSURE; DASHBOARD EXPOSED-SCHEMAS SETTING UNVERIFIED. READ-ONLY REVIEW; NO DATABASE CHANGE.**
