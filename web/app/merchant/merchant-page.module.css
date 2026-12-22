@@ -560,3 +560,53 @@ a.sectionHint:hover {
     transform: none;
   }
 }
+
+/* Keep seller dashboard status and shortcut copy legible on compact mobile screens. */
+@media (max-width: 640px) {
+  .viewBtn {
+    min-height: 44px;
+  }
+
+  .alertBody strong {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .alertBody span {
+    font-size: 0.7rem;
+    line-height: 1.45;
+  }
+
+  .quickCard {
+    min-height: 76px;
+  }
+
+  .quickLabel {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .quickDesc {
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 360px) {
+  .quickGrid {
+    gap: 7px;
+  }
+
+  .quickCard {
+    min-height: 68px;
+    padding: 9px;
+  }
+
+  .quickLabel {
+    font-size: 0.73rem;
+  }
+
+  .quickDesc {
+    font-size: 0.68rem;
+  }
+}
