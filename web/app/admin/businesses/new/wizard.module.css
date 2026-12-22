@@ -901,46 +901,122 @@
   }
 }
 
-/* ═══ Mobile: fixed bottom nav ═══ */
+/* ═══ Mobile: keep wizard actions in flow above the shared app dock ═══ */
 @media (max-width: 768px) {
   .wrap {
-    padding-bottom: 100px;
+    padding-bottom: 24px;
   }
+
+  .stepper {
+    gap: 3px;
+    padding: 10px;
+  }
+
+  .step {
+    gap: 6px;
+    padding: 7px 8px;
+    font-size: 0.72rem;
+  }
+
+  .stepSep {
+    min-width: 5px;
+  }
+
+  .card {
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .cardHead {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .fields {
+    gap: 16px;
+  }
+
+  .typeGrid {
+    gap: 8px;
+  }
+
+  .typeCard {
+    min-height: 84px;
+    padding: 12px 6px;
+  }
+
+  .typeCardIcon {
+    width: 36px;
+    height: 36px;
+  }
+
   .nav {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    margin: 0;
-    padding: 12px 16px;
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
-    background: rgba(7, 2, 13, 0.96);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border-top: 1px solid rgba(157, 78, 221, 0.25);
+    position: static;
+    inset-inline: auto;
+    bottom: auto;
+    align-items: stretch;
+    flex-direction: row;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--purple-2-12);
     border-radius: 0;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
-    z-index: 50;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    z-index: auto;
   }
+
+  .navRight {
+    display: flex;
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+
   .nav .btnBack,
   .nav .btnNext,
   .nav .btnCreate {
     min-height: 48px;
-    font-size: 0.9rem;
-    padding: 12px 22px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
   }
+
+  .nav .btnBack {
+    width: auto;
+    min-width: 96px;
+    flex: 0 0 auto;
+    justify-content: center;
+  }
+
   .nav .btnNext,
   .nav .btnCreate {
+    width: 100%;
     flex: 1;
     justify-content: center;
   }
-  .card {
-    min-height: 420px;
-    padding: 18px;
-  }
+
   .input,
-  .textarea {
+  .textarea,
+  .contactKind,
+  .contactInput {
     min-height: 48px;
-    font-size: 16px; /* يمنع zoom في iOS */
+    font-size: 16px;
+  }
+
+  .contactKind,
+  .contactInput {
+    width: 100%;
+  }
+
+  .contactRemove {
+    width: 40px;
+    height: 40px;
+  }
+
+  .addContactBtn {
+    min-height: 44px;
   }
 }
 
