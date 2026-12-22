@@ -568,6 +568,7 @@
 /* The three moderation destinations stay visible together on phone screens. */
 @media (max-width: 640px) {
   .tabs {
+    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
     padding: 5px;
