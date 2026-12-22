@@ -26,11 +26,11 @@ function inspectSessionStateFreshness(root) {
   try {
     const sessionState = readFileSync(resolve(root, 'docs/SESSION_STATE.md'), 'utf8')
     const recorded = sessionState.match(
-      /Latest application\/UI code:\s*\*{0,2}\s*`([0-9a-f]{7,40})`/i,
+      /Latest application\/UI (?:code|source checkpoint):\s*\*{0,2}\s*`([0-9a-f]{7,40})`/i,
     )
 
     if (!recorded) {
-      return { status: 'unavailable', reason: 'No application-code checkpoint is recorded.' }
+      return { status: 'unavailable', reason: 'No application/UI source checkpoint is recorded.' }
     }
 
     const latestSourceSha = git(
