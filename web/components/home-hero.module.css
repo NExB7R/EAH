@@ -341,3 +341,12 @@
 .hero[data-seasonal-edition='eid-fitr-2027'] .signIcon {
   color: #8ee5d5;
 }
+
+/* Search icon actions meet the mobile thumb target without increasing hero height. */
+@media (max-width: 640px) {
+  .searchWrap :global(.eah-icon-action) {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+}

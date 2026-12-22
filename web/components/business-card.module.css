@@ -668,3 +668,32 @@
     font-size: 0.64rem;
   }
 }
+
+/* Keep dense activity cards readable when a phone shows two columns. */
+@container business-card (max-width: 210px) {
+  .imageMeta {
+    font-size: 0.68rem;
+  }
+
+  .status,
+  .channelBadge {
+    font-size: 0.66rem;
+  }
+
+  .noRating {
+    font-size: 0.66rem;
+  }
+
+  .hook,
+  .hookMuted {
+    font-size: 0.72rem;
+  }
+
+  .metric {
+    font-size: 0.65rem;
+  }
+
+  .cta {
+    font-size: 0.68rem;
+  }
+}

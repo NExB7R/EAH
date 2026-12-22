@@ -240,3 +240,25 @@
     transform: none;
   }
 }
+
+/* Maintain readable discovery labels and descriptions on 320–360px screens. */
+@media (max-width: 480px) {
+  .eyebrow {
+    font-size: 0.68rem;
+  }
+
+  .groupDescription {
+    font-size: 0.68rem;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 360px) {
+  .label {
+    font-size: 0.7rem;
+  }
+
+  .groupDescription {
+    font-size: 0.66rem;
+  }
+}

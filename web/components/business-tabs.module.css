@@ -742,3 +742,20 @@
     transform: none;
   }
 }
+
+/* Tab counters remain readable even when the tab bar scrolls on very small phones. */
+@media (max-width: 390px) {
+  .tabCount {
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.66rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .tabCount {
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.62rem;
+  }
+}
