@@ -421,3 +421,30 @@
 .archiveLink:hover {
   background: rgba(168, 85, 247, 0.14);
 }
+
+/* Insight action links and archived summaries remain easy to reach on mobile. */
+@media (max-width: 640px) {
+  .archiveLink,
+  .insightAction {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .historyItem {
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .historySummary {
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  .scoreActions > * {
+    min-height: 44px;
+    justify-content: center;
+  }
+}

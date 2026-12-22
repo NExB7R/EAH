@@ -170,3 +170,28 @@
   .summaryGrid { grid-template-columns: 1fr; }
   .summaryCard { padding: 14px; }
 }
+
+/* Seller trust evidence uses comfortable cards and a touch-sized information link. */
+@media (max-width: 640px) {
+  .eventItem {
+    min-height: 52px;
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .eventLabel {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .learnMore {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .summaryValue,
+  .summaryVerified {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}

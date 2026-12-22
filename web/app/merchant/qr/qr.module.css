@@ -173,3 +173,32 @@
   background-repeat: no-repeat;
   border-radius: var(--radius-12);
 }
+
+/* QR download and sharing controls stay reachable on small mobile screens. */
+@media (max-width: 640px) {
+  .btn,
+  .btnGhost,
+  .shareBtn {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .shareGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .shareBtn {
+    min-width: 0;
+    padding-inline: 8px;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+
+  .qrUrl {
+    width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 0.7rem;
+  }
+}

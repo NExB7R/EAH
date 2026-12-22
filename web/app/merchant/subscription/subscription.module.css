@@ -436,3 +436,29 @@
     transition: none;
   }
 }
+
+/* Subscription choices keep mobile CTAs clear without compressing plan details. */
+@media (max-width: 640px) {
+  .upgradeBtn,
+  .trialMsgBtn,
+  .planCta {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .trialCtaBtn {
+    min-height: 48px;
+    height: auto;
+  }
+
+  .planBadge {
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .trialMsg {
+    gap: 12px;
+    padding: 14px;
+  }
+}

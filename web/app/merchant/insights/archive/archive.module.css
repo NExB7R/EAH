@@ -118,3 +118,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Archived reports remain readable and tappable in a narrow list. */
+@media (max-width: 640px) {
+  .item {
+    min-height: 68px;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .itemSummary {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .backLink {
+    min-height: 44px;
+    justify-content: center;
+  }
+}
