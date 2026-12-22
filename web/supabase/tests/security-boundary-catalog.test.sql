@@ -4,10 +4,12 @@
 BEGIN;
 SET LOCAL search_path TO extensions, public;
 SELECT plan(87);
--- Anonymous discovery must use the scoped RPC, not direct SELECT on the wide parent table.
+-- Public parent rows are readable only through the anon-scoped, non-QA policy;
+-- authenticated owners/admins retain their separate policy, not blanket public row access.
 SELECT ok(
-  NOT has_table_privilege('anon', 'public.businesses', 'SELECT'),
-  'anon cannot directly read the wide businesses table'
+  NOT has_table_privilege('anon', 'public.businesses', 'SELECT')
+    AND NOT has_table_privilege('authenticated', 'public.businesses', 'SELECT'),
+  'browser roles have no table-wide SELECT grant on the wide businesses table'
 );
 SELECT ok(
   EXISTS (
