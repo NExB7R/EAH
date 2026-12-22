@@ -1,6 +1,6 @@
 # EAH — Vercel Preview and Release Setup
 
-**Last rechecked:** 21 December 2026  
+**Last rechecked:** 22 December 2026  
 **Desired rollout:** protected Preview first; Production stays closed until the owner subscribes and authorizes launch.
 
 ## 1. Current Vercel account and project
@@ -13,10 +13,10 @@
 | Framework / Node | Next.js / Node 24.x |
 | Project API `live` | `false` |
 | SSO protection | Enabled: `all_except_custom_domains` |
-| Current Preview deployments | **0 confirmed by a target=preview query on 21 Dec 2026** |
+| Latest Preview attempt | **One manual Preview on 22 Dec failed closed** — `dpl_J2NPHp7iXMPSMPNETHB7xFXnWSgk`, source `main` / `63e14b5`, build error due missing QA-only Service Role key |
 | Automatic Git deploys in source | Disabled for all branches |
 
-No plan change is needed to remain on free Hobby. No Vercel deployment was created in this recheck.
+The team remains on Hobby. One Preview build was attempted on 22 Dec after the owner renewed the request to return to Vercel; it failed closed at the application safety assertion. Do not repeat the deployment until commercial eligibility and QA readiness gates are satisfied.
 
 ## 2. Existing Production artifact — do not confuse with a new launch
 
@@ -27,7 +27,7 @@ One old Vercel deployment is still listed as `READY` with target `production`:
 - Source: `main`, SHA `62e152d3a1d834416a4a307a279a9403298fb18f`
 - Existing aliases: `eah-sq.vercel.app`, `eah-eah-74a0.vercel.app`, `eah-git-main-eah-74a0.vercel.app`
 
-The project API reports `live=false`, and project SSO protection is enabled. The aliases still exist; do not describe this old artifact as deleted. Access was not independently tested. Three additional old branch aliases (Dependabot/hotfix) are also present; no alias cleanup was performed.
+The project API reports `live=false`, and project SSO protection is enabled. The aliases still exist in deployment metadata; do not describe this old artifact as deleted. Access was not independently tested. The failed Preview attempt also reported `eah-git-main-eah-74a0.vercel.app` as its branch alias, while the old Production artifact metadata reports the same alias. Treat this generated branch URL as **routing-ambiguous and not an approved review link** until a successful Preview is verified and the branch/domain assignment is separated from Production. No alias cleanup was performed.
 
 ## 3. Hobby eligibility
 
@@ -101,4 +101,15 @@ Business logo/cover uploads have a prepared-image path bounded below Vercel's de
 9. Complete visual/functional QA before first real activity.
 10. Production remains a separate later release: subscription, environment review, Production remediation/data cleanup, and explicit public-launch approval.
 
-**No Preview deployment exists.** A fresh project/deployment query reconfirmed live=false, SSO all_except_custom_domains, and the old READY Production artifact from 14 Nov 2026. No deployment, plan/billing change, secret edit, alias/domain/DNS change or database operation was performed in this recheck.
+## 9. Controlled Preview attempt — 22 December 2026
+
+- One manual Preview deployment was created for GitHub `main` at exact commit `63e14b5c894db7842069074ba280361871960879` (`dpl_J2NPHp7iXMPSMPNETHB7xFXnWSgk`). Vercel identified it as **Preview** and the dashboard build duration was 19 seconds.
+- Build failed at `assertVercelPreviewServiceRoleKeyIsConfigured`: `Vercel Preview requires a QA-only SUPABASE_SERVICE_ROLE_KEY.` The application correctly failed closed. This is not a successful deployment and not a visual QA pass.
+- Deployment detail: https://vercel.com/eah-74a0/eah/J2NPHp7iXMPSMPNETHB7xFXnWSgk. Unique build URL: `eah-dag5afarn-eah-74a0.vercel.app`.
+- The Preview environment metadata contains the QA URL, publishable key and `EAH_QA_ALLOWED_PROJECT_REF`, but no QA-only `SUPABASE_SERVICE_ROLE_KEY`. No secret was decrypted, added, copied or changed.
+- A read-only Supabase recheck found `eah-qa` ACTIVE_HEALTHY but with **zero public tables and zero recorded migrations**. QA backup/restore and a canonical schema baseline are still absent. Do not add the Service Role key or run another Preview build yet.
+- The team remains on Hobby. Vercel Terms restrict Hobby to personal/non-commercial use; EAH's intended advertising/paid-package model requires written Vercel permission for this exact use or an owner-approved commercially eligible plan before further EAH Preview use. No upgrade or billing action was taken.
+- The generated branch URL `https://eah-git-main-eah-74a0.vercel.app` is intended as the easy stable review address because Vercel documents branch URLs as following the latest deployment for a branch. However, `main` also has an old Production deployment and the same alias appears in both deployment metadata records. Do not rely on or circulate that address until a successful Preview is READY and Vercel routing is verified to avoid confusing it with Production.
+- No Production deployment, promotion, custom-domain or DNS change, database write, QA migration, environment-secret edit, or plan/billing change occurred.
+
+**Next safe action:** no further Vercel build. First resolve Hobby eligibility, create and verify the private QA backup/restore, reconcile and bootstrap the QA schema on QA only, execute RLS/pgTAP, then add the QA-only Service Role key in Preview scope and authorize one Preview build. Production remains closed.
