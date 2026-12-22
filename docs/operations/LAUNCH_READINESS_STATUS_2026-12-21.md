@@ -1,3 +1,18 @@
+## إعادة تحقق إضافية — 22 ديسمبر 2026
+
+- **Main/source:** آخر UI runtime verified لا يزال `126f07eac806953dcbd631984bbb8e6bf15f012d`. التغييرات اللاحقة حتى source/tooling SHA `d2272f699144e7563e3cab71a32e8fc915514090` تخص أدوات الجلسة، اختبارات كتالوج RLS، وحارس اختبارات SQL والتوثيق؛ لا توجد تغييرات على مسارات UI/Runtime.
+- **CI — d2272f6:** Quality Gate [50948906378](https://github.com/NExB7R/EAH/actions/runs/50948906378) SUCCESS: 149/149 test files و871/871 tests؛ TypeScript/ESLint/Prettier changed files/Stylelint/Webpack؛ QA fixture/target guards؛ 13 SQL scanner regression cases؛ read-only scan لعدد 27 SQL file؛ full 34-test SQL inventory؛ production npm audit **0 vulnerabilities**؛ Knip وjscpd. CodeQL [50948906348](https://github.com/NExB7R/EAH/actions/runs/50948906348)، Invariants [50948906493](https://github.com/NExB7R/EAH/actions/runs/50948906493)، Context Map [50948906435](https://github.com/NExB7R/EAH/actions/runs/50948906435) وFull Git History Secret Scan [50948906395](https://github.com/NExB7R/EAH/actions/runs/50948906395) كلها SUCCESS. RLS/pgTAP ما زالت SKIPPED/NOT RUN.
+- **كتالوج RLS:** أصلحنا 15 شرطًا مكررًا في `security-boundary-catalog.test.sql`، وأضيف حارس آلي يرفض تكرار شرط `qual/with_check ILIKE` نفسه. ذلك يرفع دقة فحوص المصدر، لكنه لا يحول الاختبارات إلى نجاح قاعدة حي.
+- **Production — قراءة فقط:** سجل migrations ينتهي عند `20261211110948`. سياسة `businesses_public_select` ما زالت تستهدف `anon, authenticated` وتفحص `is_published` فقط؛ مع SELECT column grants، هناك **50 نشاطًا منشورًا** ببادئات QA/demo متاحة عبر direct reads. إصلاح `20261211120000_restrict_direct_business_reads_to_public_anon.sql` موجود في المصدر ولم يطبق.
+- **Chat/message writes:** authenticated لديه direct INSERT/UPDATE على `chats/messages` مع policies مسموحة تفتح مسارًا خارج RPC. مصدر الإصلاح `20261216122000_make_chat_writes_rpc_only.sql` موجود وغير مطبق. عدد الصفوف كان 0 عند الفحص.
+- **RPC drift:** إنتاجيًا `start_chat` يفتقد QA prefix + concurrency guards؛ `request_promo_post` يفتقد public/non-QA parent scope؛ `reply_to_review` يفتقد approved/single-reply guards؛ `review_promo_post` قابلة لإعادة الموافقة؛ invitation accept/reject تفتقد row locks؛ و`merchant_business_report` لا يفرض حدًا أعلى للفترة. ملفات المصدر المصلِحة غير مسجلة كتطبيق في Production.
+- **Advisor:** 0 Critical findings؛ التحذيرات المعروفة 5 anon و43 authenticated SECURITY DEFINER، و114 multiple permissive policy combinations، وLeaked Password Protection disabled. لا تسحب الصلاحيات جماعيًا. فحص private schema API exposure يظل غير محسوم إلى أن تُراجع Exposed schemas في لوحة Supabase.
+- **QA:** `eah-qa` نشطة، لكنها بلا application tables في public/private وبلا migration history. لا Backup/Restore ولا schema baseline. لذلك لا توجد RLS/pgTAP runtime evidence.
+- **السجل والمخاطر:** الحالة المفصلة في `docs/ERROR_REGISTER.md` و`docs/SECURITY.md` و`docs/qa/README.md`. لا توجد تغييرات قاعدة أو Auth/Storage أو hosting/secrets/billing أو deployment.
+- **قرار الإطلاق:** **NO-GO**؛ لا أول نشاط حقيقي، ولا Production remediation أو cleanup قبل recovery، QA baseline، تشغيل اختبارات QA، ثم موافقة مستقلة على كل تغيير Production.
+
+---
+
 ## تحقق إضافي — 22 ديسمبر 2026
 
 - آخر تحقق لواجهة التطبيق ما زال على SHA `126f07eac806953dcbd631984bbb8e6bf15f012d`: Quality Gate 149/149 ملفات و871/871 اختبارًا، وPublic UI Smoke 24/24، وCodeQL/Invariants/Context Map/Full Git History Secret Scan ناجحة. لا تغييرات Runtime واجهة بعد هذا SHA.
