@@ -1389,7 +1389,7 @@ The current Quality Gate on `64017f93af07ad4d7713f6aa6451a1dbb73ca85d` passed co
 | GITHUB-MICROSOFT-EXIT | **OPEN — FUTURE SUPPLIER REVIEW** | المستودع وCI مرتبطان بـGitHub. | أي انتقال إلى Codeberg/Forgejo مشروط برخصة يحددها المالك واختبار CI والنسخ الاحتياطي والتراجع؛ لا تنقل المستودع الآن. |
 | VERCEL-EXIT-REVIEW | **OPEN — HOSTING REVIEW** | Vercel هو مسار النشر الحالي، وحالة الحساب المرصودة هي `Account is blocked`. هذا لا يثبت أن الكود نُشر. | لا تحذف مشروع Vercel ولا تغير الاستضافة الآن. جهّز بديلًا واختبر تشغيل Next.js مستقلًا، ولا تنفذ نشرًا حتى تُحل حالة الحساب أو يعتمد المالك البديل. |
 | OPENSTREETMAP-TILE-SERVICE-REVIEW | **OPEN — PROVIDER REVIEW** | OSMF nonprofit وبيانات الخرائط المفتوحة، لكن خوادم البلاطات العامة donation-funded وbest-effort بلا SLA، كما تحتاج CDN إلى مراجعة. | راجع attribution والتخزين المؤقت وحجم الطلبات ومصدر البلاطات؛ قارن مزودًا موثوقًا أو استضافة ذاتية قبل التوسع. |
-| FULL-DEPENDENCY-AUDIT-11 | **OPEN — SECURITY REVIEW** | الجرد السابق رصد 11 تبعية انتقالية بمستويات مختلفة؛ فحص الاعتمادات الإنتاجية في Quality Gate الحالي نجح. | راجع التبعيات الأم وحدّث بشكل مستهدف وعلى دفعات، ثم أعد كل الفحوص. لا تستخدم `npm audit fix` عشوائيًا ولا تغيّر lockfile دون اختبار. |
+| FULL-DEPENDENCY-AUDIT-11 | **OPEN — 2 HIGH REMAIN IN FULL TREE** | Latest Quality Gate on `b388c586` reports two High findings in the complete dependency tree, while production-only `npm audit --omit=dev --audit-level=high` passes with 0 vulnerabilities. The dry-run remediation plan proposes 0 added / 0 removed / 0 changed packages. | Review exact transitive advisory paths and parent packages, then propose a compatible targeted update and rerun the full suite. Do not use `npm audit fix --force`; no dependency files were changed by the mobile UX work. |
 
 
 ---
@@ -2593,6 +2593,17 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Verification:** latest source checkpoint `b388c586ae4e3687a281c096c96cd61e2f26b387`; Quality Gate [50963219179](https://github.com/NExB7R/EAH/actions/runs/50963219179) SUCCESS (149/149 files, 871/871 tests, TypeScript/ESLint/Prettier changed files/Stylelint/Webpack and static SQL guards). Public UI Smoke [50963219183](https://github.com/NExB7R/EAH/actions/runs/50963219183) SUCCESS (24/24), but the public no-database suite does not sign in as admin or visually exercise the protected moderation workspace.
 - **Remaining boundary:** authenticated admin visual QA and live RLS/pgTAP remain unverified because QA has no application schema. No synthetic account or database fixture was created. Do not close the protected-role verification item on the basis of public smoke alone.
 - **Prevention:** when responsive components share a visual pattern but have different layouts, give them distinct CSS-module selectors and verify the final cascade for each component independently.
+
+## UI-ACTIVITY-CTA-DOCK-MOBILE-01 — 2026-12-22 — FIXED — CI VERIFIED / DEVICE VISUAL OPEN
+
+**Priority:** P2 — mobile activity-detail usability.
+
+- **Symptom:** the fixed order/contact CTA and the shared mobile navigation dock occupied the same bottom viewport region; the dock's higher stacking order could cover the CTA.
+- **Root cause:** the CTA bar was fixed at `bottom: 0` with `z-index: 50`, while the shared dock uses the mobile-dock geometry and `z-index: 110`.
+- **Fix:** source commit `613e71bd1728f3b2c9ca0bc316ce89e8eaad5a82` offsets the CTA above the dock using `--mobile-dock-height`, `--mobile-dock-inset`, `--mobile-dock-clearance` and the safe-area inset; reserves combined bottom space in the activity page; and caps the contact-choice list so it scrolls on short phones.
+- **Verification:** Quality Gate, Stylelint, Webpack, CodeQL and the 24/24 public no-database Playwright smoke passed on cumulative source `b388c586`. No authenticated session or real-device visual check was performed; retain that boundary.
+- **Safety:** CSS-only. No order/contact logic, data, permissions, database, hosting setting or deployment changed.
+
 
 ## LEGACY-CLEANUP-DRAFT-2026-11-14 — CONTAINED / INERT
 
