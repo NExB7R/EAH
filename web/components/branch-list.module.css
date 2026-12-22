@@ -231,3 +231,38 @@
     transition: none;
   }
 }
+
+/* Branch labels and location metadata remain legible on compact mobile screens. */
+@media (max-width: 640px) {
+  .primaryBadge,
+  .closestBadge {
+    min-height: 24px;
+    padding: 3px 8px;
+    font-size: 0.68rem;
+  }
+
+  .distance {
+    min-height: 28px;
+    font-size: 0.7rem;
+  }
+
+  .meta {
+    font-size: 0.7rem;
+    line-height: 1.55;
+  }
+}
+
+@media (max-width: 380px) {
+  .name {
+    font-size: 0.84rem;
+  }
+
+  .primaryBadge,
+  .closestBadge {
+    font-size: 0.66rem;
+  }
+
+  .distance {
+    font-size: 0.68rem;
+  }
+}

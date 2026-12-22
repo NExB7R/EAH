@@ -207,3 +207,16 @@
     font-size: 0.66rem;
   }
 }
+
+/* Reserve room for the activity CTA and mobile dock as two separate fixed layers. */
+@media (max-width: 768px) {
+  .withFixedCta {
+    padding-bottom: calc(
+      var(--mobile-dock-height, 70px) +
+      var(--mobile-dock-inset, 8px) +
+      var(--mobile-dock-clearance, 16px) +
+      76px +
+      env(safe-area-inset-bottom)
+    );
+  }
+}

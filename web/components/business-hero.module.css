@@ -488,3 +488,35 @@
     transition: none;
   }
 }
+
+/* Raise secondary activity metadata above tiny-caption sizes on phones. */
+@media (max-width: 640px) {
+  .tier,
+  .trust {
+    font-size: 0.66rem;
+  }
+
+  .statLabel {
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+
+  .address {
+    font-size: 0.7rem;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 390px) {
+  .verified {
+    font-size: 0.64rem;
+  }
+
+  .metaRow {
+    font-size: 0.68rem;
+  }
+
+  .statLabel {
+    font-size: 0.66rem;
+  }
+}
