@@ -331,7 +331,7 @@
    Tabs (Reviews / Reports / Fraud)
    ═══════════════════════════════════════════════════════════ */
 
-.tabs {
+.sectionTabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
@@ -340,12 +340,6 @@
   border-radius: var(--radius-lg);
   background: rgba(10, 5, 20, 0.5);
   border: 1px solid var(--purple-2-12);
-}
-
-@media (max-width: 640px) {
-  .tabs {
-    grid-template-columns: 1fr;
-  }
 }
 
 .tab {
@@ -430,7 +424,7 @@
   flex-wrap: wrap;
 }
 
-.tabs {
+.filterTabs {
   display: flex;
   gap: 6px;
   padding: 4px;
@@ -551,6 +545,27 @@
     flex-direction: column;
     align-items: stretch;
   }
+  .filterTabs {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filterTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterTab {
+    min-height: 44px;
+    flex: 0 0 auto;
+    padding-inline: 12px;
+    scroll-snap-align: start;
+  }
+
   .searchWrap {
     max-width: none;
   }
@@ -567,7 +582,7 @@
 
 /* The three moderation destinations stay visible together on phone screens. */
 @media (max-width: 640px) {
-  .tabs {
+  .sectionTabs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
