@@ -1,3 +1,13 @@
+## تحقق إضافي — 22 ديسمبر 2026
+
+- آخر تحقق لواجهة التطبيق ما زال على SHA `126f07eac806953dcbd631984bbb8e6bf15f012d`: Quality Gate 149/149 ملفات و871/871 اختبارًا، وPublic UI Smoke 24/24، وCodeQL/Invariants/Context Map/Full Git History Secret Scan ناجحة. لا تغييرات Runtime واجهة بعد هذا SHA.
+- أُصلحت أداة بداية الجلسة على `53b5e25291774451cea01577befd47ce2cab7af1` لتتعرف على عنوان `Latest application/UI source checkpoint` الفعلي مع الحفاظ على توافق العنوان القديم. Invariants 8/8 tests، Quality Gate 149/871، CodeQL، مسح الأسرار وخريطة السياق جميعها SUCCESS؛ RLS/pgTAP لا تزال SKIPPED.
+- فحص QA المحدد للمخططين `public/private` أعاد صفر جداول تطبيق، وقائمة migrations فارغة. QA نشطة، لكن لا Backup/Restore ولا baseline مثبتين.
+- فحص Supabase Issues للإنتاج أعاد صفر Critical findings، مع تحذيرات 5 anon SECURITY DEFINER، و43 authenticated SECURITY DEFINER، و114 multiple permissive policies، وLeaked Password Protection disabled. هذه مؤشرات مراجعة وليست إثباتًا أن كل RPC قابل للاستغلال؛ راجع `docs/SECURITY.md` و`docs/ERROR_REGISTER.md`. لم يجر أي SQL أو تغيير Auth/permissions.
+- آخر main عند المقارنة `e38fe403e9300049c69f5909cb06e7ba05a37b80`. آخر محلي أكده المالك `41e29fb5d46ac7feec9a1cd84df1e549e188fecb` وكان 6 commits خلف main بلا local-only changes. PR #72 بقي Draft ومتباعدًا (144 ahead / 187 behind). PR #73 ما زال غير قابل للدمج.
+- تظل النتيجة **NO-GO**. تعليمات المالك: نكمل الأعمال المجانية والتحضيرات أولًا، ونؤجل أي اشتراكات/credits/hosting مدفوعة إلى نهاية الجاهزية وبموافقة منفصلة.
+
+---
 # EAH — حالة الجاهزية قبل الإطلاق
 
 **آخر تحقق:** 21 ديسمبر 2026  
