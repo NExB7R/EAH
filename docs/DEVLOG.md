@@ -946,3 +946,10 @@
 - `has_schema_privilege` confirmed anon/authenticated have USAGE but not CREATE on `public` or `private`; service_role has no USAGE/CREATE on `private`. Thus ordinary browser roles cannot create shadow objects in either schema to exploit a function's fixed search path. `public` remains an exposed schema by design; `private` API exposure remains a separate Dashboard configuration check because `USAGE` alone does not establish PostgREST exposure.
 - This does not close the conditional private-schema RPC concern: authenticated can execute the reviewed private boolean helpers and anon can execute the public/non-QA predicate helper if the schema is exposed. Do not blanket-revoke grants or change search paths without dependency-aware review.
 - These results are catalog-level only; no Data API calls, function invocations, RLS/pgTAP, SQL writes, DDL, grants/revokes, secrets or provider settings were changed.
+
+
+## 2026-12-22 — Public view exposure and invoker-mode check
+
+- Read-only Production catalog inventory found one public-schema view, `businesses_missing_location`, owned by `postgres` with no `security_invoker` reloption (default owner-rights view semantics). Its projection contains only business ID/name/slug/type/area and it filters to published rows missing coordinates.
+- Direct privilege checks returned `SELECT=false` for `anon`, `authenticated` and `service_role`; the current view therefore has no client/server API read grant and no current exposure path was confirmed. No other public views or materialized views were found in the inventory.
+- Treat any future SELECT grant as a separate review: prefer `security_invoker=true` and re-check non-QA parent filtering before making a view reachable. No SELECT or application data was queried through the view; no grant or database change was made.
