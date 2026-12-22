@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 22 December 2026  
-**Snapshot basis:** GitHub main `168ad9eeb549200a4bc46bbb0a7c387f7a53a383` immediately before this state refresh. The owner last confirmed local `main` clean and aligned at `8515df03e1009ef5a7051505c39928707c06352c`; remote main is 60 commits ahead / 0 behind that checkpoint. The latest fully completed source verification is `b388c586ae4e3687a281c096c96cd61e2f26b387`; the six commits after it are documentation-only.  
+**Snapshot basis:** GitHub main `96231742338c6cc561bd4d6a9ce7620e22d558a0` immediately before this state refresh. The owner last confirmed local `main` clean and aligned at `8515df03e1009ef5a7051505c39928707c06352c`; remote main is 61 commits ahead / 0 behind that checkpoint. The latest fully completed source verification is `b388c586ae4e3687a281c096c96cd61e2f26b387`; the seven commits after it are documentation-only.  
 **Release decision:** **NO-GO** — no first real activity, Production migration, public launch or successful Vercel Preview. One manual Preview attempt failed closed; see the hosting section.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
