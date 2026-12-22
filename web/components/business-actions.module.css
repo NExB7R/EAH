@@ -364,3 +364,44 @@
     transform: none;
   }
 }
+
+/* Activity contact and engagement actions remain legible on 320–360px phones. */
+@media (max-width: 640px) {
+  .action {
+    min-height: 68px;
+  }
+
+  .actionLabel {
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+
+  .contactChoice,
+  .contactChoiceClose {
+    min-height: 48px;
+  }
+
+  .contactNoticeText strong {
+    font-size: 0.74rem;
+  }
+
+  .contactNoticeText small {
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 360px) {
+  .action {
+    min-height: 62px;
+    padding-inline: 5px;
+  }
+
+  .actionLabel {
+    font-size: 0.7rem;
+  }
+
+  .action.primary {
+    min-height: 54px;
+  }
+}

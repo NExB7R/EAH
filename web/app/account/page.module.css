@@ -274,3 +274,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Account overview statistics and edit action keep a clear mobile hierarchy. */
+@media (max-width: 640px) {
+  .statLabel {
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+
+  .editBtn {
+    min-height: 44px;
+    justify-content: center;
+  }
+}

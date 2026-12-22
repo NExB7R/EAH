@@ -144,3 +144,28 @@
     animation: none;
   }
 }
+
+/* Search history can be operated comfortably by touch, including its remove control. */
+@media (max-width: 480px) {
+  .historyHeader {
+    min-height: 40px;
+    font-size: 0.72rem;
+  }
+
+  .historyClear {
+    min-height: 40px;
+    padding: 7px 10px;
+  }
+
+  .historyBtn {
+    min-height: 44px;
+    font-size: 0.82rem;
+  }
+
+  .historyRemove {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    opacity: 1;
+  }
+}
