@@ -20,6 +20,20 @@
 
 ---
 
+## PROD-SERVER-ONLY-READ-GRANTS-AND-INDEXES-01 — 22 December 2026
+
+**Priority: P2 — LIVE SERVER READS BLOCKED BY MISSING SELECT GRANTS; ADDITIVE INDEXES ABSENT; SOURCE FIXES STAGED, NOT APPLIED.**
+
+- **Target and evidence:** primary Supabase project EAH, PostgreSQL 17.6.1.166. Read-only privilege checks confirmed that both `public.badge_catalog` and `public.standing_events` have RLS enabled, zero policies, and **no SELECT privilege for anon, authenticated, or service_role**. The application badge reader uses a caller-scoped server/service client after authenticating the caller and checking whether the requested badge target is self/admin. The admin standing-history reader uses `createAdminServiceClient()` after its admin-gated path. Both reads therefore fail at the current database ACL boundary; browser roles remain unable to read the tables directly.
+- **Source correction:** `web/supabase/migrations/20261211113000_grant_server_reads_for_badges_and_standing_events.sql` grants SELECT only to `service_role`, explicitly rejects browser SELECT privileges and rejects service-role INSERT/UPDATE/DELETE. `web/supabase/tests/server-only-table-read-grants.test.sql` contains 14 read-only catalog assertions. The migration is not present in Production's applied ledger.
+- **Missing indexes:** live catalog inspection found none of `idx_business_subscriptions_approved_by`, `idx_standing_events_admin_id` or `idx_standing_events_user_id`. Additive source migration `20261211114000_index_reviewed_foreign_key_columns.sql` and the 3-assertion `foreign-key-indexes.test.sql` cover them. No existing index was removed or rewritten.
+- **Impact classification:** this is an availability/functionality defect for server-only reads, not a public data exposure. The missing foreign-key indexes are a performance concern, not a standalone authorization bypass.
+- **Verification boundary:** the source SQL and tests are staged only. The test files are catalog/read-only but have not run against an EAH application schema on isolated QA; RLS/pgTAP remains SKIPPED/NOT RUN.
+- **Required path:** reconcile the complete migration baseline, establish a backed-up isolated QA schema, apply and verify the two changes there, then prepare a separate owner-approved Production change plan. No direct SQL/GRANT/CREATE INDEX action is authorized by this finding.
+- **Safety:** no grants, indexes, rows, migrations, Auth/Storage objects, secrets or provider settings were changed.
+
+---
+
 ## OPS-SESSION-STATE-PARSER-01 — 22 December 2026
 
 **Priority: P2 — SOURCE FIX APPLIED; INVARIANTS VERIFIED.**
