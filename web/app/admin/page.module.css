@@ -609,6 +609,57 @@
   .allClearLink {
     margin-inline-start: 51px;
   }
+
+  .twoCol {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .colSide {
+    order: -1;
+  }
+
+  .colMain {
+    order: 1;
+  }
+
+  .quickGroups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .quickGroup {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--purple-line);
+    border-radius: 16px;
+    background: var(--bg-surface);
+  }
+
+  .quickList {
+    gap: 5px;
+  }
+
+  .quickLink {
+    min-height: 56px;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .quickIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .quickLabel {
+    font-size: 0.74rem;
+  }
+
+  .quickDesc {
+    font-size: 0.64rem;
+  }
 }
 
 @media (max-width: 380px) {
@@ -631,21 +682,7 @@
     gap: 8px;
   }
 
-  /* Put the control hub before the long audit feed on mobile. */
-  .twoCol {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .colSide {
-    order: -1;
-  }
-
-  .colMain {
-    order: 1;
-  }
-
+  /* Keep the grouped controls compact on extra-narrow screens. */
   .quickGroups {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
