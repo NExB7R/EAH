@@ -241,3 +241,39 @@
     width: 100%;
   }
 }
+
+/* Insight generation dialog stays above navigation and scrolls when the phone keyboard opens. */
+@media (max-width: 640px) {
+  .backdrop {
+    align-items: center;
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .close,
+  .dayBtn,
+  .submit,
+  .cancel {
+    min-height: 44px;
+  }
+
+  .input {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .daysRow {
+    gap: 6px;
+  }
+
+  .footer > * {
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+}

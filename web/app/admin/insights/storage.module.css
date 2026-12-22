@@ -213,3 +213,35 @@
   color: var(--text-muted);
   text-decoration: underline;
 }
+
+/* Storage filters and item actions adapt to narrow admin screens. */
+@media (max-width: 640px) {
+  .filterForm {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .filterSelect {
+    min-width: 0;
+    min-height: 48px;
+    flex: 1 1 160px;
+    font-size: 16px;
+  }
+
+  .filterBtn,
+  .printBtn {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .itemActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .itemSize {
+    font-size: 0.7rem;
+  }
+}

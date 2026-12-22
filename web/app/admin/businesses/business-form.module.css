@@ -1003,3 +1003,43 @@
     min-height: 44px;
   }
 }
+
+/* Keep sticky business save actions above the shared mobile dock, never behind it. */
+@media (max-width: 768px) {
+  .saveBar,
+  .submitBar {
+    bottom: calc(
+      var(--mobile-dock-height, 64px) +
+      var(--mobile-dock-inset, 8px) +
+      var(--mobile-dock-clearance, 12px) +
+      env(safe-area-inset-bottom)
+    );
+    z-index: 90;
+  }
+
+  .branchIconBtn,
+  .hoursToggle {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .saveBtn,
+  .submitBtn,
+  .cancelBtn {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .imageGridUrlRow {
+    flex-wrap: wrap;
+  }
+
+  .imageGridUrlRow .input {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+}

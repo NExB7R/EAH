@@ -775,3 +775,39 @@
     transition: none;
   }
 }
+
+/* User detail dialogs and actions stay within the viewport on mobile. */
+@media (max-width: 640px) {
+  .modalBackdrop {
+    align-items: center;
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+  }
+
+  .actionRow > *,
+  .modalActions > *,
+  .roleBtn {
+    min-height: 44px;
+  }
+
+  .actionRow > *,
+  .modalActions > * {
+    justify-content: center;
+  }
+
+  .textarea {
+    min-height: 96px;
+    font-size: 16px;
+  }
+
+  .listMeta {
+    font-size: 0.7rem;
+  }
+}
