@@ -4,6 +4,15 @@
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
+
+### تحديث حدود إنشاء الطلبات — 22 ديسمبر 2026
+
+- أضيف المصدر `20261222160000_restrict_order_requests_to_validated_server_writes.sql`: سحب INSERT من `PUBLIC/anon/authenticated` على مستوى الجدول والأعمدة، والإبقاء على قدرة `service_role`، وإضافة Trigger يتحقق من هوية المشتري والنشاط المنشور غير التجريبي والمالك البايع وإعدادات الطلب ونوافذ التشغيل تحت أقفال صفوف.
+- تحوّل `submitOrder` إلى الإدخال عبر Server Action بعميل الخدمة بعد تحقق الجلسة ومحدد المعدل وبيانات الطلب والملفات المرفقة. لم يظهر استدعاء آخر ينشئ `order_requests` مباشرة في البحث الحالي عن callsites.
+- زاد `security-boundary-catalog.test.sql` من 87 إلى **107 assertions**؛ أضيفت 20 assertion كتالوجية لا تنشئ أي صف. حارس التغطية يطلب الآن خطة 107 وكل assertions الجديدة ويشترط وجود migration داخل تسلسل QA اليدوي.
+- أول Quality Gate بعد تغيير الاختبار فشل فقط لأن الحارس القديم ظل يتوقع 87. تم تصحيح regex/الخطة وإضافة assertions المطلوبة؛ نتائج إعادة التشغيل تسجل بعد اكتمالها.
+- **لم تُطبق migration على Production أو QA.** قاعدة QA ما زالت بلا مخطط EAH، والنسخ الاحتياطي/الاستعادة وbaseline غير موثقين. RLS/pgTAP لا تزال **SKIPPED / NOT RUN**، ولا يُسمح بتفعيل workflow اليدوي أو إضافة بيانات تجريبية.
+
 - آخر source/UI runtime checkpoint: `126f07eac806953dcbd631984bbb8e6bf15f012d`؛ تغييرات 22 ديسمبر اللاحقة تخص أداة استمرارية الجلسة واختبارات الكتالوج/الحواجز والتوثيق، ولا يوجد ادعاء بإنجاز إعادة تصميم كل المسارات.
 - Quality Gate الأحدث [50948906378](https://github.com/NExB7R/EAH/actions/runs/50948906378) على source/tooling `d2272f6`: **SUCCESS** — 149 ملف اختبار / 871 اختبارًا، 13 SQL scanner regression tests، فحص 27 ملف SQL للقراءة فقط، inventory يحوي 34 اختبار SQL (26 read-only / 7 blocked legacy / 1 deferred)، وبناء Webpack وتدقيق الإنتاج (**0 vulnerabilities**).
 - حارس كتالوج RLS أُصلح: 15 predicate مكررًا استُبدلت بفحوص مستقلة، وأضيفت قاعدة regression تمنع تكرار شرط `qual/with_check ILIKE` نفسه. هذه static/catalog evidence فقط وليست تشغيلًا لـRLS/pgTAP.
@@ -39,7 +48,7 @@
 
 - Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700), CodeQL [50528658719](https://github.com/NExB7R/EAH/actions/runs/50528658719), Invariants [50528658691](https://github.com/NExB7R/EAH/actions/runs/50528658691), Context Map [50528658732](https://github.com/NExB7R/EAH/actions/runs/50528658732), and Full Git History Secret Scan [50528658708](https://github.com/NExB7R/EAH/actions/runs/50528658708) all completed **SUCCESS** on this SHA.
 - Quality Gate completed TypeScript, ESLint, changed-file Prettier, Stylelint, Webpack build, QA fixture safety (60/60), QA DB-target guard (8/8), SQL scanner regression cases (11), SQL read-only source scan (27 files: 26 selected pgTAP + `rls-audit.sql`), full 34-test inventory/coverage guard, Vitest, production npm audit, Knip and jscpd successfully.
-- `security-boundary-catalog.test.sql` now contains **87 planned catalog assertions** (four newly added business-media checks). These are source assertions only; none were executed against a database. The actual RLS/pgTAP job is **SKIPPED**, and the companion job records **NOT RUN**. This is not an RLS pass.
+- `security-boundary-catalog.test.sql` now contains **107 planned catalog assertions** (four newly added business-media checks). These are source assertions only; none were executed against a database. The actual RLS/pgTAP job is **SKIPPED**, and the companion job records **NOT RUN**. This is not an RLS pass.
 - The QA DDL job is manual-only on `main`, requires four required Boolean acknowledgements defaulting to false, `EAH_RLS_TESTS_ENABLED=true`, and GitHub Environment `eah-qa-ddl`. The owner must configure required reviewers on that Environment. QA backup/restore and clean-install schema baseline remain unverified; QA SQL/catalog reads still fail connector authentication.
 - **Fresh read-only production check for `business_media`:** 0 rows, 0 duplicate published logo/cover groups; the image-sync trigger and published/non-QA public SELECT policy exist; the required partial unique index `business_media_one_published_primary_per_business` is absent. `anon` has no DML table grants, but `authenticated` still has INSERT/UPDATE/DELETE table grants; application code writes only through the verified admin/merchant server routes using the service-role client. The new catalog assertions deliberately fail this current target state until an approved QA migration establishes the index and removes the extra browser-role grants. No migration creating that index exists yet.
 - Supabase Advisors: **0 critical security/performance issues** and no health warnings at the queried threshold. Remaining warnings include 5 anon-executable SECURITY DEFINER functions, 43 authenticated-executable SECURITY DEFINER functions, 114 multiple-permissive-policy overlaps, and disabled leaked-password protection. The five anonymous functions were reviewed: the two admin booleans are used by PUBLIC-target RLS policies and return false with no UID; the follower-count and business-search RPCs are bounded public discovery functions with publication/QA filters. Do not blanket-revoke these grants. The 43 authenticated functions and policy overlaps still need per-function/table review.
@@ -130,7 +139,7 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - يتطلب `EAH_QA_ALLOWED_PROJECT_REF` و`SUPABASE_DB_URL` المطابقين لمشروع QA المنفصل. الحارس يرفض مشروع EAH الأساسي وأي وجهة غير مطابقة.
 - تسلسل CI يحتوي على 46 ملف SQL أمنيًا/تصحيحيًا لقاعدة لديها Schema التطبيق بالفعل؛ **ليس** clean-install baseline.
 - بعد إعادة التنظيم أصبح أمر pgTAP يشغّل 26 اختبار pgTAP فقط، كلها اجتازت فحصًا ساكنًا يمنع DML/DDL وتغيير الصلاحيات. ويفحص الحارس أيضًا `rls-audit.sql` قبل تشغيله.
-- على `main` الحالي يحتوي `security-boundary-catalog.test.sql` على 87 assertion كتالوجية عن السياسات والأدوار وgrants وRPCs؛ فرع PR #72 يضيف assertion إضافية. لا ينشئ أي صف تطبيقي.
+- على `main` الحالي يحتوي `security-boundary-catalog.test.sql` على 107 assertions كتالوجية عن السياسات والأدوار وgrants وRPCs؛ فرع PR #72 يضيف assertion إضافية. لا ينشئ أي صف تطبيقي.
 - جرى توحيد مساعد الرؤية إلى `private.is_public_non_qa_business(uuid)`. يجب إنشاء المساعد الخاص قبل ترحيلات parent/child التي تستخدمه؛ لا تُنشئ نسخة public منه.
 - سبعة اختبارات قديمة تكتب Fixtures أو تحاول DML تم استبعادها من المسار الآلي ووُسمت بأنها Legacy/Do Not Execute: `rls.test.sql`, `business-media-sync.test.sql`, `public-qa-fixture-boundary.test.sql`, `profiles-self-only-read.test.sql`, `start-chat-qa-boundary.test.sql`, `business-direct-read-role-boundary.test.sql`, `branch-location-qa-visibility.test.sql`.
 
