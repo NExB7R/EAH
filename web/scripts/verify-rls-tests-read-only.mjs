@@ -117,6 +117,21 @@ function lineAt(source, index) {
  * This is a conservative source guard, not a PostgreSQL parser or proof that
  * arbitrary SELECT functions are side-effect free.
  */
+const DUPLICATE_POLICY_PREDICATE =
+  /\b(qual|with_check)\s+ILIKE\s+'((?:[^']|'')*)'\s+AND\s+\1\s+ILIKE\s+'((?:[^']|'')*)'/gi;
+
+export function scanDuplicatePolicyCatalogPredicates(source) {
+  const findings = [];
+  for (const match of source.matchAll(DUPLICATE_POLICY_PREDICATE)) {
+    if (match[2].trim().toLowerCase() !== match[3].trim().toLowerCase()) continue;
+    findings.push({
+      line: lineAt(source, match.index),
+      statement: `duplicate ${match[1].toLowerCase()} ILIKE predicate: ${match[2]}`,
+    });
+  }
+  return findings;
+}
+
 export function scanSqlForMutations(source) {
   const { sql, error } = maskSqlCommentsAndLiterals(source);
   if (error) {
@@ -196,6 +211,11 @@ function main() {
 
     for (const item of scanSqlForMutations(source)) {
       violations.push({ file, ...item });
+    }
+    if (file === 'security-boundary-catalog.test.sql') {
+      for (const item of scanDuplicatePolicyCatalogPredicates(source)) {
+        violations.push({ file, ...item });
+      }
     }
   }
 
