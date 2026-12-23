@@ -22,6 +22,7 @@ function sha256(value) {
 
 function createFixture() {
   const migrationFiles = [{ path: MIGRATION_PATH, sha256: sha256(migrationBytes) }];
+  const sourceInventory = [{ path: MIGRATION_PATH, sha256: sha256(migrationBytes), disposition: 'apply' }];
   const manifest = {
     schema_version: 1,
     status: 'VERIFIED',
@@ -30,6 +31,8 @@ function createFixture() {
     source_commit: SOURCE_COMMIT,
     migration_files: migrationFiles,
     migration_inventory_sha256: sha256(JSON.stringify(migrationFiles)),
+    source_inventory: sourceInventory,
+    source_inventory_sha256: sha256(JSON.stringify(sourceInventory)),
     schema_file: 'schema.sql',
     schema_sha256: sha256(schemaBytes),
     restore_drill: {
@@ -59,6 +62,7 @@ function createFixture() {
     expectedManifestSha256: sha256(manifestBytes),
     readFile: (path) => files.get(path),
     evidencePaths: new Set([RESTORE_EVIDENCE, ACL_EVIDENCE]),
+    trackedSqlFiles: [MIGRATION_PATH],
     migrationChangesSinceBaseline: [],
   };
 }
@@ -140,6 +144,60 @@ test('rejects path traversal in migration inventory entries', () => {
   const fixture = createFixture();
   fixture.manifest.migration_files[0].path = '../../production.sql';
   assert.throws(() => validateQaSchemaBaseline(fixture), /invalid path or SHA-256/);
+});
+
+test('requires complete classification of every tracked migration-path SQL file', () => {
+  const fixture = createFixture();
+  fixture.trackedSqlFiles = [MIGRATION_PATH, 'docs/migrations/legacy.sql'];
+  assert.throws(() => validateQaSchemaBaseline(fixture), /does not cover every tracked/);
+});
+
+test('requires a reason for every source SQL file excluded from the bootstrap', () => {
+  const fixture = createFixture();
+  const excludedPath = 'docs/migrations/legacy.sql';
+  const excludedBytes = Buffer.from('select 2;\\n');
+  fixture.manifest.source_inventory.push({
+    path: excludedPath,
+    sha256: sha256(excludedBytes),
+    disposition: 'historical_one_off',
+    reason: 'Legacy one-off operation retained for historical traceability.',
+  });
+  fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
+  fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
+  fixture.trackedSqlFiles = [MIGRATION_PATH, excludedPath];
+  const originalRead = fixture.readFile;
+  fixture.readFile = (path) => path === excludedPath ? excludedBytes : originalRead(path);
+  delete fixture.manifest.source_inventory[1].reason;
+  fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
+  fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /documented classification reason/);
+});
+
+test('requires every source file marked apply to appear in the ordered bootstrap list', () => {
+  const fixture = createFixture();
+  const secondPath = 'docs/migrations/second.sql';
+  const secondBytes = Buffer.from('select 3;\\n');
+  fixture.manifest.source_inventory.push({
+    path: secondPath,
+    sha256: sha256(secondBytes),
+    disposition: 'apply',
+  });
+  fixture.manifest.source_inventory.sort((a, b) => a.path.localeCompare(b.path));
+  fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
+  fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
+  fixture.trackedSqlFiles = [MIGRATION_PATH, secondPath];
+  const originalRead = fixture.readFile;
+  fixture.readFile = (path) => path === secondPath ? secondBytes : originalRead(path);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /omits a source file classified as apply/);
+});
+
+test('rejects a source SQL file whose bytes differ from its classified hash', () => {
+  const fixture = createFixture();
+  fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed source') : schemaBytes;
+  assert.throws(() => validateQaSchemaBaseline(fixture), /changed after inventory/);
 });
 
 test('rejects migration source changes after the recorded baseline commit', () => {
