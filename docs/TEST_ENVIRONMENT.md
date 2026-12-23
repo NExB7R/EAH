@@ -5,6 +5,16 @@
 
 > **قرار أمني نافذ — 2026-12-19:** مشروع QA المستقل موجود باسم `eah-qa`، لكنه ليس بيئة اختبار جاهزة. لا Backup/Restore موثقة ولا schema baseline معتمدة؛ لذلك تبقى كل عمليات DB writes وMigrations وpgTAP متوقفة. ويُمنع إنشاء الحسابات والأنشطة والـFixtures الوهمية في أي مشروع، كما أُزيلت أدوات Seed/Cleanup/E2E.
 
+## تحديث QA ومطابقة صلاحيات الجداول الافتراضية — 23 ديسمبر 2026
+
+مشروع `eah-qa` نشط على PostgreSQL 17.12، لكن لا توجد فيه علاقات أو دوال EAH داخل `public` أو `private` ولا سجلات migrations للتطبيق. مخططات Supabase الداخلية المُدارة ما زالت موجودة. لا يوجد QA Backup/Restore أو clean-install Schema Baseline قابل لإعادة الإنشاء.
+
+فحص `pg_default_acl` للقراءة فقط وجد أن `postgres` يمنح أدوار المتصفح كل امتيازات الجدول الثمانية افتراضيًا في QA، بينما Production يمنحها فقط `MAINTAIN/TRUNCATE/TRIGGER`. عالج هذا الفرق في QA قبل إنشاء أول جدول تطبيق؛ لا تشغّل workflow الحالي لأنه يطبق DDL.
+
+Default ACL الخاصة بـ`supabase_admin` مُدارة من Supabase ولا يستطيع `postgres` تعديلها. لا توجد حاليًا جداول أو دوال عامة مملوكة لهذا الدور في أي من البيئتين؛ حافظ على الامتدادات والكائنات المُدارة خارج `public`. QA تفتقد `pgtap` و`fuzzystrmatch` وإصدار `supabase_vault` أحدث patch من Production؛ لم يتم تغيير أي امتداد.
+
+على المصدر `d1de9f8)، اختبار الكتالوج يخطط 111 assertion؛ Quality Gate وCodeQL وInvariants وContext Map وFull Git History Secret Scan نجحت. DB companion ما زال `NOT RUN` وRLS/pgTAP `SKIPPED`; لم تُنفذ assertions على قاعدة حية. لم تحدث أي grants أو defaults أو schema أو data أو extension تغييرات.
+
 ## إيقاف one-off تاريخي — 21 ديسمبر 2026
 
 ملف `docs/migrations/2026-09-25-normalize-profiles.sql` كان يحدّث بيانات ملفات شخصية ويضيف دورًا لمعرّف حساب اختبار ثابت. تم تحويله إلى stub يرفع استثناء، مع `END;` سليم. لا تُعد تشغيله، ولا يُعتبر جزءًا من clean-install bootstrap. اختبار `qa:test` يحرس هذا الملف مع ملفي التحقق وخمسة ملفات rollback (8 مسارات صريحة).

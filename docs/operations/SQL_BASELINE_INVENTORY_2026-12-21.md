@@ -4,6 +4,16 @@
 **Inventory commit:** `0dce3e02fb4ba24c5ea1a29318347dafe7b8c53d`  
 **Method:** complete recursive Git tree query (`truncated=false`); all tracked `.sql` paths counted and classified by repository path. Files were inspected read-only; no SQL was executed.
 
+## QA catalog and extension parity follow-up — 23 December 2026
+
+A read-only comparison of the isolated QA project and Production found that QA's `postgres` default ACL for future tables in `public` grants all eight table privileges to `anon` and `authenticated`; Production's corresponding default grants those browser roles only `MAINTAIN`, `TRUNCATE` and `TRIGGER`. QA therefore has a wider future-table default before any EAH relations exist there.
+
+Both projects also have the Supabase-managed `supabase_admin` default ACL. Supabase's current documentation says that this internal role's default privileges cannot be changed by `postgres`; the grants apply only to objects that role owns. The ownership audit found no public relations or public functions owned by `supabase_admin` in either project. Keep extensions/managed objects outside `public` and retain a catalog regression check for public ownership.
+
+QA does not currently have `pgtap` or `fuzzystrmatch`; Production has both. `supabase_vault` is 0.3.2 on QA and 0.3.1 on Production. This is inventory evidence only; no extension was installed, removed or upgraded. No database changes were made.
+
+The SQL inventory and schema-baseline conclusions below remain current as of their named commit: the repository does not yet contain a canonical clean-install migration chain, and the curated security migrations are not a bootstrap baseline.
+
 ## 1. Verified inventory
 
 | Classification | Files | Meaning |

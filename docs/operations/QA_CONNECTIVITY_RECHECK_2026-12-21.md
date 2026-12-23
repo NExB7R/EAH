@@ -83,7 +83,29 @@ Production migration history remains 104 recorded migrations, latest `2026121111
 - Supabase documents that GitHub-hosted runners are IPv4-only and recommends the shared Session Pooler for database access from those runners. This is a possible path around the owner's local TCP restriction, but a backup must not be uploaded as cleartext into this Public GitHub repository. A private or encrypted backup destination and separately scoped QA credentials must be arranged before using that route.
 - The QA project is currently empty of application objects, but the project recovery gate still requires a verified backup/restore procedure before any DDL or migration. The empty-state catalog snapshot is evidence of current state, not a restorable database backup.
 
-## 6. Safety disposition
+## 6. Read-only Default ACL and extension parity follow-up — 23 December 2026
+
+A fresh read-only Supabase integration query compared `pg_default_acl` and extension inventory in QA and Production:
+
+| Item | QA `eah-qa` | Production |
+|---|---|---|
+| PostgreSQL | 17.12 | 17.6.1 |
+| `postgres` default for new `public` tables to anon/authenticated | All eight table privileges | MAINTAIN, TRUNCATE, TRIGGER only |
+| `supabase_admin` default for new public tables | Internal all-privilege default | Same internal all-privilege default |
+| Public relations/functions owned by `supabase_admin` | None found | None found |
+| `pgtap` | Not installed | 1.3.3 in `extensions` |
+| `fuzzystrmatch` | Not installed | 1.2 in `extensions` |
+| `supabase_vault` | 0.3.2 | 0.3.1 |
+
+QA's `postgres` default is broader than Production for future application tables. QA has no EAH application relations/routines in `public` or `private` and no application migration records, so this is a bootstrap/future-object defect, not a current EAH table disclosure.
+
+The Supabase-managed `supabase_admin` defaults cannot be changed by `postgres`; those privileges matter only for objects that role owns. The read-only ownership checks found no public relations or functions owned by it in either project. Keep extensions and managed objects outside `public`; do not attempt an internal-role default-privilege revoke.
+
+No extension was installed/removed/upgraded. No default ACL, grant, schema, row, migration, backup, restore, secret, provider setting or deployment was changed. Source test commit `d1de9f8` preserves plan 111 and replaces the unsupported internal-default assertion with the public-owner check. Quality Gate [51386110962](https://github.com/NExB7R/EAH/actions/runs/51386110962), CodeQL [51386111017](https://github.com/NExB7R/EAH/actions/runs/51386111017), Invariants [51386110959](https://github.com/NExB7R/EAH/actions/runs/51386110959), Context Map [51386111048](https://github.com/NExB7R/EAH/actions/runs/51386111048), and Full Git History Secret Scan [51386111382](https://github.com/NExB7R/EAH/actions/runs/51386111382) succeeded. Database companion remained NOT RUN and RLS/pgTAP SKIPPED.
+
+Supabase Free projects do not receive automatic daily database backups. The existing `qa:backup:prelaunch` command is Production-only and is not a QA backup utility. No QA backup or restore drill exists. See the official [Supabase backups guide](https://supabase.com/docs/guides/platform/backups) and [CLI database dump reference](https://supabase.com/docs/reference/cli/supabase-db-dump).
+
+## 7. Safety disposition
 
 No SQL writes, extension installation, RLS changes, migration applications, test fixtures, accounts, activities, uploads, backups, restores, secret changes, plan/billing changes, network restrictions, Vercel settings or deployments occurred.
 
