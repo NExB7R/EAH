@@ -150,12 +150,18 @@ function readRepositoryFile(repositoryPath) {
 
 function postgresMajor(databaseUrl) {
   const result = spawnSync('psql', [
-    '--no-psqlrc', '--tuples-only', '--no-align', '--command', 'SHOW server_version_num;',
+    '--no-psqlrc',
+    '--tuples-only',
+    '--no-align',
+    '--dbname',
+    databaseUrl,
+    '--command',
+    'SHOW server_version_num;',
   ], {
     cwd: ROOT,
     encoding: 'utf8',
     maxBuffer: 1024 * 1024,
-    env: { ...process.env, PGDATABASE: databaseUrl, PGCONNECT_TIMEOUT: '15' },
+    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
   });
   if (result.error || result.status !== 0) {
     throw new Error('Could not read PostgreSQL server_version_num from isolated QA.');
