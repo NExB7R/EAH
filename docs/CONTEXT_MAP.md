@@ -358,7 +358,7 @@
 | `data/privacy.ts` | getMyPrivacySettings | — |
 | `data/promotion-status.ts` | isPromotionActive | True when an enabled, optional time-bounded placement is still active. |
 | `data/public-contacts.ts` | normalizePublicContactUrl, filterPublicContactMethods | Accept only absolute HTTP(S) URLs for links rendered in public pages. |
-| `data/published-business-pool.ts` | shouldIncludeQaFixturesInLocalDemo, QA_DISCOVERY_CACHE_VARIANT, getPublishedBusinessLimit, onlyPublishedBusinessRows, isQaFixtureBusinessSlug, … | QA fixtures may be shown only in a local development server after an explicit opt-in. |
+| `data/published-business-pool.ts` | shouldIncludeQaFixturesInLocalDemo, QA_DISCOVERY_CACHE_VARIANT, getPublishedBusinessLimit, onlyPublishedBusinessRows, isQaFixtureBusinessSlug, … | Synthetic/demo records are permanently excluded from every application runtime. |
 | `data/qa-preview-safety.ts` | disableQaPreviewBusinessActions, makeQaPreviewDetailReadOnly | — |
 | `data/query-result.ts` | requireSuccessfulQuery, requireSuccessfulCountQuery | — |
 | `data/referrals.ts` | getReferralStats, getReferralList | EAH — Referral Data |
@@ -376,7 +376,7 @@
 | `data/violation-stats.ts` | buildViolationStats | — |
 | `engagement.ts` | addPendingReview, getDueReview, markReviewDone, markInstallAccepted, isInstallAccepted | EAH — Engagement Tracking |
 | `fair-ranking.ts` | WEIGHTS, fairScore, fairOrder, fairOrderOffers | EAH — Fair Ranking Engine (2026) |
-| `features-shared.ts` | DEFAULT_FLAGS, applyLocalDemoHomeFeatures, FEATURE_META | EAH — Feature Flags (Shared — Client + Server) |
+| `features-shared.ts` | DEFAULT_FLAGS, FEATURE_META | EAH — Feature Flags (Shared — Client + Server) |
 | `features.ts` | getFeatureFlags, isFeatureEnabled | EAH — Feature Flags (Server reader) |
 | `hooks/use-distance.ts` | useDistance | EAH — useDistance |
 | `hooks/use-draft.ts` | useDraft | EAH — Draft persistence (localStorage, TTL 7d, versioned) |
