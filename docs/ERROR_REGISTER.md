@@ -11,7 +11,7 @@
 - **Required correction:** obtain IDs from the guarded UPDATE (for example, .select('id')), map only those rows back to their metadata, and run all subsequent counters/reactions/notifications only for the confirmed transitions. For durable once-only side effects, review an atomic transaction/outbox or database-side claim with explicit retry/error handling; do not treat a read-then-insert check as concurrency-safe.
 - **Verification limits:** source inspection only. No dedicated orders-expire unit test was found; existing orders-auto-core tests cover separate pure helpers. No runtime concurrency test, QA database behavior test, Production query or row write was performed. Any DB-backed concurrency validation remains blocked until isolated QA recovery/baseline and approval are complete.
 
-**Status: OPEN — SOURCE DEFECT IDENTIFIED; APPLICATION CODE NOT CHANGED.**
+**Source correction — 23 December 2026:** commit `4ca567bfc7735b12c8b5b3e35a5a53000b30d9d5` now captures the guarded UPDATE's returned IDs with `.select('id')` and limits all downstream expiry reactions, counters/suspension, merchant notifications and the return count to those confirmed transitions. A mocked race regression was added in `web/lib/data/orders-auto-core.test.ts` in commit `5946186ba6b138b474c673b95ab2ec2c18861bc2`. **Status: FIXED IN SOURCE — CI AND NEW REGRESSION EXECUTION PENDING; RUNTIME/DB CONCURRENCY NOT VERIFIED.** The remaining read-then-insert reaction check is not independently atomic, but a losing guarded update now exits before reaching it. No Production/QA rows or schemas were changed.
 
 ---
 
