@@ -44,18 +44,18 @@ The current global role-aware navigation is `FloatingCapsule` + `MenuDrawer`. Th
 
 ## 2.1 Single-maintainer workflow
 
-EAH is maintained by the owner with one primary AI coding assistant. Keep the workflow understandable without a second agent, paid orchestration service or unnecessary external tool.
+EAH is maintained by the owner with one primary AI coding assistant. Keep the workflow understandable, reviewable and safe for a single maintainer.
 
-- The owner is the product decision-maker and approves product trade-offs, sensitive operations and release decisions.
-- The AI assistant performs repository exploration, impact analysis, small code changes, tests, documentation and hand-off in the same working thread.
-- Start from the latest `main`, inspect the working tree and recent commits, then read the relevant source-of-truth files before editing.
-- Routine bug fixes, refactors, tests and documentation can proceed without repeated approval. Stop before Sacred files, schema/data changes, permission/security policy changes, dependency additions, secrets, destructive operations, paid resources or deployment.
-- Work in one reviewable task at a time. Prefer the smallest safe patch; do not combine an unrelated UI change with database/security changes.
-- When local tooling is unavailable, use GitHub Actions or repository inspection where valid. A skipped or unavailable test remains unverified; never replace it with an assumption.
-- The owner provides a screenshot or runs a manual step only when the task needs access to a real device, local environment or account permission the assistant does not have.
-- End every task with the exact SHA, changed files, tests and results, unverified parts, blockers and next single task. Update `SESSION_STATE.md` when verified status or the next safe task changes; add chronological evidence to `DEVLOG.md`, and add an `ERROR_REGISTER.md` entry for material defects or risks.
-
-This section implements the owner-confirmed direct-`main` operating mode in `AGENTS.md`; it does not override its safety or approval boundaries.
+- The owner is the product decision-maker and approves product trade-offs, sensitive operations, releases and any Production/database/provider mutation.
+- Normal work starts from the latest clean origin/develop. Create one short-lived feature/* or bugfix/* branch from develop, then open a PR back to develop.
+- Do not push routine changes directly to main or develop. main is the stable Production source and receives only owner-approved release PRs from develop or reviewed hotfix/* PRs.
+- An urgent Production fix starts from main as hotfix/*; after it is verified and merged, reconcile the same fix into develop.
+- Keep each PR focused. Require the applicable Quality Gate, CodeQL, Invariants, secret scan and UI checks on the exact head SHA. A PR is not approved merely because it was created.
+- Database/RLS/pgTAP checks must target the isolated QA Supabase project only. If QA backup/restore/schema baseline is not verified, database checks remain BLOCKED/SKIPPED; do not substitute Production.
+- A Git merge, Supabase migration and hosting deployment are separate operations. None authorizes another. Production deployment requires an exact approved main SHA and a separate owner request.
+- When local tooling is unavailable, use GitHub Actions or repository inspection where valid. A skipped or unavailable test remains unverified.
+- Use GitHub Actions for heavyweight builds rather than repeatedly running full builds on the owner's workstation.
+- End every task with the exact SHA, changed files, checks and results, unverified parts, blockers and one next safe task. Update SESSION_STATE.md, DEVLOG.md and ERROR_REGISTER.md when the evidence or operational state changes.
 
 ## 2.2 Automatic incident and knowledge capture
 
