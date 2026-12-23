@@ -81,7 +81,7 @@ function inspectSessionStateFreshness(root) {
           '--',
           '.',
           ':(exclude)AGENTS.md',
-        ':(exclude)docs/**',
+          ':(exclude)docs/**',
           ':(exclude)**/*.md',
           ':(exclude)LICENSE',
           ':(exclude).gitignore',

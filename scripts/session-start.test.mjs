@@ -94,7 +94,7 @@ test('ignores root AGENTS.md policy commits when computing source freshness', as
   const repo = await createRepository()
   t.after(() => rm(repo.root, { recursive: true, force: true }))
 
-  await writeFile(join(repo.root, 'AGENTS.md'), 'repository policy update\\n')
+  await writeFile(join(repo.root, 'AGENTS.md'), 'repository policy update\n')
   repo.run(['add', 'AGENTS.md'])
   repo.run(['commit', '--quiet', '-m', 'update repository policy'])
 
