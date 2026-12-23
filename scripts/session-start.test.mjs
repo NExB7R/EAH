@@ -90,6 +90,20 @@ test('accepts the legacy application/UI code checkpoint heading', async (t) => {
   assert.equal(state.sessionStateFreshness.commitsBehind, 0)
 })
 
+test('ignores root AGENTS.md policy commits when computing source freshness', async (t) => {
+  const repo = await createRepository()
+  t.after(() => rm(repo.root, { recursive: true, force: true }))
+
+  await writeFile(join(repo.root, 'AGENTS.md'), 'repository policy update\\n')
+  repo.run(['add', 'AGENTS.md'])
+  repo.run(['commit', '--quiet', '-m', 'update repository policy'])
+
+  const state = inspectRepository(repo.root)
+
+  assert.equal(state.sessionStateFreshness.status, 'current', JSON.stringify(state.sessionStateFreshness))
+  assert.equal(state.sessionStateFreshness.commitsBehind, 0)
+})
+
 test('warns when application commits are newer than the canonical session snapshot', async (t) => {
   const repo = await createRepository()
   t.after(() => rm(repo.root, { recursive: true, force: true }))
