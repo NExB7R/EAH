@@ -124,7 +124,7 @@ A successful encrypted export, decryption and valid checksums do not equal a suc
 
 ## 6. Fail-closed baseline verification before QA DDL
 
-The manual RLS/pgTAP job now runs `web/scripts/verify-qa-schema-baseline.mjs` after verifying the exact QA connection and installing the PostgreSQL client, but **before** creating pgTAP or applying any migration.
+The manual RLS/pgTAP job runs `web/scripts/verify-qa-schema-baseline.mjs` after verifying the exact QA connection and installing the PostgreSQL client, but **before any DDL**. After this read-only preflight succeeds, the job applies the pinned `schema.sql` baseline, applies the ordered `migration_files`, and only then enables pgTAP.
 
 The verifier requires all of the following:
 
@@ -140,7 +140,7 @@ The verifier requires all of the following:
 
 The offline regression suite is included in `npm run qa:test`. These tests validate guard logic only; they do not connect to Supabase, restore a database, execute DDL or establish an RLS/pgTAP pass.
 
-The DDL job does not maintain a second hardcoded migration list. After the read-only preflight succeeds, `--apply-migrations` re-runs the verifier and applies exactly `migration_files` from the pinned manifest, in manifest order, stopping on the first `psql` failure.
+The DDL job does not maintain a second hardcoded migration list. `--apply-schema` re-runs the verifier and applies only the fixed canonical `web/supabase/qa-baseline/schema.sql` file whose hash is pinned in the manifest. Then `--apply-migrations` re-runs the verifier and applies exactly `migration_files` from the pinned manifest, in manifest order, stopping on the first `psql` failure. pgTAP is installed only after both schema and migration steps succeed.
 
 ## References
 
