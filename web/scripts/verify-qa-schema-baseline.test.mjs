@@ -83,7 +83,7 @@ test('workflow verifies the canonical baseline before pgTAP or migration DDL', (
   assert.ok(baselineCommand > baselineNameStep, 'the baseline verifier must run inside its named step');
   assert.ok(extensionStep > baselineCommand, 'pgTAP must not be created before baseline verification');
   assert.ok(migrationStep > baselineCommand, 'migrations must not run before baseline verification');
-  assert.match(job.slice(baselineNameStep, extensionStep), /if: steps\\.database_guard\\.outputs\\.database_available == 'true'/);
+  assert.match(job.slice(baselineNameStep, extensionStep), /if: steps\.database_guard\.outputs\.database_available == 'true'/);
 });
 
 test('accepts an exact pinned QA schema baseline with restore and ACL evidence', () => {
