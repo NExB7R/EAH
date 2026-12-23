@@ -18,3 +18,17 @@
 - Exact-head Quality Gate, CodeQL, Invariants and Full Git History Secret Scan succeeded. Database companion and RLS/pgTAP remained SKIPPED; no database connection or mutation occurred.
 - Began one documentation reconciliation branch to remove stale direct-to-`main` instructions, retire the November workflow guide, route future Dependabot updates to `develop`, and clarify that public marketing launch is pending while Production already serves real users.
 - No QA/Production database, Vercel, secret, billing, domain, DNS, deployment, repository visibility or branch-protection settings were changed.
+
+
+## 2026-12-24 — Owner-approved Preview-only main and separate Production branch
+
+- Owner clarified the desired Vercel workflow: use a stable Preview from the long-lived main branch; keep Production behind a separate locked branch and an explicit release request.
+- Final branch/environment model: develop = QA integration; main = stable Vercel Preview source only; production-release = Vercel Production Branch.
+- Created production-release from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. The branch creation did not create a deployment or change the Production database.
+- Normal feature/bugfix flow: short-lived branches from develop, PR back to develop, isolated QA checks, then a reviewed develop-to-main PR to update the Preview.
+- Production flow: only after the owner explicitly requests a release, open a separate main-to-production-release PR. Its approved merge is the only normal Production deployment trigger. Hotfixes start from production-release and are reconciled to main and develop.
+- Target Vercel routing after all prerequisites pass: Dashboard Production Branch = production-release; source allow-list wildcard false, main true (Preview), production-release true (Production). The current web/vercel.json all-Git-deployments lock remains unchanged.
+- Fixed preview URL candidate: https://eah-git-main-eah-74a0.vercel.app. It remains unapproved until a READY Preview from main confirms routing after the Dashboard Production Branch is changed to production-release.
+- Vercel team eah-74a0 remains Hobby; no deployment was created because commercial eligibility and QA restore/schema/RLS plus QA-only Service Role/provenance remain unresolved.
+- Netlify remains retired from active source. Historical build incident reports remain in the archive; no external Netlify account/site setting was changed.
+- No Supabase SQL, DDL, DML, migration, Auth/Storage change, Vercel setting, deployment, secret, billing, domain, DNS or branch-protection setting was changed.
