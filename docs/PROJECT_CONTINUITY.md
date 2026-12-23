@@ -21,7 +21,7 @@ This is an engineering continuity checklist, not a legal will, account-transfer 
 - [ ] Name at least one trusted successor maintainer and a second recovery contact outside the primary developer account.
 - [ ] Ensure trusted maintainers have their own GitHub accounts, MFA and offline recovery methods. Never share one login.
 - [ ] Keep code, migrations, workflow definitions, architecture decisions and release evidence in version control.
-- [ ] Configure GitHub branch protection or repository rulesets for `main` and `develop`: require PRs, the exact required CI checks and no force-push/deletion. Confirm GitHub Free/plan limitations and the desired review requirement first. Both branches were reported unprotected and Rulesets empty on 24 December; this is documented but not technically enforced yet.
+- [ ] Configure GitHub branch protection or repository rulesets for `develop`, `main` and `production-release`: require PRs, exact required CI checks, no force-push/deletion, and explicit owner approval for `production-release`. The read-only inventory reported `main` and `develop` unprotected and Rulesets empty on 24 December; `production-release` was created afterward and its protection is also unverified.
 - [ ] Preserve Git history. Do not force-push or rewrite history as a routine correction.
 
 ## 3. Account and provider custody
@@ -75,7 +75,7 @@ Required future work:
 
 ## 7. Hosting, public release and spending
 
-- Public marketing launch is pending, but the owner confirms Production is already used with real users. Protect existing Production data and do not infer that the environment is disposable.
+- Public marketing launch is pending, but Production is already used with real users. Protect existing Production data. Branch model: `develop` = QA integration; `main` = stable Preview only; `production-release` = Vercel Production Branch.
 - A successful Vercel Preview is not Production-release authorization.
 - Vercel Hobby commercial-use eligibility remains a gate; the pause expiration is not a deployment instruction.
 - No paid plan, credit purchase, auto-recharge, domain/DNS change, public deployment, new storage provider or paid QA project without explicit owner approval.
