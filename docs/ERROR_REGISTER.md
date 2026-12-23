@@ -1,3 +1,17 @@
+## QA-BACKUP-WORKFLOW-CONTEXT-01 — 23 December 2026
+
+**Priority: P2 — FIXED IN SOURCE; FIRST WORKFLOW-FILE VALIDATION FAILED, CORRECTED BEFORE ANY BACKUP RUN.**
+
+- **Symptom:** the first QA backup workflow commit `29626448b3b2895176affd8d382454f7af2f6e3e` produced GitHub Actions workflow-file check `51394425747` with `failure` and no job payload. The manual backup workflow did not execute; no database connection was attempted and no backup was created.
+- **Root cause:** `runner.temp` was referenced in `jobs.backup.env`. GitHub's context-availability matrix does not allow the `runner` context in `jobs.<job_id>.env`; it is available in `jobs.<job_id>.steps[*].env`. See [GitHub Actions contexts reference](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts).
+- **Correction:** commit `79d5dee6bc72c40bfa6dc6a253375545f225d550` moved `EAH_QA_BACKUP_ROOT` to the export and cleanup steps' `env` blocks. The workflow-file validation failure no longer appeared on the corrected commit.
+- **Verification on corrected commit `79d5dee6`:** Quality Gate `51394623456` SUCCESS; CodeQL `51394623484` SUCCESS; Invariants `51394623379` SUCCESS; Full Git History Secret Scan `51394623258` SUCCESS. The workflow is manual-only and was not dispatched. The earlier source commit `29626448` also passed Quality Gate `51394428558` and Public UI Smoke `51394428608`.
+- **Safety boundary:** this was a workflow-definition validation error, not a database/backup failure. No secrets, Environment settings, database objects/data, backups, restores, or hosting settings were changed. RLS/pgTAP remains SKIPPED / NOT RUN.
+
+**Status: CLOSED — WORKFLOW CONTEXT CORRECTED; REAL QA BACKUP AND RESTORE DRILL STILL NOT VERIFIED.**
+
+---
+
 ## QA-BOOTSTRAP-ATTESTATION-GUARD-01 — 23 December 2026
 
 **Priority: P2 — OPEN / QA DDL SAFETY GATE IS HUMAN-ATTESTED, NOT ARTIFACT-VERIFIED. No database mutation performed.**

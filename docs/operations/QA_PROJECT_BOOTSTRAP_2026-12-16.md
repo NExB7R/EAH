@@ -201,3 +201,10 @@ Before dispatch, configure and review a dedicated GitHub Environment named `eah-
 The exporter intentionally excludes Supabase-managed Auth/Storage schemas and extension-owned schemas; it does not copy Storage object bytes, Edge Functions, project settings or Vault secrets. The earlier read-only inspection found no QA Auth users or Storage buckets/objects, but this does not make the export a full project backup. The manifest keeps `restore_drill` at `NOT_VERIFIED`.
 
 **Current status:** source/tooling only. The owner has not configured the environment or secrets, the workflow has not been dispatched, no encrypted backup artifact exists, and no restore drill has been performed. This does not authorize the QA DDL/RLS workflow.
+
+
+### CI verification and workflow context correction — 23 December 2026
+
+The QA exporter and tests added in `29626448` passed Quality Gate [51394428558](https://github.com/NExB7R/EAH/actions/runs/51394428558); Public UI Smoke [51394428608](https://github.com/NExB7R/EAH/actions/runs/51394428608) also completed successfully. The first workflow-file validation check `51394425747` failed before creating any jobs because `runner.temp` was used at job-level `env`. The GitHub context rules disallow the runner context there and permit it in step-level env; the correction is commit `79d5dee6`.
+
+On `79d5dee6`, Quality Gate [51394623456](https://github.com/NExB7R/EAH/actions/runs/51394623456), CodeQL [51394623484](https://github.com/NExB7R/EAH/actions/runs/51394623484), Invariants [51394623379](https://github.com/NExB7R/EAH/actions/runs/51394623379), and Full Git History Secret Scan [51394623258](https://github.com/NExB7R/EAH/actions/runs/51394623258) all succeeded. The workflow remains manual-only and has not been dispatched. No database connection, backup, restore, environment secret, reviewer, database permission or hosting setting was changed.

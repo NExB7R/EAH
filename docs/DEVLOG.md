@@ -1,3 +1,12 @@
+## 2026-12-23 — QA backup workflow context validation correction
+
+- The first workflow declaration commit `29626448` received GitHub workflow-file check `51394425747` as FAILED with no jobs; the manual workflow did not execute and no DB/backup operation occurred.
+- Root cause was use of `runner.temp` in job-level `env`. GitHub's context matrix excludes `runner` from `jobs.<job_id>.env` but permits it for step-level `env`. The value is now set only on the export and cleanup steps.
+- Corrected workflow commit: `79d5dee6bc72c40bfa6dc6a253375545f225d550`. Quality Gate [51394623456](https://github.com/NExB7R/EAH/actions/runs/51394623456), CodeQL [51394623484](https://github.com/NExB7R/EAH/actions/runs/51394623484), Invariants [51394623379](https://github.com/NExB7R/EAH/actions/runs/51394623379), and Full Git History Secret Scan [51394623258](https://github.com/NExB7R/EAH/actions/runs/51394623258) all SUCCESS. The original tooling commit [29626448](https://github.com/NExB7R/EAH/commit/29626448b3b2895176affd8d382454f7af2f6e3e) also passed Quality Gate [51394428558](https://github.com/NExB7R/EAH/actions/runs/51394428558) and Public UI Smoke [51394428608](https://github.com/NExB7R/EAH/actions/runs/51394428608).
+- The manual QA backup workflow remains undispatched. No environment secrets/reviewers were configured, no database connection attempted, no backup/restore performed, and no hosting/database setting changed.
+
+---
+
 ## 2026-12-23 — QA-only encrypted backup path added
 
 - Added `web/scripts/backup-qa.mjs` and regression tests. The exporter is hard-coded to QA Project Ref `qtuiklyvlboazwcgyvoz`, rejects Production/mismatched URLs, requires TLS and port 5432, verifies the live server is PostgreSQL 17, writes separate roles/schema/data dumps with private permissions, and records per-file SHA-256 in a manifest.

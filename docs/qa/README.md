@@ -233,3 +233,11 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - تنشئ roles/schema/data منفصلة، وManifest ببصمات SHA-256 وصلاحيات ملفات 0600 ومجلد 0700. يتم تشفير الأرشيف قبل رفع أي Artifact؛ المرفوع هو الملف المشفر وبصمة الأرشيف فقط، ومدة الاحتفاظ 7 أيام.
 - نسخة CLI لا تتضمن مخططات Auth وStorage المُدارة أو امتداداتها، ولا bytes الخاصة بالملفات أو Edge Functions أو إعدادات المشروع أو أسرار Vault. الفحص السابق سجل عدم وجود Auth users أو Storage buckets/objects في QA، لكن ذلك لا يجعل النسخة نسخة كاملة.
 - **لم تُنشأ نسخة بعد، ولم يُختبر Restore.** يجب إعداد ومراجعة Environment أولًا، ثم تشغيل النسخة يدويًا وحفظ Artifact المشفر خارج مدة الاحتفاظ قبل أي DDL. هذا لا يفتح بوابة migrations أو RLS/pgTAP تلقائيًا.
+
+
+### تحقق CI لأداة Backup QA — 23 ديسمبر 2026
+
+- Quality Gate على مصدر أداة النسخ `29626448`: [51394428558](https://github.com/NExB7R/EAH/actions/runs/51394428558) **SUCCESS**، ويشمل `qa:test` والحراس الثابتة والبناء.
+- تصحيح Workflow context على `79d5dee6`: Quality Gate [51394623456](https://github.com/NExB7R/EAH/actions/runs/51394623456)، CodeQL [51394623484](https://github.com/NExB7R/EAH/actions/runs/51394623484)، Invariants [51394623379](https://github.com/NExB7R/EAH/actions/runs/51394623379)، وSecret Scan [51394623258](https://github.com/NExB7R/EAH/actions/runs/51394623258) كلها **SUCCESS**.
+- حدث فشل تحقق Workflow أولي بسبب وضع `runner.temp` داخل job-level `env`; نُقل إلى step-level `env` في `79d5dee6` واختفى فشل ملف الـWorkflow. لم تُشغّل وظيفة النسخ نفسها.
+- RLS/pgTAP ما زالت **SKIPPED / NOT RUN**. لم تُنشأ نسخة QA ولم يُنفذ Restore drill، ولم تُضبط أي أسرار أو GitHub Environment.
