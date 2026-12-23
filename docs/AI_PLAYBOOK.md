@@ -24,12 +24,13 @@ git branch --show-current
 git log -1 --oneline
 \`\`\`
 
-بعد التأكد أن التعديلات المحلية مفهومة ومحفوظة، حدّث upstream ثم اسحب fast-forward فقط:
+بعد التأكد أن الشجرة نظيفة وأن التعديلات المحلية مفهومة ومحفوظة، حدّث upstream ثم انتقل إلى فرع التطوير واسحب fast-forward فقط. لا تستخدم main للتطوير اليومي:
 
 \`\`\`bash
 git fetch origin --prune
 git status -sb
-git pull --ff-only origin main
+git switch develop
+git pull --ff-only origin develop
 node scripts/session-start.mjs --check
 \`\`\`
 
