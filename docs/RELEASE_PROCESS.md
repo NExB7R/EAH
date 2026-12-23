@@ -55,7 +55,7 @@ No direct pushes to `develop`, `main` or `production-release`. Protect all three
 3. After QA acceptance, open `develop → main`. Merge it to update the stable Preview only.
 4. Review the exact commit on the fixed Preview branch URL. Confirm UI, mobile behavior, role journeys and user-facing Arabic release notes.
 5. Only when the owner explicitly requests Production release, open `main → production-release` with the exact code version, migration manifest, version bump and Arabic release summary.
-6. Merge the Production PR only after required branch protection, owner approval and database change approvals. Because `production-release` is the Vercel Production Branch, this merge triggers the Production deployment.
+6. Merge the Production PR only after required branch protection, owner approval and database change approvals. Because `production-release` is the Vercel Production Branch, the merge updates the release source only; it does not deploy. A separate explicit owner request is required for a manual Production deployment from the exact approved SHA.
 7. Verify the exact Production deployment and post-release smoke checks. Only then create the `vMAJOR.MINOR.PATCH` tag and publish the final user-facing release note.
 
 A failed/blocked/skipped check never counts as approval. Production and QA migrations are run separately and only after their own backup, target and approval checks.
