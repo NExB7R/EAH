@@ -191,8 +191,32 @@ try {
   }
 
   const orderMigration = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
-  if (!workflow.includes(orderMigration)) {
-    throw new Error('The validated server-only order migration is missing from the manual QA migration sequence.');
+  const orderMigrationFile = path.join(repositoryRoot, orderMigration);
+  const schemaBaselinePath = path.join(repositoryRoot, 'web/supabase/qa-baseline/manifest.json');
+  const migrationRunnerPath = path.join(scriptDirectory, 'verify-qa-schema-baseline.mjs');
+
+  try {
+    readFileSync(orderMigrationFile, 'utf8');
+  } catch {
+    throw new Error('The validated server-only order migration is missing from the repository.');
+  }
+
+  const migrationRunner = readFileSync(migrationRunnerPath, 'utf8');
+  if (
+    !migrationRunner.includes("migrations: manifest.migration_files") ||
+    !migrationRunner.includes("process.argv.includes('--apply-migrations')")
+  ) {
+    throw new Error('The QA migration runner must apply only the verified manifest migration inventory.');
+  }
+
+  const schemaBaseline = JSON.parse(readFileSync(schemaBaselinePath, 'utf8'));
+  if (schemaBaseline.status === 'VERIFIED') {
+    if (!Array.isArray(schemaBaseline.migration_files) ||
+      !schemaBaseline.migration_files.some((migration) => migration.path === orderMigration)) {
+      throw new Error('The validated server-only order migration is missing from the verified QA baseline inventory.');
+    }
+  } else if (schemaBaseline.status !== 'NOT_READY') {
+    throw new Error('The QA schema baseline must remain NOT_READY until its evidence is independently verified.');
   }
 
   process.stdout.write(
