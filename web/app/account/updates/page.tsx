@@ -7,9 +7,17 @@ import styles from './updates.module.css'
 export const dynamic = 'force-dynamic'
 
 const categoryLabels = {
-  feature: 'ميزة جديدة',
+  feature: 'جديد',
   improvement: 'تحسين',
   fix: 'إصلاح',
+  removal: 'إزالة',
+} as const
+
+const categoryStyles = {
+  feature: styles.categoryFeature,
+  improvement: styles.categoryImprovement,
+  fix: styles.categoryFix,
+  removal: styles.categoryRemoval,
 } as const
 
 export default async function AccountUpdatesPage() {
@@ -44,7 +52,7 @@ export default async function AccountUpdatesPage() {
               <li key={release.id} className={styles.releaseItem}>
                 <article className={styles.releaseCard}>
                   <div className={styles.meta}>
-                    <span className={styles.category}>{categoryLabels[release.category]}</span>
+                    <span className={`${styles.category} ${categoryStyles[release.category]}`}>{categoryLabels[release.category]}</span>
                     <span className={styles.version} dir="ltr">{release.version}</span>
                     {release.status === 'preview' && (
                       <span className={styles.previewBadge}>معاينة QA</span>
