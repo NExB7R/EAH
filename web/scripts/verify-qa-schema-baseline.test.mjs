@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import test from 'node:test';
+
+import {
+  EAH_QA_POSTGRES_MAJOR_VERSION,
+  EAH_QA_PROJECT_REF,
+  validateQaSchemaBaseline,
+} from './verify-qa-schema-baseline.mjs';
+
+const SOURCE_COMMIT = 'a'.repeat(40);
+const SCHEMA_PATH = 'web/supabase/qa-baseline/schema.sql';
+const MIGRATION_PATH = 'web/supabase/migrations/20261224000000_initial_schema.sql';
+const RESTORE_EVIDENCE = 'docs/operations/QA_RESTORE_DRILL_VERIFICATION.md';
+const ACL_EVIDENCE = 'docs/operations/QA_DEFAULT_ACL_VERIFICATION.md';
+const schemaBytes = Buffer.from('create schema if not exists public;\n');
+const migrationBytes = Buffer.from('select 1;\n');
+
+function sha256(value) {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+function createFixture() {
+  const migrationFiles = [{ path: MIGRATION_PATH, sha256: sha256(migrationBytes) }];
+  const manifest = {
+    schema_version: 1,
+    status: 'VERIFIED',
+    project_ref: EAH_QA_PROJECT_REF,
+    postgres_major_version: EAH_QA_POSTGRES_MAJOR_VERSION,
+    source_commit: SOURCE_COMMIT,
+    migration_files: migrationFiles,
+    migration_inventory_sha256: sha256(JSON.stringify(migrationFiles)),
+    schema_file: 'schema.sql',
+    schema_sha256: sha256(schemaBytes),
+    restore_drill: {
+      status: 'VERIFIED',
+      target_type: 'REMOTE_DISPOSABLE_POSTGRESQL_17',
+      postgres_major_version: EAH_QA_POSTGRES_MAJOR_VERSION,
+      verified_at: '2026-12-24T00:00:00.000Z',
+      evidence_path: RESTORE_EVIDENCE,
+    },
+    default_acl_review: {
+      status: 'VERIFIED',
+      verified_at: '2026-12-24T00:00:00.000Z',
+      evidence_path: ACL_EVIDENCE,
+    },
+  };
+  const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
+  const files = new Map([
+    [SCHEMA_PATH, schemaBytes],
+    [MIGRATION_PATH, migrationBytes],
+  ]);
+
+  return {
+    manifest,
+    manifestBytes,
+    projectRef: EAH_QA_PROJECT_REF,
+    postgresMajorVersion: EAH_QA_POSTGRES_MAJOR_VERSION,
+    expectedManifestSha256: sha256(manifestBytes),
+    readFile: (path) => files.get(path),
+    evidencePaths: new Set([RESTORE_EVIDENCE, ACL_EVIDENCE]),
+    migrationChangesSinceBaseline: [],
+  };
+}
+
+test('accepts an exact pinned QA schema baseline with restore and ACL evidence', () => {
+  const result = validateQaSchemaBaseline(createFixture());
+  assert.equal(result.projectRef, EAH_QA_PROJECT_REF);
+  assert.equal(result.postgresMajorVersion, 17);
+  assert.equal(result.schemaSha256, sha256(schemaBytes));
+  assert.equal(result.migrationCount, 1);
+});
+
+test('rejects an absent manifest', () => {
+  assert.throws(() => validateQaSchemaBaseline({}), /manifest is missing or invalid/);
+});
+
+test('rejects a NOT_READY baseline', () => {
+  const fixture = createFixture();
+  fixture.manifest.status = 'NOT_READY';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /NOT_READY/);
+});
+
+test('rejects any project other than the exact isolated EAH QA project', () => {
+  const fixture = createFixture();
+  fixture.projectRef = 'abcdefghijabcdefghij';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /exact isolated EAH QA project/);
+});
+
+test('rejects a non-PostgreSQL-17 target or baseline', () => {
+  const fixture = createFixture();
+  fixture.postgresMajorVersion = 16;
+  assert.throws(() => validateQaSchemaBaseline(fixture), /requires PostgreSQL 17/);
+});
+
+test('requires a verified remote disposable PostgreSQL 17 restore drill', () => {
+  const fixture = createFixture();
+  fixture.manifest.restore_drill.status = 'NOT_VERIFIED';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /restore drill must be VERIFIED/);
+});
+
+test('requires a verified QA default ACL review', () => {
+  const fixture = createFixture();
+  fixture.manifest.default_acl_review.status = 'NOT_VERIFIED';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /default ACL review must be VERIFIED/);
+});
+
+test('rejects a missing external manifest hash pin', () => {
+  const fixture = createFixture();
+  fixture.expectedManifestSha256 = '';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /does not pin the reviewed manifest/);
+});
+
+test('rejects manifest changes that are not reflected in the external hash pin', () => {
+  const fixture = createFixture();
+  fixture.manifest.source_commit = 'b'.repeat(40);
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\n');
+  assert.throws(() => validateQaSchemaBaseline(fixture), /does not pin the reviewed manifest/);
+});
+
+test('rejects schema bytes that differ from the manifest hash', () => {
+  const fixture = createFixture();
+  fixture.readFile = (path) => path === SCHEMA_PATH ? Buffer.from('changed schema') : migrationBytes;
+  assert.throws(() => validateQaSchemaBaseline(fixture), /does not match the manifest SHA-256/);
+});
+
+test('rejects a migration file whose contents changed after baseline creation', () => {
+  const fixture = createFixture();
+  fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed migration') : schemaBytes;
+  assert.throws(() => validateQaSchemaBaseline(fixture), /changed after the canonical baseline/);
+});
+
+test('rejects a tampered migration inventory digest', () => {
+  const fixture = createFixture();
+  fixture.manifest.migration_inventory_sha256 = '0'.repeat(64);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /inventory digest does not match/);
+});
+
+test('rejects path traversal in migration inventory entries', () => {
+  const fixture = createFixture();
+  fixture.manifest.migration_files[0].path = '../../production.sql';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /invalid path or SHA-256/);
+});
+
+test('rejects migration source changes after the recorded baseline commit', () => {
+  const fixture = createFixture();
+  fixture.migrationChangesSinceBaseline = ['web/supabase/migrations/20261225000000_new_policy.sql'];
+  assert.throws(() => validateQaSchemaBaseline(fixture), /Migration source changed after the QA baseline commit/);
+});
+
+test('requires tracked restore and ACL evidence files', () => {
+  const fixture = createFixture();
+  fixture.evidencePaths = new Set([RESTORE_EVIDENCE]);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /evidence file is missing/);
+});
