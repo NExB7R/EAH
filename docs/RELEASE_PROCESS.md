@@ -25,7 +25,7 @@
 
 **Current infrastructure gap:** QA is ACTIVE_HEALTHY but currently has no public application tables and no applied migrations. Its encrypted backup passed integrity verification, but restore and a canonical clean-install schema baseline are not verified. Do not deploy data-backed Preview or run RLS/pgTAP until QA is bootstrapped and verified.
 
-Production currently has 104 recorded migrations and existing application tables. The latest read-only inventory showed one profile, 50 business rows and 10 offer rows; the prior read-only classification identified the 50 business rows as synthetic/demo-prefixed. Do not infer that the system has launched or use Production as a substitute QA target. Preserve all current data until a separately approved recovery/cleanup plan exists.
+Production currently has 104 recorded migrations and existing application tables. The latest read-only inventory showed one profile, 50 business rows and 10 offer rows; a prior read-only classification identified the 50 business rows as synthetic/demo-prefixed. The owner has clarified that Production is already used with real users while public marketing launch is still pending. Treat the environment and every existing row, account, Storage object and audit record as live operational data. Do not infer that the entire database is synthetic, and do not bulk-delete records based on prefixes. Any exact-record cleanup requires a separately approved classification, backup and recovery plan. Production is never a substitute QA target.
 
 ## 3. Git branch rules
 
