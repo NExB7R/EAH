@@ -3,11 +3,11 @@
 **NOT READY for the first real activity.**
 
 - **Release model — 24 December:** `main` is the stable Production source branch; `develop` is the QA/Preview integration branch. The `develop` branch was created from the current `main` after the latest source CI completed successfully. Feature/hotfix work must use PRs; do not push feature work directly to `main`.
-- **Vercel:** only intended host. Team `eah-74a0` remains Hobby, project is currently source-locked by `web/vercel.json`, and no current Preview is active. Intended Vercel Production Branch is `main`; `develop` alone may auto-deploy to Preview after plan eligibility, QA readiness and Dashboard verification. Production deployment is manual from an explicitly approved `main` SHA.
+- **Vercel:** only intended host. Team `eah-74a0` remains Hobby; project is source-locked by `web/vercel.json`. No Preview is active. Intended Production Branch is `main`; `develop` alone may auto-deploy to Preview after all gates pass. Production deployment is manual from an approved `main` SHA.
 - **GitHub verification:** latest source commit `afa6dac19ae825702ee6922717aa8dbe2089698f` passed Quality Gate, Public UI Smoke, CodeQL, Context Map, Full Git History Secret Scan and Invariants. Database security companion remains NOT RUN and RLS/pgTAP remains SKIPPED because QA has no app schema.
 - **Supabase QA:** `eah-qa` ref `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY but has zero public tables and zero migrations. The QA encrypted backup passed checksum verification; remote restore and canonical baseline remain NOT VERIFIED.
 - **Supabase Production:** ref `npmpiivmdksdirrumbmt`, 104 migrations applied. Preserve existing rows and objects; no production test, fake account, cleanup or migration is authorized.
-- **Release-note feature:** Production has an empty `public.release_notes` table with an RLS read policy, but `authenticated` currently lacks table SELECT privilege; the table is absent from QA. Its source migration/bootstrap and grants must be reconciled and tested before the app feature is connected.
+- **Release-note feature:** Draft PR #81 adds an authenticated Arabic updates page and user-approved PWA update prompt using a source-controlled QA/published catalogue. It is not merged into `develop` yet. The legacy Supabase `public.release_notes` table is not used; QA lacks the table and Production's authenticated SELECT privilege is missing.
 - **PWA updates:** current service worker uses `skipWaiting: true`; it applies worker updates without a deliberate user prompt. A safe update-available prompt with user-controlled reload is a pending feature; do not treat current PWA update behavior as accepted.
 - **No first real activity yet.** Security/migration drift and complete create → publish → search/detail role testing remain open. No database write, deployment, secret edit, billing or DNS change occurred.
 
@@ -17,32 +17,19 @@ See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA b
 
 ---
 
-# Hosting migration decision gates — 13 December 2026
+# Hosting and release gates — current model (24 December 2026)
 
-## P1 blockers before Vercel use
-
-- [ ] Resolve Vercel Hobby non-commercial restriction for EAH: obtain written Vercel confirmation or separately approved commercial-compatible plan/provider. No automatic upgrade/spend. Do not treat 15 Dec unpause as eligibility approval.
-- [ ] Resolve Vercel Function 4.5 MB request-body incompatibility with the current 5–10 MB upload APIs. Design and test signed direct upload to the approved S3-compatible storage target or an explicitly accepted compressed-size contract; preserve order HMAC proof/authenticated media and ownership.
-- [ ] Establish isolated non-production Supabase QA project and dedicated Preview credentials. Never use the primary EAH project or Production Service Role key in Preview.
-- [ ] Verify Vercel dashboard Root Directory (`web/`), Git auto-deploy and Deploy Hooks are disabled, deployment protection, ignored build step, Cron inventory and environment scopes. Source-level locks have not been proven live.
-- [ ] On isolated QA, test order/image/audio/comment/business uploads, auth/roles, Range playback, CSP/Supabase cookies, and browser manifest/Service Worker behavior.
-
-## Hosting cost/policy comparison
-
-- Vercel Hobby: personal/non-commercial only under current Vercel Terms/Fair Use; not an approved EAH commercial production plan without written confirmation.
-- Netlify Free: officially allows commercial use within 300 monthly credits and has no automatic recharge; exhaustion may pause the site. Current credits must be inspected before public release.
-- No provider plan upgrade, credit purchase, auto-recharge, DNS change or public launch without owner approval.
-
-## Reviewed technical compatibility notes
-
-- Request-body caps: business-image flows now pre-compress files over 3.75 MiB to WebP, with API file cap 4 MiB / multipart 4.25 MiB and CI pass (147 Vitest files / 838 tests); Vercel runtime upload remains untested. Order attachments 5 MiB, comment images up to 5 MiB and AI transcription/voice up to 10 MiB still exceed or can exceed the 4.5 MB Vercel Function request cap. Avatar 3 MiB is likely below. Verify authenticated streaming response playback separately.
-- The 20 MiB Beta requires 4 GB Performance memory and cannot be treated as a Hobby workaround (Hobby max 2 GB).
-- Keep `middleware.ts` until a tested Next.js 16 Proxy migration preserves Edge-dependent CSP/Supabase behavior and Netlify compatibility.
-- `web/.env.example` has a stale Netlify URL placeholder. Correct in a future app-source commit, not this docs-only commit.
+- Vercel is the only intended host. The team remains Hobby; commercial eligibility is unresolved. No Preview or Production deployment is enabled.
+- `main` is the Production source branch; `develop` is the isolated QA/Preview integration branch. Feature and bugfix PRs target `develop`; approved `develop → main` PRs are the release path. Production deployment remains manual from an exact approved SHA.
+- `web/vercel.json` keeps Git deployments globally disabled. Before Preview, set Dashboard Production Branch to `main`, verify Root Directory `web/`, SSO and environment scopes, and enable `develop` only via the branch-specific deployment rule.
+- Supabase QA `qtuiklyvlboazwcgyvoz` is active but has zero application tables and migrations. Restore and clean-install baseline are NOT VERIFIED; RLS/pgTAP is SKIPPED. No migration or test write may target Production.
+- GitHub inventory on 24 December: `main` and `develop` are both unprotected and repository Rulesets are empty. The owner must enable PR/review/required-check protections; the connected tool does not expose a branch-protection write action.
+- The former hosting integration was removed from source and dependencies. Its account/site was not disabled by source cleanup; historical incidents remain archived.
+- Vercel Function request-body compatibility remains a separate technical blocker for order attachments (5 MiB), comment images (up to 5 MiB) and audio/AI requests (up to 10 MiB) against the documented 4.5 MB Function request limit. Review direct-upload architecture before release.
+- Keep `middleware.ts` until a tested Next.js Proxy migration preserves CSP, Supabase session refresh and protected-route behavior.
 
 ---
 
----
 
 # EAH — قائمة اعتماد الإطلاق
 
@@ -103,35 +90,14 @@ See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA b
 - [ ] الزائر/المشتري/البايع المالك/البايع غير المالك/الحساب المقيد تم اختبارهم.
 - [ ] لا أرقام خاصة أو معلومات حسابات أو مسودات في HTML/JSON-LD/cache العام.
 
-### 5. الاستضافة والنقل من Netlify إلى Vercel
+### 5. بيئة QA والإطلاق
 
-> **قرار المالك:** لا Production أو رابط عام أو DNS أو promotion على أي مزود دون طلب صريح منفصل. موعد عودة Vercel المتوقع **15 ديسمبر 2026 الساعة 00:00 بتوقيت القاهرة** هو فحص Usage والحالة فقط، وليس إذن Preview أو Deploy أو Migration.
+- [ ] لا Preview لفرع `develop` قبل خطة Vercel المسموح بها تجاريًا أو موافقة مكتوبة، واستعادة QA، وإثبات المخطط الأساسي، وإصلاح الصلاحيات الافتراضية، واكتمال RLS/pgTAP.
+- [ ] Vercel Production Branch = `main`، وجذر المشروع `web/`، وSSO وحماية المعاينة مفعّلان.
+- [ ] بعد إغلاق البوابات فقط، اسمح بفرع `develop` وحده بالنشر Preview، مع إبقاء `main` يدويًا وكل الفروع الأخرى مستبعدة.
+- [ ] راجع أسرار Preview وتأكد أنها تخص QA فقط. لا تنسخ Production URL أو Service Role إلى Preview.
+- [ ] اختبر الواجهة، رحلات الأدوار، الرفع، PWA وتنبيه التحديث على QA قبل اعتماد الإصدار.
 
-**Netlify — الحالة الموثقة حتى 13 ديسمبر**
-- [x] سجل المالك يؤكد Branch Deploy خاصًا من `main`، Build ID `6b1dbd9292c0f358d66a3b11` وDeploy ID `6b1dbd9292c0f358d66a3b13`، وNext.js build نجح. الـSHA الدقيق غير موجود في السجل.
-- [x] إعداد المستودع `netlify.toml` يحدد `web/` ويوقف سياقي `production` و`deploy-preview`.
-- [x] إعدادات المالك المؤكدة: `netlify-prod-lock` كفرع Production الخامل، `main` كفرع QA، الموقع Private/only-you، وPR previews متوقفة.
-- [ ] تحقق بصري/تشغيلي من المتصفح: manifest، Service Worker، الاستجابة والتحميل، تسجيل الدخول، صلاحيات الأدوار والرفع. Build success لا يغلق هذه الاختبارات.
-- [ ] إعادة قراءة Netlify Usage/Activity قبل أي Build آخر؛ لا تكرر Builds لمجرد فحص ملفات لا تغيّر التطبيق.
-
-**Vercel — الحالة الموثقة حتى 13 ديسمبر**
-- [x] `web/vercel.json` يعلن `git.deploymentEnabled=false` و`github.enabled=false` في المصدر.
-- [ ] **مانع تحقق P1:** آخر Vercel Deployment بتاريخ 14 نوفمبر يسبق Commit القفلين في 5 ديسمبر؛ لذلك لم تُثبت فعاليتهما على مشروع Vercel. قبل أي push/event بعد رفع الإيقاف، تحقق من Dashboard أن Root Directory=`web/` وأن Git auto-deploy وDeploy Hooks معطلان. لا تنشئ Deployment تجريبيًا.
-- [x] المشروع `eah` على Hobby، وواجهة API أعادت `live=false`. أحدث Deployment مسترجع Production READY بتاريخ 14 نوفمبر 2026؛ لا يوجد Deployment أحدث في السجل الذي تمت مراجعته.
-- [x] توثيق حادثة Deployment quota التاريخية منفصلًا عن إيقاف Fluid Active CPU الحالي.
-- [ ] بعد 15 ديسمبر 00:00: أعد قراءة حالة الإيقاف وكل عدادات Usage/limits؛ لا تنشئ Deployment.
-- [ ] راجع Dashboard يدويًا: Root Directory = `web/`، Node/build/install settings، Ignored Build Step، Deployment Protection، Cron configuration.
-- [ ] عالج مانع الأسرار: جرد 13 ديسمبر أظهر أن `SUPABASE_SERVICE_ROLE_KEY` يستهدف Production وPreview وDevelopment. لا Preview قبل مشروع Supabase QA مستقل ومفتاح QA منفصل. لم تُقرأ أي قيمة سرية.
-- [ ] راجع قيمة/نطاق `NEXT_PUBLIC_SITE_URL` بسرية؛ التطبيق يعطيها أولوية على متغيرات Vercel النظامية.
-- [ ] قرار واعتماد سلوك QA fixtures: السماح الحالي للمشتري/البايع مربوط بمضيف Netlify الخاص؛ يظل مغلقًا على Vercel إلى أن تتوفر قاعدة QA معزولة.
-- [ ] أثبت حماية عدد Deployments وFunction Active CPU من بيانات Usage الفعلية، لا من الافتراضات. لا CLI deploy أو Preview أو redeploy أو Deploy Hook للاختبار.
-- [ ] اختبر middleware/nonce CSP، Supabase cookie refresh، manifest وService Worker في معاينة خاصة بعد حل العزل وموافقة المالك.
-
-**المتبقي قبل النقل**
-- [ ] قاعدة QA مستقلة معزولة، واختبارات RLS/pgTAP/الأدوار تحت anon وauthenticated وservice_role.
-- [ ] تحقق من المتغيرات اللازمة لكل Runtime دون نسخ Production secrets.
-- [ ] خطة rollback للكود وخطة مستقلة لاستعادة قاعدة البيانات.
-- [ ] لا تغيير DNS أو alias أو custom domain أو Promotion أو Production حتى يطلب المالك ذلك صراحة.
 
 ## P1 — جودة تجربة الإطلاق
 
