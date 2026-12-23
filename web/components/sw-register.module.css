@@ -1,0 +1,119 @@
+.prompt {
+  position: fixed;
+  z-index: 120;
+  inset-inline: 16px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: grid;
+  width: min(520px, calc(100% - 32px));
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-inline: auto;
+  padding: 14px;
+  border: 1px solid var(--gold-line);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--gold-soft), transparent 58%),
+    var(--surface-gradient-soft);
+  box-shadow: 0 18px 52px rgba(0, 0, 0, 0.42);
+  color: var(--text-primary);
+  direction: rtl;
+}
+
+.icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--gold-line);
+  border-radius: 14px;
+  background: var(--gold-soft);
+  color: var(--gold-light);
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.copy strong {
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.copy span {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  min-height: 42px;
+  border-radius: 12px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 850;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease),
+    opacity var(--motion-fast) var(--ease);
+}
+
+.primary {
+  border: 1px solid var(--gold-line);
+  background: var(--gold-light);
+  color: #211406;
+}
+
+.secondary {
+  border: 1px solid var(--purple-line);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (min-width: 640px) {
+  .prompt {
+    inset-inline-start: auto;
+    width: min(500px, calc(100% - 48px));
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary {
+    transition: none;
+  }
+}

@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 }
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
-  const session = await getUserSession()
-  if (!session) redirect('/auth?next=/account')
-
   const pathname = (await headers()).get('x-pathname') ?? '/account'
+  const safeNext = pathname.startsWith('/account') ? pathname : '/account'
+  const session = await getUserSession()
+  if (!session) redirect(`/auth?next=${encodeURIComponent(safeNext)}`)
   const { role } = await getRoleContext()
   const redirectTo = getRedirectForRole(role, pathname)
   if (redirectTo) redirect(redirectTo)
