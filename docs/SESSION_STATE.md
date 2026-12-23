@@ -36,7 +36,7 @@
 - Third-party Preview secrets for Cloudinary, OpenRouter, Upstash and Turnstile exist in Vercel metadata, but QA account/value provenance has not been verified. Treat them as UNVERIFIED; never print or copy secret values.
 - **Dashboard target:** Production Branch = production-release; stable Preview branch = main. Root Directory must be web/. SSO/deployment protection and the stable main branch URL need verification.
 - **Source lock:** web/vercel.json still sets git.deploymentEnabled=false. Do not change it until a commercially eligible plan/written permission, QA restore/schema/RLS, QA-only credential provenance, Dashboard routing and branch protection are all verified.
-- Target branch allow-list after all gates: wildcard false, main true, production-release true. No Preview or Production deployment was created during this reconciliation.
+- Target branch allow-list after all gates: wildcard false, main true, production-release false. Only main can trigger Preview; production-release remains the configured Production Branch but is deployed manually from an exact owner-approved SHA. No Preview or Production deployment was created during this reconciliation.
 - Candidate fixed Preview URL: https://eah-git-main-eah-74a0.vercel.app. It is routing-ambiguous in historical deployment metadata until Dashboard Production Branch is production-release and a READY Preview from main confirms its target. Do not circulate yet.
 - Hobby is restricted to personal/non-commercial use under Vercel's current terms. EAH has real-user operations and planned ads/paid packages; no EAH deployment on Hobby without written provider approval for this exact use or an owner-approved eligible plan. No upgrade/card/billing/credit action is authorized.
 
