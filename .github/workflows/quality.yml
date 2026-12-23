@@ -9,7 +9,7 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - '**'
       - '!docs/**'
@@ -19,7 +19,7 @@ on:
       - '!.gitignore'
       - '!web/scripts/ignore-vercel-build.sh'
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - '**'
       - '!docs/**'
@@ -486,7 +486,7 @@ jobs:
     name: Database security tests NOT RUN — QA database not enabled
     runs-on: ubuntu-latest
     if: >-
-      ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+      ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
         && !(github.event_name == 'workflow_dispatch'
           && inputs.confirm_qa_schema_changes == true
           && inputs.confirm_qa_backup_restore == true
