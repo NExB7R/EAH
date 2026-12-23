@@ -14,6 +14,7 @@ const SOURCE_PREFIXES = ['docs/migrations/', 'web/supabase/migrations/'];
 const EVIDENCE_PREFIX = 'docs/operations/';
 const SHA256 = /^[a-f0-9]{64}$/;
 const COMMIT_SHA = /^[a-f0-9]{40}$/;
+const SOURCE_DISPOSITIONS = new Set(['apply', 'historical_one_off', 'retired_stub', 'superseded', 'non_schema', 'not_applicable']);
 
 function digest(value) {
   return createHash('sha256').update(value).digest('hex');
@@ -50,6 +51,7 @@ export function validateQaSchemaBaseline({
   expectedManifestSha256,
   readFile,
   evidencePaths = new Set(),
+  trackedSqlFiles = [],
   migrationChangesSinceBaseline = [],
 } = {}) {
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
@@ -81,10 +83,57 @@ export function validateQaSchemaBaseline({
   if (typeof manifest.source_commit !== 'string' || !COMMIT_SHA.test(manifest.source_commit)) {
     throw new Error('The QA baseline must identify its exact source commit.');
   }
+  if (!Array.isArray(manifest.source_inventory) || manifest.source_inventory.length === 0) {
+    throw new Error('The canonical QA baseline must classify every tracked migration-path SQL file.');
+  }
+  if (!SHA256.test(manifest.source_inventory_sha256 || '')
+    || digest(JSON.stringify(manifest.source_inventory)) !== manifest.source_inventory_sha256) {
+    throw new Error('The canonical QA source inventory digest does not match the manifest.');
+  }
+  if (!Array.isArray(trackedSqlFiles)) {
+    throw new Error('The tracked migration-path SQL file inventory is required.');
+  }
+
+  const sourceInventoryByPath = new Map();
+  let previousSourcePath = '';
+  for (const source of manifest.source_inventory) {
+    if (!source || typeof source !== 'object' || Array.isArray(source)
+      || !safePath(source.path, SOURCE_PREFIXES, '.sql')
+      || !SHA256.test(source.sha256 || '')
+      || !SOURCE_DISPOSITIONS.has(source.disposition)) {
+      throw new Error('The QA source inventory contains an invalid path, digest or disposition.');
+    }
+    if (sourceInventoryByPath.has(source.path)) {
+      throw new Error('The QA source inventory contains a duplicate path.');
+    }
+    if (previousSourcePath && source.path.localeCompare(previousSourcePath) <= 0) {
+      throw new Error('The QA source inventory must be sorted by path for deterministic verification.');
+    }
+    previousSourcePath = source.path;
+    if (source.disposition !== 'apply'
+      && (typeof source.reason !== 'string' || source.reason.trim().length < 20)) {
+      throw new Error('Every excluded SQL source file requires a documented classification reason.');
+    }
+    const bytes = readFile(source.path);
+    if (!Buffer.isBuffer(bytes) || bytes.length === 0) {
+      throw new Error('A classified QA SQL source file is missing or empty: ' + source.path);
+    }
+    if (digest(bytes) !== source.sha256) {
+      throw new Error('A classified QA SQL source file changed after inventory: ' + source.path);
+    }
+    sourceInventoryByPath.set(source.path, source);
+  }
+
+  const actualTrackedPaths = [...new Set(trackedSqlFiles)].sort();
+  const classifiedPaths = [...sourceInventoryByPath.keys()].sort();
+  if (actualTrackedPaths.length !== classifiedPaths.length
+    || actualTrackedPaths.some((path, index) => path !== classifiedPaths[index])) {
+    throw new Error('The source inventory does not cover every tracked migration-path SQL file exactly once.');
+  }
+
   if (!Array.isArray(manifest.migration_files) || manifest.migration_files.length === 0) {
     throw new Error('The QA baseline must contain a non-empty ordered migration inventory.');
   }
-
   const seen = new Set();
   for (const migration of manifest.migration_files) {
     if (!migration || typeof migration !== 'object' || Array.isArray(migration)
@@ -93,13 +142,16 @@ export function validateQaSchemaBaseline({
     }
     if (seen.has(migration.path)) throw new Error('The QA migration inventory contains a duplicate path.');
     seen.add(migration.path);
-    const bytes = readFile(migration.path);
-    if (!Buffer.isBuffer(bytes) || bytes.length === 0) {
-      throw new Error('A pinned QA migration file is missing or empty: ' + migration.path);
+    const source = sourceInventoryByPath.get(migration.path);
+    if (!source || source.disposition !== 'apply' || source.sha256 !== migration.sha256) {
+      throw new Error('The ordered bootstrap migration list must exactly match source files classified as apply.');
     }
-    if (digest(bytes) !== migration.sha256) {
-      throw new Error('A QA migration changed after the canonical baseline was recorded: ' + migration.path);
-    }
+  }
+  const applyPaths = [...sourceInventoryByPath.values()]
+    .filter((source) => source.disposition === 'apply')
+    .map((source) => source.path);
+  if (seen.size !== applyPaths.length || applyPaths.some((path) => !seen.has(path))) {
+    throw new Error('The ordered bootstrap migration list omits a source file classified as apply.');
   }
 
   if (!SHA256.test(manifest.migration_inventory_sha256 || '')
@@ -171,6 +223,21 @@ function postgresMajor(databaseUrl) {
   return Math.floor(version / 10000);
 }
 
+function trackedMigrationSqlFiles() {
+  const result = spawnSync('git', ['ls-files', '-z', '--', 'docs/migrations', 'web/supabase/migrations'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 4 * 1024 * 1024,
+  });
+  if (result.error || result.status !== 0) {
+    throw new Error('Could not enumerate tracked migration-path SQL files.');
+  }
+  return String(result.stdout || '')
+    .split('\\0')
+    .filter((path) => path.endsWith('.sql'))
+    .sort();
+}
+
 function migrationDiff(sourceCommit) {
   const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', sourceCommit, 'HEAD'], {
     cwd: ROOT, encoding: 'utf8',
@@ -218,6 +285,7 @@ function main() {
     expectedManifestSha256: process.env.EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256,
     readFile: readRepositoryFile,
     evidencePaths,
+    trackedSqlFiles: trackedMigrationSqlFiles(),
     migrationChangesSinceBaseline: migrationDiff(manifest.source_commit),
   });
 
