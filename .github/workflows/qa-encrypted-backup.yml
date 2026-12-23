@@ -30,7 +30,6 @@ jobs:
       EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
       EAH_QA_BACKUP_AGE_RECIPIENT: ${{ secrets.EAH_QA_BACKUP_AGE_RECIPIENT }}
       EAH_QA_BACKUP_CONFIRMATION: ${{ inputs.confirmation }}
-      EAH_QA_BACKUP_ROOT: ${{ runner.temp }}/eah-qa-backups
 
     steps:
       - name: Validate explicit confirmation and QA-only secrets
@@ -73,6 +72,8 @@ jobs:
           sudo apt-get install --no-install-recommends -y age postgresql-client
 
       - name: Create guarded QA-only database export
+        env:
+          EAH_QA_BACKUP_ROOT: ${{ runner.temp }}/eah-qa-backups
         run: |
           set -euo pipefail
           umask 077
@@ -135,6 +136,8 @@ jobs:
 
       - name: Remove plaintext and temporary QA backup files
         if: always()
+        env:
+          EAH_QA_BACKUP_ROOT: ${{ runner.temp }}/eah-qa-backups
         run: |
           set +e
           rm -rf "$EAH_QA_BACKUP_ROOT"
