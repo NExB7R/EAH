@@ -1,3 +1,11 @@
+## 2026-12-23 — QA backup owner runbook
+
+- Added docs/operations/QA_BACKUP_AND_RESTORE.md with a terminal-first sequence to create the local age private key, configure the dedicated GitHub Environment and required reviewer, set the two Environment secrets through stdin, dispatch the QA-only export, download the encrypted artifact, verify checksums and decrypt locally.
+- The runbook documents that the GitHub Environment must be created and reviewed by the owner. It contains no DB URL or key value. It explicitly keeps the restore drill as NOT VERIFIED and prohibits dispatching the schema-mutation workflow until the restore and baseline gates are met.
+- No Environment, secret, backup, restore, DB connection, provider setting or deployment was changed.
+
+---
+
 ## 2026-12-23 — QA backup data export exclusions completed
 
 - Tightened the QA-only data dump exclusions to include `storage.buckets_analytics` alongside `storage.buckets_vectors` and `storage.vector_indexes`, following current Supabase restore guidance.

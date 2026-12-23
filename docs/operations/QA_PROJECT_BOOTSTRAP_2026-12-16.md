@@ -214,3 +214,8 @@ The data-only dump explicitly excludes Supabase-managed Storage vector/analytics
 ### QA backup exclusion update and CI — 23 December 2026
 
 The data-only export now also explicitly excludes `storage.buckets_analytics` alongside `storage.buckets_vectors` and `storage.vector_indexes`. Commit `a4f4849e` passed Quality Gate [51396091019](https://github.com/NExB7R/EAH/actions/runs/51396091019), CodeQL [51396090925](https://github.com/NExB7R/EAH/actions/runs/51396090925), Invariants [51396090867](https://github.com/NExB7R/EAH/actions/runs/51396090867), Context Map [51396090918](https://github.com/NExB7R/EAH/actions/runs/51396090918), and Full Git History Secret Scan [51396090939](https://github.com/NExB7R/EAH/actions/runs/51396090939). The RLS/pgTAP job remains **SKIPPED** and the database companion records **NOT RUN**. The backup workflow remains undispatched; no QA backup or restore drill exists.
+
+
+### Owner setup instructions — 23 December 2026
+
+The precise manual sequence for age-key creation, the dedicated eah-qa-backup Environment, hidden-input secret transfer using gh secret set --env, manual workflow dispatch and local artifact integrity/decryption is maintained in [QA_BACKUP_AND_RESTORE.md](QA_BACKUP_AND_RESTORE.md). No credential or secret value is stored in Git. This runbook is an instruction only: the owner has not configured the Environment or dispatched the backup workflow.
