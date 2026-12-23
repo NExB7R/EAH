@@ -74,14 +74,16 @@ test('workflow verifies the canonical baseline before pgTAP or migration DDL', (
     workflow.indexOf('  rls-tests:'),
     workflow.indexOf('  database-tests-not-configured:'),
   );
-  const baselineStep = job.indexOf('node scripts/verify-qa-schema-baseline.mjs');
+  const baselineNameStep = job.indexOf('name: Verify canonical QA schema baseline');
+  const baselineCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs');
   const extensionStep = job.indexOf('Enable pgTAP on test database');
   const migrationStep = job.indexOf('Apply reviewed migrations to test database only');
 
-  assert.ok(baselineStep >= 0, 'the QA DDL job must execute the baseline verifier');
-  assert.ok(extensionStep > baselineStep, 'pgTAP must not be created before baseline verification');
-  assert.ok(migrationStep > baselineStep, 'migrations must not run before baseline verification');
-  assert.match(job.slice(baselineStep, extensionStep), /if: steps\\.database_guard\\.outputs\\.database_available == 'true'/);
+  assert.ok(baselineNameStep >= 0, 'the QA DDL job must define the baseline verifier step');
+  assert.ok(baselineCommand > baselineNameStep, 'the baseline verifier must run inside its named step');
+  assert.ok(extensionStep > baselineCommand, 'pgTAP must not be created before baseline verification');
+  assert.ok(migrationStep > baselineCommand, 'migrations must not run before baseline verification');
+  assert.match(job.slice(baselineNameStep, extensionStep), /if: steps\\.database_guard\\.outputs\\.database_available == 'true'/);
 });
 
 test('accepts an exact pinned QA schema baseline with restore and ACL evidence', () => {
