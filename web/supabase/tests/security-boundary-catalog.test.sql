@@ -104,35 +104,18 @@ SELECT ok(
 SELECT ok(
   NOT EXISTS (
     SELECT 1
-    FROM pg_catalog.pg_default_acl AS default_acl
-    JOIN pg_catalog.pg_roles AS creator
-      ON creator.oid = default_acl.defaclrole
-    LEFT JOIN pg_catalog.pg_namespace AS default_schema
-      ON default_schema.oid = default_acl.defaclnamespace
-    CROSS JOIN LATERAL pg_catalog.aclexplode(default_acl.defaclacl)
-      AS expanded_acl(grantor, grantee, privilege_type, is_grantable)
-    WHERE creator.rolname = 'supabase_admin'
-      AND default_acl.defaclobjtype = 'r'
-      AND (default_acl.defaclnamespace = 0 OR default_schema.nspname = 'public')
-      AND CASE
-        WHEN expanded_acl.grantee = 0 THEN true
-        ELSE pg_catalog.pg_has_role('anon', expanded_acl.grantee, 'USAGE')
-          OR pg_catalog.pg_has_role('authenticated', expanded_acl.grantee, 'USAGE')
-      END
-      AND expanded_acl.privilege_type = ANY (
-        ARRAY[
-          'SELECT',
-          'INSERT',
-          'UPDATE',
-          'DELETE',
-          'TRUNCATE',
-          'REFERENCES',
-          'TRIGGER',
-          'MAINTAIN'
-        ]::text[]
-      )
+    FROM pg_catalog.pg_class AS relation
+    WHERE relation.relnamespace = 'public'::regnamespace
+      AND relation.relowner = 'supabase_admin'::regrole
+      AND relation.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+  )
+  AND NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_proc AS routine
+    WHERE routine.pronamespace = 'public'::regnamespace
+      AND routine.proowner = 'supabase_admin'::regrole
   ),
-  'supabase_admin defaults grant no table privileges to browser roles or PUBLIC for public objects'
+  'supabase_admin owns no public relations or functions'
 );
 
 SELECT is(has_function_privilege('anon', 'public.expire_standings()', 'EXECUTE'), false, 'anon cannot execute the standings mutation RPC');

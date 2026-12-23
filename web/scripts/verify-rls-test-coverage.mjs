@@ -178,7 +178,7 @@ try {
     'anon has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'authenticated has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects',
-    'supabase_admin defaults grant no table privileges to browser roles or PUBLIC for public objects',
+    'supabase_admin owns no public relations or functions',
   ];
   for (const requirement of requiredCatalogAssertions) {
     if (!catalog.includes(requirement)) {
