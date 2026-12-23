@@ -197,7 +197,13 @@ export function applyQaMigrations({ databaseUrl, migrations, runPsql = spawnSync
     }
 
     process.stdout.write(
-      \`Applying pinned QA migration \${index + 1}/\${migrations.length}: \${migration.path}\\n\`,
+      'Applying pinned QA migration '
+        + (index + 1)
+        + '/'
+        + migrations.length
+        + ': '
+        + migration.path
+        + '\n',
     );
     const result = runPsql('psql', [
       '--no-psqlrc',
