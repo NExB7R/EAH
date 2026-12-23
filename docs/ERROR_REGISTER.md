@@ -1,4 +1,22 @@
 
+## HOST-VERCEL-PREVIEW-ENV-SCOPE-DRIFT-01 — 23 December 2026
+
+**Priority: P1 — OPEN / PREVIEW CREDENTIAL PROVENANCE AND SCOPE REVIEW.**
+
+- **Evidence:** a read-only Vercel environment metadata inventory (`decrypt=false`) confirms the core QA Preview settings `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `EAH_QA_ALLOWED_PROJECT_REF`. Preview additionally has records for `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_CLOUD_NAME`, `OPENROUTER_API_KEY`, `UPSTASH_REDIS_REST_TOKEN`, `UPSTASH_REDIS_REST_URL`, `TURNSTILE_SECRET_KEY` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; `NEXT_PUBLIC_APP_VERSION` is scoped to Development/Preview/Production.
+- The Cloudinary, OpenRouter, Upstash and Turnstile integration variable names also have Production-scoped records. No value was decrypted or compared, so there is **no evidence that the Preview values equal Production values**, and no confirmed credential leak. Their QA-specific provider/account/project provenance and actual need remain unverified.
+- `SUPABASE_SERVICE_ROLE_KEY` is currently Production-scoped only and absent from Preview. This matches the fail-closed error on Preview deployment `dpl_J2NPHp7iXMPSMPNETHB7xFXnWSgk` at `assertVercelPreviewServiceRoleKeyIsConfigured`; do not solve it by copying the Production key.
+- **Required action:** before any separately authorized Preview, the owner must verify each Preview integration value and provider/account/project in the secure Vercel UI, confirm it is QA-specific and necessary, and explicitly approve any removal/change. Add a distinct QA Service Role key only after backup/restore and schema-baseline gates. No environment values were decrypted, edited, copied or deleted in this review.
+
+## DB-START-CHAT-PARENT-ELIGIBILITY-TOCTOU-01 — 23 December 2026
+
+**Priority: P2 — OPEN / SOURCE-ONLY CONCURRENCY HARDENING GAP; NOT A LIVE-PRODUCTION REMEDIATION CLAIM.**
+
+- **Scope:** reviewed staged migrations `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` and `20261216123000_make_start_chat_idempotent_under_concurrency.sql`. Their current `start_chat` body checks that the business is published and its slug is not a demo/QA prefix, then creates/reuses the chat and inserts the message. The eligibility read does not lock the parent `businesses` row.
+- **Risk:** a concurrent transaction could unpublish the business or change its slug to a QA/demo prefix after the eligibility check but before the chat/message writes. The unique chat constraint and `ON CONFLICT` path solve duplicate first-contact creation; they do not serialize parent eligibility changes.
+- **Remediation:** add a parent-row `SELECT ... FOR SHARE` (or equivalent explicit shared row lock) while validating publication and slug, then add catalog coverage and a real concurrency/behavior test on the complete isolated QA schema. Do not edit/apply database migrations against Production; the QA baseline and recovery gates still block execution.
+- **Verification:** source inspection only on GitHub main `18fe3caf`; the migration sequence is unapplied, QA has zero application tables and zero migration records, and no database function was invoked. No data, permission, environment or hosting setting changed.
+
 ## 2026-12-22 clarification — Partner invitation state transitions
 
 The precise live distinction is recorded above: accept already checks pending but lacks an atomic lock/conditional update; reject lacks both the pending check and row lock. The original summary wording that both omitted the pending-state check was too broad. The reviewed source migration hardens both paths. No database action was performed.
@@ -290,6 +308,9 @@ The precise live distinction is recorded above: accept already checks pending bu
 
 ## HOST-VERCEL-PREVIEW-SERVICE-ROLE-SCOPE-01 — 2026-12-15
 
+**Priority: P1 — HISTORICAL FINDING / SUPERSEDED BY 23 DECEMBER 2026 READ-ONLY METADATA RECHECK.**
+
+- **Historical note:** the 15 December inventory reported `SUPABASE_SERVICE_ROLE_KEY` in Production, Preview and Development. The 23 December inventory now shows this key in Production only, absent from Preview and Development. The current missing-Preview-key failure is tracked in `HOST-VERCEL-PREVIEW-ENV-SCOPE-DRIFT-01`; preserve this entry as the history of the earlier scope state.
 **Priority: P1 — OPEN / PREVIEW AND DEVELOPMENT ISOLATION BLOCKER.**
 
 - Read-only Vercel metadata lists `SUPABASE_SERVICE_ROLE_KEY` for Production, Preview and Development. No secret value was decrypted or compared, so the inventory does not prove whether the three records contain the same or different values.

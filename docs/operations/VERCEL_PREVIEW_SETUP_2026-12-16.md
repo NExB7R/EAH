@@ -57,21 +57,26 @@ The connected project API does not currently prove the Dashboard Root Directory 
 
 The Vercel environment inventory was inspected without decrypting secret values.
 
-**Preview currently has:**
+**Core QA database variables in Preview:**
 - `NEXT_PUBLIC_SUPABASE_URL` pointing to the dedicated `eah-qa` project.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for QA.
 - `EAH_QA_ALLOWED_PROJECT_REF=qtuiklyvlboazwcgyvoz`.
 
+**Additional Preview-scope records confirmed on 23 December 2026:**
+- Secret integration variables: `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_CLOUD_NAME`, `OPENROUTER_API_KEY`, `UPSTASH_REDIS_REST_TOKEN`, `UPSTASH_REDIS_REST_URL` and `TURNSTILE_SECRET_KEY`.
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` has a Development/Preview scope record; `NEXT_PUBLIC_APP_VERSION` is scoped to Development/Preview/Production.
+- The Cloudinary, OpenRouter, Upstash and Turnstile integration variable names also have Production-scoped records. No values were decrypted or compared; this neither proves that values are equal nor proves that they are different. Treat their QA-specific provider/account/project provenance as **unverified**, not as a confirmed leak. Owner review in the secure Vercel UI is required before Preview authorization.
+
 **Preview does not have:**
 - QA-only `SUPABASE_SERVICE_ROLE_KEY`. A fresh environment metadata query confirmed the key is Production-scoped only. Add a QA key directly from `eah-qa` to Preview scope only after QA bootstrap and approval. Never paste it into chat/Git and never copy the Production key.
 
-**Production-only Supabase values:**
+**Production-target Supabase variable records (separate from the QA Preview records):**
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `NEXT_PUBLIC_SITE_URL`
 
-Preview records for Cloudinary, Upstash, Turnstile and OpenRouter exist, but their values were not compared. Treat those integrations as unverified for QA until each Preview value is confirmed safe and dedicated.
+The 23 December inventory supersedes any earlier statement that Preview has only the three QA database variables. No third-party value was decrypted, edited, copied or deleted.
 
 ## 6. Application-side safety already present
 

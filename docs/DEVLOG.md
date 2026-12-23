@@ -1,3 +1,13 @@
+## 2026-12-23 — Preview environment scope audit and chat eligibility review
+
+- Rechecked GitHub main: review base `18fe3caf8eab9658172e2a41e14d0df24b978c2e`; the 24 commits after source/tooling checkpoint `09de07a5598f142d89c23afc35bb077eada4bdd4` are documentation-only. The last owner-confirmed local checkpoint `b4f560748e8761eaa04d5775dd797aa548339992` is 31 commits behind this review base.
+- Read-only Vercel metadata review (`decrypt=false`) confirmed Preview has the QA Supabase URL/publishable key/ref plus Cloudinary, OpenRouter, Upstash and Turnstile integration records; `NEXT_PUBLIC_APP_VERSION` is shared across Development/Preview/Production. Those integration variable names also have Production records. No environment values were decrypted or compared, so provider provenance and value equality are unknown; this is not a confirmed leak. `SUPABASE_SERVICE_ROLE_KEY` is Production-only and absent from Preview, matching the existing fail-closed Preview build error. No deployment, environment edit or credential copy occurred.
+- Rechecked isolated Supabase QA: project remains ACTIVE_HEALTHY but has zero application tables in `public`/`private` and zero migration records. No backup/restore or canonical baseline was created.
+- Reviewed the staged `start_chat` function in `20261211115000` and `20261216123000`: publication and non-QA slug validation are present in source, and concurrent first-contact reuse is idempotent, but the parent business row is not locked during eligibility validation. Recorded a P2 source-only TOCTOU follow-up; no SQL was executed and the migrations remain unapplied.
+- Updated the canonical session state, Error Register, security/hosting instructions and release checklist to correct stale scope claims and preserve the new review evidence. Documentation-only changes; no application code, database, secrets, provider settings, billing, DNS or deployments changed.
+
+---
+
 ## 2026-12-22 — Cross-role mobile UX and public discovery verification
 
 - Consolidated responsive refinements across the admin workspace, seller workflows and insights, buyer account/loyalty/preferences, and public discovery/business-detail surfaces. The reviewed source span includes commits `0e140586` through `b388c586`; the latest application source checkpoint is `b388c586ae4e3687a281c096c96cd61e2f26b387`.

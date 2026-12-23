@@ -6,13 +6,17 @@ The primary EAH project is ACTIVE_HEALTHY on PostgreSQL 17.6.1.166. Read-only ca
 |---|---|---|
 | Direct `businesses` read | `businesses_public_select` applies to `anon, authenticated` and checks only `is_published = true`. Selected-column grants exist for both roles. A read-only count found **50 published QA/demo-prefixed businesses**. | `20261211120000_restrict_direct_business_reads_to_public_anon.sql` makes the public row policy anon-only and excludes all three QA/demo prefixes while retaining separate owner/admin policies. |
 | Chat/message writes | `authenticated` retains direct INSERT/UPDATE privileges on `chats` and `messages`; permissive participant policies leave direct write paths outside the validated RPC contract. Counts were 0 rows in both tables at the check. | `20261216122000_make_chat_writes_rpc_only.sql` revokes browser-role INSERT/UPDATE; `20261211115000` and `20261216123000` harden parent checks and chat idempotency. |
-| `start_chat` RPC | Current body checks publication only and uses SELECT-then-INSERT; missing QA/demo prefixes and concurrency-safe reuse. | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` plus `20261216123000_make_start_chat_idempotent_under_concurrency.sql`. |
+| `start_chat` RPC | Current Production body checks publication only and uses SELECT-then-INSERT; missing QA/demo prefixes and concurrency-safe reuse. | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` plus `20261216123000_make_start_chat_idempotent_under_concurrency.sql` add the published/non-QA guard and idempotent reuse, but the staged source still does not lock the parent business row during eligibility validation; add `FOR SHARE` in a follow-up migration. |
 | `request_promo_post` RPC | Requires a registered account and owner match but lacks the published/non-QA parent rule. | `docs/migrations/2026-12-02-public-search-definer-hardening.sql`. |
 | `reply_to_review` RPC | Current body does not require approved review state, single reply, or published non-QA parent. | `docs/migrations/2026-12-02-public-search-definer-hardening.sql`. |
 | `review_promo_post` RPC | Replayed approval can extend an active subscription again because UPDATE does not require pending status. | `20261216120000_make_promo_post_review_transition_idempotent.sql` uses a pending-only state transition before granting the 15-day extension. |
 | Partner invitations | Accept/reject functions read pending rows without `FOR UPDATE` and update by ID without a pending-state condition. | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` adds row locks and guarded state transitions. |
 
 The public search RPC itself does exclude the three QA/demo prefixes, and the public follower-count functions return counts only for published non-QA parents with bounded inputs. That does **not** close direct `businesses` table reads; both access paths must be reviewed independently.
+
+### Staged-source follow-up — `start_chat` parent-row race (23 December 2026)
+
+The latest staged `start_chat` definition now filters published non-QA businesses and handles concurrent first-contact reuse, but its parent eligibility query does not take a shared row lock. A concurrent unpublish or slug change to a QA/demo prefix can race between the check and the chat/message writes. This is a **source-only P2 follow-up**, not a claim that the correction is live in Production: both migrations remain unapplied. Add a parent-row `FOR SHARE` lock and verify the behavior on the complete isolated QA baseline before treating the path as hardened. No database function was invoked.
 
 ### Conditional private-schema API exposure
 
