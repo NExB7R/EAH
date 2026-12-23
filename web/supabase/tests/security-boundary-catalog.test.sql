@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(107);
+SELECT plan(111);
 -- Public parent rows are readable only through the anon-scoped, non-QA policy;
 -- authenticated owners/admins retain their separate policy, not blanket public row access.
 SELECT ok(
@@ -28,6 +28,103 @@ SELECT ok(
   'future anonymous parent-table access remains scoped to published non-QA rows'
 );
 RESET ROLE;
+
+-- Existing and future public relations must not inherit elevated browser privileges.
+-- Check effective grants, including PUBLIC and inherited role memberships.
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_class AS relation
+    JOIN pg_catalog.pg_namespace AS relation_schema
+      ON relation_schema.oid = relation.relnamespace
+    WHERE relation_schema.nspname = 'public'
+      AND relation.relkind IN ('r', 'p')
+      AND (
+        has_table_privilege('anon', relation.oid, 'MAINTAIN')
+        OR has_table_privilege('anon', relation.oid, 'TRUNCATE')
+        OR has_table_privilege('anon', relation.oid, 'TRIGGER')
+        OR has_table_privilege('anon', relation.oid, 'REFERENCES')
+      )
+  ),
+  'anon has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_class AS relation
+    JOIN pg_catalog.pg_namespace AS relation_schema
+      ON relation_schema.oid = relation.relnamespace
+    WHERE relation_schema.nspname = 'public'
+      AND relation.relkind IN ('r', 'p')
+      AND (
+        has_table_privilege('authenticated', relation.oid, 'MAINTAIN')
+        OR has_table_privilege('authenticated', relation.oid, 'TRUNCATE')
+        OR has_table_privilege('authenticated', relation.oid, 'TRIGGER')
+        OR has_table_privilege('authenticated', relation.oid, 'REFERENCES')
+      )
+  ),
+  'authenticated has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_default_acl AS default_acl
+    JOIN pg_catalog.pg_roles AS creator
+      ON creator.oid = default_acl.defaclrole
+    LEFT JOIN pg_catalog.pg_namespace AS default_schema
+      ON default_schema.oid = default_acl.defaclnamespace
+    CROSS JOIN LATERAL pg_catalog.aclexplode(default_acl.defaclacl)
+      AS expanded_acl(grantor, grantee, privilege_type, is_grantable)
+    WHERE creator.rolname = 'postgres'
+      AND default_acl.defaclobjtype = 'r'
+      AND (default_acl.defaclnamespace = 0 OR default_schema.nspname = 'public')
+      AND CASE
+        WHEN expanded_acl.grantee = 0 THEN true
+        ELSE pg_catalog.pg_has_role('anon', expanded_acl.grantee, 'USAGE')
+          OR pg_catalog.pg_has_role('authenticated', expanded_acl.grantee, 'USAGE')
+      END
+      AND expanded_acl.privilege_type = ANY (
+        ARRAY['MAINTAIN', 'TRUNCATE', 'TRIGGER', 'REFERENCES']::text[]
+      )
+  ),
+  'postgres defaults grant no elevated table privileges to browser roles or PUBLIC for public objects'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_default_acl AS default_acl
+    JOIN pg_catalog.pg_roles AS creator
+      ON creator.oid = default_acl.defaclrole
+    LEFT JOIN pg_catalog.pg_namespace AS default_schema
+      ON default_schema.oid = default_acl.defaclnamespace
+    CROSS JOIN LATERAL pg_catalog.aclexplode(default_acl.defaclacl)
+      AS expanded_acl(grantor, grantee, privilege_type, is_grantable)
+    WHERE creator.rolname = 'supabase_admin'
+      AND default_acl.defaclobjtype = 'r'
+      AND (default_acl.defaclnamespace = 0 OR default_schema.nspname = 'public')
+      AND CASE
+        WHEN expanded_acl.grantee = 0 THEN true
+        ELSE pg_catalog.pg_has_role('anon', expanded_acl.grantee, 'USAGE')
+          OR pg_catalog.pg_has_role('authenticated', expanded_acl.grantee, 'USAGE')
+      END
+      AND expanded_acl.privilege_type = ANY (
+        ARRAY[
+          'SELECT',
+          'INSERT',
+          'UPDATE',
+          'DELETE',
+          'TRUNCATE',
+          'REFERENCES',
+          'TRIGGER',
+          'MAINTAIN'
+        ]::text[]
+      )
+  ),
+  'supabase_admin defaults grant no table privileges to browser roles or PUBLIC for public objects'
+);
 
 SELECT is(has_function_privilege('anon', 'public.expire_standings()', 'EXECUTE'), false, 'anon cannot execute the standings mutation RPC');
 SELECT is(has_function_privilege('authenticated', 'public.expire_standings()', 'EXECUTE'), false, 'authenticated cannot execute the standings mutation RPC');
