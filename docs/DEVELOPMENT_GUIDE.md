@@ -163,7 +163,7 @@ The dated Vercel quota, environment-variable and deployment observations from 13
 
 ### Production release authorization
 
-Vercel is the only approved hosting target. The source keeps automatic Git deployments disabled. Intended routing is `production-release` = Vercel Production Branch and `main` = the sole stable Preview branch, after commercial eligibility, QA recovery/schema and Dashboard checks pass. The stable branch URL is expected to be `https://eah-git-main-eah-74a0.vercel.app`, but must not be circulated until a READY Preview proves the routing. Production changes only through an owner-approved PR merge into `production-release`.
+Vercel is the only approved hosting target. The source keeps automatic Git deployments disabled. Intended routing is `production-release` = Vercel Production Branch and `main` = the sole stable Preview branch, after commercial eligibility, QA recovery/schema and Dashboard checks pass. The stable branch URL is expected to be `https://eah-git-main-eah-74a0.vercel.app`, but must not be circulated until a READY Preview proves the routing. Production source changes only through an owner-approved PR merge into `production-release`; the resulting SHA is deployed manually only after a separate explicit release request.
 
 ## 8. Safe update and release workflow
 
