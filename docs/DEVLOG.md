@@ -1,3 +1,13 @@
+## 2026-12-23 — QA encrypted backup completed and integrity-verified
+
+- Owner dispatched corrected QA-only workflow run [51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867) on `main`; export, PostgreSQL 17 validation, age encryption, encrypted artifact upload and runner plaintext cleanup all completed successfully.
+- Artifact [eah-qa-encrypted-backup-51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867/artifacts/17707423188), ID `17707423188`, contains only the encrypted archive and checksum. GitHub reports 4,154 bytes and expiry 30 December 2026 21:20 UTC.
+- Owner downloaded and decrypted the archive locally. The encrypted-file checksum passed, the archive listed exactly `roles.sql`, `schema.sql`, `data.sql` and `manifest.json`, manifest project/version checks passed, and all three per-file SHA-256 values and byte counts matched.
+- Restore remains `NOT_VERIFIED`. Per owner direction, no PostgreSQL Server, Docker or Podman will be installed locally because the workstation has limited resources. Any later restore drill must use an explicitly approved remote isolated disposable PostgreSQL 17 target.
+- No QA/Production DDL, DML, migrations, grants, extension changes, fixtures, seed/cleanup or deployments occurred. The seven-day GitHub artifact is a transfer copy, not the sole permanent backup.
+
+---
+
 ## 2026-12-23 — QA backup owner runbook
 
 - Added docs/operations/QA_BACKUP_AND_RESTORE.md with a terminal-first sequence to create the local age private key, configure the dedicated GitHub Environment and required reviewer, set the two Environment secrets through stdin, dispatch the QA-only export, download the encrypted artifact, verify checksums and decrypt locally.
