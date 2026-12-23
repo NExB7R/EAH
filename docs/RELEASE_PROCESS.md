@@ -72,13 +72,13 @@ After all gates close, the target repository config is:
     "deploymentEnabled": {
       "*": false,
       "main": true,
-      "production-release": true
+      "production-release": false
     }
   }
 }
 ```
 
-Vercel documents that when a branch matches multiple rules, any matching `true` enables the deployment; the wildcard blocks all other branches while the two explicit exceptions allow the Preview and Production branches.
+Vercel documents that when a branch matches multiple rules, any matching `true` enables deployment. The wildcard blocks every branch except the explicitly enabled main Preview branch; production-release remains false for Git-triggered deployments even though it is the configured Production Branch.
 
 **Current state remains locked:** `web/vercel.json` still sets `git.deploymentEnabled=false`. Do not change the lock or enable Dashboard Git deployments until:
 - a commercially eligible Vercel plan or written approval for this exact commercial use exists;
@@ -90,7 +90,7 @@ Vercel documents that when a branch matches multiple rules, any matching `true` 
 
 The intended stable Preview URL is `https://eah-git-main-eah-74a0.vercel.app`. Vercel documents branch URLs as following the latest deployment from that branch; however, this alias appeared in historical Production metadata too. Do not share it until the Dashboard Production Branch is `production-release` and a READY Preview from `main` confirms the routing.
 
-Merging an approved release PR into `production-release` is the manual owner-controlled Production action. Do not use `vercel --prod`, CLI deploy, promote, rollback, aliases or direct pushes as a shortcut.
+Merging an approved release PR into production-release updates the release source only; it does not deploy. After a separate explicit owner request, manually deploy Production from the exact approved SHA. Do not use CLI deploy, promote, rollback, aliases or direct pushes as a shortcut.
 
 ## 5. Supabase migration rules
 
