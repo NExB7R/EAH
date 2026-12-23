@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { getReleaseNotes } from './release-notes'
+import { getReleaseNotes, RELEASE_NOTE_CATEGORIES } from './release-notes'
 
 describe('source-controlled release notes', () => {
+  it('supports the four user-facing update categories', () => {
+    expect(RELEASE_NOTE_CATEGORIES).toEqual(['feature', 'improvement', 'fix', 'removal'])
+  })
+
   it('keeps preview notes available to QA reviewers', () => {
     const notes = getReleaseNotes('preview')
 
