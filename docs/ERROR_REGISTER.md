@@ -1,3 +1,19 @@
+## QA-BACKUP-WORKING-DIRECTORY-01 — 23 December 2026
+
+**Priority: P2 — FIXED IN SOURCE; CORRECTED EXPORT AND LOCAL INTEGRITY VERIFICATION SUCCESSFUL. RESTORE REMAINS UNVERIFIED.**
+
+- **Symptom:** manual QA backup run [51438735547](https://github.com/NExB7R/EAH/actions/runs/51438735547) failed while starting a shell process because its working directory `web/` did not exist yet.
+- **Root cause:** job-level `defaults.run.working-directory: web` was inherited by steps that execute before checkout and by cleanup. The checkout had not created the repository directory at the time the first shell step started.
+- **Correction:** source/tooling commit `3479348ae859ef4bae7e73b1324e316a5dc80e5e` removes the job-level working-directory default and sets `working-directory: web` only on the export step after checkout. It also explicitly supplies the backup root to the encryption step.
+- **CI verification on the correction commit:** Quality Gate [51439484592](https://github.com/NExB7R/EAH/actions/runs/51439484592), CodeQL [51439484519](https://github.com/NExB7R/EAH/actions/runs/51439484519), Invariants [51439484660](https://github.com/NExB7R/EAH/actions/runs/51439484660), and Full Git History Secret Scan [51439484840](https://github.com/NExB7R/EAH/actions/runs/51439484840) all **SUCCESS**.
+- **Successful rerun:** [51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867) completed export, encryption, upload and plaintext cleanup. Artifact [17707423188](https://github.com/NExB7R/EAH/actions/runs/51440302867/artifacts/17707423188) contains ciphertext and checksum only. The owner downloaded/decrypted it and verified the checksum, archive contents, QA ref, PostgreSQL major version and all three SQL-file hashes/byte counts.
+- **Safety boundary:** first failed run did not reach the database. Successful run performed read-only export only. No DDL, DML, migration, grant, extension, seed/cleanup, restore or Production operation occurred. RLS/pgTAP remains SKIPPED / NOT RUN.
+- **Remaining gate:** `restore_drill: NOT_VERIFIED`; workstation resource constraints mean no local PostgreSQL/Docker installation. A future drill requires an explicitly approved remote disposable PostgreSQL 17 target.
+
+**Status: CLOSED — WORKFLOW FIXED; ENCRYPTED BACKUP AND LOCAL INTEGRITY VERIFIED. RESTORE AND SCHEMA BASELINE REMAIN OPEN GATES.**
+
+---
+
 ## QA-BACKUP-WORKFLOW-CONTEXT-01 — 23 December 2026
 
 **Priority: P2 — FIXED IN SOURCE; FIRST WORKFLOW-FILE VALIDATION FAILED, CORRECTED BEFORE ANY BACKUP RUN.**
@@ -24,7 +40,7 @@
 - **Required remediation:** do not dispatch the job. First obtain a provenance-backed schema-only baseline and QA-only encrypted backup; document and verify a restore drill; reconcile the full migration lineage; then add a fail-closed baseline manifest verifier (safe path, exact QA project ref, PostgreSQL major version, source provenance, SHA-256, fresh-install/catalog evidence and restore evidence) **before** the pgTAP installation step. Correct QA's broader `postgres` default ACL before creating application objects. Do not mark any evidence field verified until its corresponding check has actually passed.
 - **Change/deployment boundary:** `netlify.toml` configures `web/` builds in the branch-deploy context, including the `main` branch preview. Its live privacy and environment scopes are still unverified. No source/workflow change was pushed and no deployment was triggered during this review, to avoid an unverified branch build.
 
-**Backup tooling update — 23 December:** a separate QA-only encrypted-export workflow and exporter are now staged in source. They are hard-coded to the QA Project Ref and PostgreSQL 17, require QA-only GitHub Environment secrets and owner confirmation, and upload only an encrypted archive. The workflow has not been dispatched; no backup Artifact exists; restore remains NOT VERIFIED.
+**Backup execution update — 23 December:** the corrected QA-only encrypted-export workflow ran successfully as [51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867), uploading encrypted artifact [17707423188](https://github.com/NExB7R/EAH/actions/runs/51440302867/artifacts/17707423188). The owner verified the downloaded ciphertext checksum, decrypted archive, manifest identity/version and all three per-file hashes/byte counts. This resolves the missing-backup prerequisite only; restore remains NOT VERIFIED, the schema baseline and verifier are absent, and the QA DDL gate remains closed.
 
 **Status: OPEN — MANUAL QA DDL MUST REMAIN DISABLED. No QA/Production SQL, schema, role, grant, extension, data, backup, restore, secret or hosting setting was changed.**
 
