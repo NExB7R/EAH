@@ -23,7 +23,7 @@
 
 #### حارس خط الأساس قبل أي DDL — 24 ديسمبر 2026
 
-- أضيف `web/scripts/verify-qa-schema-baseline.mjs` إلى مسار RLS/pgTAP، ويعمل بعد التحقق من هوية قاعدة QA وقبل إنشاء امتداد pgTAP أو تطبيق أي migration.
+- أضيف `web/scripts/verify-qa-schema-baseline.mjs` إلى مسار RLS/pgTAP، ويعمل بعد التحقق من هوية قاعدة QA وقبل أي DDL. بعد نجاح التحقق، يطبق الـworkflow ملف `schema.sql` المعتمد أولًا، ثم migrations المثبتة في Manifest، ثم يثبت امتداد pgTAP قبل الاختبارات.
 - يشترط الحارس Manifest حالته `VERIFIED` وبصمة Manifest خارجية من متغير بيئة GitHub `EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256`، ومخطط PostgreSQL 17، ومشروع QA المحدد، ودليل Restore على PostgreSQL 17 مؤقت ومعزول، ومراجعة Default ACL موثقة.
 - يتحقق أيضًا من بصمة ملف `schema.sql`، وترتيب وبصمات ملفات migrations المدرجة، وعدم وجود تغييرات على مصادر SQL منذ commit خط الأساس. ويشترط تصنيف كل ملف SQL متتبع تحت `docs/migrations/` و`web/supabase/migrations/` مرة واحدة ببصمته وسبب الاستبعاد أو إدراجه في سلسلة التأسيس؛ كما يطابق قائمة التأسيس المرتبة مع كل الملفات المصنفة `apply` دون نقص.
 - الملف الحالي `web/supabase/qa-baseline/manifest.json` متعمد أن يحمل `NOT_READY`، ولا يوجد ملف `schema.sql` معتمد أو متغير بصمة مضبوط. لذلك يظل تشغيل DDL مغلقًا ويفشل قبل أي كتابة حتى بعد تحديد كل خانات التأكيد.
