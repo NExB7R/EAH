@@ -33,4 +33,4 @@ EAH منصة تساعد الناس على اكتشاف الأنشطة والخد
 
 ## دليل المشروع
 
-ابدأ من [فهرس الوثائق](./docs/README.md)، ثم [دليل العمل اليومي من الطرفية](./docs/OWNER_WORKING_GUIDE.md) و[حالة الجاهزية الحالية](./docs/operations/LAUNCH_READINESS_STATUS_2026-12-21.md).
+ابدأ من [فهرس الوثائق](./docs/README.md)، ثم [دليل العمل اليومي من الطرفية](./docs/OWNER_WORKING_GUIDE.md) و[الحالة التشغيلية الحالية](./docs/SESSION_STATE.md).
