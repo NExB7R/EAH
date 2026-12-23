@@ -69,16 +69,16 @@ Do not wait for the owner to request documentation. At the end of any task that 
 
 Every record should make it possible for a new maintainer to answer: what happened, how it was detected, what the evidence proves, what the root cause was (or what remains a hypothesis), what was changed, what must not be repeated, how the fix was verified, and what remains unverified. Include exact SHAs and CI/deploy IDs where available. Preserve old evidence and mark it superseded rather than erasing it. Never copy secrets or private credential values into logs.
 
-Classify provider behavior accurately. For example, a Netlify log that says `No changes detected in base directory` with a cancelled build is an intentional no-op when the commit contains no changed files under the configured base directory; it is not a Next.js build failure. Check the exact commit diff against the configured build base before retrying, changing configuration, or creating a workaround. Do not keep `ignore = "false"` as a permanent branch-deploy setting merely to force builds on documentation-only commits.
+Classify hosting behavior accurately. A canceled or skipped build is not a successful deployment and is not automatically a source-code failure. Check the exact commit SHA, changed paths and provider build log before retrying or changing configuration. Do not create deployments as diagnostics.
 
-For commits that change documentation only and do not modify `web/`, `netlify.toml`, dependencies or other Netlify build inputs, include `[skip netlify]` in the commit message. This uses Netlify's documented commit-message skip mechanism to prevent unnecessary branch-build attempts. Never add the token to a commit that changes application/build inputs; normal validation and deploy behavior must remain enabled for those commits. In a multi-commit push, the marker on the most recent commit skips the entire pushed group; the next unmarked commit triggers a deploy containing all skipped commits. Use the marker only when the whole pushed group is documentation-only, and never leave it on HEAD while an application change is waiting for deployment.
+Documentation-only commits may use `[skip ci]` only when no source/build input changes and the required code checks are represented by another reviewed commit. Do not add skip markers to application, dependency, migration or workflow changes.
 
 ## 2.3 Next.js 16 request-boundary and service-worker runtime rules
 
-- Current EAH request/session boundary lives in `web/middleware.ts`: per-request nonce CSP, Supabase session-cookie refresh and protected-prefix redirects. The successful Netlify build bundles middleware as an Edge Function.
-- Next.js 16 deprecates the `middleware.ts` convention in favor of `proxy.ts`, but Proxy runs on Node.js by default and does not support a runtime override. Netlify documents its Next.js Middleware path as an Edge Function. **Do not run `middleware-to-proxy` codemod or rename the file as a cleanup-only change.** First prove adapter/runtime compatibility and test CSP nonce forwarding, Supabase cookie refresh, redirect behavior, public routes, and protected account/admin/seller routes on private QA. References: https://nextjs.org/docs/app/api-reference/file-conventions/proxy and https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/.
+- Current EAH request/session boundary lives in `web/middleware.ts`: per-request nonce CSP, Supabase session-cookie refresh and protected-prefix redirects. Preserve its Edge-runtime behavior until the alternative Node runtime is explicitly tested.
+- Next.js 16 deprecates `middleware.ts` in favor of `proxy.ts`, but Proxy runs on Node.js by default and changes runtime behavior. Do not rename mechanically. First test CSP nonce forwarding, Supabase cookie refresh, redirects, public routes and protected account/admin/seller routes on isolated QA. Reference: https://nextjs.org/docs/app/api-reference/file-conventions/proxy.
 - Serwist currently uses `register: false` intentionally. `web/components/sw-register.tsx` is mounted by `app/layout.tsx` and registers `/sw.js` through the browser Service Worker API with `updateViaCache: 'none'`; preserve that update behavior unless a replacement is explicitly tested. The Serwist build notice means automatic registration is disabled, not that the project lacks a registration component. Browser QA must still confirm active/controlling worker, offline document fallback, public image cache restrictions, and Web Push.
-- Netlify log `Outdated plugins: @netlify/plugin-nextjs` is a maintenance notice, not a failed build. Update the runtime only in a separate dependency change, with package-lock synchronized and a new private branch build plus route/auth/ISR smoke tests.
+- The former hosting provider and its Next.js adapter dependency have been retired from active source. Do not reintroduce them as a workaround; follow the Vercel Preview/Production gates below.
 
 ## 3. Local development
 
@@ -143,7 +143,7 @@ The quality workflow must prove TypeScript, ESLint, Prettier, Stylelint, webpack
 
 For each change, inspect the exact commit's GitHub Actions. A check that failed before a runner starts is an infrastructure failure; a failing test, lint, audit or build after runner assignment is a code/dependency failure.
 
-Hosting deployments are separate from GitHub CI. The owner-confirmed default is no Production deployment on any provider. Vercel Git auto-deployment is disabled in `web/vercel.json` (`git.deploymentEnabled=false` and `github.enabled=false`, the latter retained as a Deploy Hook guard); do not re-enable either. A green CI run is not equivalent to launch approval.
+Hosting deployments are separate from GitHub CI. The owner-confirmed default is no Preview or Production deployment until the relevant plan, QA, secret and Dashboard gates pass. `web/vercel.json` currently sets `git.deploymentEnabled=false`; keep automatic deployments disabled until those gates close. A green CI run is not equivalent to launch approval.
 
 ### Vercel QA Preview and manual Production mode
 
@@ -156,31 +156,31 @@ Hosting deployments are separate from GitHub CI. The owner-confirmed default is 
 - See docs/RELEASE_PROCESS.md for migration, tags, release notes and PWA update gates.
 
 
-### Vercel migration preflight — 13 December 2026
+### Historical hosting preflight — 13 December 2026
 
-- Owner-provided Vercel dashboard evidence says the Hobby team was paused from 15 November 2026 for Fluid Active CPU fair-use usage, with the pause scheduled to end at 00:00 Cairo time on 15 December 2026. Recheck the live Usage/Billing page after that time; never infer that an unpause authorizes a deployment.
-- Read-only repository/API inspection confirmed the Vercel Git deployment guard in `web/vercel.json`: `git.deploymentEnabled=false` and `github.enabled=false`. Keep both. The latest observed Vercel deployment predates the December 5 lock; do not use a deployment as a test.
-- A read-only inventory listed 35 Vercel environment-variable records. `SUPABASE_SERVICE_ROLE_KEY` is scoped to Production, Preview and Development. Variable values were not decrypted or inspected. Treat Preview/Development scope as a pre-deployment isolation blocker until the exact dashboard configuration is reviewed and a dedicated QA credential/project is available; never let a preview use the primary production service-role key.
-- Vercel dashboard Root Directory and Ignored Build Step could not be confirmed through the available read-only project response. Before an explicitly approved first deployment, verify Root Directory `web/`, Node/build settings, Ignored Build Step, deployment protection and variable scopes in the dashboard.
-- `autoDeliverDueOrders()` and `sendFeedbackReminders()` perform global order housekeeping with service-role access and are invoked from customer, merchant and admin page requests. This is a potential source of avoidable Function/Active CPU work, not a proven cause of the November account pause. Do not remove the calls until a replacement preserves delivery/reminder timing and is concurrency/idempotency tested on isolated QA.
-- The seven entries in `web/vercel.json` are seven daily Cron definitions. The review-reminder path appears three times at separate daily UTC times (10:00, 15:00, 20:00); this is not one Cron definition running more frequently than daily. Do not label it a Hobby incompatibility or change it without a specific runtime/product analysis. Current official limits: up to 100 Cron definitions per project; Hobby schedules must be no more frequent than once per day.
-- Vercel quota-safe review must use source/config inspection and existing GitHub CI evidence. Do not run local repeated builds, Vercel Preview/Production deployments, manual workflows, or any action that could consume account resources without explicit owner approval.
+The dated Vercel quota, environment-variable and deployment observations from 13 December are retained in the error register and dated operations archive. They are not current deployment instructions. The current Vercel state and release gates are documented in `docs/operations/HOSTING_POLICY.md` and `docs/RELEASE_PROCESS.md`.
+
 
 ### Production release authorization
 
-No Netlify or Vercel Production build, promotion, alias, custom domain, DNS change, or public release is allowed by default. `git.deploymentEnabled = false` blocks Vercel Git deployments, while `github.enabled = false` is retained to block GitHub Deploy Hooks. `netlify.toml` skips Netlify Production and Deploy Preview contexts. Only a new explicit owner instruction to publish publicly can authorize removing the relevant release guard and performing a Production release. The owner expects Vercel to unpause at 00:00 Cairo time on 15 December 2026. This is a status/quota recheck only and grants no Preview, migration, DNS or Production deployment permission.
+Vercel is the only approved hosting target. The source keeps automatic Git deployments disabled. Intended routing is `main` = Production source and `develop` = Preview after commercial eligibility, QA recovery/schema and Dashboard checks pass. Production deployment remains manual from an exact owner-approved `main` SHA. The old hosting account/site was not disabled by source cleanup.
 
 ## 8. Safe update and release workflow
 
-The owner-confirmed operating mode in `AGENTS.md` and `docs/CONSTITUTION.md` is direct work on `main` for routine pre-launch development. Do not create feature branches or pull requests unless the owner explicitly changes this rule.
+The current operating model is defined in `AGENTS.md` and `docs/RELEASE_PROCESS.md`:
 
-1. Start from the latest `origin/main`; inspect `git status` and recent history before editing. Preserve existing local work and do not reset or force-push.
-2. Make one bounded, reviewable patch at a time. Keep commits small (under 200 changed lines), use the repository's Conventional Commit types, and do not mix UI work with database/RLS changes.
-3. Run the local checks from section 3. Format and lint every changed file. Do not commit when a required check fails.
-4. Push the reviewed commit to `main` only after the quality gates pass. Inspect GitHub Actions for that exact SHA; if a workflow was not triggered or a check was skipped, report it as unverified rather than assuming success.
-5. Review a Vercel Preview only when the provider account is available and deployment is explicitly permitted. Do not deploy or change provider settings while the documented account pause is active.
-6. For UI changes, inspect 320px, 390px, tablet and desktop layouts, keyboard focus, reduced motion, images, and loading/empty/error states before calling the change complete.
-7. Record the exact SHA, changed paths, test results, unverified areas and environment in the hand-off.
+1. Start normal work from the latest `origin/develop`; inspect `git status` and the branch history before editing.
+2. Create one short-lived `feature/*` or `bugfix/*` branch from `develop`. Open a PR back to `develop`; do not push routine feature work directly to `main` or `develop`.
+3. Require Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and relevant UI smoke checks on the exact PR head. A skipped database job is not a pass.
+4. Any user-visible change must include an Arabic preview release note in `web/lib/releases/release-notes.ts`. Internal-only changes must state why they have no user-facing note.
+5. Test schema/RLS/migrations on the dedicated QA Supabase project only. QA currently has no application schema, so database verification remains blocked until recovery and baseline pass.
+6. Review Vercel Preview from `develop` only after commercial eligibility, QA schema/restore, QA credentials and Dashboard routing are verified. Do not deploy as a diagnostic.
+7. After QA acceptance, prepare an explicit release PR from `develop` to `main`, with the exact migration set, version bump and final Arabic user summary.
+8. Merge the release PR only after owner approval. Production deployment is a separate manual action from the exact approved `main` SHA.
+9. For urgent Production fixes, create `hotfix/*` from `main`, verify it, merge through a PR, then reconcile it back into `develop`.
+
+GitHub currently reports `main` and `develop` are unprotected and the repository has no Rulesets. The PR-only process is documented but not technically enforced; owner setup of branch protections is still required.
+
 
 ### Rollback and database safety
 - For a bad code change, revert the exact commit with a new reviewed commit (for example, `git revert <sha>`). Do not rewrite shared history, force-push or use `git reset --hard` as rollback.
@@ -204,7 +204,7 @@ Do not claim a full end-to-end pass unless the test actually covered create → 
 
 ### Vercel source guard is not live-verification
 
-The source-level deployment guard in web/vercel.json was committed on 5 December 2026, after the last observed Vercel deployment on 14 November 2026. The Vercel API did not expose the current Root Directory or Git auto-deploy toggle. Before any post-unpause push/event, verify in the dashboard that Root Directory is web/ and Git auto-deploy/Deploy Hooks are disabled. Do not create a deployment to prove the setting.
+Current source guard: `web/vercel.json` sets `git.deploymentEnabled=false`, so Vercel automatic Git deployments remain disabled. Intended Dashboard Production Branch is `main`; intended sole automatic Preview branch is `develop`. GitHub currently reports both branches unprotected and the repository Rulesets list empty. Owner setup of branch protections requiring PRs and CI is still required. Verify Root Directory `web/`, Production Branch `main`, Preview-only `develop` rule and SSO before enabling the single `develop` Preview exception.
 
 ### New-maintainer and database hand-off
 
