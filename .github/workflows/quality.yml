@@ -416,13 +416,17 @@ jobs:
         if: steps.database_guard.outputs.database_available == 'true'
         run: node scripts/verify-qa-schema-baseline.mjs
 
-      - name: Enable pgTAP on test database
+      - name: Apply canonical QA schema from the verified manifest
         if: steps.database_guard.outputs.database_available == 'true'
-        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions"
+        run: node scripts/verify-qa-schema-baseline.mjs --apply-schema
 
       - name: Apply pinned QA migrations from the verified manifest
         if: steps.database_guard.outputs.database_available == 'true'
         run: node scripts/verify-qa-schema-baseline.mjs --apply-migrations
+
+      - name: Enable pgTAP on test database
+        if: steps.database_guard.outputs.database_available == 'true'
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions"
 
       - name: Run RLS and admin policy regression tests
         if: steps.database_guard.outputs.database_available == 'true'
