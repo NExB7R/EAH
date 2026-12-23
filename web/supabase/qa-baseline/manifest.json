@@ -6,6 +6,8 @@
   "source_commit": null,
   "migration_files": [],
   "migration_inventory_sha256": null,
+  "source_inventory": [],
+  "source_inventory_sha256": null,
   "schema_file": "schema.sql",
   "schema_sha256": null,
   "restore_drill": {
