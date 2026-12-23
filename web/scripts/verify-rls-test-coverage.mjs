@@ -204,9 +204,29 @@ try {
   const migrationRunner = readFileSync(migrationRunnerPath, 'utf8');
   if (
     !migrationRunner.includes("migrations: manifest.migration_files") ||
-    !migrationRunner.includes("process.argv.includes('--apply-migrations')")
+    !migrationRunner.includes("process.argv.includes('--apply-migrations')") ||
+    !migrationRunner.includes('export function applyQaSchema') ||
+    !migrationRunner.includes("process.argv.includes('--apply-schema')")
   ) {
-    throw new Error('The QA migration runner must apply only the verified manifest migration inventory.');
+    throw new Error('The QA runner must apply the verified schema file and only the pinned manifest migration inventory.');
+  }
+
+  const schemaStep = workflow.indexOf('Apply canonical QA schema from the verified manifest');
+  const schemaCommand = workflow.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-schema');
+  const migrationStep = workflow.indexOf('Apply pinned QA migrations from the verified manifest');
+  const migrationCommand = workflow.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-migrations');
+  const pgtapStep = workflow.indexOf('Enable pgTAP on test database');
+  const verifierStep = workflow.indexOf('node scripts/verify-qa-schema-baseline.mjs');
+
+  if (
+    verifierStep < 0 ||
+    schemaStep <= verifierStep ||
+    schemaCommand <= schemaStep ||
+    migrationStep <= schemaCommand ||
+    migrationCommand <= migrationStep ||
+    pgtapStep <= migrationCommand
+  ) {
+    throw new Error('The QA workflow must verify first, apply schema, apply pinned migrations, then enable pgTAP.');
   }
 
   const schemaBaseline = JSON.parse(readFileSync(schemaBaselinePath, 'utf8'));
