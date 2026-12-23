@@ -176,7 +176,7 @@ The current operating model is defined in `AGENTS.md` and `docs/RELEASE_PROCESS.
 5. Test schema/RLS/migrations on the dedicated QA Supabase project only. QA currently has no application schema, so database verification remains blocked until recovery and baseline pass.
 6. Review the fixed Vercel Preview from `main` only after commercial eligibility, QA schema/restore, QA credentials and Dashboard routing are verified. Do not deploy as a diagnostic.
 7. After QA acceptance, prepare a Preview promotion PR from `develop` to `main`. Review the exact SHA on the stable Preview URL; this is not Production approval.
-8. Only after an explicit owner release decision, prepare a separate PR from `main` to `production-release`, with the exact approved code/migration set, version bump and Arabic release summary. Merge only after the protected branch checks and owner approval; the merge triggers the Production Branch deployment.
+8. Only after an explicit owner release decision, prepare a separate PR from `main` to `production-release`, with the exact approved code/migration set, version bump and Arabic release summary. Merge only after the required branch checks and owner approval. This updates the release source but does not deploy; Production deployment is a separate manual action from the exact approved SHA after a distinct owner request.
 9. For urgent Production fixes, create `hotfix/*` from `production-release`, verify it, merge through a reviewed/approved PR, then reconcile it into `main` and `develop`.
 
 GitHub currently reports `main` and `develop` are unprotected and the repository has no Rulesets. The PR-only process is documented but not technically enforced; owner setup of branch protections is still required.

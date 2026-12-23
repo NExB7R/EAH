@@ -9,7 +9,7 @@
 
 - `develop` is the QA integration branch for normal features, fixes and source-level tests.
 - `main` is the stable Vercel Preview source only. It is never the Vercel Production Branch.
-- `production-release` is the protected Vercel Production Branch. It changes only through a separate owner-approved PR from `main`.
+- `production-release` is the intended protected Vercel Production Branch. It is currently unprotected in GitHub and must be configured before release. It changes only through a separate owner-approved PR from `main`.
 - A Vercel Preview is only an isolated code deployment; it becomes a real QA environment only when its environment variables target the isolated QA services.
 - A Git merge, Vercel deployment and Supabase migration are distinct actions. A Preview promotion does not authorize Production release or database changes.
 
@@ -142,7 +142,7 @@ Current repository check: package version is `1.0.0`; only three `archive/2026-1
 
 - develop: QA integration branch; normal feature/bugfix/security PR target.
 - main: stable Vercel Preview source only. Promoted from develop after QA acceptance; not Production.
-- production-release: Vercel Production Branch and protected release source. Created from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. It is excluded from Git-triggered deployment; Production deployment is manual from an exact owner-approved SHA.
+- production-release: intended Vercel Production Branch and release source; GitHub branch protection is pending. Created from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. It is excluded from Git-triggered deployment; Production deployment is manual from an exact owner-approved SHA.
 - docs/reconcile-project-operating-guides: open PR #83 into develop, consolidating policy and operations documentation; merge only after current-head CI passes.
 - feature/release-updates-and-pwa-prompt: open Draft PR #81 into develop. Its user-facing categories now include New, Improvement, Fix and Removal with separate badge colors; the update-consent prompt and signed-in updates page are not yet part of develop or Production.
 - security/business-media-first-upload-guard-20261219: preserve; it backs open Draft PR #72 and has significant divergent changes that require review before any rebase/merge.
