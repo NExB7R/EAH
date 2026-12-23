@@ -379,12 +379,14 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       EAH_QA_ALLOWED_PROJECT_REF: ${{ vars.EAH_QA_ALLOWED_PROJECT_REF }}
+      EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256: ${{ vars.EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256 }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Require the exact isolated QA database
         id: database_guard
@@ -409,6 +411,10 @@ jobs:
       - name: Setup PostgreSQL client
         if: steps.database_guard.outputs.database_available == 'true'
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Verify canonical QA schema baseline and recovery evidence (read-only)
+        if: steps.database_guard.outputs.database_available == 'true'
+        run: node scripts/verify-qa-schema-baseline.mjs
 
       - name: Enable pgTAP on test database
         if: steps.database_guard.outputs.database_available == 'true'
