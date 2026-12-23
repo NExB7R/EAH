@@ -7,8 +7,8 @@
 - **GitHub verification:** current `main` source is `f92a5b50b627660ef4036adff4fec152583530bc`; current `develop` is `d91d83d8ddaf048fdbcadff76f373e02c5583d7c`. PR #82's exact head passed Quality Gate, CodeQL, Invariants and Full Git History Secret Scan. Database security companion and RLS/pgTAP remain SKIPPED because QA has no application schema. PR #81 remains Draft and must be synced to current `develop` and rechecked before approval.
 - **Supabase QA:** `eah-qa` ref `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY but has zero public tables and zero migrations. The QA encrypted backup passed checksum verification; remote restore and canonical baseline remain NOT VERIFIED.
 - **Supabase Production:** ref `npmpiivmdksdirrumbmt`, 104 migrations applied. Preserve existing rows and objects; no production test, fake account, cleanup or migration is authorized.
-- **Release-note feature:** Draft PR #81 adds an authenticated Arabic updates page and user-approved PWA update prompt using a source-controlled QA/published catalogue. It is not merged into `develop` yet. The legacy Supabase `public.release_notes` table is not used; QA lacks the table and Production's authenticated SELECT privilege is missing.
-- **PWA updates:** current service worker uses `skipWaiting: true`; it applies worker updates without a deliberate user prompt. A safe update-available prompt with user-controlled reload is a pending feature; do not treat current PWA update behavior as accepted.
+- **Release-note feature:** Draft PR #81 adds a signed-in Arabic Updates page backed by a source-controlled catalogue. It supports four categories (New, Improvement, Fix, Removal) with distinct colors and shows only published notes in Production. It does not use the legacy Supabase `public.release_notes` table. Latest feature head is `ae8246ea1c414e0c4a6433ff56032f7d0b826db8`; its exact-head CI is still pending at this snapshot.
+- **PWA updates:** current stable source still uses `skipWaiting: true`; PR #81 changes this to a user-approved update. The feature branch shows Update now/Later and a single reload after activation, but this is not merged or visually accepted on an installed PWA yet.
 - **Production data boundary:** public marketing launch is pending, but Production is already used with real users. Preserve current users, businesses, offers, orders, audit history and Storage. Do not delete rows based only on historical QA/demo naming. Security/migration drift and complete role journeys remain open. No database write, deployment, secret edit, billing or DNS change occurred.
 
 The seasonal admin/homepage integration is also incomplete: admin links use `?season=`, the home route reads `campaignPreview`, only two of seven editions trigger the super-admin session check, and persisted `seasonal_edition_mode` is not read by the homepage. The required fix touches protected `web/app/page.tsx` and is awaiting explicit owner approval. See [seasonal integration record](SEASONAL_EDITION_2027.md) and [error register](ERROR_REGISTER.md).
@@ -33,13 +33,13 @@ See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA b
 
 # EAH — قائمة اعتماد الإطلاق
 
-**آخر مراجعة:** 2026-12-13  
+**آخر مراجعة:** 2026-12-24  
 **الحالة:** `NOT READY — P0 BLOCKERS OPEN`  
 **خطة التنفيذ التفصيلية:** [LAUNCH_PLAN.md](./LAUNCH_PLAN.md)
 
 > هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
 
-**آخر SHA كودي اجتاز بوابات GitHub:** `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526` — Quality Gate [49039658651](https://github.com/NExB7R/EAH/actions/runs/49039658651)، Public UI Smoke بلا قاعدة بيانات [49039658636](https://github.com/NExB7R/EAH/actions/runs/49039658636)، CodeQL [49039658644](https://github.com/NExB7R/EAH/actions/runs/49039658644)، Invariants [49039658659](https://github.com/NExB7R/EAH/actions/runs/49039658659)، Context Map [49039658614](https://github.com/NExB7R/EAH/actions/runs/49039658614) كلها `success`. RLS/pgTAP لم تنفذ لعدم وجود قاعدة QA مستقلة؛ `SKIPPED` ليست PASS. هذا فحص للكود على ذلك SHA، وليس إثباتًا لنجاح رحلات قاعدة البيانات أو المعاينة البصرية.
+**مرجع CI تاريخي:** سجل SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526` نتائج نجاح سابقة على Quality Gate وPublic UI Smoke وCodeQL وInvariants وContext Map. لا تعتبره أحدث نسخة حالية. الحالة الحالية لكل فرع وPR والفحوص الدقيقة موجودة في [SESSION_STATE.md](./SESSION_STATE.md) وتُراجع على SHA نفسه. فحوص RLS/pgTAP وQA التي تظهر `SKIPPED` ليست PASS.
 
 ## موردون والمقاطعة — بوابة قبل الإطلاق
 
