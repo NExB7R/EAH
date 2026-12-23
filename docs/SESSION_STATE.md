@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 23 December 2026  
-**Review base:** owner terminal output on 23 December confirms local `main` is `c937714f51f6`, CLEAN and `session-start --check CURRENT`. Remote `main` subsequently advanced through QA backup source/tooling commits `29626448`, `79d5dee6`, `a4f4849e` and documentation commits `aa1312bb`, `6f742006`, `f5127ad8`. The owner has not yet synced these latest commits.
+**Review base:** owner terminal output on 23 December confirms local `main` is `c937714f51f6`, CLEAN and `session-start --check CURRENT`. Remote `main` subsequently advanced through QA backup source/tooling commits `29626448`, `79d5dee6`, `a4f4849e` and documentation commits `aa1312bb`, `6f742006`, `f5127ad8`, `4c508d51`. The owner has not yet synced these latest commits.
 **Release decision:** **NO-GO** — no first real activity, Production migration or public launch. Owner direction on 23 December selects the existing private Netlify `main` Branch Deploy as the temporary code-preview target while Vercel Pro is deferred. The Netlify build result, current dashboard privacy and environment scopes are not verified; this does not authorize Production or database access.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.

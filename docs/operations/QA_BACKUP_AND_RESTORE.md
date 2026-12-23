@@ -7,8 +7,10 @@
 The private age key stays on the owner's machine. Only its public recipient is stored in the GitHub Environment.
 
 ~~~bash
+set -eu
 command -v age
 command -v gh
+command -v jq
 install -d -m 700 ~/.config/age
 umask 077
 test ! -e ~/.config/age/eah-qa-backup.key
@@ -70,7 +72,10 @@ Watch the run in GitHub Actions. Once it completes, get its run ID and download 
 
 ~~~bash
 install -d -m 700 ~/EAH-private/qa-backups
-gh run download <RUN_ID> -n eah-qa-encrypted-backup-<RUN_ID> -D ~/EAH-private/qa-backups -R NExB7R/EAH
+read -r -p "GitHub Actions run ID: " EAH_QA_BACKUP_RUN_ID
+[[ "$EAH_QA_BACKUP_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid run ID"; exit 1; }
+gh run download "$EAH_QA_BACKUP_RUN_ID" -n "eah-qa-encrypted-backup-$EAH_QA_BACKUP_RUN_ID" -D ~/EAH-private/qa-backups -R NExB7R/EAH
+unset EAH_QA_BACKUP_RUN_ID
 find ~/EAH-private/qa-backups -maxdepth 3 -type f
 ~~~
 
