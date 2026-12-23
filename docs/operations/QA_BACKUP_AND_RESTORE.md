@@ -132,6 +132,7 @@ The verifier requires all of the following:
 - Exact QA project ref `qtuiklyvlboazwcgyvoz` and PostgreSQL major version 17 on both the manifest and the connected QA database.
 - A tracked `schema.sql` whose SHA-256 matches the manifest.
 - A non-empty ordered migration inventory with per-file SHA-256 values and a matching inventory digest.
+- A complete, path-sorted classification of every tracked SQL file under `docs/migrations/` and `web/supabase/migrations/`, with a SHA-256 hash for each file and a reason for every excluded file. The ordered bootstrap list must exactly match the classified `apply` entries.
 - An exact source commit, with no changes under `docs/migrations/` or `web/supabase/migrations/` since that commit.
 - Tracked evidence that the QA backup was restored successfully to a remote disposable PostgreSQL 17 target, plus a completed QA default-ACL review.
 
