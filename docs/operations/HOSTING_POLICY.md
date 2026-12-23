@@ -33,13 +33,13 @@ The intended Vercel Dashboard Production Branch is production-release. The only 
     "deploymentEnabled": {
       "*": false,
       "main": true,
-      "production-release": true
+      "production-release": false
     }
   }
 }
 ```
 
-Vercel states that if a branch matches multiple rules, any matching true rule enables deployment. The wildcard blocks other branches; main and production-release are the only explicit exceptions.
+Vercel states that if a branch matches multiple rules, any matching true rule enables deployment. The wildcard blocks all branches except main. production-release stays disabled for Git-triggered deployment even though it is the configured Production Branch.
 
 Do not apply this allow-list or change Dashboard routing yet. The all-deployments lock remains until commercial eligibility, QA readiness and routing are proven. Do not leave the Dashboard Production Branch at main when enabling Preview; that would make main a Production deployment source.
 
@@ -78,7 +78,7 @@ No plan upgrade, card, billing edit, credit purchase or auto-recharge is authori
 2. After QA acceptance, merge the reviewed develop-to-main PR and verify the stable Preview.
 3. When the owner explicitly requests a Production release, prepare the exact main-to-production-release PR with passing CI, release notes, version and exact migration manifest.
 4. Require explicit owner approval and protected-branch checks before merging.
-5. The merge into the configured Vercel Production Branch triggers the Production deployment. Verify the exact SHA, health, logs and smoke checks.
+5. The merge into production-release updates the release source only and must not deploy automatically. After a separate owner release request, manually deploy the exact approved SHA to Production and verify health, logs and smoke checks.
 6. Create the stable semantic Git tag and mark Arabic release notes as published only after successful verification.
 
 Do not use CLI Production deployments, promotions, aliases or manual redeploys as shortcuts. A Git merge does not authorize a Supabase migration; database changes require their own target, backup, QA evidence and separate approval.
