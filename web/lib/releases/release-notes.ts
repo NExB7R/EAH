@@ -37,7 +37,8 @@ const RELEASE_NOTES: readonly ReleaseNote[] = [
 
 /** Production users see only notes explicitly approved for a verified release. */
 export function getReleaseNotes(vercelEnv: string | undefined = process.env.VERCEL_ENV) {
-  return RELEASE_NOTES.filter((note) => vercelEnv !== 'production' || note.status === 'published')
+  const isProduction = vercelEnv === 'production' || (!vercelEnv && process.env.NODE_ENV === 'production')
+  return RELEASE_NOTES.filter((note) => !isProduction || note.status === 'published')
     .slice()
     .sort((left, right) => right.releasedAt.localeCompare(left.releasedAt))
 }
