@@ -1,6 +1,6 @@
 # EAH — QA database backup and restore runbook
 
-**Status:** source tooling exists; owner-side Environment setup, actual backup export and restore drill are still pending. This runbook does not authorize QA schema changes or RLS/pgTAP execution.
+**الحالة — 23 ديسمبر 2026:** تم إعداد Environment `eah-qa-backup` وتشغيل التصدير بنجاح في [GitHub Actions run 51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867). تم تنزيل الأرشيف وفك تشفيره محليًا والتحقق من SHA-256 للأرشيف وبصمات وأحجام ملفات `roles.sql` و`schema.sql` و`data.sql` ومحتوى Manifest. **Restore drill ما زال NOT VERIFIED**؛ ولا يجيز هذا التشغيل أي تعديل على QA أو RLS/pgTAP.
 
 ## 1. Create the local encryption identity
 
@@ -85,6 +85,14 @@ Install jq with the package manager if command -v jq reports it is missing. The 
 
 The archive is encrypted with age before upload. Artifact retention is 7 days. Download it and move it to owner-controlled private storage before it expires.
 
+### Verified owner execution — 23 December 2026
+
+- Workflow run: [51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867) — **SUCCESS**; all export, PostgreSQL 17 validation, encryption, artifact-upload and plaintext-cleanup steps completed.
+- Artifact: `eah-qa-encrypted-backup-51440302867`, Artifact ID `17707423188`, 4,154 bytes; GitHub artifact expires on 30 December 2026 at 21:20 UTC.
+- The exporter validated the exact QA Project Ref and PostgreSQL major version 17. It created the three SQL files and a manifest, then uploaded only the age-encrypted archive and its checksum. Plaintext SQL and the temporary tar were removed from the runner.
+- The owner downloaded and decrypted the archive locally. The encrypted-file checksum passed; the tar listing matched the four expected entries; the manifest identified QA ref `qtuiklyvlboazwcgyvoz`, PostgreSQL 17 and `restore_drill: NOT_VERIFIED`; all three per-file SHA-256 hashes and byte counts matched.
+- This proves archive integrity and successful decryption, **not** successful database restoration. Keep decrypted material private. The seven-day GitHub artifact is a transfer copy, not the permanent backup copy.
+
 ## 4. Verify and decrypt the downloaded artifact locally
 
 From the directory containing the two downloaded files:
@@ -110,7 +118,7 @@ The export is a pre-DDL recovery copy of user-managed database roles, schemas, s
 
 The Supabase CLI excludes managed schemas and extension-owned schemas. The data dump explicitly excludes storage.buckets_vectors, storage.vector_indexes and storage.buckets_analytics. Storage object bytes, managed Auth/Storage schemas and their internal state, Edge Functions, project settings and Vault secrets are not included. The earlier read-only QA check found no Auth users or Storage buckets/objects, but that does not change the export's scope.
 
-A successful encrypted export and valid checksums do not equal a successful restore. The manifest intentionally remains NOT_VERIFIED. A later restore drill must target a disposable local Supabase/PostgreSQL 17 environment or a separately approved disposable non-production target—never Production and never an in-place overwrite of eah-qa. Verify restored schemas, relations, functions, RLS policies, triggers, indexes, grants, default privileges and migration records before changing the manifest status.
+A successful encrypted export, decryption and valid checksums do not equal a successful restore. The manifest intentionally remains NOT_VERIFIED. The owner has deferred installing PostgreSQL Server, Docker or Podman locally because the workstation has limited resources. Any future restore drill must use a remote, isolated and disposable PostgreSQL 17 target, with explicit approval for the exact target and any cost; never Production and never an in-place overwrite of eah-qa. Verify restored schemas, relations, functions, RLS policies, triggers, indexes, grants, default privileges and migration records before changing the manifest status.
 
 **Hard gate:** do not dispatch the QA DDL/RLS workflow, create application schema objects, correct default ACLs, or create any fixtures until the owner has a verified encrypted export, a documented successful restore drill, a provenance-backed clean-install baseline, and an automated baseline verifier ahead of the first DDL step.
 
