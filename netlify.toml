@@ -1,6 +1,5 @@
-# EAH temporary QA hosting.
-# The Next.js application and package lockfile live in /web.
-# Production and pull-request deployments stay disabled until the owner explicitly authorizes public release.
+# EAH Netlify retirement lock.
+# All deploy contexts are ignored; the owner must still disable/delete the existing site in Netlify.
 
 [build]
   base = "web"
@@ -11,23 +10,11 @@
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
 
-# Never build or publish from the production branch by default.
 [context.production]
-  ignore = "echo 'EAH Production deployment is locked by owner policy.' && exit 0"
+  ignore = "echo 'EAH Production deployments are disabled by owner policy.' && exit 0"
 
-# Pull-request Deploy Previews are disabled for this temporary setup.
 [context.deploy-preview]
-  ignore = "echo 'EAH Deploy Previews are disabled by owner policy.' && exit 0"
+  ignore = "echo 'EAH Deploy Previews are retired by owner policy.' && exit 0"
 
-# Only explicitly enabled non-production branch deploys can build.
 [context.branch-deploy]
-  command = "npm run build"
-
-# main is the single application source and the private QA branch deploy.
-# Keep the canonical origin aligned with Netlify's stable branch-deploy URL.
-[context.main.environment]
-  NEXT_PUBLIC_SITE_URL = "https://main--eah-app.netlify.app"
-
-# Enable the Next.js runtime only for the private main branch preview.
-[[context.branch-deploy.plugins]]
-  package = "@netlify/plugin-nextjs"
+  ignore = "echo 'EAH Netlify hosting retired by owner request.' && exit 0"

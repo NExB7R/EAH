@@ -1,24 +1,16 @@
-import { getVercelPreviewDatabaseError } from '@/lib/supabase/preview-safety'
-
 const MAX_PUBLISHED_BUSINESSES = 500
 const DEFAULT_PUBLISHED_BUSINESSES = 100
 
 /**
- * QA fixtures may be shown only in a local development server after an explicit opt-in.
- * NODE_ENV is deliberately part of the guard: setting the flag on Vercel or in a production
- * build can never expose QA data through public discovery.
+ * Synthetic/demo records are permanently excluded from every application runtime.
+ * Kept as a false-returning compatibility export until legacy callers are removed.
  */
 export function shouldIncludeQaFixturesInLocalDemo(): boolean {
-  return (
-    process.env.NODE_ENV === 'development' &&
-    process.env.DEMO_BYPASS_QA_FILTER === 'true'
-  )
+  return false
 }
 
-/** Partitions Next.js data caches between normal discovery and local QA previews. */
-export const QA_DISCOVERY_CACHE_VARIANT = shouldIncludeQaFixturesInLocalDemo()
-  ? 'local-qa-demo'
-  : 'public-only'
+/** All discovery caches use the single real-public-data variant. */
+export const QA_DISCOVERY_CACHE_VARIANT = 'public-only'
 
 /** Keep broad public discovery bounded; callers such as the home page use the lighter default. */
 export function getPublishedBusinessLimit(requested = DEFAULT_PUBLISHED_BUSINESSES): number {
@@ -38,19 +30,14 @@ export function onlyPublishedBusinessRows<T extends object>(rows: T[] | null): T
 }
 
 /**
- * Recognize every known synthetic activity namespace:
- * - demo-* visual fixtures from the legacy visual seed
- * - qa-test-* historical QA fixtures
- * - eah-qa-test-* batch-scoped QA fixtures
- *
- * These rows are preview-only in the application and must never be mistaken
- * for real merchant listings or enabled for public interactions.
+ * Recognize all retired synthetic activity namespaces. Keep these checks even
+ * after data cleanup so a stale restore or accidental import cannot surface them.
  */
 export function isQaFixtureBusinessSlug(slug: unknown): boolean {
   return typeof slug === 'string' && /^(?:demo-|(?:eah-)?qa-test-)/i.test(slug)
 }
 
-/** Recognize a QA activity returned through a PostgREST one-to-one or one-to-many relation. */
+/** Recognize a synthetic activity returned through a PostgREST relation. */
 export function isQaFixtureBusinessRelation(relation: unknown): boolean {
   const business = Array.isArray(relation) ? relation[0] : relation
   if (typeof business !== 'object' || business === null) return false
@@ -64,71 +51,32 @@ export function withoutQaFixtureBusinessRows<T extends object>(rows: T[] | null)
   )
 }
 
-/** Public business references must be published and non-QA except in local demo mode. */
+/** Public business references must be published and must never reference synthetic rows. */
 export function isEligiblePublicBusinessReference(
   business: { slug?: unknown; is_published?: unknown } | null,
 ): boolean {
-  if (!business || business.is_published !== true) return false
-  return shouldIncludeQaFixturesInLocalDemo() || !isQaFixtureBusinessSlug(business.slug)
+  return Boolean(
+    business &&
+      business.is_published === true &&
+      !isQaFixtureBusinessSlug(business.slug),
+  )
 }
 
-/** Public discovery rows must be published; QA fixtures are local-preview-only. */
+/** Public discovery rows must always exclude all retired synthetic activity namespaces. */
 export function onlyPublicBusinessRows<T extends object>(rows: T[] | null): T[] {
-  const published = onlyPublishedBusinessRows(rows)
-  return shouldIncludeQaFixturesInLocalDemo()
-    ? published
-    : withoutQaFixtureBusinessRows(published)
+  return withoutQaFixtureBusinessRows(onlyPublishedBusinessRows(rows))
 }
-
-
-const PRIVATE_QA_PREVIEW_ORIGIN = 'https://main--eah-app.netlify.app'
-const PRIVATE_QA_PREVIEW_HOST = 'main--eah-app.netlify.app'
 
 /**
- * A query flag is only a request. QA data is readable by an admin as before,
- * by local development with its explicit local-only opt-in, on the exact
- * private Netlify main deploy, or on an isolated Vercel Preview with a matching host.
+ * Retired permanently on 24 December 2026. The arguments remain for compatibility
+ * with legacy route callers, but no role, host, query flag or environment can reopen
+ * the synthetic-data preview.
  */
 export function canPreviewQaHomepage(
-  requested: boolean,
-  role: string | null | undefined,
-  configuredSiteUrl?: string,
-  requestHost?: string | null,
+  _requested: boolean,
+  _role: string | null | undefined,
+  _configuredSiteUrl?: string,
+  _requestHost?: string | null,
 ): boolean {
-  if (!requested) return false
-  if (role === 'super_admin' || shouldIncludeQaFixturesInLocalDemo()) return true
-  if (!configuredSiteUrl?.trim() || !requestHost?.trim()) return false
-
-  try {
-    const configuredUrl = new URL(configuredSiteUrl)
-
-    if (process.env.VERCEL_ENV === 'preview') {
-      const isolationError = getVercelPreviewDatabaseError({
-        vercelEnv: process.env.VERCEL_ENV,
-        supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
-        allowedProjectRef: process.env.EAH_QA_ALLOWED_PROJECT_REF,
-      })
-      const deploymentHost = process.env.VERCEL_URL?.trim().toLowerCase()
-      if (isolationError || !deploymentHost) return false
-
-      const deploymentUrl = new URL('https://' + deploymentHost)
-      return (
-        configuredUrl.origin === deploymentUrl.origin &&
-        configuredUrl.pathname === '/' &&
-        !configuredUrl.search &&
-        !configuredUrl.hash &&
-        requestHost.trim().toLowerCase() === deploymentUrl.host
-      )
-    }
-
-    return (
-      configuredUrl.origin === PRIVATE_QA_PREVIEW_ORIGIN &&
-      configuredUrl.pathname === '/' &&
-      !configuredUrl.search &&
-      !configuredUrl.hash &&
-      requestHost.trim().toLowerCase() === PRIVATE_QA_PREVIEW_HOST
-    )
-  } catch {
-    return false
-  }
+  return false
 }

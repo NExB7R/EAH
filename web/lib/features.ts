@@ -1,8 +1,8 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { createServiceClient } from '@/lib/supabase/service'
-import { shouldIncludeQaFixturesInLocalDemo, QA_DISCOVERY_CACHE_VARIANT } from './data/published-business-pool'
-import { applyLocalDemoHomeFeatures, DEFAULT_FLAGS, type FeatureFlags } from './features-shared'
+import { QA_DISCOVERY_CACHE_VARIANT } from './data/published-business-pool'
+import { DEFAULT_FLAGS, type FeatureFlags } from './features-shared'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Feature Flags (Server reader)
@@ -20,13 +20,10 @@ async function readFlagsRaw(): Promise<FeatureFlags> {
       .eq('key', 'features')
       .maybeSingle()
 
-    if (!data?.value) return applyLocalDemoHomeFeatures(DEFAULT_FLAGS, shouldIncludeQaFixturesInLocalDemo())
-    return applyLocalDemoHomeFeatures(
-      { ...DEFAULT_FLAGS, ...(data.value as Partial<FeatureFlags>) },
-      shouldIncludeQaFixturesInLocalDemo(),
-    )
+    if (!data?.value) return DEFAULT_FLAGS
+    return { ...DEFAULT_FLAGS, ...(data.value as Partial<FeatureFlags>) }
   } catch {
-    return applyLocalDemoHomeFeatures(DEFAULT_FLAGS, shouldIncludeQaFixturesInLocalDemo())
+    return DEFAULT_FLAGS
   }
 }
 
