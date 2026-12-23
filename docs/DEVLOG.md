@@ -60,3 +60,12 @@
 - PR #81 current head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` is synchronized with develop and contains only 15 feature files (0 commits behind).
 - On that exact head, Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and verify passed. Public UI Smoke remains in progress; QA DB companion and RLS/pgTAP remain SKIPPED.
 - No branch protection, Vercel Dashboard, deployment, Supabase, secret, billing, domain or DNS setting was changed.
+
+
+## 2026-12-24 — Final PR #81 CI baseline and PR #85 merge
+
+- PR #85 merged into develop as `3b96e68f858122307df09570528f2329187b3742` after Full Git History Secret Scan passed on exact head.
+- Current release policy distinguishes the intended Production Branch from actual GitHub protections: develop, main and production-release are all unprotected pending owner configuration.
+- PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
+- Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
+- No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
