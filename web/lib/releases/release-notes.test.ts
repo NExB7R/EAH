@@ -6,8 +6,8 @@ describe('source-controlled release notes', () => {
     const notes = getReleaseNotes('preview')
 
     expect(notes).toHaveLength(1)
-    expect(notes[0].status).toBe('preview')
-    expect(notes[0].title).toContain('تحديث')
+    expect(notes[0]?.status).toBe('preview')
+    expect(notes[0]?.title).toContain('تحديث')
   })
 
   it('does not expose preview-only notes to Production users', () => {
