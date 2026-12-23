@@ -2,11 +2,16 @@
 
 > **المصدر الوحيد للحالة التشغيلية الحالية.** الحالة هنا تُحدّث من الفحوص الفعلية؛ السجلات الأقدم لا تتقدم عليها.
 
-**Snapshot date:** 23 December 2026  
-**Last owner-confirmed local sync:** `main` at `f04793eb220a66b590a8ab8b85185ca5699cb4d6`, CLEAN and 0 ahead / 0 behind; the owner confirmed this sync on 23 December 2026.  
-**Latest source/tooling checkpoint:** `da7d67e9e89d40f802211efd34a601c55076c726` (Dependabot configuration only; no application runtime code change). The platform audit was verified against this source/config checkpoint; subsequent commits in this sequence update documentation only. Latest app runtime source remains `4ca567bfc7735b12c8b5b3e35a5a53000b30d9d5`.  
-**Estimated launch readiness: approximately 50%.** This is an operational checklist estimate, not an automated metric. Core app source and CI are substantial; live database alignment, QA recovery/baseline, commercially eligible hosting, real role journeys and verified production monitoring remain incomplete.  
-**Release decision: NO-GO.** Do not add the first real public activity, apply Production migrations, or announce the public launch before the blockers below close.
+**Snapshot date:** 24 December 2026  
+**Last owner-reported local sync:** `main` at `9a520688f3fa9db4ac25533e8e72135e86f71c27`; source commit `afa6dac` and context-map commit `58fd9a4` are ahead of that sync. Local pull is pending.  
+**Latest source checkpoint:** `afa6dac19ae825702ee6922717aa8dbe2089698f` removed active Netlify integration from source, package dependencies and build configuration. Quality Gate [51453280293](https://github.com/NExB7R/EAH/actions/runs/51453280293), Public UI Smoke [51453280286](https://github.com/NExB7R/EAH/actions/runs/51453280286), CodeQL [51453280308](https://github.com/NExB7R/EAH/actions/runs/51453280308), Context Map [51453280336](https://github.com/NExB7R/EAH/actions/runs/51453280336), Full Git History Secret Scan [51453280319](https://github.com/NExB7R/EAH/actions/runs/51453280319) and Invariants [51453280352](https://github.com/NExB7R/EAH/actions/runs/51453280352) all **SUCCESS**. The current branch `develop` was created from `main` after those checks passed.  
+**Release model:** `main` = Production source, `develop` = QA/Preview source. `feature/*` PRs target `develop`; an approved `develop → main` PR is the normal release gate. Production deployment remains manual and owner-authorized.  
+**Launch estimate:** 30% (manual milestone estimate, not a test metric). It must not replace the gates below.  
+**Release decision: NO-GO.** No first real activity or public launch until QA recovery/schema, RLS, Production security, visual acceptance and role journeys pass.
+
+**Hosting and database mapping — 24 December:** Vercel is the only intended host. Team `eah-74a0` remains Hobby; `web/vercel.json` keeps all Git deployments disabled. Vercel Production Branch is intended to be `main`; `develop` is intended to be the sole Preview branch after Dashboard verification and commercial eligibility. No Preview or Production deployment was triggered. Production Supabase ref is `npmpiivmdksdirrumbmt`; QA ref is `qtuiklyvlboazwcgyvoz`. QA is ACTIVE_HEALTHY but empty (zero public tables and zero migrations). Production has 104 applied migrations and existing data; preserve it. Do not use Production for test traffic, seeds or test accounts.
+
+
 
 **Verified QA backup:** run [51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867) completed **SUCCESS**. Artifact [eah-qa-encrypted-backup-51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867/artifacts/17707423188), ID `17707423188`, contains only an age-encrypted archive and SHA-256 checksum; size 4,154 bytes and expiry 30 December 2026 21:20 UTC. The owner downloaded/decrypted it and verified archive checksum, QA ref, PostgreSQL 17, manifest and hashes/byte counts for `roles.sql`, `schema.sql`, and `data.sql`. **Restore drill remains NOT VERIFIED.** No local PostgreSQL/Docker/Podman installation is to be requested; any restore must use an explicitly approved remote disposable PostgreSQL 17 target.
 

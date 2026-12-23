@@ -102,7 +102,7 @@ middleware.ts
 Next.js Proxy (proxy.ts)
 - بديل أحدث موصى به في Next.js 16
 - يعمل على Node.js ويغيّر Runtime semantics
-- غير موجود حاليًا في EAH؛ لا تنقل إليه بمجرد Rename دون اختبار CSP وCookies وNetlify
+- غير موجود حاليًا في EAH؛ لا تنقل إليه بمجرد Rename دون اختبار CSP وCookies وتجديد الجلسة
 
 ---
 

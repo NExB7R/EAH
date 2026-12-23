@@ -181,21 +181,20 @@ gitleaks detect --log-opts="--all"
 
 ---
 
-## 13. Git workflow (مرحلة البناء — بدون مستخدمين)
+## 13. Git workflow — QA before Production
 
-**القاعدة الحالية:** العمل على `main` بعد مراجعة التغيير وتجميعه، وفق `AGENTS.md`.
+**Current model:** main is the stable Production source; develop is the QA integration branch.
 
-**الخطوات:**
-1. افهم التغيير وتوابعه قبل التنفيذ، ولا تلمس قاعدة EAH الأساسية للاختبار.
-2. راجع diff ومخاطر الخصوصية والصلاحيات والأداء والاستضافة.
-3. اجمع تغييرات التطبيق المرتبطة في Commit واحد؛ Push إلى `main` قد يشغّل GitHub CI وNetlify Branch Deploy.
-4. التوثيق فقط يستخدم `[skip ci] [skip netlify]` بعد التأكد أن كل التغييرات وثائقية ولا يوجد كود ينتظر Build.
-5. لا تفترض أن Vercel محمي تلقائيًا؛ قفل المصدر موجود لكن فعاليته في Dashboard لم تثبت.
-6. لا تنفّذ Vercel Preview أو Production أو CLI Deploy أو Deploy Hook أو Redeploy للاختبار.
-7. Netlify private Branch Deploy من `main` هو بيئة QA الحالية؛ لا تكرر Build لتأكيد سجل ناجح.
-8. سجّل أي فشل أو إلغاء أو تخطٍ مع السبب والأثر والـSHA.
+1. Start normal work from develop using a short-lived feature/* or bugfix/* branch.
+2. Open a Pull Request into develop; review the diff and require Quality Gate, CodeQL, Invariants and secret scan.
+3. Test database changes on the isolated QA Supabase project only. RLS/pgTAP must be PASS, not SKIPPED.
+4. Review the Vercel Preview from develop only after the commercial-plan, QA schema/restore and secret-scope gates close.
+5. Prepare an Arabic user-facing release summary before a release PR.
+6. Promote develop to main only through an approved PR. This is the Production code approval gate.
+7. Deploy Production manually from the exact approved main SHA; create the stable Git tag only after Production verification.
+8. For urgent fixes, create hotfix/* from main, verify it, merge into main, then reconcile it back into develop.
 
-أي فرع أو PR إضافي يحتاج تحليل أثره على CI وNetlify/Vercel؛ لا تنشئه لمجرد اتباع نمط PR عام. `ui-onlook` فرع تاريخي لا يدمج دون مراجعة.
+No direct feature pushes to main. Do not use Production Supabase for tests, seeds, fake accounts, fixtures or cleanup. See docs/RELEASE_PROCESS.md.
 
 ---
 
@@ -217,52 +216,40 @@ gitleaks detect --log-opts="--all"
 
 ---
 
-## 15. Hosting, Deployment and Quota Safety — 2026-12-13
+## 15. Hosting, Deployment and Quota Safety — 2026-12-24
 
-> تحل هذه القواعد محل إرشادات Vercel القديمة. رقم 100 Deployments/24h موثق كحادثة تاريخية، وليس حدًا حاليًا مضمونًا. لا تستهدف استهلاك أي نسبة من الحصة.
+### 15.1 Current provider and plan
 
-### 15.1 الحالة الحالية
+- Vercel is the only intended host. The team remains on Hobby; EAH's commercial usage requires written Vercel approval or an owner-approved Pro plan.
+- All automatic Git deployments remain globally locked in web/vercel.json. No Preview or Production deployment has been triggered from the current source.
+- The previous hosting provider has been retired from active source, dependencies and build configuration. Old incident reports are historical evidence only.
+- Vercel Usage dashboard values are recorded in docs/RESOURCE_BUDGET.md; usage headroom is not commercial eligibility.
 
-- Netlify Free: private Branch Deploy من `main` نجح يوم 13 ديسمبر (Build `6b1dbd9292c0f358d66a3b11`, Deploy `6b1dbd9292c0f358d66a3b13`). النجاح يثبت Build/Deploy فقط؛ browser/runtime/Auth/DB QA مفتوحة.
-- Vercel Hobby: موعد إعادة فحص الحساب المتوقع 15 ديسمبر 2026 الساعة 00:00 بتوقيت القاهرة. الموعد فحص Usage فقط، وليس إذن Preview أو Deploy أو Migration.
-- Vercel source guard في `web/vercel.json` أضيف بعد آخر Deployment مرصود؛ فعاليته في Dashboard غير مثبتة. Root Directory وإعداد Git غير متحقق منهما.
+### 15.2 Branch routing
 
-### 15.2 منع استهلاك Deployments
+- Vercel Production Branch: main.
+- Intended Preview branch: develop.
+- Future branch rule after QA and plan gates: git.deploymentEnabled = { "*": false, "develop": true }.
+- main auto-deployment remains disabled. Production is deployed manually after explicit owner approval.
+- Feature/Dependabot/security branches do not create Vercel deployments by default.
 
-- لا Vercel Preview/Production/Redeploy/CLI Deploy/Deploy Hook/Sandbox كاختبار.
-- لا تغيّر أو تزل `git.deploymentEnabled=false` أو `github.enabled=false`.
-- لا تستخدم `vercel dev` أو `vercel --prod` لمعالجة Git integration أو SIGILL.
-- افحص Dashboard يدويًا قبل أي حدث بعد رفع الإيقاف: Root Directory = `web/`, Git auto-deploy disabled, Deploy Hooks disabled. لا تنشئ Deployment لإثبات الإعداد.
-- اجمع تغييرات الكود في دفعات مكتملة؛ تحديث Docs-only يستخدم `[skip ci] [skip netlify]`.
+### 15.3 Database and secrets
 
-### 15.3 توافق الاستخدام التجاري
+- Supabase Production ref: npmpiivmdksdirrumbmt.
+- Supabase QA ref: qtuiklyvlboazwcgyvoz; currently zero tables and zero migrations.
+- Never copy Production Service Role, user data, Storage or Auth records into QA.
+- The last Preview failed closed at the missing QA-only Service Role guard. Do not bypass it.
+- No RLS/pgTAP result is a pass when the database job is SKIPPED or NOT RUN.
 
-- Vercel Hobby للاستخدام الشخصي وغير التجاري وفق الشروط الحالية. لا تعتمد عليه لإنتاج EAH التجاري ذي الإعلانات والباقات دون تأكيد كتابي من Vercel أو خطة متوافقة يوافق عليها المالك.
-- لا ترقية Pro أو دفع أو تغيير Billing أو Auto-recharge دون موافقة المالك.
-- لا تفترض أن Netlify Free يملك رصيدًا كافيًا لمجرد نجاح Branch Deploy؛ افحص الرصيد الحالي قبل أي إطلاق.
+### 15.4 Manual release
 
-### 15.4 موارد CPU
+- Production release requires an approved develop-to-main PR, an exact main SHA, completed QA gates, backup/recovery evidence and a separate owner deployment request.
+- Do not use CLI deploy, hooks, manual redeploy or Preview as diagnostics.
+- Tag only verified Production releases with vMAJOR.MINOR.PATCH.
+- Record a concise Arabic release note for signed-in EAH users after successful Production verification.
 
-- سبب توقف Vercel حسب لقطة المالك هو Fluid Active CPU fair-use؛ السبب البرمجي الدقيق غير مثبت.
-- صيانة الطلبات العامة تعمل من صفحات متعددة باستخدام Service Role؛ خطر CPU محتمل، وليس سببًا مثبتًا.
-- لا تحذف تسليم الطلبات أو التذكيرات ولا تقلل Cron قبل تحليل نافذة التوقيت والتزامن وidempotency واختبارات QA معزولة.
-- افصل بين Active CPU وDeployment count وFunction Invocations وData Transfer.
+### 15.5 Historical resource incidents
 
-### 15.5 اختبار آمن
-
-- استخدم GitHub CI للفحوص المناسبة. CI الناجح لا يساوي RLS/pgTAP عندما تكون قاعدة QA غير موجودة.
-- لا تستخدم Supabase EAH الأساسية لـ E2E أو RLS أو Seed أو Cleanup.
-- لا تشغّل Workflow يدويًا دون قراءة تعريفه وتحديد آثاره.
-- لا تكرر Netlify Build إذا كان المصدر لم يتغير أو سجل النجاح موجودًا؛ استخدم المعاينة الحالية للقراءة فقط.
-- سجّل كل فشل وBuild/Deployment ملغى أو متجاوز، وما إذا استهلك رصيدًا.
-
-### 15.6 الحوادث التاريخية
-
-- سجل المشروع دفعة تاريخية من Preview branches وmain pushes تبعها Deployment-rate block وHTTP 402 في 3 نوفمبر؛ هذا ليس حدًا حاليًا مضمونًا.
-- توقف 15 نوفمبر منفصل: Fluid Active CPU fair-use. لا يوجد دليل يثبت أن حادثة Deployment-rate سببت توقف CPU.
-- ممنوع إعادة إنتاج أي من الحادثتين لاختبار الحواجز.
-
-### 15.7 موافقة النقل والنشر
-
-- النقل يبدأ بعد: توافق الخطة التجارية، عزل Supabase QA، التحقق اليدوي من Dashboard، حل حد 4.5 MB لطلبات Functions، قرار تخزين محايد، واختبارات middleware/auth/uploads/PWA.
-- نقل الاستضافة لا يعني نشرًا عامًا. Production وDNS والروابط العامة تحتاج موافقة صريحة منفصلة.
+- The deployment-rate and Fluid Active CPU incidents are separate historical events. Do not reproduce them to test provider limits.
+- Batch reviewed changes and inspect live Usage before an authorized deployment.
+- Keep Production and Preview secrets, domains, aliases, billing and DNS separate.

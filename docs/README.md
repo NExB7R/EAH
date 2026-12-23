@@ -1,5 +1,7 @@
 # EAH — فهرس الوثائق
 
+- [Release process and environments](RELEASE_PROCESS.md) — Git branches, QA/Production routing, Supabase migration gates, semantic tags, Arabic release notes and PWA update prompts.
+
 هذا الملف خريطة تنقل فقط؛ لا ينشئ حالة تشغيل مستقلة ولا يكرر قرارات المشروع.
 
 ## نقطة البداية الوحيدة لكل جلسة

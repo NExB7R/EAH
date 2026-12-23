@@ -1,6 +1,6 @@
 # EAH — Architecture and repository map
 
-> Repository map and hosting state verified: 13 December 2026.
+> Repository map verified: 24 December 2026; hosting uses Vercel Preview/Production separation.
 > This document describes the code that exists. Product rules belong in `PRODUCT_SPEC.md` and `ROLES_MATRIX.md`; operational rules belong in `AGENTS.md` and `DEVELOPMENT_GUIDE.md`.
 
 ## 1. Technology and application boundary
@@ -11,7 +11,7 @@ EAH is a single Next.js App Router application housed in `web/`.
 - CSS Modules and shared design tokens; the interface is Arabic-first and RTL.
 - Supabase provides Postgres, Auth, Storage and Realtime.
 - Cloudinary handles activity imagery; Web Push handles browser notifications.
-- Temporary hosting: Netlify Free private Branch Deploy from `main`; the owner-provided 13 December log confirms a successful Next.js build, while browser/Auth/database QA remains open. Vercel is the intended migration target; source-level Git deployment guards exist but live dashboard effectiveness is unverified because its latest Deployment predates the guard. No provider may receive a Production release without the owner's explicit request.
+- Hosting: Vercel only. `main` is the stable Production source branch; `develop` is the QA Preview branch. All Git deployments remain locked until Vercel plan eligibility, isolated QA schema/restore and Dashboard branch tracking are verified. Production deploys manually from an explicitly approved `main` SHA.
 
 There is no separate root-level application package. Run npm commands from `web/`, where `package.json` and `package-lock.json` live.
 

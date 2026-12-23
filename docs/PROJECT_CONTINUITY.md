@@ -33,8 +33,7 @@ Maintain an owner-controlled inventory outside this repository. Record account o
 | GitHub | Repository ownership, organization/team access, Actions settings and environment approvals |
 | Domain registrar/DNS | Domain ownership, renewal, nameservers, DNS records, registrar lock and recovery email |
 | Supabase | Project owner/team access, billing, database access, Auth configuration, Storage and backups |
-| Netlify | Team/site ownership, private Branch Deploy, environment variables and usage |
-| Vercel | Team/project ownership, plan eligibility, Git integration, environment scopes and usage |
+| Vercel | Team/project ownership, plan eligibility, Git integration, branch routing, environment scopes and usage |
 | External providers | Cloud storage, AI, email, push, rate-limit, analytics and CAPTCHA account ownership |
 | Financial/operational services | Subscription billing, payment provider, tax/legal obligations, customer support channels |
 
@@ -77,7 +76,7 @@ Required future work:
 ## 7. Hosting, public release and spending
 
 - EAH is pre-launch unless the owner explicitly records a launch decision.
-- Netlify private Branch Deploy success is not public-release authorization.
+- A successful Vercel Preview is not Production-release authorization.
 - Vercel Hobby commercial-use eligibility remains a gate; the pause expiration is not a deployment instruction.
 - No paid plan, credit purchase, auto-recharge, domain/DNS change, public deployment, new storage provider or paid QA project without explicit owner approval.
 - Keep hosting decision evidence and quota/incident history in HOSTING_POLICY.md and RESOURCE_BUDGET.md.

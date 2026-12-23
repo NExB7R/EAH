@@ -85,7 +85,7 @@ A Service Role query cannot prove RLS. RLS must be tested as anon/authenticated/
 
 ## 5. Local development and commands
 
-The application package and lockfile are in web/. Use a supported Node runtime matching the lockfile/CI (Node 24 in current GitHub CI; Netlify build configuration uses Node 22).
+The application package and lockfile are in web/. Use a supported Node runtime matching the lockfile/CI (Node 24 in current GitHub CI).
 
 Run application commands from web/:
 
@@ -130,7 +130,7 @@ Before changing schema or RLS, read docs/DATABASE_MIGRATION_LEDGER.md. Do not re
 
 ## 8. Hosting and deployment state
 
-- Netlify is the temporary private QA Branch Deploy from main. The supplied 13 December log proves a successful build/deploy only; browser, runtime secret access, Auth/RLS and full journey QA are still open.
+- Vercel is the only intended Preview platform. `develop` is the QA branch; `main` is Production source. Vercel automatic deployments are currently disabled pending commercial eligibility, QA schema/restore and Dashboard verification.
 - Vercel deployment guards exist in web/vercel.json, but the last observed deployment predates those guards. Dashboard Root Directory and Git switches have not been verified.
 - Do not create Vercel Preview/Production, CLI Deploy, Redeploy, Deploy Hook or Sandbox as a test.
 - Vercel Hobby is not an approved commercial production target for EAH without written policy confirmation or a separately owner-approved compatible plan.
@@ -142,7 +142,7 @@ Use docs/operations/HOSTING_POLICY.md, docs/RESOURCE_BUDGET.md and docs/LAUNCH_C
 
 The last recorded application-code CI baseline is SHA 63b5ca50908bfcc8aaa6aeddb4586b0d726dd526: Quality Gate, Public UI Smoke, CodeQL, Invariants and Context Map succeeded. This does not prove database/RLS, browser visual behavior, or all role journeys.
 
-RLS/pgTAP was skipped because a dedicated DB target was unavailable. The skipped job is not a pass. A successful Netlify build does not prove runtime secrets, browser behavior or authenticated paths.
+RLS/pgTAP was skipped because a dedicated DB target was unavailable. The skipped job is not a pass. A successful CI build or Vercel Preview does not prove database isolation, runtime secrets, browser behavior or authenticated paths.
 
 Every hand-off must state the exact SHA tested and distinguish PASS, FAIL, SKIPPED and BLOCKED.
 

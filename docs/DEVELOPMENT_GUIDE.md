@@ -145,21 +145,15 @@ For each change, inspect the exact commit's GitHub Actions. A check that failed 
 
 Hosting deployments are separate from GitHub CI. The owner-confirmed default is no Production deployment on any provider. Vercel Git auto-deployment is disabled in `web/vercel.json` (`git.deploymentEnabled=false` and `github.enabled=false`, the latter retained as a Deploy Hook guard); do not re-enable either. A green CI run is not equivalent to launch approval.
 
-### Temporary hosting mode — Netlify private branch deploy only
+### Vercel QA Preview and manual Production mode
 
-**Owner decision (2026-12-05):** use Netlify Free temporarily for pre-launch review, without any Production release. This is not a permanent provider approval or permission to publish EAH publicly.
-
-- The Next.js application root is `web/`. Repository-root `netlify.toml` sets `base = "web"`; Netlify's managed OpenNext adapter should detect Next.js automatically. Do not pin or add an adapter dependency unless a reproduced build error requires it.
-- `netlify.toml` keeps the `production` and `deploy-preview` contexts skipped. The `main` Branch Deploy was verified on 12 December 2026: deploy `6b1c8b2532dcd33497230163`, source commit `3fa073cc`, status Ready, with Initializing, Building, Deploying, Cleanup and Post-processing complete. This validates the build/deploy pipeline only; browser, route, auth, upload and visual QA remain separate.
-- In the Netlify account, create/import the GitHub site without making `main` the Production branch. Configure a dormant non-`main` branch as the Production branch, keep that branch untouched, and enable an individual branch deploy for `main` only under **Project configuration → Developer settings → Continuous deployment → Branches and deploy contexts**. The production ignore guard remains in place even if the UI is misconfigured.
-- Set project visibility to **Private**. On Free, private project access is restricted to the Team Owner. Do not assign a custom domain or modify DNS. Netlify's latest branch deploy may otherwise be indexable; project privacy is the required protection.
-- Keep the plan on **Free**, with no auto-recharge, paid upgrade, purchased credits, or optional paid add-ons. The published allowance is 300 credits/month. Branch deploys and Deploy Previews use 0 deploy credits, but runtime compute, bandwidth, and web requests still consume credits. Stop testing before the hard limit is exhausted.
-- Add environment variables only through Netlify's UI and only after checking which names are required by the code. Scope runtime secrets to the `branch-deploy` context; set `NEXT_PUBLIC_SITE_URL` to the exact private branch URL so the Server Actions origin allowlist can recognize it. Never copy every Vercel Production variable into Netlify or commit any values.
-- Keep the existing Supabase project and current data unchanged. Do not apply migrations, seed, clean, or move Storage as part of the hosting switch. Do not expose private customer data in the preview; use only approved pre-launch test records.
-- The seven schedules in `web/vercel.json` are Vercel Cron configuration; they do not become active on Netlify branch deploys. Netlify scheduled functions run only from a published Production deploy, which is intentionally blocked. Treat all scheduled jobs as inactive on the temporary preview and do not create a second scheduler.
-- The first successful `main` Branch Deploy used a temporary `ignore = "false"` under `[context.branch-deploy]` solely to validate the initial private build after change detection skipped documentation-only commits. That override was removed in commit `78477ad5`; normal change detection is restored. The Production and Deploy Preview ignore guards were not changed. Do not restore a permanent force-build override.
-- Netlify's message `Canceled build due to no content change` / `No changes detected in base directory` was traced to commits changing documentation outside the configured `web` base directory. This is an expected skip, not a source/build failure. Before retrying, compare the exact commit's changed paths with `web/`; only investigate a build failure when the build actually starts or the log provides a different failure reason.
-
+- main is the Production source branch; develop is the QA integration branch.
+- Feature and bugfix branches merge into develop by PR. After QA acceptance, a reviewed PR promotes develop into main.
+- Vercel Production Branch should be main. Automatic Git deployments are currently globally disabled. After commercial eligibility, QA schema/restore and Dashboard checks pass, enable develop only via branch-specific git.deploymentEnabled; keep main and all other branches disabled for automatic deployment.
+- Production deployment is manual from an exact approved main SHA. Never use Preview, CLI, Hooks or Redeploy as diagnostics.
+- Preview must use QA Supabase and QA third-party credentials only. The current QA project has no EAH schema; do not start Preview until bootstrap and RLS/pgTAP pass.
+- Keep SSO/deployment protection and noindex,nofollow on Preview. No custom domain or DNS change without owner approval.
+- See docs/RELEASE_PROCESS.md for migration, tags, release notes and PWA update gates.
 
 
 ### Vercel migration preflight — 13 December 2026

@@ -1,60 +1,70 @@
 # EAH — Hosting and Release Policy
 
-**Provider inventory last verified:** 21 December 2026  
-**Owner direction updated:** 23 December 2026 — Netlify private `main` Branch Deploy is the temporary code-preview target; Vercel is deferred until a commercially eligible Pro plan is active and separately authorized.  
-**Production status:** locked until the owner explicitly authorizes public launch.
+**Snapshot:** 24 December 2026  
+**Provider:** Vercel only  
+**Git routing:** `main` = Production source, `develop` = QA Preview  
+**Deployment state:** all automatic deployments are currently disabled  
+**Release state:** Production requires a separate owner-authorized manual deployment
 
-## 1. Current state
+## 1. Vercel state verified
 
-- The linked Vercel team `eah-74a0` is already on free **Hobby**; no downgrade/cancellation is required.
-- Project `eah` reports `live=false`, has SSO protection enabled for `all_except_custom_domains`, and has no current Preview deployments.
-- One old READY Production deployment from 14 November 2026 remains, mapped to `eah-sq.vercel.app`, `eah-eah-74a0.vercel.app` and `eah-git-main-eah-74a0.vercel.app`. It is an old artifact, not a new release. Do not claim it is deleted.
-- The source lock in `web/vercel.json` has `git.deploymentEnabled=false` and `github.enabled=false`, disabling automatic Git deployment. Keep the lock until Preview and Production are separately authorized.
+- Team `eah-74a0` is on Hobby.
+- Project `eah` is linked to `NExB7R/EAH`; Root Directory is expected to be `web/` but must be confirmed in the Dashboard.
+- Project reports `live=false`. SSO protection is enabled for existing deployment URLs.
+- The last attempted Preview build failed closed because Preview lacked its own QA-only `SUPABASE_SERVICE_ROLE_KEY`.
+- Source `web/vercel.json` sets `git.deploymentEnabled=false`; no Git push can trigger a deployment under the current source guard.
+- A historical READY Production deployment exists from November 2026. It is not evidence of a current verified release.
+- A successful Preview has not been produced from the current source.
 
-## 2. Commercial plan rule
+## 2. Intended branch-to-environment routing
 
-Vercel's [Terms](https://vercel.com/legal/terms) and [Pricing](https://vercel.com/pricing) restrict Hobby to personal/non-commercial use. Vercel staff guidance clarifies that Hobby can be used to experiment with non-commercial prototypes, but the product should move to Pro once it is commercial or the owner intends to charge users: [official clarification](https://community.vercel.com/t/is-hobby-plan-suitable-for-a-saas-prototype/7205).
+| Git branch | Vercel environment | Supabase target | Deployment policy |
+|---|---|---|---|
+| `main` | Production | `npmpiivmdksdirrumbmt` | Manual only; no push-triggered deployment |
+| `develop` | Preview | `qtuiklyvlboazwcgyvoz` | The only automatic Vercel deployment after gates close |
+| `feature/*` | None by default | No shared DB | CI and PR review; no automatic Vercel build |
+| `hotfix/*` | None by default | No shared DB during development | PR into `main`; reconcile into `develop` |
+| `dependabot/*`, `security/*` | None by default | No shared DB | Review/CI only |
 
-EAH plans ads and paid packages; a private Preview label alone does not establish Hobby eligibility. No EAH deployment on Hobby without written approval from Vercel for this exact pre-launch staging use. Otherwise the owner activates a commercially eligible plan with explicit budget approval. Never upgrade or spend without approval.
+**Vercel Production Branch must be `main`.** Every branch other than `main` is a Preview branch by Vercel's default model. The intended future source rule is `"git": { "deploymentEnabled": { "*": false, "develop": true } }`. Vercel documents that when a branch matches multiple rules, any matching `true` enables the deployment; therefore `develop` is explicitly enabled while the wildcard disables all other branches.
 
-## 3. Private Preview controls
+Do not apply this setting yet. The current `false` lock remains until all gates below pass.
 
-Before the single authorized Preview:
-- Confirm dedicated QA database URL and publishable key.
-- Add only the QA project's own `SUPABASE_SERVICE_ROLE_KEY` to Preview scope. Never copy the Production key.
-- Verify Preview values for Cloudinary, Upstash, Turnstile and OpenRouter are dedicated and safe.
-- Confirm project Root Directory `web/`, Git integration settings, deployment protection, SSO and environment scopes in the Dashboard.
-- Allow only the chosen Preview branch; keep `main` excluded from automatic Production deployment.
-- Retain SSO protection and Preview no-index headers.
-- Verify no test data or credentials can reach Production.
+## 3. Supabase environment separation
 
-## 4. Production release controls
+- Production project `EAH`, ref `npmpiivmdksdirrumbmt`, PostgreSQL 17.6; the most recent read-only migration inventory showed 104 applied migrations.
+- QA project `eah-qa`, ref `qtuiklyvlboazwcgyvoz`, PostgreSQL 17.12; it is ACTIVE_HEALTHY but has zero public application tables and zero migrations.
+- The QA encrypted backup passed integrity/checksum verification, but a remote restore drill and canonical clean-install baseline are NOT VERIFIED.
+- The Production project contains existing records and must be preserved. The latest database inventory showed 1 profile, 50 businesses, 10 offers and 104 applied migrations; a previous read-only classification identified the 50 activities as synthetic/demo-prefixed. Do not treat the Production project as a disposable test database or delete its rows.
+- Never copy Production data, Auth users, Storage objects, URLs or service-role credentials into QA.
+- Do not add QA service-role credentials or run tests until schema bootstrap, backup/restore, grants/default ACLs and RLS/pgTAP all pass on QA.
 
-Production is a separate owner-authorized event. Before it:
-- Commercial plan and billing approval are in place.
-- Production secrets and domains are reviewed.
-- QA backup/restore, schema baseline, RLS/pgTAP and real functional journeys pass.
-- Production security remediation is reviewed and approved.
-- QA/demo data cleanup has a current backup, exact inventory and explicit approval.
-- Visual QA and first real activity flow succeed.
-- Do not automatically promote a Preview or change aliases/DNS.
+## 4. Commercial plan and deployment protection
 
-## 5. Database, secrets and data protection
+Vercel Hobby is not approved for EAH's intended advertising/paid-package business model without written Vercel confirmation for this exact use. A private Preview label does not itself make commercial use eligible. Resolve Pro Trial/Pro eligibility first; no plan upgrade, card, billing or credit action is authorized by this policy.
 
-- Never run a database migration, DDL, DML, cleanup or Storage write without target verification, backup/recovery evidence and exact approval.
-- Do not paste secrets, database connection strings or tokens into chat, Git, logs or documentation.
-- No synthetic Auth accounts or persisted test records.
-- Preview must never use Production Supabase secrets.
-- Distinguish `PASS`, `SKIPPED`, `CANCELED` and `NOT VERIFIED`.
+Keep SSO/Preview protection and `noindex,nofollow`. Verify the Vercel Dashboard Production Branch, Root Directory `web/`, Git integration, environment scopes, build settings and Cron inventory before the first authorized Preview.
 
-## 6. Netlify — temporary private code preview
+## 5. Manual Production release
 
-- **Owner reselected Netlify on 23 December 2026** for the existing `eah-app` site's `main` Branch Deploy while Vercel remains on Hobby. This supersedes the 16 December preference for Vercel as the immediate Preview target; Vercel remains a future option after Pro and separate approval.
-- The repository config sets `base = web`, `npm run build`, the Next.js runtime plugin, and skips the `production` and `deploy-preview` contexts. The Production branch remains `netlify-prod-lock`; never push to it, click Publish, promote a deploy, expose the preview publicly, add domains, change DNS, buy credits, or upgrade a plan.
-- A private `main--eah-app.netlify.app` branch URL and `Private · only you` visibility were last documented on 16 December; current dashboard visibility, selected-branch rules and Free-credit usage are **not re-verified**. The user authorized the normal source-triggered `main` branch build, not a dashboard edit or public release.
-- Netlify's runtime environment scopes are **not verified in this session**. The archived `NETLIFY_QA_ENVIRONMENT.md` is non-operational and says not to place database credentials in Netlify. Never copy Vercel or Production secrets into Netlify. Do not assume that this branch has database access; treat it as a public-UI/no-database code preview until any QA-only environment is explicitly verified. The isolated `eah-qa` schema remains empty and is not ready for RLS/pgTAP or data-backed testing.
-- Keep the Netlify Free-plan hard cap in mind. Do not create repeated diagnostic builds; batch changes and inspect current Usage before further manual testing.
+Production is not an automatic consequence of QA success. After a reviewed `develop → main` merge and explicit release request:
 
-## 7. Historical resource incidents
+1. Confirm the exact `main` SHA and passing required CI.
+2. Confirm the exact Production migration set, backup/restore and separately approved DB operation.
+3. Verify QA role journeys and security tests.
+4. Create a manual Vercel Production deployment from the approved `main` SHA.
+5. Verify the deployment and smoke checks before assigning/promoting any public domain.
+6. Create the `vMAJOR.MINOR.PATCH` tag and publish the approved Arabic release note only after successful Production verification.
 
-The project has prior Vercel Hobby deployment-rate and Fluid Active CPU pause history. Avoid preview-per-commit experimentation. Batch reviewed changes, keep Git auto-deployment locked, and never use a deployment as a diagnostic test. See `docs/RESOURCE_BUDGET.md` and `docs/ERROR_REGISTER.md`.
+No deployment, promotion, alias, custom domain or DNS change occurs by default.
+
+## 6. Retired hosting provider
+
+The former hosting provider has been removed from active source, package dependencies, build configuration and runtime detection. Historical incident documents are archival evidence only. The old account/site was not disabled or deleted by the source cleanup; that remains a separate account-owner action.
+
+## 7. Data and rollback safeguards
+
+- No SQL, DDL, DML, migration, RLS change, Auth mutation, Storage write/delete or cleanup without verified target, recovery plan and exact owner approval.
+- Never delete existing accounts, audit history or unclassified Storage objects as part of QA setup.
+- Code rollback and database rollback are separate operations.
+- Record `PASS`, `SKIPPED`, `CANCELED`, `BLOCKED` and `NOT VERIFIED` distinctly.
