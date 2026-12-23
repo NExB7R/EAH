@@ -2696,3 +2696,16 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Action:** converted the current file to a single exception-only PostgreSQL block. It now stops with an explicit archived-script error and contains no DELETE/UPDATE/INSERT/DDL statements. Added a classification note to `DATABASE_MIGRATION_LEDGER.md`.
 - **Safety:** no SQL was executed against any database, no record was deleted, and Git history was not rewritten.
 - **Status:** current working-tree file is inert. Historical versions remain in Git history; do not restore or copy the deleted statements.
+
+
+## QA-ENCRYPTED-BACKUP-WORKFLOW-CHECKOUT-WORKDIR-2026-12-23 — FIXED IN SOURCE / RETEST PENDING
+
+**Priority:** P1 — recovery-path blocker. **Evidence:** manually approved run [51438735547](https://github.com/NExB7R/EAH/actions/runs/51438735547), job [158950270287](https://github.com/NExB7R/EAH/actions/runs/51438735547/job/158950270287), workflow `.github/workflows/qa-encrypted-backup.yml`.
+
+- **Symptom:** the approved run failed before the first shell step could start. GitHub reported that `/usr/bin/bash` could not start with working directory `/home/runner/work/EAH/EAH/web`; the `always()` cleanup step reported the same missing-directory error. No artifact was produced.
+- **Confirmed root cause:** job-level `defaults.run.working-directory: web` applied to the validation step that runs before `actions/checkout`. The runner's `web` directory did not exist yet. The same default also made the final cleanup depend unnecessarily on the checked-out application directory.
+- **Second defect found during review:** `EAH_QA_BACKUP_ROOT` was defined only in the export step, while the encryption step also reads it. Without an explicit step-level value, encryption would not find the generated dump directory even after checkout ordering was fixed.
+- **Fix:** remove the job-level `working-directory`; keep Bash as the default shell; set `working-directory: web` only on the export step after checkout; pass the same `runner.temp/eah-qa-backups` path explicitly into the encryption step. Cleanup remains independent of the repository working directory.
+- **Safety/evidence boundary:** the first validation shell and the cleanup shell could not start. The export script, `psql`, Supabase CLI dump, encryption and upload steps were not reached. No database connection/query, schema/data export, QA/Production write, plaintext dump or artifact was created. Environment protection was approved; secret values were not printed in the supplied failure view.
+- **Prevention:** any step-level working directory must exist before the step starts. Steps before checkout and `if: always()` cleanup must run from the workspace root or an explicitly created directory. Variables shared across steps must be declared in every consuming step or at an allowed job scope.
+- **Status:** source correction committed; automated workflow/CI validation and a new manually dispatched QA-only run remain pending. Do not mark backup or restore as complete until the encrypted artifact and local checksum/manifest verification succeed.
