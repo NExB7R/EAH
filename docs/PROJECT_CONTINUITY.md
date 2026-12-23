@@ -75,7 +75,7 @@ Required future work:
 
 ## 7. Hosting, public release and spending
 
-- EAH is pre-launch unless the owner explicitly records a launch decision.
+- Public marketing launch is pending, but the owner confirms Production is already used with real users. Protect existing Production data and do not infer that the environment is disposable.
 - A successful Vercel Preview is not Production-release authorization.
 - Vercel Hobby commercial-use eligibility remains a gate; the pause expiration is not a deployment instruction.
 - No paid plan, credit purchase, auto-recharge, domain/DNS change, public deployment, new storage provider or paid QA project without explicit owner approval.
