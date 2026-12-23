@@ -8,7 +8,7 @@
 
 - **develop:** QA integration branch. All normal features and bug fixes start from short-lived feature/bugfix branches and return through reviewed PRs.
 - **main:** stable Vercel Preview branch only. It is not Production. After QA acceptance, a reviewed develop-to-main PR updates the one fixed Preview.
-- **production-release:** Vercel Production Branch. Created from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. It has not been deployed. Production changes only through a separate, owner-approved main-to-production-release PR.
+- **production-release:** Vercel Production Branch. Created from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. It has not been deployed. Production source changes only through a separate, owner-approved main-to-production-release PR; deployment remains a distinct manual action from the exact approved SHA.
 - **Hotfix:** start from production-release, merge through an owner-approved PR, then reconcile the exact fix into main and develop.
 - **No direct pushes** to develop, main or production-release. Branch protection is not yet verified/configured.
 - **Remote main:** f92a5b50b627660ef4036adff4fec152583530bc.
