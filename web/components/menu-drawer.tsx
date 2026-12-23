@@ -160,6 +160,7 @@ const ACCOUNT_ITEMS: MenuItem[] = [
   { href: '/account/favorites', label: 'المفضلات', Icon: StarIcon },
   { href: '/account/following', label: 'المتابعات', Icon: StoreIcon },
   { href: '/account/notifications', label: 'الإشعارات', Icon: BellIcon },
+  { href: '/account/updates', label: 'تحديثات المنصة', Icon: SparklesIcon },
   { href: '/account/points', label: 'النقاط', Icon: GiftIcon },
   { href: '/account/loyalty', label: 'الولاء', Icon: CrownGoldIcon },
   { href: '/account/badges', label: 'الشارات', Icon: SparklesIcon },
@@ -211,6 +212,7 @@ const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin/fraud', label: 'كشف الاحتيال', Icon: ShieldIcon },
   { href: '/admin/audit', label: 'سجل التدقيق', Icon: FileTextIcon },
   { href: '/admin/notifications', label: 'الإشعارات', Icon: BellIcon },
+  { href: '/account/updates', label: 'تحديثات المنصة', Icon: SparklesIcon },
   { href: '/admin/settings', label: 'إعدادات المنصة', Icon: SettingsIcon },
   { href: '/admin/profile', label: 'الملف الشخصي للأدمن', Icon: UserIcon },
 ]
@@ -306,6 +308,12 @@ type MenuGroupDefinition = {
 
 const ACCOUNT_GROUPS: MenuGroupDefinition[] = [
   {
+    key: 'updates',
+    label: 'آخر تحديثات المنصة',
+    Icon: SparklesIcon,
+    items: ACCOUNT_ITEMS.filter(({ href }) => href === '/account/updates'),
+  },
+  {
     key: 'account',
     label: 'بياناتي وأماني',
     Icon: UserIcon,
@@ -359,6 +367,12 @@ const SELLER_GROUPS: MenuGroupDefinition[] = [
 ]
 
 const ADMIN_GROUPS: MenuGroupDefinition[] = [
+  {
+    key: 'updates',
+    label: 'تحديثات المنصة',
+    Icon: SparklesIcon,
+    items: ADMIN_ITEMS.filter(({ href }) => href === '/account/updates'),
+  },
   {
     key: 'overview',
     label: 'نظرة عامة وصحة المنصة',
