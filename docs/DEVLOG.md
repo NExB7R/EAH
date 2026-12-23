@@ -42,3 +42,12 @@
 - Added a regression test for the complete category set. Existing release note content remains a QA preview record in the source-controlled catalogue; Production exposes only notes marked published.
 - Verified source structure: /account/updates requires a signed-in session; the legacy Supabase release_notes table is not used; the PWA worker waits for the user's explicit Update now action and retains Later.
 - Exact feature head at this change: ae8246ea1c414e0c4a6433ff56032f7d0b826db8. Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke were still pending/in progress; database companion and RLS/pgTAP remain SKIPPED. No database, deployment or provider setting was changed.
+
+
+## 2026-12-24 — Merge canonical release policy and sync Updates feature
+
+- Merged PR #83 by squash into develop as `1dc5e0026523b1590bd2174d82d5076aa8be0b37`. Its exact-head Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and verify passed. QA database companion and RLS/pgTAP remained SKIPPED.
+- Synced the Updates/PWA feature branch with current develop using a merge commit `9a7526435cfc760d662b1806ae49e8059d4c48f5`. The merge kept the current develop release process and RLS verifier while carrying only the 15 feature-owned code/test files.
+- Updated PR #81 description with the global drawer entry for buyer, seller and admin; the guest link is absent and direct access redirects to sign-in.
+- On PR #81 head `9a7526435cfc760d662b1806ae49e8059d4c48f5`, Full Git History Secret Scan and verify passed at the last check; Quality Gate and CodeQL remained in progress and Public UI Smoke was queued. Database checks remain SKIPPED. The PR remains Draft pending full CI and authenticated/browser/PWA acceptance.
+- No Vercel deployment, Dashboard change, Supabase SQL/DDL/DML, Auth/Storage mutation, secret, billing, domain, DNS or branch-protection setting was changed.
