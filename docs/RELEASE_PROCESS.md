@@ -103,28 +103,31 @@ Do not connect the application to it until its creation is represented in the ca
 
 ## 6. User-facing release notes
 
-Once the table is reconciled and QA-tested, the platform will contain:
+The first release-note catalogue is source-controlled in `web/lib/releases/release-notes.ts`, not stored in the legacy database table. This ties every note to the exact Git commit that contains the user-facing feature.
 
-- **Signed-in user page:** `/account/updates`. The existing account layout requires a valid session; guests are redirected to sign-in and returned to the requested route.
-- **Admin authoring/publishing:** only `super_admin` may create, edit or publish a release note. Publishing records the signed-in admin identity and timestamp.
-- Each note includes version, Arabic title, Arabic summary, audience, publication date and details. Only published Production notes appear to users.
-- QA/draft notes remain visible only in the QA Preview and must never be read from Production or exposed to visitors.
-- Every approved release PR must include a concise Egyptian-Arabic/clear-Arabic summary: what changed, what improved, who benefits and whether the user needs to do anything. Do not disclose internal security controls, vulnerabilities, secrets or infrastructure details.
-- Keep versioned history; never overwrite old release notes to change what a user previously saw.
+- **Signed-in user page:** `/account/updates`. It is inside the authenticated account area; guests are redirected to sign-in and returned to the requested route.
+- The dashboard includes a visible Updates card with the count of notes visible in the current environment.
+- Each note includes a semantic version, Arabic title, short Arabic summary, category, publication date and a concise list of user-visible changes.
+- Notes with status `preview` appear only on non-Production builds (QA/local). Production code displays only entries explicitly changed to `published`.
+- Every release PR must add or update the matching Arabic note. During QA it stays `preview`; in the approved release PR to `main`, change its status to `published`, set the actual release version/date, and ensure the package version matches.
+- Never publish internal infrastructure details, secret names, vulnerabilities, database security controls or QA-only behavior.
+- Keep the old release entry unchanged after publication. New releases append a new item.
+
+The legacy `public.release_notes` table in Production is not used by this feature: QA lacks that table and authenticated lacks effective SELECT privilege. Do not write to it or alter its schema until a separately approved migration has been reconciled and tested on QA.
 
 ## 7. PWA update behavior
 
-Current source uses Serwist with `skipWaiting: true`, so a new Service Worker can replace the active worker without a deliberate user action. The current registration does not present a visible update-available prompt.
+The update prompt is mounted globally by `SwRegister`. Serwist now uses `skipWaiting: false` so a new worker waits for user approval rather than replacing the active worker immediately.
 
-Target behavior:
-1. A new version is detected when the registered Service Worker has a waiting update.
-2. The installed PWA and normal browser show a branded, accessible message: `في تحديث جديد من EAH`.
-3. The user can choose `حدّث الآن` or `لاحقًا`.
-4. On approval, the page tells the waiting worker to activate, waits for `controllerchange`, then reloads once.
-5. Queue flushing, offline fallback, private-page network-only policy and user data must remain intact.
-6. Check for updates on load and when the app returns to the foreground; do not poll aggressively or cause update/reload loops.
+1. The browser registers `/sw.js` with `updateViaCache: 'none'` and inspects the registration for a waiting worker.
+2. A waiting update is shown only when an existing worker already controls the page; first installation does not show an update prompt.
+3. The installed PWA and normal browser show a branded, accessible message: `في تحديث جديد من EAH`.
+4. The user can choose `حدّث الآن` or `لاحقًا`.
+5. On approval, the page tells the waiting worker to activate. Existing controlled tabs reload once on `controllerchange`; a first-time installation does not force a reload.
+6. Update checks run on registration and when the app returns to the foreground; there is no aggressive polling.
+7. Queue flushing, offline fallback, private-page network-only policy and public-image cache restrictions remain intact.
 
-The update prompt must be tested on desktop and installed Android/iOS PWA, with an old tab open during a new Preview deployment. No Production update prompt may be shown merely because QA has a newer commit.
+Manual acceptance remains required on desktop and installed Android/iOS PWA: keep an old tab open, publish a new QA Preview, verify the prompt, choose "لاحقًا", continue using the current tab, then choose "حدّث الآن" from a fresh session and verify the app reloads once with the new build. No Production update prompt may be shown merely because QA has a newer commit.
 
 ## 8. Semantic versioning and Git tags
 
