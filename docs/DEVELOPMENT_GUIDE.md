@@ -149,8 +149,8 @@ Hosting deployments are separate from GitHub CI. The owner-confirmed default is 
 
 - `develop` is the QA integration branch. Feature/bugfix PRs merge there after source review and CI.
 - A reviewed `develop → main` PR updates the stable Preview source. `main` is never the Vercel Production Branch and must never be described as Production.
-- Vercel Production Branch must be `production-release`. Only `main` creates Preview deployments; only `production-release` creates Production deployments after the explicit owner-approved release PR.
-- Automatic Git deployments remain locked in `web/vercel.json` until commercial eligibility, QA restore/schema, QA-only credentials and Dashboard routing are verified. The future allow-list is `{"*": false, "main": true, "production-release": true}`.
+- Vercel Production Branch must be `production-release`. Only `main` creates Preview deployments. production-release is the Vercel Production Branch but remains excluded from Git-triggered deployment; Production is deployed manually only after an exact owner-approved release request.
+- Automatic Git deployments remain locked in `web/vercel.json` until commercial eligibility, QA restore/schema, QA-only credentials and Dashboard routing are verified. The future allow-list is `{"*": false, "main": true}`. Keep production-release excluded from Git-triggered deployment; Production is deployed manually from the exact owner-approved SHA after an explicit release request.
 - Preview uses QA Supabase and QA-owned third-party credentials only. The current QA project has no EAH schema; do not deploy until restore/bootstrap, grants and RLS/pgTAP pass.
 - Keep SSO/deployment protection and noindex/nofollow on Preview. No custom domain or DNS change without owner approval.
 - See `docs/RELEASE_PROCESS.md` for migrations, tags, user-facing release notes and PWA updates.
