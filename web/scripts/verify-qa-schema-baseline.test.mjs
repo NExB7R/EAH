@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import {
   applyQaMigrations,
+  applyQaSchema,
   EAH_QA_POSTGRES_MAJOR_VERSION,
   EAH_QA_PROJECT_REF,
   validateQaSchemaBaseline,
@@ -12,7 +13,7 @@ import {
 
 const SOURCE_COMMIT = 'a'.repeat(40);
 const SCHEMA_PATH = 'web/supabase/qa-baseline/schema.sql';
-const MIGRATION_PATH = 'web/supabase/migrations/20261224000000_initial_schema.sql';
+const MIGRATION_PATH = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
 const RESTORE_EVIDENCE = 'docs/operations/QA_RESTORE_DRILL_VERIFICATION.md';
 const ACL_EVIDENCE = 'docs/operations/QA_DEFAULT_ACL_VERIFICATION.md';
 const schemaBytes = Buffer.from('create schema if not exists public;\n');
@@ -69,7 +70,7 @@ function createFixture() {
   };
 }
 
-test('workflow verifies the canonical baseline before pgTAP or migration DDL', () => {
+test('workflow verifies before applying schema, migrations, or enabling pgTAP', () => {
   const workflow = readFileSync(new URL('../../.github/workflows/quality.yml', import.meta.url), 'utf8');
   const job = workflow.slice(
     workflow.indexOf('  rls-tests:'),
@@ -77,17 +78,19 @@ test('workflow verifies the canonical baseline before pgTAP or migration DDL', (
   );
   const baselineNameStep = job.indexOf('name: Verify canonical QA schema baseline');
   const baselineCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs');
-  const extensionStep = job.indexOf('Enable pgTAP on test database');
+  const schemaStep = job.indexOf('Apply canonical QA schema from the verified manifest');
+  const schemaCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-schema');
   const migrationStep = job.indexOf('Apply pinned QA migrations from the verified manifest');
-  const applyCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-migrations');
+  const migrationCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-migrations');
+  const extensionStep = job.indexOf('Enable pgTAP on test database');
 
   assert.ok(baselineNameStep >= 0, 'the QA DDL job must define the baseline verifier step');
   assert.ok(baselineCommand > baselineNameStep, 'the baseline verifier must run inside its named step');
-  assert.ok(extensionStep > baselineCommand, 'pgTAP must not be created before baseline verification');
-  assert.ok(migrationStep > extensionStep, 'manifest-pinned migrations must run after pgTAP setup');
-  assert.ok(applyCommand > migrationStep, 'the manifest-pinned migration command must be inside its named step');
+  assert.ok(schemaStep > baselineCommand && schemaCommand > schemaStep, 'the canonical schema must follow read-only verification');
+  assert.ok(migrationStep > schemaCommand && migrationCommand > migrationStep, 'pinned migrations must follow the canonical schema');
+  assert.ok(extensionStep > migrationCommand, 'pgTAP must be enabled after schema and migrations');
   assert.ok(!job.includes('for migration in'), 'the workflow must not keep a second hardcoded SQL list');
-  assert.match(job.slice(baselineNameStep, extensionStep), /if: steps\.database_guard\.outputs\.database_available == 'true'/);
+  assert.match(job.slice(baselineNameStep, schemaStep), /if: steps\.database_guard\.outputs\.database_available == 'true'/);
 });
 
 test('accepts an exact pinned QA schema baseline with restore and ACL evidence', () => {
@@ -236,6 +239,35 @@ test('requires tracked restore and ACL evidence files', () => {
   assert.throws(() => validateQaSchemaBaseline(fixture), /evidence file is missing/);
 });
 
+test('applies the fixed canonical QA schema path with psql failure-on-error', () => {
+  const calls = [];
+  applyQaSchema({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0, error: null };
+    },
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].command, 'psql');
+  assert.ok(calls[0].args.includes('--no-psqlrc'));
+  assert.ok(calls[0].args.includes('--set=ON_ERROR_STOP=1'));
+  assert.equal(calls[0].args[calls[0].args.indexOf('--file') + 1].split('/').slice(-1)[0], 'schema.sql');
+  assert.ok(calls[0].options.cwd && calls[0].options.stdio === 'inherit');
+});
+
+test('stops when the canonical QA schema application fails', () => {
+  let calls = 0;
+  assert.throws(() => applyQaSchema({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: () => {
+      calls += 1;
+      return { status: 1, error: null };
+    },
+  }), /Failed to apply the canonical QA schema baseline/);
+  assert.equal(calls, 1);
+});
+
 test('applies migrations in the exact pinned manifest order without shell interpolation', () => {
   const calls = [];
   const migrations = [
@@ -256,7 +288,7 @@ test('applies migrations in the exact pinned manifest order without shell interp
   assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql']);
   assert.deepEqual(calls.map(({ args }) => args[args.indexOf('--file') + 1].split('/').slice(-1)[0]), [
     '20261029000000_first.sql',
-    '20261224000000_initial_schema.sql',
+    '20261222160000_restrict_order_requests_to_validated_server_writes.sql',
   ]);
   assert.ok(calls.every(({ args }) => args.includes('--no-psqlrc')));
   assert.ok(calls.every(({ args }) => args.includes('--set=ON_ERROR_STOP=1')));
