@@ -1,15 +1,15 @@
 # Current release status — 24 December 2026
 
-**NOT READY for the first real activity.**
+**NOT READY for public marketing launch.** Production is already used with real users per the owner; this status must not be interpreted as permission to treat existing Production data as test data or to wipe it.
 
 - **Release model — 24 December:** `main` is the stable Production source branch; `develop` is the QA/Preview integration branch. The `develop` branch was created from the current `main` after the latest source CI completed successfully. Feature/hotfix work must use PRs; do not push feature work directly to `main`.
 - **Vercel:** only intended host. Team `eah-74a0` remains Hobby; project is source-locked by `web/vercel.json`. No Preview is active. Intended Production Branch is `main`; `develop` alone may auto-deploy to Preview after all gates pass. Production deployment is manual from an approved `main` SHA.
-- **GitHub verification:** latest source commit `afa6dac19ae825702ee6922717aa8dbe2089698f` passed Quality Gate, Public UI Smoke, CodeQL, Context Map, Full Git History Secret Scan and Invariants. Database security companion remains NOT RUN and RLS/pgTAP remains SKIPPED because QA has no app schema.
+- **GitHub verification:** current `main` source is `f92a5b50b627660ef4036adff4fec152583530bc`; current `develop` is `d91d83d8ddaf048fdbcadff76f373e02c5583d7c`. PR #82's exact head passed Quality Gate, CodeQL, Invariants and Full Git History Secret Scan. Database security companion and RLS/pgTAP remain SKIPPED because QA has no application schema. PR #81 remains Draft and must be synced to current `develop` and rechecked before approval.
 - **Supabase QA:** `eah-qa` ref `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY but has zero public tables and zero migrations. The QA encrypted backup passed checksum verification; remote restore and canonical baseline remain NOT VERIFIED.
 - **Supabase Production:** ref `npmpiivmdksdirrumbmt`, 104 migrations applied. Preserve existing rows and objects; no production test, fake account, cleanup or migration is authorized.
 - **Release-note feature:** Draft PR #81 adds an authenticated Arabic updates page and user-approved PWA update prompt using a source-controlled QA/published catalogue. It is not merged into `develop` yet. The legacy Supabase `public.release_notes` table is not used; QA lacks the table and Production's authenticated SELECT privilege is missing.
 - **PWA updates:** current service worker uses `skipWaiting: true`; it applies worker updates without a deliberate user prompt. A safe update-available prompt with user-controlled reload is a pending feature; do not treat current PWA update behavior as accepted.
-- **No first real activity yet.** Security/migration drift and complete create → publish → search/detail role testing remain open. No database write, deployment, secret edit, billing or DNS change occurred.
+- **Production data boundary:** public marketing launch is pending, but Production is already used with real users. Preserve current users, businesses, offers, orders, audit history and Storage. Do not delete rows based only on historical QA/demo naming. Security/migration drift and complete role journeys remain open. No database write, deployment, secret edit, billing or DNS change occurred.
 
 The seasonal admin/homepage integration is also incomplete: admin links use `?season=`, the home route reads `campaignPreview`, only two of seven editions trigger the super-admin session check, and persisted `seasonal_edition_mode` is not read by the homepage. The required fix touches protected `web/app/page.tsx` and is awaiting explicit owner approval. See [seasonal integration record](SEASONAL_EDITION_2027.md) and [error register](ERROR_REGISTER.md).
 
