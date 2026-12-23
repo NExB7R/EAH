@@ -106,7 +106,7 @@ export function validateQaSchemaBaseline({
     if (sourceInventoryByPath.has(source.path)) {
       throw new Error('The QA source inventory contains a duplicate path.');
     }
-    if (previousSourcePath && source.path.localeCompare(previousSourcePath) <= 0) {
+    if (previousSourcePath && source.path <= previousSourcePath) {
       throw new Error('The QA source inventory must be sorted by path for deterministic verification.');
     }
     previousSourcePath = source.path;
@@ -233,7 +233,7 @@ function trackedMigrationSqlFiles() {
     throw new Error('Could not enumerate tracked migration-path SQL files.');
   }
   return String(result.stdout || '')
-    .split('\\0')
+    .split('\0')
     .filter((path) => path.endsWith('.sql'))
     .sort();
 }
