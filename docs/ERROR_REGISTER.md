@@ -1,7 +1,7 @@
 
 ## ORDER-EXPIRY-CONCURRENT-STALE-BATCH-01 — 23 December 2026
 
-**Priority: P2 — OPEN / SOURCE-LEVEL CONCURRENCY AND DUPLICATE SIDE-EFFECT RISK.**
+**Priority: P2 — FIXED IN SOURCE; NEW REGRESSION TEST EXECUTION AND RUNTIME/DB CONCURRENCY REMAIN UNVERIFIED.**
 
 - **Source evidence:** web/lib/data/orders-expire.ts at blob a51ad977870239949fd9534b4140769c4cb2b252. expireStaleOrders() first reads up to 100 candidate orders in sent/seen status, then runs a guarded UPDATE with the same status predicate but does not call .select('id') or otherwise obtain the rows actually transitioned.
 - A successful HTTP response from that UPDATE does not establish that every originally selected row was updated. The function nevertheless continues with the original stale array: it performs a separate read-then-insert dedupe for order_reactions(action='expired'), recomputes missed-order counters/suspension and sends a merchant notification for those original candidates. Its return value is also stale.length rather than the number of rows actually changed.
