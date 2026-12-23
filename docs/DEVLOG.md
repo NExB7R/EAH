@@ -32,3 +32,13 @@
 - Vercel team eah-74a0 remains Hobby; no deployment was created because commercial eligibility and QA restore/schema/RLS plus QA-only Service Role/provenance remain unresolved.
 - Netlify remains retired from active source. Historical build incident reports remain in the archive; no external Netlify account/site setting was changed.
 - No Supabase SQL, DDL, DML, migration, Auth/Storage change, Vercel setting, deployment, secret, billing, domain, DNS or branch-protection setting was changed.
+
+
+## 2026-12-24 — Arabic Updates categories and PWA consent refinement
+
+- Reviewed Draft PR #81 against the owner's requirement for a simple, login-gated update history.
+- Added the Removal category to the release-note domain type and made the four categories explicit: New, Improvement, Fix and Removal.
+- Added separate category badges using the EAH palette: purple, teal, gold and red respectively. The Arabic page description now includes removals and changes as well as new features, improvements and fixes.
+- Added a regression test for the complete category set. Existing release note content remains a QA preview record in the source-controlled catalogue; Production exposes only notes marked published.
+- Verified source structure: /account/updates requires a signed-in session; the legacy Supabase release_notes table is not used; the PWA worker waits for the user's explicit Update now action and retains Later.
+- Exact feature head at this change: ae8246ea1c414e0c4a6433ff56032f7d0b826db8. Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke were still pending/in progress; database companion and RLS/pgTAP remain SKIPPED. No database, deployment or provider setting was changed.
