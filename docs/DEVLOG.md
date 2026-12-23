@@ -1,3 +1,15 @@
+## 2026-12-23 — Repository documentation and file-hygiene pass
+
+- Consolidated `docs/README.md` into one navigation index that points to `AGENTS.md` and the single current operational snapshot in `docs/SESSION_STATE.md`; it now classifies logs, dated audits, migrations, rollback stubs, seed stubs and retired compatibility pages as historical rather than competing instructions.
+- Replaced contradictory old run/cleanup guidance in `docs/seeds/README.md` with a direct owner-policy stop notice. The existing SQL files remain fail-closed and were not deleted or re-enabled.
+- Removed duplicate ignore patterns from the root `.gitignore` while preserving distinct secret, framework, backup, database-dump and local-tool exclusions.
+- Reconciled the QA runbook, QA index and canonical session status with successful backup run `51440302867`, artifact `17707423188`, owner-side decryption and SHA-256 verification. Restore remains NOT VERIFIED; RLS/pgTAP remains SKIPPED / NOT RUN.
+- Added a reusable AGENTS guard against asking the owner to install local database servers or containers on the limited-resource workstation.
+- Tree audit at the reviewed base found 1,575 tracked entries and 257 files under `docs/`. Identical SQL blobs were reviewed and retained where the names are explicit fail-closed/compatibility paths; identical loading/error components were retained where they serve distinct route-level fallback paths; pointer/retired docs were retained to preserve inbound links. No mass file deletion or rename was performed.
+- All changes in this pass are documentation or ignore-rule cleanup and were committed with `[skip ci] [skip netlify]`; no app/runtime source, migration SQL, database, hosting, secrets, billing or DNS was changed.
+
+---
+
 ## 2026-12-23 — QA encrypted backup completed and integrity-verified
 
 - Owner dispatched corrected QA-only workflow run [51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867) on `main`; export, PostgreSQL 17 validation, age encryption, encrypted artifact upload and runner plaintext cleanup all completed successfully.
