@@ -86,10 +86,19 @@ SELECT ok(
           OR pg_catalog.pg_has_role('authenticated', expanded_acl.grantee, 'USAGE')
       END
       AND expanded_acl.privilege_type = ANY (
-        ARRAY['MAINTAIN', 'TRUNCATE', 'TRIGGER', 'REFERENCES']::text[]
+        ARRAY[
+          'SELECT',
+          'INSERT',
+          'UPDATE',
+          'DELETE',
+          'TRUNCATE',
+          'REFERENCES',
+          'TRIGGER',
+          'MAINTAIN'
+        ]::text[]
       )
   ),
-  'postgres defaults grant no elevated table privileges to browser roles or PUBLIC for public objects'
+  'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects'
 );
 
 SELECT ok(

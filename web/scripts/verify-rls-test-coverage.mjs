@@ -177,7 +177,7 @@ try {
     'order deadlines and delivery ETA are derived from the locked server settings',
     'anon has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'authenticated has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
-    'postgres defaults grant no elevated table privileges to browser roles or PUBLIC for public objects',
+    'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects',
     'supabase_admin defaults grant no table privileges to browser roles or PUBLIC for public objects',
   ];
   for (const requirement of requiredCatalogAssertions) {
