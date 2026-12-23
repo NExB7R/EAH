@@ -140,6 +140,8 @@ The verifier requires all of the following:
 
 The offline regression suite is included in `npm run qa:test`. These tests validate guard logic only; they do not connect to Supabase, restore a database, execute DDL or establish an RLS/pgTAP pass.
 
+The DDL job does not maintain a second hardcoded migration list. After the read-only preflight succeeds, `--apply-migrations` re-runs the verifier and applies exactly `migration_files` from the pinned manifest, in manifest order, stopping on the first `psql` failure.
+
 ## References
 
 - [GitHub CLI: gh secret set](https://cli.github.com/manual/gh_secret_set)

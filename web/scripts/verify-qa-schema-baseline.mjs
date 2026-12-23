@@ -182,6 +182,42 @@ export function validateQaSchemaBaseline({
   };
 }
 
+export function applyQaMigrations({ databaseUrl, migrations, runPsql = spawnSync } = {}) {
+  if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
+    throw new Error('A verified QA database URL is required to apply migrations.');
+  }
+  if (!Array.isArray(migrations) || migrations.length === 0) {
+    throw new Error('The verified QA manifest contains no migrations to apply.');
+  }
+
+  for (const [index, migration] of migrations.entries()) {
+    if (!migration || typeof migration !== 'object'
+      || !safePath(migration.path, SOURCE_PREFIXES, '.sql')) {
+      throw new Error('The verified QA manifest contains an unsafe migration path.');
+    }
+
+    process.stdout.write(
+      \`Applying pinned QA migration \${index + 1}/\${migrations.length}: \${migration.path}\\n\`,
+    );
+    const result = runPsql('psql', [
+      '--no-psqlrc',
+      '--set=ON_ERROR_STOP=1',
+      '--dbname',
+      databaseUrl,
+      '--file',
+      resolve(ROOT, migration.path),
+    ], {
+      cwd: ROOT,
+      stdio: 'inherit',
+      env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
+    });
+
+    if (result?.error || result?.status !== 0) {
+      throw new Error('Failed to apply the pinned QA migration: ' + migration.path);
+    }
+  }
+}
+
 function readRepositoryFile(repositoryPath) {
   const absolute = resolve(ROOT, repositoryPath);
   const relativePath = relative(ROOT, absolute);
@@ -289,11 +325,14 @@ function main() {
     migrationChangesSinceBaseline: migrationDiff(manifest.source_commit),
   });
 
-  process.stdout.write('Canonical EAH QA schema baseline verified (read-only preflight).\n');
+  process.stdout.write('Canonical EAH QA schema baseline verified.\n');
   process.stdout.write('QA project: ' + result.projectRef + '\n');
   process.stdout.write('PostgreSQL major version: ' + result.postgresMajorVersion + '\n');
   process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\n');
   process.stdout.write('Pinned migration files: ' + result.migrationCount + '\n');
+  if (process.argv.includes('--apply-migrations')) {
+    applyQaMigrations({ databaseUrl, migrations: manifest.migration_files });
+  }
 }
 
 const isDirectExecution = process.argv[1]

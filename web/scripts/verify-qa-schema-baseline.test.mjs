@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import {
+  applyQaMigrations,
   EAH_QA_POSTGRES_MAJOR_VERSION,
   EAH_QA_PROJECT_REF,
   validateQaSchemaBaseline,
@@ -77,12 +78,15 @@ test('workflow verifies the canonical baseline before pgTAP or migration DDL', (
   const baselineNameStep = job.indexOf('name: Verify canonical QA schema baseline');
   const baselineCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs');
   const extensionStep = job.indexOf('Enable pgTAP on test database');
-  const migrationStep = job.indexOf('Apply reviewed migrations to test database only');
+  const migrationStep = job.indexOf('Apply pinned QA migrations from the verified manifest');
+  const applyCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-migrations');
 
   assert.ok(baselineNameStep >= 0, 'the QA DDL job must define the baseline verifier step');
   assert.ok(baselineCommand > baselineNameStep, 'the baseline verifier must run inside its named step');
   assert.ok(extensionStep > baselineCommand, 'pgTAP must not be created before baseline verification');
-  assert.ok(migrationStep > baselineCommand, 'migrations must not run before baseline verification');
+  assert.ok(migrationStep > extensionStep, 'manifest-pinned migrations must run after pgTAP setup');
+  assert.ok(applyCommand > migrationStep, 'the manifest-pinned migration command must be inside its named step');
+  assert.ok(!job.includes('for migration in'), 'the workflow must not keep a second hardcoded SQL list');
   assert.match(job.slice(baselineNameStep, extensionStep), /if: steps\.database_guard\.outputs\.database_available == 'true'/);
 });
 
@@ -230,4 +234,57 @@ test('requires tracked restore and ACL evidence files', () => {
   const fixture = createFixture();
   fixture.evidencePaths = new Set([RESTORE_EVIDENCE]);
   assert.throws(() => validateQaSchemaBaseline(fixture), /evidence file is missing/);
+});
+
+test('applies migrations in the exact pinned manifest order without shell interpolation', () => {
+  const calls = [];
+  const migrations = [
+    { path: 'docs/migrations/20261029000000_first.sql' },
+    { path: MIGRATION_PATH },
+  ];
+
+  applyQaMigrations({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    migrations,
+    runPsql: (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0, error: null };
+    },
+  });
+
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql']);
+  assert.deepEqual(calls.map(({ args }) => args[args.indexOf('--file') + 1].split('/').slice(-1)[0]), [
+    '20261029000000_first.sql',
+    '20261224000000_initial_schema.sql',
+  ]);
+  assert.ok(calls.every(({ args }) => args.includes('--no-psqlrc')));
+  assert.ok(calls.every(({ args }) => args.includes('--set=ON_ERROR_STOP=1')));
+  assert.ok(calls.every(({ options }) => options.cwd && options.stdio === 'inherit'));
+});
+
+test('stops immediately when a pinned QA migration fails', () => {
+  let calls = 0;
+  assert.throws(() => applyQaMigrations({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    migrations: [{ path: MIGRATION_PATH }, { path: 'docs/migrations/second.sql' }],
+    runPsql: () => {
+      calls += 1;
+      return { status: 1, error: null };
+    },
+  }), /Failed to apply the pinned QA migration/);
+  assert.equal(calls, 1);
+});
+
+test('rejects unsafe migration paths before invoking psql', () => {
+  let calls = 0;
+  assert.throws(() => applyQaMigrations({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    migrations: [{ path: '../../production.sql' }],
+    runPsql: () => {
+      calls += 1;
+      return { status: 0, error: null };
+    },
+  }), /unsafe migration path/);
+  assert.equal(calls, 0);
 });
