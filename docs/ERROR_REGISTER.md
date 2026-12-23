@@ -1,4 +1,19 @@
 
+## ORDER-EXPIRY-CONCURRENT-STALE-BATCH-01 — 23 December 2026
+
+**Priority: P2 — OPEN / SOURCE-LEVEL CONCURRENCY AND DUPLICATE SIDE-EFFECT RISK.**
+
+- **Source evidence:** web/lib/data/orders-expire.ts at blob a51ad977870239949fd9534b4140769c4cb2b252. expireStaleOrders() first reads up to 100 candidate orders in sent/seen status, then runs a guarded UPDATE with the same status predicate but does not call .select('id') or otherwise obtain the rows actually transitioned.
+- A successful HTTP response from that UPDATE does not establish that every originally selected row was updated. The function nevertheless continues with the original stale array: it performs a separate read-then-insert dedupe for order_reactions(action='expired'), recomputes missed-order counters/suspension and sends a merchant notification for those original candidates. Its return value is also stale.length rather than the number of rows actually changed.
+- **Concurrency path:** global expiry runs on /admin/orders and a business-scoped expiry runs on /merchant/orders; /admin also launches global expiry without awaiting it. Two overlapping calls can select the same candidates; one can transition them while another's guarded UPDATE affects zero matching rows without a database error. Because the second call does not inspect returned IDs, it may still process stale candidates and duplicate audit/notification side effects. The reaction dedupe itself is a separate SELECT followed by INSERT, not an atomic claim.
+- The historical order_reactions table definition in docs/migrations/2026-10-23-orders-v2-recovery.sql shows ordinary order/time indexes, not a unique (order_id, action) idempotency constraint. This is source evidence only; it does not establish the complete live Production catalog or prove that duplicate rows have occurred.
+- **Required correction:** obtain IDs from the guarded UPDATE (for example, .select('id')), map only those rows back to their metadata, and run all subsequent counters/reactions/notifications only for the confirmed transitions. For durable once-only side effects, review an atomic transaction/outbox or database-side claim with explicit retry/error handling; do not treat a read-then-insert check as concurrency-safe.
+- **Verification limits:** source inspection only. No dedicated orders-expire unit test was found; existing orders-auto-core tests cover separate pure helpers. No runtime concurrency test, QA database behavior test, Production query or row write was performed. Any DB-backed concurrency validation remains blocked until isolated QA recovery/baseline and approval are complete.
+
+**Status: OPEN — SOURCE DEFECT IDENTIFIED; APPLICATION CODE NOT CHANGED.**
+
+---
+
 ## HOST-VERCEL-PREVIEW-ENV-SCOPE-DRIFT-01 — 23 December 2026
 
 **Priority: P1 — OPEN / PREVIEW CREDENTIAL PROVENANCE AND SCOPE REVIEW.**

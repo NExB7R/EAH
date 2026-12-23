@@ -1,3 +1,12 @@
+## 2026-12-23 — Order-expiry concurrency review
+
+- Read-only source review of web/lib/data/orders-expire.ts (blob a51ad977870239949fd9534b4140769c4cb2b252) found that expireStaleOrders() runs a status-guarded UPDATE without returning the affected IDs, then continues using the pre-update candidate list for reaction insertion, missed-order counters/suspension, and merchant notifications.
+- The function can be called concurrently from global admin-order work, business-scoped merchant-order work, and unawaited admin-dashboard housekeeping. A competing call whose guarded UPDATE matches zero rows can still proceed because the code checks only for an error, not the number of updated rows. Its separate reaction SELECT/INSERT is not an atomic idempotency claim. This is a plausible duplicate-side-effect race; no actual duplicate Production rows or notifications were inspected or claimed.
+- Recommended source correction: return IDs from the guarded UPDATE and restrict all post-update work to rows actually transitioned; then make durable side effects atomic/idempotent with explicit failure handling. A dedicated unit test and isolated-QA concurrency test are still required. No source code was changed because an app commit would require the normal validation/deployment-lock path; no DB test can run against the empty QA schema.
+- No QA/Production SQL, data, Auth, Storage, hosting, secrets, billing or DNS were changed.
+
+---
+
 ## 2026-12-23 — Public-schema default ACL and privileged-maintenance audit
 
 - Read-only Production catalog audit identified 85 public base tables, all owned by `postgres` and all with RLS enabled. Effective browser grants include `MAINTAIN` on 75 tables for `anon` and 77 for `authenticated`; both roles have `TRUNCATE` and `TRIGGER` on eight tables (`ad_slot_pricing`, `area_requests`, `audit_events`, `customer_order_stats`, `order_reactions`, `phone_search_log`, `standing_events`, `user_2fa`).
