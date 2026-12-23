@@ -104,12 +104,12 @@ try {
   const rlsJob = workflow.split('  rls-tests:')[1]?.split('  database-tests-not-configured:')[0] ?? '';
   if (
     !rlsJob.includes("github.event_name == 'workflow_dispatch'") ||
-    !rlsJob.includes("github.ref == 'refs/heads/main'") ||
+    !rlsJob.includes("github.ref == 'refs/heads/develop'") ||
     rlsJob.includes("github.event_name == 'push'") ||
     !rlsJob.includes('environment:') ||
     !rlsJob.includes('name: eah-qa-ddl')
   ) {
-    throw new Error('The RLS DDL job must be manual-only on main and use the eah-qa-ddl environment.');
+    throw new Error('The RLS DDL job must be manual-only on develop and use the eah-qa-ddl environment.');
   }
   for (const input of dispatchInputs) {
     if (!rlsJob.includes('inputs.' + input + ' == true')) {
