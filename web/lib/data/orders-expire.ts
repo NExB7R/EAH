@@ -33,8 +33,8 @@ export async function expireStaleOrders(businessId?: string): Promise<number> {
 
   const ids = stale.map((o) => o.id)
 
-  // 2) Update to expired (guard: only if still in same state — race-safe)
-  const { error: updErr } = await supabase
+  // 2) Claim the transition and capture only rows changed by this request.
+  const { data: updatedOrders, error: updErr } = await supabase
     .from('order_requests')
     .update({
       status: 'expired',
@@ -43,18 +43,23 @@ export async function expireStaleOrders(businessId?: string): Promise<number> {
     })
     .in('id', ids)
     .in('status', ['sent', 'seen'])
+    .select('id')
 
   if (updErr) return 0
+
+  const updatedIds = new Set((updatedOrders ?? []).map((order) => order.id))
+  const transitioned = stale.filter((order) => updatedIds.has(order.id))
+  if (transitioned.length === 0) return 0
 
   // 3) Audit reactions (with dedupe — race-safe)
   const { data: existingReactions } = await supabase
     .from('order_reactions')
     .select('order_id')
-    .in('order_id', ids)
+    .in('order_id', transitioned.map((order) => order.id))
     .eq('action', 'expired')
 
   const existingSet = new Set((existingReactions ?? []).map((r) => r.order_id))
-  const newReactions = stale
+  const newReactions = transitioned
     .filter((o) => !existingSet.has(o.id))
     .map((o) => ({
       order_id: o.id,
@@ -70,7 +75,7 @@ export async function expireStaleOrders(businessId?: string): Promise<number> {
 
   // 4) Group by business for counters + notifications
   const byBiz = new Map<string, string[]>()
-  for (const o of stale) {
+  for (const o of transitioned) {
     const arr = byBiz.get(o.business_id) ?? []
     arr.push(o.order_code)
     byBiz.set(o.business_id, arr)
@@ -156,5 +161,5 @@ export async function expireStaleOrders(businessId?: string): Promise<number> {
     }
   }
 
-  return stale.length
+  return transitioned.length
 }
