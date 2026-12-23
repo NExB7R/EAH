@@ -1,3 +1,14 @@
+## 2026-12-23 — Netlify PR Deploy Preview cancellation verified
+
+- Rechecked Dependabot PRs #77, #78 and #79 through GitHub. Each head completed Quality Gate, CodeQL and Invariants successfully; database-security companion checks were not run and RLS/pgTAP remained skipped.
+- The GitHub status context `netlify/eah-app/deploy-preview` was green for all three PRs, but the matching Netlify Bot comments explicitly state `Deploy Preview for eah-app canceled.`: [#77](https://github.com/NExB7R/EAH/pull/77#issuecomment-8010131820), [#78](https://github.com/NExB7R/EAH/pull/78#issuecomment-8010138446), [#79](https://github.com/NExB7R/EAH/pull/79#issuecomment-8010161933).
+- Root `netlify.toml` still contains the owner-policy ignore command for `[context.deploy-preview]`. Netlify documents exit code 0 as stopping the build; the explicit bot cancellation is consistent with that control. A green GitHub status is not proof of a published preview.
+- No PR was merged. #78 is an ESLint 9→10 major update; #79 is a jsdom 25→31 major update; #77 groups 12 package updates. Keep manual review and do not enable auto-merge.
+- Resolved the specific PR-preview ambiguity as **CANCELED / NO PUBLISHED PREVIEW ESTABLISHED**. Privacy and environment scope for the separate `main` branch deploy remain unverified.
+- No application source, dependency, Netlify setting, build, deployment, secret, database, DNS or billing configuration changed.
+
+---
+
 ## 2026-12-23 — Launch readiness, hosting and monitoring audit
 
 - Read-only GitHub, Supabase and Vercel recheck found 31 timestamped application migrations in source; 10 are absent from the Production migration ledger, which currently ends at `20261111110948` (104 applied records). The exact pending versions and scope are recorded in `docs/ERROR_REGISTER.md`.
