@@ -101,36 +101,31 @@ Merging an approved release PR into production-release updates the release sourc
 - QA must not receive a clone of Production users, business records, contact data, tokens or Storage bytes. Establish the schema from a reconciled migration baseline; create only explicitly approved, non-persistent test cases if required.
 - Existing Production migration history is separate from Git history. A code merge never applies SQL by itself.
 
-### Existing release_notes table — blocked pending reconciliation
+### Existing Supabase release_notes table — not used by the current feature
 
-A read-only Production catalog review on 24 December found `public.release_notes` with columns `id`, `version`, `title`, `body`, `audience`, `published_at`, `published_by`, and `created_at`. It has RLS policies intended for authenticated reads and super-admin writes, but `authenticated` currently has no table SELECT or INSERT privilege. QA has no `release_notes` table because its schema is empty. The table has zero records.
+A read-only Production catalog review on 24 December found public.release_notes with an intended authenticated read and super-admin write policy, but authenticated currently has no table SELECT or INSERT privilege. QA has no release_notes table because its application schema is empty. The table has zero records.
 
-Do not connect the application to it until its creation is represented in the canonical migration source, QA has the table, authenticated SELECT is granted with the correct RLS policy, super-admin write boundaries pass tests, and the Production schema is separately verified. No SQL changes were made during this review.
+The current Updates feature does not depend on this table. Its source of truth is the version-controlled catalogue in web/lib/releases/release-notes.ts. Do not connect the app to public.release_notes or change its grants/schema as part of the UI feature. Any future database-backed authoring workflow needs a separate migration, QA/RLS tests and owner approval.
 
 ## 6. User-facing release notes
 
-Once the table is reconciled and QA-tested, the platform will contain:
-
-- **Signed-in user page:** `/account/updates`. The existing account layout requires a valid session; guests are redirected to sign-in and returned to the requested route.
-- **Admin authoring/publishing:** only `super_admin` may create, edit or publish a release note. Publishing records the signed-in admin identity and timestamp.
-- Each note includes version, Arabic title, Arabic summary, audience, publication date and details. Only published Production notes appear to users.
-- QA/draft notes remain visible only in the QA Preview and must never be read from Production or exposed to visitors.
-- Every approved release PR must include a concise Egyptian-Arabic/clear-Arabic summary: what changed, what improved, who benefits and whether the user needs to do anything. Do not disclose internal security controls, vulnerabilities, secrets or infrastructure details.
-- Keep versioned history; never overwrite old release notes to change what a user previously saw.
+- **Signed-in user page:** /account/updates. The account layout requires a valid session; guests are redirected to sign-in and returned to the requested route.
+- **Current authoring model:** release notes are added or edited in web/lib/releases/release-notes.ts through a reviewed PR. There is no admin authoring/publishing screen in this implementation.
+- **Four user-facing categories:** New (feature), Improvement, Fix and Removal. Each category has a distinct badge color consistent with the EAH palette: purple for new features, teal for improvements, gold for fixes and red for removals.
+- Each note includes version, Arabic title, simple Arabic summary, short benefit-focused highlights, category, preview/published status and release date.
+- A note marked preview is visible only in non-Production deployments. Production users see only notes explicitly marked published.
+- Every approved user-visible PR must include a concise Egyptian-Arabic/clear-Arabic summary: what changed, what improved, who benefits and whether the user needs to do anything. Write for an ordinary user, not a developer. Do not expose internal security controls, vulnerabilities, secrets or infrastructure details.
+- Keep versioned history; never overwrite old notes to change what a user previously saw.
+- The source-controlled catalogue keeps release-note edits in the same reviewed change as the feature/fix. A later admin-managed authoring screen would be a separate product feature and is not assumed to exist.
 
 ## 7. PWA update behavior
 
-Current source uses Serwist with `skipWaiting: true`, so a new Service Worker can replace the active worker without a deliberate user action. The current registration does not present a visible update-available prompt.
-
-Target behavior:
-1. A new version is detected when the registered Service Worker has a waiting update.
-2. The installed PWA and normal browser show a branded, accessible message: `في تحديث جديد من EAH`.
-3. The user can choose `حدّث الآن` or `لاحقًا`.
-4. On approval, the page tells the waiting worker to activate, waits for `controllerchange`, then reloads once.
-5. Queue flushing, offline fallback, private-page network-only policy and user data must remain intact.
-6. Check for updates on load and when the app returns to the foreground; do not poll aggressively or cause update/reload loops.
-
-The update prompt must be tested on desktop and installed Android/iOS PWA, with an old tab open during a new Preview deployment. No Production update prompt may be shown merely because QA has a newer commit.
+- The currently deployed/default branch must not be described as having the new prompt until the feature PR is merged and released.
+- PR #81 implements the update-consent flow on its feature branch: Serwist uses skipWaiting=false; a waiting update exposes a branded accessible message; the user chooses Update now or Later; approval sends SKIP_WAITING; the page waits for controllerchange and reloads once.
+- The registration checks for updates on registration and when the document returns to the foreground. It preserves offline queue flushing, offline fallback, and network-only behavior for authenticated/private content.
+- The prompt is not a forced reload. Dismissing it leaves the current app running until the user approves the update.
+- Required acceptance: test desktop browser and installed Android/iOS PWA, an old tab during a new release, both Update now and Later, single reload, offline queue, offline fallback, no private cache and no update loop. QA/visual acceptance remains pending until a protected, working Preview is available.
+- Never show a QA/draft update note to Production users. A new Preview commit alone is not permission to publish a Production note.
 
 ## 8. Semantic versioning and Git tags
 
@@ -145,12 +140,15 @@ Current repository check: package version is `1.0.0`; only three `archive/2026-1
 
 ## 9. Current branch inventory
 
-- `main`: current stable-source candidate.
-- `develop`: created 24 December from the latest `main` commit after hosting-removal CI passed; not yet deployed.
-- `security/business-media-first-upload-guard-20261219`: preserve; it backs open Draft PR #72 and has significant divergent changes that require review before any rebase/merge.
-- `dependabot/*`: bot-managed dependency PR branches.
-- `netlify-prod-lock`: obsolete; 1,285 commits behind `main` and contributes zero unique commits relative to the merge base. Do not use it. Delete only after verifying no references or active PR depend on it.
-- Existing tags `archive/2026-12-09-discovery-qa`, `archive/2026-12-09-ux-2027`, `archive/2026-12-09-ux-visual-polish` remain historical.
+- develop: QA integration branch; normal feature/bugfix/security PR target.
+- main: stable Vercel Preview source only. Promoted from develop after QA acceptance; not Production.
+- production-release: Vercel Production Branch and protected release source. Created from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. It is excluded from Git-triggered deployment; Production deployment is manual from an exact owner-approved SHA.
+- docs/reconcile-project-operating-guides: open PR #83 into develop, consolidating policy and operations documentation; merge only after current-head CI passes.
+- feature/release-updates-and-pwa-prompt: open Draft PR #81 into develop. Its user-facing categories now include New, Improvement, Fix and Removal with separate badge colors; the update-consent prompt and signed-in updates page are not yet part of develop or Production.
+- security/business-media-first-upload-guard-20261219: preserve; it backs open Draft PR #72 and has significant divergent changes that require review before any rebase/merge.
+- dependabot/*: bot-managed; future update PRs are targeted to develop, while existing PRs targeting main require individual compatibility review.
+- netlify-prod-lock: obsolete; do not use. Deletion is separate cleanup after confirming no references or active PR depend on it.
+- Existing archive/2026-12-09-* tags remain historical. Stable vMAJOR.MINOR.PATCH tags are created only after a verified Production deployment.
 
 ## 10. Operational status on 24 December 2026
 
