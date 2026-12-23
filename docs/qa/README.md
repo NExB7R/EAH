@@ -13,6 +13,14 @@
 - على commit `d1de9f8`: Quality Gate [51386110962](https://github.com/NExB7R/EAH/actions/runs/51386110962)، CodeQL [51386111017](https://github.com/NExB7R/EAH/actions/runs/51386111017)، Invariants [51386110959](https://github.com/NExB7R/EAH/actions/runs/51386110959)، Context Map [51386111048](https://github.com/NExB7R/EAH/actions/runs/51386111048)، وFull Git History Secret Scan [51386111382](https://github.com/NExB7R/EAH/actions/runs/51386111382) SUCCESS.
 - **حد التحقق:** DB companion = `NOT RUN` وRLS/pgTAP = `SKIPPED`. لم تُنفذ assertions ضد أي قاعدة، ولم تتغير grants/defaults أو المخطط أو البيانات أو الامتدادات.
 
+### بوابة تشغيل قاعدة QA — مراجعة 23 ديسمبر 2026
+
+- الـ workflow يدوي فقط: يتطلب تأكيد أربع خانات Boolean و`EAH_RLS_TESTS_ENABLED=true`، ثم يتحقق من Project Ref الخاص بـQA. هذا الحارس يرفض Production، لكنه لا يثبت وجود مخطط EAH أو baseline.
+- `confirm_qa_schema_baseline` مجرد تأكيد يدوي حاليًا؛ لا يوجد ملف baseline معتمد أو Manifest ببصمة SHA-256 يتم فحصه قبل أول DDL. الخطوة التالية في الـworkflow هي إنشاء امتداد pgTAP، ثم تطبيق 47 migration/patch تفترض أن مخطط EAH موجود مسبقًا.
+- لأن QA لا تحتوي جداول أو دوال EAH ولا سجل migrations، **ممنوع تشغيل الـworkflow حاليًا حتى لو كانت جميع خانات التأكيد مفعلة**. قد يثبت الامتداد ثم يفشل عند أول patch يعتمد على كائن غير موجود.
+- المطلوب قبل أي تشغيل: Backup QA مشفر ومتحقق، Restore drill ناجح، baseline كامل ذو مصدر موثق وبصمة مطابقة، إصلاح Default ACL الخاص بدور `postgres` على QA، ثم إضافة verifier يفشل قبل pgTAP إذا غاب الملف أو اختلفت بصمته/المشروع/إصدار PostgreSQL. لا توجد تغييرات قاعدة بيانات أو hosting خلال هذه المراجعة.
+
+
 ### الحالة الأساسية لـQA — 23 ديسمبر 2026
 
 مشروع `eah-qa` نشط على PostgreSQL 17.12. الفحص الإداري للقراءة فقط يؤكد عدم وجود علاقات أو دوال EAH في `public` أو `private` ولا سجلات migrations للتطبيق. مخططات Supabase المُدارة مثل Auth وStorage وRealtime موجودة؛ لا تصف قاعدة المشروع كلها بأنها بلا جداول. لا يوجد Backup/Restore أو clean-install schema baseline موثق. اتصال TCP المحلي إلى Pooler ما زال غير متاح، مع نجاح فحوص Supabase الإدارية للقراءة فقط.

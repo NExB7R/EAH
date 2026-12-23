@@ -1,3 +1,14 @@
+## 2026-12-23 — QA bootstrap lineage and database-workflow preflight review
+
+- The owner fast-forwarded local `main` from `20af7a40` to `39ab8687`; terminal output confirmed a clean worktree, `origin/main` 0 ahead / 0 behind, and `session-start --check CURRENT`.
+- Rechecked Supabase metadata and catalogs read-only: Production contains 86 application relations (85 in `public`, one in `private`) and 104 recorded migrations ending at `20261211110948`; isolated QA is ACTIVE_HEALTHY but has no EAH application relations or application migration records.
+- Reconciled the current Git tree: 197 SQL files (112 historical migration-path files, 31 timestamped migrations, 35 SQL tests and 19 ancillary fail-closed files). The first timestamped migration and the curated 47-file QA patch sequence assume a pre-existing EAH schema; neither is a clean-install bootstrap. Generated TypeScript types do not preserve triggers, RLS policies, privileges or indexes and cannot substitute for a schema dump.
+- Found a fail-closed gap in `.github/workflows/quality.yml`: the four manual Boolean acknowledgements and `EAH_RLS_TESTS_ENABLED` gate the database job, and the target guard validates the QA project ref, but `confirm_qa_schema_baseline` is not backed by a checked-in baseline manifest or checksum verifier. The job installs pgTAP before applying the 47 patches. QA currently has no application schema, so manual dispatch remains prohibited.
+- Added the finding to `QA-BOOTSTRAP-ATTESTATION-GUARD-01`. The safe next order is a QA-specific encrypted backup, verified restore drill, provenance-backed clean-install schema baseline, QA default-ACL correction, and a manifest/hash verifier placed before any DDL.
+- `netlify.toml` selects `web/` and configures `npm run build` for branch deploys; `main` is the designated private preview branch. Dashboard privacy and environment scopes remain unverified, so no source/workflow push or Netlify deployment was initiated. No database, Auth, Storage, provider secret, billing, DNS or hosting setting was changed.
+
+---
+
 ## 2026-12-23 — Session bootstrap false-stale correction
 
 - The owner terminal check at `7f47dbee` reported `Session state: STALE` because a policy-only update to the root `AGENTS.md` was included in the source freshness comparison.

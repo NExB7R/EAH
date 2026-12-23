@@ -18,7 +18,7 @@ QA currently lacks `pgtap` and `fuzzystrmatch`, which are installed in Productio
 
 ### Recovery and schema baseline status
 
-No backup/restore or clean-install schema baseline is verified. Supabase Free does not include automatic daily backups. The existing `qa:backup:prelaunch` script is explicitly scoped to the primary EAH Production project and is **not** a QA backup utility. Do not run it against QA. The current 46-file CI patch list and 11-step manual QA chain apply security changes to an already bootstrapped schema; neither is a clean-install baseline.
+No backup/restore or clean-install schema baseline is verified. Supabase Free does not include automatic daily backups. The existing `qa:backup:prelaunch` script is explicitly scoped to the primary EAH Production project and is **not** a QA backup utility. Do not run it against QA. The current 47-file CI patch list and 11-step manual QA chain apply security changes to an already bootstrapped schema; neither is a clean-install baseline.
 
 RLS/pgTAP remains **SKIPPED / NOT RUN**. No DDL, DML, migration, registry, fixture, seed, extension change, grant/default mutation, backup, restore, secret edit or deployment was performed. See [the 21 December connectivity recheck](./QA_CONNECTIVITY_RECHECK_2026-12-21.md) and its 23 December follow-up for evidence and the safe continuation path.
 ## Latest production RPC and chat-write findings — 19 December 2026
@@ -175,3 +175,16 @@ This is a file inventory, **not** an approved execution order. The legacy `docs/
 The timestamped `web/supabase/migrations/` sequence is also not a clean bootstrap: its first owner-link migration expects the pre-existing `public.businesses` and `public.app_settings` tables plus a specific legacy trigger/function and validates their live definitions before changing them. The sequence therefore assumes an already-running EAH schema.
 
 **Decision:** no automatic migration execution, no alphabetical replay, and no inferred baseline. Build a reviewed dependency map and reconstruct the canonical schema baseline from reliable provenance (schema dump/history), with every historical data-operation separated from structural migrations. Keep QA DDL/DML disabled until the private backup/restore and full baseline are independently verified.
+
+
+### Manual database-workflow baseline gate — 23 December 2026
+
+A recheck of `.github/workflows/quality.yml` found that the RLS/pgTAP job is gated by four required manual Boolean inputs and `EAH_RLS_TESTS_ENABLED=true`. `verify-qa-db-target.mjs` checks the exact non-Production QA Project Ref, but it does not inspect the target schema or prove the baseline.
+
+The `confirm_qa_schema_baseline` input is not currently tied to a file, checksum manifest, source-provenance attestation or live catalog comparison. After target validation, the job creates the `pgtap` extension and then applies the curated 47-file patch sequence. Since `eah-qa` has no application relations or migrations, dispatching this job now could mutate the extension state and then fail on a patch that expects existing application objects. **Do not dispatch it.**
+
+The current repository contains 197 SQL files (112 historical `docs/migrations/`, 31 timestamped `web/supabase/migrations/`, 35 tests and 19 ancillary files); this is not a complete clean-install chain. Production's generated TypeScript types are only a type inventory and omit critical schema restore material such as triggers, policies, grants and indexes. No baseline or backup/restore evidence was created by this review.
+
+A future preflight must require a provenance-backed baseline artifact, matching SHA-256, exact QA Project Ref, PostgreSQL major version, verified fresh-install/catalog comparison and verified QA restore evidence, and it must run **before** pgTAP is installed or any migration is applied. QA's broader `postgres` default ACL must also be corrected before application tables are created.
+
+`netlify.toml` configures `main` under the branch-deploy context with `npm run build`. The live dashboard privacy and environment scopes are not yet verified; no source/workflow push or deployment was initiated during this review.

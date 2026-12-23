@@ -1,3 +1,19 @@
+## QA-BOOTSTRAP-ATTESTATION-GUARD-01 — 23 December 2026
+
+**Priority: P2 — OPEN / QA DDL SAFETY GATE IS HUMAN-ATTESTED, NOT ARTIFACT-VERIFIED. No database mutation performed.**
+
+- **Evidence:** at main `39ab8687682efa9cc5cccc36f3e222dd30be0d6e`, `.github/workflows/quality.yml` allows the RLS/pgTAP job only on manual dispatch from `main`, with four Boolean confirmations and `EAH_RLS_TESTS_ENABLED=true`. `verify-qa-db-target.mjs` validates the exact allow-listed non-Production project ref; it does not validate that the target has the EAH schema or that a canonical baseline file exists.
+- The `confirm_qa_schema_baseline` input is only a human checkbox. No tracked baseline artifact, SHA-256 manifest, provenance verifier or live-catalog baseline check is run before the database job's first DDL. The job creates the `pgtap` extension before attempting its curated **47-file** migration/patch sequence.
+- **Target state:** read-only Supabase inspection confirms QA `eah-qa` (`qtuiklyvlboazwcgyvoz`) has zero EAH application relations in `public`/`private` and zero application migration records. Production has 86 application relations (85 public and one private); generated TypeScript types are not a schema dump and omit critical restore/security definitions such as triggers, policies, grants and indexes.
+- **Source provenance:** the current Git tree contains 197 SQL files (112 historical `docs/migrations/`, 31 timestamped `web/supabase/migrations/`, 35 SQL tests and 19 ancillary files). The historical directory is not a linear migration chain; the 31 timestamped files and 47 curated patches are not an initial schema. Core Production objects cannot be recreated from the current ordered migrations alone.
+- **Failure mode:** if all manual confirmations and the environment flag are set now, the database job can install pgTAP on the empty QA project and then attempt patches that assume existing EAH objects. The target-ref guard prevents a Production URL; it does not prevent a partial or misleading QA bootstrap attempt.
+- **Required remediation:** do not dispatch the job. First obtain a provenance-backed schema-only baseline and QA-only encrypted backup; document and verify a restore drill; reconcile the full migration lineage; then add a fail-closed baseline manifest verifier (safe path, exact QA project ref, PostgreSQL major version, source provenance, SHA-256, fresh-install/catalog evidence and restore evidence) **before** the pgTAP installation step. Correct QA's broader `postgres` default ACL before creating application objects. Do not mark any evidence field verified until its corresponding check has actually passed.
+- **Change/deployment boundary:** `netlify.toml` configures `web/` builds in the branch-deploy context, including the `main` branch preview. Its live privacy and environment scopes are still unverified. No source/workflow change was pushed and no deployment was triggered during this review, to avoid an unverified branch build.
+
+**Status: OPEN — MANUAL QA DDL MUST REMAIN DISABLED. No QA/Production SQL, schema, role, grant, extension, data, backup, restore, secret or hosting setting was changed.**
+
+---
+
 
 ## ORDER-EXPIRY-CONCURRENT-STALE-BATCH-01 — 23 December 2026
 

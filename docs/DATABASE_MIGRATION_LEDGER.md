@@ -11,6 +11,13 @@ A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region
 The QA `postgres` default ACL for future `public` tables grants all eight table privileges to `anon` and `authenticated`; Production grants those browser roles only `MAINTAIN`, `TRUNCATE` and `TRIGGER`. QA's future-table default is therefore broader than Production and must be corrected before creating the EAH schema. The internal `supabase_admin` default ACL is present in both projects and cannot be changed by `postgres`; a read-only ownership check found no public relations or functions owned by that role in either project.
 
 QA is missing `pgtap` and `fuzzystrmatch` compared with Production; `supabase_vault` is 0.3.2 in QA vs 0.3.1 in Production. These are inventory differences only. No extension, grant, default ACL, schema, migration, data or storage object was changed. No backup/restore or reproducible clean-install baseline is verified. See [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
+
+### QA database-job preflight finding — 23 December 2026
+
+The manual `rls-tests` job requires four Boolean confirmations, `EAH_RLS_TESTS_ENABLED=true` and an allow-listed QA URL. The target guard verifies the Project Ref but not the database's schema baseline. The baseline confirmation is currently only a manual checkbox: no checked-in baseline manifest or SHA-256 verifier runs before the job's first DDL. The job installs pgTAP before running the curated 47-file patch chain.
+
+Because QA currently has no EAH application relations or applied migrations, the database job must remain disabled. Do not dispatch it with all confirmations enabled. Before any QA DDL, obtain a provenance-backed schema baseline and QA-only encrypted backup, verify restoration, correct QA `postgres` default privileges, and add a fail-closed artifact/provenance verifier before the pgTAP installation step. No SQL or extension change was made during this review.
+
 ### Primary Production migration delta — read-only recheck 22 December 2026
 
 The live Production Supabase migration history was re-read through the Supabase integration. It still ends at `20261211110948_harden_badge_and_verification_caller_identity`. The table below records the **original nine later timestamped files** that were absent at the 22 December read-only recheck. A tenth order-write hardening migration was added to source afterward and is recorded separately below; all ten remain absent from Production.
