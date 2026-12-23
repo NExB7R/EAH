@@ -169,7 +169,7 @@ test('requires a reason for every source SQL file excluded from the bootstrap', 
   fixture.trackedSqlFiles = [MIGRATION_PATH, excludedPath];
   const originalRead = fixture.readFile;
   fixture.readFile = (path) => path === excludedPath ? excludedBytes : originalRead(path);
-  delete fixture.manifest.source_inventory[1].reason;
+  delete fixture.manifest.source_inventory.find((entry) => entry.disposition === 'historical_one_off').reason;
   fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
   fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
   fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
