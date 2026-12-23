@@ -371,6 +371,8 @@ The precise live distinction is recorded above: accept already checks pending bu
 - RLS/pgTAP was explicitly skipped because no dedicated non-production Supabase DB exists. Skipping is not an RLS pass. No live DB/provider object or deployment was used.
 - This preflight does not serialize concurrent writers after the query. A transaction/RPC or database constraint/locking strategy is still needed to guarantee duplicate-free writes under simultaneous requests. Old provider objects and durable retryable cleanup also remain open.
 
+**Production recheck — 23 December 2026 (SELECT-only):** `business_media` still has 0 rows and 0 duplicate published logo/cover groups. RLS is enabled, not forced; only owner/public SELECT policies exist, with no write policies. `authenticated` has table-level INSERT/UPDATE/DELETE/MAINTAIN and independent INSERT/UPDATE on all eight columns; `anon` has MAINTAIN but no DML; `service_role` retains CRUD. Browser DML is therefore currently denied by RLS, but browser grants remain excessive. The partial unique index is absent, and both current server upload routes can race on their first INSERT because they use the service-role client after admin/merchant authorization. Draft PR #72 contains `20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql`, which checks for duplicate groups before creating the partial unique index and revoking table/column browser privileges. It is not on current `main` and has not been applied. PR #72 is open Draft/non-mergeable and diverged from current main (144 PR-only commits / 331 main-only commits since merge base); isolate the required migration rather than merging the full PR. No database/provider change occurred.
+
 ---
 ## COMMENT-IMAGE-OWNERSHIP-01 — 2026-12-14
 

@@ -99,6 +99,23 @@ The source changes described in Section 2 are present on the PR branch, not yet 
 - Production recheck confirms the relevant PR/source migrations are not applied: live migration history ends at `20261211110948`. The 50-row direct business read exposure, authenticated direct chat/message INSERT/UPDATE, and stale RPC boundaries remain live. `business_media` has 0 rows, but authenticated still has INSERT/UPDATE/DELETE table privileges and its expected partial unique index is absent; no browser-role DML grant revocation was applied. These are separate live drift findings, not evidence that PR #72 alone is sufficient to remediate them.
 - Keep the PR Draft. Any future reconciliation must include its review Server Action refactor, media ACL/index migration, chat/message column/table grant changes, the main-only catalog assertion corrections, and the fresh production source drift. The result must pass full CI and isolated QA from a recoverable clean baseline before merge consideration. No database/provider/PR operation was executed from this review.
 
+## 3C. Latest main/PR and Production media recheck — 23 December 2026
+
+### Branch status
+
+- PR #72 remains **open, Draft and non-mergeable**. Head: `fb7a97ebe8ecb241a91c27f15d6d54dbeef3b14b`; current reviewed main: `68a11714ae758679e7caf8fd7274d9a34136c899`.
+- Comparing current main against the PR head reports **144 PR-only commits and 331 main-only commits** since merge base `a38d9a729ce87110459d5837b90af3f8a46ed893`; 38 PR files changed. This is a large divergence, not a small rebase.
+- The PR-head Quality Gate `50705732238`, CodeQL `50705732205` and Invariants `50705732298` are SUCCESS. They validate that recorded PR head only. They do not validate the merge result with current main, a live database, RLS or pgTAP; database checks remain SKIPPED / NOT RUN.
+- **Disposition unchanged: keep Draft.** Do not merge, update, force-push or cherry-pick the full PR. It contains additional review, chat/message, branch policy, workflow and admin UI changes; first isolate and reconcile each required security patch against current main.
+
+### Current Production business_media catalog — SELECT-only
+
+- The 23 December catalog recheck confirms **0 rows** and **0 duplicate published primary groups**. RLS is enabled but not forced; the only two policies are owner/public SELECT policies. No INSERT/UPDATE/DELETE/ALL write policy exists, so the current table grants do not by themselves establish a successful browser write path.
+- `authenticated` still has table-level INSERT/UPDATE/DELETE/MAINTAIN and independent INSERT/UPDATE grants on **all 8 columns**. `anon` has MAINTAIN but no DML. `service_role` retains CRUD. This is a confirmed excess-privilege/defense-in-depth gap; do not describe it as a proven PostgREST write bypass while the RLS policy inventory remains SELECT-only.
+- The required partial unique index `business_media_one_published_primary_per_business` is absent. Both current upload routes perform a read then an INSERT when no published logo/cover exists, using the service-role client after server-side admin/merchant authorization. Simultaneous first uploads can therefore still create duplicate published primary rows; RLS does not serialize trusted service-role writes.
+- The PR-only migration `20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql` fails closed if duplicate published primary groups exist, creates the partial unique index, then revokes table-level browser write/maintenance grants and independent column INSERT/UPDATE grants. It is not on current main and has not been applied to QA or Production.
+- **Safe next step:** reconcile this migration and its catalog/workflow assertions into the current source lineage only after review, then run it on a recoverable, fully bootstrapped isolated QA database under the protected manual workflow. Do not execute it against Production or the currently empty QA schema.
+
 ## 4. Workflow and automated checks
 
 The PR head previously completed:
@@ -125,7 +142,7 @@ No verified private QA backup/restore exists, and no canonical clean-install sch
 
 ## 6. Decision and next engineering action
 
-**Do not merge PR #72 now.** Its source direction is materially aligned with the identified production gaps, but the branch is 39 commits behind current main and live DB validation has not occurred.
+**Do not merge PR #72 now.** As of 23 December it remains Draft/non-mergeable and has 144 PR-only versus 331 main-only commits since the merge base. Its source direction is materially aligned with several identified gaps, but the branch is stale/diverged and live DB validation has not occurred.
 
 The next engineering sequence is:
 
