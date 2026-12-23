@@ -1,3 +1,13 @@
+## 2026-12-23 — QA-only encrypted backup path added
+
+- Added `web/scripts/backup-qa.mjs` and regression tests. The exporter is hard-coded to QA Project Ref `qtuiklyvlboazwcgyvoz`, rejects Production/mismatched URLs, requires TLS and port 5432, verifies the live server is PostgreSQL 17, writes separate roles/schema/data dumps with private permissions, and records per-file SHA-256 in a manifest.
+- Added the manual `.github/workflows/qa-encrypted-backup.yml`. It requires the exact `BACKUP-EAH-QA-ONLY` input and a dedicated `eah-qa-backup` GitHub Environment with separate QA database URL and age recipient. It encrypts before artifact upload; only the encrypted archive and checksum are uploaded (7-day retention); plaintext is removed from the ephemeral runner.
+- Added `qa:backup:isolated` and included the new test file in `qa:test`, which is already executed by Quality Gate.
+- Scope is limited: the Supabase CLI dump excludes managed Auth/Storage schemas and extension schemas; Storage bytes, Edge Functions, project settings and Vault secrets are also excluded. The manifest explicitly records `restore_drill: NOT_VERIFIED`.
+- No secrets or GitHub Environment settings were created or edited; the workflow has not been dispatched. No database queries, SQL writes, migrations, backup, restore or deployment was performed. The backup tooling remains source-only until the owner configures and reviews the dedicated environment.
+
+---
+
 ## 2026-12-23 — QA bootstrap lineage and database-workflow preflight review
 
 - The owner fast-forwarded local `main` from `20af7a40` to `39ab8687`; terminal output confirmed a clean worktree, `origin/main` 0 ahead / 0 behind, and `session-start --check CURRENT`.

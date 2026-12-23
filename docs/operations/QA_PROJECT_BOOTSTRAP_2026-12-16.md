@@ -188,3 +188,16 @@ The current repository contains 197 SQL files (112 historical `docs/migrations/`
 A future preflight must require a provenance-backed baseline artifact, matching SHA-256, exact QA Project Ref, PostgreSQL major version, verified fresh-install/catalog comparison and verified QA restore evidence, and it must run **before** pgTAP is installed or any migration is applied. QA's broader `postgres` default ACL must also be corrected before application tables are created.
 
 `netlify.toml` configures `main` under the branch-deploy context with `npm run build`. The live dashboard privacy and environment scopes are not yet verified; no source/workflow push or deployment was initiated during this review.
+
+
+### QA-only encrypted backup workflow — 23 December 2026
+
+A dedicated manual workflow `.github/workflows/qa-encrypted-backup.yml` and exporter `web/scripts/backup-qa.mjs` are now present in source. This is separate from `qa:backup:prelaunch`, which remains Production-only.
+
+The exporter hard-codes Project Ref `qtuiklyvlboazwcgyvoz`, accepts only the QA direct endpoint or EU-Central Session Pooler on port 5432 with TLS, checks that the connected server is PostgreSQL 17, and produces roles/schema/data SQL plus a private SHA-256 manifest. The workflow encrypts the archive using age before artifact upload, uploads only the encrypted archive/checksum, and removes plaintext from the ephemeral runner. Artifact retention is seven days.
+
+Before dispatch, configure and review a dedicated GitHub Environment named `eah-qa-backup` with required reviewers and the two Environment secrets `EAH_QA_DATABASE_URL` (QA-only PostgreSQL connection string) and `EAH_QA_BACKUP_AGE_RECIPIENT` (owner-controlled public encryption recipient). Never use Production credentials or reuse `SUPABASE_DB_URL`. The owner supplies the typed `BACKUP-EAH-QA-ONLY` confirmation at manual dispatch.
+
+The exporter intentionally excludes Supabase-managed Auth/Storage schemas and extension-owned schemas; it does not copy Storage object bytes, Edge Functions, project settings or Vault secrets. The earlier read-only inspection found no QA Auth users or Storage buckets/objects, but this does not make the export a full project backup. The manifest keeps `restore_drill` at `NOT_VERIFIED`.
+
+**Current status:** source/tooling only. The owner has not configured the environment or secrets, the workflow has not been dispatched, no encrypted backup artifact exists, and no restore drill has been performed. This does not authorize the QA DDL/RLS workflow.

@@ -222,3 +222,14 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - The partial unique index `business_media_one_published_primary_per_business` is absent. `authenticated` retains table and column-level INSERT/UPDATE privileges plus DELETE/MAINTAIN; `anon` retains MAINTAIN without DML. The only current policies are SELECT policies, so RLS currently blocks direct browser writes. Draft PR #72 stages the remediation migration but remains unmerged; no migration was applied.
 - Draft PR #72 now contains a reviewed migration to add the partial unique index and revoke browser table/column write grants. It is not merged and is not part of current `main`; its catalog assertions remain unexecuted on a live database.
 - The QA backup/restore, canonical schema baseline and RLS/pgTAP remain prerequisites; do not hand-run this migration on Production.
+
+### أداة نسخة QA المشفرة — 23 ديسمبر 2026
+
+أُضيف مسار مستقل لنسخة قاعدة QA فقط، ولا يعيد استخدام أمر `qa:backup:prelaunch` المرتبط بـProduction:
+
+- Workflow يدوي على `main` فقط، داخل GitHub Environment مستقل اسمه `eah-qa-backup`، ويتطلب كتابة `BACKUP-EAH-QA-ONLY`.
+- يعتمد فقط على السرّين `EAH_QA_DATABASE_URL` و`EAH_QA_BACKUP_AGE_RECIPIENT` داخل الـEnvironment نفسه. لا يستخدم `SUPABASE_DB_URL` ولا أي بيانات اتصال Production.
+- الأداة ترفض أي Project Ref غير `qtuiklyvlboazwcgyvoz`، وتقبل Direct أو Session Pooler على 5432 مع TLS، وتتحقق من أن إصدار PostgreSQL هو 17 قبل التصدير.
+- تنشئ roles/schema/data منفصلة، وManifest ببصمات SHA-256 وصلاحيات ملفات 0600 ومجلد 0700. يتم تشفير الأرشيف قبل رفع أي Artifact؛ المرفوع هو الملف المشفر وبصمة الأرشيف فقط، ومدة الاحتفاظ 7 أيام.
+- نسخة CLI لا تتضمن مخططات Auth وStorage المُدارة أو امتداداتها، ولا bytes الخاصة بالملفات أو Edge Functions أو إعدادات المشروع أو أسرار Vault. الفحص السابق سجل عدم وجود Auth users أو Storage buckets/objects في QA، لكن ذلك لا يجعل النسخة نسخة كاملة.
+- **لم تُنشأ نسخة بعد، ولم يُختبر Restore.** يجب إعداد ومراجعة Environment أولًا، ثم تشغيل النسخة يدويًا وحفظ Artifact المشفر خارج مدة الاحتفاظ قبل أي DDL. هذا لا يفتح بوابة migrations أو RLS/pgTAP تلقائيًا.

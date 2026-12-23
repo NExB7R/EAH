@@ -1,0 +1,144 @@
+name: EAH isolated QA encrypted database backup
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eah-qa-encrypted-backup
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type BACKUP-EAH-QA-ONLY to confirm an isolated QA export
+        required: true
+        type: string
+
+jobs:
+  backup:
+    name: Export and encrypt isolated EAH QA database
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'BACKUP-EAH-QA-ONLY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: eah-qa-backup
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    env:
+      EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
+      EAH_QA_BACKUP_AGE_RECIPIENT: ${{ secrets.EAH_QA_BACKUP_AGE_RECIPIENT }}
+      EAH_QA_BACKUP_CONFIRMATION: ${{ inputs.confirmation }}
+      EAH_QA_BACKUP_ROOT: ${{ runner.temp }}/eah-qa-backups
+
+    steps:
+      - name: Validate explicit confirmation and QA-only secrets
+        run: |
+          set -euo pipefail
+          if [[ "${EAH_QA_BACKUP_CONFIRMATION:-}" != "BACKUP-EAH-QA-ONLY" ]]; then
+            echo "::error::Explicit QA backup confirmation did not match."
+            exit 1
+          fi
+          if [[ -z "${EAH_QA_DATABASE_URL:-}" || -z "${EAH_QA_BACKUP_AGE_RECIPIENT:-}" ]]; then
+            echo "::error::Configure EAH_QA_DATABASE_URL and EAH_QA_BACKUP_AGE_RECIPIENT only in the eah-qa-backup environment."
+            exit 1
+          fi
+          if [[ ! "${EAH_QA_BACKUP_AGE_RECIPIENT}" =~ ^age1[0-9a-z]+$ ]]; then
+            echo "::error::The QA backup age recipient has an invalid format."
+            exit 1
+          fi
+          echo "Manual confirmation and required QA backup secrets are present; values were not printed."
+
+      - name: Checkout main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Install pinned Supabase CLI v2
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.122.0
+
+      - name: Install PostgreSQL client and age
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y age postgresql-client
+
+      - name: Create guarded QA-only database export
+        run: |
+          set -euo pipefail
+          umask 077
+          node scripts/backup-qa.mjs
+          mapfile -t backups < <(find "$EAH_QA_BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -print)
+          if [[ "${#backups[@]}" -ne 1 ]]; then
+            echo "::error::Expected exactly one newly-created QA backup directory."
+            exit 1
+          fi
+          backup_dir="${backups[0]}"
+          for file in roles.sql schema.sql data.sql manifest.json; do
+            test -s "$backup_dir/$file" || {
+              echo "::error::Required QA backup file missing: $file"
+              exit 1
+            }
+          done
+          chmod 700 "$EAH_QA_BACKUP_ROOT" "$backup_dir"
+          chmod 600 "$backup_dir"/roles.sql "$backup_dir"/schema.sql "$backup_dir"/data.sql "$backup_dir"/manifest.json
+          echo "QA-only database export and per-file SHA-256 manifest created."
+
+      - name: Encrypt backup before artifact upload
+        run: |
+          set -euo pipefail
+          mapfile -t backups < <(find "$EAH_QA_BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -print)
+          backup_dir="${backups[0]}"
+          archive="$RUNNER_TEMP/eah-qa-database-backup.tar.gz"
+          encrypted="$RUNNER_TEMP/eah-qa-database-backup.tar.gz.age"
+
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$archive" -C "$backup_dir" .
+          chmod 600 "$archive"
+          age -r "$EAH_QA_BACKUP_AGE_RECIPIENT" -o "$encrypted" "$archive"
+          chmod 600 "$encrypted"
+          rm -f "$archive"
+
+          test -s "$encrypted"
+          (cd "$RUNNER_TEMP" && sha256sum "$(basename "$encrypted")" > "$(basename "$encrypted").sha256")
+          chmod 600 "$encrypted.sha256"
+
+          {
+            echo "### Isolated EAH QA database backup"
+            echo
+            echo "- Target: dedicated QA project (validated by hard-coded project ref)"
+            echo "- PostgreSQL: 17 (verified from the connected server)"
+            echo "- Encryption: age encryption completed before artifact upload"
+            echo "- Artifact contents: encrypted archive and SHA-256 checksum only"
+            echo "- Restore drill: **NOT VERIFIED**"
+            echo "- Excluded: Supabase-managed Auth/Storage schemas, Storage object bytes, Edge Functions, project settings and Vault secrets"
+            echo "- Retention: 7 days; download and transfer to owner-controlled private storage before expiry"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload encrypted QA backup only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eah-qa-encrypted-backup-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/eah-qa-database-backup.tar.gz.age
+            ${{ runner.temp }}/eah-qa-database-backup.tar.gz.age.sha256
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Remove plaintext and temporary QA backup files
+        if: always()
+        run: |
+          set +e
+          rm -rf "$EAH_QA_BACKUP_ROOT"
+          rm -f "$RUNNER_TEMP/eah-qa-database-backup.tar.gz"
+          rm -f "$RUNNER_TEMP/eah-qa-database-backup.tar.gz.age"
+          rm -f "$RUNNER_TEMP/eah-qa-database-backup.tar.gz.age.sha256"
+          echo "Temporary QA runner files removed."

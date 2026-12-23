@@ -10,6 +10,8 @@
 - **Required remediation:** do not dispatch the job. First obtain a provenance-backed schema-only baseline and QA-only encrypted backup; document and verify a restore drill; reconcile the full migration lineage; then add a fail-closed baseline manifest verifier (safe path, exact QA project ref, PostgreSQL major version, source provenance, SHA-256, fresh-install/catalog evidence and restore evidence) **before** the pgTAP installation step. Correct QA's broader `postgres` default ACL before creating application objects. Do not mark any evidence field verified until its corresponding check has actually passed.
 - **Change/deployment boundary:** `netlify.toml` configures `web/` builds in the branch-deploy context, including the `main` branch preview. Its live privacy and environment scopes are still unverified. No source/workflow change was pushed and no deployment was triggered during this review, to avoid an unverified branch build.
 
+**Backup tooling update — 23 December:** a separate QA-only encrypted-export workflow and exporter are now staged in source. They are hard-coded to the QA Project Ref and PostgreSQL 17, require QA-only GitHub Environment secrets and owner confirmation, and upload only an encrypted archive. The workflow has not been dispatched; no backup Artifact exists; restore remains NOT VERIFIED.
+
 **Status: OPEN — MANUAL QA DDL MUST REMAIN DISABLED. No QA/Production SQL, schema, role, grant, extension, data, backup, restore, secret or hosting setting was changed.**
 
 ---
