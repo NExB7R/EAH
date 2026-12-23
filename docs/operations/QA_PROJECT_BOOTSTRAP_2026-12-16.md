@@ -1,17 +1,26 @@
 # EAH — Isolated QA Project Bootstrap Status
 
-## Latest verified state — 21 December 2026, afternoon recheck
+## Latest verified state — 23 December 2026, read-only cross-project recheck
 
-The project `eah-qa` (`qtuiklyvlboazwcgyvoz`) is ACTIVE_HEALTHY on PostgreSQL 17.12. The owner’s local TCP connections to its shared pooler are NOT REACHABLE on ports 5432 and 6543; DNS resolves and the Supabase HTTPS endpoint responds. Supabase Network Restrictions currently allow all IP addresses, so do not change them or reset the database password again in response to these timeouts.
+The isolated project `eah-qa` (`qtuiklyvlboazwcgyvoz`) remains `ACTIVE_HEALTHY` on PostgreSQL 17.12. Read-only catalog inspection confirms that EAH application relations and routines are absent from `public` and `private`, and the Supabase migration registry contains no EAH migration records. Supabase-managed system schemas remain present; this is not an empty PostgreSQL installation. Earlier read-only inspection on 21 December recorded zero Auth users/identities and zero Storage buckets/objects.
 
-The connected Supabase integration now succeeds with explicit read-only SQL. It confirms zero public application tables, views, routines, sequences and RLS policies; no migration ledger or applied migrations; zero Auth users/identities and zero Storage buckets/objects. The prior 19 December note saying the SQL connector failed authentication is historical and superseded for the Supabase integration. Native local `psql` access remains blocked by TCP reachability.
+The owner's local TCP connections to the shared pooler remain NOT REACHABLE on ports 5432 and 6543. The connected Supabase integration successfully runs administrative read-only queries; do not change Network Restrictions or reset the database password to address this local TCP timeout.
 
-No backup/restore or clean-install schema baseline is verified. RLS/pgTAP remains SKIPPED / NOT RUN. See [the 21 December QA connectivity recheck](./QA_CONNECTIVITY_RECHECK_2026-12-21.md) for exact evidence and the safe continuation path.
+### Default ACL parity
 
-The catalog suite now plans 87 read-only assertions. A fresh SELECT-only production audit of `business_media` found 0 rows, 0 duplicate published logo/cover groups, the existing image-sync trigger and public SELECT policy, but no `business_media_one_published_primary_per_business` partial unique index. It also found authenticated table-level INSERT/UPDATE/DELETE grants; anon has no DML grants. Four new catalog assertions document the required end state, but they have not run against a database. No migration creates the index or revokes the extra grants yet; the Supabase CLI required to generate that migration was unavailable in this session.
+The QA `postgres` default ACL for new `public` tables grants all eight table privileges to `anon` and `authenticated`: SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER and MAINTAIN. The Production `postgres` default ACL grants those browser roles only MAINTAIN, TRUNCATE and TRIGGER. QA is more permissive for future tables and must be corrected before the EAH schema is created.
 
-Supabase Advisor review returned no critical security/performance findings or health warnings at the queried threshold. Five anonymous SECURITY DEFINER warnings were reviewed as policy booleans and bounded public discovery RPCs; 43 authenticated SECURITY DEFINER functions remain for per-function review, alongside 114 multiple-permissive-policy overlaps and disabled leaked-password protection.
+The `supabase_admin` default ACL is the Supabase-managed internal default in both projects. Supabase documents that `postgres` cannot modify that role's default privileges; they apply only to objects actually created/owned by `supabase_admin`. A read-only ownership audit found no public relations or public functions owned by that role in either project. Keep extensions and managed objects outside `public`; do not attempt to revoke the internal defaults.
 
+### Extension inventory differences
+
+QA currently lacks `pgtap` and `fuzzystrmatch`, which are installed in Production. `supabase_vault` is 0.3.2 in QA and 0.3.1 in Production. No extension install, drop, upgrade or downgrade was performed. Do not align extension versions until the clean-install baseline, dependencies and exact QA DDL plan are reviewed.
+
+### Recovery and schema baseline status
+
+No backup/restore or clean-install schema baseline is verified. Supabase Free does not include automatic daily backups. The existing `qa:backup:prelaunch` script is explicitly scoped to the primary EAH Production project and is **not** a QA backup utility. Do not run it against QA. The current 46-file CI patch list and 11-step manual QA chain apply security changes to an already bootstrapped schema; neither is a clean-install baseline.
+
+RLS/pgTAP remains **SKIPPED / NOT RUN**. No DDL, DML, migration, registry, fixture, seed, extension change, grant/default mutation, backup, restore, secret edit or deployment was performed. See [the 21 December connectivity recheck](./QA_CONNECTIVITY_RECHECK_2026-12-21.md) and its 23 December follow-up for evidence and the safe continuation path.
 ## Latest production RPC and chat-write findings — 19 December 2026
 
 Fresh read-only Production inspection confirms the 9 source migrations after `20261211110948` remain unrecorded. Five of them address additional high-priority live gaps:

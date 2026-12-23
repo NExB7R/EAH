@@ -4,13 +4,21 @@
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
 
-### تغطية Default ACL — 23 ديسمبر 2026
+### Default ACL ومطابقة QA مع Production — مراجعة 23 ديسمبر 2026
 
-- ارتفع `security-boundary-catalog.test.sql` إلى **111 assertion**: 107 فحوص سابقة + 4 فحوص كتالوجية جديدة لصلاحيات الجداول الحالية والافتراضية.
-- الفحوص الجديدة تتحقق من أن `anon` و`authenticated` لا يملكان `MAINTAIN/TRUNCATE/TRIGGER/REFERENCES` على جداول `public` الحالية؛ وأن Default ACL العامة/الخاصة بـ`public` لدور `postgres` لا تمنح هذه الامتيازات؛ وأن `supabase_admin` لا يمنح أدوار المتصفح أو `PUBLIC` أي امتيازات جداول مستقبلية. يشمل الفحص المنح الموروثة وعضوية الأدوار.
-- حارس التغطية `web/scripts/verify-rls-test-coverage.mjs` يشترط الخطة 111 وأسماء assertions الأربعة.
-- Quality Gate [51381952099](https://github.com/NExB7R/EAH/actions/runs/51381952099)، CodeQL [51381951322](https://github.com/NExB7R/EAH/actions/runs/51381951322)، Invariants [51381951548](https://github.com/NExB7R/EAH/actions/runs/51381951548)، Context Map [51381951328](https://github.com/NExB7R/EAH/actions/runs/51381951328) وSecret Scan [51381951415](https://github.com/NExB7R/EAH/actions/runs/51381951415) نجحت على `3db3b39`.
-- **حد التحقق:** DB companion = `NOT RUN` وRLS/pgTAP = `SKIPPED` لأن QA لا تحتوي مخطط EAH. لم تُنفذ assertions على أي قاعدة، ولم تتغير أي grants أو defaults أو migrations.
+- اختبار `security-boundary-catalog.test.sql` ما زال على **111 assertion**، وحارس التغطية يفرض هذه الخطة والـassertions الأربعة.
+- على QA، إعداد `postgres` الافتراضي للجداول الجديدة داخل `public` يمنح `anon` و`authenticated` الامتيازات الثمانية: `SELECT/INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER/MAINTAIN`. على Production يمنح الافتراضي نفسه للأدوار المتصفحية فقط `MAINTAIN/TRUNCATE/TRIGGER`. QA أوسع من Production لأي جداول مستقبلية؛ لا تنشئ جداول التطبيق قبل إصلاح هذا الفرق ضمن خطة QA معتمدة.
+- Default ACL الخاص بـ`supabase_admin` داخلي ومُدار من Supabase ولا يستطيع دور `postgres` تغييره. لا توجد حاليًا علاقات أو دوال مملوكة لهذا الدور داخل `public` في أي من المشروعين. الفحص المصدر يختبر ملكية الكائنات بدل مطالبة المشروع بإلغاء صلاحيات داخلية لا يملك التحكم فيها.
+- QA تفتقد `pgtap` و`fuzzystrmatch`، وإصدار `supabase_vault` هو 0.3.2 على QA مقابل 0.3.1 على Production. لم يتم تثبيت أو تحديث أو حذف أي امتداد.
+- على commit `d1de9f8`: Quality Gate [51386110962](https://github.com/NExB7R/EAH/actions/runs/51386110962)، CodeQL [51386111017](https://github.com/NExB7R/EAH/actions/runs/51386111017)، Invariants [51386110959](https://github.com/NExB7R/EAH/actions/runs/51386110959)، Context Map [51386111048](https://github.com/NExB7R/EAH/actions/runs/51386111048)، وFull Git History Secret Scan [51386111382](https://github.com/NExB7R/EAH/actions/runs/51386111382) SUCCESS.
+- **حد التحقق:** DB companion = `NOT RUN` وRLS/pgTAP = `SKIPPED`. لم تُنفذ assertions ضد أي قاعدة، ولم تتغير grants/defaults أو المخطط أو البيانات أو الامتدادات.
+
+### الحالة الأساسية لـQA — 23 ديسمبر 2026
+
+مشروع `eah-qa` نشط على PostgreSQL 17.12. الفحص الإداري للقراءة فقط يؤكد عدم وجود علاقات أو دوال EAH في `public` أو `private` ولا سجلات migrations للتطبيق. مخططات Supabase المُدارة مثل Auth وStorage وRealtime موجودة؛ لا تصف قاعدة المشروع كلها بأنها بلا جداول. لا يوجد Backup/Restore أو clean-install schema baseline موثق. اتصال TCP المحلي إلى Pooler ما زال غير متاح، مع نجاح فحوص Supabase الإدارية للقراءة فقط.
+### حالة QA الفعلية — مراجعة 23 ديسمبر 2026
+
+QA تحتوي مخططات Supabase المُدارة، لكنها لا تحتوي علاقات أو دوال EAH داخل `public` أو `private`، ولا سجل migrations للتطبيق. QA تفتقد `pgtap` و`fuzzystrmatch`، و`supabase_vault` إصدار 0.3.2 مقابل 0.3.1 في Production؛ لا تغيّر الامتدادات قبل baseline وموافقة DDL. الأمر `qa:backup:prelaunch` يستهدف Production فقط وليس نسخة QA. Supabase Free لا يوفر نسخًا احتياطية يومية تلقائية؛ لا يوجد QA Backup/Restore موثق.
 
 ## الحالة المعتمدة حاليًا — 22 ديسمبر 2026
 

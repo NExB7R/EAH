@@ -4,10 +4,13 @@
 **Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
 **Method:** read-only Git-tree/workflow and database-catalog inspection. No production database was changed.
 
-### Current isolated QA environment — 21 December 2026
+### Current isolated QA environment — read-only recheck 23 December 2026
 
-A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region `eu-central-1`, PostgreSQL 17.12) is `ACTIVE_HEALTHY`. Supabase integration read-only SQL on 21 December confirmed zero public application tables, views, routines, sequences or RLS policies, no migration ledger/applied application migrations, zero Auth users/identities and zero Storage buckets/objects. Local `psql` TCP to pooler ports 5432/6543 is unreachable before authentication. No QA backup/restore or clean-install baseline is verified; no DDL, DML, migration, registry, fixture or seed has been applied. See [QA_PROJECT_BOOTSTRAP_2026-12-16.md](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
+A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region `eu-central-1`, PostgreSQL 17.12) is `ACTIVE_HEALTHY`. Read-only catalog inspection confirms no EAH application relations or routines in `public` or `private`, and no application migration records. Supabase-managed system schemas remain present; this is not an empty PostgreSQL installation. Earlier read-only inspection on 21 December recorded zero Auth users/identities and zero Storage buckets/objects. Local `psql` TCP to pooler ports 5432/6543 remains unreachable before authentication.
 
+The QA `postgres` default ACL for future `public` tables grants all eight table privileges to `anon` and `authenticated`; Production grants those browser roles only `MAINTAIN`, `TRUNCATE` and `TRIGGER`. QA's future-table default is therefore broader than Production and must be corrected before creating the EAH schema. The internal `supabase_admin` default ACL is present in both projects and cannot be changed by `postgres`; a read-only ownership check found no public relations or functions owned by that role in either project.
+
+QA is missing `pgtap` and `fuzzystrmatch` compared with Production; `supabase_vault` is 0.3.2 in QA vs 0.3.1 in Production. These are inventory differences only. No extension, grant, default ACL, schema, migration, data or storage object was changed. No backup/restore or reproducible clean-install baseline is verified. See [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
 ### Primary Production migration delta — read-only recheck 22 December 2026
 
 The live Production Supabase migration history was re-read through the Supabase integration. It still ends at `20261211110948_harden_badge_and_verification_caller_identity`. The table below records the **original nine later timestamped files** that were absent at the 22 December read-only recheck. A tenth order-write hardening migration was added to source afterward and is recorded separately below; all ten remain absent from Production.
