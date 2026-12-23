@@ -22,7 +22,7 @@
 |---|---|---|---|
 | develop | QA integration; feature and bugfix PR target | No automatic deployment | Dedicated QA project only when its schema/restore is ready |
 | main | Stable Preview source; receives QA-accepted promotion PRs | Preview only | QA project only |
-| production-release | Protected Production source | Production | Primary EAH Production project |
+| production-release | Intended Production source (branch protection pending) | Production, manual deploy only | Primary EAH Production project |
 | feature/*, bugfix/*, security/*, dependabot/* | Review and CI branches | No automatic deployment | No shared database |
 
 The intended Vercel Dashboard Production Branch is production-release. The only automatic Preview branch is main. The target repository routing rule, after all gates close, is:
