@@ -129,6 +129,7 @@ The Vercel repository-level deployment guard was added after the last observed V
 - When a command is needed, provide a short copy-ready block and explain every line in plain Arabic, including what a normal result looks like.
 - Do not ask the owner to edit source files manually as a routine workaround. Make a focused reviewed patch and provide a small terminal verification step.
 - Use GitHub Actions for heavyweight builds and full test suites. A previous local build hit `SIGILL`; do not repeatedly request a full local build.
+- The owner's workstation has limited resources. Do not ask the owner to install or run Docker/Podman, PostgreSQL Server, or heavy local database containers for QA/restore. Keep database restore exercises remote, isolated and disposable; until a safe target is approved and the restore passes, record restore as NOT VERIFIED.
 - Do not claim access to the owner's local terminal unless a real terminal session is available.
 - Explain the purpose of material changes and what remains unverified. Keep explanations direct and suitable for a project owner learning the system.
 - Keep repository documentation professional and project-focused; do not include private personal details or characterize the owner's education or experience.
