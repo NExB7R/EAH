@@ -1,38 +1,57 @@
 # EAH — Canonical Session State
 
-> **المصدر الوحيد للحالة التشغيلية الحالية.** الحالة هنا تُحدّث من الفحوص الفعلية؛ السجلات الأقدم لا تتقدم عليها.
+> **المصدر الوحيد للحالة التشغيلية الحالية.** هذا الملخص يصف الحالة الحالية فقط؛ الأقسام التالية تحفظ الأدلة التاريخية ولا تتغلب على حالة GitHub/Vercel/Supabase التي تم التحقق منها لاحقًا.
 
-**Snapshot date:** 24 December 2026  
-**Last owner-reported local sync:** `main` at `9a520688f3fa9db4ac25533e8e72135e86f71c27`; later source and documentation commits are ahead of that sync. Local pull remains pending.
-**Latest source checkpoint:** `afa6dac19ae825702ee6922717aa8dbe2089698f` removed the active former-host integration from source, dependencies and build configuration. Quality Gate, Public UI Smoke, CodeQL, Context Map, Full Git History Secret Scan and Invariants all succeeded. The `develop` branch now carries the QA-only CI routing and PR template. Feature PR #81 is a Draft for the authenticated Arabic updates page and PWA update prompt; it is not merged or deployed.
-**Release model:** `main` = Production source, `develop` = QA/Preview source. `feature/*` PRs target `develop`; an approved `develop → main` PR is the normal release gate. Production deployment remains manual and owner-authorized.  
-**Launch estimate:** 30% (manual milestone estimate, not a test metric). It must not replace the gates below.  
-**Release decision: NO-GO.** No first real activity or public launch until QA recovery/schema, RLS, Production security, visual acceptance and role journeys pass.
+**Snapshot date:** 24 December 2026 (Cairo).
 
-**Hosting and database mapping — 24 December:** Vercel is the only intended host. Team `eah-74a0` remains Hobby; `web/vercel.json` keeps all Git deployments disabled. Vercel Production Branch is intended to be `main`; `develop` is intended to be the sole Preview branch after Dashboard verification and commercial eligibility. No Preview or Production deployment was triggered. Production Supabase ref is `npmpiivmdksdirrumbmt`; QA ref is `qtuiklyvlboazwcgyvoz`. QA is ACTIVE_HEALTHY but empty (zero public tables and zero migrations). Production has 104 applied migrations and existing data; preserve it. Do not use Production for test traffic, seeds or test accounts.
+## Git branch map
 
+- **develop:** QA integration branch. All normal features and bug fixes start from short-lived feature/bugfix branches and return through reviewed PRs.
+- **main:** stable Vercel Preview branch only. It is not Production. After QA acceptance, a reviewed develop-to-main PR updates the one fixed Preview.
+- **production-release:** Vercel Production Branch. Created from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. It has not been deployed. Production source changes only through a separate, owner-approved main-to-production-release PR; deployment remains a distinct manual action from the exact approved SHA.
+- **Hotfix:** start from production-release, merge through an owner-approved PR, then reconcile the exact fix into main and develop.
+- **No direct pushes** to develop, main or production-release. Branch protection is not yet verified/configured.
+- **Remote main:** f92a5b50b627660ef4036adff4fec152583530bc.
+- **Remote develop:** d91d83d8ddaf048fdbcadff76f373e02c5583d7c.
+- **Local checkout report from owner:** clean main at 9a520688, 7 commits behind remote main and 0 ahead. Do not pull blindly while PR #83 updates branch policy; after its merge, fetch and fast-forward the clean local main only.
 
+## Current PR and CI state
 
-**Verified QA backup:** run [51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867) completed **SUCCESS**. Artifact [eah-qa-encrypted-backup-51440302867](https://github.com/NExB7R/EAH/actions/runs/51440302867/artifacts/17707423188), ID `17707423188`, contains only an age-encrypted archive and SHA-256 checksum; size 4,154 bytes and expiry 30 December 2026 21:20 UTC. The owner downloaded/decrypted it and verified archive checksum, QA ref, PostgreSQL 17, manifest and hashes/byte counts for `roles.sql`, `schema.sql`, and `data.sql`. **Restore drill remains NOT VERIFIED.** No local PostgreSQL/Docker/Podman installation is to be requested; any restore must use an explicitly approved remote disposable PostgreSQL 17 target.
+- **PR #82:** merged into develop as d91d83d8ddaf048fdbcadff76f373e02c5583d7c. Its exact head passed Quality Gate, CodeQL, Invariants and Full Git History Secret Scan. RLS/pgTAP and the database companion were SKIPPED because QA is not ready; no database was accessed.
+- **PR #81:** remains Draft for the signed-in Updates page and user-approved PWA update prompt. Current head ae8246ea1c414e0c4a6433ff56032f7d0b826db8 adds four categories (New, Improvement, Fix, Removal) with distinct EAH colors and clearer Arabic copy. Its exact-head Quality Gate, CodeQL, Invariants, secret scan and Public UI Smoke were still queued/in progress at the last check; database companion and RLS/pgTAP are SKIPPED. Keep Draft until CI passes and real authenticated/browser/PWA acceptance is performed on a protected QA Preview.
+- **PR #83:** open into develop from docs/reconcile-project-operating-guides. It now documents develop = QA integration, main = stable Preview only, production-release = Vercel Production Branch with Git-triggered deployment disabled and manual Production deployment from an exact approved SHA. It also reconciles hosting policy, update catalogue and launch status. The branch changed after its earlier successful checks; require a fresh Quality Gate, CodeQL, Invariants and Full Git History Secret Scan on its latest head before merge. DB jobs remain SKIPPED.
+- **PR #72:** remains Draft and heavily diverged; preserve for careful independent security review. Do not merge, cherry-pick or rebase blindly.
+- **Dependabot PRs #80, #79, #78, #66 and #65:** existing requests still target main from the previous configuration. Future Dependabot requests are directed to develop; inspect existing major/minor changes individually and do not auto-merge.
 
-**Database state:** QA `eah-qa` is ACTIVE_HEALTHY on PostgreSQL 17.12, but has zero EAH application relations and zero EAH migrations. The canonical clean-install baseline and pre-DDL artifact/hash verifier are missing; QA's `postgres` default ACL still requires correction. RLS/pgTAP remains **SKIPPED / NOT RUN**.  
-Production currently has 104 recorded migrations ending at `20261111110948`. The current source contains 31 timestamped migrations; **10 source migrations remain unapplied**. Production Advisor checks completed but warnings remain: 5 anon and 43 authenticated SECURITY DEFINER routines, leaked-password protection disabled, 114 multiple-permissive-policy findings, 8 RLS-enabled/no-policy relations, 3 unindexed foreign keys and 65 unused-index notices. Do not blanket-revoke functions, drop policies or unused indexes. Previous read-only review found 50 published QA/demo-prefixed activities in Production; preserve them and keep the direct-read exclusion migration as a P1 launch blocker until tested and separately approved.  
-No QA/Production SQL, schema, grants, extensions, migrations, rows, Auth/Storage records, seeds, cleanup or fixtures were changed during this audit.
+## Environments and data
 
+- **Production Supabase:** ref npmpiivmdksdirrumbmt, with 104 recorded migrations and real-user operational use confirmed by the owner. Preserve all existing rows, Auth accounts, Storage objects, audit data and settings. No QA tests, seeds, cleanup, migrations, RLS or grants changes are authorized by this status.
+- **QA Supabase:** eah-qa, ref qtuiklyvlboazwcgyvoz, ACTIVE_HEALTHY but with zero EAH application tables and zero recorded migrations. Encrypted backup checksum/integrity passed. Remote restore, clean schema baseline and grants/default ACL verification remain NOT VERIFIED. RLS/pgTAP and database tests remain SKIPPED/BLOCKED until these prerequisites pass.
+- **No synthetic Auth users or persisted fake activities/offers/orders/uploads** are to be created as a workaround. Do not copy Production users or data to QA.
 
-**Historical former-provider PR preview cancellation — 23 December:** Dependabot PR previews #77, #78 and #79 were canceled by the former hosting provider; a green status did not mean a published preview. Full historical evidence remains in `docs/ERROR_REGISTER.md`. The former provider integration has since been removed from source.
+## Vercel Preview/Production
 
-**Hosting and source control — 24 December:** Vercel is the only intended host. Team `eah-74a0` remains Hobby; project `eah` reports `live=false` and SSO protection is enabled. All Git deployments remain globally disabled in `web/vercel.json`. Intended routing: `main` = Production source (manual deploy only), `develop` = sole Preview branch after commercial eligibility, QA schema/restore and Dashboard checks. Prior Preview failed closed because the QA-only service-role key was absent; never copy Production credentials into Preview. Third-party Preview values are not decrypted and their QA provenance remains unverified. No deployment, billing, secret, domain, DNS or DB change occurred. Netlify source integration is retired; account/site disable remains a separate owner action.
-GitHub repository remains Public; `main` branch protection is not confirmed enabled and the rulesets inventory is empty. Added `.github/dependabot.yml` for weekly grouped npm and GitHub Actions update PRs; this does not configure branch protection or repository visibility. On GitHub Free, do not convert this repository to private before moving to Pro/Team because Environment secrets and required reviewers would be ignored.
+- Project eah is linked to NExB7R/EAH and team eah-74a0 remains Hobby. Project API reports live=false; SSO is enabled on existing deployment URLs.
+- Latest Preview attempt failed closed because Preview lacks its own QA-only SUPABASE_SERVICE_ROLE_KEY. Never copy the Production key. Preview currently has QA Supabase URL, publishable key and EAH_QA_ALLOWED_PROJECT_REF, but lacks the QA Service Role. The key's absence is a safety gate, not an invitation to reuse Production credentials.
+- Third-party Preview secrets for Cloudinary, OpenRouter, Upstash and Turnstile exist in Vercel metadata, but QA account/value provenance has not been verified. Treat them as UNVERIFIED; never print or copy secret values.
+- **Dashboard target:** Production Branch = production-release; stable Preview branch = main. Root Directory must be web/. SSO/deployment protection and the stable main branch URL need verification.
+- **Source lock:** web/vercel.json still sets git.deploymentEnabled=false. Do not change it until a commercially eligible plan/written permission, QA restore/schema/RLS, QA-only credential provenance, Dashboard routing and branch protection are all verified.
+- Target branch allow-list after all gates: wildcard false, main true, production-release false. Only main can trigger Preview; production-release remains the configured Production Branch but is deployed manually from an exact owner-approved SHA. No Preview or Production deployment was created during this reconciliation.
+- Candidate fixed Preview URL: https://eah-git-main-eah-74a0.vercel.app. It is routing-ambiguous in historical deployment metadata until Dashboard Production Branch is production-release and a READY Preview from main confirms its target. Do not circulate yet.
+- Hobby is restricted to personal/non-commercial use under Vercel's current terms. EAH has real-user operations and planned ads/paid packages; no EAH deployment on Hobby without written provider approval for this exact use or an owner-approved eligible plan. No upgrade/card/billing/credit action is authorized.
 
-**Monitoring foundation:** source includes an admin health center, server-side health checks, client error intake (client severity is capped), a 30-second critical-error pulse while the admin area is open, and daily scheduled health checks that create in-app admin notifications. Vercel Cron runs only on Production deployments; scheduled execution is not verified while there is no current verified Production deployment. Cron alerts are in-app only; no external email/push escalation has been activated. Vercel runtime-error lookup returned no errors in its selected one-hour window, but this does not prove application health while deployment is blocked.  
-A Vercel settings API request for Git Fork Protection and protected source maps was sent; the available project readback omitted those fields, so their final state is **UNVERIFIED**.
+## Repository controls, tags and retired provider
 
-Start every session with `node scripts/session-start.mjs --check`, then read this file and only the required domain references. The live Git HEAD always takes precedence.
+- GitHub repository is Public. main and develop were reported unprotected and Rulesets empty; production-release protection remains unverified. Owner must configure PR/required-check/no-force-push/no-delete protections and require owner approval on production-release. Available GitHub connection here can inspect but cannot configure branch protection.
+- web/package.json reports version 1.0.0. Only three historical archive/2026-12-09-* tags exist. No stable v1.0.0 release tag exists; create one only after a verified Production deployment.
+- Netlify active source integration, build configuration and package dependency are removed. Dated incident documents remain archival evidence. The external Netlify account/site was not disabled by repository source changes.
+- Production data is already live despite public marketing launch being pending. Treat these as separate facts.
+
+**Release decision:** NO-GO for Preview deployment and public Production release until Vercel commercial eligibility, QA restore/schema/default grants/RLS, QA credential provenance, Dashboard branch routing, branch protection and visual/role acceptance are verified. This NO-GO does not authorize changes to existing Production users or data.
 
 ## 1. Product and working contract
 
-EAH is a pre-launch Egyptian local discovery and marketing platform, starting from Shebin El-Qanater and nearby villages. It is Arabic-first, RTL, mobile-first and covers local activities beyond restaurants.
+EAH is an Egyptian local discovery and marketing platform starting from Shebin El-Qanater and nearby villages. Public marketing launch is still pending, but the owner confirms Production is already used with real users; its existing data must be preserved as live operational data. It is Arabic-first, RTL, mobile-first and covers local activities beyond restaurants.
 
 The only registered user roles and display names are:
 

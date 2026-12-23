@@ -6,10 +6,10 @@ Canonical product, permission and security decisions live in the linked document
 ## Required session bootstrap — every developer and AI session
 
 1. From the repository root, run node scripts/session-start.mjs. It is a local, read-only Git inspection: it does not fetch, pull, switch branches, stage files, read environment files or contact providers.
-2. Read docs/SESSION_STATE.md. It is the single current operational snapshot for release status, verified evidence, blockers and the next safe task. The live Git HEAD printed by the script takes precedence over any SHA recorded in a document. If the bootstrap reports `Session state: STALE` or `CHECK REQUIRED`, do not rely on its release/readiness claims: inspect current main and relevant CI, reconcile the evidence, and refresh this file before making project decisions. The warning is intentionally non-blocking and read-only; never suppress it by changing the recorded SHA without verification.
-3. Read this AGENTS.md completely before changing code. If the bootstrap reports a non-main branch or a dirty tree, preserve and inspect that state before proceeding; never discard unexplained work.
+2. Read docs/SESSION_STATE.md. It is the single current operational snapshot for release status, verified evidence, blockers and the next safe task. The live Git HEAD printed by the script takes precedence over any SHA recorded in a document. If the bootstrap reports `Session state: STALE` or `CHECK REQUIRED`, do not rely on its release/readiness claims: inspect the relevant current branch and CI, reconcile the evidence, and refresh this file before making project decisions. The warning is intentionally non-blocking and read-only; never suppress it by changing the recorded SHA without verification.
+3. Read this AGENTS.md completely before changing code. Normal feature/bug-fix work belongs on a short-lived branch based on develop; releases and hotfixes follow docs/RELEASE_PROCESS.md. Preserve and inspect dirty or unexpected branch state; never discard unexplained work.
 4. Read only the domain references required by the task, using the index below. Do not read the entire historical session log or all progress archives as a substitute for checking current code and CI.
-5. Inspect the target files, callers, tests and latest relevant CI on the exact commit. Work directly on main as specified below, with only one writer touching the shared checkout at a time.
+5. Inspect the target files, callers, tests and latest relevant CI on the exact commit. For routine work, branch from develop and open a PR back to develop; do not push routine work directly to main or develop. Follow docs/RELEASE_PROCESS.md for releases and hotfixes.
 
 docs/SESSION_STATE.md replaces repeated session summaries as the current source of operational truth. docs/HANDOFF.md, docs/PROGRESS.md, docs/DEVLOG.md and docs/ERROR_REGISTER.md preserve decisions and evidence over time; their older snapshots are historical unless explicitly re-verified.
 
@@ -30,13 +30,15 @@ Do not use chat history, an old AI handoff or a date-stamped session note to ove
 
 - Every developer and AI agent must follow `docs/PALESTINE_POLICY.md` before adding, renewing, paying for, or routing data through an external provider. The audit records unresolved dependencies; do not claim full boycott compliance until the exit and verification work is complete.
 
-## Current lifecycle and working mode (owner-confirmed 2026-12-02)
+## Product lifecycle and active-data boundary (owner-confirmed 2026-12-24)
 
-- EAH is **pre-launch**: it has not entered the market and has no live public customer/merchant operations. Do not describe it as launched or assume the existing records are live market data.
-- Work directly on `main`. Do not create feature branches, PRs, paid Supabase branches or extra projects for routine development. The previous discovery fix was merged back to `main`; continue from the current `main` SHA.
-- The connected EAH Supabase project is the product's primary database, but its pre-launch status does not make it a QA database. Preserve all existing rows; never use this project for fixtures, E2E, cleanup, migrations, Registry DDL or pgTAP.
-- All database tests and fixture operations require a dedicated non-production Supabase project with its own Project Ref, URL and keys. Do not incur paid QA/branch costs or create another project without the owner's explicit approval. When isolated QA is unavailable, report database/runtime checks as blocked or unverified and use read-only inspection plus static/unit checks only.
-- Pre-launch status is not permission to expose secrets, skip authorization, or claim unrun tests. Keep migrations reviewed and separate from Git-only code changes.
+- EAH has not had its public marketing launch. The owner confirms that Production is already used for work with real users. These facts are separate: pre-public-launch does not mean Production is empty, disposable or test-only.
+- Treat every existing Production row, Auth account, Storage object, audit record and operational setting as live user/business data. Preserve it. Do not bulk-delete records based on labels or old demo/QA classifications; review exact records under a separately approved recovery/cleanup plan.
+- Normal work uses `develop` as the QA integration branch. Short-lived `feature/*` and `bugfix/*` branches start there and return by reviewed PR. After code/QA acceptance, a reviewed `develop → main` PR updates the stable Vercel Preview source.
+- `main` is Preview-only; it is not the Production branch. `production-release` is the protected Production source and is updated only by an owner-approved `main → production-release` PR after the explicit release decision. Do not push directly to `main` or `production-release`.
+- An emergency Production fix starts from `production-release` as `hotfix/*`, merges through a reviewed/owner-approved PR, then is reconciled into both `main` and `develop`.
+- Production Supabase is never a QA target. All schema, RLS, pgTAP and database mutation tests require the isolated QA project. If QA is unavailable or lacks a verified schema/restore, mark these checks BLOCKED, SKIPPED or NOT VERIFIED; never substitute Production.
+- Do not create paid Supabase branches/projects or consume paid resources without explicit owner approval. Do not deploy, alter secrets, billing, DNS or hosting settings without the separate approval required by the release policy.
 
 ## Product rules
 
@@ -48,9 +50,9 @@ Do not use chat history, an old AI handoff or a date-stamped session note to ove
 
 ## Repository and environment safety
 
-- Work directly on `main`. Do not create test branches or unnecessary PR branches.
+- Use docs/RELEASE_PROCESS.md: feature/bugfix branches target `develop`; QA-accepted code promotes to Preview on `main`; only an owner-approved `main → production-release` PR authorizes a Production release.
 - Do not deploy, change Vercel settings, alter secrets or re-run workflows without a reviewed reason.
-- Only one coding agent may write to the shared `main` working tree at a time. Do not let ChatGPT and local Codex edit the same checkout concurrently; inspect `git status` and `git diff` before switching tools.
+- Only one writer may modify a given working tree/branch at a time. Do not let two agents edit the same checkout concurrently; inspect `git status` and `git diff` before changing tools or branches.
 - Never create synthetic accounts, activities, orders, uploads or other test data in the connected EAH Supabase project. The old `same-project-prelaunch` exception is disabled in code and must not be restored or bypassed, even with a Backup, allow-list or confirmation flag.
 - Seeder and Cleanup may target only a dedicated non-production Supabase project whose Project Ref, URL and keys are distinct from EAH and match the explicit QA allow-list. Require a private Backup of that QA project, a service-role-only Fixture Registry, successful RLS/pgTAP boundary tests, and owner approval before creating a batch. Only newly registered synthetic rows may be removed; never alter existing accounts, businesses, orders, offers, trust history, historical QA rows or Storage objects. Do not send outbound messages or create active public announcements.
 - Playwright E2E, RLS/pgTAP migrations and automated database mutation tests must also use that dedicated non-production project. Keep the CI guard that rejects the connected EAH Project Ref. If no separate QA project is available, these tests remain blocked/unverified; do not substitute the connected EAH database.
@@ -60,17 +62,17 @@ Do not use chat history, an old AI handoff or a date-stamped session note to ove
 
 ## Owner-controlled environments and release lock (owner-confirmed 2026-12-24)
 
-- **Environment map:** `main` is the stable Production source branch; `develop` is the isolated QA/Preview integration branch. Short-lived `feature/*` branches and bug-fix branches are merged by Pull Request into `develop`; an approved `develop → main` Pull Request is the only normal release path. `hotfix/*` starts from `main`, merges into `main` after verification, then is reconciled back into `develop`.
+- **Environment map:** `develop` = QA integration; `main` = stable Vercel Preview source; `production-release` = Vercel Production Branch. Feature/bugfix PRs target `develop`; QA-accepted work promotes via `develop → main`; Production requires a separate owner-approved `main → production-release` PR. `hotfix/*` starts from `production-release`, merges there by reviewed PR, then is reconciled into `main` and `develop`.
 - **Production and QA are separate Supabase projects.** Primary EAH Production ref: `npmpiivmdksdirrumbmt`. Isolated QA ref: `qtuiklyvlboazwcgyvoz`. Preview/QA must never use Production URL, publishable key, Service Role key, rows, Auth users or Storage. Do not copy Production data into QA.
 - Current QA project is ACTIVE_HEALTHY but has **zero public tables and zero migrations**. A QA encrypted backup passed checksum verification, but restore and a reproducible clean schema bootstrap are NOT VERIFIED. Database security CI and RLS/pgTAP are SKIPPED/NOT RUN until this is repaired. No test or migration may be directed at Production as a substitute.
-- Production is preserved as the future user-facing database. Its current migration ledger has 104 applied migrations; the source has 10 more migrations not yet applied. Existing records and Storage must be preserved. No DDL, DML, Auth, Storage, cleanup or migration without an exact target, backup/recovery proof and separate owner approval.
+- Production is already used with real users according to the owner, even though public marketing launch is pending. Its current migration ledger has 104 applied migrations; the source has 10 more migrations not yet applied. Existing records and Storage must be preserved. No DDL, DML, Auth, Storage, cleanup or migration without an exact target, backup/recovery proof and separate owner approval.
 - **Vercel is the only approved hosting provider.** Project `eah` is linked to `NExB7R/EAH`; team `eah-74a0` is Hobby. All Git deployments remain globally disabled in `web/vercel.json`. No Preview/Production deployment is authorized until commercial-plan eligibility, QA schema/restore, QA-only credential provenance and Dashboard settings are verified.
-- Intended Vercel routing after all gates: Production Branch = `main`; `develop` is the sole auto-deployed branch and therefore creates Preview deployments; `main` and all other branches remain excluded from automatic Git deployments. The intended repository rule is `git.deploymentEnabled: { "*": false, "develop": true }`. This is a target policy, not yet applied. Vercel confirms that a branch matching multiple rules deploys if any matching rule is true.
-- Production deployment is a separate manual action from the approved `main` SHA. Do not merge, promote, alias, roll back, or deploy Production without the owner's explicit release request. A successful Preview is not Production approval.
+- Intended Vercel routing after all gates: Production Branch = `production-release`; `main` is the only Preview branch; `develop`, feature/bugfix, security and Dependabot branches do not deploy. The target repository rule is `git.deploymentEnabled: { "*": false, "main": true }`. It is not applied; `production-release` remains disabled for Git-triggered deployment so Production can be deployed manually from an exact owner-approved SHA. Vercel confirms that a branch matching multiple rules deploys if any matching rule is true.
+- `production-release` is the Vercel Production Branch but remains excluded from Git-triggered deployments. An owner-approved PR updates the release source only; a separate explicit owner request is required before a manual Production deployment from the exact approved SHA. Do not use auto-deploy, promote, alias, rollback or direct push as a shortcut. A successful Preview on `main` is not Production approval.
 - Vercel team `eah-74a0` remains on Hobby. EAH plans advertisements and paid packages; do not use Hobby for EAH hosting absent written Vercel approval for this exact use or an owner-approved Pro plan. Never upgrade, add a card, buy credits or enable auto-recharge without explicit budget approval.
 - The last Vercel Preview attempt failed closed because Preview lacked its own QA-only `SUPABASE_SERVICE_ROLE_KEY`. Never copy the Production key. Existing Preview third-party variable values were not decrypted or compared; QA provider/account provenance remains UNVERIFIED.
-- Before enabling `develop` Preview, verify Vercel Production Branch = `main`, Root Directory `web/`, SSO/protection, ignored-build rules, Cron inventory and every Preview/Production environment scope in the Dashboard.
-- Existing Git state: `develop` was created from the verified `main` source after the hosting-removal CI passed. The old `netlify-prod-lock` branch is 1,285 commits behind and contributes zero unique commits relative to its merge base; do not use it. Open Draft PR #72 and its `security/*` source branch must be preserved and reviewed separately. Dependabot branches remain bot-managed.
+- Before enabling `main` Preview, verify Vercel Production Branch = `production-release`, Root Directory `web/`, SSO/protection, the `main` branch URL, ignored-build rules, Cron inventory and every Preview/Production environment scope in the Dashboard.
+- Existing Git state: `develop` is the QA integration branch. `production-release` was created from stable `main` SHA `f92a5b50b627660ef4036adff4fec152583530bc` so it preserves the currently recorded Production source without deploying it. The old `netlify-prod-lock` branch is obsolete; do not use it. Draft PR #72 remains preserved for separate security review. Dependabot branches remain bot-managed.
 - Release tags use `vMAJOR.MINOR.PATCH` and are created only for a Production release after deployment verification. QA/Preview commits do not receive stable version tags. Existing `archive/*` tags are historical and must not be rewritten.
 - See `docs/RELEASE_PROCESS.md` for the authoritative branch, Supabase, release-note and PWA update workflow.
 
@@ -114,12 +116,12 @@ The Vercel repository-level deployment guard was added after the last observed V
 
 - Vercel Hobby is restricted by current Vercel Terms/Fair Use to personal, non-commercial use. EAH is a business/discovery platform with planned advertising and paid packages; do not approve Hobby for a public/commercial EAH deployment unless Vercel confirms in writing that the exact use is permitted. A pause expiring does not change plan eligibility.
 - Never upgrade to Pro, buy credits, change billing, or enable auto-recharge without the owner's explicit budget approval. Select a commercially compatible plan/provider first.
-- Netlify states its Free plan permits commercial projects within its 300 monthly credit allowance and has no automatic recharge; monitor actual account usage and accept that service may pause at the hard cap. Do not infer that current usage is below the cap from a successful build.
+- Netlify has been retired from active EAH source and is not an approved fallback. Keep only dated incident records for historical reference; do not recreate a Netlify project, integration, plugin or deployment configuration.
 
 
 ## Vercel-first Preview gate — 2026-12-16
 
-- Primary intended Preview host: Vercel. Netlify is temporary fallback.
+- Primary and only intended host: Vercel. Netlify is retired; do not restore it as a fallback.
 - Hobby is not approved for commercial EAH use, including Preview. Do not deploy until Pro/Enterprise is active and the owner separately authorizes one private Preview.
 - No Preview may run until the isolated QA project has a verified private backup, full application schema baseline, required migrations and successful RLS/pgTAP tests. The QA Service Role key must be set directly in Vercel Preview scope.
 - Keep Vercel SSO protection and Git auto-deploy locks enabled. Never expose Production service-role credentials to Preview or Development.

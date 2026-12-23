@@ -2761,3 +2761,18 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Safety boundary:** no PR was merged; no Netlify setting, build, secret, environment variable, database, DNS, billing or production deployment was changed.
 
 **Status: CLOSED — the three PR Deploy Previews were canceled. Keep the `[context.deploy-preview]` ignore control. The private `main` branch preview remains a separate, unverified hosting gate.**
+
+
+## QA-RLS-WORKFLOW-GUARD-2026-12-24 — FIXED IN SOURCE / CI VERIFIED
+
+**Priority:** P2 — CI policy-consistency defect. **Affected scope:** `web/scripts/verify-rls-test-coverage.mjs`, `.github/workflows/quality.yml`, PR #81 Quality Gate. **Observed:** 24 December 2026.
+
+- **Symptom:** Quality Gate run [51457576190](https://github.com/NExB7R/EAH/actions/runs/51457576190) failed at the final RLS coverage guard with: `The RLS DDL job must be manual-only on main and use the eah-qa-ddl environment.`
+- **Evidence:** The actual workflow in `develop` already limited `rls-tests` to manual `workflow_dispatch` on `develop`, all four explicit boolean acknowledgements, repository variable `EAH_RLS_TESTS_ENABLED == true`, and the `eah-qa-ddl` environment. The checker alone still expected `main`.
+- **Root cause:** stale static verifier expectation after the QA workflow was correctly moved to `develop`; this was not an application runtime failure and did not indicate a failed live database test.
+- **Fix:** PR [#82](https://github.com/NExB7R/EAH/pull/82), head `f4ce46021496690fe780a890e3c399f812af260b`, changed the checker expectation and message to `develop`. Squash-merged to `develop` as `d91d83d8ddaf048fdbcadff76f373e02c5583d7c`.
+- **Verification:** Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all **SUCCESS** on the exact PR head. RLS/pgTAP and the database companion were **SKIPPED**, because QA schema/restore is not ready. These skipped jobs are not a database PASS.
+- **Safety:** no Supabase connection, SQL, DDL, DML, migration, Auth/Storage change, Vercel deployment, secret, billing or DNS change was performed.
+- **Prevention:** keep the static verifier's branch expectation synchronized with the workflow's manual QA dispatch condition; retain all four confirmations, the dedicated `eah-qa-ddl` environment and the repository-level disabled-by-default gate.
+
+**Status: CLOSED — source/CI verified. Database/RLS runtime remains NOT VERIFIED.**

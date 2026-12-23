@@ -9,3 +9,36 @@
 - Current Service Worker uses `skipWaiting: true`, so user-visible update consent is not implemented. Record the branded update-available prompt and controlled reload as a required PWA feature.
 - Retired Netlify source/dependency cleanup commit: `afa6dac19ae825702ee6922717aa8dbe2089698f`. Quality Gate, Public UI Smoke, CodeQL, Invariants, Context Map and full-history secret scan all succeeded.
 - Vercel remains Hobby and Git deployments remain globally locked. No Preview/Production deployment, plan upgrade, secret edit, alias/domain/DNS change or paid operation occurred.
+
+
+## 2026-12-24 — Correct QA RLS workflow guard and reconcile release guidance
+
+- Investigated PR #81 Quality Gate failure [51457576190](https://github.com/NExB7R/EAH/actions/runs/51457576190). The failure came from a stale test guard expecting the manual RLS/pgTAP job to run on `main`; the current workflow correctly restricts it to `develop` with four required acknowledgements, `eah-qa-ddl` environment and repository variable gate.
+- Fixed the static expectation in PR #82, head `f4ce46021496690fe780a890e3c399f812af260b`; merged by squash into `develop` as `d91d83d8ddaf048fdbcadff76f373e02c5583d7c`.
+- Exact-head Quality Gate, CodeQL, Invariants and Full Git History Secret Scan succeeded. Database companion and RLS/pgTAP remained SKIPPED; no database connection or mutation occurred.
+- Began one documentation reconciliation branch to remove stale direct-to-`main` instructions, retire the November workflow guide, route future Dependabot updates to `develop`, and clarify that public marketing launch is pending while Production already serves real users.
+- No QA/Production database, Vercel, secret, billing, domain, DNS, deployment, repository visibility or branch-protection settings were changed.
+
+
+## 2026-12-24 — Owner-approved Preview-only main and separate Production branch
+
+- Owner clarified the desired Vercel workflow: use a stable Preview from the long-lived main branch; keep Production behind a separate locked branch and an explicit release request.
+- Final branch/environment model: develop = QA integration; main = stable Vercel Preview source only; production-release = Vercel Production Branch.
+- Created production-release from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. The branch creation did not create a deployment or change the Production database.
+- Normal feature/bugfix flow: short-lived branches from develop, PR back to develop, isolated QA checks, then a reviewed develop-to-main PR to update the Preview.
+- Production flow: only after the owner explicitly requests a release, open a separate main-to-production-release PR. Its approved merge updates the release source only; a separate explicit owner request is required for a manual Production deployment from the exact approved SHA. Hotfixes start from production-release and are reconciled to main and develop.
+- Target Vercel routing after all prerequisites pass: Dashboard Production Branch = production-release; source allow-list wildcard false, main true (Preview), production-release false (manual Production only). The current web/vercel.json all-Git-deployments lock remains unchanged.
+- Fixed preview URL candidate: https://eah-git-main-eah-74a0.vercel.app. It remains unapproved until a READY Preview from main confirms routing after the Dashboard Production Branch is changed to production-release.
+- Vercel team eah-74a0 remains Hobby; no deployment was created because commercial eligibility and QA restore/schema/RLS plus QA-only Service Role/provenance remain unresolved.
+- Netlify remains retired from active source. Historical build incident reports remain in the archive; no external Netlify account/site setting was changed.
+- No Supabase SQL, DDL, DML, migration, Auth/Storage change, Vercel setting, deployment, secret, billing, domain, DNS or branch-protection setting was changed.
+
+
+## 2026-12-24 — Arabic Updates categories and PWA consent refinement
+
+- Reviewed Draft PR #81 against the owner's requirement for a simple, login-gated update history.
+- Added the Removal category to the release-note domain type and made the four categories explicit: New, Improvement, Fix and Removal.
+- Added separate category badges using the EAH palette: purple, teal, gold and red respectively. The Arabic page description now includes removals and changes as well as new features, improvements and fixes.
+- Added a regression test for the complete category set. Existing release note content remains a QA preview record in the source-controlled catalogue; Production exposes only notes marked published.
+- Verified source structure: /account/updates requires a signed-in session; the legacy Supabase release_notes table is not used; the PWA worker waits for the user's explicit Update now action and retains Later.
+- Exact feature head at this change: ae8246ea1c414e0c4a6433ff56032f7d0b826db8. Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke were still pending/in progress; database companion and RLS/pgTAP remain SKIPPED. No database, deployment or provider setting was changed.

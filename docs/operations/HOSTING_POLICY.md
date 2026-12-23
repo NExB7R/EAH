@@ -2,69 +2,94 @@
 
 **Snapshot:** 24 December 2026  
 **Provider:** Vercel only  
-**Git routing:** `main` = Production source, `develop` = QA Preview  
-**Deployment state:** all automatic deployments are currently disabled  
-**Release state:** Production requires a separate owner-authorized manual deployment
+**Git routing:** develop = QA integration; main = stable Preview; production-release = Production Branch  
+**Current deployment state:** all Git deployments remain locked  
+**Release rule:** Production changes only through an owner-approved PR into production-release
 
-## 1. Vercel state verified
+## 1. Vercel account and project state
 
-- Team `eah-74a0` is on Hobby.
-- Project `eah` is linked to `NExB7R/EAH`; Root Directory is expected to be `web/` but must be confirmed in the Dashboard.
-- Project reports `live=false`. SSO protection is enabled for existing deployment URLs.
-- The last attempted Preview build failed closed because Preview lacked its own QA-only `SUPABASE_SERVICE_ROLE_KEY`.
-- Source `web/vercel.json` sets `git.deploymentEnabled=false`; no Git push can trigger a deployment under the current source guard.
-- A historical READY Production deployment exists from November 2026. It is not evidence of a current verified release.
-- A successful Preview has not been produced from the current source.
+- Team eah-74a0 remains on Hobby.
+- Project eah is linked to NExB7R/EAH; project API reports live=false.
+- SSO protection is enabled for existing deployment URLs.
+- web/vercel.json currently sets git.deploymentEnabled=false; no Git push should trigger a deployment under the current source lock.
+- The latest Preview attempt failed closed because Preview lacked its own QA-only SUPABASE_SERVICE_ROLE_KEY. Never copy the Production key into Preview.
+- No successful Preview from current source has been verified.
+- Git branch production-release was created from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. It has not been deployed and its branch protection is not yet verified.
 
-## 2. Intended branch-to-environment routing
+## 2. Branch-to-environment routing
 
-| Git branch | Vercel environment | Supabase target | Deployment policy |
+| Git branch | Role | Vercel environment | Supabase target |
 |---|---|---|---|
-| `main` | Production | `npmpiivmdksdirrumbmt` | Manual only; no push-triggered deployment |
-| `develop` | Preview | `qtuiklyvlboazwcgyvoz` | The only automatic Vercel deployment after gates close |
-| `feature/*` | None by default | No shared DB | CI and PR review; no automatic Vercel build |
-| `hotfix/*` | None by default | No shared DB during development | PR into `main`; reconcile into `develop` |
-| `dependabot/*`, `security/*` | None by default | No shared DB | Review/CI only |
+| develop | QA integration; feature and bugfix PR target | No automatic deployment | Dedicated QA project only when its schema/restore is ready |
+| main | Stable Preview source; receives QA-accepted promotion PRs | Preview only | QA project only |
+| production-release | Protected Production source | Production | Primary EAH Production project |
+| feature/*, bugfix/*, security/*, dependabot/* | Review and CI branches | No automatic deployment | No shared database |
 
-**Vercel Production Branch must be `main`.** Every branch other than `main` is a Preview branch by Vercel's default model. The intended future source rule is `"git": { "deploymentEnabled": { "*": false, "develop": true } }`. Vercel documents that when a branch matches multiple rules, any matching `true` enables the deployment; therefore `develop` is explicitly enabled while the wildcard disables all other branches.
+The intended Vercel Dashboard Production Branch is production-release. The only automatic Preview branch is main. The target repository routing rule, after all gates close, is:
 
-Do not apply this setting yet. The current `false` lock remains until all gates below pass.
+```json
+{
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "main": true,
+      "production-release": false
+    }
+  }
+}
+```
 
-## 3. Supabase environment separation
+Vercel states that if a branch matches multiple rules, any matching true rule enables deployment. The wildcard blocks all branches except main. production-release stays disabled for Git-triggered deployment even though it is the configured Production Branch.
 
-- Production project `EAH`, ref `npmpiivmdksdirrumbmt`, PostgreSQL 17.6; the most recent read-only migration inventory showed 104 applied migrations.
-- QA project `eah-qa`, ref `qtuiklyvlboazwcgyvoz`, PostgreSQL 17.12; it is ACTIVE_HEALTHY but has zero public application tables and zero migrations.
-- The QA encrypted backup passed integrity/checksum verification, but a remote restore drill and canonical clean-install baseline are NOT VERIFIED.
-- The Production project contains existing records and must be preserved. The latest database inventory showed 1 profile, 50 businesses, 10 offers and 104 applied migrations; a previous read-only classification identified the 50 activities as synthetic/demo-prefixed. Do not treat the Production project as a disposable test database or delete its rows.
-- Never copy Production data, Auth users, Storage objects, URLs or service-role credentials into QA.
-- Do not add QA service-role credentials or run tests until schema bootstrap, backup/restore, grants/default ACLs and RLS/pgTAP all pass on QA.
+Do not apply this allow-list or change Dashboard routing yet. The all-deployments lock remains until commercial eligibility, QA readiness and routing are proven. Do not leave the Dashboard Production Branch at main when enabling Preview; that would make main a Production deployment source.
 
-## 4. Commercial plan and deployment protection
+## 3. Stable Preview URL
 
-Vercel Hobby is not approved for EAH's intended advertising/paid-package business model without written Vercel confirmation for this exact use. A private Preview label does not itself make commercial use eligible. Resolve Pro Trial/Pro eligibility first; no plan upgrade, card, billing or credit action is authorized by this policy.
+The intended stable Preview branch URL is:
 
-Keep SSO/Preview protection and `noindex,nofollow`. Verify the Vercel Dashboard Production Branch, Root Directory `web/`, Git integration, environment scopes, build settings and Cron inventory before the first authorized Preview.
+https://eah-git-main-eah-74a0.vercel.app
 
-## 5. Manual Production release
+Vercel branch URLs follow the latest deployment from that branch. However, this address appeared in historical Production deployment metadata while main was previously the Production Branch. Do not circulate it until:
+1. Dashboard Production Branch is production-release;
+2. a READY Preview is created from main;
+3. the deployment target is verified as Preview;
+4. SSO/Deployment Protection and noindex,nofollow are verified.
 
-Production is not an automatic consequence of QA success. After a reviewed `develop → main` merge and explicit release request:
+No custom preview domain or DNS change is needed or authorized for this target.
 
-1. Confirm the exact `main` SHA and passing required CI.
-2. Confirm the exact Production migration set, backup/restore and separately approved DB operation.
-3. Verify QA role journeys and security tests.
-4. Create a manual Vercel Production deployment from the approved `main` SHA.
-5. Verify the deployment and smoke checks before assigning/promoting any public domain.
-6. Create the `vMAJOR.MINOR.PATCH` tag and publish the approved Arabic release note only after successful Production verification.
+## 4. Commercial-plan gate
 
-No deployment, promotion, alias, custom domain or DNS change occurs by default.
+Vercel Hobby is restricted to personal/non-commercial use under the current Terms. EAH has real-user Production operations and planned ads/paid packages; a private Preview label does not by itself remove the commercial-use restriction. Do not deploy EAH on Hobby unless Vercel confirms in writing that this exact use is permitted or the owner approves a commercially eligible plan.
 
-## 6. Retired hosting provider
+No plan upgrade, card, billing edit, credit purchase or auto-recharge is authorized by this policy.
 
-The former hosting provider has been removed from active source, package dependencies, build configuration and runtime detection. Historical incident documents are archival evidence only. The old account/site was not disabled or deleted by the source cleanup; that remains a separate account-owner action.
+## 5. QA and secret separation
 
-## 7. Data and rollback safeguards
+- QA project eah-qa, ref qtuiklyvlboazwcgyvoz, is ACTIVE_HEALTHY but currently has zero EAH application tables and zero recorded migrations.
+- The encrypted QA backup passed checksum/integrity verification, but remote restore and a canonical clean-install baseline are NOT VERIFIED.
+- RLS/pgTAP and database security companion checks remain SKIPPED/BLOCKED until QA restore, schema, default grants and tests pass.
+- Preview has QA-scoped Supabase URL, publishable key and EAH_QA_ALLOWED_PROJECT_REF; the QA Service Role is absent. This is fail-closed behavior, not permission to copy the Production key.
+- Preview third-party secrets for Cloudinary, OpenRouter, Upstash and Turnstile exist in Vercel metadata, but their ownership/value provenance has not been compared. Treat them as UNVERIFIED until the owner confirms they belong to QA-only provider accounts/keys.
+- Production Supabase has 104 recorded migrations and real operational data. Never use it for tests, seeds, fixtures, QA migrations or cleanup.
 
-- No SQL, DDL, DML, migration, RLS change, Auth mutation, Storage write/delete or cleanup without verified target, recovery plan and exact owner approval.
+## 6. Owner-approved Production release
+
+1. Develop and test changes on short-lived branches into develop.
+2. After QA acceptance, merge the reviewed develop-to-main PR and verify the stable Preview.
+3. When the owner explicitly requests a Production release, prepare the exact main-to-production-release PR with passing CI, release notes, version and exact migration manifest.
+4. Require explicit owner approval and protected-branch checks before merging.
+5. The merge into production-release updates the release source only and must not deploy automatically. After a separate owner release request, manually deploy the exact approved SHA to Production and verify health, logs and smoke checks.
+6. Create the stable semantic Git tag and mark Arabic release notes as published only after successful verification.
+
+Do not use CLI Production deployments, promotions, aliases or manual redeploys as shortcuts. A Git merge does not authorize a Supabase migration; database changes require their own target, backup, QA evidence and separate approval.
+
+## 7. Retired hosting provider
+
+Netlify has been removed from active source, package dependencies, build configuration and runtime detection. Dated build incidents are archival evidence only. The old Netlify account/site was not disabled or deleted by repository changes; that is a separate account-owner operation.
+
+## 8. Data and rollback safeguards
+
+- No SQL, DDL, DML, migration, RLS change, Auth mutation, Storage write/delete or cleanup without a verified target, recovery plan and exact owner approval.
 - Never delete existing accounts, audit history or unclassified Storage objects as part of QA setup.
-- Code rollback and database rollback are separate operations.
-- Record `PASS`, `SKIPPED`, `CANCELED`, `BLOCKED` and `NOT VERIFIED` distinctly.
+- Code rollback, Production deployment rollback and database rollback are separate operations.
+- Record PASS, SKIPPED, CANCELED, BLOCKED and NOT VERIFIED distinctly.

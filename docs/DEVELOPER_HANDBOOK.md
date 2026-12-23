@@ -1,13 +1,13 @@
 # EAH — Developer Handbook
 
-**Last reviewed:** 21 December 2026  
+**Last reviewed:** 24 December 2026  
 **Purpose:** the shortest reliable route for a developer who has never worked on EAH.
 
 This is an operational hand-off guide, not a replacement for product, security or database specifications. The mandatory start is: run `node scripts/session-start.mjs`, read `AGENTS.md`, then read `docs/SESSION_STATE.md`. When documents disagree, that state file and current GitHub evidence take precedence over historical onboarding notes.
 
 ## 1. What the product is
 
-EAH is a pre-launch Egyptian local discovery and marketing platform. It starts with Shebin El-Qanater and nearby villages. It is not a restaurant-only directory.
+EAH is an Egyptian local discovery and marketing platform starting with Shebin El-Qanater and nearby villages. Public marketing launch is still pending, but the owner confirms Production is already used with real users. Treat its existing accounts, rows, Storage objects and audit history as live operational data.
 
 The three registered roles are fixed:
 
@@ -105,7 +105,7 @@ The owner's local machine has previously failed on native build tooling with SIG
 
 ## 6. Non-negotiable data and security boundary
 
-The connected EAH Supabase project is the primary product database, not QA. Its pre-launch status does not make it disposable.
+The connected EAH Supabase project is the primary Production database, not QA. The owner confirms it is already used with real users; its pre-launch marketing status does not make it disposable.
 
 Never target it for:
 - synthetic users/activities/orders or fixture seeding;
@@ -114,7 +114,7 @@ Never target it for:
 - QA migrations, Registry DDL or schema experiments;
 - test Storage uploads or destructive recovery drills.
 
-Those operations require a separately approved non-production Supabase project with its own Project Ref, URL, publishable key and Service Role key. Current docs do not verify that such a project exists. Until it does, database tests are BLOCKED — INFRA, not PASS.
+A separate non-production Supabase QA project does exist: `eah-qa`, ref `qtuiklyvlboazwcgyvoz`. It is ACTIVE_HEALTHY but currently has zero EAH application tables and zero recorded migrations. The encrypted backup passed integrity/checksum verification, but remote restore and a canonical clean-schema baseline remain NOT VERIFIED. Until recovery/bootstrap and grants are verified, RLS/pgTAP and database tests are BLOCKED/SKIPPED — not PASS. Preview requires QA-only credentials; never use the Production Service Role key.
 
 Never print secret values, commit credentials, put recovery keys in issue comments, or use production Service Role in Preview/Development. Keep actual credentials in an owner-controlled password manager and provider secret stores.
 
@@ -130,8 +130,8 @@ Before changing schema or RLS, read docs/DATABASE_MIGRATION_LEDGER.md. Do not re
 
 ## 8. Hosting and deployment state
 
-- Vercel is the only intended Preview platform. `develop` is the QA branch; `main` is Production source. Vercel automatic deployments are currently disabled pending commercial eligibility, QA schema/restore and Dashboard verification.
-- Vercel deployment guards exist in web/vercel.json, but the last observed deployment predates those guards. Dashboard Root Directory and Git switches have not been verified.
+- Vercel is the only intended host. `develop` is QA integration, `main` is the stable Preview branch, and `production-release` is the Vercel Production Branch. Automatic deployments remain disabled pending commercial eligibility, QA schema/restore and Dashboard verification.
+- `web/vercel.json` currently disables all Git deployments. Intended Dashboard Production Branch is `production-release`; intended sole Preview branch is `main` after commercial eligibility, QA restore/schema, QA-only credentials and Dashboard settings are verified. The source guard does not prove the Dashboard is configured correctly.
 - Do not create Vercel Preview/Production, CLI Deploy, Redeploy, Deploy Hook or Sandbox as a test.
 - Vercel Hobby is not an approved commercial production target for EAH without written policy confirmation or a separately owner-approved compatible plan.
 - No Production, public link, DNS, alias, billing upgrade or auto-recharge is authorized by default.
@@ -140,7 +140,7 @@ Use docs/operations/HOSTING_POLICY.md, docs/RESOURCE_BUDGET.md and docs/LAUNCH_C
 
 ## 9. Testing truth
 
-The last recorded application-code CI baseline is SHA 63b5ca50908bfcc8aaa6aeddb4586b0d726dd526: Quality Gate, Public UI Smoke, CodeQL, Invariants and Context Map succeeded. This does not prove database/RLS, browser visual behavior, or all role journeys.
+Use `docs/SESSION_STATE.md` and GitHub Actions to verify checks on the exact current PR/commit SHA. The historic SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526` is not the current source checkpoint. PR #82's QA workflow-guard fix passed Quality Gate, CodeQL, Invariants and Full Git History Secret Scan, while database companion and RLS/pgTAP remained SKIPPED. PR #81 must be synced with current `develop` and rerun before approval. Do not claim a check passed based on an older SHA.
 
 RLS/pgTAP was skipped because a dedicated DB target was unavailable. The skipped job is not a pass. A successful CI build or Vercel Preview does not prove database isolation, runtime secrets, browser behavior or authenticated paths.
 
