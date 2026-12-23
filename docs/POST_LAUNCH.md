@@ -25,7 +25,7 @@
   - اختبار توليد والتحقق من TOTP
   - ترحيل المفاتيح القائمة (لو فيه مستخدمين فعّالين)
   - `@dependabot rebase` ثم merge
-- [ ] **`eslint 9 → 10`** — بعد إعادة بناء الفرع (تفادى حذف `@netlify/plugin-nextjs`)
+- [ ] **`eslint 9 → 10`** — بعد مراجعة Breaking Changes والتوافق مع Next.js.
 - [ ] **`jsdom 25 → 31`** + **`jest-dom 6 → 8`** — dev-only، بعد `@dependabot rebase`
 
 ### RLS إضافية — فحص
