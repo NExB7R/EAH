@@ -369,7 +369,10 @@ function main() {
   process.stdout.write('PostgreSQL major version: ' + result.postgresMajorVersion + '\n');
   process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\n');
   process.stdout.write('Pinned migration files: ' + result.migrationCount + '\n');
-  if (process.argv.includes('--apply-schema')) {\n    applyQaSchema({ databaseUrl });\n  }\n  if (process.argv.includes('--apply-migrations')) {
+  if (process.argv.includes('--apply-schema')) {
+    applyQaSchema({ databaseUrl });
+  }
+  if (process.argv.includes('--apply-migrations')) {
     applyQaMigrations({ databaseUrl, migrations: manifest.migration_files });
   }
 }
