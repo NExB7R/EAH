@@ -1,3 +1,17 @@
+## 2026-12-23 — Launch readiness, hosting and monitoring audit
+
+- Read-only GitHub, Supabase and Vercel recheck found 31 timestamped application migrations in source; 10 are absent from the Production migration ledger, which currently ends at `20261111110948` (104 applied records). The exact pending versions and scope are recorded in `docs/ERROR_REGISTER.md`.
+- Production Supabase security/performance checks completed with warnings: 5 anon-executable SECURITY DEFINER routines, 43 authenticated-executable SECURITY DEFINER routines, leaked-password protection disabled, 114 multiple-permissive-policy findings, 8 RLS-enabled/no-policy relations, 3 unindexed FKs and 65 unused indexes. Findings were not blanket-modified.
+- Isolated QA remains PostgreSQL 17.12, ACTIVE_HEALTHY, with no EAH app relations or migrations. The QA encrypted export is integrity-verified; restore, canonical schema baseline and baseline verifier remain open.
+- Vercel project `eah` remains on Hobby with SSO protection enabled, no approved current deployment, and a fail-closed Preview build error due to a missing QA-only service-role key. The Production key remains Production-only. Third-party Preview environment-variable values were not decrypted or compared.
+- Verified source foundation for monitoring: admin health dashboard, server-side health checks, client error intake with capped severity, 30-second critical pulse while the admin panel is open, and daily Cron health notifications. Vercel Cron only runs on Production deployments; scheduled execution is not verified. Current Cron alerts are in-app only and no external email/push alert was enabled.
+- Added `.github/dependabot.yml` in commit `da7d67e9e89d40f802211efd34a601c55076c726`, scheduling grouped weekly npm and GitHub Actions dependency update PRs with a five-PR limit per ecosystem. No auto-merge was enabled.
+- Sent a Vercel project settings update request for Git Fork Protection and protected source maps; the available project readback omitted these flags, so final state remains UNVERIFIED pending authoritative confirmation.
+- Overall launch readiness estimated at approximately 50% based on release gates. This is a human operational estimate, not a test metric.
+- No Supabase SQL/DDL/DML, migration, grants, Auth/Storage change, backup/restore, deployment, hosting-plan/billing change, DNS change or secret decryption was performed.
+
+---
+
 ## 2026-12-23 — Repository documentation and file-hygiene pass
 
 - Consolidated `docs/README.md` into one navigation index that points to `AGENTS.md` and the single current operational snapshot in `docs/SESSION_STATE.md`; it now classifies logs, dated audits, migrations, rollback stubs, seed stubs and retired compatibility pages as historical rather than competing instructions.
