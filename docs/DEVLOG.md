@@ -9,3 +9,12 @@
 - Current Service Worker uses `skipWaiting: true`, so user-visible update consent is not implemented. Record the branded update-available prompt and controlled reload as a required PWA feature.
 - Retired Netlify source/dependency cleanup commit: `afa6dac19ae825702ee6922717aa8dbe2089698f`. Quality Gate, Public UI Smoke, CodeQL, Invariants, Context Map and full-history secret scan all succeeded.
 - Vercel remains Hobby and Git deployments remain globally locked. No Preview/Production deployment, plan upgrade, secret edit, alias/domain/DNS change or paid operation occurred.
+
+
+## 2026-12-24 — Correct QA RLS workflow guard and reconcile release guidance
+
+- Investigated PR #81 Quality Gate failure [51457576190](https://github.com/NExB7R/EAH/actions/runs/51457576190). The failure came from a stale test guard expecting the manual RLS/pgTAP job to run on `main`; the current workflow correctly restricts it to `develop` with four required acknowledgements, `eah-qa-ddl` environment and repository variable gate.
+- Fixed the static expectation in PR #82, head `f4ce46021496690fe780a890e3c399f812af260b`; merged by squash into `develop` as `d91d83d8ddaf048fdbcadff76f373e02c5583d7c`.
+- Exact-head Quality Gate, CodeQL, Invariants and Full Git History Secret Scan succeeded. Database companion and RLS/pgTAP remained SKIPPED; no database connection or mutation occurred.
+- Began one documentation reconciliation branch to remove stale direct-to-`main` instructions, retire the November workflow guide, route future Dependabot updates to `develop`, and clarify that public marketing launch is pending while Production already serves real users.
+- No QA/Production database, Vercel, secret, billing, domain, DNS, deployment, repository visibility or branch-protection settings were changed.
