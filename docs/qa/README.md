@@ -1,5 +1,17 @@
 # EAH — سياسة QA الحالية وما قبل الإطلاق
 
+## الحالة المعتمدة حاليًا — 23 ديسمبر 2026
+
+**قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.
+
+### تغطية Default ACL — 23 ديسمبر 2026
+
+- ارتفع `security-boundary-catalog.test.sql` إلى **111 assertion**: 107 فحوص سابقة + 4 فحوص كتالوجية جديدة لصلاحيات الجداول الحالية والافتراضية.
+- الفحوص الجديدة تتحقق من أن `anon` و`authenticated` لا يملكان `MAINTAIN/TRUNCATE/TRIGGER/REFERENCES` على جداول `public` الحالية؛ وأن Default ACL العامة/الخاصة بـ`public` لدور `postgres` لا تمنح هذه الامتيازات؛ وأن `supabase_admin` لا يمنح أدوار المتصفح أو `PUBLIC` أي امتيازات جداول مستقبلية. يشمل الفحص المنح الموروثة وعضوية الأدوار.
+- حارس التغطية `web/scripts/verify-rls-test-coverage.mjs` يشترط الخطة 111 وأسماء assertions الأربعة.
+- Quality Gate [51381952099](https://github.com/NExB7R/EAH/actions/runs/51381952099)، CodeQL [51381951322](https://github.com/NExB7R/EAH/actions/runs/51381951322)، Invariants [51381951548](https://github.com/NExB7R/EAH/actions/runs/51381951548)، Context Map [51381951328](https://github.com/NExB7R/EAH/actions/runs/51381951328) وSecret Scan [51381951415](https://github.com/NExB7R/EAH/actions/runs/51381951415) نجحت على `3db3b39`.
+- **حد التحقق:** DB companion = `NOT RUN` وRLS/pgTAP = `SKIPPED` لأن QA لا تحتوي مخطط EAH. لم تُنفذ assertions على أي قاعدة، ولم تتغير أي grants أو defaults أو migrations.
+
 ## الحالة المعتمدة حاليًا — 22 ديسمبر 2026
 
 **قرار الإطلاق: NO-GO.** لا أول نشاط حقيقي، ولا Production migration، ولا Preview قبل إغلاق بوابات قاعدة البيانات والاستضافة.

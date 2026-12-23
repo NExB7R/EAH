@@ -35,7 +35,7 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 16. `standing-and-trigger-rpc-permissions.test.sql`
 17. `public-child-privacy-boundaries.test.sql`
 18. `public-discovery-rpc-boundaries.test.sql`
-19. `security-boundary-catalog.test.sql` — 107 catalog assertions (current source; +20 order-write boundary assertions on 22 December)
+19. `security-boundary-catalog.test.sql` — 111 catalog assertions (current source; +20 order-write and +4 Default ACL assertions)
 20. `audit-phone-search-rls-initplan.test.sql`
 21. `business-owner-trial-trigger-removal.test.sql`
 22. `business-type-rejection-status.test.sql`
@@ -129,3 +129,15 @@ The paired source migration is `web/supabase/migrations/20261222160000_restrict_
 A Quality Gate run on the first catalog update failed only because this coverage guard still hard-coded the historical 87 assertion plan. The guard has now been corrected to require plan 107, all 20 named order assertions, a safe transaction ending, and inclusion of the paired migration in the manual QA chain. The rerun result must be recorded separately; the database suite remains **SKIPPED / NOT RUN** because QA has no EAH schema. This is source/CI coverage, not proof of live RLS behavior.
 
 No synthetic order, account, business or fixture is created by these catalog assertions. Do not enable the manual QA DDL gate or apply the migration until the QA backup/restore, clean-install schema baseline, migration lineage and exact owner approvals are complete.
+
+
+## Follow-up: public-schema Default ACL regression coverage — 23 December 2026
+
+The current `security-boundary-catalog.test.sql` plan is **111 assertions**. Four read-only catalog assertions cover:
+
+1. Effective `anon` privileges on existing `public` tables: no `MAINTAIN`, `TRUNCATE`, `TRIGGER` or `REFERENCES`.
+2. Effective `authenticated` privileges on existing `public` tables: the same four privileges are absent.
+3. Global and `public`-schema default ACLs for objects created by `postgres`: no elevated table privilege is granted to either browser role, any inherited role membership or `PUBLIC`.
+4. Global and `public`-schema default ACLs for objects created by `supabase_admin`: no table privilege is granted to browser roles, their inherited role memberships or `PUBLIC`.
+
+`web/scripts/verify-rls-test-coverage.mjs` requires each assertion message and `SELECT plan(111)`. Quality Gate [51381952099](https://github.com/NExB7R/EAH/actions/runs/51381952099), CodeQL [51381951322](https://github.com/NExB7R/EAH/actions/runs/51381951322), Invariants [51381951548](https://github.com/NExB7R/EAH/actions/runs/51381951548), Context Map [51381951328](https://github.com/NExB7R/EAH/actions/runs/51381951328) and Full Git History Secret Scan [51381951415](https://github.com/NExB7R/EAH/actions/runs/51381951415) succeeded on `3db3b39`. These are source and static CI checks only. The DB companion job is **NOT RUN** and RLS/pgTAP is **SKIPPED**; do not treat them as live ACL verification. No migration or database permission was changed.
