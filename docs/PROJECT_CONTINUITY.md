@@ -21,7 +21,7 @@ This is an engineering continuity checklist, not a legal will, account-transfer 
 - [ ] Name at least one trusted successor maintainer and a second recovery contact outside the primary developer account.
 - [ ] Ensure trusted maintainers have their own GitHub accounts, MFA and offline recovery methods. Never share one login.
 - [ ] Keep code, migrations, workflow definitions, architecture decisions and release evidence in version control.
-- [ ] Review the current direct-to-main model and the fact that GitHub reports main as unprotected. Decide later, with owner approval, whether a documented reviewer/branch-protection policy is warranted; do not change it automatically.
+- [ ] Configure GitHub branch protection or repository rulesets for `main` and `develop`: require PRs, the exact required CI checks and no force-push/deletion. Confirm GitHub Free/plan limitations and the desired review requirement first. Both branches were reported unprotected and Rulesets empty on 24 December; this is documented but not technically enforced yet.
 - [ ] Preserve Git history. Do not force-push or rewrite history as a routine correction.
 
 ## 3. Account and provider custody
