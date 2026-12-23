@@ -1,5 +1,6 @@
 export type ReleaseNoteStatus = 'preview' | 'published'
-export type ReleaseNoteCategory = 'feature' | 'improvement' | 'fix'
+export const RELEASE_NOTE_CATEGORIES = ['feature', 'improvement', 'fix', 'removal'] as const
+export type ReleaseNoteCategory = (typeof RELEASE_NOTE_CATEGORIES)[number]
 
 export type ReleaseNote = {
   id: string
