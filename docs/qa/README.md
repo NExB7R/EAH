@@ -23,10 +23,10 @@
 
 ### الحالة الأساسية لـQA — 23 ديسمبر 2026
 
-مشروع `eah-qa` نشط على PostgreSQL 17.12. الفحص الإداري للقراءة فقط يؤكد عدم وجود علاقات أو دوال EAH في `public` أو `private` ولا سجلات migrations للتطبيق. مخططات Supabase المُدارة مثل Auth وStorage وRealtime موجودة؛ لا تصف قاعدة المشروع كلها بأنها بلا جداول. لا يوجد Backup/Restore أو clean-install schema baseline موثق. اتصال TCP المحلي إلى Pooler ما زال غير متاح، مع نجاح فحوص Supabase الإدارية للقراءة فقط.
+مشروع `eah-qa` نشط على PostgreSQL 17.12. الفحص الإداري للقراءة فقط يؤكد عدم وجود علاقات أو دوال EAH في `public` أو `private` ولا سجلات migrations للتطبيق. مخططات Supabase المُدارة مثل Auth وStorage وRealtime موجودة؛ لا تصف قاعدة المشروع كلها بأنها بلا جداول. تم إنشاء نسخة QA مشفرة في run `51440302867` واجتازت التحقق المحلي من الأرشيف والـManifest وبصمات الملفات. **Restore drill وclean-install schema baseline ما زالا غير موثقين**. لم يتم أي DDL أو DML.
 ### حالة QA الفعلية — مراجعة 23 ديسمبر 2026
 
-QA تحتوي مخططات Supabase المُدارة، لكنها لا تحتوي علاقات أو دوال EAH داخل `public` أو `private`، ولا سجل migrations للتطبيق. QA تفتقد `pgtap` و`fuzzystrmatch`، و`supabase_vault` إصدار 0.3.2 مقابل 0.3.1 في Production؛ لا تغيّر الامتدادات قبل baseline وموافقة DDL. الأمر `qa:backup:prelaunch` يستهدف Production فقط وليس نسخة QA. Supabase Free لا يوفر نسخًا احتياطية يومية تلقائية؛ لا يوجد QA Backup/Restore موثق.
+QA تحتوي مخططات Supabase المُدارة، لكنها لا تحتوي علاقات أو دوال EAH داخل `public` أو `private`، ولا سجل migrations للتطبيق. QA تفتقد `pgtap` و`fuzzystrmatch`، و`supabase_vault` إصدار 0.3.2 مقابل 0.3.1 في Production؛ لا تغيّر الامتدادات قبل baseline وموافقة DDL. الأمر `qa:backup:prelaunch` يستهدف Production فقط وليس نسخة QA. نسخة QA المشفرة موجودة وتم التحقق من سلامتها؛ **الاستعادة وclean-install baseline لم يثبتا بعد**.
 
 ## الحالة المعتمدة حاليًا — 22 ديسمبر 2026
 
@@ -232,7 +232,7 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - الأداة ترفض أي Project Ref غير `qtuiklyvlboazwcgyvoz`، وتقبل Direct أو Session Pooler على 5432 مع TLS، وتتحقق من أن إصدار PostgreSQL هو 17 قبل التصدير.
 - تنشئ roles/schema/data منفصلة، وManifest ببصمات SHA-256 وصلاحيات ملفات 0600 ومجلد 0700. يتم تشفير الأرشيف قبل رفع أي Artifact؛ المرفوع هو الملف المشفر وبصمة الأرشيف فقط، ومدة الاحتفاظ 7 أيام.
 - نسخة CLI لا تتضمن مخططات Auth وStorage المُدارة أو امتداداتها، ولا bytes الخاصة بالملفات أو Edge Functions أو إعدادات المشروع أو أسرار Vault. الفحص السابق سجل عدم وجود Auth users أو Storage buckets/objects في QA، لكن ذلك لا يجعل النسخة نسخة كاملة.
-- **لم تُنشأ نسخة بعد، ولم يُختبر Restore.** يجب إعداد ومراجعة Environment أولًا، ثم تشغيل النسخة يدويًا وحفظ Artifact المشفر خارج مدة الاحتفاظ قبل أي DDL. هذا لا يفتح بوابة migrations أو RLS/pgTAP تلقائيًا.
+- **تم إنشاء نسخة QA والتحقق من سلامتها؛ Restore لم يُختبر.** run `51440302867` نجح ورفع Artifact مشفرًا فقط. تفاصيل التحقق المحلي في [runbook النسخ والاستعادة](../operations/QA_BACKUP_AND_RESTORE.md). هذا لا يفتح بوابة migrations أو RLS/pgTAP تلقائيًا.
 
 
 ### تحقق CI لأداة Backup QA — 23 ديسمبر 2026
@@ -240,7 +240,7 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - Quality Gate على مصدر أداة النسخ `29626448`: [51394428558](https://github.com/NExB7R/EAH/actions/runs/51394428558) **SUCCESS**، ويشمل `qa:test` والحراس الثابتة والبناء.
 - تصحيح Workflow context على `79d5dee6`: Quality Gate [51394623456](https://github.com/NExB7R/EAH/actions/runs/51394623456)، CodeQL [51394623484](https://github.com/NExB7R/EAH/actions/runs/51394623484)، Invariants [51394623379](https://github.com/NExB7R/EAH/actions/runs/51394623379)، وSecret Scan [51394623258](https://github.com/NExB7R/EAH/actions/runs/51394623258) كلها **SUCCESS**.
 - حدث فشل تحقق Workflow أولي بسبب وضع `runner.temp` داخل job-level `env`; نُقل إلى step-level `env` في `79d5dee6` واختفى فشل ملف الـWorkflow. لم تُشغّل وظيفة النسخ نفسها.
-- RLS/pgTAP ما زالت **SKIPPED / NOT RUN**. لم تُنشأ نسخة QA ولم يُنفذ Restore drill، ولم تُضبط أي أسرار أو GitHub Environment.
+- النسخة المشفرة run `51440302867` **SUCCESS**، وتم تنزيلها وفك تشفيرها والتحقق من SHA-256 للأرشيف والملفات. Restore drill ما زال **NOT VERIFIED**. GitHub Environment والسرّان QA-only تم إعدادهم؛ لا توجد قيم أسرار في المستودع أو هذا التوثيق. RLS/pgTAP ما زالت **SKIPPED / NOT RUN**.
 
 Supabase CLI dump configuration additionally excludes the managed Storage bucket tables `storage.buckets_vectors`, `storage.vector_indexes` and `storage.buckets_analytics` from the data-only export, matching the platform restore guidance. This does not include Storage object bytes or managed Storage/Auth schemas.
 
@@ -251,4 +251,4 @@ Supabase CLI dump configuration additionally excludes the managed Storage bucket
 
 راجع الدليل التشغيلي الجديد: [QA backup and restore runbook](../operations/QA_BACKUP_AND_RESTORE.md). يحتوي على إنشاء مفتاح age محلي، تهيئة Environment eah-qa-backup، إدخال السرّين عبر GitHub CLI دون طباعتهما، تشغيل النسخة يدويًا، تنزيل الأرشيف المشفر والتحقق من SHA-256 وفكّه محليًا.
 
-**لا يوجد Backup أو Restore فعلي حتى الآن.** الدليل لا يجيز تشغيل DDL أو migrations؛ يجب أن يظل restore_drill = NOT_VERIFIED إلى أن ينجح اختبار استعادة مستقل.
+**نسخة Backup فعلية موجودة وتم التحقق من سلامتها. Restore غير منفذ بعد**؛ لذلك يجب أن يظل `restore_drill = NOT_VERIFIED`. الدليل لا يجيز تشغيل DDL أو migrations.
