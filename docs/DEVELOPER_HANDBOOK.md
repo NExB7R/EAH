@@ -130,8 +130,8 @@ Before changing schema or RLS, read docs/DATABASE_MIGRATION_LEDGER.md. Do not re
 
 ## 8. Hosting and deployment state
 
-- Vercel is the only intended Preview platform. `develop` is the QA branch; `main` is Production source. Vercel automatic deployments are currently disabled pending commercial eligibility, QA schema/restore and Dashboard verification.
-- `web/vercel.json` currently disables all Git deployments. Intended Dashboard Production Branch is `main`; intended sole Preview branch is `develop` after commercial eligibility, QA restore/schema, QA-only credentials and Dashboard settings are verified. The source guard does not prove the Dashboard is configured correctly.
+- Vercel is the only intended host. `develop` is QA integration, `main` is the stable Preview branch, and `production-release` is the Vercel Production Branch. Automatic deployments remain disabled pending commercial eligibility, QA schema/restore and Dashboard verification.
+- `web/vercel.json` currently disables all Git deployments. Intended Dashboard Production Branch is `production-release`; intended sole Preview branch is `main` after commercial eligibility, QA restore/schema, QA-only credentials and Dashboard settings are verified. The source guard does not prove the Dashboard is configured correctly.
 - Do not create Vercel Preview/Production, CLI Deploy, Redeploy, Deploy Hook or Sandbox as a test.
 - Vercel Hobby is not an approved commercial production target for EAH without written policy confirmation or a separately owner-approved compatible plan.
 - No Production, public link, DNS, alias, billing upgrade or auto-recharge is authorized by default.
