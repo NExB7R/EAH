@@ -37,7 +37,7 @@ export default async function AccountUpdatesPage() {
         <section className={styles.empty} aria-live="polite">
           <span className={styles.emptyIcon} aria-hidden="true">✦</span>
           <h2>لسه مفيش تحديثات منشورة</h2>
-          <p>أول ما ميزة جديدة أو تحسين ينزل رسميًا، هتلاقي ملخصه هنا في حسابك.</p>
+          <p>أول ما تحديث جديد ينزل رسميًا، هتلاقي هنا إيه اللي اتغير وإزاي تستفيد منه.</p>
         </section>
       ) : (
         <ol className={styles.releaseList}>
