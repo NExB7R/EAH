@@ -243,3 +243,5 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - RLS/pgTAP ما زالت **SKIPPED / NOT RUN**. لم تُنشأ نسخة QA ولم يُنفذ Restore drill، ولم تُضبط أي أسرار أو GitHub Environment.
 
 Supabase CLI dump configuration additionally excludes the managed Storage bucket tables `storage.buckets_vectors`, `storage.vector_indexes` and `storage.buckets_analytics` from the data-only export, matching the platform restore guidance. This does not include Storage object bytes or managed Storage/Auth schemas.
+
+- التعديل الأخير `a4f4849e` أضاف استبعاد `storage.buckets_analytics` إلى جانب جداول vector. Quality Gate [51396091019](https://github.com/NExB7R/EAH/actions/runs/51396091019)، CodeQL [51396090925](https://github.com/NExB7R/EAH/actions/runs/51396090925)، Invariants [51396090867](https://github.com/NExB7R/EAH/actions/runs/51396090867)، Context Map [51396090918](https://github.com/NExB7R/EAH/actions/runs/51396090918)، وSecret Scan [51396090939](https://github.com/NExB7R/EAH/actions/runs/51396090939) كلها **SUCCESS**. DB companion = NOT RUN؛ RLS/pgTAP = SKIPPED. لم تُشغّل أداة النسخ.
