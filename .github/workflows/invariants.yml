@@ -2,7 +2,7 @@ name: Invariants
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -10,7 +10,7 @@ on:
       - '.gitignore'
       - 'web/scripts/ignore-vercel-build.sh'
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
