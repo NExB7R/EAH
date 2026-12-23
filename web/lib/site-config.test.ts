@@ -28,10 +28,4 @@ describe('resolveSiteUrl', () => {
     })).toBe('https://eah.example')
   })
 
-  it('keeps a provider-configured URL for Netlify branch deploys', () => {
-    expect(resolveSiteUrl({
-      nextPublicSiteUrl:'https://main--eah-app.netlify.app/',
-      vercelUrl:'unused.vercel.app',
-    })).toBe('https://main--eah-app.netlify.app')
-  })
 })

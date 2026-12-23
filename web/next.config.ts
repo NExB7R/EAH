@@ -35,10 +35,8 @@ function toHostname(value: string | undefined): string | null {
   }
 }
 
-// Keep both Netlify Branch Deploys and Vercel Preview deployments out of search indexes.
-const noIndexPreview =
-  (process.env.NETLIFY === 'true' && process.env.CONTEXT !== 'production') ||
-  process.env.VERCEL_ENV === 'preview'
+// Preview deployments must never be indexed.
+const noIndexPreview = process.env.VERCEL_ENV === 'preview'
 
 const isVercelPreview = process.env.VERCEL_ENV === 'preview'
 const serverActionOrigins = [

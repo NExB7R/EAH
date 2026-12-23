@@ -6,7 +6,7 @@ import {
 } from '@/lib/supabase/preview-safety'
 
 // ═══════════════════════════════════════════════════════════
-// EAH — Middleware (Edge runtime for Netlify + Next.js 16)
+// EAH — Middleware (Edge runtime for Next.js 16)
 // Auth + Nonce-based CSP (per-request unique nonce)
 // ═══════════════════════════════════════════════════════════
 

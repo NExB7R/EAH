@@ -92,8 +92,8 @@ describe('published business discovery pool', () => {
   it('keeps all synthetic-data preview paths closed for admins, visitors and every host', () => {
     expect(canPreviewQaHomepage(true, 'super_admin')).toBe(false)
     expect(canPreviewQaHomepage(false, 'super_admin')).toBe(false)
-    expect(canPreviewQaHomepage(true, null, 'https://main--eah-app.netlify.app', 'main--eah-app.netlify.app')).toBe(false)
-    expect(canPreviewQaHomepage(true, 'customer', 'https://main--eah-app.netlify.app', 'main--eah-app.netlify.app')).toBe(false)
+    expect(canPreviewQaHomepage(true, null, 'https://eah-git-main-eah-74a0.vercel.app', 'eah-git-main-eah-74a0.vercel.app')).toBe(false)
+    expect(canPreviewQaHomepage(true, 'customer', 'https://eah-git-main-eah-74a0.vercel.app', 'eah-git-main-eah-74a0.vercel.app')).toBe(false)
     expect(canPreviewQaHomepage(true, 'merchant', 'https://eah-git-main-preview.vercel.app', 'eah-git-main-preview.vercel.app')).toBe(false)
     expect(canPreviewQaHomepage(true, null, 'https://eah-git-main-preview.vercel.app', 'eah-git-main-preview.vercel.app')).toBe(false)
   })

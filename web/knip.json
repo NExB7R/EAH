@@ -11,8 +11,7 @@
   "ignore": [],
   "ignoreDependencies": [
     "@commitlint/cli",
-    "@types/serviceworker",
-    "@netlify/plugin-nextjs"
+    "@types/serviceworker"
   ],
   "ignoreExportsUsedInFile": true,
   "rules": {

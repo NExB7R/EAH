@@ -10,11 +10,9 @@ export const dynamic = 'force-dynamic'
 export default async function AdminSettingsPage() {
   const { settings: initial, updatedAt: lastUpdated } = await getSiteSettingsForAdmin()
   const env =
-    process.env.VERCEL_ENV === 'preview' ||
-    (process.env.NETLIFY === 'true' && process.env.CONTEXT !== 'production')
+    process.env.VERCEL_ENV === 'preview'
       ? 'Preview'
-      : process.env.VERCEL_ENV === 'production' ||
-          (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production')
+      : process.env.VERCEL_ENV === 'production'
         ? 'Production'
         : process.env.NODE_ENV === 'development'
           ? 'Development'
