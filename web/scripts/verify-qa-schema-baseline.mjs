@@ -15,6 +15,9 @@ const EVIDENCE_PREFIX = 'docs/operations/';
 const SHA256 = /^[a-f0-9]{64}$/;
 const COMMIT_SHA = /^[a-f0-9]{40}$/;
 const SOURCE_DISPOSITIONS = new Set(['apply', 'historical_one_off', 'retired_stub', 'superseded', 'non_schema', 'not_applicable']);
+const REQUIRED_QA_MIGRATIONS = [
+  'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql',
+];
 
 function digest(value) {
   return createHash('sha256').update(value).digest('hex');
@@ -153,6 +156,11 @@ export function validateQaSchemaBaseline({
   if (seen.size !== applyPaths.length || applyPaths.some((path) => !seen.has(path))) {
     throw new Error('The ordered bootstrap migration list omits a source file classified as apply.');
   }
+  for (const requiredMigration of REQUIRED_QA_MIGRATIONS) {
+    if (!seen.has(requiredMigration)) {
+      throw new Error('The canonical QA migration inventory is missing required security migration: ' + requiredMigration);
+    }
+  }
 
   if (!SHA256.test(manifest.migration_inventory_sha256 || '')
     || digest(JSON.stringify(manifest.migration_files)) !== manifest.migration_inventory_sha256) {
@@ -180,6 +188,31 @@ export function validateQaSchemaBaseline({
     migrationCount: manifest.migration_files.length,
     migrationInventorySha256: manifest.migration_inventory_sha256,
   };
+}
+
+export function applyQaSchema({ databaseUrl, runPsql = spawnSync } = {}) {
+  if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
+    throw new Error('A verified QA database URL is required to apply the canonical schema.');
+  }
+
+  const schemaPath = resolve(ROOT, 'web/supabase/qa-baseline/schema.sql');
+  process.stdout.write('Applying the verified canonical QA schema baseline.\\n');
+  const result = runPsql('psql', [
+    '--no-psqlrc',
+    '--set=ON_ERROR_STOP=1',
+    '--dbname',
+    databaseUrl,
+    '--file',
+    schemaPath,
+  ], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
+  });
+
+  if (result?.error || result?.status !== 0) {
+    throw new Error('Failed to apply the canonical QA schema baseline.');
+  }
 }
 
 export function applyQaMigrations({ databaseUrl, migrations, runPsql = spawnSync } = {}) {
@@ -336,7 +369,7 @@ function main() {
   process.stdout.write('PostgreSQL major version: ' + result.postgresMajorVersion + '\n');
   process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\n');
   process.stdout.write('Pinned migration files: ' + result.migrationCount + '\n');
-  if (process.argv.includes('--apply-migrations')) {
+  if (process.argv.includes('--apply-schema')) {\n    applyQaSchema({ databaseUrl });\n  }\n  if (process.argv.includes('--apply-migrations')) {
     applyQaMigrations({ databaseUrl, migrations: manifest.migration_files });
   }
 }
