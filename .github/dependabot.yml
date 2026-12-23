@@ -1,27 +1,38 @@
 version: 2
+
 updates:
   - package-ecosystem: npm
-    directory: /web
+    directory: "/web"
     schedule:
       interval: weekly
       day: monday
-      time: "03:00"
+      time: "04:00"
+      timezone: "Africa/Cairo"
     open-pull-requests-limit: 5
-    versioning-strategy: increase
-    groups:
-      minor-and-patch:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-    labels: ["dependencies"]
     commit-message:
       prefix: "chore(deps)"
-      include: "scope"
+    groups:
+      npm-non-major:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: github-actions
-    directory: /
+    directory: "/"
     schedule:
       interval: weekly
       day: monday
-    labels: ["ci"]
+      time: "04:20"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 5
     commit-message:
-      prefix: "ci(deps)"
+      prefix: "chore(ci)"
+    groups:
+      actions-non-major:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
