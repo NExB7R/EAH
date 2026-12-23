@@ -131,7 +131,7 @@ test('rejects schema bytes that differ from the manifest hash', () => {
 test('rejects a migration file whose contents changed after baseline creation', () => {
   const fixture = createFixture();
   fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed migration') : schemaBytes;
-  assert.throws(() => validateQaSchemaBaseline(fixture), /changed after the canonical baseline/);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /changed after inventory/);
 });
 
 test('rejects a tampered migration inventory digest', () => {
@@ -162,6 +162,7 @@ test('requires a reason for every source SQL file excluded from the bootstrap', 
     disposition: 'historical_one_off',
     reason: 'Legacy one-off operation retained for historical traceability.',
   });
+  fixture.manifest.source_inventory.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
   fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
   fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
