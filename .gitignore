@@ -6,18 +6,20 @@
 .envrc
 .direnv/
 
-.vercel/
+# Framework/build output
 .vercel/
 node_modules/
 .next/
+web/next-env.d.ts
+web/tsconfig.tsbuildinfo
+
+# Editor and generated backup files
 *.bak
 *.pre-*
-v2
 *.save
 *.swp
 *~
-.vercel
-web/next-env.d.ts
+v2
 
 # Private EAH pre-launch backups — never commit
 /web/.eah-prelaunch-backups/
@@ -35,11 +37,6 @@ web@1.0.0
 
 # Local-only test credentials. Never commit.
 /web/.qa-test-credentials-*.local.json
-.hexiel/imported
-.hexiel/pastes
 
-# hexiel (abandoned tool) — full folder
+# Abandoned local-only hexiel tool
 .hexiel/
-web/next-env.d.ts
-web/tsconfig.tsbuildinfo
-web/public/icon-512.png.bak
