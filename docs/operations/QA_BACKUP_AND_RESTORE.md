@@ -22,7 +22,7 @@ age-keygen -y ~/.config/age/eah-qa-backup.key
 - Keep the file ~/.config/age/eah-qa-backup.key private and back it up in the owner's secure password/key store.
 - The last command outputs only the public age1 recipient. Do not upload or paste the private key into GitHub, chat, the repository, or a workflow log.
 - If the test ! -e line fails, stop: a key already exists at that path. Do not overwrite it.
-- If age or gh is missing, install them from the Linux package manager, then repeat the checks.
+- If any of age, gh or jq is missing, install the missing utility from the Linux package manager, then repeat the checks.
 
 ## 2. Configure the GitHub Environment
 
