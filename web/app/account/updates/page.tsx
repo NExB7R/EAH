@@ -30,7 +30,7 @@ export default async function AccountUpdatesPage() {
     <div className={styles.page}>
       <AccountPageHeader
         title="تحديثات EAH"
-        description="كل جديد في المنصة — مزايا وتحسينات وإصلاحات وصلت لك."
+        description="تعرف على المزايا الجديدة والتحسينات والإصلاحات والإزالات، وإيه اللي اتغير في المنصة."
       />
 
       {releases.length === 0 ? (
