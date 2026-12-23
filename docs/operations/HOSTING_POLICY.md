@@ -1,8 +1,8 @@
 # EAH — Hosting and Release Policy
 
-**Last verified:** 21 December 2026  
-**Primary intended host:** Vercel, private Preview first.  
-**Production status:** locked until the owner subscribes and explicitly authorizes public launch.
+**Provider inventory last verified:** 21 December 2026  
+**Owner direction updated:** 23 December 2026 — Netlify private `main` Branch Deploy is the temporary code-preview target; Vercel is deferred until a commercially eligible Pro plan is active and separately authorized.  
+**Production status:** locked until the owner explicitly authorizes public launch.
 
 ## 1. Current state
 
@@ -47,9 +47,13 @@ Production is a separate owner-authorized event. Before it:
 - Preview must never use Production Supabase secrets.
 - Distinguish `PASS`, `SKIPPED`, `CANCELED` and `NOT VERIFIED`.
 
-## 6. Netlify
+## 6. Netlify — temporary private code preview
 
-Netlify is not the primary intended Preview platform. Do not trigger Netlify builds or deployments unless the owner explicitly reselects it as a fallback. Keep its Production context locked and avoid spending its Free credit budget unnecessarily.
+- **Owner reselected Netlify on 23 December 2026** for the existing `eah-app` site's `main` Branch Deploy while Vercel remains on Hobby. This supersedes the 16 December preference for Vercel as the immediate Preview target; Vercel remains a future option after Pro and separate approval.
+- The repository config sets `base = web`, `npm run build`, the Next.js runtime plugin, and skips the `production` and `deploy-preview` contexts. The Production branch remains `netlify-prod-lock`; never push to it, click Publish, promote a deploy, expose the preview publicly, add domains, change DNS, buy credits, or upgrade a plan.
+- A private `main--eah-app.netlify.app` branch URL and `Private · only you` visibility were last documented on 16 December; current dashboard visibility, selected-branch rules and Free-credit usage are **not re-verified**. The user authorized the normal source-triggered `main` branch build, not a dashboard edit or public release.
+- Netlify's runtime environment scopes are **not verified in this session**. The archived `NETLIFY_QA_ENVIRONMENT.md` is non-operational and says not to place database credentials in Netlify. Never copy Vercel or Production secrets into Netlify. Do not assume that this branch has database access; treat it as a public-UI/no-database code preview until any QA-only environment is explicitly verified. The isolated `eah-qa` schema remains empty and is not ready for RLS/pgTAP or data-backed testing.
+- Keep the Netlify Free-plan hard cap in mind. Do not create repeated diagnostic builds; batch changes and inspect current Usage before further manual testing.
 
 ## 7. Historical resource incidents
 
