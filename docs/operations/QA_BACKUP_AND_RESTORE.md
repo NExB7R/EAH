@@ -51,6 +51,7 @@ unset EAH_QA_DATABASE_URL
 age-keygen -y ~/.config/age/eah-qa-backup.key | gh secret set EAH_QA_BACKUP_AGE_RECIPIENT --env eah-qa-backup -R NExB7R/EAH
 
 gh secret list --env eah-qa-backup -R NExB7R/EAH
+command -v jq
 ~~~
 
 The final command should show the two secret names only, not their values. If the environment has not been created first, stop and create it in Settings. Do not create repository-wide secrets as a shortcut.
@@ -65,7 +66,15 @@ gh workflow run qa-encrypted-backup.yml --ref main -f confirmation=BACKUP-EAH-QA
 
 This dispatch starts a read-only export against the dedicated QA project. It is not a schema migration. The exporter independently checks the exact QA Project Ref, TLS, port 5432 and PostgreSQL major version 17 before running the dumps.
 
-Watch the run in GitHub Actions. The workflow uploads only:
+Watch the run in GitHub Actions. Once it completes, get its run ID and download the named artifact:
+
+~~~bash
+install -d -m 700 ~/EAH-private/qa-backups
+gh run download <RUN_ID> -n eah-qa-encrypted-backup-<RUN_ID> -D ~/EAH-private/qa-backups -R NExB7R/EAH
+find ~/EAH-private/qa-backups -maxdepth 3 -type f
+~~~
+
+Install jq with the package manager if command -v jq reports it is missing. The workflow uploads only:
 - eah-qa-database-backup.tar.gz.age
 - eah-qa-database-backup.tar.gz.age.sha256
 

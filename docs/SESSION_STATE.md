@@ -3,7 +3,7 @@
 > **The only current operational status snapshot.** Refresh this file whenever verified status, evidence, blockers, hosting, database, ownership or the next safe action changes. Do not create parallel session summaries.
 
 **Snapshot date:** 23 December 2026  
-**Review base:** the owner's last terminal-confirmed local `main` is `c937714f51f6`, CLEAN and `session-start --check CURRENT`. Remote `main` then advanced through QA backup source/tooling commits `29626448`, `79d5dee6`, and `a4f4849e`, plus documentation updates `aa1312bb`. The owner has not yet synced these latest commits.
+**Review base:** owner terminal output on 23 December confirms local `main` is `c937714f51f6`, CLEAN and `session-start --check CURRENT`. Remote `main` subsequently advanced through QA backup source/tooling commits `29626448`, `79d5dee6`, `a4f4849e` and documentation commits `aa1312bb`, `6f742006`, `f5127ad8`. The owner has not yet synced these latest commits.
 **Release decision:** **NO-GO** — no first real activity, Production migration or public launch. Owner direction on 23 December selects the existing private Netlify `main` Branch Deploy as the temporary code-preview target while Vercel Pro is deferred. The Netlify build result, current dashboard privacy and environment scopes are not verified; this does not authorize Production or database access.
 
 The current repository HEAD is dynamic. Start with node scripts/session-start.mjs; never assume this snapshot SHA remains current.
@@ -24,7 +24,7 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 
 ## 2. Latest verified source and CI snapshot
 
-**Latest application runtime change:** `4ca567bfc7735b12c8b5b3e35a5a53000b30d9d5`; **latest source/test checkpoint:** `d1de9f8a658c781c292c7b7f19a60803fc3f6159`. Owner-confirmed local `main` is synced to `39ab8687682e` and clean.
+**Latest application runtime change:** `4ca567bfc7735b12c8b5b3e35a5a53000b30d9d5`; **latest source/test checkpoint:** `a4f4849ea5ebe30c9ec041b335f0cf9c34d9d6b3`. Owner-confirmed local `main` remains at `c937714f51f6`, clean.
 **Latest source/tooling checkpoint:** `a4f4849ea5ebe30c9ec041b335f0cf9c34d9d6b3` (111-assertion Default ACL suite and supported Supabase-managed ownership guard). **Latest application runtime source:** `4ca567bfc7735b12c8b5b3e35a5a53000b30d9d5`. **Latest session-bootstrap freshness fix:** commits `63868e1` and `bff38de`; both bootstrap pathspecs exclude root `AGENTS.md`, with a regression test.
 **Order-expiry regression verification:** Quality Gate [51374274638](https://github.com/NExB7R/EAH/actions/runs/51374274638) **SUCCESS** on `5946186`, which includes the mocked competing-transition regression. Public UI Smoke [51374274541](https://github.com/NExB7R/EAH/actions/runs/51374274541) also **SUCCESS** (24/24 public no-database checks). This verifies source/unit behavior only; no live database concurrency test or historical duplicate-row/notification audit was performed. The full dev-tree audit still reports two informational High findings (`jsdom` and transitive `parse5`); its dry-run proposed zero package changes.
 **Latest public UI Smoke:** [51374274541](https://github.com/NExB7R/EAH/actions/runs/51374274541) **SUCCESS — 24/24** on `5946186`; this covers public routes and responsive shell only, without Supabase or authenticated role journeys. The mocked order-expiry regression itself is included in the successful Quality Gate [51374274638](https://github.com/NExB7R/EAH/actions/runs/51374274638) on `5946186`.
