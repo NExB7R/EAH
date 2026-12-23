@@ -241,3 +241,5 @@ The selected `security-definer-rpc-boundaries.test.sql` already contains read-on
 - تصحيح Workflow context على `79d5dee6`: Quality Gate [51394623456](https://github.com/NExB7R/EAH/actions/runs/51394623456)، CodeQL [51394623484](https://github.com/NExB7R/EAH/actions/runs/51394623484)، Invariants [51394623379](https://github.com/NExB7R/EAH/actions/runs/51394623379)، وSecret Scan [51394623258](https://github.com/NExB7R/EAH/actions/runs/51394623258) كلها **SUCCESS**.
 - حدث فشل تحقق Workflow أولي بسبب وضع `runner.temp` داخل job-level `env`; نُقل إلى step-level `env` في `79d5dee6` واختفى فشل ملف الـWorkflow. لم تُشغّل وظيفة النسخ نفسها.
 - RLS/pgTAP ما زالت **SKIPPED / NOT RUN**. لم تُنشأ نسخة QA ولم يُنفذ Restore drill، ولم تُضبط أي أسرار أو GitHub Environment.
+
+Supabase CLI dump configuration additionally excludes the managed Storage bucket tables `storage.buckets_vectors`, `storage.vector_indexes` and `storage.buckets_analytics` from the data-only export, matching the platform restore guidance. This does not include Storage object bytes or managed Storage/Auth schemas.

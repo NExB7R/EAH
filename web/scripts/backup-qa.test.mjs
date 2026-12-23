@@ -71,7 +71,7 @@ test('creates a checksummed private QA export without embedding credentials', as
       { host: 'aws-0-eu-central-1.pooler.supabase.com', args: [] },
       {
         host: 'aws-0-eu-central-1.pooler.supabase.com',
-        args: ['--use-copy', '--data-only', '-x', 'storage.buckets_vectors', '-x', 'storage.vector_indexes'],
+        args: ['--use-copy', '--data-only', '-x', 'storage.buckets_vectors', '-x', 'storage.vector_indexes', '-x', 'storage.buckets_analytics'],
       },
     ])
     assert.equal(statSync(backupRootDirectory).mode & 0o777, 0o700)

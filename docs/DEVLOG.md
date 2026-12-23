@@ -1,3 +1,10 @@
+## 2026-12-23 — QA backup data export exclusions completed
+
+- Tightened the QA-only data dump exclusions to include `storage.buckets_analytics` alongside `storage.buckets_vectors` and `storage.vector_indexes`, following current Supabase restore guidance.
+- Updated the isolated backup regression expectation and QA runbook. This is a source-only change; no backup workflow was dispatched and no database was queried or changed.
+
+---
+
 ## 2026-12-23 — QA backup workflow context validation correction
 
 - The first workflow declaration commit `29626448` received GitHub workflow-file check `51394425747` as FAILED with no jobs; the manual workflow did not execute and no DB/backup operation occurred.

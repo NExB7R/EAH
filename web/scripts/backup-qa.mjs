@@ -196,7 +196,7 @@ export async function createQaBackup({
     dump(parsedUrl, [], schemaPath)
     dump(
       parsedUrl,
-      ['--use-copy', '--data-only', '-x', 'storage.buckets_vectors', '-x', 'storage.vector_indexes'],
+      ['--use-copy', '--data-only', '-x', 'storage.buckets_vectors', '-x', 'storage.vector_indexes', '-x', 'storage.buckets_analytics'],
       dataPath,
     )
 
