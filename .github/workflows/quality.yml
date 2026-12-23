@@ -365,7 +365,7 @@ jobs:
     timeout-minutes: 20
     if: >-
       ${{ github.event_name == 'workflow_dispatch'
-        && github.ref == 'refs/heads/main'
+        && github.ref == 'refs/heads/develop'
         && inputs.confirm_qa_schema_changes == true
         && inputs.confirm_qa_backup_restore == true
         && inputs.confirm_qa_schema_baseline == true
@@ -486,8 +486,9 @@ jobs:
     name: Database security tests NOT RUN — QA database not enabled
     runs-on: ubuntu-latest
     if: >-
-      ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+      ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop'))
         && !(github.event_name == 'workflow_dispatch'
+          && github.ref == 'refs/heads/develop'
           && inputs.confirm_qa_schema_changes == true
           && inputs.confirm_qa_backup_restore == true
           && inputs.confirm_qa_schema_baseline == true
@@ -501,7 +502,7 @@ jobs:
           {
             echo "## Database security tests: NOT RUN"
             echo
-            echo "- Automatic push-triggered schema changes are disabled. Only a manual dispatch on main with all four explicit confirmations and `EAH_RLS_TESTS_ENABLED=true` can enter the QA DDL job."
+            echo "- Automatic push-triggered schema changes are disabled. Only a manual dispatch on develop with all four explicit confirmations and `EAH_RLS_TESTS_ENABLED=true` can enter the QA DDL job."
             echo "- This is **NOT a pass**. Production data was not used."
             echo "- The `eah-qa-ddl` GitHub Environment must have required reviewers configured before any approved run."
             echo "- Required configuration: `EAH_RLS_TESTS_ENABLED=true`, `EAH_QA_ALLOWED_PROJECT_REF`, the QA-only `SUPABASE_DB_URL` secret, verified QA backup/restore, and a canonical schema baseline."
