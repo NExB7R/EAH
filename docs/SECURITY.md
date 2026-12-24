@@ -1,3 +1,23 @@
+## Live Production recheck — 24 December 2026 (read-only)
+
+A fresh read-only Supabase catalog query reconfirmed and refined the high-impact findings below. Production remains on PostgreSQL 17 with 104 recorded migrations; the ten source migrations dated 11–22 December listed in `docs/SESSION_STATE.md` are not recorded as applied.
+
+| Boundary | Confirmed live Production state on 24 December | Staged source remediation (not applied) |
+|---|---|---|
+| Direct business reads | All **50 of 50** rows with `is_published = true` currently use `qa-test-*` slugs. `businesses_public_select` is PERMISSIVE for both `anon` and `authenticated` and checks publication only. Anon has 41 column-level SELECT grants; authenticated has 57, including `owner_profile_id`, `trust_score`, `trust_tier`, `trust_updated_at`, `velocity_score`, `diversity_score` and `engagement_score`. | `20261211120000_restrict_direct_business_reads_to_public_anon.sql` makes the public policy anon-only and excludes QA/demo prefixes while retaining separate owner/admin policies. |
+| Chat/message writes | `authenticated` has direct table INSERT/UPDATE on `public.chats` and `public.messages`; participant policies permit direct writes outside the validated `start_chat` RPC. | `20261216122000_make_chat_writes_rpc_only.sql` revokes browser-role INSERT/UPDATE while preserving reads and service-role writes. |
+| Order creation | `authenticated` has direct INSERT on `public.order_requests`; its live customer policy checks only that `customer_profile_id` equals the session user. It does not enforce published/non-QA parent, merchant owner, online-order flag or active order settings. Existing update policies remain role/state-scoped; do not describe this finding as unrestricted UPDATE. | `20261222160000_restrict_order_requests_to_validated_server_writes.sql` revokes browser INSERT and adds a locked server-only eligibility trigger with server-derived state/deadlines. |
+| Promo approval | Live `review_promo_post` is SECURITY DEFINER with an in-body super-admin check, but its UPDATE lacks a `status = 'pending'` transition guard; repeat approval can regrant 15 days to an active subscription. | `20261216120000_make_promo_post_review_transition_idempotent.sql` permits only one pending-to-approved/rejected transition and grants the benefit after that transition. |
+| Chat creation and partner invitation state | Live `start_chat` verifies publication but has no QA slug exclusion or conflict-safe concurrency reuse. Live invitation accept/reject functions do not lock the pending row or recheck its state in the UPDATE. | `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql` and `20261216123000_make_start_chat_idempotent_under_concurrency.sql` add the staged parent filter/state guards and conflict-safe reuse. A separate source-only P2 parent-row `FOR SHARE` race review remains open. |
+
+**RLS policy interpretation:** policies named `registered_account_only_*` were confirmed as **RESTRICTIVE**; they are not the permissive grant path and should not be described as broadening access on their own. The effective write risks above come from browser-role SQL privileges combined with the existing permissive owner/participant/customer policies.
+
+**Private phone-search material:** `private.phone_search_hmac_keys` still has RLS disabled, but catalog review found no direct table privileges for `anon` or `authenticated`; the table is owned by `postgres`. `search_customer_by_phone(text, uuid)` is SECURITY DEFINER, fixed to `pg_catalog, public`, and executable by `service_role` only (not anon/authenticated). The hosted PostgREST Exposed schemas setting could not be read through the database integration, so `private` exposure remains **unverified**, not confirmed. Owner must inspect the Production API → Exposed schemas setting and confirm `private` is absent. Do not infer public readability from the RLS-disabled flag alone.
+
+All observations above came from SELECT/catalog inspection. No Production or QA writes, migration, Auth/Storage mutation, deployment or setting change was made. These are release blockers until the complete migration set is tested on recoverable isolated QA and a separate owner-approved Production plan is completed.
+
+---
+
 ## Fresh live Production RLS/RPC boundary checkpoint — 22 December 2026 (read-only)
 
 The primary EAH project is ACTIVE_HEALTHY on PostgreSQL 17.6.1.166. Read-only catalog inspection now confirms that Production has not caught up with the later source security migrations. Its migration history ends at `20261211110948`. The following gaps are **live**, not hypothetical source concerns:
