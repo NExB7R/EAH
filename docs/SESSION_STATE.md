@@ -31,7 +31,7 @@
 ## Hosting and release gate
 
 - Netlify is detached and retired from the operating model.
-- Vercel remains the intended host, but commercial eligibility and Model Training preference for EAH plus Preview/Production dashboard routing are unresolved ([issue #93](https://github.com/NExB7R/EAH/issues/93)). Git deployments remain disabled in `web/vercel.json`; no deployment, billing or dashboard setting changed. EAH's 5 MiB images/attachments and 10 MiB voice paths exceed the default 4.5 MB Function request limit; secure direct upload is tracked in [issue #129](https://github.com/NExB7R/EAH/issues/129).
+- Vercel remains the intended host, but commercial eligibility and Model Training preference for EAH plus Preview/Production dashboard routing are unresolved ([issue #93](https://github.com/NExB7R/EAH/issues/93)). Git deployments remain disabled in `web/vercel.json`; no deployment, billing or dashboard setting changed. EAH's 5 MiB images/attachments and 10 MiB voice paths exceed the default 4.5 MB Function request limit; secure direct upload is tracked in [issue #129](https://github.com/NExB7R/EAH/issues/129). Project `eah` reports `live=false`, SSO protection is enabled for all deployments except custom domains, and password protection is disabled. Latest recorded build ERROR is old main SHA `63e14b5c894db7842069074ba280361871960879` because the QA-only Preview `SUPABASE_SERVICE_ROLE_KEY` is absent; this fail-closed guard was not weakened. No deployment exists for current `main` SHA or `production-release` SHA. See [issue #130](https://github.com/NExB7R/EAH/issues/130) for secure QA-only Preview configuration and Dashboard routing read-back.
 - **Seasonal integration is a confirmed pre-launch blocker:** admin saves `seasonal_edition_mode`, but the public home route reads only the environment override; the admin links use `?season=` while home reads `campaignPreview`, and session lookup only covers two of seven IDs. Issue [#126](https://github.com/NExB7R/EAH/issues/126) records the required fix. `web/app/page.tsx` is protected by `docs/SACRED.md`; no edit is allowed until the owner grants explicit file-specific approval.
 - **Public launch: NO-GO.**
 - A green source CI run is not a database-security pass. `SKIPPED` means **NOT RUN**, never PASS.
@@ -42,7 +42,7 @@
 2. Complete issue #124's function/default-ACL and Supabase Storage caller inventory before considering any global function-default change.
 3. Complete a remote PG17 restore drill and independently verify schema, ACL review evidence and external manifest pin; do not change the manifest to `VERIFIED` by inference.
 4. Reconcile Production drift only through isolated QA tests and separately approved Production migrations.
-5. Configure branch protections and resolve commercial Vercel eligibility before any release promotion.
+5. Configure branch protections and resolve commercial Vercel eligibility before any release promotion; then complete [issue #130](https://github.com/NExB7R/EAH/issues/130) with a QA-only Preview key and verified branch/root/SSO routing.
 
 ## 1. Product and working contract
 
