@@ -23,7 +23,7 @@ Branch: fix/qa-database-security-and-test-drift-2026-12-24. The following six SQ
 5. Restore comment-parent integrity and guarded edits/soft deletion; revoke direct trigger-function execution.
 6. Add atomic subscription approval/trial/expiry functions, but abort unless authentic Basic and Featured Monthly plan records and the active-subscription unique index exist. The QA catalog currently has no plan rows, so this remains blocked until authentic system configuration is recovered.
 
-The branch also corrects stale catalog assertions for current policy delegation, self-removal when a parent is hidden, soft-deleted comments, disabled legacy RPCs and trigger catalog checks. Home-footer ad pricing is excluded: its historical migration activates the slot and modifies pricing metadata; it needs a separate reviewed business/pricing decision.
+The branch also corrects stale catalog assertions for current policy delegation, self-removal when a parent is hidden, disabled legacy RPCs and trigger catalog checks. The latest read-only run reports 11/114 catalog failures (#3/#4/#5/#6/#8 ACL, #44/#51 comment soft-delete policy/trigger, #64/#65 promo/review RPC, #91/#92 business-media), and 28/30 public-child privacy checks (the two comment findings). Home-footer ad pricing is excluded: its historical migration activates the slot and modifies pricing metadata; it needs a separate reviewed business/pricing decision.
 
 **Do not execute the staged migrations** until the QA restore, canonical schema/source baseline, Default ACL proof and manifest gate are verified and the named pgTAP tests can run reproducibly. This branch does not authorize Production changes.
 
