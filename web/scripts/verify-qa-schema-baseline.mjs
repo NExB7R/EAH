@@ -364,7 +364,7 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
   }
 
   const violations = String(result.stdout || '')
-    .split(/\\r?\\n/)
+    .split(/\r?\n/)
     .map((row) => row.trim())
     .filter(Boolean);
   if (violations.length > 0) {
