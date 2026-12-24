@@ -5,34 +5,28 @@ type QaPreviewBusinessActions = {
   orders_enabled: boolean
 }
 
-type QaPreviewBusinessWithDisabledActions<TBusiness extends QaPreviewBusinessActions> =
-  Omit<TBusiness, keyof QaPreviewBusinessActions> & QaPreviewBusinessActions
-
 export function disableQaPreviewBusinessActions<
   TBusiness extends QaPreviewBusinessActions,
->(
-  business: TBusiness,
-): QaPreviewBusinessWithDisabledActions<TBusiness> {
+>(business: TBusiness): TBusiness {
   return {
     ...business,
     accepts_orders: false,
     accepts_whatsapp_orders: false,
     accepts_online_orders: false,
     orders_enabled: false,
-  }
+  } as TBusiness
 }
 
 export function makeQaPreviewDetailReadOnly<
-  TBusiness extends QaPreviewBusinessActions,
   TDetail extends {
-    business: TBusiness
+    business: QaPreviewBusinessActions
     contacts: unknown[]
     contactOptions: unknown[]
   },
 >(
   detail: TDetail,
 ): Omit<TDetail, 'business' | 'contacts' | 'contactOptions'> & {
-  business: QaPreviewBusinessWithDisabledActions<TBusiness>
+  business: TDetail['business']
   contacts: []
   contactOptions: []
 } {
