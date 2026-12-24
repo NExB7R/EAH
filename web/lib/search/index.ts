@@ -1,4 +1,4 @@
-import type { PublicBusiness } from '@/lib/data/businesses
+import type { PublicBusiness } from '@/lib/data/public-business'
 import { cachedNormalize, tokenize } from './normalize'
 import { extractTypes } from './synonyms'
 import { getBusinessReputationScore } from '@/lib/reputation'

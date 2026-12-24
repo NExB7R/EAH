@@ -1,4 +1,4 @@
-import type { PublicBusiness } from '@/lib/data/businesses
+import type { PublicBusiness } from '@/lib/data/public-business'
 import { distanceKm, type LatLng } from './distance'
 
 const DEFAULT_NEARBY_AREA = 'شبين القناطر'

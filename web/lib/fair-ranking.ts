@@ -5,7 +5,8 @@
 // + Cold-start boost
 // ═══════════════════════════════════════════════════════════
 
-import type { Offer, PublicBusiness } from '@/lib/data/businesses
+import type { Offer } from '@/lib/data/businesses'
+import type { PublicBusiness } from '@/lib/data/public-business'
 import { getBusinessReputationScore } from '@/lib/reputation'
 
 export type FairWeights = {

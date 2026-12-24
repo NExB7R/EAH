@@ -1,5 +1,6 @@
 // EAH — Discovery filters. Public filters must never depend on gamification points.
-import type { BusinessType, PublicBusiness } from '@/lib/data/businesses
+import type { BusinessType } from '@/lib/data/businesses'
+import type { PublicBusiness } from '@/lib/data/public-business'
 import { isBusinessOpen } from '@/lib/utils/working-hours'
 import { getBusinessReputationScore } from '@/lib/reputation'
 import { distanceKm, type LatLng } from '@/lib/utils/distance'
