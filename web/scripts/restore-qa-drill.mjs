@@ -290,11 +290,18 @@ function getRowCounts(databaseUrl, tableList) {
 
   const quoteIdentifier = (value) => '"' + value.replaceAll('"', '""') + '"'
   const quoteLiteral = (value) => "'" + value.replaceAll("'", "''") + "'"
-  const selects = tableList.map((table) =>
-    'SELECT json_build_array(' + quoteLiteral(table[0]) + ', ' +
-    quoteLiteral(table[1]) + ', count(*)::text)::text FROM ' +
-    quoteIdentifier(table[0]) + '.' + quoteIdentifier(table[1])
-  )
+  const selects = tableList.map((table) => {
+    const relation = quoteIdentifier(table[0]) + '.' + quoteIdentifier(table[1])
+    return [
+      'SELECT json_build_array(' + quoteLiteral(table[0]) + ', ' +
+      quoteLiteral(table[1]) + ', count(*)::text,',
+      "  md5(COALESCE(string_agg(row_hash, '' ORDER BY row_hash), '')))::text",
+      'FROM (',
+      '  SELECT md5(to_jsonb(source_row)::text) AS row_hash',
+      '  FROM ' + relation + ' AS source_row',
+      ') AS row_fingerprints',
+    ].join('\\n')
+  })
 
   const raw = query(databaseUrl, selects.join('\nUNION ALL\n'), 'Aggregate row counts')
   return raw.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line))
@@ -466,11 +473,12 @@ function writeSummary(source, pgtap) {
     '',
     '- Restore was performed only into a temporary local PostgreSQL 17 instance on the GitHub Actions runner.',
     '- The source project was the dedicated QA project ' + EAH_QA_PROJECT_REF + '.',
-    '- Source checks read schema/catalog signatures and aggregate row counts only; no row payloads were queried for the comparison.',
+    '- Source checks read schema/catalog signatures and per-table row-content SHA-256 inputs inside PostgreSQL; only row counts and hashes leave the database, never row payloads.',
     '- Application table count: ' + source.tableCount + '.',
     '- Aggregate application row count: ' + source.totalRows + '.',
+    '- Per-table row-content fingerprints: matched (SHA-256 ' + source.rowCountHash + ').',
     '- Catalog SHA-256: ' + source.catalogHash + '.',
-    '- Aggregate-count SHA-256: ' + source.rowCountHash + '.',
+    '- Row-count and row-content fingerprint SHA-256: ' + source.rowCountHash + '.',
     '- Selected read-only pgTAP files: ' + pgtap.files + '.',
     '- Failed pgTAP files: ' + pgtap.failedFiles + '; failed assertions: ' + pgtap.failedAssertions + '.',
     '- The QA source was not restored over or modified. No test accounts, activities, fixtures, or Storage objects were created.',
