@@ -94,7 +94,6 @@ describe('toPublicBusiness', () => {
       successful_orders: 18,
       rating_avg: 4.8,
       rating_count: 24,
-      successful_orders: 18,
     })
   })
 
