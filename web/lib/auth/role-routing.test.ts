@@ -63,7 +63,7 @@ describe('safe post-authentication redirect', () => {
   })
 
   it('rejects control characters without losing legitimate local paths', () => {
-    expect(getSafePostAuthRedirect('/account/updates\\r\\nLocation: https://example.com')).toBe('/')
+    expect(getSafePostAuthRedirect('/account/updates\r\nLocation: https://example.com')).toBe('/')
     expect(getSafePostAuthRedirect('/account/updates')).toBe('/account/updates')
   })
 })
