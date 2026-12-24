@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Protect threaded comment integrity at the database boundary.
 -- Apply only after reviewing on an isolated database and validating existing data.
 CREATE OR REPLACE FUNCTION public.set_comment_depth()
@@ -196,3 +198,5 @@ FOR EACH ROW EXECUTE FUNCTION public.guard_business_comment_update();
 
 -- No user-facing flow needs a physical DELETE; use status='deleted' instead.
 DROP POLICY IF EXISTS comments_self_delete ON public.business_comments;
+
+COMMIT;
