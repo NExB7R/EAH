@@ -276,6 +276,107 @@ function readRepositoryFile(repositoryPath) {
   return readFileSync(absolute);
 }
 
+/**
+ * Inspect live PostgreSQL defaults before any QA schema DDL.
+ * PUBLIC and roles whose privileges are inherited by anon/authenticated are
+ * rejected across tables, sequences and functions. PostgreSQL's implicit
+ * PUBLIC EXECUTE function default is checked even when pg_default_acl has
+ * no explicit global row.
+ */
+export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
+  if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
+    throw new Error('A verified QA database URL is required to inspect default ACLs.');
+  }
+
+  const query = `
+    WITH explicit_defaults AS (
+      SELECT
+        default_acl.defaclobjtype,
+        COALESCE(schema_row.nspname, '<global>') AS schema_name,
+        acl.grantee AS grantee_oid,
+        grantee_role.oid AS grantee_role_oid,
+        CASE WHEN acl.grantee = 0 THEN 'PUBLIC' ELSE grantee_role.rolname END AS grantee_name,
+        string_agg(acl.privilege_type, ',' ORDER BY acl.privilege_type) AS privileges
+      FROM pg_default_acl AS default_acl
+      JOIN pg_roles AS owner_role ON owner_role.oid = default_acl.defaclrole
+      LEFT JOIN pg_namespace AS schema_row ON schema_row.oid = default_acl.defaclnamespace
+      CROSS JOIN LATERAL aclexplode(default_acl.defaclacl) AS acl
+      LEFT JOIN pg_roles AS grantee_role ON grantee_role.oid = acl.grantee
+      WHERE owner_role.rolname = 'postgres'
+        AND default_acl.defaclobjtype IN ('r', 'S', 'f')
+        AND (default_acl.defaclnamespace = 0 OR schema_row.nspname = 'public')
+      GROUP BY
+        default_acl.defaclobjtype,
+        schema_row.nspname,
+        acl.grantee,
+        grantee_role.oid,
+        grantee_role.rolname
+    ),
+    unsafe_explicit_defaults AS (
+      SELECT
+        schema_name || '|' ||
+        CASE defaclobjtype
+          WHEN 'r' THEN 'table'
+          WHEN 'S' THEN 'sequence'
+          WHEN 'f' THEN 'function'
+        END || '|' ||
+        grantee_name || '|' || privileges AS violation
+      FROM explicit_defaults
+      WHERE grantee_oid = 0
+        OR pg_has_role('anon', grantee_role_oid, 'USAGE')
+        OR pg_has_role('authenticated', grantee_role_oid, 'USAGE')
+    ),
+    implicit_function_default AS (
+      SELECT '<global>|function|PUBLIC|EXECUTE' AS violation
+      FROM pg_roles AS owner_role
+      WHERE owner_role.rolname = 'postgres'
+        AND NOT EXISTS (
+          SELECT 1
+          FROM pg_default_acl AS global_function_acl
+          WHERE global_function_acl.defaclrole = owner_role.oid
+            AND global_function_acl.defaclobjtype = 'f'
+            AND global_function_acl.defaclnamespace = 0
+        )
+    )
+    SELECT violation FROM unsafe_explicit_defaults
+    UNION ALL
+    SELECT violation FROM implicit_function_default
+    ORDER BY violation;
+  `;
+  const result = runPsql('psql', [
+    '--no-psqlrc',
+    '--tuples-only',
+    '--no-align',
+    '--set=ON_ERROR_STOP=1',
+    '--dbname',
+    databaseUrl,
+    '--command',
+    query,
+  ], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 1024 * 1024,
+    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
+  });
+
+  if (result?.error || result?.status !== 0) {
+    throw new Error('Could not verify live PostgreSQL default ACLs on isolated QA.');
+  }
+
+  const violations = String(result.stdout || '')
+    .split(/\r?\n/)
+    .map((row) => row.trim())
+    .filter(Boolean);
+  if (violations.length > 0) {
+    throw new Error(
+      'Unsafe postgres-owned global/public default table, sequence or function ACLs grant privileges to PUBLIC or a role inherited by anon/authenticated: '
+        + violations.join('; '),
+    );
+  }
+
+  return { safe: true };
+}
+
 function postgresMajor(databaseUrl) {
   const result = spawnSync('psql', [
     '--no-psqlrc',
@@ -335,6 +436,9 @@ function main() {
   if (projectRef !== EAH_QA_PROJECT_REF || allowedRef !== EAH_QA_PROJECT_REF) {
     throw new Error('The QA schema baseline verifier accepts only the approved EAH QA project ref.');
   }
+
+  // Verify the live ACL state independently of the evidence manifest, before any DDL.
+  verifyQaDefaultAcl({ databaseUrl });
 
   const manifestBytes = readRepositoryFile('web/supabase/qa-baseline/manifest.json');
   let manifest;
