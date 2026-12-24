@@ -21,15 +21,14 @@
 
 - QA `eah-qa` (`qtuiklyvlboazwcgyvoz`) is ACTIVE_HEALTHY on PostgreSQL 17.12 but still has zero EAH application tables and migrations. Encrypted backup checksum passed; remote restore proof remains NOT VERIFIED. RLS/pgTAP has not run.
 - Read-only QA catalog: no global postgres function-default row (implicit PUBLIC EXECUTE remains); postgres schema-specific function defaults exist in `public` and `storage` with EXECUTE to browser roles. No private schema or EAH public/private functions currently exist; 24 Storage functions are owned by `supabase_storage_admin`, with three SECURITY DEFINER functions restricted. Other Storage functions show catalog EXECUTE and schema USAGE; this does not prove API exposure. Check Exposed Schemas and call paths first. See issue #124.
-- PostgreSQL function defaults remain a blocker:
+- Function-default remediation remains blocked pending the caller-by-caller inventory in [issue #124](https://github.com/NExB7R/EAH/issues/124); do not blanket-revoke global `PUBLIC EXECUTE` or alter Supabase-managed Storage function grants.
 - Production `npmpiivmdksdirrumbmt` has real-user data and 104 recorded migrations; ten source migrations remain absent from its ledger. Preserve all existing records and objects. No Production SQL, cleanup or migration is authorized.
 - Netlify is detached; Vercel is the only intended host. Commercial eligibility and dashboard routing are unresolved. Git deployments remain disabled; no Preview or Production deployment/billing change occurred.
 - Function upload limits still conflict with EAH's image/attachment and voice paths; secure direct-upload architecture and protected Preview acceptance remain open.
 
 - **Seasonal homepage integration is an open launch blocker:** the saved admin mode is not wired into the public resolver, admin links use `?season=` while homepage reads `campaignPreview`, and preview session checks cover only two of seven IDs. See [issue #126](https://github.com/NExB7R/EAH). `web/app/page.tsx` is protected by `docs/SACRED.md`; do not edit without explicit file-specific owner approval.
 
-**Release rule:**
-
+**Release rule:** No `develop → main` promotion, no `main → production-release` promotion, no Vercel Git deploy enablement, no Production deployment and no SQL write until QA restore/schema/RLS/pgTAP, the function-grant inventory, Production reconciliation, commercial hosting eligibility, branch protections, seasonal homepage integration and authenticated/PWA runtime acceptance are independently complete and the owner approves the exact action.
 
 ---
 
