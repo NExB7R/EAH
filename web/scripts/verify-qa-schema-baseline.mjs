@@ -14,6 +14,7 @@ const SOURCE_PREFIXES = ['docs/migrations/', 'web/supabase/migrations/'];
 const EVIDENCE_PREFIX = 'docs/operations/';
 const SHA256 = /^[a-f0-9]{64}$/;
 const COMMIT_SHA = /^[a-f0-9]{40}$/;
+const DEFAULT_ACL_FILE = 'web/supabase/qa-baseline/public-default-acl.sql';
 const SOURCE_DISPOSITIONS = new Set(['apply', 'historical_one_off', 'retired_stub', 'superseded', 'non_schema', 'not_applicable']);
 const REQUIRED_QA_MIGRATIONS = [
   'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql',
@@ -66,7 +67,7 @@ export function validateQaSchemaBaseline({
     || digest(manifestBytes) !== expectedManifestSha256) {
     throw new Error('EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256 is missing or does not pin the reviewed manifest.');
   }
-  if (manifest.schema_version !== 1) throw new Error('Unsupported QA schema baseline manifest version.');
+  if (manifest.schema_version !== 2) throw new Error('Unsupported QA schema baseline manifest version.');
   if (manifest.status !== 'VERIFIED') throw new Error('The canonical QA schema baseline is NOT_READY; no QA DDL may run.');
   if (projectRef !== EAH_QA_PROJECT_REF || manifest.project_ref !== EAH_QA_PROJECT_REF) {
     throw new Error('The QA schema baseline does not identify the exact isolated EAH QA project.');
@@ -181,11 +182,23 @@ export function validateQaSchemaBaseline({
   if (digest(schemaBytes) !== manifest.schema_sha256) {
     throw new Error('The canonical QA schema.sql file does not match the manifest SHA-256.');
   }
+  if (manifest.default_acl_file !== 'public-default-acl.sql'
+    || !SHA256.test(manifest.default_acl_sha256 || '')) {
+    throw new Error('The QA baseline must pin the public default ACL bootstrap SQL with a SHA-256 digest.');
+  }
+  const defaultAclBytes = readFile(DEFAULT_ACL_FILE);
+  if (!Buffer.isBuffer(defaultAclBytes) || defaultAclBytes.length === 0) {
+    throw new Error('The QA public default ACL bootstrap SQL file is missing or empty.');
+  }
+  if (digest(defaultAclBytes) !== manifest.default_acl_sha256) {
+    throw new Error('The QA public default ACL bootstrap SQL does not match the manifest SHA-256.');
+  }
 
   return {
     projectRef,
     postgresMajorVersion,
     schemaSha256: manifest.schema_sha256,
+    defaultAclSha256: manifest.default_acl_sha256,
     migrationCount: manifest.migration_files.length,
     migrationInventorySha256: manifest.migration_inventory_sha256,
   };
@@ -283,10 +296,18 @@ function readRepositoryFile(repositoryPath) {
  * PUBLIC EXECUTE function default is checked even when pg_default_acl has
  * no explicit global row.
  */
-export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
+export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync, objectTypes = ['r', 'S', 'f'] } = {}) {
   if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
     throw new Error('A verified QA database URL is required to inspect default ACLs.');
   }
+
+  const allowedObjectTypes = new Set(['r', 'S', 'f']);
+  if (!Array.isArray(objectTypes) || objectTypes.length === 0
+    || objectTypes.some((type) => !allowedObjectTypes.has(type))) {
+    throw new Error('The default ACL verifier received an unsupported object type filter.');
+  }
+  const objectTypeSql = [...new Set(objectTypes)].map((type) => "'" + type + "'").join(', ');
+  const includeImplicitFunctionDefault = objectTypes.includes('f');
 
   const query = `
     WITH explicit_defaults AS (
@@ -303,8 +324,12 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
       CROSS JOIN LATERAL aclexplode(default_acl.defaclacl) AS acl
       LEFT JOIN pg_roles AS grantee_role ON grantee_role.oid = acl.grantee
       WHERE owner_role.rolname = 'postgres'
-        AND default_acl.defaclobjtype IN ('r', 'S', 'f')
-        AND (default_acl.defaclnamespace = 0 OR schema_row.nspname = 'public')
+        AND default_acl.defaclobjtype IN (${objectTypeSql})
+        AND (
+          default_acl.defaclnamespace = 0
+          OR schema_row.nspname = 'public'
+          OR ${includeImplicitFunctionDefault ? "default_acl.defaclobjtype = 'f'" : 'FALSE'}
+        )
       GROUP BY
         default_acl.defaclobjtype,
         schema_row.nspname,
@@ -330,6 +355,7 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
       SELECT '<global>|function|PUBLIC|EXECUTE' AS violation
       FROM pg_roles AS owner_role
       WHERE owner_role.rolname = 'postgres'
+        AND ${includeImplicitFunctionDefault ? 'TRUE' : 'FALSE'}
         AND NOT EXISTS (
           SELECT 1
           FROM pg_default_acl AS global_function_acl
@@ -369,7 +395,7 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
     .filter(Boolean);
   if (violations.length > 0) {
     throw new Error(
-      'Unsafe postgres-owned global/public default table, sequence or function ACLs grant privileges to PUBLIC or a role inherited by anon/authenticated: '
+      'Unsafe postgres-owned global/public table or sequence defaults, or schema-specific function defaults, grant privileges to PUBLIC or a role inherited by anon/authenticated: '
         + violations.join('; '),
     );
   }
@@ -429,17 +455,7 @@ function migrationDiff(sourceCommit) {
   return String(diff.stdout || '').split('\n').map((path) => path.trim()).filter(Boolean);
 }
 
-function main() {
-  const databaseUrl = process.env.SUPABASE_DB_URL;
-  const allowedRef = process.env.EAH_QA_ALLOWED_PROJECT_REF;
-  const projectRef = validateQaDatabaseTarget(databaseUrl, allowedRef);
-  if (projectRef !== EAH_QA_PROJECT_REF || allowedRef !== EAH_QA_PROJECT_REF) {
-    throw new Error('The QA schema baseline verifier accepts only the approved EAH QA project ref.');
-  }
-
-  // Verify the live ACL state independently of the evidence manifest, before any DDL.
-  verifyQaDefaultAcl({ databaseUrl });
-
+function loadVerifiedQaBaseline(databaseUrl, projectRef) {
   const manifestBytes = readRepositoryFile('web/supabase/qa-baseline/manifest.json');
   let manifest;
   try {
@@ -468,12 +484,72 @@ function main() {
     trackedSqlFiles: trackedMigrationSqlFiles(),
     migrationChangesSinceBaseline: migrationDiff(manifest.source_commit),
   });
+  return { manifest, result };
+}
 
-  process.stdout.write('Canonical EAH QA schema baseline verified.\n');
-  process.stdout.write('QA project: ' + result.projectRef + '\n');
-  process.stdout.write('PostgreSQL major version: ' + result.postgresMajorVersion + '\n');
-  process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\n');
-  process.stdout.write('Pinned migration files: ' + result.migrationCount + '\n');
+export function applyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
+  if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
+    throw new Error('A verified QA database URL is required to apply default ACLs.');
+  }
+  const projectRef = validateQaDatabaseTarget(databaseUrl, EAH_QA_PROJECT_REF);
+  if (projectRef !== EAH_QA_PROJECT_REF) {
+    throw new Error('The QA ACL bootstrap accepts only the exact isolated EAH QA project.');
+  }
+
+  // Recovery, canonical schema, migration inventory, external manifest hash and
+  // ACL review evidence must all be VERIFIED before any write.
+  loadVerifiedQaBaseline(databaseUrl, projectRef);
+
+  // The bootstrap changes only table/sequence defaults. Reject unsafe function
+  // defaults first; global PUBLIC EXECUTE is not changed by this file.
+  verifyQaDefaultAcl({ databaseUrl, runPsql, objectTypes: ['f'] });
+
+  const aclPath = resolve(ROOT, DEFAULT_ACL_FILE);
+  process.stdout.write('Applying the pinned QA public table/sequence default ACL baseline.\\n');
+  const result = runPsql('psql', [
+    '--no-psqlrc',
+    '--set=ON_ERROR_STOP=1',
+    '--dbname',
+    databaseUrl,
+    '--file',
+    aclPath,
+  ], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
+  });
+  if (result?.error || result?.status !== 0) {
+    throw new Error('Failed to apply the pinned QA public table/sequence default ACL baseline.');
+  }
+
+  verifyQaDefaultAcl({ databaseUrl, runPsql });
+  return { applied: true, projectRef };
+}
+
+function main() {
+  const databaseUrl = process.env.SUPABASE_DB_URL;
+  const allowedRef = process.env.EAH_QA_ALLOWED_PROJECT_REF;
+  const projectRef = validateQaDatabaseTarget(databaseUrl, allowedRef);
+  if (projectRef !== EAH_QA_PROJECT_REF || allowedRef !== EAH_QA_PROJECT_REF) {
+    throw new Error('The QA schema baseline verifier accepts only the approved EAH QA project ref.');
+  }
+
+  if (process.argv.includes('--apply-default-acl')) {
+    const aclResult = applyQaDefaultAcl({ databaseUrl });
+    process.stdout.write('Pinned QA public table/sequence default ACL baseline applied and verified.\\n');
+    process.stdout.write('QA project: ' + aclResult.projectRef + '\\n');
+    return;
+  }
+
+  const { manifest, result } = loadVerifiedQaBaseline(databaseUrl, projectRef);
+  verifyQaDefaultAcl({ databaseUrl });
+
+  process.stdout.write('Canonical EAH QA schema baseline verified.\\n');
+  process.stdout.write('QA project: ' + result.projectRef + '\\n');
+  process.stdout.write('PostgreSQL major version: ' + result.postgresMajorVersion + '\\n');
+  process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\\n');
+  process.stdout.write('Pinned migration files: ' + result.migrationCount + '\\n');
+  process.stdout.write('Pinned ACL SQL SHA-256: ' + result.defaultAclSha256 + '\\n');
   if (process.argv.includes('--apply-schema')) {
     applyQaSchema({ databaseUrl });
   }
