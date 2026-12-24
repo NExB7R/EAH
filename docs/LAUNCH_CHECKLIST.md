@@ -24,7 +24,7 @@
 - Function-default remediation remains blocked pending the caller-by-caller inventory in [issue #124](https://github.com/NExB7R/EAH/issues/124); do not blanket-revoke global `PUBLIC EXECUTE` or alter Supabase-managed Storage function grants.
 - Production `npmpiivmdksdirrumbmt` has real-user data and 104 recorded migrations; ten source migrations remain absent from its ledger. Preserve all existing records and objects. No Production SQL, cleanup or migration is authorized. Track one-by-one QA verification and migration-ledger reconciliation in [issue #128](https://github.com/NExB7R/EAH/issues/128); broader advisor findings remain in [issue #20](https://github.com/NExB7R/EAH/issues/20).
 - Netlify is detached; Vercel is the only intended host. Commercial eligibility and dashboard routing are unresolved. Git deployments remain disabled; no Preview or Production deployment/billing change occurred.
-- Function upload limits still conflict with EAH's image/attachment and voice paths; secure direct-upload architecture and protected Preview acceptance remain open.
+- Function upload limits still conflict with EAH's 5 MiB image/attachment and 10 MiB voice paths; secure direct-upload architecture and protected Preview acceptance remain open. Track the implementation in [issue #129](https://github.com/NExB7R/EAH/issues/129).
 
 - **Seasonal homepage integration is an open launch blocker:** the saved admin mode is not wired into the public resolver, admin links use `?season=` while homepage reads `campaignPreview`, and preview session checks cover only two of seven IDs. See [issue #126](https://github.com/NExB7R/EAH). `web/app/page.tsx` is protected by `docs/SACRED.md`; do not edit without explicit file-specific owner approval.
 
