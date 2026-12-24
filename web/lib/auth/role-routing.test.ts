@@ -74,8 +74,11 @@ describe('post-auth redirect integration', () => {
   it('uses the safe local destination for both successful login and signup', () => {
     const actionsSource = readFileSync(new URL('../../app/auth/actions.ts', import.meta.url), 'utf8')
     const safeRedirects =
-      actionsSource.match(/redirect:\s*getSafePostAuthRedirect\(str\(formData,\s*'next'\)\)/g) ?? []
+      actionsSource.match(/getSafePostAuthRedirect\(str\(formData,\s*'next'\)\)/g) ?? []
 
     expect(safeRedirects).toHaveLength(2)
+    expect(actionsSource).toContain(
+      "redirect: signUpData.session ? getSafePostAuthRedirect(str(formData, 'next')) : '/',",
+    )
   })
 })
