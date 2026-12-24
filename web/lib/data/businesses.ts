@@ -19,7 +19,8 @@ import {
   QA_DISCOVERY_CACHE_VARIANT,
 } from './published-business-pool'
 import { disableQaPreviewBusinessActions } from './qa-preview-safety'
-import { toPublicBusiness } from './public-business'
+import { toPublicBusiness, type PublicBusiness } from './public-business'
+export type { PublicBusiness } from './public-business'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Data Fetching Layer
@@ -88,26 +89,6 @@ export type Business = {
   created_at: string
   updated_at: string
 }
-
-export type PublicBusiness = Omit<
-  Business,
-  | 'owner_profile_id'
-  | 'verified_at'
-  | 'trust_score'
-  | 'trust_tier'
-  | 'velocity_score'
-  | 'engagement_score'
-  | 'diversity_score'
-  | 'featured_order'
-  | 'featured_until'
-  | 'featured_pin'
-  | 'new_until'
-  | 'open_now_override'
-  | 'accepts_online_orders'
-  | 'response_time_avg_seconds'
-  | 'response_rate'
-  | 'last_activity_at'
->
 
 // ═══════════════════════════════════════════════════════════
 // Helpers

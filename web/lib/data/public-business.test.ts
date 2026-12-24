@@ -94,6 +94,7 @@ describe('toPublicBusiness', () => {
       successful_orders: 18,
       rating_avg: 4.8,
       rating_count: 24,
+      successful_orders: 18,
     })
   })
 
@@ -117,6 +118,18 @@ describe('toPublicBusiness', () => {
     expect(rejected.custom_business_type).toBeNull()
     expect(approved.business_type_status).toBe('approved')
     expect(approved.custom_business_type).toBe('مخبز')
+  })
+ 
+  it('drops unknown future fields instead of serializing them by default', () => {
+    const source = {
+      ...createBusiness(),
+      future_internal_token: 'must-not-leak',
+    } as Business & { future_internal_token: string }
+
+    const result = toPublicBusiness(source)
+
+    expect(result).not.toHaveProperty('future_internal_token')
+    expect(result.successful_orders).toBe(18)
   })
 
   it('does not mutate the server-side source object', () => {

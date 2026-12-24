@@ -12,4 +12,5 @@ export {
   getAdminQaPreviewBusinesses,
   getAdminQaPreviewOffers,
 } from './businesses'
-export type { Business, Offer, PublicBusiness } from './businesses'
+export type { Business, Offer } from './businesses'
+export type { PublicBusiness } from './public-business'

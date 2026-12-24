@@ -1,36 +1,51 @@
-import type { Business, PublicBusiness } from './businesses'
+import type { Business } from './businesses'
+
+const PUBLIC_BUSINESS_FIELDS = [
+  'id',
+  'slug',
+  'name',
+  'business_type',
+  'custom_business_type',
+  'business_type_status',
+  'subcategory',
+  'description',
+  'hook',
+  'area',
+  'city',
+  'address_text',
+  'map_url',
+  'cover_image_url',
+  'logo_url',
+  'is_open',
+  'is_featured',
+  'is_verified',
+  'is_new_project',
+  'is_opportunity',
+  'opportunity_until',
+  'opportunity_note',
+  'successful_orders',
+  'working_hours',
+  'accepts_whatsapp_orders',
+  'accepts_orders',
+  'orders_enabled',
+  'branches_count',
+  'offers_count',
+  'rating_avg',
+  'rating_count',
+  'location',
+  'created_at',
+  'updated_at',
+] as const satisfies readonly (keyof Business)[]
+
+export type PublicBusiness = Pick<Business, (typeof PUBLIC_BUSINESS_FIELDS)[number]>
 
 /**
- * Only this projection may cross into public browser components.
- * Ranking and publication controls are consumed before this function runs.
- */
-const PRIVATE_BUSINESS_FIELDS = new Set<string>([
-  'owner_profile_id',
-  'verified_at',
-  'trust_score',
-  'trust_tier',
-  'trust_updated_at',
-  'velocity_score',
-  'engagement_score',
-  'diversity_score',
-  'featured_order',
-  'featured_until',
-  'featured_pin',
-  'new_until',
-  'open_now_override',
-  'accepts_online_orders',
-  'response_time_avg_seconds',
-  'response_rate',
-  'last_activity_at',
-])
-
-/**
- * Only this projection may cross into public browser components.
- * Ranking and publication controls are consumed before this function runs.
+ * Public business DTO is an explicit allowlist. New fields remain private by
+ * default; discovery ranking and publication controls are consumed on the server.
  */
 export function toPublicBusiness(business: Business): PublicBusiness {
   const publicFields = Object.fromEntries(
-    Object.entries(business).filter(([key]) => !PRIVATE_BUSINESS_FIELDS.has(key)),
+    PUBLIC_BUSINESS_FIELDS.map((key) => [key, business[key]]),
   ) as unknown as PublicBusiness
 
   const hasApprovedCustomType = business.business_type_status === 'approved'
