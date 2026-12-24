@@ -362,7 +362,9 @@ The precise live distinction is recorded above: accept already checks pending bu
 - Server-side signature/MIME validation, admin/merchant ownership/auth, rate limits, Cloudinary signing, media compare-and-set/persistence checks remain unchanged. Remote-image URL ingestion retains its independent server-to-server 5 MiB limit.
 - CI on source commit a7a81c4a5385d29adcb9f152105b9342eafac690: Quality Gate PASS (147 Vitest files / 838 tests), Playwright Public UI Smoke 23/23 PASS, CodeQL/Invariants/Context Map PASS.
 - No real Vercel Preview was deployed, so runtime upload and delivery remain unverified.
-- Order attachments (5 MiB), comment images (5 MiB) and AI transcription/voice (up to 10 MiB) remain above the request cap and are separate open blockers. Do not assume this mitigation covers them.
+- Order attachments (5 MiB) and comment images (5 MiB) remain above the 4.5 MiB request cap and require the separate provider-neutral signed direct-upload design in issue #129.
+- AI transcription/voice previously allowed a 10 MiB file and an 11 MiB multipart request. PR #146 proposes a source-level mitigation: reject full requests above 4 MiB and audio Blobs above 3.75 MiB in both the browser and server route. This PR is **not yet merged**, and the change has not been exercised in a protected Vercel Preview; do not mark Whisper runtime compatibility resolved until that acceptance passes.
+- Order attachments and comment images are not covered by PR #146.
 
 ---
 
