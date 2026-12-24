@@ -258,7 +258,7 @@ test('requires every source file marked apply to appear in the ordered bootstrap
   fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
   fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
   fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
-  fixture.trackedSqlFiles = [MIGRATION_PATH, secondPath];
+  fixture.trackedSqlFiles = [MIGRATION_PATH, CHAT_LOCK_MIGRATION_PATH, secondPath];
   const originalRead = fixture.readFile;
   fixture.readFile = (path) => path === secondPath ? secondBytes : originalRead(path);
   assert.throws(() => validateQaSchemaBaseline(fixture), /omits a source file classified as apply/);
@@ -334,7 +334,7 @@ test('applies migrations in the exact pinned manifest order without shell interp
   });
 
   assert.equal(calls.length, 3);
-  assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql']);
+  assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql', 'psql']);
   assert.deepEqual(calls.map(({ args }) => args[args.indexOf('--file') + 1].split('/').slice(-1)[0]), [
     '20261029000000_first.sql',
     '20261222160000_restrict_order_requests_to_validated_server_writes.sql',
