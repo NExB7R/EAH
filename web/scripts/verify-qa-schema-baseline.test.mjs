@@ -287,6 +287,53 @@ test('requires tracked restore and ACL evidence files', () => {
   assert.throws(() => validateQaSchemaBaseline(fixture), /evidence file is missing/);
 });
 
+test('rejects public default table privileges for browser roles or PUBLIC', () => {
+  for (const row of [
+    'public|anon|DELETE,INSERT,SELECT',
+    'public|authenticated|UPDATE',
+    'public|PUBLIC|SELECT',
+    '<global>|anon|SELECT',
+  ]) {
+    assert.throws(
+      () => verifyQaDefaultAcl({
+        databaseUrl: 'postgresql://qa.example.invalid/database',
+        runPsql: () => ({ status: 0, error: null, stdout: row + '\\n' }),
+      }),
+      /Unsafe postgres-owned global\\/public default table ACLs/,
+    );
+  }
+});
+
+test('accepts clean browser-facing default table ACLs and preserves the server-only service role', () => {
+  const calls = [];
+  const result = verifyQaDefaultAcl({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0, error: null, stdout: '' };
+    },
+  });
+
+  assert.deepEqual(result, { safe: true });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].command, 'psql');
+  assert.ok(calls[0].args.includes('--tuples-only'));
+  assert.ok(calls[0].args.includes('--set=ON_ERROR_STOP=1'));
+  assert.ok(calls[0].args.includes('--command'));
+  assert.equal(calls[0].args[calls[0].args.indexOf('--dbname') + 1], 'postgresql://qa.example.invalid/database');
+  assert.equal(calls[0].options.encoding, 'utf8');
+});
+
+test('fails closed when the live default ACL query cannot be read', () => {
+  assert.throws(
+    () => verifyQaDefaultAcl({
+      databaseUrl: 'postgresql://qa.example.invalid/database',
+      runPsql: () => ({ status: 1, error: null, stdout: '' }),
+    }),
+    /Could not verify live PostgreSQL default table ACLs/,
+  );
+});
+
 test('applies the fixed canonical QA schema path with psql failure-on-error', () => {
   const calls = [];
   applyQaSchema({
