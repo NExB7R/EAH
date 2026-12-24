@@ -62,7 +62,7 @@ Do not change `supabase_admin` defaults. Supabase manages that role's internal d
 
 ## 4. Independent read-only verification
 
-After the approved correction, run the same catalog inspection independently. The query must return **zero rows** for postgres-owned global or `public` default table ACL entries granted to `PUBLIC`, `anon` or `authenticated`.
+After the approved correction, run the same catalog inspection independently. The query must return **zero rows** for postgres-owned global or `public` default table ACL entries granted directly to `PUBLIC`, `anon` or `authenticated`, or inherited through a role that either browser role can assume.
 
 ```sql
 SELECT
@@ -81,6 +81,8 @@ WHERE owner_role.rolname = 'postgres'
   AND (
     acl.grantee = 0
     OR grantee_role.rolname IN ('anon', 'authenticated')
+    OR pg_has_role('anon', acl.grantee, 'USAGE')
+    OR pg_has_role('authenticated', acl.grantee, 'USAGE')
   )
 GROUP BY 1, 2, 3
 ORDER BY 1, 3;
