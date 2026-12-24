@@ -299,7 +299,7 @@ test('rejects public default table privileges for browser roles or PUBLIC', () =
         databaseUrl: 'postgresql://qa.example.invalid/database',
         runPsql: () => ({ status: 0, error: null, stdout: row + '\\n' }),
       }),
-      /Unsafe postgres-owned global\\/public default table ACLs/,
+      /Unsafe postgres-owned/,
     );
   }
 });

@@ -325,7 +325,7 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
   }
 
   const violations = String(result.stdout || '')
-    .split(/\\r?\\n/)
+    .split(/\r?\n/)
     .map((row) => row.trim())
     .filter(Boolean);
   if (violations.length > 0) {
@@ -397,6 +397,9 @@ function main() {
   if (projectRef !== EAH_QA_PROJECT_REF || allowedRef !== EAH_QA_PROJECT_REF) {
     throw new Error('The QA schema baseline verifier accepts only the approved EAH QA project ref.');
   }
+
+  // Verify the live ACL state independently of the evidence manifest, before any DDL.
+  verifyQaDefaultAcl({ databaseUrl });
 
   const manifestBytes = readRepositoryFile('web/supabase/qa-baseline/manifest.json');
   let manifest;
