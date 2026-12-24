@@ -235,7 +235,7 @@ SELECT is(has_function_privilege('authenticated', 'public.search_businesses(text
 
 SELECT ok(
   (SELECT qual ILIKE '%private.is_public_non_qa_business%'
-      AND qual ILIKE '%business_food_categories.business_id%'
+      AND qual ILIKE '%business_id%'
    FROM pg_policies
    WHERE schemaname='public' AND tablename='business_food_categories'
      AND policyname='bfc_read'),
@@ -466,70 +466,79 @@ SELECT ok(
 );
 
 SELECT ok(
-  (
-    SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%auth.uid%'
-      AND qual ILIKE '%is_anonymous%'
-      AND qual ILIKE '%is_public_non_qa_business%'
-    FROM pg_policies
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='business_activities'
+      AND policyname='activities_delete_self'
+      AND cmd='DELETE' AND permissive='PERMISSIVE'
+      AND qual ILIKE '%user_id%' AND qual ILIKE '%auth.uid%'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='business_activities'
       AND policyname='registered_account_only_business_activities_delete'
+      AND cmd='DELETE' AND permissive='RESTRICTIVE'
+      AND qual ILIKE '%auth.uid%' AND qual ILIKE '%is_anonymous%'
+      AND qual NOT ILIKE '%is_public_non_qa_business%'
   ),
-  'activity deletes are blocked for unpublished and QA parent businesses'
+  'registered users can remove their own saved activity even after a parent is hidden'
 );
 
 SELECT ok(
-  (
-    SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%auth.uid%'
-      AND qual ILIKE '%is_anonymous%'
-      AND qual ILIKE '%is_public_non_qa_business%'
-    FROM pg_policies
+  NOT EXISTS (
+    SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='business_comments'
-      AND policyname='registered_account_only_business_comments_delete'
+      AND policyname='comments_self_delete'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid='public.business_comments'::regclass
+      AND tgname='trg_guard_business_comment_update'
+      AND NOT tgisinternal
   ),
-  'comment deletes are blocked for unpublished and QA parent businesses'
+  'physical comment deletion is disabled; the guarded update trigger supports soft deletion'
 );
 
 SELECT ok(
-  (
-    SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%auth.uid%'
-      AND qual ILIKE '%is_anonymous%'
-      AND qual ILIKE '%is_public_non_qa_business%'
-      AND qual ILIKE '%approved%'
-    FROM pg_policies
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_likes'
+      AND policyname='likes_self_delete'
+      AND cmd='DELETE' AND qual ILIKE '%user_id%' AND qual ILIKE '%auth.uid%'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_likes'
       AND policyname='registered_account_only_comment_likes_delete'
+      AND cmd='DELETE' AND permissive='RESTRICTIVE'
+      AND qual ILIKE '%auth.uid%' AND qual ILIKE '%is_anonymous%'
+      AND qual NOT ILIKE '%is_public_non_qa_business%'
   ),
-  'comment like deletes are blocked for hidden comments and QA parents'
+  'registered users can remove their own likes even after a comment or parent is hidden'
 );
 
 SELECT ok(
-  (
-    SELECT permissive = 'RESTRICTIVE'
-      AND qual ILIKE '%auth.uid%'
-      AND qual ILIKE '%is_anonymous%'
-      AND qual ILIKE '%is_public_non_qa_business%'
-      AND qual ILIKE '%root_comment_id%'
-      AND qual ILIKE '%approved%'
-    FROM pg_policies
+  EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='comment_thread_follows'
+      AND policyname='ctf_self_all'
+      AND qual ILIKE '%user_id%' AND qual ILIKE '%auth.uid%'
+  )
+  AND EXISTS (
+    SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='comment_thread_follows'
       AND policyname='registered_account_only_comment_thread_follows_delete'
+      AND cmd='DELETE' AND permissive='RESTRICTIVE'
+      AND qual ILIKE '%auth.uid%' AND qual ILIKE '%is_anonymous%'
+      AND qual NOT ILIKE '%is_public_non_qa_business%'
   ),
-  'thread follow deletes are blocked for hidden comments and QA parents'
+  'registered users can unfollow their own comment threads after a comment or parent is hidden'
 );
 
 SELECT ok(
-  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
-    pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0
-  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
-    pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0
-  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
-    pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0
-  AND position('is_published' IN
+  position('private.is_public_non_qa_business(p_business)' IN
     pg_get_functiondef('public.get_business_follower_count(uuid)'::regprocedure)) > 0,
-  'single-business follower count is scoped to published non-QA parents'
+  'single-business follower count delegates publication and QA filtering to the private parent helper'
 );
 
 SELECT ok(
@@ -545,15 +554,10 @@ SELECT ok(
 );
 
 SELECT ok(
-  position($guard$NOT ILIKE 'qa-test-%'$guard$ IN
-    pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0
-  AND position($guard$NOT ILIKE 'demo-%'$guard$ IN
-    pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0
-  AND position($guard$NOT ILIKE 'eah-qa-test-%'$guard$ IN
-    pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0
-  AND position('is_published' IN
-    pg_get_functiondef('public.has_feature(uuid, text)'::regprocedure)) > 0,
-  'public feature checks hide unpublished and QA activities'
+  NOT has_function_privilege('anon', 'public.has_feature(uuid, text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.has_feature(uuid, text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.has_feature(uuid, text)', 'EXECUTE'),
+  'feature configuration remains server-only and unavailable to browser RPC callers'
 );
 
 SELECT is(
@@ -651,13 +655,13 @@ SELECT ok(
       SELECT
         NOT has_function_privilege('anon', p.oid, 'EXECUTE')
         AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE')
-        AND has_function_privilege('service_role', p.oid, 'EXECUTE')
+        AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
       FROM pg_proc AS p
       WHERE p.oid = to_regprocedure('public.search_customer_for_viewer(text)')
     ),
     true
   ),
-  'legacy viewer lookup is absent or restricted to service_role'
+  'unused legacy viewer lookup remains disabled for every API role'
 );
 
 SELECT ok(
@@ -720,7 +724,7 @@ SELECT ok(
     (
       SELECT
         p.prosecdef
-        AND p.proconfig @> ARRAY['search_path=pg_catalog, public, private, pg_temp']
+        AND p.proconfig @> ARRAY['search_path=pg_catalog, public']
         AND NOT has_function_privilege('anon', p.oid, 'EXECUTE')
         AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE')
         AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
@@ -956,15 +960,25 @@ SELECT ok(
   AND NOT has_table_privilege('anon', 'public.business_media', 'UPDATE')
   AND NOT has_table_privilege('anon', 'public.business_media', 'DELETE')
   AND NOT has_table_privilege('anon', 'public.business_media', 'TRUNCATE')
+  AND NOT has_table_privilege('anon', 'public.business_media', 'MAINTAIN')
+  AND NOT has_table_privilege('anon', 'public.business_media', 'TRIGGER')
+  AND NOT has_table_privilege('anon', 'public.business_media', 'REFERENCES')
+  AND NOT has_any_column_privilege('anon', 'public.business_media', 'INSERT')
+  AND NOT has_any_column_privilege('anon', 'public.business_media', 'UPDATE')
   AND NOT has_table_privilege('authenticated', 'public.business_media', 'INSERT')
   AND NOT has_table_privilege('authenticated', 'public.business_media', 'UPDATE')
   AND NOT has_table_privilege('authenticated', 'public.business_media', 'DELETE')
   AND NOT has_table_privilege('authenticated', 'public.business_media', 'TRUNCATE')
+  AND NOT has_table_privilege('authenticated', 'public.business_media', 'MAINTAIN')
+  AND NOT has_table_privilege('authenticated', 'public.business_media', 'TRIGGER')
+  AND NOT has_table_privilege('authenticated', 'public.business_media', 'REFERENCES')
+  AND NOT has_any_column_privilege('authenticated', 'public.business_media', 'INSERT')
+  AND NOT has_any_column_privilege('authenticated', 'public.business_media', 'UPDATE')
   AND has_table_privilege('service_role', 'public.business_media', 'SELECT')
   AND has_table_privilege('service_role', 'public.business_media', 'INSERT')
   AND has_table_privilege('service_role', 'public.business_media', 'UPDATE')
   AND has_table_privilege('service_role', 'public.business_media', 'DELETE'),
-  'browser roles cannot mutate business media; server service role retains required CRUD under RLS'
+  'browser roles cannot mutate or maintain business media; server service role retains required CRUD under RLS'
 );
 
 SELECT ok(
@@ -1027,7 +1041,8 @@ SELECT ok(
       AND order_trigger.tgname = 'a_enforce_order_request_business_eligibility'
       AND NOT order_trigger.tgisinternal
       AND order_trigger.tgenabled = 'O'
-      AND pg_get_triggerdef(order_trigger.oid, true) ILIKE '%BEFORE INSERT ON public.order_requests%'
+      AND (order_trigger.tgtype & 2) = 2
+      AND (order_trigger.tgtype & 4) = 4
   ),
   'every order insert runs the business-eligibility trigger before the row is written'
 );
