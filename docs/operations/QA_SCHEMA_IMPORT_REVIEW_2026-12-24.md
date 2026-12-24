@@ -27,8 +27,19 @@ This is a schema-only import, not a verified full-database restore to a disposab
 - Server-only table read grants: 14/14 passed.
 - Legacy SECURITY DEFINER RPC lockdown: 30/30 passed.
 - Public child privacy: 29/30; the remaining assertion expected a drafted site-design row although clean QA has no fixture data.
-- The 114-assertion security boundary catalog showed 19 failures in the current state. They include stale expectations around helper delegation, user self-removal after a parent is hidden, soft-deleted comments, disabled legacy RPCs and trigger formatting, plus real gaps in default ACLs, review/promo RPC guards, comment update validation and business-media uniqueness/grants.
-- The comment-parent guard is absent. Home-footer ad slot/pricing is not configured. Atomic subscription approval/trial/expiry RPCs are absent and the real system plan catalog is empty.
+- The 114-assertion security boundary catalog initially showed 19 failures. After aligning stale assertions with current policy contracts and rerunning every assertion read-only inside a rolled-back transaction, **10 failures remain**:
+  - #3 and #4: existing public-table grants still give anon/authenticated elevated MAINTAIN, TRUNCATE, TRIGGER or REFERENCES privileges.
+  - #5: postgres default table ACL still grants privileges to browser roles/PUBLIC.
+  - #6: service_role future-table defaults include MAINTAIN/REFERENCES/TRIGGER/TRUNCATE beyond intended DML.
+  - #8: service_role future-sequence USAGE/SELECT/UPDATE defaults are missing.
+  - #51: comment soft-delete/update guard trigger is not installed.
+  - #64: request_promo_post does not yet enforce owner + published non-QA parent.
+  - #65: reply_to_review does not yet enforce an approved review on a published non-QA parent.
+  - #91: partial unique index for one published logo/cover per business/media type is absent.
+  - #92: business_media still has excessive browser table/column write privileges.
+  Exact breakdown: **5 ACL/default-ACL + 1 comment guard + 2 RPC guards + 2 business-media protections = 10**.
+- Updated public child privacy suite is **29/30**; only #7 fails because the comment guard trigger is genuinely absent. The clean-schema expectation for site_designs and the self-removal/soft-delete policy assertions now pass.
+- The comment-parent guard is absent. Home-footer ad slot/pricing is not configured. Atomic subscription approval/trial/expiry RPCs are absent and the real system plan catalog is empty. The staged subscription migration now refuses to proceed unless authentic Basic/Featured Monthly plan rows and a valid active/trial unique index are present.
 
 ## Source branch prepared, not applied
 
