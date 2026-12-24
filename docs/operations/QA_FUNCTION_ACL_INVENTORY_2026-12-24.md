@@ -3,7 +3,7 @@
 **Status:** READ-ONLY INVENTORY — NO ACL CHANGE AUTHORIZED  
 **Project:** `eah-qa` (`qtuiklyvlboazwcgyvoz`)  
 **Database:** PostgreSQL 17.12  
-**Active source checkpoint:** `develop` `7516b875bff794c153e9de03f998afbdf053d410`  
+**Active source checkpoint:** `develop` `cce8227601fd9e8084ce76d6781943115fe67ac3`  
 **Current documentation checkpoint:** `develop` `86a7990d611060c9ce64449c934aa23e2d163385`  
 **Related controls:** PR #114 (fail-closed pre-DDL guard), PR #117 (manual public table/sequence bootstrap), issue #124 (function/default-ACL caller inventory)
 
@@ -90,7 +90,7 @@ The `anon`, `authenticated` and `service_role` roles currently have USAGE on sch
 
 ## 4. EAH source-migration function candidates — not installed on QA
 
-The active source tree at checkpoint `7516b875bff794c153e9de03f998afbdf053d410` contains **32 canonical SQL migrations** under `web/supabase/migrations/`. A static scan of their function definitions identifies these **16 distinct signatures** (some are redefined by later migrations):
+The active source tree at source checkpoint `cce8227601fd9e8084ce76d6781943115fe67ac3` contains **31 canonical SQL migrations** under `web/supabase/migrations/`. A static scan of their function definitions identifies these **16 distinct signatures** (some are redefined by later migrations):
 
 | Function signature | SECURITY DEFINER | Source search_path | Source/caller note |
 |---|---:|---|---|
