@@ -2,8 +2,8 @@
 
 **NOT READY for the first real activity.**
 
-- **Release model — 24 December:** `main` is the stable Production source branch; `develop` is the QA/Preview integration branch. The `develop` branch was created from the current `main` after the latest source CI completed successfully. Feature/hotfix work must use PRs; do not push feature work directly to `main`.
-- **Vercel:** only intended host. Team `eah-74a0` remains Hobby; project is source-locked by `web/vercel.json`. No Preview is active. Intended Production Branch is `main`; `develop` alone may auto-deploy to Preview after all gates pass. Production deployment is manual from an approved `main` SHA.
+- **Release model — owner-approved 24 December:** `develop` is the QA integration branch; `main` is the stable Preview-only source; `production-release` is the intended Production source/Branch. Features merge into `develop`; after QA acceptance a reviewed `develop → main` PR updates Preview. A separate owner-approved `main → production-release` PR updates Production source.
+- **Vercel:** only intended host. Team `eah-74a0` remains Hobby; project is source-locked by `web/vercel.json`. No Preview is active. Intended Production Branch is `production-release`; `main` alone may auto-deploy to Preview after all gates pass. Production deployment is manual from an approved `production-release` SHA.
 - **GitHub verification:** latest source commit `afa6dac19ae825702ee6922717aa8dbe2089698f` passed Quality Gate, Public UI Smoke, CodeQL, Context Map, Full Git History Secret Scan and Invariants. Database security companion remains NOT RUN and RLS/pgTAP remains SKIPPED because QA has no app schema.
 - **Supabase QA:** `eah-qa` ref `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY but has zero public tables and zero migrations. The QA encrypted backup passed checksum verification; remote restore and canonical baseline remain NOT VERIFIED.
 - **Supabase Production:** ref `npmpiivmdksdirrumbmt`, 104 migrations applied. Preserve existing rows and objects; no production test, fake account, cleanup or migration is authorized.
@@ -20,8 +20,8 @@ See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA b
 # Hosting and release gates — current model (24 December 2026)
 
 - Vercel is the only intended host. The team remains Hobby; commercial eligibility is unresolved. No Preview or Production deployment is enabled.
-- `main` is the Production source branch; `develop` is the isolated QA/Preview integration branch. Feature and bugfix PRs target `develop`; approved `develop → main` PRs are the release path. Production deployment remains manual from an exact approved SHA.
-- `web/vercel.json` keeps Git deployments globally disabled. Before Preview, set Dashboard Production Branch to `main`, verify Root Directory `web/`, SSO and environment scopes, and enable `develop` only via the branch-specific deployment rule.
+- `develop` is QA integration; `main` is stable Preview-only source; `production-release` is Production source. Feature/bugfix PRs target `develop`; approved `develop → main` PRs update Preview; separate owner-approved `main → production-release` PRs update Production source. Production deployment remains manual from an exact approved `production-release` SHA.
+- `web/vercel.json` keeps Git deployments globally disabled. Before Preview, set Dashboard Production Branch to `production-release`, verify Root Directory `web/`, SSO and environment scopes, and enable `main` only via the branch-specific deployment rule.
 - Supabase QA `qtuiklyvlboazwcgyvoz` is active but has zero application tables and migrations. Restore and clean-install baseline are NOT VERIFIED; RLS/pgTAP is SKIPPED. No migration or test write may target Production.
 - GitHub inventory on 24 December: `main` and `develop` are both unprotected and repository Rulesets are empty. The owner must enable PR/review/required-check protections; the connected tool does not expose a branch-protection write action.
 - The former hosting integration was removed from source and dependencies. Its account/site was not disabled by source cleanup; historical incidents remain archived.
@@ -93,8 +93,8 @@ See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA b
 ### 5. بيئة QA والإطلاق
 
 - [ ] لا Preview لفرع `develop` قبل خطة Vercel المسموح بها تجاريًا أو موافقة مكتوبة، واستعادة QA، وإثبات المخطط الأساسي، وإصلاح الصلاحيات الافتراضية، واكتمال RLS/pgTAP.
-- [ ] Vercel Production Branch = `main`، وجذر المشروع `web/`، وSSO وحماية المعاينة مفعّلان.
-- [ ] بعد إغلاق البوابات فقط، اسمح بفرع `develop` وحده بالنشر Preview، مع إبقاء `main` يدويًا وكل الفروع الأخرى مستبعدة.
+- [ ] Vercel Production Branch = `production-release`، وجذر المشروع `web/`، وSSO وحماية المعاينة مفعّلان.
+- [ ] بعد إغلاق البوابات فقط، اسمح بفرع `main` وحده بالنشر Preview، مع إبقاء `develop` و`production-release` وكل الفروع الأخرى مستبعدة من النشر التلقائي.
 - [ ] راجع أسرار Preview وتأكد أنها تخص QA فقط. لا تنسخ Production URL أو Service Role إلى Preview.
 - [ ] اختبر الواجهة، رحلات الأدوار، الرفع، PWA وتنبيه التحديث على QA قبل اعتماد الإصدار.
 
