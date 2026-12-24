@@ -4,11 +4,11 @@
 
 ## Verified branch state
 
-- `develop`: `f1addfd3d069b2875e865f22c563b56e2fceb627` (QA integration; latest docs-only PR #163 after PRs #157/#159/#161). Owner confirmed the local checkout fast-forwarded cleanly to this exact SHA and is clean.
+- `develop`: `f7e9ae3abb886ff8dfbdf76f19fa8e66414b24e5` (QA integration; latest documentation-only catalog/release-evidence refresh after PR #163). Owner confirmed the local checkout fast-forwarded cleanly to this exact SHA and is clean.
 - `main`: `edd5a4f6f1356fb5b7703dcd1f3ec8ca7bd6f92e` (stable Preview source only).
 - `production-release`: `f92a5b50b627660ef4036adff4fec152583530bc` (intended Production source).
 - All three branches are unprotected; GitHub Rulesets inventory is empty. See [issue #102](https://github.com/NExB7R/EAH/issues/102).
-- `develop` is 42 commits ahead / 3 behind `main`; `main` is 3 commits ahead / 0 behind `production-release`. No automatic branch promotion. The source commit `efd32b1` passed Quality Gate, CodeQL, Invariants and Secret Scan; current docs-only `c5e1105` passed Full Git History Secret Scan.
+- `develop` is 43 commits ahead / 3 behind `main`; `main` is 3 commits ahead / 0 behind `production-release`. No automatic branch promotion. `develop` current tip `f7e9ae3a` is a documentation-only refresh; do not treat historical green CI runs as database-security evidence.
 
 ## Merged source work
 
@@ -22,11 +22,16 @@
 
 ## Current PR #151 — Draft, not ready to merge
 
-Current head: `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, base `develop` at `f1addfd3d069b2875e865f22c563b56e2fceb627`, 20 application/test files; 8 commits ahead / 0 behind after PRs #160 and #164 synchronized the feature branch with `develop`.
+Current head: `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, originally based on `develop` at `f1addfd3d069b2875e865f22c563b56e2fceb627`, 20 application/test files; now 8 commits ahead / 1 behind current `develop` (`f7e9ae3a`). Synchronize the documentation-only head change before further review.
 
 All five checks on exact head `dfa13d8` are SUCCESS: Quality Gate [51601986812](https://github.com/NExB7R/EAH/actions/runs/51601986812), CodeQL [51601986830](https://github.com/NExB7R/EAH/actions/runs/51601986830), Invariants [51601986869](https://github.com/NExB7R/EAH/actions/runs/51601986869), Secret Scan [51601986880](https://github.com/NExB7R/EAH/actions/runs/51601986880) and Public UI Smoke [51601986827](https://github.com/NExB7R/EAH/actions/runs/51601986827).
 
 Codex previously found a P1 legacy private-cache activation issue. The source contains the install-time non-deferrable privacy migration and regression tests; the P1 review thread is resolved on the prior reviewed head. Independent Codex re-review of current head is unavailable because the review usage limit was reached. Keep Draft pending independent review, protected QA Preview, signed-in role journeys and installed desktop/mobile PWA acceptance.
+
+## QA restore and database remediation pull requests
+
+- **PR #166 — OPEN, Draft:** guarded QA-only restore drill. Exact-head Quality Gate [51639092962](https://github.com/NExB7R/EAH/actions/runs/51639092962), CodeQL [51639092982](https://github.com/NExB7R/EAH/actions/runs/51639092982) and Invariants [51639092916](https://github.com/NExB7R/EAH/actions/runs/51639092916) succeeded. RLS/pgTAP and the database-security companion were SKIPPED; no restore dispatch or restore result exists. Before dispatch, the owner must explicitly approve temporary transfer of the QA database export to the ephemeral GitHub-hosted runner. See [PR #166](https://github.com/NExB7R/EAH/pull/166).
+- **PR #156 — OPEN, Draft, stale/non-mergeable:** seven staged QA remediation migrations are not approved for application. The branch is 52 commits ahead / 5 behind current `develop`; refresh and re-review only after restore and baseline provenance are established.
 
 ## Database, hosting and launch gates
 - **P0 — Production public read-policy drift:** a read-only audit found 50/50 `public.businesses` rows match QA/demo slug patterns and all 50 are published. `anon` has column-level SELECT on 41 columns; the live public RLS policy only checks `is_published = true` and omits the slug exclusions. The source fix `20261211120000_restrict_direct_business_reads_to_public_anon.sql` is not reflected in Production's migration ledger/live policy. The known search/follower RPCs filter these records, but direct table/Data API access remains open. Keep this as a P0 blocker; validate through QA first. Do not delete or modify the records.
@@ -38,7 +43,7 @@ Codex previously found a P1 legacy private-cache activation issue. The source co
 - Durable 5 MiB order/comment uploads need private signed direct upload ([issue #129](https://github.com/NExB7R/EAH/issues/129)). The last complete artifact inventory counted 734 unexpired `codeql-sarif-*` files; retain the other three artifacts ([issue #134](https://github.com/NExB7R/EAH/issues/134)).
 - Seasonal home integration remains open ([issue #126](https://github.com/NExB7R/EAH/issues/126)); `web/app/page.tsx` is protected by `docs/SACRED.md` and requires explicit file-specific owner approval.
 - No branch protections/rulesets, no Production deploy, no DB mutations, no secret/billing/DNS changes in this review.
-- The owner fast-forwarded local `develop` cleanly from `efd32b1a` to `f1addfd3`; `git status -sb` reports `## develop...origin/develop`, and no local modifications remain.
+- Owner-confirmed local sync: `develop` is at `f7e9ae3abb886ff8dfbdf76f19fa8e66414b24e5`; `git status -sb` reports `## develop...origin/develop`, and no local modifications remain.
 
 **Release rule:** no develop→main promotion, main→production-release promotion, Production deploy, database write or data cleanup until each corresponding QA/recovery/security/review gate and separate owner approval is complete.
 
