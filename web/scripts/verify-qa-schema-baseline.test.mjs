@@ -393,6 +393,29 @@ test('function-only ACL preflight ignores tables/sequences but checks implicit P
   assert.ok(!query.includes("default_acl.defaclobjtype IN ('r', 'S', 'f')"));
 });
 
+test('blocks function-only ACL preflight when a browser role has postgres-owned Storage defaults', () => {
+  let query = '';
+  assert.throws(
+    () => verifyQaDefaultAcl({
+      databaseUrl: 'postgresql://qa.example.invalid/database',
+      objectTypes: ['f'],
+      runPsql: (_command, args) => {
+        query = args[args.indexOf('--command') + 1];
+        return {
+          status: 0,
+          error: null,
+          stdout: 'storage|function|anon|EXECUTE',
+        };
+      },
+    }),
+    /Unsafe postgres-owned/,
+  );
+
+  // Function defaults are intentionally checked across schemas before the
+  // public table/sequence bootstrap, including Supabase-managed Storage.
+  assert.ok(query.includes("OR default_acl.defaclobjtype = 'f'"));
+});
+
 test('rejects unsupported default ACL object-type filters before psql', () => {
   let called = false;
   assert.throws(() => verifyQaDefaultAcl({
