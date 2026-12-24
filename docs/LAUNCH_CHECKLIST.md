@@ -13,9 +13,9 @@
 ## Exact source checks and current review targets
 
 - PR #114 merged the fail-closed, read-only QA ACL preflight into develop. Its merge SHA checks (Quality Gate, CodeQL, Invariants, Full Git History Secret Scan) all passed. This is a source guard, not a live ACL repair.
-- PR #121 is the sole current Draft for the signed-in Updates/PWA feature. Its exact-head Quality Gate, CodeQL, Invariants, Secret Scan and Public UI Smoke all passed; Codex review remains in progress. No merge until QA Preview and authenticated buyer/seller/admin plus installed-PWA journeys pass.
-- PR #117 is a Draft preparatory ACL proposal. Its first Quality Gate failure was a stale 111-vs-114 assertion guard, now corrected; current Quality Gate is still running. The branch contains no SQL applier/workflow step, the manifest is NOT_READY with null ACL hash, and function defaults remain unresolved. Do not merge it as an operational fix or dispatch QA DDL.
-- PRs #111 and #118 are closed duplicates superseded by #121. PRs #116 and #119 are stale documentation proposals; the current documentation refresh is proposed to develop.
+- PR #121 is the sole current Draft for the signed-in Updates/PWA feature. Its exact-head Quality Gate, CodeQL, Invariants, Secret Scan and Public UI Smoke all passed. Codex code review completed with no major issues; a separate security review was requested. No merge until QA Preview and authenticated buyer/seller/admin plus installed-PWA journeys pass.
+- PR #117 is a Draft QA ACL bootstrap proposal at head `a3ef0b835e4fcc6f7c17c4ec60352f50461485a6`. It includes a manual workflow applier but is fail-closed behind exact QA project, PG17, verified manifest/restore/schema/migration hashes and a function-only preflight. Manifest is `NOT_READY` with null hashes; observed function defaults remain unsafe and block the applier. The 111-vs-114 coverage guard and missing fixture constant were corrected. Quality Gate and CodeQL were still running at last check; Invariants and Secret Scan passed. Do not dispatch QA DDL or weaken the guard.
+- PRs #111 and #118 are closed duplicates superseded by #121. PRs #116 and #119 are closed stale documentation proposals; the current documentation refresh is PR #123 on develop.
 - Database/RLS checks skipped by CI are **NOT RUN**, never PASS.
 
 ## Database, hosting and runtime blockers
