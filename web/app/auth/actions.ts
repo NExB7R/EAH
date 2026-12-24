@@ -5,6 +5,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { getHashedIp } from '@/lib/auth/ip'
 import { signupSchema, loginSchema, toE164 } from '@/lib/validations/auth'
 import { authLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
+import { getSafePostAuthRedirect } from '@/lib/auth/role-routing'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Auth Server Actions
@@ -170,7 +171,7 @@ export async function signupAction(formData: FormData): Promise<AuthResult> {
     return { ok: false, error: 'حصلت مشكلة — جرب تاني' }
   }
 
-  return { ok: true, redirect: '/' }
+  return { ok: true, redirect: getSafePostAuthRedirect(str(formData, 'next')) }
 }
 
 // ═══════════════════════════════════════════════════════════
