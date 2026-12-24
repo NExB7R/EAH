@@ -2,6 +2,8 @@
 
 **Date:** 24 December 2026  
 **Decision:** `NO-GO` for public marketing launch  
+
+> **Historical snapshot — superseded by later 24 December evidence.** This report predates the discovery of the existing EAH application schema in QA and the current PR #166 isolated restore proposal. For the current verified state, use [SESSION_STATE.md](../SESSION_STATE.md), [LAUNCH_CHECKLIST.md](../LAUNCH_CHECKLIST.md), and [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md). In particular, the older statement below that QA had no EAH application schema is superseded; the schema exists, but its migration lineage and baseline remain unverified.  
 **Scope:** GitHub source and CI, Supabase project/catalog metadata, read-only PostgreSQL catalog queries, and Vercel project/deployment/environment metadata. No SQL writes, migrations, Auth/Storage mutations, secret decryption, deployment, billing, DNS or hosting-setting changes were performed.
 
 ## Executive status
