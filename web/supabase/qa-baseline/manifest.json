@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "status": "NOT_READY",
+  "project_ref": "qtuiklyvlboazwcgyvoz",
+  "postgres_major_version": 17,
+  "source_commit": null,
+  "migration_files": [],
+  "migration_inventory_sha256": null,
+  "source_inventory": [],
+  "source_inventory_sha256": null,
+  "schema_file": "schema.sql",
+  "schema_sha256": null,
+  "restore_drill": {
+    "status": "NOT_VERIFIED",
+    "target_type": "REMOTE_DISPOSABLE_POSTGRESQL_17",
+    "postgres_major_version": 17,
+    "verified_at": null,
+    "evidence_path": null
+  },
+  "default_acl_review": {
+    "status": "NOT_VERIFIED",
+    "verified_at": null,
+    "evidence_path": null
+  }
+}

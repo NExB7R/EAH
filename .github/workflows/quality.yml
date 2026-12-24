@@ -379,12 +379,14 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       EAH_QA_ALLOWED_PROJECT_REF: ${{ vars.EAH_QA_ALLOWED_PROJECT_REF }}
+      EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256: ${{ vars.EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256 }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Require the exact isolated QA database
         id: database_guard
@@ -410,69 +412,21 @@ jobs:
         if: steps.database_guard.outputs.database_available == 'true'
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
+      - name: Verify canonical QA schema baseline and recovery evidence (read-only)
+        if: steps.database_guard.outputs.database_available == 'true'
+        run: node scripts/verify-qa-schema-baseline.mjs
+
+      - name: Apply canonical QA schema from the verified manifest
+        if: steps.database_guard.outputs.database_available == 'true'
+        run: node scripts/verify-qa-schema-baseline.mjs --apply-schema
+
+      - name: Apply pinned QA migrations from the verified manifest
+        if: steps.database_guard.outputs.database_available == 'true'
+        run: node scripts/verify-qa-schema-baseline.mjs --apply-migrations
+
       - name: Enable pgTAP on test database
         if: steps.database_guard.outputs.database_available == 'true'
         run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions"
-
-      - name: Apply reviewed migrations to test database only
-        if: steps.database_guard.outputs.database_available == 'true'
-        working-directory: .
-        run: |
-          set -euo pipefail
-          for migration in \
-            docs/migrations/2026-10-29-admin-dashboard-rls-alignment.sql \
-            docs/migrations/2026-10-29-business-admin-access-policy.sql \
-            docs/migrations/2026-10-29-foreign-key-indexes.sql \
-            docs/migrations/2026-10-29-prelaunch-access-control.sql \
-            docs/migrations/2026-10-29-restore-rls-helper-execute.sql \
-            docs/migrations/2026-10-29-legacy-ads-rls-hardening.sql \
-            docs/migrations/2026-12-06-ads-insert-requires-merchant-role.sql \
-            docs/migrations/2026-11-01-contact-reveals-super-admin-only.sql \
-            docs/migrations/2026-10-30-registered-interaction-auth.sql \
-            docs/migrations/2026-10-30-registered-interaction-auth-expansion.sql \
-            docs/migrations/2026-10-30-comment-parent-integrity.sql \
-            docs/migrations/2026-10-30-business-branch-primary-unique.sql \
-            docs/migrations/2026-11-01-business-owner-single-activity.sql \
-            docs/migrations/2026-11-05-disable-ownerless-in-app-orders.sql \
-            docs/migrations/2026-11-02-admin-owner-rpc-server-only.sql \
-            docs/migrations/2026-10-29-business-media-image-sync.sql \
-            docs/migrations/2026-11-03-function-search-path-hardening.sql \
-            docs/migrations/2026-11-06-standing-system.sql \
-            docs/migrations/2026-11-06-autopilot-v2-severity.sql \
-            docs/migrations/2026-11-06-registered-interaction-rpc-hardening.sql \
-            docs/migrations/2026-11-20-can-interact-scope-authenticated-user.sql \
-            docs/migrations/2026-11-06-public-search-resource-guard.sql \
-            web/supabase/migrations/20261211095233_scope_public_child_resources_and_hide_site_design_drafts.sql \
-            docs/migrations/2026-12-02-public-business-qa-boundary.sql \
-            docs/migrations/2026-12-02-public-child-qa-boundary.sql \
-            docs/migrations/2026-12-02-public-search-definer-hardening.sql \
-            docs/migrations/2026-12-19-referral-summary-volatility.sql \
-            docs/migrations/2026-12-04-atomic-subscription-approval.sql \
-            docs/migrations/2026-12-05-profiles-self-only-read.sql \
-            docs/migrations/2026-11-11-phone-search.sql \
-            docs/migrations/2026-11-11-phone-search-v2.sql \
-            docs/migrations/2026-11-11-phone-search-v3-fix.sql \
-            docs/migrations/2026-11-11-phone-privacy-modes.sql \
-            docs/migrations/2026-11-11-phone-search-v4.sql \
-            docs/migrations/2026-11-11-phone-search-v5.sql \
-            docs/migrations/2026-11-11-phone-search-v6-part1.sql \
-            docs/migrations/2026-11-11-phone-search-v6-part2.sql \
-            docs/migrations/2026-12-05-phone-search-server-only-privacy.sql \
-            web/supabase/migrations/20261211113000_grant_server_reads_for_badges_and_standing_events.sql \
-            web/supabase/migrations/20261211114000_index_reviewed_foreign_key_columns.sql \
-            web/supabase/migrations/20261211115000_harden_start_chat_and_partner_invitation_transitions.sql \
-            web/supabase/migrations/20261211120000_restrict_direct_business_reads_to_public_anon.sql \
-            web/supabase/migrations/20261211121000_scope_branch_and_location_reads_to_public_businesses.sql \
-            web/supabase/migrations/20261216120000_make_promo_post_review_transition_idempotent.sql \
-            web/supabase/migrations/20261216121000_bound_merchant_business_report_period.sql \
-            web/supabase/migrations/20261216122000_make_chat_writes_rpc_only.sql \
-            web/supabase/migrations/20261216123000_make_start_chat_idempotent_under_concurrency.sql \
-            web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql \
-          do
-            echo "::group::Applying $migration to the isolated test database"
-            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
-            echo "::endgroup::"
-          done
 
       - name: Run RLS and admin policy regression tests
         if: steps.database_guard.outputs.database_available == 'true'
