@@ -1,5 +1,8 @@
 # QA PostgreSQL Function ACL Inventory — 24 December 2026
 
+> **HISTORICAL INVENTORY — SUPERSEDED FOR LIVE QA STATE.** This earlier snapshot says QA has no EAH application schema/functions; a newer read-only catalog query found a substantial EAH schema and 5 anon-/43 authenticated-executable public SECURITY DEFINER functions. The current default-function state still includes PostgreSQL's implicit global `PUBLIC EXECUTE` default plus explicit Storage-schema browser-role defaults. Use [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md) and [issue #124](https://github.com/NExB7R/EAH/issues/124) for current evidence. This historical inventory is retained for provenance and must not authorize any ACL action.
+
+
 **Status:** READ-ONLY INVENTORY — NO ACL CHANGE AUTHORIZED  
 **Project:** `eah-qa` (`qtuiklyvlboazwcgyvoz`)  
 **Database:** PostgreSQL 17.12  

@@ -1,3 +1,29 @@
+## 2026-12-24 — Follow-up QA ACL review: existing TRUNCATE and function defaults
+
+- After PR #157 merged as `0d674c9ffdd31a29c5deecad903af92059d0a1af`, a further read-only catalog query found that eight existing public tables grant both `anon` and `authenticated` effective `TRUNCATE`, `TRIGGER` and `MAINTAIN`: `ad_slot_pricing`, `area_requests`, `audit_events`, `customer_order_stats`, `order_reactions`, `phone_search_log`, `standing_events`, and `user_2fa`.
+- Aggregate-only counts for all eight tables were zero. RLS does not constrain SQL TRUNCATE. This is a confirmed DB privilege finding, not proof of a PostgREST HTTP exploit. Created issue #158 for per-object review; no ACL was changed.
+- Corrected the prior QA recheck wording about function defaults: absence of a global postgres-owned `pg_default_acl` function row means PostgreSQL's implicit global `PUBLIC EXECUTE` default remains; the explicit public-schema row does not cancel it. Storage also has schema-specific function defaults granting browser roles EXECUTE. Keep issue #124 open; do not change Supabase-managed Storage defaults or run blanket revokes.
+- Refreshed QA state documents and marked old ACL inventory notes as superseded. No QA/Production DDL/DML, ACL/RLS/Auth/Storage writes, migration, deploy, secret, billing, DNS or hosting-setting change occurred.
+
+## 2026-12-24 — Reconcile live QA schema and default-ACL state after develop sync
+
+- The owner fast-forwarded local `develop` cleanly to `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0`; the commit corrects one SQL string literal in the new `start_chat` migration. Push Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all succeeded.
+- Rechecked QA project `qtuiklyvlboazwcgyvoz` using read-only metadata, migration inventory, security checks and catalog/aggregate SELECTs. The database contains a substantial EAH schema in `public` and `private`, contrary to the prior session snapshot. The migration ledger table is absent and `list_migrations` is empty; the canonical manifest remains `NOT_READY`, and `schema.sql` is missing from source.
+- Aggregate counts were zero for businesses, profiles, offers, orders, chats, messages, reviews and business media; eight RLS-enabled tables with no policies also returned zero rows. This does not prove every relation is empty.
+- QA security inventory reports 5 anon-executable and 43 authenticated-executable public SECURITY DEFINER functions, plus 8 RLS tables without policies. Public function default EXECUTE is restricted to postgres, but public table defaults still grant MAINTAIN/TRIGGER/TRUNCATE to anon and authenticated; the current ACL guard would fail. Supabase-managed storage defaults were not changed.
+- The private schema has USAGE for anon/authenticated, but its actual PostgREST exposure was not established. The private HMAC-key table has no direct browser-role table grants. The live QA `start_chat` definition matches the corrected source body, but cannot establish complete migration lineage.
+- Updated the canonical session and launch status to classify QA as **schema-present but unbaselined**, not schema-empty. Required next gate is a controlled schema-only snapshot compared with a clean disposable PG17 source-migration replay. No QA/Production writes, migration execution, ACL changes, Auth/Storage writes, deployment, secret, billing, DNS or hosting changes occurred.
+
+## 2026-12-24 — Sync PWA updates branch after canonical state merge
+
+- The owner fast-forwarded the local `develop` checkout to `9e78f4942508f4f1369b7f67049280613857cc7b`; the reported working tree was clean. `main` and `production-release` were not changed.
+- PR #153 merged documentation-only state reconciliation into develop as `9e78f494`. It records the P0 Production direct-read policy gap and the owner's narrow private Hobby Preview exception.
+- PR #151's feature branch had become one commit behind develop after #153. Verified there was no overlap between the 20 PR #151 application/test files and the five PR #153 documentation files.
+- Created a two-parent merge commit `82e17842e2c7c91789df63c87f6d09c3d98e978b` on `feature/release-updates-pwa-latest-mainline` with current develop as the second parent; update used `expected_sha` and was non-force. PR #151 now compares **6 ahead / 0 behind** develop, still 20 application/test files.
+- On exact PR #151 head `82e1784`, Invariants and Full Git History Secret Scan are SUCCESS; Quality Gate, CodeQL and Public UI Smoke were IN_PROGRESS at the last check. The older 5/5 pass on `9863484` is not substituted for the new head.
+- The P1 Service Worker private-cache thread is resolved on current PR #151. The requested independent Codex re-review remains unavailable after the review usage limit; no exact-head Codex approval is claimed.
+- A fresh Vercel inventory confirms the private Hobby Preview exception is owner-approved but no deployment is ready: project `eah` remains `live=false`, Git deployments remain disabled, the latest deployment is an old ERROR, Preview is missing the QA-only Service Role key and Groq key, and Preview Cloudinary/Upstash/Turnstile/OpenRouter resource isolation remains unverified.
+- No deployment, secret read/decryption or mutation, Vercel setting, billing, DNS, Supabase write, branch promotion or Production operation occurred.
 ## 2026-12-24 — Confirm Production direct-read exposure of published QA/demo-named businesses (read-only)
 
 - A focused Production catalog review counted 50 rows in `public.businesses`; all 50 match `qa-test-%`, `eah-qa-test-%` or `demo-%`, and all 50 are `is_published = true`. The query returned counts only and did not fetch names, UUIDs, owners or row payloads.
