@@ -4,7 +4,7 @@
 
 ## Verified Git release model
 
-- `develop` = QA integration: `7516b875bff794c153e9de03f998afbdf053d410` (latest documentation-only checkpoint; latest source/tooling SHA is `cce8227601fd9e8084ce76d6781943115fe67ac3`).
+- `develop` = QA integration: `045f9b67e28b47bbe5c71f47a0976433fca50de9` (PR #132 CodeQL publication fix merged; latest post-merge source checks passed).
 - `main` = stable Vercel Preview-only source: `16c490a75eed93ee09743a6369a52dc2517c22c4`.
 - `production-release` = intended Vercel Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
 - Branch protections remain absent on all three long-lived branches. Owner configuration is tracked in [issue #102](https://github.com/NExB7R/EAH).
@@ -14,12 +14,13 @@
 
 - **PR #117 merged:** the QA-only ACL bootstrap is source-controlled and fail-closed. It changes defaults for future `public` tables/sequences only, preserving service-role DML/sequence access. It deliberately leaves function EXECUTE defaults unchanged; its function-only preflight and full postcondition prevent the table/sequence bootstrap from running while unsafe global/public function ACLs remain.
 - **Current QA manifest remains NOT_READY.** The restore drill, canonical schema, complete migration inventory, default-ACL review evidence and external manifest digest are not verified. The ACL applier will stop before `psql`; no ACL SQL or schema DDL was run.
-- **PR #121 remains Draft:** current head `12bc0640730cd33fbddfe8737ef79f694d30dd6d`, based on current develop. Quality Gate [51485142341](https://github.com/NExB7R/EAH/actions/runs/51485142341), CodeQL [51485142401](https://github.com/NExB7R/EAH/actions/runs/51485142401), Invariants [51485142355](https://github.com/NExB7R/EAH/actions/runs/51485142355), Secret Scan [51485142386](https://github.com/NExB7R/EAH/actions/runs/51485142386) and Public UI Smoke [51485142352](https://github.com/NExB7R/EAH/actions/runs/51485142352) all passed on the exact head. Codex code review completed with no major findings; security review has not posted a result. No merge until protected Preview and authenticated buyer/seller/admin plus installed-PWA acceptance pass.
-- **PRs #122 and #123 were closed, not merged**, by the owner; the corrected runbook and current launch-state docs are now recorded in documentation-only develop commit `7516b875bff794c153e9de03f998afbdf053d410`.
+- **PR #131 remains Draft:** current head `ddc8ff62648b31c896c7143b0c1718ee4ca385f1`, based on develop `86a7990d611060c9ce64449c934aa23e2d163385`. Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke all passed on the exact head. Codex review setup failed repeatedly; this is not a code finding or an approval. Keep Draft until a real security/code review, protected QA Preview and authenticated buyer/seller/admin plus installed-PWA acceptance pass. PR #121 is closed, not merged.
+- **PR #132 merged to develop:** CodeQL now uploads SARIF results into the permission-restricted GitHub Code Scanning interface (`Successfully uploaded results`; `Analysis upload status is complete`) and no new raw SARIF Actions artifact is created. On the merge SHA, Quality Gate, CodeQL, Invariants and Secret Scan all passed. Issue #21 stays open until the workflow reaches `main` through approved promotion.
 
 ## Database, hosting and runtime blockers
 
-- QA `eah-qa` (`qtuiklyvlboazwcgyvoz`) is ACTIVE_HEALTHY on PostgreSQL 17.12 but still has zero EAH application tables and migrations. Encrypted backup checksum passed; remote restore proof remains NOT VERIFIED. RLS/pgTAP has not run.
+- Legacy public SARIF cleanup: [issue #134](https://github.com/NExB7R/EAH/issues/134) tracks **734 unexpired `codeql-sarif-*` artifacts out of 737 total**. Delete only that prefix using the reviewed owner-controlled procedure; preserve the other three artifacts. No artifact was deleted by this work.
+- QA `eah-qa`
 - Read-only QA catalog: no global postgres function-default row (implicit PUBLIC EXECUTE remains); postgres schema-specific function defaults exist in `public` and `storage` with EXECUTE to browser roles. No private schema or EAH public/private functions currently exist; 24 Storage functions are owned by `supabase_storage_admin`, with three SECURITY DEFINER functions restricted. Other Storage functions show catalog EXECUTE and schema USAGE; this does not prove API exposure. Check Exposed Schemas and call paths first. See issue #124.
 - Function-default remediation remains blocked pending the caller-by-caller inventory in [issue #124](https://github.com/NExB7R/EAH/issues/124); do not blanket-revoke global `PUBLIC EXECUTE` or alter Supabase-managed Storage function grants.
 - Production `npmpiivmdksdirrumbmt` has real-user data and 104 recorded migrations; ten source migrations remain absent from its ledger. Preserve all existing records and objects. No Production SQL, cleanup or migration is authorized. Track one-by-one QA verification and migration-ledger reconciliation in [issue #128](https://github.com/NExB7R/EAH/issues/128); broader advisor findings remain in [issue #20](https://github.com/NExB7R/EAH/issues/20).
