@@ -4,23 +4,21 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import {
-  applyQaDefaultAcl,
   applyQaMigrations,
   applyQaSchema,
   EAH_QA_POSTGRES_MAJOR_VERSION,
   EAH_QA_PROJECT_REF,
   validateQaSchemaBaseline,
+  verifyQaDefaultAcl,
 } from './verify-qa-schema-baseline.mjs';
 
 const SOURCE_COMMIT = 'a'.repeat(40);
 const SCHEMA_PATH = 'web/supabase/qa-baseline/schema.sql';
-const DEFAULT_ACL_PATH = 'web/supabase/qa-baseline/public-default-acl.sql';
 const MIGRATION_PATH = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
 const CHAT_LOCK_MIGRATION_PATH = 'web/supabase/migrations/20261224120000_lock_business_parent_during_chat_creation.sql';
 const RESTORE_EVIDENCE = 'docs/operations/QA_RESTORE_DRILL_VERIFICATION.md';
 const ACL_EVIDENCE = 'docs/operations/QA_DEFAULT_ACL_VERIFICATION.md';
 const schemaBytes = Buffer.from('create schema if not exists public;\n');
-const defaultAclBytes = Buffer.from('begin;\\ncommit;\\n');
 const migrationBytes = Buffer.from('select 1;\n');
 const chatLockMigrationBytes = Buffer.from('select 2;\n');
 
@@ -38,7 +36,7 @@ function createFixture() {
     { path: CHAT_LOCK_MIGRATION_PATH, sha256: sha256(chatLockMigrationBytes), disposition: 'apply' },
   ];
   const manifest = {
-    schema_version: 2,
+    schema_version: 1,
     status: 'VERIFIED',
     project_ref: EAH_QA_PROJECT_REF,
     postgres_major_version: EAH_QA_POSTGRES_MAJOR_VERSION,
@@ -49,8 +47,6 @@ function createFixture() {
     source_inventory_sha256: sha256(JSON.stringify(sourceInventory)),
     schema_file: 'schema.sql',
     schema_sha256: sha256(schemaBytes),
-    default_acl_file: 'public-default-acl.sql',
-    default_acl_sha256: sha256(defaultAclBytes),
     restore_drill: {
       status: 'VERIFIED',
       target_type: 'REMOTE_DISPOSABLE_POSTGRESQL_17',
@@ -67,7 +63,6 @@ function createFixture() {
   const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
   const files = new Map([
     [SCHEMA_PATH, schemaBytes],
-    [DEFAULT_ACL_PATH, defaultAclBytes],
     [MIGRATION_PATH, migrationBytes],
     [CHAT_LOCK_MIGRATION_PATH, chatLockMigrationBytes],
   ]);
@@ -85,16 +80,14 @@ function createFixture() {
   };
 }
 
-test('workflow verifies and applies pinned QA ACLs before schema, migrations, or pgTAP', () => {
+test('workflow verifies before applying schema, migrations, or enabling pgTAP', () => {
   const workflow = readFileSync(new URL('../../.github/workflows/quality.yml', import.meta.url), 'utf8');
   const job = workflow.slice(
     workflow.indexOf('  rls-tests:'),
     workflow.indexOf('  database-tests-not-configured:'),
   );
-  const baselineNameStep = job.indexOf('name: Verify canonical QA schema baseline');
+  const baselineNameStep = job.indexOf('name: Verify live QA default ACLs, canonical schema baseline and recovery evidence (read-only)');
   const baselineCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs');
-  const aclStep = job.indexOf('Apply pinned QA public default ACL baseline');
-  const aclCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-default-acl');
   const schemaStep = job.indexOf('Apply canonical QA schema from the verified manifest');
   const schemaCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-schema');
   const migrationStep = job.indexOf('Apply pinned QA migrations from the verified manifest');
@@ -103,22 +96,11 @@ test('workflow verifies and applies pinned QA ACLs before schema, migrations, or
 
   assert.ok(baselineNameStep >= 0, 'the QA DDL job must define the baseline verifier step');
   assert.ok(baselineCommand > baselineNameStep, 'the baseline verifier must run inside its named step');
-  assert.ok(aclStep > baselineCommand && aclCommand > aclStep, 'the pinned ACL baseline must follow read-only verification');
-  assert.match(job.slice(aclStep, schemaStep), /if: steps\.database_guard\.outputs\.database_available == 'true'/);
-  assert.ok(schemaStep > aclCommand && schemaCommand > schemaStep, 'the canonical schema must follow the ACL baseline');
+  assert.ok(schemaStep > baselineCommand && schemaCommand > schemaStep, 'the canonical schema must follow read-only verification');
   assert.ok(migrationStep > schemaCommand && migrationCommand > migrationStep, 'pinned migrations must follow the canonical schema');
   assert.ok(extensionStep > migrationCommand, 'pgTAP must be enabled after schema and migrations');
   assert.ok(!job.includes('for migration in'), 'the workflow must not keep a second hardcoded SQL list');
-});
-
-test('pinned QA ACL bootstrap limits table and sequence defaults without changing function EXECUTE', () => {
-  const aclSql = readFileSync(new URL('../supabase/qa-baseline/public-default-acl.sql', import.meta.url), 'utf8');
-  assert.match(aclSql, /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public/i);
-  assert.match(aclSql, /REVOKE ALL ON TABLES FROM PUBLIC, anon, authenticated, service_role/i);
-  assert.match(aclSql, /REVOKE ALL ON SEQUENCES FROM PUBLIC, anon, authenticated, service_role/i);
-  assert.doesNotMatch(aclSql, /ON FUNCTIONS|REVOKE EXECUTE|GRANT EXECUTE/i);
-  assert.doesNotMatch(aclSql, /FOR ROLE supabase_admin|IN SCHEMA storage/i);
-  assert.match(aclSql, /Function EXECUTE defaults are deliberately left unchanged/i);
+  assert.match(job.slice(baselineNameStep, schemaStep), /if: steps\.database_guard\.outputs\.database_available == 'true'/);
 });
 
 test('accepts an exact pinned QA schema baseline with restore and ACL evidence', () => {
@@ -186,52 +168,6 @@ test('requires a verified QA default ACL review', () => {
   const fixture = createFixture();
   fixture.manifest.default_acl_review.status = 'NOT_VERIFIED';
   assert.throws(() => validateQaSchemaBaseline(fixture), /default ACL review must be VERIFIED/);
-});
-
-test('rejects a missing or unpinned QA default ACL bootstrap file', () => {
-  const fixture = createFixture();
-  fixture.manifest.default_acl_sha256 = null;
-  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\n');
-  fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
-  assert.throws(() => validateQaSchemaBaseline(fixture), /must pin the public default ACL bootstrap SQL/);
-});
-
-test('rejects QA default ACL SQL whose bytes differ from the manifest pin', () => {
-  const fixture = createFixture();
-  const originalRead = fixture.readFile;
-  fixture.readFile = (path) => path === DEFAULT_ACL_PATH ? Buffer.from('changed ACL SQL') : originalRead(path);
-  assert.throws(() => validateQaSchemaBaseline(fixture), /does not match the manifest SHA-256/);
-});
-
-test('refuses to apply the ACL bootstrap to Production before invoking psql', () => {
-  let psqlCalled = false;
-  assert.throws(
-    () => applyQaDefaultAcl({
-      databaseUrl: 'postgresql://postgres.placeholder@db.npmpiivmdksdirrumbmt.supabase.co:5432/postgres',
-      runPsql: () => {
-        psqlCalled = true;
-        return { status: 0 };
-      },
-    }),
-    /does not match EAH_QA_ALLOWED_PROJECT_REF/,
-  );
-  assert.equal(psqlCalled, false);
-});
-
-test('applies only the pinned QA ACL SQL through psql with stop-on-error', () => {
-  const calls = [];
-  applyQaDefaultAcl({
-    databaseUrl: 'postgresql://postgres.placeholder@db.qtuiklyvlboazwcgyvoz.supabase.co:5432/postgres',
-    runPsql: (...args) => {
-      calls.push(args);
-      return { status: 0 };
-    },
-  });
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0][0], 'psql');
-  assert.equal(calls[0][1][0], '--no-psqlrc');
-  assert.equal(calls[0][1][1], '--set=ON_ERROR_STOP=1');
-  assert.equal(calls[0][1][calls[0][1].indexOf('--file') + 1].split('/').slice(-1)[0], 'public-default-acl.sql');
 });
 
 test('rejects a missing external manifest hash pin', () => {
@@ -350,6 +286,79 @@ test('requires tracked restore and ACL evidence files', () => {
   const fixture = createFixture();
   fixture.evidencePaths = new Set([RESTORE_EVIDENCE]);
   assert.throws(() => validateQaSchemaBaseline(fixture), /evidence file is missing/);
+});
+
+test('rejects unsafe table, sequence and function defaults for browser roles, PUBLIC and inherited roles', () => {
+  for (const row of [
+    'public|table|anon|DELETE,INSERT,SELECT',
+    'public|table|authenticated|UPDATE',
+    'public|table|PUBLIC|SELECT',
+    '<global>|sequence|anon|SELECT,UPDATE,USAGE',
+    'public|sequence|authenticated|USAGE',
+    'public|function|PUBLIC|EXECUTE',
+    'public|function|qa_browser_parent|EXECUTE',
+  ]) {
+    assert.throws(
+      () => verifyQaDefaultAcl({
+        databaseUrl: 'postgresql://qa.example.invalid/database',
+        runPsql: () => ({ status: 0, error: null, stdout: row }),
+      }),
+      /Unsafe postgres-owned/,
+    );
+  }
+});
+
+test('checks PostgreSQL implicit PUBLIC EXECUTE and inherited role memberships', () => {
+  let query = '';
+  verifyQaDefaultAcl({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: (command, args) => {
+      query = args[args.indexOf('--command') + 1];
+      return { status: 0, error: null, stdout: '' };
+    },
+  });
+
+  assert.ok(query.includes("'<global>|function|PUBLIC|EXECUTE'"));
+  assert.ok(query.includes("global_function_acl.defaclobjtype = 'f'"));
+  assert.ok(query.includes('global_function_acl.defaclnamespace = 0'));
+  assert.ok(query.includes('NOT EXISTS'));
+  assert.ok(query.includes("pg_has_role('anon', grantee_role_oid, 'USAGE')"));
+  assert.ok(query.includes("pg_has_role('authenticated', grantee_role_oid, 'USAGE')"));
+});
+
+test('accepts clean browser-facing defaults without restricting the server-only service role', () => {
+  const calls = [];
+  const result = verifyQaDefaultAcl({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0, error: null, stdout: '' };
+    },
+  });
+
+  assert.deepEqual(result, { safe: true });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].command, 'psql');
+  assert.ok(calls[0].args.includes('--no-psqlrc'));
+  assert.ok(calls[0].args.includes('--tuples-only'));
+  assert.ok(calls[0].args.includes('--set=ON_ERROR_STOP=1'));
+  assert.ok(calls[0].args.includes('--command'));
+  assert.equal(calls[0].args[calls[0].args.indexOf('--dbname') + 1], 'postgresql://qa.example.invalid/database');
+  assert.equal(calls[0].options.encoding, 'utf8');
+  const aclQuery = calls[0].args[calls[0].args.indexOf('--command') + 1];
+  assert.ok(aclQuery.includes("owner_role.rolname = 'postgres'"));
+  assert.ok(!aclQuery.includes("grantee_role.rolname IN ('anon', 'authenticated')"));
+  assert.ok(!aclQuery.includes("'service_role'"));
+});
+
+test('fails closed when the live default ACL query cannot be read', () => {
+  assert.throws(
+    () => verifyQaDefaultAcl({
+      databaseUrl: 'postgresql://qa.example.invalid/database',
+      runPsql: () => ({ status: 1, error: null, stdout: '' }),
+    }),
+    /Could not verify live PostgreSQL default ACLs/,
+  );
 });
 
 test('applies the fixed canonical QA schema path with psql failure-on-error', () => {
