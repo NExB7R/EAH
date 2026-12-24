@@ -25,7 +25,8 @@ describe('getPublicCloudinaryImageUrl', () => {
   })
 
   it('does not stack a transform on versioned or unversioned transformed URLs', () => {
-    const versioned = 'https://res.cloudinary.com/eah/image/upload/w_300,c_limit,f_auto,q_auto/v12/eah/cover.jpg'
+    const versioned =
+      'https://res.cloudinary.com/eah/image/upload/w_300,c_limit,f_auto,q_auto/v12/eah/cover.jpg'
     const unversioned = 'https://res.cloudinary.com/eah/image/upload/t_card/eah/cover.jpg'
 
     expect(getPublicCloudinaryImageUrl(versioned, 640)).toBe(versioned)
@@ -65,6 +66,8 @@ describe('getPublicCloudinaryImageUrl', () => {
 
     expect(getPublicCloudinaryImageUrl(url, 9999)).toContain('/w_2400,c_limit,f_auto,q_auto/')
     expect(getPublicCloudinaryImageUrl(url, 1)).toContain('/w_32,c_limit,f_auto,q_auto/')
-    expect(getPublicCloudinaryImageUrl(url, Number.NaN)).toContain('/w_1200,c_limit,f_auto,q_auto/')
+    expect(getPublicCloudinaryImageUrl(url, Number.NaN)).toContain(
+      '/w_1200,c_limit,f_auto,q_auto/',
+    )
   })
 })
