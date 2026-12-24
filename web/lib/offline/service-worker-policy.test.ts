@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  getLegacyPrivateCacheCleanupPlan,
   isCacheablePublicImageUrl,
   resolveSafeNotificationUrl,
   shouldUseNetworkOnly,
@@ -151,5 +152,41 @@ describe('safe notification navigation', () => {
   it('uses a safe fallback for invalid values and oversized input', () => {
     expect(resolveSafeNotificationUrl(null, APP_ORIGIN)).toBe('https://eah.example/')
     expect(resolveSafeNotificationUrl('x'.repeat(2049), APP_ORIGIN)).toBe('https://eah.example/')
+  })
+})
+
+describe('legacy service worker cache privacy migration', () => {
+  it('requires immediate activation when legacy private-response caches exist', () => {
+    expect(
+      getLegacyPrivateCacheCleanupPlan([
+        'eah-pages',
+        'eah-api',
+        'pages-rsc',
+        'eah-public-images-v2',
+      ]),
+    ).toEqual({
+      cacheNamesToDelete: ['eah-api', 'eah-pages', 'pages-rsc'],
+      requiresImmediateActivation: true,
+    })
+  })
+
+  it('keeps user-approved activation when only public caches remain', () => {
+    expect(
+      getLegacyPrivateCacheCleanupPlan([
+        'eah-public-images-v2',
+        'google-fonts-webfonts',
+        'static-js-assets',
+      ]),
+    ).toEqual({
+      cacheNamesToDelete: [],
+      requiresImmediateActivation: false,
+    })
+  })
+
+  it('ignores cache names outside the explicit legacy-private set', () => {
+    expect(getLegacyPrivateCacheCleanupPlan(['unrelated-cache', 'public-catalog-v1'])).toEqual({
+      cacheNamesToDelete: [],
+      requiresImmediateActivation: false,
+    })
   })
 })

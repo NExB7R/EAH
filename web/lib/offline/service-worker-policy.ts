@@ -96,3 +96,40 @@ export function resolveSafeNotificationUrl(value: unknown, appOrigin: string): s
     return fallback
   }
 }
+
+const LEGACY_PRIVATE_CACHE_NAMES = new Set([
+  'eah-pages',
+  'eah-api',
+  'eah-images',
+  'eah-assets',
+  'next-data',
+  'apis',
+  'pages-rsc-prefetch',
+  'pages-rsc',
+  'pages',
+  'others',
+  'cross-origin',
+])
+
+export type LegacyPrivateCacheCleanupPlan = {
+  cacheNamesToDelete: string[]
+  requiresImmediateActivation: boolean
+}
+
+/**
+ * Only cache names that may contain user/session-specific responses trigger
+ * the mandatory privacy migration. Public image/font/static caches remain
+ * eligible for the normal user-approved activation flow.
+ */
+export function getLegacyPrivateCacheCleanupPlan(
+  existingCacheNames: readonly string[],
+): LegacyPrivateCacheCleanupPlan {
+  const cacheNamesToDelete = [
+    ...new Set(existingCacheNames.filter((name) => LEGACY_PRIVATE_CACHE_NAMES.has(name))),
+  ].sort()
+
+  return {
+    cacheNamesToDelete,
+    requiresImmediateActivation: cacheNamesToDelete.length > 0,
+  }
+}
