@@ -122,6 +122,7 @@ export default function Marquee({ businesses }: Props) {
                 alt={b.name}
                 fill
                 sizes="(max-width: 420px) 34vw, (max-width: 760px) 30vw, 170px"
+                cloudinaryWidth={340}
                 loading={index === 0 ? 'eager' : 'lazy'}
                 fetchPriority={index === 0 ? 'high' : 'auto'}
                 noWatermark
