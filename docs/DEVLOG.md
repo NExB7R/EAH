@@ -1,3 +1,11 @@
+## 2026-12-24 — Merge QA baseline guard and refresh launch-state evidence
+
+- PR #87 was marked Ready and merged by squash into `develop` as `5d2c46725e7087785d4d862da75d1617a81fcee9`. Its exact feature head `79b96b4a4c168507aacfc55f7ea46670b88e9f39` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke. The merge adds a fail-closed QA schema verifier, required restore/default-ACL evidence, a complete path-sorted SQL inventory, externally pinned manifest hash, schema/migration digest checks, manifest-only SQL execution and 23 offline regression tests.
+- The QA manifest remains deliberately `NOT_READY`; the remote PG17 restore, canonical schema, default-ACL proof and external manifest hash pin do not exist yet. QA DDL remains blocked before its first statement. RLS/pgTAP and database companion were SKIPPED / NOT RUN.
+- PR #81 remains Draft. Its branch was synchronized with develop using merge commit `b66138acbca490c827872f8dd15542e1e868d021`; compare reports 0 commits behind and the diff contains only the 15 feature-owned application/test files. Exact-head CI is being rerun; authenticated Updates and installed-PWA acceptance on a protected Preview remain pending.
+- A new read-only Production catalog recheck reconfirmed 50 published `qa-test-*` business records under the current anon/auth direct-read policy; authenticated browser-role INSERT/UPDATE on chats/messages and INSERT on order_requests; replayable `review_promo_post`; `start_chat` without QA slug guards; and partner invitation functions without row-lock/pending-state guards. Ten source migrations remain unapplied in the Production migration ledger.
+- All SQL/catalog review in this session was read-only. No QA/Production SQL, DDL, DML, Auth/Storage writes, deployment, Vercel setting, secret, billing, domain, DNS or branch-protection change occurred. `main` and `production-release` remain at `f92a5b50`; the owner's local `main` is clean and synchronized.
+
 ## 2026-12-24 — QA/Production release model and Netlify retirement
 
 - Owner clarified the operational model: experiment in a dedicated QA environment, approve changes, then release only selected work to the stable Production environment.
