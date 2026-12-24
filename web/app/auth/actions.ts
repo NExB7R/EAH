@@ -133,7 +133,7 @@ export async function signupAction(formData: FormData): Promise<AuthResult> {
   const signupIpHash = await getHashedIp()
 
   // ─── signUp ───
-  const { error } = await supabase.auth.signUp({
+  const { data: signUpData, error } = await supabase.auth.signUp({
     email: fakeEmail,
     password,
     options: {
@@ -171,7 +171,10 @@ export async function signupAction(formData: FormData): Promise<AuthResult> {
     return { ok: false, error: 'حصلت مشكلة — جرب تاني' }
   }
 
-  return { ok: true, redirect: getSafePostAuthRedirect(str(formData, 'next')) }
+  return {
+    ok: true,
+    redirect: signUpData.session ? getSafePostAuthRedirect(str(formData, 'next')) : '/',
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
