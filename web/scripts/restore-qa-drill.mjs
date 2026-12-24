@@ -297,10 +297,10 @@ function getRowCounts(databaseUrl, tableList) {
       quoteLiteral(table[1]) + ', count(*)::text,',
       "  encode(extensions.digest(COALESCE(string_agg(row_hash, '' ORDER BY row_hash), ''), 'sha256'), 'hex'))::text",
       'FROM (',
-      '  SELECT encode(extensions.digest(to_jsonb(source_row)::text, 'sha256'), 'hex') AS row_hash',
+      "  SELECT encode(extensions.digest(to_jsonb(source_row)::text, 'sha256'), 'hex') AS row_hash",
       '  FROM ' + relation + ' AS source_row',
       ') AS row_fingerprints',
-    ].join('\\n')
+    ].join('\n')
   })
 
   const raw = query(databaseUrl, selects.join('\nUNION ALL\n'), 'Aggregate row counts')
