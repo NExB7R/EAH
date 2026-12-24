@@ -4,7 +4,7 @@
 
 ## Verified Git release model
 
-- `develop` = QA integration: `cce8227601fd9e8084ce76d6781943115fe67ac3`.
+- `develop` = QA integration: `7516b875bff794c153e9de03f998afbdf053d410` (latest documentation-only checkpoint; latest source/tooling SHA is `cce8227601fd9e8084ce76d6781943115fe67ac3`).
 - `main` = stable Vercel Preview-only source: `16c490a75eed93ee09743a6369a52dc2517c22c4`.
 - `production-release` = intended Vercel Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
 - Branch protections remain absent on all three long-lived branches. Owner configuration is tracked in [issue #102](https://github.com/NExB7R/EAH).
@@ -14,19 +14,21 @@
 
 - **PR #117 merged:** the QA-only ACL bootstrap is source-controlled and fail-closed. It changes defaults for future `public` tables/sequences only, preserving service-role DML/sequence access. It deliberately leaves function EXECUTE defaults unchanged; its function-only preflight and full postcondition prevent the table/sequence bootstrap from running while unsafe global/public function ACLs remain.
 - **Current QA manifest remains NOT_READY.** The restore drill, canonical schema, complete migration inventory, default-ACL review evidence and external manifest digest are not verified. The ACL applier will stop before `psql`; no ACL SQL or schema DDL was run.
-- **PR #121 remains Draft:** Updates/PWA source checks passed on its feature head, but it must be synchronized with current develop and tested on a protected Preview. Authenticated buyer/seller/admin flows and installed desktop/mobile PWA acceptance remain pending.
-- Historical PRs #122/#123 are superseded by one consolidated documentation refresh; do not merge old ACL wording that implies global table/sequence changes.
+- **PR #121 remains Draft:** current head `12bc0640730cd33fbddfe8737ef79f694d30dd6d`, based on current develop. Quality Gate [51485142341](https://github.com/NExB7R/EAH/actions/runs/51485142341), CodeQL [51485142401](https://github.com/NExB7R/EAH/actions/runs/51485142401), Invariants [51485142355](https://github.com/NExB7R/EAH/actions/runs/51485142355), Secret Scan [51485142386](https://github.com/NExB7R/EAH/actions/runs/51485142386) and Public UI Smoke [51485142352](https://github.com/NExB7R/EAH/actions/runs/51485142352) all passed on the exact head. Codex code review completed with no major findings; security review has not posted a result. No merge until protected Preview and authenticated buyer/seller/admin plus installed-PWA acceptance pass.
+- **PRs #122 and #123 were closed, not merged**, by the owner; the corrected runbook and current launch-state docs are now recorded in documentation-only develop commit `7516b875bff794c153e9de03f998afbdf053d410`.
 
 ## Database, hosting and runtime blockers
 
 - QA `eah-qa` (`qtuiklyvlboazwcgyvoz`) is ACTIVE_HEALTHY on PostgreSQL 17.12 but still has zero EAH application tables and migrations. Encrypted backup checksum passed; remote restore proof remains NOT VERIFIED. RLS/pgTAP has not run.
-- PostgreSQL function defaults remain a blocker: revoking global `PUBLIC EXECUTE` can affect all schemas. A full signature-by-signature inventory of private/RLS helper functions and their callers/grants must be completed first. The current ACL PR does not change function privileges.
-- Production `npmpiivmdksdirrumbmt` has real-user data and 104 recorded migrations; ten source migrations remain absent from its ledger. Preserve all existing records and objects. No Production SQL, cleanup or migration is authorized.
-- Netlify is detached; Vercel is the only intended host. Commercial eligibility and dashboard routing are unresolved. Git deployments remain disabled; no Preview or Production deployment/billing change occurred.
-- Function upload limits still conflict with EAH's image/attachment and voice paths; secure direct-upload architecture and protected Preview acceptance remain open.
+- Read-only QA catalog: no global postgres function-default row (implicit PUBLIC EXECUTE remains); postgres schema-specific function defaults exist in `public` and `storage` with EXECUTE to browser roles. No private schema or EAH public/private functions currently exist; 24 Storage functions are owned by `supabase_storage_admin`, with three SECURITY DEFINER functions restricted. Other Storage functions show catalog EXECUTE and schema USAGE; this does not prove API exposure. Check Exposed Schemas and call paths first. See issue #124.
+- Function-default remediation remains blocked pending the caller-by-caller inventory in [issue #124](https://github.com/NExB7R/EAH/issues/124); do not blanket-revoke global `PUBLIC EXECUTE` or alter Supabase-managed Storage function grants.
+- Production `npmpiivmdksdirrumbmt` has real-user data and 104 recorded migrations; ten source migrations remain absent from its ledger. Preserve all existing records and objects. No Production SQL, cleanup or migration is authorized. Track one-by-one QA verification and migration-ledger reconciliation in [issue #128](https://github.com/NExB7R/EAH/issues/128); broader advisor findings remain in [issue #20](https://github.com/NExB7R/EAH/issues/20).
+- Netlify is detached; Vercel is the only intended host. Commercial eligibility and dashboard routing are unresolved. Git deployments remain disabled; no Preview or Production deployment/billing change occurred. Vercel project `eah` is `live=false`, SSO protection is enabled except custom domains, and password protection is disabled. Latest deployment is an old `main` build ERROR at SHA `63e14b5` because the QA-only Preview service-role key is absent; the fail-closed build guard remains intact. No deployment exists for the current `main` or `production-release` SHA. Track isolated Preview credentials and Dashboard read-back in [issue #130](https://github.com/NExB7R/EAH/issues/130).
+- Function upload limits still conflict with EAH's 5 MiB image/attachment and 10 MiB voice paths; secure direct-upload architecture and protected Preview acceptance remain open. Track the implementation in [issue #129](https://github.com/NExB7R/EAH/issues/129).
 
-**Release rule:** do not promote `develop → main`, `main → production-release`, enable Git deploys, deploy Production, write SQL or begin the first public campaign until QA restore/schema/RLS/pgTAP, function grants, Production reconciliation, commercial hosting, branch protections and authenticated/PWA runtime acceptance are independently satisfied.
+- **Seasonal homepage integration is an open launch blocker:** the saved admin mode is not wired into the public resolver, admin links use `?season=` while homepage reads `campaignPreview`, and preview session checks cover only two of seven IDs. See [issue #126](https://github.com/NExB7R/EAH). `web/app/page.tsx` is protected by `docs/SACRED.md`; do not edit without explicit file-specific owner approval.
 
+**Release rule:** No `develop → main` promotion, no `main → production-release` promotion, no Vercel Git deploy enablement, no Production deployment and no SQL write until QA restore/schema/RLS/pgTAP, the function-grant inventory, Production reconciliation, commercial hosting eligibility, branch protections, seasonal homepage integration and authenticated/PWA runtime acceptance are independently complete and the owner approves the exact action.
 
 ---
 

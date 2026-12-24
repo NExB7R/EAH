@@ -3,10 +3,11 @@
 > **Current verified operating state.** Historical records below this heading are retained for audit continuity; this snapshot supersedes older branch, PR and CI statements.
 
 **Snapshot:** 24 December 2026 (Cairo).
+**Latest source/tooling checkpoint:** `cce8227601fd9e8084ce76d6781943115fe67ac3` (PR #117 merge; later `develop` commits are documentation-only).
 
 ## Current Git and release checkpoint
 
-- `develop`: `cce8227601fd9e8084ce76d6781943115fe67ac3` — QA integration branch. PR #117 merged here.
+- `develop`: `7516b875bff794c153e9de03f998afbdf053d410` — current QA integration branch; latest commit after the source checkpoint is documentation-only and records the ACL runbook and canonical launch state.
 - `main`: `16c490a75eed93ee09743a6369a52dc2517c22c4` — stable Vercel Preview-only source; documentation-only promotion model PR #91 is present.
 - `production-release`: `f92a5b50b627660ef4036adff4fec152583530bc` — intended Vercel Production source; it has not been advanced by this work.
 - All three long-lived branches remain `protected=false`; repository Rulesets are not configured. Owner action remains tracked in [issue #102](https://github.com/NExB7R/EAH/issues/102).
@@ -14,33 +15,34 @@
 
 ## Current pull requests
 
-- **PR #117 — MERGED to develop** as `cce8227601fd9e8084ce76d6781943115fe67ac3`; source head was `debe8046c0fe61905faee376e70cd5ebdf045f2f`. It adds a QA-only public table/sequence default ACL bootstrap, an exact QA project check, a manifest-pinned ACL SQL file, a function-only live ACL preflight before the write, and a full global/public ACL postcondition before schema DDL. Exact-head Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and verify passed. Database companion and RLS/pgTAP were **SKIPPED / NOT RUN**.
-- **PR #121 — OPEN, Draft**; signed-in Arabic Updates and user-approved PWA refresh, exact feature head `e395201cbfe22ebf7fbfebf334b5b770ebc871ab`. Exact-head Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke passed. It remains behind the current develop checkpoint and must be synchronized before final review. Keep Draft until protected Preview, authenticated buyer/seller/admin journeys, and installed desktop/mobile PWA acceptance are completed.
-- **PR #122 and PR #123 — superseded documentation drafts**. A consolidated replacement will carry the corrected ACL runbook and this canonical state refresh. Do not merge the old versions; their earlier ACL explanation was broader than the actual merged SQL.
+- **PR #117 — MERGED to develop** as `cce8227601fd9e8084ce76d6781943115fe67ac3`; reviewed source head `debe8046c0fe61905faee376e70cd5ebdf045f2f`. It adds a QA-only transactional bootstrap for future `public` tables/sequences, with least-privilege `service_role` grants, exact QA/PG17/manifest/restore gates and a read-only function-default preflight across all schemas before any SQL. PR-head Quality Gate, CodeQL, Invariants and Secret Scan all passed; post-merge Quality Gate [51484551203](https://github.com/NExB7R/EAH/actions/runs/51484551203), CodeQL [51484551112](https://github.com/NExB7R/EAH/actions/runs/51484551112), Invariants [51484551173](https://github.com/NExB7R/EAH/actions/runs/51484551173) and Secret Scan [51484551102](https://github.com/NExB7R/EAH/actions/runs/51484551102) all **SUCCESS**. Database companion and RLS/pgTAP remain **SKIPPED / NOT RUN**. No SQL/ACL change was executed.
+- **PR #121 — OPEN, Draft**; signed-in Arabic Updates and user-approved PWA refresh, current head `12bc0640730cd33fbddfe8737ef79f694d30dd6d`, based on current `develop` `7516b875bff794c153e9de03f998afbdf053d410` (two feature commits ahead, no current-base divergence). Quality Gate [51485142341](https://github.com/NExB7R/EAH/actions/runs/51485142341), CodeQL [51485142401](https://github.com/NExB7R/EAH/actions/runs/51485142401), Invariants [51485142355](https://github.com/NExB7R/EAH/actions/runs/51485142355), Full Git History Secret Scan [51485142386](https://github.com/NExB7R/EAH/actions/runs/51485142386), and Public UI Smoke [51485142352](https://github.com/NExB7R/EAH/actions/runs/51485142352) all **SUCCESS** on the exact head. Codex code review **COMPLETED with no major findings** on this exact SHA at 2026-12-24 01:49:33 UTC. A separate security review has not posted a result. Keep Draft until review completes and protected Preview, authenticated buyer/seller/admin journeys and installed desktop/mobile PWA acceptance pass.
+- **PR #122 and PR #123 — CLOSED, NOT MERGED by owner**. Their corrected runbook and canonical launch-state content were consolidated into the current `develop` documentation commit `7516b875bff794c153e9de03f998afbdf053d410`; no application code was promoted by those PRs.
 - **PR #117's ACL bootstrap is not an authorization to execute SQL.** No QA or Production SQL/DDL/DML was run by the merge.
 
 ## Supabase and data boundaries
 
 - **QA** project `eah-qa`, ref `qtuiklyvlboazwcgyvoz`, is ACTIVE_HEALTHY on PostgreSQL 17.12 but still has zero EAH application relations and an empty EAH migration ledger. Encrypted backup checksum/integrity passed; the remote disposable PostgreSQL 17 restore drill remains **NOT VERIFIED**.
 - `web/supabase/qa-baseline/manifest.json` remains `NOT_READY`, schema version 2. Its restore proof, canonical schema SHA, complete migration inventory, default-ACL evidence and external manifest SHA pin are not verified; `default_acl_sha256` is null.
-- Read-only QA ACL review found broad future-object defaults for `postgres` in `public`, plus separate managed-schema ACL state. PR #117 only changes future `public` tables and sequences; function EXECUTE defaults are intentionally unchanged. Its applier checks function defaults across all schemas first and refuses to proceed while global `PUBLIC EXECUTE` or browser-role function grants remain unsafe.
+- Read-only QA catalog evidence: no global postgres-owned function-default row exists, so implicit global `PUBLIC EXECUTE` remains. Explicit schema-specific postgres function default ACL rows exist in `public` and `storage`, granting EXECUTE to `anon`, `authenticated`, `postgres` and `service_role`. QA has no `private` schema and no EAH functions in `public`/`private`; 24 Storage functions are owned by `supabase_storage_admin`, with three SECURITY DEFINER routines using restricted ACLs. Other Storage functions have catalog-level EXECUTE and browser roles have schema USAGE; this does **not** prove PostgREST exposure. Check Dashboard Exposed Schemas and actual call paths before touching Storage or function ACLs. Issue [#124](https://github.com/NExB7R/EAH/issues/124) tracks the required caller-by-caller inventory. PR #117 changes only future `public` table/sequence defaults; its function preflight rejects the currently unsafe function defaults.
 - The merged workflow is manual-only and guarded by the exact QA project reference, PG17, manifest/recovery evidence and protected environment. The current manifest causes the applier to stop before `psql`; no ACL SQL was executed.
-- **Production** project ref `npmpiivmdksdirrumbmt` contains live-user operational data. Existing rows, Auth identities, Storage objects and audit history must be preserved. Source migrations not present in its migration ledger remain unapplied; no Production mutation is authorized.
+- **Production** project ref `npmpiivmdksdirrumbmt` contains live-user operational data. Existing rows, Auth identities, Storage objects and audit history must be preserved. Source migrations not present in its migration ledger remain unapplied; no Production mutation is authorized. Track the ten unapplied timestamped source migrations in [issue #128](https://github.com/NExB7R/EAH/issues/128); the broader RLS/SECURITY DEFINER review remains [issue #20](https://github.com/NExB7R/EAH/issues/20).
 
 ## Hosting and release gate
 
 - Netlify is detached and retired from the operating model.
-- Vercel remains the intended host, but commercial eligibility for EAH and Preview/Production dashboard routing are unresolved. Git deployments remain disabled in `web/vercel.json`; no deployment, billing or dashboard setting changed.
-- **Public launch: NO-GO.** Remaining gates include verified QA restore/schema/default ACL and live RLS/pgTAP, function grant inventory and private-helper execution design, Production migration/security reconciliation, branch protections, Vercel commercial eligibility, protected Preview role journeys, installed-PWA acceptance and upload architecture.
+- Vercel remains the intended host, but commercial eligibility and Model Training preference for EAH plus Preview/Production dashboard routing are unresolved ([issue #93](https://github.com/NExB7R/EAH/issues/93)). Git deployments remain disabled in `web/vercel.json`; no deployment, billing or dashboard setting changed. EAH's 5 MiB images/attachments and 10 MiB voice paths exceed the default 4.5 MB Function request limit; secure direct upload is tracked in [issue #129](https://github.com/NExB7R/EAH/issues/129). Project `eah` reports `live=false`, SSO protection is enabled for all deployments except custom domains, and password protection is disabled. Latest recorded build ERROR is old main SHA `63e14b5c894db7842069074ba280361871960879` because the QA-only Preview `SUPABASE_SERVICE_ROLE_KEY` is absent; this fail-closed guard was not weakened. No deployment exists for current `main` SHA or `production-release` SHA. See [issue #130](https://github.com/NExB7R/EAH/issues/130) for secure QA-only Preview configuration and Dashboard routing read-back.
+- **Seasonal integration is a confirmed pre-launch blocker:** admin saves `seasonal_edition_mode`, but the public home route reads only the environment override; the admin links use `?season=` while home reads `campaignPreview`, and session lookup only covers two of seven IDs. Issue [#126](https://github.com/NExB7R/EAH/issues/126) records the required fix. `web/app/page.tsx` is protected by `docs/SACRED.md`; no edit is allowed until the owner grants explicit file-specific approval.
+- **Public launch: NO-GO.**
 - A green source CI run is not a database-security pass. `SKIPPED` means **NOT RUN**, never PASS.
 
 ## Immediate safe next work
 
-1. Synchronize PR #121 with current develop and rerun exact-head CI; retain Draft until protected Preview and installed-PWA acceptance.
-2. Complete a signature-by-signature inventory of public/private helper functions, their RLS callers and explicit EXECUTE grants before any global function-default change.
+1. Complete exact-head CI and independent security review for PR #121; keep Draft until protected Preview and installed-PWA acceptance.
+2. Complete issue #124's function/default-ACL and Supabase Storage caller inventory before considering any global function-default change.
 3. Complete a remote PG17 restore drill and independently verify schema, ACL review evidence and external manifest pin; do not change the manifest to `VERIFIED` by inference.
 4. Reconcile Production drift only through isolated QA tests and separately approved Production migrations.
-5. Configure branch protections and resolve commercial Vercel eligibility before any release promotion.
+5. Configure branch protections and resolve commercial Vercel eligibility before any release promotion; then complete [issue #130](https://github.com/NExB7R/EAH/issues/130) with a QA-only Preview key and verified branch/root/SSO routing.
 
 ## 1. Product and working contract
 
