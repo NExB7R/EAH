@@ -14,7 +14,7 @@ DECLARE
   v_user uuid := auth.uid();
   v_chat_id uuid;
   v_locked_business_id uuid;
-  v_body text := trim(COALESCE(p_body, '));
+  v_body text := trim(COALESCE(p_body, ''));
 BEGIN
   IF v_user IS NULL OR COALESCE((auth.jwt() ->> 'is_anonymous')::boolean, false) THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'registered_account_required');
