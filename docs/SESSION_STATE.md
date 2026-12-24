@@ -2,7 +2,7 @@
 
 > **المصدر الوحيد للحالة التشغيلية الحالية.** الأقسام التاريخية أدناه تحفظ الأدلة السابقة ولا تتغلب على هذا الملخص.
 
-**Snapshot:** 24 December 2026 (Cairo), after PR #113 merge and creation of canonical PRs #114 and #115.
+**Snapshot:** 24 December 2026 (Cairo), after PR #113 merge and the latest exact-head updates/reviews of canonical PRs #114 and #115.
 
 ## Current verified checkpoint — 24 December 2026
 
