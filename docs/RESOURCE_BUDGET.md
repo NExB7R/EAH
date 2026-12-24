@@ -25,12 +25,13 @@ Usage headroom does not establish commercial-plan eligibility. EAH has planned a
 
 ## 2. Deployment routing
 
-- main is the Production source branch.
-- develop is the only intended automatic Preview branch.
-- The intended future rule is git.deploymentEnabled: { "*": false, "develop": true }.
-- Current source remains globally locked with git.deploymentEnabled=false. Do not enable any deployment until commercial, QA, secrets and Dashboard gates pass.
+- `develop` is the QA integration branch; no Vercel deployment by default.
+- `main` is the only intended automatic Preview branch after all gates pass.
+- `production-release` is the intended Vercel Production Branch/source.
+- The intended future rule is `git.deploymentEnabled: { "*": false, "main": true, "production-release": false }`.
+- Current source remains globally locked with `git.deploymentEnabled=false`. Do not enable any deployment until commercial, QA, secrets and Dashboard gates pass.
 - Feature and Dependabot branches do not need Vercel builds by default; GitHub CI is the main review gate.
-- Production is a manual deployment from the explicitly approved main SHA.
+- Production is a manual deployment from the explicitly approved `production-release` SHA.
 
 ## 3. Supabase environment budget
 
