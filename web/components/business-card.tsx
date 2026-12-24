@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import CardImage from './card-image'
 import DistanceBadge from './distance-badge'
-import type { PublicBusiness } from '@/lib/data/public-business''
+import type { PublicBusiness } from '@/lib/data/public-business'
 import { isBusinessOpen } from '@/lib/utils/working-hours'
 import { getBusinessTypeLabel } from '@/lib/business-type-label'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
