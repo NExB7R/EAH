@@ -179,13 +179,20 @@ try {
     'authenticated has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects',
     'supabase_admin owns no public relations or functions',
-    'start_chat locks the eligible business row before creating a chat',
   ];
   for (const requirement of requiredCatalogAssertions) {
     if (!catalog.includes(requirement)) {
       throw new Error('A required catalog regression assertion is missing: ' + requirement);
     }
   }
+  const rpcBoundaryTests = readFileSync(
+    path.join(testDirectory, 'security-definer-rpc-boundaries.test.sql'),
+    'utf8',
+  );
+  if (!rpcBoundaryTests.includes('start_chat locks the eligible business row before creating a chat')) {
+    throw new Error('The SECURITY DEFINER boundary suite must assert the start_chat business-row lock.');
+  }
+
 
   if (!/SELECT plan\(111\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
     throw new Error('The 111-assertion catalog-only regression suite has an unexpected plan, order/media assertions, or transaction ending.');

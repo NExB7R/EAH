@@ -184,13 +184,22 @@ test('rejects manifest changes that are not reflected in the external hash pin',
 
 test('rejects schema bytes that differ from the manifest hash', () => {
   const fixture = createFixture();
-  fixture.readFile = (path) => path === SCHEMA_PATH ? Buffer.from('changed schema') : migrationBytes;
+  fixture.readFile = (path) => {
+    if (path === SCHEMA_PATH) return Buffer.from('changed schema');
+    if (path === CHAT_LOCK_MIGRATION_PATH) return chatLockMigrationBytes;
+    return migrationBytes;
+  };
   assert.throws(() => validateQaSchemaBaseline(fixture), /does not match the manifest SHA-256/);
 });
 
 test('rejects a migration file whose contents changed after baseline creation', () => {
   const fixture = createFixture();
-  fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed migration') : schemaBytes;
+  fixture.readFile = (path) => {
+    if (path === MIGRATION_PATH) return Buffer.from('changed migration');
+    if (path === CHAT_LOCK_MIGRATION_PATH) return chatLockMigrationBytes;
+    if (path === SCHEMA_PATH) return schemaBytes;
+    return undefined;
+  };
   assert.throws(() => validateQaSchemaBaseline(fixture), /changed after inventory/);
 });
 
@@ -257,7 +266,12 @@ test('requires every source file marked apply to appear in the ordered bootstrap
 
 test('rejects a source SQL file whose bytes differ from its classified hash', () => {
   const fixture = createFixture();
-  fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed source') : schemaBytes;
+  fixture.readFile = (path) => {
+    if (path === MIGRATION_PATH) return Buffer.from('changed source');
+    if (path === CHAT_LOCK_MIGRATION_PATH) return chatLockMigrationBytes;
+    if (path === SCHEMA_PATH) return schemaBytes;
+    return undefined;
+  };
   assert.throws(() => validateQaSchemaBaseline(fixture), /changed after inventory/);
 });
 
