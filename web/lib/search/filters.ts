@@ -1,5 +1,5 @@
 // EAH — Discovery filters. Public filters must never depend on gamification points.
-import type { Business, BusinessType } from '@/lib/data/businesses'
+import type { BusinessType, PublicBusiness } from '@/lib/data/businesses
 import { isBusinessOpen } from '@/lib/utils/working-hours'
 import { getBusinessReputationScore } from '@/lib/reputation'
 import { distanceKm, type LatLng } from '@/lib/utils/distance'
@@ -65,7 +65,7 @@ export const DEFAULT_FILTERS: Filters = {
   sort: 'quality',
 }
 
-export function applyFilters(businesses: Business[], filters: Filters): Business[] {
+export function applyFilters(businesses: PublicBusiness[], filters: Filters): PublicBusiness[] {
   let result = businesses
   if (filters.types.length > 0) result = result.filter((b) => filters.types.includes(b.business_type))
   if (filters.verifiedOnly) result = result.filter((b) => b.is_verified === true)

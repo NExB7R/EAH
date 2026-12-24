@@ -1,4 +1,4 @@
-import type { Business } from '@/lib/data/businesses'
+import type { PublicBusiness } from '@/lib/data/businesses
 import { distanceKm, type LatLng } from './distance'
 
 const DEFAULT_NEARBY_AREA = 'شبين القناطر'
@@ -9,10 +9,10 @@ const DEFAULT_RADIUS_KM = 5
  * Otherwise, preserve the established Shibin El-Qanater discovery fallback.
  */
 export function filterAndRankNearbyBusinesses(
-  businesses: Business[],
+  businesses: PublicBusiness[],
   userLocation: LatLng | null,
   radiusKm = DEFAULT_RADIUS_KM,
-): Business[] {
+): PublicBusiness[] {
   if (
     !userLocation ||
     !Number.isFinite(userLocation.lat) ||
@@ -33,7 +33,7 @@ export function filterAndRankNearbyBusinesses(
       distance: business.location ? distanceKm(userLocation, business.location) : null,
     }))
     .filter(
-      (entry): entry is { business: Business; distance: number } =>
+      (entry): entry is { business: PublicBusiness; distance: number } =>
         entry.distance !== null && Number.isFinite(entry.distance) && entry.distance <= safeRadius,
     )
     .sort(
