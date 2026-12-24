@@ -156,6 +156,23 @@ describe('SwRegister update consent', () => {
     expect(state.refreshing).toBe(true)
   })
 
+  it('offers a later service-worker update after the current one was dismissed', async () => {
+    const fixture = installServiceWorker({ controlled: true, waiting: true })
+
+    render(<SwRegister />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'لاحقًا' }))
+    expect(screen.queryByRole('button', { name: 'حدّث الآن' })).not.toBeInTheDocument()
+
+    const nextWorker = createWorker('installing')
+    fixture.registration.setWaiting(nextWorker.worker)
+    fixture.registration.setInstalling(nextWorker.worker)
+    fixture.registration.registration.dispatchEvent(new Event('updatefound'))
+    nextWorker.setState('installed')
+
+    expect(await screen.findByRole('button', { name: 'حدّث الآن' })).toBeInTheDocument()
+  })
+
   it('reveals the prompt when a new worker finishes installing', async () => {
     const installingWorker = createWorker('installing')
     const fixture = installServiceWorker({
