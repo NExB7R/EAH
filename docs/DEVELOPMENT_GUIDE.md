@@ -148,7 +148,7 @@ Hosting deployments are separate from GitHub CI. The owner-confirmed default is 
 ### Vercel QA Preview and manual Production mode
 
 - `develop` is the QA integration branch; it does not deploy to Vercel by default.
-- Feature, bugfix and security branches merge into `develop) by PR. After QA acceptance, a reviewed `develop → main` PR updates the stable Preview source.
+- Feature, bugfix and security branches merge into `develop` by PR. After QA acceptance, a reviewed `develop → main` PR updates the stable Preview source.
 - `main` is Preview-only. `production-release` is the intended Vercel Production Branch and changes only through a separate owner-approved `main → production-release` PR.
 - Vercel Production Branch should be `production-release`. Automatic Git deployments are currently globally disabled. After commercial eligibility, QA schema/restore, QA-only secret provenance and Dashboard checks pass, enable `main` only for Preview; keep wildcard, `develop` and `production-release` excluded from automatic deployment.
 - Production deployment is manual from an exact approved `production-release` SHA after a separate explicit owner request. Never use Preview, CLI, Hooks or Redeploy as diagnostics.
