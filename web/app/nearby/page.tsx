@@ -7,6 +7,7 @@ import { MapPinIcon } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
 import NearbyDirectory from '@/components/nearby-directory'
 import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
+import { toPublicBusiness } from '@/lib/data/public-business'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,7 +29,7 @@ export default async function NearbyPage({
     getPublishedBusinessCount(),
   ])
   const publicCandidates = candidatesResult.status === 'fulfilled' ? candidatesResult.value : []
-  const candidates = mergeQaPreviewById(publicCandidates, preview.businesses)
+  const candidates = mergeQaPreviewById(publicCandidates, preview.businesses.map(toPublicBusiness))
   const count = countResult.status === 'fulfilled' ? countResult.value : null
   const unavailable = isCatalogueReadUnavailable({
     listFailed: candidatesResult.status === 'rejected',

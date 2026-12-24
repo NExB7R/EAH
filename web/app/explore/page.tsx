@@ -24,6 +24,7 @@ import type { PhoneSearchResult } from '@/lib/types/phone-search'
 import styles from './explore.module.css'
 import { isExploreCatalogueUnavailable } from '@/lib/search/explore-state'
 import { SITE_URL } from '@/lib/site-config'
+import { toPublicBusiness } from '@/lib/data/public-business'
 import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 
 export const dynamic = 'force-dynamic'
@@ -108,11 +109,12 @@ export default async function ExplorePage({
   ])
 
   const publicBusinesses = allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
-  const allBusinesses = mergeQaPreviewById(publicBusinesses, preview.businesses)
+  const publicPreviewBusinesses = preview.businesses.map(toPublicBusiness)
+  const allBusinesses = mergeQaPreviewById(publicBusinesses, publicPreviewBusinesses)
   const allCount = allCountResult.status === 'fulfilled' ? allCountResult.value : null
   const publicCustomTypeBusinesses =
     customBusinessesResult.status === 'fulfilled' ? customBusinessesResult.value : null
-  const customTypeQaBusinesses = preview.businesses.filter(
+  const customTypeQaBusinesses = publicPreviewBusinesses.filter(
     (business) =>
       business.business_type === 'misc' &&
       business.business_type_status === 'approved' &&
