@@ -38,6 +38,8 @@ The explicit rows also contain `postgres` and `service_role`; retain intended se
 
 **Global function default:** there is no global `pg_default_acl` row for postgres-owned functions. PostgreSQL's built-in global `EXECUTE TO PUBLIC` default therefore remains effective for newly created functions. A schema-specific revoke cannot cancel this global grant; a separately reviewed global default-function design is required. The global change must not be attempted until the caller inventory and helper-grant plan are complete.
 
+**PR #117 preflight interaction:** the merged `verifyQaDefaultAcl()` query limits table/sequence checks to global + `public`, but includes schema-specific defaults from **all schemas** for functions (the query adds `OR defaclobjtype = 'f'`). Its manual applier runs this function-only preflight before the `public` table/sequence SQL. Because the live QA catalog has postgres-owned `storage` function defaults granting EXECUTE to `anon` and `authenticated`, the current applier will still stop at that preflight even after the manifest is ready and the global implicit `PUBLIC EXECUTE` issue is resolved. This does not justify changing Storage defaults: first read back Dashboard Exposed Schemas, confirm the platform's intended Storage behavior, and distinguish future postgres-created functions from existing `supabase_storage_admin`-owned functions. Do not bypass the preflight or blanket-revoke Storage privileges.
+
 These are future-object defaults. They do not by themselves describe the ACLs of existing functions, nor do they prove that an object is reachable through PostgREST.
 
 ## 3. Existing Storage function catalog — Supabase-managed ownership
