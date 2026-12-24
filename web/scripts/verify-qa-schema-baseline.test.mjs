@@ -111,12 +111,14 @@ test('workflow verifies and applies pinned QA ACLs before schema, migrations, or
   assert.ok(!job.includes('for migration in'), 'the workflow must not keep a second hardcoded SQL list');
 });
 
-test('pinned ACL bootstrap is QA-only and documents the global PUBLIC function-grant impact', () => {
+test('pinned QA ACL bootstrap limits table and sequence defaults without changing function EXECUTE', () => {
   const aclSql = readFileSync(new URL('../supabase/qa-baseline/public-default-acl.sql', import.meta.url), 'utf8');
   assert.match(aclSql, /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public/i);
-  assert.match(aclSql, /ALTER DEFAULT PRIVILEGES FOR ROLE postgres\s+REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC/i);
+  assert.match(aclSql, /REVOKE ALL ON TABLES FROM PUBLIC, anon, authenticated, service_role/i);
+  assert.match(aclSql, /REVOKE ALL ON SEQUENCES FROM PUBLIC, anon, authenticated, service_role/i);
+  assert.doesNotMatch(aclSql, /ON FUNCTIONS|REVOKE EXECUTE|GRANT EXECUTE/i);
   assert.doesNotMatch(aclSql, /FOR ROLE supabase_admin|IN SCHEMA storage/i);
-  assert.match(aclSql, /private-schema\/RLS helper functions/i);
+  assert.match(aclSql, /Function EXECUTE defaults are deliberately left unchanged/i);
 });
 
 test('accepts an exact pinned QA schema baseline with restore and ACL evidence', () => {
