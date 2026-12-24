@@ -97,6 +97,47 @@ describe('toPublicBusiness', () => {
     })
   })
 
+  it('returns only the explicit public DTO field allowlist', () => {
+    const result = toPublicBusiness(createBusiness())
+
+    expect(Object.keys(result).sort()).toEqual([
+      'accepts_orders',
+      'accepts_whatsapp_orders',
+      'address_text',
+      'area',
+      'branches_count',
+      'business_type',
+      'business_type_status',
+      'city',
+      'cover_image_url',
+      'created_at',
+      'custom_business_type',
+      'description',
+      'hook',
+      'id',
+      'is_featured',
+      'is_new_project',
+      'is_open',
+      'is_opportunity',
+      'is_verified',
+      'location',
+      'logo_url',
+      'map_url',
+      'name',
+      'offers_count',
+      'opportunity_note',
+      'opportunity_until',
+      'orders_enabled',
+      'rating_avg',
+      'rating_count',
+      'slug',
+      'subcategory',
+      'successful_orders',
+      'updated_at',
+      'working_hours',
+    ].sort())
+  })
+
   it('keeps a custom business label only after approval', () => {
     const pending = toPublicBusiness(createBusiness({
       business_type_status: 'pending',
