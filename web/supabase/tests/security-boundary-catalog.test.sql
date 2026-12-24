@@ -978,7 +978,7 @@ SELECT ok(
   AND has_table_privilege('service_role', 'public.business_media', 'INSERT')
   AND has_table_privilege('service_role', 'public.business_media', 'UPDATE')
   AND has_table_privilege('service_role', 'public.business_media', 'DELETE'),
-  'browser roles cannot mutate or maintain business media; server service role retains required CRUD under RLS'
+  'browser roles cannot mutate business media; server service role retains required CRUD under RLS'
 );
 
 SELECT ok(
