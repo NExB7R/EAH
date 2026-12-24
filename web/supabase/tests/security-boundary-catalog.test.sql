@@ -390,10 +390,10 @@ SELECT ok(
     WHERE schemaname='public' AND tablename='business_comments'
       AND policyname='registered_account_only_business_comments_update'
   )
-  AND position(
+  AND COALESCE(position(
     'comment_parent_not_public_for_edit'
     IN pg_get_functiondef(to_regprocedure('public.guard_business_comment_update()'))
-  ) > 0,
+  ) > 0, false),
   'comment content edits require a published non-QA parent while authors can soft-delete after it is hidden'
 );
 
