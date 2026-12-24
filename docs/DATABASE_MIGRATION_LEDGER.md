@@ -14,14 +14,15 @@
 
 ### Source remediation staged for review — 24 December 2026
 
-Branch: fix/qa-database-security-and-test-drift-2026-12-24. The following six SQL migrations and test corrections are staged in source only; none has been executed:
+Branch: fix/qa-database-security-and-test-drift-2026-12-24. The following seven SQL migrations and test corrections are staged in source only; none has been executed:
 
 1. Revoke excess browser-role MAINTAIN/TRUNCATE/TRIGGER/REFERENCES privileges from existing public tables.
 2. Harden review-reply and promo-post RPCs; correct referral-summary volatility/search path.
 3. Add fail-closed primary logo/cover uniqueness and remove browser DML/column grants on business_media.
 4. Reconcile the owner-link runtime marker only if the old auto-trial function and trigger are absent; abort on unexpected state.
-5. Restore comment-parent integrity and guarded edits/soft deletion; revoke direct trigger-function execution.
-6. Add atomic subscription approval/trial/expiry functions, but abort unless authentic Basic and Featured Monthly plan records and the active-subscription unique index exist. The QA catalog currently has no plan rows, so this remains blocked until authentic system configuration is recovered.
+5. Restore comment-parent integrity and guarded edits/soft deletion, including the owner's limited soft-delete after the parent is hidden; revoke direct trigger-function execution.
+6. Restore only the 14 reviewed subscription-plan rows and 4 existing ad-slot catalog rows from non-personal Production configuration. It validates exact rows if a full data restore already supplied them, aborts on partial/divergent rows, does not create `home_footer`, and does not invent ad-duration pricing.
+7. Add atomic subscription approval/trial/expiry functions, with fail-closed checks for the Basic/Featured Monthly configuration and active/trial unique index.
 
 The branch also corrects stale catalog assertions for current policy delegation, self-removal when a parent is hidden, disabled legacy RPCs and trigger catalog checks. The latest read-only run reports 11/114 catalog failures (#3/#4/#5/#6/#8 ACL, #44/#51 comment soft-delete policy/trigger, #64/#65 promo/review RPC, #91/#92 business-media), and 28/30 public-child privacy checks (the two comment findings). Home-footer ad pricing is excluded: its historical migration activates the slot and modifies pricing metadata; it needs a separate reviewed business/pricing decision.
 
