@@ -336,6 +336,29 @@ function assertSameSnapshot(source, restored, stage) {
   }
 }
 
+function verifyBackupIntegrity(backup) {
+  const manifest = backup.manifest
+  const expectedFiles = new Set(['roles.sql', 'schema.sql', 'data.sql'])
+
+  if (
+    manifest.project_ref !== EAH_QA_PROJECT_REF ||
+    manifest.postgres_major_version !== EAH_QA_POSTGRES_MAJOR_VERSION ||
+    !Array.isArray(manifest.files) ||
+    manifest.files.length !== expectedFiles.size ||
+    manifest.files.some((file) => !expectedFiles.has(file.name))
+  ) {
+    throw new Error('The QA dump manifest does not match the dedicated project, PostgreSQL version and expected file set.')
+  }
+
+  for (const file of manifest.files) {
+    const bytes = readFileSync(resolve(backup.backupDirectory, file.name))
+    const digest = createHash('sha256').update(bytes).digest('hex')
+    if (bytes.byteLength !== file.bytes || digest !== file.sha256) {
+      throw new Error('A temporary QA dump file failed its byte-count or SHA-256 check.')
+    }
+  }
+}
+
 function restoreBackup(databaseUrl, backup) {
   const result = spawnSync('psql', [
     '--no-psqlrc',
@@ -472,6 +495,7 @@ async function main() {
       databaseUrl: sourceUrl,
       backupRootDirectory: backupRoot,
     })
+    verifyBackupIntegrity(backup)
 
     const sourceAfter = inspectDatabase(sourceUrl)
     assertSameSnapshot(sourceBefore, sourceAfter, 'after export')
