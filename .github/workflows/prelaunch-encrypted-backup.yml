@@ -32,7 +32,9 @@ jobs:
       EAH_BACKUP_CONFIRMATION: ${{ inputs.confirmation }}
 
     steps:
+      # This guard runs before checkout, so use the existing workspace root.
       - name: Check manual owner confirmation
+        working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
           if [[ "${EAH_BACKUP_CONFIRMATION:-}" != "BACKUP-EAH-PRELAUNCH" ]]; then
@@ -163,11 +165,13 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+      # Cleanup must still run safely when the guard fails and checkout was skipped.
       - name: Remove plaintext and temporary files
         if: always()
+        working-directory: ${{ github.workspace }}
         run: |
           set +e
-          rm -rf .eah-prelaunch-backups
+          rm -rf web/.eah-prelaunch-backups
           rm -f "$RUNNER_TEMP/eah-prelaunch-backup.tar.gz"
           rm -f "$RUNNER_TEMP/eah-prelaunch-backup.tar.gz.age"
           rm -f "$RUNNER_TEMP/eah-prelaunch-backup.tar.gz.age.sha256"
