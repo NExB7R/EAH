@@ -295,9 +295,9 @@ function getRowCounts(databaseUrl, tableList) {
     return [
       'SELECT json_build_array(' + quoteLiteral(table[0]) + ', ' +
       quoteLiteral(table[1]) + ', count(*)::text,',
-      "  md5(COALESCE(string_agg(row_hash, '' ORDER BY row_hash), '')))::text",
+      "  encode(extensions.digest(COALESCE(string_agg(row_hash, '' ORDER BY row_hash), ''), 'sha256'), 'hex'))::text",
       'FROM (',
-      '  SELECT md5(to_jsonb(source_row)::text) AS row_hash',
+      '  SELECT encode(extensions.digest(to_jsonb(source_row)::text, 'sha256'), 'hex') AS row_hash',
       '  FROM ' + relation + ' AS source_row',
       ') AS row_fingerprints',
     ].join('\\n')
@@ -508,6 +508,7 @@ async function main() {
   ], { label: 'Disposable PostgreSQL status' })
   const targetUrl = parseLocalStatusDatabaseUrl(status)
   validateLocalRestoreDatabaseUrl(targetUrl)
+  query(targetUrl, 'CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;', 'Disposable target pgcrypto setup')
 
   const targetBefore = inspectDatabase(targetUrl)
   if (targetBefore.tableCount !== 0 || targetBefore.totalRows !== '0') {
