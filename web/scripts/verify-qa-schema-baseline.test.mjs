@@ -388,6 +388,7 @@ test('function-only ACL preflight ignores tables/sequences but checks implicit P
     },
   });
   assert.ok(query.includes("default_acl.defaclobjtype IN ('f')"));
+  assert.ok(query.includes("OR default_acl.defaclobjtype = 'f'"));
   assert.ok(query.includes("'<global>|function|PUBLIC|EXECUTE'"));
   assert.ok(!query.includes("default_acl.defaclobjtype IN ('r', 'S', 'f')"));
 });
