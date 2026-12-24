@@ -3,11 +3,11 @@
 > **Current verified operating state.** Historical records below this heading are retained for audit continuity; this snapshot supersedes older branch, PR and CI statements.
 
 **Snapshot:** 24 December 2026 (Cairo).
-**Latest source/tooling checkpoint:** `cce8227601fd9e8084ce76d6781943115fe67ac3` (PR #117 merge; later `develop` commits are documentation-only).
+**Latest source/tooling checkpoint:** `045f9b67e28b47bbe5c71f47a0976433fca50de9` — PR #132 merged to `develop`; CodeQL now uploads to GitHub Code Scanning without producing SARIF Actions artifacts.
 
 ## Current Git and release checkpoint
 
-- `develop`: `7516b875bff794c153e9de03f998afbdf053d410` — current QA integration branch; latest commit after the source checkpoint is documentation-only and records the ACL runbook and canonical launch state.
+- `develop`: `045f9b67e28b47bbe5c71f47a0976433fca50de9` — current QA integration branch. PR #132's post-merge Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all **SUCCESS**.
 - `main`: `16c490a75eed93ee09743a6369a52dc2517c22c4` — stable Vercel Preview-only source; documentation-only promotion model PR #91 is present.
 - `production-release`: `f92a5b50b627660ef4036adff4fec152583530bc` — intended Vercel Production source; it has not been advanced by this work.
 - All three long-lived branches remain `protected=false`; repository Rulesets are not configured. Owner action remains tracked in [issue #102](https://github.com/NExB7R/EAH/issues/102).
@@ -16,9 +16,10 @@
 ## Current pull requests
 
 - **PR #117 — MERGED to develop** as `cce8227601fd9e8084ce76d6781943115fe67ac3`; reviewed source head `debe8046c0fe61905faee376e70cd5ebdf045f2f`. It adds a QA-only transactional bootstrap for future `public` tables/sequences, with least-privilege `service_role` grants, exact QA/PG17/manifest/restore gates and a read-only function-default preflight across all schemas before any SQL. PR-head Quality Gate, CodeQL, Invariants and Secret Scan all passed; post-merge Quality Gate [51484551203](https://github.com/NExB7R/EAH/actions/runs/51484551203), CodeQL [51484551112](https://github.com/NExB7R/EAH/actions/runs/51484551112), Invariants [51484551173](https://github.com/NExB7R/EAH/actions/runs/51484551173) and Secret Scan [51484551102](https://github.com/NExB7R/EAH/actions/runs/51484551102) all **SUCCESS**. Database companion and RLS/pgTAP remain **SKIPPED / NOT RUN**. No SQL/ACL change was executed.
-- **PR #121 — OPEN, Draft**; signed-in Arabic Updates and user-approved PWA refresh, current head `12bc0640730cd33fbddfe8737ef79f694d30dd6d`, based on current `develop` `7516b875bff794c153e9de03f998afbdf053d410` (two feature commits ahead, no current-base divergence). Quality Gate [51485142341](https://github.com/NExB7R/EAH/actions/runs/51485142341), CodeQL [51485142401](https://github.com/NExB7R/EAH/actions/runs/51485142401), Invariants [51485142355](https://github.com/NExB7R/EAH/actions/runs/51485142355), Full Git History Secret Scan [51485142386](https://github.com/NExB7R/EAH/actions/runs/51485142386), and Public UI Smoke [51485142352](https://github.com/NExB7R/EAH/actions/runs/51485142352) all **SUCCESS** on the exact head. Codex code review **COMPLETED with no major findings** on this exact SHA at 2026-12-24 01:49:33 UTC. A separate security review has not posted a result. Keep Draft until review completes and protected Preview, authenticated buyer/seller/admin journeys and installed desktop/mobile PWA acceptance pass.
-- **PR #122 and PR #123 — CLOSED, NOT MERGED by owner**. Their corrected runbook and canonical launch-state content were consolidated into the current `develop` documentation commit `7516b875bff794c153e9de03f998afbdf053d410`; no application code was promoted by those PRs.
-- **PR #117's ACL bootstrap is not an authorization to execute SQL.** No QA or Production SQL/DDL/DML was run by the merge.
+- **PR #131 — OPEN, Draft:** canonical signed-in Arabic Updates and user-approved PWA refresh, head `ddc8ff62648b31c896c7143b0c1718ee4ca385f1`, based on `develop` `86a7990d611060c9ce64449c934aa23e2d163385`. Exact-head Quality Gate [51496456186](https://github.com/NExB7R/EAH/actions/runs/51496456186), CodeQL [51496456265](https://github.com/NExB7R/EAH/actions/runs/51496456265), Invariants [51496456448](https://github.com/NExB7R/EAH/actions/runs/51496456448), Full Git History Secret Scan [51496456313](https://github.com/NExB7R/EAH/actions/runs/51496456313) and Public UI Smoke [51496456288](https://github.com/NExB7R/EAH/actions/runs/51496456288) all **SUCCESS**. Codex review setup repeatedly failed (`Setup repeatedly failed`); this is not a code finding or approval. Keep Draft until a real independent review, protected QA Preview, authenticated buyer/seller/admin journeys and installed Android/iOS PWA acceptance pass. PR #121 is closed, not merged, and superseded by #131.
+- **PR #132 — MERGED to `develop`** as `045f9b67e28b47bbe5c71f47a0976433fca50de9`. `.github/workflows/codeql.yml` now uses `upload: always`, retains `security-events: write`, pinned CodeQL action refs and `upload-database: false`, and no longer uploads raw SARIF as an Actions artifact. PR-head Quality Gate, CodeQL, Invariants, Secret Scan and Codex code review all passed; post-merge develop Quality Gate [51497275943](https://github.com/NExB7R/EAH/actions/runs/51497275943), CodeQL [51497276037](https://github.com/NExB7R/EAH/actions/runs/51497276037), Invariants [51497276094](https://github.com/NExB7R/EAH/actions/runs/51497276094) and Secret Scan [51497276001](https://github.com/NExB7R/EAH/actions/runs/51497276001) all **SUCCESS**. Post-merge CodeQL log confirms `Successfully uploaded results` and `Analysis upload status is complete`; the run created no SARIF artifact. Issue [#21](https://github.com/NExB7R/EAH/issues/21) remains open until the same workflow reaches `main` through approved promotion.
+- **Public SARIF artifact exposure:** full Actions artifact enumeration found 734 unexpired artifacts named `codeql-sarif-*` out of 737 total. These remain downloadable until owner cleanup. [Issue #134](https://github.com/NExB7R/EAH/issues/134) records the exact prefix-only cleanup method; the connected GitHub tools expose no deletion action. Three non-SARIF artifacts must be preserved.
+- **PR #117's ACL bootstrap is not an authorization to execute SQL.**
 
 ## Supabase and data boundaries
 
@@ -38,8 +39,8 @@
 
 ## Immediate safe next work
 
-1. Complete exact-head CI and independent security review for PR #121; keep Draft until protected Preview and installed-PWA acceptance.
-2. Complete issue #124's function/default-ACL and Supabase Storage caller inventory before considering any global function-default change.
+1. Complete the owner cleanup of the 734 legacy CodeQL SARIF artifacts under [issue #134](https://github.com/NExB7R/EAH/issues/134); then keep [issue #21](https://github.com/NExB7R/EAH/issues/21) open until the owner-approved `develop → main` promotion runs CodeQL successfully on `main`.
+2. Complete the current PR #131 security review and protected QA Preview/device acceptance before merging the Updates/PWA feature.
 3. Complete a remote PG17 restore drill and independently verify schema, ACL review evidence and external manifest pin; do not change the manifest to `VERIFIED` by inference.
 4. Reconcile Production drift only through isolated QA tests and separately approved Production migrations.
 5. Configure branch protections and resolve commercial Vercel eligibility before any release promotion; then complete [issue #130](https://github.com/NExB7R/EAH/issues/130) with a QA-only Preview key and verified branch/root/SSO routing.
