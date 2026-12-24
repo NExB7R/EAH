@@ -7,13 +7,13 @@ import { NavigationIcon, ArrowLeftIcon, LocationIcon } from './icons'
 import RowCarousel from './row-carousel'
 import { useGeo } from '@/lib/contexts/geo-context'
 import { filterAndRankNearbyBusinesses } from '@/lib/utils/nearby'
-import type { Business } from '@/lib/data'
+import type { PublicBusiness } from '@/lib/data'
 import styles from './nearby-grid.module.css'
 
 // EAH — Homepage nearby section.
 // Location is opt-in; without permission, show the established Shibin fallback.
 
-type Props = { businesses: Business[]; favoriteIds?: Set<string>; qaPreview?: boolean }
+type Props = { businesses: PublicBusiness[]; favoriteIds?: Set<string>; qaPreview?: boolean }
 
 export default function NearbyGrid({
   businesses,

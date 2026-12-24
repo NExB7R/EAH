@@ -2,7 +2,7 @@ import Link from 'next/link'
 import BusinessCard from './business-card'
 import { SunriseIcon, ArrowLeftIcon } from './icons'
 import RowCarousel from './row-carousel'
-import type { Business } from '@/lib/data'
+import type { PublicBusiness } from '@/lib/data'
 import styles from './new-row.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -12,7 +12,7 @@ import styles from './new-row.module.css'
 // ═══════════════════════════════════════════════════════════
 
 type Props = {
-  businesses: Business[]
+  businesses: PublicBusiness[]
   favoriteIds?: Set<string>
   limit?: number
   qaPreview?: boolean

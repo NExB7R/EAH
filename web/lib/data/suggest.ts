@@ -6,7 +6,8 @@ import { getInAppOrderAvailableBusinessIds } from './in-app-order-availability'
 import { toInAppOrderCandidate } from './in-app-order-availability-core'
 import { isWhatsAppChannelAvailable } from './contact-availability-utils'
 import { isPromotionActive } from './promotion-status'
-import type { Business, BusinessType } from './businesses'
+import type { Business, BusinessType, PublicBusiness } from './businesses'
+import { toPublicBusiness } from './public-business'
 import { isQaFixtureBusinessSlug } from './published-business-pool'
 
 // ═══════════════════════════════════════════════════════════
@@ -16,7 +17,7 @@ import { isQaFixtureBusinessSlug } from './published-business-pool'
 // ═══════════════════════════════════════════════════════════
 
 type SuggestedResult = {
-  businesses: Business[]
+  businesses: PublicBusiness[]
   reason: 'personal' | 'trending' | 'new_user'
 }
 
@@ -54,20 +55,20 @@ function pickPrimaryLocation(raw: unknown): { lat: number; lng: number } | null 
   return { lat: primary.latitude, lng: primary.longitude }
 }
 
-function normalizeBusiness(raw: Record<string, unknown>): Business {
+function normalizeBusiness(raw: Record<string, unknown>): PublicBusiness {
   const loc = pickPrimaryLocation(raw.business_locations)
   const rest: Record<string, unknown> = { ...raw }
   delete rest.business_locations
   delete rest.owner_profile_id
-  return {
+  return toPublicBusiness({
     ...(rest as unknown as Business),
     location: loc,
     is_featured: isPromotionActive(raw.is_featured === true, raw.featured_until),
     is_new_project: isPromotionActive(raw.is_new_project === true, raw.new_until),
-  }
+  })
 }
 
-async function normalizeBusinesses(data: unknown[] | null): Promise<Business[]> {
+async function normalizeBusinesses(data: unknown[] | null): Promise<PublicBusiness[]> {
   if (!data || data.length === 0) return []
   const rows = data.map((row) => row as Record<string, unknown>)
     .filter((row) => !isQaFixtureBusinessSlug(row.slug))
@@ -114,7 +115,7 @@ async function normalizeBusinesses(data: unknown[] | null): Promise<Business[]> 
 // ─── Top-rated fallback ───
 
 const getTopRated = unstable_cache(
-  async (limit = MAX_RESULTS): Promise<Business[]> => {
+  async (limit = MAX_RESULTS): Promise<PublicBusiness[]> => {
     const supabase = createServiceClient()
     const { data, error } = await supabase
       .from('businesses')

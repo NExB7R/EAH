@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from 'react'
 import Link from 'next/link'
-import type { Business } from '@/lib/data'
+import type { PublicBusiness } from '@/lib/data'
 import { useGeo } from '@/lib/contexts/geo-context'
 import { filterAndRankNearbyBusinesses } from '@/lib/utils/nearby'
 import LoadMoreGrid from '@/components/load-more'
@@ -11,7 +11,7 @@ import pageStyles from '@/components/section-layout.module.css'
 import styles from './nearby-directory.module.css'
 
 type Props = {
-  businesses: Business[]
+  businesses: PublicBusiness[]
   children: ReactNode
   unavailable?: boolean
   qaPreview?: boolean

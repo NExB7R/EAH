@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { Business } from '@/lib/data'
+import type { PublicBusiness } from '@/lib/data'
 import BusinessCard from './business-card'
 import { CrownGoldIcon, ArrowLeftIcon } from './icons'
 import { useFairRotation } from '@/lib/hooks/use-fair-rotation'
@@ -15,7 +15,7 @@ import styles from './featured-bento.module.css'
 // ═══════════════════════════════════════════════════════════
 
 type Props = {
-  businesses: Business[]
+  businesses: PublicBusiness[]
   qaPreview?: boolean
 }
 
@@ -23,7 +23,7 @@ const PAGE_SIZES = { mobile: 2, tablet: 3, desktop: 4 }
 const INTERVAL_MS = 8000
 
 export default function FeaturedBento({ businesses, qaPreview = false }: Props) {
-  const { visible, containerRef, setPaused, next, prev, pageSize, canPrev } = useFairRotation<Business>({
+  const { visible, containerRef, setPaused, next, prev, pageSize, canPrev } = useFairRotation<PublicBusiness>({
     items: businesses,
     pageSizes: PAGE_SIZES,
     intervalMs: INTERVAL_MS,

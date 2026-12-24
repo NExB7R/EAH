@@ -42,7 +42,8 @@ import { isOpenNow } from '@/lib/data/businesses'
 import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
 import { SITE_URL } from '@/lib/site-config'
 import { filterInAppOrderBusinesses } from '@/lib/search/online-orders'
-import type { Business, Offer } from '@/lib/data'
+import type { Business, Offer, PublicBusiness } from '@/lib/data'
+import { toPublicBusiness } from '@/lib/data/public-business'
 
 function HomeHeroSkeleton() {
   return <section className={styles.heroSkeleton} aria-hidden />
@@ -192,22 +193,23 @@ async function HomeSections({
   const qaPreviewBusinesses = qaPreview.businesses
   const qaPreviewOffers = qaPreview.offers
 
-  const allRaw = mergeUniqueBusinesses(allPublicRaw, qaPreviewBusinesses)
+  const publicQaPreviewBusinesses = qaPreviewBusinesses.map(toPublicBusiness)
+  const allRaw = mergeUniqueBusinesses(allPublicRaw, publicQaPreviewBusinesses)
   const featuredRaw = mergeUniqueBusinesses(
     featuredPublicRaw,
-    qaPreviewBusinesses.filter(
-      (business) => business.is_featured && isWithinPromotionWindow(business.featured_until),
-    ),
+    qaPreviewBusinesses
+      .filter((business) => business.is_featured && isWithinPromotionWindow(business.featured_until))
+      .map(toPublicBusiness),
   )
   const newRaw = mergeUniqueBusinesses(
     newPublicRaw,
-    qaPreviewBusinesses.filter(
-      (business) => business.is_new_project && isWithinPromotionWindow(business.new_until),
-    ),
+    qaPreviewBusinesses
+      .filter((business) => business.is_new_project && isWithinPromotionWindow(business.new_until))
+      .map(toPublicBusiness),
   )
   const trendingRaw = mergeUniqueBusinesses(
     trendingPublicRaw,
-    qaPreviewBusinesses.filter((business) => business.velocity_score > 0),
+    qaPreviewBusinesses.filter((business) => business.velocity_score > 0).map(toPublicBusiness),
   )
   // Ad placements are optional; hide them when the inventory read is unavailable.
   const adSlots = adSlotsResult.ok ? adSlotsResult.data : []
@@ -217,7 +219,7 @@ async function HomeSections({
   ]
 
   // ─── الفلترة ───
-  const applyHomeFilter = (businesses: Business[]) => {
+  const applyHomeFilter = (businesses: PublicBusiness[]) => {
     if (typeFilter === 'open') {
       return businesses.filter((b) => isOpenNow(b.working_hours))
     }

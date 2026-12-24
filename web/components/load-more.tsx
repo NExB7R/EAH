@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import BusinessCard from './business-card'
 import type { CardTone } from './business-card'
-import type { Business } from '@/lib/data'
+import type { PublicBusiness } from '@/lib/data'
 import styles from './section-layout.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -11,7 +11,7 @@ import styles from './section-layout.module.css'
 // ═══════════════════════════════════════════════════════════
 
 type Props = {
-  businesses: Business[]
+  businesses: PublicBusiness[]
   tone: CardTone
   pageSize?: number
   qaPreview?: boolean
