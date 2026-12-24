@@ -660,7 +660,7 @@ export const getActiveOffers = unstable_cache(
       .select(
         `
         id, title, description, price, image_url, starts_at, ends_at, created_at,
-        business:businesses!inner(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders, is_published)
+        business:businesses!inner(id, slug, name, area, is_verified, rating_avg)
       `,
       )
       .eq('is_published', true)
@@ -682,7 +682,7 @@ export const getActiveOffers = unstable_cache(
     }
     return (data ?? []) as unknown as Offer[]
   },
-  ['offers-active-v4', QA_DISCOVERY_CACHE_VARIANT],
+  ['offers-active-v5', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['offers'] },
 )
 
@@ -808,7 +808,7 @@ export async function getAdminQaPreviewOffers(
     .select(
       `
       id, title, description, price, image_url, starts_at, ends_at, created_at,
-      business:businesses!inner(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders, is_published)
+      business:businesses!inner(id, slug, name, area, is_verified, rating_avg)
     `,
     )
     .eq('is_published', true)
