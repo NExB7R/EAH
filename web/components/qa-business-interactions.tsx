@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import WmImage from './wm-image'
+import { getPublicCloudinaryImageUrl } from '@/lib/cloudinary-image-url'
 import { EyeIcon, HeartIcon, MessageCircleIcon, PhoneIcon, ShareIcon, StarIcon, StoreIcon, WhatsAppIcon } from './icons'
 import type { MediaItem } from '@/lib/data/business-detail'
 import type { BusinessType } from '@/lib/data/businesses'
@@ -162,7 +163,7 @@ export default function QaBusinessInteractions({ businessName, businessType, gal
         <div className={styles.photos}>
           {photos.map((photo) => (
             <button key={photo.id} type="button" className={styles.photoButton} onClick={() => setActivePhoto(photo)} aria-label={'عرض ' + photo.label}>
-              <span className={styles.photoFrame}><WmImage src={photo.src} alt={photo.alt} fill sizes="(max-width: 600px) 45vw, 260px" noWatermark /></span>
+              <span className={styles.photoFrame}><WmImage src={photo.src} alt={photo.alt} fill sizes="(max-width: 600px) 45vw, 260px" cloudinaryWidth={520} noWatermark /></span>
               <span className={styles.photoLabel}>{photo.label}</span>
             </button>
           ))}
@@ -275,7 +276,7 @@ export default function QaBusinessInteractions({ businessName, businessType, gal
         <div className={styles.lightbox} role="dialog" aria-modal="true" aria-label="عرض صورة تجريبية" onClick={() => setActivePhoto(null)}>
           <button ref={lightboxCloseRef} type="button" className={styles.lightboxClose} onClick={() => setActivePhoto(null)} aria-label="إغلاق الصورة">×</button>
           <div className={styles.lightboxImage} onClick={(event) => event.stopPropagation()}>
-            <WmImage src={activePhoto.src} alt={activePhoto.alt} fill sizes="90vw" noWatermark />
+            <WmImage src={activePhoto.src} alt={activePhoto.alt} fill sizes="90vw" cloudinaryWidth={1800} noWatermark />
           </div>
         </div>
       )}
