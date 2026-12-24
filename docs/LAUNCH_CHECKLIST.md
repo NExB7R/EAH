@@ -92,7 +92,7 @@ See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA b
 
 ### 5. بيئة QA والإطلاق
 
-- [ ] لا Preview لفرع `develop` قبل خطة Vercel المسموح بها تجاريًا أو موافقة مكتوبة، واستعادة QA، وإثبات المخطط الأساسي، وإصلاح الصلاحيات الافتراضية، واكتمال RLS/pgTAP.
+- [ ] لا Preview لفرع `main` قبل خطة Vercel المسموح بها تجاريًا أو موافقة مكتوبة، واستعادة QA، وإثبات المخطط الأساسي، وإصلاح الصلاحيات الافتراضية، واكتمال RLS/pgTAP.
 - [ ] Vercel Production Branch = `production-release`، وجذر المشروع `web/`، وSSO وحماية المعاينة مفعّلان.
 - [ ] بعد إغلاق البوابات فقط، اسمح بفرع `main` وحده بالنشر Preview، مع إبقاء `develop` و`production-release` وكل الفروع الأخرى مستبعدة من النشر التلقائي.
 - [ ] راجع أسرار Preview وتأكد أنها تخص QA فقط. لا تنسخ Production URL أو Service Role إلى Preview.
