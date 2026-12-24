@@ -4,6 +4,37 @@
 **Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
 **Method:** read-only Git-tree/workflow and database-catalog inspection. No production database was changed.
 
+### Live source-to-database migration recheck — 24 December 2026
+
+**Fresh read-only comparison** against the current `develop` source tree and both Supabase migration histories:
+
+- Source snapshot: `develop` at `6b5e3929ada4b2b110e5098ce9b1c4f17b1da170`.
+- `web/supabase/migrations/`: **32 timestamped SQL files**.
+- Production project `npmpiivmdksdirrumbmt`: **104 recorded migrations**, latest `20261111110948_harden_badge_and_verification_caller_identity`.
+- QA project `qtuiklyvlboazwcgyvoz`: **0 recorded migrations**.
+- Exact filename-prefix/version comparison: **21 of the 32 current source migration IDs are recorded in Production; 11 are not recorded**. This comparison is an inventory only, not an execution order or approval to apply them.
+
+The 11 current source files absent from the Production migration history are:
+
+1. `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`
+2. `20261211114000_index_reviewed_foreign_key_columns.sql`
+3. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`
+4. `20261211120000_restrict_direct_business_reads_to_public_anon.sql`
+5. `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`
+6. `20261216120000_make_promo_post_review_transition_idempotent.sql`
+7. `20261216121000_bound_merchant_business_report_period.sql`
+8. `20261216122000_make_chat_writes_rpc_only.sql`
+9. `20261216123000_make_start_chat_idempotent_under_concurrency.sql`
+10. `20261222160000_restrict_order_requests_to_validated_server_writes.sql`
+11. `20261224120000_lock_business_parent_during_chat_creation.sql` — current source Git blob `ec3d6fdd362b6dce8cf2ceac5f41f06bb83e9208`.
+
+The eleventh entry was added after the prior 23 December ledger snapshot. It replaces `public.start_chat(uuid,text)` with a parent-row `FOR SHARE` eligibility lock, rejects unpublished and QA/demo-prefixed businesses, and retains conflict-safe chat reuse through the unique `(business_id, customer_id)` key before inserting the message. Existing repository SQL tests assert that the unique chat key is present and valid. The migration itself explicitly says to apply only after the full baseline is independently verified on QA. It has **not** been applied to QA or Production.
+
+**Correction to older snapshots:** the earlier ten-migration delta remains a valid historical count as of its stated snapshot, but it is superseded by this 24 December comparison. The current count is eleven source files absent from Production, while QA still has no application migration history. The 21 matching IDs do not prove a complete or reproducible clean-install baseline; the 104 Production records include older/renamed migration history, and the 32 current timestamped source files remain only one part of the repository's split historical/timestamped SQL lineage.
+
+**Safety decision:** no SQL, DDL, migration, extension, grant, ACL, data, Auth, Storage or deployment action was performed. Do not apply any of these eleven files to Production. Do not bootstrap QA from this 32-file directory or the curated CI patch list. First establish the canonical schema lineage and verified restore path, correct QA default ACLs under a reviewed plan, then test approved migrations individually on isolated QA. Production changes require a separate exact migration/recovery plan and separate owner approval.
+
+
 ### Current isolated QA environment — read-only recheck 23 December 2026
 
 A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region `eu-central-1`, PostgreSQL 17.12) is `ACTIVE_HEALTHY`. Read-only catalog inspection confirms no EAH application relations or routines in `public` or `private`, and no application migration records. Supabase-managed system schemas remain present; this is not an empty PostgreSQL installation. Earlier read-only inspection on 21 December recorded zero Auth users/identities and zero Storage buckets/objects. Local `psql` TCP to pooler ports 5432/6543 remains unreachable before authentication.
