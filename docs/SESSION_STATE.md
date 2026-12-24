@@ -31,7 +31,7 @@
 ## Hosting and release gate
 
 - Netlify is detached and retired from the operating model.
-- Vercel remains the intended host, but commercial eligibility for EAH and Preview/Production dashboard routing are unresolved. Git deployments remain disabled in `web/vercel.json`; no deployment, billing or dashboard setting changed.
+- Vercel remains the intended host, but commercial eligibility and Model Training preference for EAH plus Preview/Production dashboard routing are unresolved ([issue #93](https://github.com/NExB7R/EAH/issues/93)). Git deployments remain disabled in `web/vercel.json`; no deployment, billing or dashboard setting changed. EAH's 5 MiB images/attachments and 10 MiB voice paths exceed the default 4.5 MB Function request limit; secure direct upload is tracked in [issue #129](https://github.com/NExB7R/EAH/issues/129).
 - **Seasonal integration is a confirmed pre-launch blocker:** admin saves `seasonal_edition_mode`, but the public home route reads only the environment override; the admin links use `?season=` while home reads `campaignPreview`, and session lookup only covers two of seven IDs. Issue [#126](https://github.com/NExB7R/EAH/issues/126) records the required fix. `web/app/page.tsx` is protected by `docs/SACRED.md`; no edit is allowed until the owner grants explicit file-specific approval.
 - **Public launch: NO-GO.**
 - A green source CI run is not a database-security pass. `SKIPPED` means **NOT RUN**, never PASS.
