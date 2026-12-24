@@ -1,6 +1,6 @@
 # Current release status — 24 December 2026
 
-<badge color="red">NO-GO — NOT READY FOR PUBLIC MARKETING LAUNCH</badge>
+**NO-GO — NOT READY FOR PUBLIC MARKETING LAUNCH**
 
 Production is already used with real users. This status does not authorize treating existing Production rows, Auth accounts, Storage objects or audit history as test data, and it does not authorize cleanup or deletion.
 
