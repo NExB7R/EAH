@@ -28,21 +28,21 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 9. `function-search-path.test.sql`
 10. `can-interact-scope.test.sql`
 11. `system-plan-ad-slot-catalog.test.sql`
-27. `atomic-subscription-approval.test.sql`
-27. `security-definer-rpc-boundaries.test.sql`
-27. `security-definer-legacy-rpc-lockdown.test.sql`
-27. `server-only-table-read-grants.test.sql`
-27. `foreign-key-indexes.test.sql`
-27. `standing-and-trigger-rpc-permissions.test.sql`
-27. `public-child-privacy-boundaries.test.sql`
-27. `public-discovery-rpc-boundaries.test.sql`
-27. `security-boundary-catalog.test.sql` — 114 catalog assertions (current source; +20 order-write and +4 Default ACL assertions)
-27. `audit-phone-search-rls-initplan.test.sql`
-27. `business-owner-trial-trigger-removal.test.sql`
-27. `business-type-rejection-status.test.sql`
-27. `home-footer-ad-pricing.test.sql`
-27. `merchant-order-settings-rls.test.sql`
-27. `order-request-customer-identity.test.sql`
+12. `atomic-subscription-approval.test.sql`
+13. `security-definer-rpc-boundaries.test.sql`
+14. `security-definer-legacy-rpc-lockdown.test.sql`
+15. `server-only-table-read-grants.test.sql`
+16. `foreign-key-indexes.test.sql`
+17. `standing-and-trigger-rpc-permissions.test.sql`
+18. `public-child-privacy-boundaries.test.sql`
+19. `public-discovery-rpc-boundaries.test.sql`
+20. `security-boundary-catalog.test.sql` — 114 catalog assertions (current source; +20 order-write and +4 Default ACL assertions)
+21. `audit-phone-search-rls-initplan.test.sql`
+22. `business-owner-trial-trigger-removal.test.sql`
+23. `business-type-rejection-status.test.sql`
+24. `home-footer-ad-pricing.test.sql`
+25. `merchant-order-settings-rls.test.sql`
+26. `order-request-customer-identity.test.sql`
 27. `user-badges-rpc-lockdown.test.sql`
 
 The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
