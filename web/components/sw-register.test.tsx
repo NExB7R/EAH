@@ -173,6 +173,28 @@ describe('SwRegister update consent', () => {
     expect(await screen.findByRole('button', { name: 'حدّث الآن' })).toBeInTheDocument()
   })
 
+  it('does not show consent for a security worker that has already skipped waiting', async () => {
+    const installingWorker = createWorker('installing')
+    const fixture = installServiceWorker({
+      controlled: true,
+      waiting: false,
+      installing: installingWorker.worker,
+    })
+
+    render(<SwRegister />)
+
+    await waitFor(() => expect(fixture.container.register).toHaveBeenCalledOnce())
+    fixture.registration.setInstalling(installingWorker.worker)
+    fixture.registration.registration.dispatchEvent(new Event('updatefound'))
+
+    // The install handler found a legacy private cache and called skipWaiting().
+    fixture.registration.setWaiting(null)
+    installingWorker.setState('installed')
+
+    expect(screen.queryByRole('button', { name: 'حدّث الآن' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'لاحقًا' })).not.toBeInTheDocument()
+  })
+
   it('reveals the prompt when a new worker finishes installing', async () => {
     const installingWorker = createWorker('installing')
     const fixture = installServiceWorker({

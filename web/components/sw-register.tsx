@@ -42,7 +42,17 @@ export default function SwRegister() {
     }
 
     const revealWaitingWorker = (worker: ServiceWorker | null | undefined) => {
-      if (!mounted || !worker || !navigator.serviceWorker.controller) return
+      // A security update may call skipWaiting() during install to remove legacy
+      // private caches. Only show consent for a worker that is still truly waiting.
+      if (
+        !mounted ||
+        !worker ||
+        !navigator.serviceWorker.controller ||
+        registration?.waiting !== worker ||
+        worker.state !== 'installed'
+      ) {
+        return
+      }
       setWaitingWorker(worker)
       setDismissed(false)
       setIsApplying(false)
