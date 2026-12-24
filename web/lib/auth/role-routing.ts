@@ -42,8 +42,8 @@ export function getSafePostAuthRedirect(value: unknown): string {
     typeof value !== 'string' ||
     !value.startsWith('/') ||
     value.startsWith('//') ||
-    value.includes('\\\\') ||
-    /[\\u0000-\\u001f\\u007f]/.test(value)
+    value.includes('\\') ||
+    /[\u0000-\u001f\u007f]/.test(value)
   ) {
     return '/'
   }
@@ -61,14 +61,14 @@ export function getSafePostAuthRedirect(value: unknown): string {
 
     if (
       decodedPathname.startsWith('//') ||
-      decodedPathname.includes('\\\\') ||
-      /[\\u0000-\\u001f\\u007f]/.test(decodedPathname) ||
-      /^\\/auth(?:\\/|$)/i.test(decodedPathname)
+      decodedPathname.includes('\\') ||
+      /[\u0000-\u001f\u007f]/.test(decodedPathname) ||
+      /^\/auth(?:\/|$)/i.test(decodedPathname)
     ) {
       return '/'
     }
 
-    return `${target.pathname}${target.search}${target.hash}`
+    return target.pathname + target.search + target.hash
   } catch {
     return '/'
   }
