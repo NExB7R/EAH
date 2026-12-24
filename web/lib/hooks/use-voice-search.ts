@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { isWhisperAudioWithinLimit } from '@/lib/ai/whisper-upload-policy'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Voice Search Hook (Hybrid)
@@ -178,6 +179,11 @@ export function useVoiceSearch({ onResult, onError, onPermissionDenied }: VoiceS
 
           if (blob.size < 1000) {
             showError(sessionId, 'الصوت قصير — جرب تاني')
+            return
+          }
+
+          if (!isWhisperAudioWithinLimit(blob.size)) {
+            showError(sessionId, 'التسجيل حجمه كبير — جرّب تسجيل أقصر')
             return
           }
 
