@@ -9,6 +9,7 @@ import {
   EAH_QA_POSTGRES_MAJOR_VERSION,
   EAH_QA_PROJECT_REF,
   validateQaSchemaBaseline,
+  verifyQaDefaultAcl,
 } from './verify-qa-schema-baseline.mjs';
 
 const SOURCE_COMMIT = 'a'.repeat(40);
@@ -85,7 +86,7 @@ test('workflow verifies before applying schema, migrations, or enabling pgTAP', 
     workflow.indexOf('  rls-tests:'),
     workflow.indexOf('  database-tests-not-configured:'),
   );
-  const baselineNameStep = job.indexOf('name: Verify canonical QA schema baseline');
+  const baselineNameStep = job.indexOf('name: Verify live QA default ACLs');
   const baselineCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs');
   const schemaStep = job.indexOf('Apply canonical QA schema from the verified manifest');
   const schemaCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-schema');
@@ -287,12 +288,17 @@ test('requires tracked restore and ACL evidence files', () => {
   assert.throws(() => validateQaSchemaBaseline(fixture), /evidence file is missing/);
 });
 
-test('rejects public default table privileges for browser roles or PUBLIC', () => {
+test('rejects public default table, sequence, and function privileges for browser roles or PUBLIC', () => {
   for (const row of [
-    'public|anon|DELETE,INSERT,SELECT',
-    'public|authenticated|UPDATE',
-    'public|PUBLIC|SELECT',
-    '<global>|anon|SELECT',
+    'public|table|anon|DELETE,INSERT,SELECT',
+    'public|table|authenticated|UPDATE',
+    'public|table|PUBLIC|SELECT',
+    '<global>|table|anon|SELECT',
+    'public|sequence|anon|SELECT,UPDATE,USAGE',
+    'public|sequence|authenticated|USAGE',
+    'public|function|anon|EXECUTE',
+    'public|function|authenticated|EXECUTE',
+    'public|function|PUBLIC|EXECUTE',
   ]) {
     assert.throws(
       () => verifyQaDefaultAcl({
@@ -304,7 +310,7 @@ test('rejects public default table privileges for browser roles or PUBLIC', () =
   }
 });
 
-test('accepts clean browser-facing default table ACLs and preserves the server-only service role', () => {
+test('accepts clean browser-facing default ACLs and preserves the server-only service role', () => {
   const calls = [];
   const result = verifyQaDefaultAcl({
     databaseUrl: 'postgresql://qa.example.invalid/database',
@@ -323,6 +329,7 @@ test('accepts clean browser-facing default table ACLs and preserves the server-o
   assert.equal(calls[0].args[calls[0].args.indexOf('--dbname') + 1], 'postgresql://qa.example.invalid/database');
   assert.equal(calls[0].options.encoding, 'utf8');
   const aclQuery = calls[0].args[calls[0].args.indexOf('--command') + 1];
+  assert.ok(aclQuery.includes("default_acl.defaclobjtype IN ('r', 'S', 'f')"));
   assert.ok(aclQuery.includes("grantee_role.rolname IN ('anon', 'authenticated')"));
   assert.ok(!aclQuery.includes("'service_role'"));
 });
@@ -333,7 +340,7 @@ test('fails closed when the live default ACL query cannot be read', () => {
       databaseUrl: 'postgresql://qa.example.invalid/database',
       runPsql: () => ({ status: 1, error: null, stdout: '' }),
     }),
-    /Could not verify live PostgreSQL default table ACLs/,
+    /Could not verify live PostgreSQL default ACLs/,
   );
 });
 
