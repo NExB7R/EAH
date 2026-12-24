@@ -45,7 +45,7 @@ describe('safe post-authentication redirect', () => {
   })
 
   it('rejects protocol-relative and malformed external destinations', () => {
-    for (const value of ['//example.com/path', '///example.com/path', '/\\\\example.com/path']) {
+    for (const value of ['//example.com/path', '///example.com/path', '/\\example.com/path']) {
       expect(getSafePostAuthRedirect(value)).toBe('/')
     }
   })
