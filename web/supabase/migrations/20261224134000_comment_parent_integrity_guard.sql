@@ -166,6 +166,10 @@ BEGIN
       RAISE EXCEPTION 'comment_not_editable'
         USING ERRCODE = '42501';
     END IF;
+    IF NOT COALESCE(private.is_public_non_qa_business(OLD.business_id), false) THEN
+      RAISE EXCEPTION 'comment_parent_not_public_for_edit'
+        USING ERRCODE = '42501';
+    END IF;
     IF now() > OLD.created_at + interval '15 minutes' THEN
       RAISE EXCEPTION 'comment_edit_window_expired'
         USING ERRCODE = '42501';
@@ -195,6 +199,32 @@ DROP TRIGGER IF EXISTS trg_guard_business_comment_update ON public.business_comm
 CREATE TRIGGER trg_guard_business_comment_update
 BEFORE UPDATE ON public.business_comments
 FOR EACH ROW EXECUTE FUNCTION public.guard_business_comment_update();
+
+-- Preserve the owner's soft-delete right after the parent is hidden.
+-- Content edits still require a currently published non-QA parent; the trigger
+-- independently enforces that distinction and prevents status/content mutation together.
+DROP POLICY IF EXISTS registered_account_only_business_comments_update
+  ON public.business_comments;
+CREATE POLICY registered_account_only_business_comments_update
+  ON public.business_comments
+  AS RESTRICTIVE
+  FOR UPDATE TO public
+  USING (
+    (SELECT auth.uid()) IS NOT NULL
+    AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+    AND (
+      private.is_public_non_qa_business(business_id)
+      OR status = 'approved'
+    )
+  )
+  WITH CHECK (
+    (SELECT auth.uid()) IS NOT NULL
+    AND COALESCE(((SELECT auth.jwt()) ->> 'is_anonymous')::boolean, false) = false
+    AND (
+      private.is_public_non_qa_business(business_id)
+      OR status = 'deleted'
+    )
+  );
 
 -- No user-facing flow needs a physical DELETE; use status='deleted' instead.
 DROP POLICY IF EXISTS comments_self_delete ON public.business_comments;
