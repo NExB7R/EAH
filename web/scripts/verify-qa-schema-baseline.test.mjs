@@ -21,6 +21,7 @@ const CHAT_LOCK_MIGRATION_PATH = 'web/supabase/migrations/20261224120000_lock_bu
 const RESTORE_EVIDENCE = 'docs/operations/QA_RESTORE_DRILL_VERIFICATION.md';
 const ACL_EVIDENCE = 'docs/operations/QA_DEFAULT_ACL_VERIFICATION.md';
 const schemaBytes = Buffer.from('create schema if not exists public;\n');
+const defaultAclBytes = Buffer.from('-- fixture QA default ACL SQL\\n');
 const migrationBytes = Buffer.from('select 1;\n');
 const chatLockMigrationBytes = Buffer.from('select 2;\n');
 
