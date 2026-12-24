@@ -12,6 +12,8 @@ The current QA application schemas are empty: no EAH application base tables and
 
 PR #114 merged a fail-closed, read-only preflight in `web/scripts/verify-qa-schema-baseline.mjs`. Before schema DDL, it queries `pg_default_acl` and blocks when postgres-owned global or `public` default table privileges reach `PUBLIC`, `anon` or `authenticated`, or when the inspection query fails. It does not change any database privileges.
 
+**Separate function-default blocker — table correction is not sufficient.** PR #114's verifier also checks function defaults (`defaclobjtype = 'f'`) and treats PostgreSQL's implicit global `PUBLIC EXECUTE` default as unsafe even when no explicit global row exists in `pg_default_acl`. The SQL in this runbook only revokes `ON TABLES`; it does not remove `PUBLIC EXECUTE` on functions. Consequently, completing Sections 3–4 alone will still leave the normal read-only verifier blocked before schema DDL. The complete private/RLS helper and RPC signature inventory, intended caller grants, and a separately reviewed function-default remediation must be completed first. Do not mark the schema baseline `VERIFIED` or dispatch QA DDL based only on the table-default correction.
+
 ## 2. Preconditions — all must be true
 
 - The Supabase dashboard and database URL have been independently confirmed to target QA ref `qtuiklyvlboazwcgyvoz`, never Production.
