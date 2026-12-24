@@ -7,8 +7,8 @@
 ## Current verified checkpoint — 24 December 2026
 
 - Local `main` was fast-forwarded to `f92a5b50b627660ef4036adff4fec152583530bc` and reported clean; remote `main` and `production-release` remain at that same SHA.
-- `develop` is now `5d2c46725e7087785d4d862da75d1617a81fcee9` after PR #87 merged. No change was made to `main` or `production-release`.
-- PR #87's exact feature head passed all five source CI gates. On the merged `develop` SHA, Quality Gate, CodeQL, Invariants and Full Git History Secret Scan have passed; Public UI Smoke is still running. RLS/pgTAP and database companion remain SKIPPED.
+- `develop` is now `fa071ac64996f6a27e3e12dbeff558b6b02a5f2d` after PR #87 merged and follow-up source updates. `main` and `production-release` remain at `f92a5b50b627660ef4036adff4fec152583530bc`.
+- PR #87's exact feature head passed all five source CI gates. On current `develop` SHA `fa071ac64996f6a27e3e12dbeff558b6b02a5f2d`, Quality Gate [51471687149](https://github.com/NExB7R/EAH/actions/runs/51471687149), CodeQL [51471687118](https://github.com/NExB7R/EAH/actions/runs/51471687118), Invariants [51471687249](https://github.com/NExB7R/EAH/actions/runs/51471687249) and Full Git History Secret Scan [51471687207](https://github.com/NExB7R/EAH/actions/runs/51471687207) passed. Public UI Smoke passed on PR #87's exact feature head. RLS/pgTAP is SKIPPED and database companion is NOT RUN.
 - PR #81 is synchronized with develop at `b66138acbca490c827872f8dd15542e1e868d021`, remains Draft, and awaits authenticated/PWA acceptance. Full-history secret scan, CodeQL, Invariants and verify have passed; Quality Gate and Public UI Smoke remain in progress.
 - A fresh read-only Production catalog review reconfirmed the pre-launch gaps: 50 published `qa-test-*` businesses remain readable under the current anon/auth policy; authenticated still has direct INSERT/UPDATE on chats and messages and INSERT on order requests; `review_promo_post` lacks a pending-only transition; and partner invitation functions lack row-lock/state guards. The 10 source migrations remain unapplied in Production.
 - QA remains empty of EAH application tables. The merged guard deliberately blocks QA DDL while the manifest is `NOT_READY`. No Production or QA mutation, deployment, secret, billing, DNS or hosting-setting change was made.
@@ -20,7 +20,7 @@
 - **production-release** — intended Vercel Production Branch/source. Created from stable main SHA `f92a5b50b627660ef4036adff4fec152583530bc`. It remains **unprotected** and excluded from Git-triggered deployment. An owner-approved PR from main updates the release source; a separate explicit owner request is required before manual Production deployment from the exact approved SHA.
 - **Hotfixes** start from production-release, merge through reviewed/owner-approved PR, then reconcile into main and develop.
 - No direct pushes to develop, main or production-release. All three currently report `protected=false`; no branch rulesets are active.
-- Remote refs: main `f92a5b50b627660ef4036adff4fec152583530bc`; develop `5d2c46725e7087785d4d862da75d1617a81fcee9`; production-release `f92a5b50b627660ef4036adff4fec152583530bc`.
+- Remote refs: main `f92a5b50b627660ef4036adff4fec152583530bc`; develop `fa071ac64996f6a27e3e12dbeff558b6b02a5f2d`; production-release `f92a5b50b627660ef4036adff4fec152583530bc`.
 - Owner's latest local report (24 December): `main` fast-forwarded cleanly to `f92a5b50b627660ef4036adff4fec152583530bc`; `git status -sb` reported `## main...origin/main`. No local build or tests were run.
 
 ## Pull requests and exact CI state
@@ -42,6 +42,7 @@
 - **Production Supabase:** ref `npmpiivmdksdirrumbmt`, 104 recorded migrations and real-user operational use confirmed by the owner. Treat every existing row, Auth account, Storage object, audit record and setting as live operational data. Never use Production for QA, seeds, test fixtures, migration experiments, cleanup or synthetic test data.
 - **QA Supabase:** project `eah-qa`, ref `qtuiklyvlboazwcgyvoz`, ACTIVE_HEALTHY but zero EAH application tables and zero recorded migrations. Encrypted backup checksum/integrity passed; remote restore, canonical clean schema baseline and grants/default ACL verification remain NOT VERIFIED.
 - **QA DDL gate:** PR #87 is merged, but its tracked manifest is deliberately `NOT_READY` and there is no canonical `schema.sql`, remote PostgreSQL 17 restore proof, default-ACL review evidence or external manifest hash pin. The manual workflow must stop before the first DDL step. No QA DDL, migration or pgTAP run occurred.
+- **Read-only launch recheck — 24 December:** see [READ_ONLY_LAUNCH_RECHECK_2026-12-24.md](operations/READ_ONLY_LAUNCH_RECHECK_2026-12-24.md) for exact live QA/Production findings, the ten unapplied migrations, Preview secret gap, branch-protection status and the gated path to release. No DB, secret, hosting or billing changes were made.
 - RLS/pgTAP and database security companion checks remain SKIPPED/BLOCKED until QA recovery/schema/grants are verified. SKIPPED is not PASS.
 - No fake Auth accounts or persisted synthetic activities/offers/orders/uploads should be created. No Production or QA database mutation was performed in this session.
 
