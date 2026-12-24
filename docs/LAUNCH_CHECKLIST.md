@@ -4,7 +4,7 @@
 
 ## Verified Git release model
 
-- `develop` = QA integration: `045f9b67e28b47bbe5c71f47a0976433fca50de9` (latest CodeQL workflow hardening; latest migration-source SHA remains `cce8227601fd9e8084ce76d6781943115fe67ac3`).
+- `develop` = QA integration: `4dc3a873325fdf2aa5879b8ef8f2692dd5bcbbd3` (merged PR #136 adds test-only Storage function-default preflight coverage; latest active migration-source SHA remains `cce8227601fd9e8084ce76d6781943115fe67ac3`).
 - `main` = stable Vercel Preview-only source: `16c490a75eed93ee09743a6369a52dc2517c22c4`.
 - `production-release` = intended Vercel Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
 - Branch protections remain absent on all three long-lived branches. Owner configuration is tracked in [issue #102](https://github.com/NExB7R/EAH).
@@ -14,8 +14,8 @@
 
 - **PR #117 merged:** the QA-only ACL bootstrap is source-controlled and fail-closed. It changes defaults for future `public` tables/sequences only, preserving service-role DML/sequence access. It deliberately leaves function EXECUTE defaults unchanged; its function-only preflight and full postcondition prevent the table/sequence bootstrap from running while unsafe global/public function ACLs remain.
 - **Current QA manifest remains NOT_READY.** The restore drill, canonical schema, complete migration inventory, default-ACL review evidence and external manifest digest are not verified. The ACL applier will stop before `psql`; no ACL SQL or schema DDL was run.
-- **PR #121 is closed and superseded. PR #131 remains Draft:** current head `1f40f9ba7dc3a3160eab7670f7eb2e03e37ca3dc`, synchronized with current develop `045f9b67e28b47bbe5c71f47a0976433fca50de9`, exactly 16 feature-owned files. The prior feature head passed all five source/UI gates and the current head is running fresh exact-head checks: Quality Gate [51498170594](https://github.com/NExB7R/EAH/actions/runs/51498170594), CodeQL [51498170667](https://github.com/NExB7R/EAH/actions/runs/51498170667), Invariants [51498170656](https://github.com/NExB7R/EAH/actions/runs/51498170656) and Public UI Smoke [51498170608](https://github.com/NExB7R/EAH/actions/runs/51498170608) are in progress; Secret Scan [51498170604](https://github.com/NExB7R/EAH/actions/runs/51498170604) is queued. Manual source review found no blocker; Codex automation failed during setup without findings. No merge until current-head CI, protected Preview and authenticated/PWA acceptance pass.
-- **PRs #122 and #123 were closed, not merged**, by the owner; the corrected runbook and current launch-state docs are now recorded in documentation-only develop commit `7516b875bff794c153e9de03f998afbdf053d410`.
+- **PR #121 is closed and superseded. PR #131 remains Draft:** current head `1ef95990e67ed07728a57f358c6bd6ccef7489f4`, synchronized with current develop `4dc3a873325fdf2aa5879b8ef8f2692dd5bcbbd3`, exactly 18 feature-owned files. The exact-head Source Secret Scan [51499436351](https://github.com/NExB7R/EAH/actions/runs/51499436351) and Invariants [51499436148](https://github.com/NExB7R/EAH/actions/runs/51499436148) passed; Quality Gate [51499436205](https://github.com/NExB7R/EAH/actions/runs/51499436205), CodeQL [51499436350](https://github.com/NExB7R/EAH/actions/runs/51499436350) and Public UI Smoke [51499436206](https://github.com/NExB7R/EAH/actions/runs/51499436206) remain in progress. The auth `next` redirect fix is included and regression-tested for both login/signup, with confirmation-required signup returning home until a session exists. No merge until exact-head CI, protected Preview and authenticated/PWA acceptance pass.
+- **PRs #122 and #123 were closed, not merged**, by the owner. PR #127/#133 merged docs-only launch/runbook updates; PR #136 merged test-only coverage for Storage function-default ACL preflight at `4dc3a873325fdf2aa5879b8ef8f2692dd5bcbbd3`.
 
 ## Database, hosting and runtime blockers
 
