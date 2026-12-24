@@ -392,7 +392,7 @@ SELECT ok(
   )
   AND position(
     'comment_parent_not_public_for_edit'
-    IN pg_get_functiondef('public.guard_business_comment_update()'::regprocedure)
+    IN pg_get_functiondef(to_regprocedure('public.guard_business_comment_update()'))
   ) > 0,
   'comment content edits require a published non-QA parent while authors can soft-delete after it is hidden'
 );
