@@ -5,7 +5,8 @@ import styles from './account-dashboard.module.css'
 import Link from 'next/link'
 import { ProfileHeader } from '@/components/profile/profile-header'
 import StatCard from '@/components/dashboard/stat-card'
-import { BellIcon, FileTextIcon, HeartIcon, StoreIcon } from '@/components/icons'
+import { ArrowLeftIcon, BellIcon, FileTextIcon, HeartIcon, SparklesIcon, StoreIcon } from '@/components/icons'
+import { getReleaseNotes } from '@/lib/releases/release-notes'
 import type { BadgeKind, ProfileRole } from '@/lib/profile/role-theme'
 
 export const dynamic = 'force-dynamic'
@@ -16,6 +17,7 @@ export default async function AccountPage() {
 
   const stats = await getAccountStats(session.userId)
   const badges = await getBadgeCatalogWithStatus(session.userId)
+  const releaseNotes = getReleaseNotes(process.env.VERCEL_ENV)
 
   const currentPoints = stats.pointsBalance || 0
   const trustTier = session.trustTier || 'fel'
@@ -77,6 +79,12 @@ export default async function AccountPage() {
               نشاطك على المنصة
             </h2>
           </div>
+          <Link href="/account/updates" className={styles.activityAction}>
+            <SparklesIcon size={16} />
+            <span>كل التحديثات</span>
+            <span className={styles.activityCount}>{releaseNotes.length.toLocaleString('ar-EG')}</span>
+            <ArrowLeftIcon size={14} />
+          </Link>
         </header>
         <div className={styles.activityGrid}>
           <StatCard
