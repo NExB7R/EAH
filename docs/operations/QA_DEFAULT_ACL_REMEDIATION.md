@@ -78,12 +78,12 @@ LEFT JOIN pg_roles AS grantee_role ON grantee_role.oid = acl.grantee
 WHERE owner_role.rolname = 'postgres'
   AND d.defaclobjtype = 'r'
   AND (d.defaclnamespace = 0 OR n.nspname = 'public')
-  AND (
-    acl.grantee = 0
-    OR grantee_role.rolname IN ('anon', 'authenticated')
-    OR pg_has_role('anon', acl.grantee, 'USAGE')
-    OR pg_has_role('authenticated', acl.grantee, 'USAGE')
-  )
+  AND CASE
+    WHEN acl.grantee = 0 THEN true
+    ELSE grantee_role.rolname IN ('anon', 'authenticated')
+      OR pg_has_role('anon', acl.grantee, 'USAGE')
+      OR pg_has_role('authenticated', acl.grantee, 'USAGE')
+  END
 GROUP BY 1, 2, 3
 ORDER BY 1, 3;
 ```
