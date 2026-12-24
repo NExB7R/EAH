@@ -10,12 +10,15 @@
 
 ## Branch and release rules
 
-- main is Production source; develop is QA integration source.
-- feature/* and bugfix/* PR into develop; hotfix/* PR into main, then reconcile the fix back into develop.
-- Do not push feature work directly to main.
-- Only a reviewed and approved develop-to-main PR is a normal release.
+- develop is QA integration; main is stable Vercel Preview-only source; production-release is the intended Vercel Production Branch/source.
+- feature/*, bugfix/* and security/* branches PR into develop.
+- After QA acceptance, a reviewed develop-to-main PR updates stable Preview source.
+- Only a separate owner-approved main-to-production-release PR updates Production source.
+- Production deployment remains a separate manual action from the exact approved production-release SHA after an explicit owner request.
+- hotfix/* branches start from production-release, PR back to production-release, then reconcile into main and develop.
+- Do not push directly to develop, main or production-release.
 - Create stable semantic tags only after successful Production verification.
-- Keep the Vercel deployment lock. Intended future routing enables only develop Preview and keeps main auto-deployment disabled.
+- Keep the Vercel deployment lock. Intended future routing enables only main Preview; production-release and every other branch stay excluded from Git-triggered deployment.
 
 ## Resource and provider controls
 

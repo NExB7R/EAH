@@ -25,12 +25,13 @@ Usage headroom does not establish commercial-plan eligibility. EAH has planned a
 
 ## 2. Deployment routing
 
-- main is the Production source branch.
-- develop is the only intended automatic Preview branch.
-- The intended future rule is git.deploymentEnabled: { "*": false, "develop": true }.
-- Current source remains globally locked with git.deploymentEnabled=false. Do not enable any deployment until commercial, QA, secrets and Dashboard gates pass.
+- `develop` is the QA integration branch; no Vercel deployment by default.
+- `main` is the only intended automatic Preview branch after all gates pass.
+- `production-release` is the intended Vercel Production Branch/source.
+- The intended future rule is `git.deploymentEnabled: { "*": false, "main": true, "production-release": false }`.
+- Current source remains globally locked with `git.deploymentEnabled=false`. Do not enable any deployment until commercial, QA, secrets and Dashboard gates pass.
 - Feature and Dependabot branches do not need Vercel builds by default; GitHub CI is the main review gate.
-- Production is a manual deployment from the explicitly approved main SHA.
+- Production is a manual deployment from the explicitly approved `production-release` SHA.
 
 ## 3. Supabase environment budget
 
@@ -47,8 +48,8 @@ Do not create Supabase branches/projects or buy compute without quoting the cost
 2. Verified QA backup/restore and canonical schema baseline.
 3. Dedicated QA Supabase URL, publishable key and Service Role key; never copy Production credentials.
 4. Review Cloudinary, Upstash, Turnstile and AI provider credentials for QA-specific account/project provenance.
-5. Vercel Production Branch confirmed as main, Root Directory web/, SSO and deployment protection verified.
-6. Enable only develop automatic Preview deployments.
+5. Vercel Production Branch confirmed as `production-release`, Root Directory `web/`, SSO and deployment protection verified.
+6. Enable only `main` automatic Preview deployments; keep `production-release` excluded from Git-triggered deployment.
 7. Verify the stable branch URL and no-index behavior.
 
 No new build should be triggered as a diagnostic or quota test.

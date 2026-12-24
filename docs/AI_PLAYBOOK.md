@@ -183,18 +183,18 @@ gitleaks detect --log-opts="--all"
 
 ## 13. Git workflow — QA before Production
 
-**Current model:** main is the stable Production source; develop is the QA integration branch.
+**Current model:** develop is QA integration; main is stable Preview-only source; production-release is the intended Production source.
 
-1. Start normal work from develop using a short-lived feature/* or bugfix/* branch.
-2. Open a Pull Request into develop; review the diff and require Quality Gate, CodeQL, Invariants and secret scan.
+1. Start normal work from develop using a short-lived feature/*, bugfix/* or security/* branch.
+2. Open a Pull Request into develop; review the diff and require Quality Gate, CodeQL, Invariants and full-history secret scan.
 3. Test database changes on the isolated QA Supabase project only. RLS/pgTAP must be PASS, not SKIPPED.
-4. Review the Vercel Preview from develop only after the commercial-plan, QA schema/restore and secret-scope gates close.
-5. Prepare an Arabic user-facing release summary before a release PR.
-6. Promote develop to main only through an approved PR. This is the Production code approval gate.
-7. Deploy Production manually from the exact approved main SHA; create the stable Git tag only after Production verification.
-8. For urgent fixes, create hotfix/* from main, verify it, merge into main, then reconcile it back into develop.
+4. After QA acceptance, promote develop to main through a reviewed PR. Review the protected Vercel Preview from main only after the commercial-plan, QA schema/restore and secret-scope gates close.
+5. Prepare an Arabic user-facing release summary before a Production release PR.
+6. Only after explicit owner approval, promote main to production-release through a separate reviewed PR. This updates the Production source; it does not deploy.
+7. Deploy Production manually from the exact approved production-release SHA after a separate explicit release request; create the stable Git tag only after Production verification.
+8. For urgent fixes, create hotfix/* from production-release, verify it, merge into production-release by PR, then reconcile it to main and develop.
 
-No direct feature pushes to main. Do not use Production Supabase for tests, seeds, fake accounts, fixtures or cleanup. See docs/RELEASE_PROCESS.md.
+No direct pushes to develop, main or production-release. Do not use Production Supabase for tests, seeds, fake accounts, fixtures or cleanup. See docs/RELEASE_PROCESS.md.
 
 ---
 
@@ -227,10 +227,10 @@ No direct feature pushes to main. Do not use Production Supabase for tests, seed
 
 ### 15.2 Branch routing
 
-- Vercel Production Branch: main.
-- Intended Preview branch: develop.
-- Future branch rule after QA and plan gates: git.deploymentEnabled = { "*": false, "develop": true }.
-- main auto-deployment remains disabled. Production is deployed manually after explicit owner approval.
+- Vercel Production Branch: `production-release`.
+- Intended sole Preview branch: `main`.
+- Future branch rule after QA and plan gates: `git.deploymentEnabled = { "*": false, "main": true, "production-release": false }`.
+- `develop` and `production-release` remain excluded from automatic Git deployment. Production is deployed manually from an exact approved `production-release` SHA after explicit owner approval.
 - Feature/Dependabot/security branches do not create Vercel deployments by default.
 
 ### 15.3 Database and secrets
@@ -243,8 +243,9 @@ No direct feature pushes to main. Do not use Production Supabase for tests, seed
 
 ### 15.4 Manual release
 
-- Production release requires an approved develop-to-main PR, an exact main SHA, completed QA gates, backup/recovery evidence and a separate owner deployment request.
-- Do not use CLI deploy, hooks, manual redeploy or Preview as diagnostics.
+- Preview promotion requires an approved `develop → main` PR and completed QA gates.
+- Production source promotion requires a separate owner-approved `main → production-release` PR, an exact `production-release` SHA, completed QA gates and backup/recovery evidence.
+- Production deployment requires a further separate explicit owner request. Do not use CLI deploy, hooks, manual redeploy or Preview as diagnostics.
 - Tag only verified Production releases with vMAJOR.MINOR.PATCH.
 - Record a concise Arabic release note for signed-in EAH users after successful Production verification.
 
