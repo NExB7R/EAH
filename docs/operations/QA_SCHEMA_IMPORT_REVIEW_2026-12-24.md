@@ -26,19 +26,20 @@ This is a schema-only import, not a verified full-database restore to a disposab
 - Merchant order settings: 9/9 passed.
 - Server-only table read grants: 14/14 passed.
 - Legacy SECURITY DEFINER RPC lockdown: 30/30 passed.
-- Public child privacy: 29/30; the remaining assertion expected a drafted site-design row although clean QA has no fixture data.
-- The 114-assertion security boundary catalog initially showed 19 failures. After aligning stale assertions with current policy contracts and rerunning every assertion read-only inside a rolled-back transaction, **10 failures remain**:
+- Public child privacy: 28/30. Both remaining failures concern the missing guarded comment soft-delete path: the restrictive update policy does not yet allow an owner to set `status='deleted'` after the parent is hidden, and the comment guard trigger is not installed.
+- The 114-assertion security boundary catalog initially showed 19 failures. After aligning stale assertions with current policy contracts and rerunning every assertion read-only inside a rolled-back transaction, **11 failures remain**:
   - #3 and #4: existing public-table grants still give anon/authenticated elevated MAINTAIN, TRUNCATE, TRIGGER or REFERENCES privileges.
   - #5: postgres default table ACL still grants privileges to browser roles/PUBLIC.
   - #6: service_role future-table defaults include MAINTAIN/REFERENCES/TRIGGER/TRUNCATE beyond intended DML.
   - #8: service_role future-sequence USAGE/SELECT/UPDATE defaults are missing.
-  - #51: comment soft-delete/update guard trigger is not installed.
+  - #44: the current comment update policy does not permit a verified owner's soft-delete after the parent business is hidden; the staged migration adds that narrow exception and keeps content edits publication-gated.
+  - #51: the guarded comment update/soft-delete trigger is not installed.
   - #64: request_promo_post does not yet enforce owner + published non-QA parent.
   - #65: reply_to_review does not yet enforce an approved review on a published non-QA parent.
   - #91: partial unique index for one published logo/cover per business/media type is absent.
   - #92: business_media still has excessive browser table/column write privileges.
-  Exact breakdown: **5 ACL/default-ACL + 1 comment guard + 2 RPC guards + 2 business-media protections = 10**.
-- Updated public child privacy suite is **29/30**; only #7 fails because the comment guard trigger is genuinely absent. The clean-schema expectation for site_designs and the self-removal/soft-delete policy assertions now pass.
+  Exact breakdown: **5 ACL/default-ACL + 2 comment controls + 2 RPC guards + 2 business-media protections = 11**.
+- Updated public child privacy suite is **28/30**; its two remaining failures match the missing hidden-parent soft-delete policy exception and the absent comment guard trigger. The clean-schema site_designs expectation and activity/like/follow self-removal assertions pass.
 - The comment-parent guard is absent. Home-footer ad slot/pricing is not configured. Atomic subscription approval/trial/expiry RPCs are absent and the real system plan catalog is empty. The staged subscription migration now refuses to proceed unless authentic Basic/Featured Monthly plan rows and a valid active/trial unique index are present.
 
 ## Source branch prepared, not applied
