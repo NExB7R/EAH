@@ -162,11 +162,24 @@ describe('legacy service worker cache privacy migration', () => {
         'eah-pages',
         'eah-api',
         'next-image',
+        'static-image-assets',
+        'static-audio-assets',
+        'static-video-assets',
+        'static-data-assets',
         'pages-rsc',
         'eah-public-images-v2',
       ]),
     ).toEqual({
-      cacheNamesToDelete: ['eah-api', 'eah-pages', 'next-image', 'pages-rsc'],
+      cacheNamesToDelete: [
+        'eah-api',
+        'eah-pages',
+        'next-image',
+        'pages-rsc',
+        'static-audio-assets',
+        'static-data-assets',
+        'static-image-assets',
+        'static-video-assets',
+      ],
       requiresImmediateActivation: true,
     })
   })
@@ -174,6 +187,7 @@ describe('legacy service worker cache privacy migration', () => {
   it('keeps user-approved activation when only public caches remain', () => {
     expect(
       getLegacyPrivateCacheCleanupPlan([
+        'eah-assets',
         'eah-public-images-v2',
         'google-fonts-webfonts',
         'static-js-assets',
