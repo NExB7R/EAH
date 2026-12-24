@@ -325,7 +325,11 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync, objectTyp
       LEFT JOIN pg_roles AS grantee_role ON grantee_role.oid = acl.grantee
       WHERE owner_role.rolname = 'postgres'
         AND default_acl.defaclobjtype IN (${objectTypeSql})
-        AND (default_acl.defaclnamespace = 0 OR schema_row.nspname = 'public')
+        AND (
+          default_acl.defaclnamespace = 0
+          OR schema_row.nspname = 'public'
+          OR ${includeImplicitFunctionDefault ? "default_acl.defaclobjtype = 'f'" : 'FALSE'}
+        )
       GROUP BY
         default_acl.defaclobjtype,
         schema_row.nspname,
@@ -391,7 +395,7 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync, objectTyp
     .filter(Boolean);
   if (violations.length > 0) {
     throw new Error(
-      'Unsafe postgres-owned global/public default table, sequence or function ACLs grant privileges to PUBLIC or a role inherited by anon/authenticated: '
+      'Unsafe postgres-owned global/public table or sequence defaults, or schema-specific function defaults, grant privileges to PUBLIC or a role inherited by anon/authenticated: '
         + violations.join('; '),
     );
   }
