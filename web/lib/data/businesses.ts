@@ -92,7 +92,6 @@ export type Business = {
 export type PublicBusiness = Omit<
   Business,
   | 'owner_profile_id'
-  | 'successful_orders'
   | 'verified_at'
   | 'trust_score'
   | 'trust_tier'

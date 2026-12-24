@@ -57,7 +57,6 @@ function createBusiness(overrides: Record<string, unknown> = {}): Business {
 
 const privateFields = [
   'owner_profile_id',
-  'successful_orders',
   'verified_at',
   'trust_score',
   'trust_tier',
@@ -92,6 +91,7 @@ describe('toPublicBusiness', () => {
       is_featured: true,
       is_new_project: true,
       accepts_orders: true,
+      successful_orders: 18,
       rating_avg: 4.8,
       rating_count: 24,
     })

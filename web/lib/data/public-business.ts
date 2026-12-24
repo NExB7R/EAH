@@ -6,7 +6,6 @@ import type { Business, PublicBusiness } from './businesses'
  */
 const PRIVATE_BUSINESS_FIELDS = new Set<string>([
   'owner_profile_id',
-  'successful_orders',
   'verified_at',
   'trust_score',
   'trust_tier',
