@@ -5,7 +5,7 @@
 - This import is not a verified backup/restore. It created the application schema manually and did not establish an application migration ledger.
 - Read-only audit: 85 public tables + one private table; all public tables have RLS; eight public tables have no policies; pgTAP 1.3.3 is installed. The queried tables businesses, business_media, site_designs, subscription_plans, business_subscriptions, ad_slots and ad_slot_pricing each contain zero rows.
 - The postgres public default ACL still grants MAINTAIN, TRUNCATE and TRIGGER to anon/authenticated. The updated 114-check security catalog currently has 11 named failures; public child privacy is 28/30. Exact assertions and reasons are recorded in `docs/operations/QA_SCHEMA_IMPORT_REVIEW_2026-12-24.md`. The manifest is NOT_READY; remote PG17 restore proof, complete schema/source inventory, Default ACL evidence and external manifest hash are missing.
-- Do not run further DDL/migrations or add fixtures. No fake Auth users or business records were created. Home-footer ad placement/pricing remains unconfigured pending a separate business decision.
+- Do not run further DDL/migrations or add fixtures. No fake Auth users or business records were created. The staged source branch now carries a fail-closed migration to restore only 14 reviewed system plans + 4 existing ad slots from non-personal Production configuration; it refuses partial/divergent values, creates no home_footer slot and invents no ad pricing. It remains unapplied until restore/baseline gates pass.
 # EAH — سياسة QA الحالية وما قبل الإطلاق
 
 ## الحالة المعتمدة حاليًا — 23 ديسمبر 2026
