@@ -6,7 +6,7 @@
 
 ## Current Git and release checkpoint
 
-- `develop` — QA integration: `9bdcd70c838567a893b7637ae3268bec30bd95b7`.
+- `develop` — QA integration: `9e78f4942508f4f1369b7f67049280613857cc7b` (includes the documentation-only PR #153 merge).
 - `main` — stable Preview source only: `16c490a75eed93ee09743a6369a52dc2517c22c4`.
 - `production-release` — intended Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
 - All three long-lived branches report `protected=false`; repository Rulesets inventory is empty. Owner action: [issue #102](https://github.com/NExB7R/EAH/issues/102).
@@ -17,18 +17,18 @@
 
 - **PR #147 — MERGED** as `08d86bf44a3966eec8831a5047fd3ef5d8f64c61`: fixed backup workflow pre-check/cleanup working-directory handling. The workflow was not dispatched by this change; no backup/export/DB operation occurred.
 - **PR #148 — MERGED** as `aff97d8f21fdc8e4bf685d13ca452b35dc8a1f5e`: bounded responsive transforms for public Cloudinary `image/upload` URLs only; private/authenticated, video/raw, local and other-provider URLs remain unchanged.
-- **PR #152 — MERGED** as current develop `9bdcd70c838567a893b7637ae3268bec30bd95b7`: transient Whisper limit of 3.75 MiB audio / 4 MiB request with strict request-size validation and regression coverage. This does not solve durable order/comment image uploads.
+- **PR #152 — MERGED** in source baseline `9bdcd70c838567a893b7637ae3268bec30bd95b7`: transient Whisper limit of 3.75 MiB audio / 4 MiB request with strict request-size validation and regression coverage. The current develop head is `9e78f4942508f4f1369b7f67049280613857cc7b` after the documentation-only PR #153 merge. This does not solve durable order/comment image uploads.
 - **PR #138 — MERGED** as `6cb19cc03feceacfec08115f77d4d6041f6218ac`: waits for all concurrent order-attachment uploads before review/submit/dismissal.
 - **PRs #117, #132 and #136 — MERGED**: QA-only fail-closed ACL/bootstrap checks, CodeQL artifact-publication hardening and Storage function-default regression coverage. No live ACL/DB mutation was performed.
 - Earlier PRs **#144, #145 and #146 were closed without merge**; the merged image/Whisper work is represented by #148/#152. Do not report those closed PRs as shipped.
 
 ## Current open pull requests
 
-- **PR #151 — OPEN, Draft; do not merge yet.** Current head `9863484af57b0d47a735d0be7fbc5d2c73b589b4`, base `develop` at `9bdcd70c838567a893b7637ae3268bec30bd95b7`; current patch touches **20 files**.
-  - Exact-head CI is **5/5 SUCCESS**: [Quality Gate 51507839697](https://github.com/NExB7R/EAH/actions/runs/51507839697), [CodeQL 51507839649](https://github.com/NExB7R/EAH/actions/runs/51507839649), [Invariants 51507839625](https://github.com/NExB7R/EAH/actions/runs/51507839625), [Full Git History Secret Scan 51507839633](https://github.com/NExB7R/EAH/actions/runs/51507839633), [Public UI Smoke 51507839624](https://github.com/NExB7R/EAH/actions/runs/51507839624).
-  - **P1 privacy review history:** Codex identified on earlier head `a8e15bf2fb921be454a516f78cb2c4a6020e3e3b` that a waiting legacy worker could continue serving cached private HTML/RSC/API responses while activation was deferred. The current branch contains the remediation introduced at `5b02310a864200aa28f3e3bfc7c0c3e750f77282`: when known legacy private-response caches exist, install performs a non-deferrable privacy migration and immediate activation; public-only caches retain user-approved deferral. Regression tests distinguish both cases. Manual source inspection confirmed this logic remains in current head `9863484`.
-  - The requested Codex re-review of `5b02310` hit the review-usage limit; there is **no independent Codex review result for current head `9863484`**. Do not describe that review as running or completed. Keep Draft pending exact-head independent review when available, protected QA Preview, signed-in admin/merchant/customer acceptance and installed desktop/mobile PWA testing.
-- **PR #153 — OPEN, documentation-only state refresh.** This PR now corrects the stale #151 SHA/review status and records the P1 remediation and current launch gates. Its exact-head Secret Scan must be checked after the latest documentation commits; do not merge until current checks and review conversations are reconciled.
+- **PR #151 — OPEN, Draft; do not merge yet.** Current head `82e17842e2c7c91789df63c87f6d09c3d98e978b`, base `develop` at `9e78f4942508f4f1369b7f67049280613857cc7b`; current patch touches **20 application/test files**, is **6 commits ahead / 0 behind** `develop`, and was synchronized using a two-parent merge commit without force-push.
+  - CI on exact head `82e1784` at the latest check: **Invariants SUCCESS** [51579808808](https://github.com/NExB7R/EAH/actions/runs/51579808808) and **Full Git History Secret Scan SUCCESS** [51579808802](https://github.com/NExB7R/EAH/actions/runs/51579808802); Quality Gate [51579808800](https://github.com/NExB7R/EAH/actions/runs/51579808800), CodeQL [51579808879](https://github.com/NExB7R/EAH/actions/runs/51579808879) and Public UI Smoke [51579808793](https://github.com/NExB7R/EAH/actions/runs/51579808793) were still **IN_PROGRESS**. Previous 5/5 success on `9863484` is historical and does not replace exact-head checks.
+  - **P1 privacy review history:** Codex identified on earlier head `a8e15bf2fb921be454a516f78cb2c4a6020e3e3b` that a waiting legacy worker could continue serving cached private HTML/RSC/API responses while activation was deferred. The current source contains install-time, non-deferrable cleanup/activation when known legacy private-response caches exist; ordinary public/static-only caches retain user-approved deferral. Regression tests distinguish both cases. The P1 review thread is **RESOLVED** on current PR head `82e1784`; manual source inspection confirms the fix remains present.
+  - The requested Codex re-review hit the review-usage limit; there is **no independent Codex review result for current head `82e1784`**. Do not describe that review as running or completed. Keep Draft pending exact-head CI completion, independent review when available, protected QA Preview, signed-in admin/merchant/customer acceptance and installed desktop/mobile PWA testing.
+- **PR #153 — MERGED** as `9e78f4942508f4f1369b7f67049280613857cc7b` (documentation only: `AGENTS.md`, `docs/DEVLOG.md`, `docs/ERROR_REGISTER.md`, `docs/LAUNCH_CHECKLIST.md`, `docs/SESSION_STATE.md`). It records the Production public-read policy P0 and the owner-approved private Hobby Preview exception.
 - **PR #80** remains stale/non-mergeable; do not apply a lockfile that downgrades `jsdom` 31 → 25 or overwrites the current QA guard. **PRs #78, #66 and #65** are separate major-version dependency reviews; do not bulk-merge. **PR #72** remains Draft pending source review and isolated QA proof.
 
 ## QA database — isolated project, currently NOT READY
@@ -59,9 +59,9 @@ A focused **read-only** Production catalog audit on 24 December confirmed a live
 
 - Vercel project `eah` is linked to `NExB7R/EAH`, team `eah-74a0`, plan **Hobby**, project `live=false`. SSO protection is enabled for deployment URLs except custom domains; password protection is disabled.
 - Latest recorded deployment is an **ERROR** on old `main` SHA `63e14b5c894db7842069074ba280361871960879`; it is not a READY deployment for current `main` or `develop`.
-- Preview environment variable names present: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EAH_QA_ALLOWED_PROJECT_REF`. Preview is missing `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`; values were not decrypted. Never copy or reuse Production credentials.
+- Preview has QA-scoped `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `EAH_QA_ALLOWED_PROJECT_REF`, but is missing a Preview-scoped `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`; the only service-role entry is Production-targeted. Values were not decrypted. Preview also has Cloudinary API credentials, Upstash REST credentials, Turnstile credentials and `OPENROUTER_API_KEY`; whether these point to resources isolated from Production is **NOT VERIFIED**. Confirm provider/resource isolation before any writes or synthetic test activity. Never copy or reuse Production credentials.
 - **Owner decision 2026-12-24:** private, SSO-protected, non-production Preview on Hobby is explicitly allowed for testing, with the owner accepting the risk that Vercel may pause it or request payment. This does not authorize public/commercial use, Production deployment, plan upgrade, billing or auto-recharge.
-- **No deployment is ready or authorized yet:** QA has no EAH schema, verified restore, ready manifest or passing RLS/pgTAP; Preview-only service-role provenance is also missing. Keep fail-closed guards intact. A future private Preview must use only QA credentials and the existing SSO protection after every QA gate is proven. See [issue #130](https://github.com/NExB7R/EAH); commercial Production eligibility remains [issue #93](https://github.com/NExB7R/EAH/issues/93).
+- **No deployment is ready or authorized yet:** the owner accepts the narrow use of Hobby for private, SSO-protected, non-production Preview testing and accepts possible suspension/payment request; this removes Hobby-plan eligibility as a blocker for that private test only. QA still has no EAH schema, verified restore, ready manifest or passing RLS/pgTAP, Preview-only service-role provenance is missing, and Cloudinary/Upstash/Turnstile/OpenRouter resource isolation is unverified. `web/vercel.json` still sets `git.deploymentEnabled: false`; no deployment for the current stable `main` or current `develop` exists. Keep fail-closed guards and the existing SSO protection intact; do not create a known-failing deployment. See [issue #130](https://github.com/NExB7R/EAH); commercial Production eligibility remains [issue #93](https://github.com/NExB7R/EAH/issues/93).
 
 ## Remaining security, storage and product gates
 
@@ -73,10 +73,10 @@ A focused **read-only** Production catalog audit on 24 December confirmed a live
 
 ## Immediate next actions
 
-1. Continue PR #151 review on exact head `9863484`; do not merge until independent review, protected QA Preview, role journeys and installed-PWA acceptance are completed.
+1. Finish exact-head CI for PR #151 (`82e1784`), then obtain independent security review when available; do not merge until protected QA Preview, role journeys and installed desktop/mobile PWA acceptance are completed.
 2. Rebuild the QA schema baseline and verify remote PG17 restore before any QA DDL; inventory default/function ACLs without blanket revokes.
-3. Prepare private Vercel Preview only after QA proof and QA-only Preview credentials exist; keep Hobby exception scoped to private testing.
-4. Reconcile PR #153 documentation CI/review; preserve all historical records.
+3. Have the owner add a QA-project-only `SUPABASE_SERVICE_ROLE_KEY` to Vercel Preview through the dashboard and verify QA-only values plus isolation of Cloudinary/Upstash/Turnstile/OpenRouter; never paste or reuse Production secrets.
+4. Keep the private Hobby Preview exception limited to SSO-protected tests. Do not deploy until QA restore/schema/ACL/RLS/pgTAP and per-deployment approval are satisfied; keep Git deployments locked.
 5. Close owner-side branch-protection and SARIF-artifact cleanup items; design direct media upload; obtain separate permission for `web/app/page.tsx`.
 6. Never promote branches, run Production deployments, alter secrets/billing/DNS, or write either database without the exact separate approvals and recovery evidence.
 
