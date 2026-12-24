@@ -102,3 +102,16 @@ These are not a batch-apply instruction. Reconcile dependencies and exact live c
 10. Complete desktop/mobile/PWA and all buyer/seller/admin journeys on Preview. Promote code through reviewed PRs to `production-release`; deploy Production manually only after a separate explicit owner request.
 
 **Final interpretation:** CI success is source verification, not live database proof. RLS/pgTAP remains SKIPPED / NOT RUN, QA baseline remains NOT_READY, live Production drift remains open, and public marketing launch remains NO-GO.
+
+## Post-detachment verification addendum — 24 December 2026
+
+This addendum records events after the read-only snapshot above; the original findings remain a time-stamped record of the earlier state.
+
+- The owner confirmed manually detaching the Netlify GitHub App/repository access and the Netlify site link from EAH.
+- PR #91, the documentation-only release-branch alignment, was merged into `main` by squash as `961524a4124e9a5e0514325c2f4c8748d596728a`. Its 12 changed files were documentation only; no application code, SQL, secrets, billing, DNS or hosting settings changed.
+- Immediately after that merge, the observed branch heads were: `main` = `961524a4124e9a5e0514325c2f4c8748d596728a`; `develop` = `c51e33a0d238a84c6d6a219a4444278e3e458e7b`; `production-release` = `f92a5b50b627660ef4036adff4fec152583530bc`. The `main` advance is documentation-only; Production source was not advanced.
+- The merged commit had no GitHub commit-status contexts and zero check runs, including no Netlify context. Vercel deployment lookup for this exact SHA returned zero deployments. `web/vercel.json` still sets `git.deploymentEnabled=false`; the Vercel project remains `live=false`.
+- Netlify's earlier failure on the pre-detachment PR #91 head (`875b6181dcd141a8bbdf6587e48f1bb6f8a7b47c`) is historical and is not evidence of a post-detachment deployment.
+- Full Git History Secret Scan run [51478438425](https://github.com/NExB7R/EAH/actions/runs/51478438425) for the merge commit was **CANCELLED**. It must not be counted as PASS. The current `develop` head's Quality Gate, CodeQL, Invariants, Public UI Smoke and Full Git History Secret Scan were observed successful in their respective latest push runs.
+- All three long-lived branches still report `protected=false`, with no active repository rulesets. Branch protections remain an owner action.
+- Launch decision remains **NO-GO**: QA restore/schema baseline is not verified, RLS/pgTAP is skipped, Production migration/security drift is open, Vercel commercial eligibility is unresolved, and no Preview is active. No database write or deployment was performed.
