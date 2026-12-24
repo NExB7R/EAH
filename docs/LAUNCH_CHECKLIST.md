@@ -22,9 +22,9 @@
 
 ## Current PR #151 — Draft, not ready to merge
 
-Current head: `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, originally based on `develop` at `f1addfd3d069b2875e865f22c563b56e2fceb627`, 20 application/test files; now 8 commits ahead / 1 behind current `develop` (`f7e9ae3a`). Synchronize the documentation-only head change before further review.
+Current head: `9a688be12b1603c156dda1fe8ba32482a60b2360`, base `develop` at `f7e9ae3abb886ff8dfbdf76f19fa8e66414b24e5`, 20 application/test files; 9 commits ahead / 0 behind after a non-force sync of the latest documentation-only `develop` checkpoint.
 
-All five checks on exact head `dfa13d8` are SUCCESS: Quality Gate [51601986812](https://github.com/NExB7R/EAH/actions/runs/51601986812), CodeQL [51601986830](https://github.com/NExB7R/EAH/actions/runs/51601986830), Invariants [51601986869](https://github.com/NExB7R/EAH/actions/runs/51601986869), Secret Scan [51601986880](https://github.com/NExB7R/EAH/actions/runs/51601986880) and Public UI Smoke [51601986827](https://github.com/NExB7R/EAH/actions/runs/51601986827).
+The previous exact head `dfa13d8` passed all five checks: Quality Gate [51601986812](https://github.com/NExB7R/EAH/actions/runs/51601986812), CodeQL [51601986830](https://github.com/NExB7R/EAH/actions/runs/51601986830), Invariants [51601986869](https://github.com/NExB7R/EAH/actions/runs/51601986869), Secret Scan [51601986880](https://github.com/NExB7R/EAH/actions/runs/51601986880) and Public UI Smoke [51601986827](https://github.com/NExB7R/EAH/actions/runs/51601986827). The synchronized exact head `9a688be` requires fresh exact-head checks before acceptance.
 
 Codex previously found a P1 legacy private-cache activation issue. The source contains the install-time non-deferrable privacy migration and regression tests; the P1 review thread is resolved on the prior reviewed head. Independent Codex re-review of current head is unavailable because the review usage limit was reached. Keep Draft pending independent review, protected QA Preview, signed-in role journeys and installed desktop/mobile PWA acceptance.
 
