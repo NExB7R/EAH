@@ -17,6 +17,7 @@ const COMMIT_SHA = /^[a-f0-9]{40}$/;
 const SOURCE_DISPOSITIONS = new Set(['apply', 'historical_one_off', 'retired_stub', 'superseded', 'non_schema', 'not_applicable']);
 const REQUIRED_QA_MIGRATIONS = [
   'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql',
+  'web/supabase/migrations/20261224120000_lock_business_parent_during_chat_creation.sql',
 ];
 
 function digest(value) {

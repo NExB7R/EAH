@@ -14,18 +14,26 @@ import {
 const SOURCE_COMMIT = 'a'.repeat(40);
 const SCHEMA_PATH = 'web/supabase/qa-baseline/schema.sql';
 const MIGRATION_PATH = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
+const CHAT_LOCK_MIGRATION_PATH = 'web/supabase/migrations/20261224120000_lock_business_parent_during_chat_creation.sql';
 const RESTORE_EVIDENCE = 'docs/operations/QA_RESTORE_DRILL_VERIFICATION.md';
 const ACL_EVIDENCE = 'docs/operations/QA_DEFAULT_ACL_VERIFICATION.md';
 const schemaBytes = Buffer.from('create schema if not exists public;\n');
 const migrationBytes = Buffer.from('select 1;\n');
+const chatLockMigrationBytes = Buffer.from('select 2;\n');
 
 function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
 }
 
 function createFixture() {
-  const migrationFiles = [{ path: MIGRATION_PATH, sha256: sha256(migrationBytes) }];
-  const sourceInventory = [{ path: MIGRATION_PATH, sha256: sha256(migrationBytes), disposition: 'apply' }];
+  const migrationFiles = [
+    { path: MIGRATION_PATH, sha256: sha256(migrationBytes) },
+    { path: CHAT_LOCK_MIGRATION_PATH, sha256: sha256(chatLockMigrationBytes) },
+  ];
+  const sourceInventory = [
+    { path: MIGRATION_PATH, sha256: sha256(migrationBytes), disposition: 'apply' },
+    { path: CHAT_LOCK_MIGRATION_PATH, sha256: sha256(chatLockMigrationBytes), disposition: 'apply' },
+  ];
   const manifest = {
     schema_version: 1,
     status: 'VERIFIED',
@@ -55,6 +63,7 @@ function createFixture() {
   const files = new Map([
     [SCHEMA_PATH, schemaBytes],
     [MIGRATION_PATH, migrationBytes],
+    [CHAT_LOCK_MIGRATION_PATH, chatLockMigrationBytes],
   ]);
 
   return {
@@ -65,7 +74,7 @@ function createFixture() {
     expectedManifestSha256: sha256(manifestBytes),
     readFile: (path) => files.get(path),
     evidencePaths: new Set([RESTORE_EVIDENCE, ACL_EVIDENCE]),
-    trackedSqlFiles: [MIGRATION_PATH],
+    trackedSqlFiles: [MIGRATION_PATH, CHAT_LOCK_MIGRATION_PATH],
     migrationChangesSinceBaseline: [],
   };
 }
@@ -98,7 +107,32 @@ test('accepts an exact pinned QA schema baseline with restore and ACL evidence',
   assert.equal(result.projectRef, EAH_QA_PROJECT_REF);
   assert.equal(result.postgresMajorVersion, 17);
   assert.equal(result.schemaSha256, sha256(schemaBytes));
-  assert.equal(result.migrationCount, 1);
+  assert.equal(result.migrationCount, 2);
+});
+
+test('rejects a required start_chat parent-lock migration omitted from the approved manifest', () => {
+  const fixture = createFixture();
+  fixture.manifest.migration_files = fixture.manifest.migration_files.filter(
+    (migration) => migration.path !== CHAT_LOCK_MIGRATION_PATH,
+  );
+  fixture.manifest.source_inventory = fixture.manifest.source_inventory.map((source) =>
+    source.path === CHAT_LOCK_MIGRATION_PATH
+      ? {
+          ...source,
+          disposition: 'historical_one_off',
+          reason: 'Required chat parent-lock security migration must remain in the QA apply inventory.',
+        }
+      : source,
+  );
+  fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
+  fixture.manifest.migration_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.migration_files));
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\n');
+  fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
+
+  assert.throws(
+    () => validateQaSchemaBaseline(fixture),
+    /missing required security migration/,
+  );
 });
 
 test('rejects an absent manifest', () => {
@@ -150,13 +184,22 @@ test('rejects manifest changes that are not reflected in the external hash pin',
 
 test('rejects schema bytes that differ from the manifest hash', () => {
   const fixture = createFixture();
-  fixture.readFile = (path) => path === SCHEMA_PATH ? Buffer.from('changed schema') : migrationBytes;
+  fixture.readFile = (path) => {
+    if (path === SCHEMA_PATH) return Buffer.from('changed schema');
+    if (path === CHAT_LOCK_MIGRATION_PATH) return chatLockMigrationBytes;
+    return migrationBytes;
+  };
   assert.throws(() => validateQaSchemaBaseline(fixture), /does not match the manifest SHA-256/);
 });
 
 test('rejects a migration file whose contents changed after baseline creation', () => {
   const fixture = createFixture();
-  fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed migration') : schemaBytes;
+  fixture.readFile = (path) => {
+    if (path === MIGRATION_PATH) return Buffer.from('changed migration');
+    if (path === CHAT_LOCK_MIGRATION_PATH) return chatLockMigrationBytes;
+    if (path === SCHEMA_PATH) return schemaBytes;
+    return undefined;
+  };
   assert.throws(() => validateQaSchemaBaseline(fixture), /changed after inventory/);
 });
 
@@ -215,7 +258,7 @@ test('requires every source file marked apply to appear in the ordered bootstrap
   fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
   fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
   fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
-  fixture.trackedSqlFiles = [MIGRATION_PATH, secondPath];
+  fixture.trackedSqlFiles = [MIGRATION_PATH, CHAT_LOCK_MIGRATION_PATH, secondPath];
   const originalRead = fixture.readFile;
   fixture.readFile = (path) => path === secondPath ? secondBytes : originalRead(path);
   assert.throws(() => validateQaSchemaBaseline(fixture), /omits a source file classified as apply/);
@@ -223,7 +266,12 @@ test('requires every source file marked apply to appear in the ordered bootstrap
 
 test('rejects a source SQL file whose bytes differ from its classified hash', () => {
   const fixture = createFixture();
-  fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed source') : schemaBytes;
+  fixture.readFile = (path) => {
+    if (path === MIGRATION_PATH) return Buffer.from('changed source');
+    if (path === CHAT_LOCK_MIGRATION_PATH) return chatLockMigrationBytes;
+    if (path === SCHEMA_PATH) return schemaBytes;
+    return undefined;
+  };
   assert.throws(() => validateQaSchemaBaseline(fixture), /changed after inventory/);
 });
 
@@ -273,6 +321,7 @@ test('applies migrations in the exact pinned manifest order without shell interp
   const migrations = [
     { path: 'docs/migrations/20261029000000_first.sql' },
     { path: MIGRATION_PATH },
+    { path: CHAT_LOCK_MIGRATION_PATH },
   ];
 
   applyQaMigrations({
@@ -284,11 +333,12 @@ test('applies migrations in the exact pinned manifest order without shell interp
     },
   });
 
-  assert.equal(calls.length, 2);
-  assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql']);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql', 'psql']);
   assert.deepEqual(calls.map(({ args }) => args[args.indexOf('--file') + 1].split('/').slice(-1)[0]), [
     '20261029000000_first.sql',
     '20261222160000_restrict_order_requests_to_validated_server_writes.sql',
+    '20261224120000_lock_business_parent_during_chat_creation.sql',
   ]);
   assert.ok(calls.every(({ args }) => args.includes('--no-psqlrc')));
   assert.ok(calls.every(({ args }) => args.includes('--set=ON_ERROR_STOP=1')));
