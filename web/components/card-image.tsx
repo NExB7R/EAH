@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import styles from './business-card.module.css'
+import { getPublicCloudinaryImageUrl } from '@/lib/cloudinary-image-url'
 
 type Props = {
   logoUrl: string | null
@@ -27,7 +28,7 @@ export default function CardImage({ logoUrl, coverUrl, alt, initial }: Props) {
     return (
       <>
         <Image
-          src={coverUrl!}
+          src={getPublicCloudinaryImageUrl(coverUrl, 720) ?? coverUrl!}
           alt={alt}
           fill
           loading="lazy"
@@ -38,7 +39,7 @@ export default function CardImage({ logoUrl, coverUrl, alt, initial }: Props) {
         {showLogo && (
           <span className={styles.logoBadge} aria-hidden="true">
             <Image
-              src={logoUrl!}
+              src={getPublicCloudinaryImageUrl(logoUrl, 128) ?? logoUrl!}
               alt=""
               fill
               sizes="44px"
@@ -54,7 +55,7 @@ export default function CardImage({ logoUrl, coverUrl, alt, initial }: Props) {
   if (showLogo) {
     return (
       <Image
-        src={logoUrl!}
+        src={getPublicCloudinaryImageUrl(logoUrl, 560) ?? logoUrl!}
         alt={alt}
         fill
         loading="lazy"

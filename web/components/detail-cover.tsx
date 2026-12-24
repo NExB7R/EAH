@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import styles from './business-hero.module.css'
+import { getPublicCloudinaryImageUrl } from '@/lib/cloudinary-image-url'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Detail Cover (client with onError fallback)
@@ -23,7 +24,7 @@ export default function DetailCover({ src, alt }: Props) {
 
   return (
     <Image
-      src={src}
+      src={getPublicCloudinaryImageUrl(src, 1600) ?? src}
       alt={alt}
       fill
       sizes="(max-width: 768px) 100vw, 900px"
