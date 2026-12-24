@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { getRedirectForRole, getSafePostAuthRedirect } from './role-routing'
 
@@ -65,5 +66,16 @@ describe('safe post-authentication redirect', () => {
   it('rejects control characters without losing legitimate local paths', () => {
     expect(getSafePostAuthRedirect('/account/updates\r\nLocation: https://example.com')).toBe('/')
     expect(getSafePostAuthRedirect('/account/updates')).toBe('/account/updates')
+  })
+})
+
+
+describe('post-auth redirect integration', () => {
+  it('uses the safe local destination for both successful login and signup', () => {
+    const actionsSource = readFileSync(new URL('../../app/auth/actions.ts', import.meta.url), 'utf8')
+    const safeRedirects =
+      actionsSource.match(/redirect:\s*getSafePostAuthRedirect\(str\(formData,\s*'next'\)\)/g) ?? []
+
+    expect(safeRedirects).toHaveLength(2)
   })
 })
