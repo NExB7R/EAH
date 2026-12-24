@@ -427,6 +427,7 @@ export default function BusinessTabs({
                       alt={g.alt_text ?? business.name}
                       fill
                       sizes="200px"
+                      cloudinaryWidth={480}
                       className={styles.galleryImg}
                     />
                     <span className={styles.galleryZoom} aria-hidden="true">
@@ -475,6 +476,7 @@ export default function BusinessTabs({
                           alt={offer.title}
                           fill
                           sizes="(max-width: 640px) 100vw, 50vw"
+                          cloudinaryWidth={1200}
                         />
                       </div>
                     )}
@@ -534,6 +536,7 @@ export default function BusinessTabs({
                     alt={m.alt_text ?? 'صورة منيو'}
                     fill
                     sizes="(max-width: 640px) 100vw, 300px"
+                    cloudinaryWidth={900}
                     className={styles.menuImg}
                   />
                 </button>
@@ -611,6 +614,7 @@ export default function BusinessTabs({
               alt="صورة"
               fill
               sizes="100vw"
+              cloudinaryWidth={1800}
               className={styles.lightboxImage}
             />
           </div>
