@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getRedirectForRole } from './role-routing'
+import { getRedirectForRole, getSafePostAuthRedirect } from './role-routing'
 
 describe('role-aware account updates route', () => {
   it('allows every registered role to read the shared updates page', () => {
@@ -27,5 +27,43 @@ describe('role-aware account updates route', () => {
   it('keeps customer and merchant restrictions unchanged', () => {
     expect(getRedirectForRole('customer', '/merchant/dashboard')).toBe('/merchant/apply')
     expect(getRedirectForRole('merchant', '/account/orders')).toBeNull()
+  })
+})
+
+ 
+describe('safe post-authentication redirect', () => {
+  it('preserves a local account destination including query and hash', () => {
+    expect(getSafePostAuthRedirect('/account/updates?tab=latest#release')).toBe(
+      '/account/updates?tab=latest#release',
+    )
+  })
+
+  it('uses the homepage when no valid local destination is supplied', () => {
+    for (const value of [undefined, null, '', 'account/updates', 'https://example.com/path']) {
+      expect(getSafePostAuthRedirect(value)).toBe('/')
+    }
+  })
+
+  it('rejects protocol-relative and malformed external destinations', () => {
+    for (const value of ['//example.com/path', '///example.com/path', '/\\\\example.com/path']) {
+      expect(getSafePostAuthRedirect(value)).toBe('/')
+    }
+  })
+
+  it('rejects encoded path separators and backslashes', () => {
+    for (const value of ['/%2f%2fevil.example', '/%5cevil.example', '/account/%5c%5cevil']) {
+      expect(getSafePostAuthRedirect(value)).toBe('/')
+    }
+  })
+
+  it('rejects auth routes to avoid redirect loops', () => {
+    for (const value of ['/auth', '/auth?next=/account/updates', '/AUTH/recover']) {
+      expect(getSafePostAuthRedirect(value)).toBe('/')
+    }
+  })
+
+  it('rejects control characters without losing legitimate local paths', () => {
+    expect(getSafePostAuthRedirect('/account/updates\\r\\nLocation: https://example.com')).toBe('/')
+    expect(getSafePostAuthRedirect('/account/updates')).toBe('/account/updates')
   })
 })
