@@ -34,7 +34,7 @@ BEGIN
   IF current_user <> 'postgres' THEN
     RAISE EXCEPTION 'Refusing QA default-ACL correction: expected current_user=postgres, got %', current_user;
   END IF;
-END
+END;
 $guard$;
 
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres
@@ -78,7 +78,27 @@ GROUP BY 1, 2, 3
 ORDER BY 1, 3;
 ```
 
-Also confirm the expected server-only `service_role` default grant remains present and that no unexpected schema/role changes occurred. Save sanitized evidence (query text, timestamp, target ref, result row count and reviewer) without credentials.
+Then independently verify that the pre-existing server-only `service_role` default remains present. This is a read-only check; it must not be interpreted as permission to expose the service-role key to clients.
+
+```sql
+SELECT
+  COALESCE(n.nspname, '<global>') AS schema_name,
+  owner_role.rolname AS owner_role,
+  string_agg(acl.privilege_type, ',' ORDER BY acl.privilege_type) AS privileges
+FROM pg_default_acl AS d
+JOIN pg_roles AS owner_role ON owner_role.oid = d.defaclrole
+LEFT JOIN pg_namespace AS n ON n.oid = d.defaclnamespace
+CROSS JOIN LATERAL aclexplode(d.defaclacl) AS acl
+LEFT JOIN pg_roles AS grantee_role ON grantee_role.oid = acl.grantee
+WHERE owner_role.rolname = 'postgres'
+  AND d.defaclobjtype = 'r'
+  AND (d.defaclnamespace = 0 OR n.nspname = 'public')
+  AND grantee_role.rolname = 'service_role'
+GROUP BY 1, 2
+ORDER BY 1;
+```
+
+The exact expected `service_role` privilege set must be compared with the pre-change read-only evidence. Do not grant additional privileges as part of this procedure. Also confirm that no unexpected schema/role changes occurred. Save sanitized evidence (query text, timestamp, target ref, result row count and reviewer) without credentials.
 
 ## 5. What remains blocked afterwards
 
