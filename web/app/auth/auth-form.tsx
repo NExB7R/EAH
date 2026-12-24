@@ -40,6 +40,7 @@ export default function AuthForm({ nonce }: { nonce: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const refCode = searchParams.get('ref') ?? ''
+  const requestedNext = searchParams.get('next') ?? ''
   const [tab, setTab] = useState<Tab>(refCode ? 'signup' : 'login')
   const [gender, setGender] = useState<Gender>(null)
   const [showPassword, setShowPassword] = useState(false)
@@ -138,6 +139,7 @@ export default function AuthForm({ nonce }: { nonce: string }) {
 
         <form action={dispatch} className={styles.form}>
           <input type="hidden" name="_mode" value={tab} />
+          <input type="hidden" name="next" value={requestedNext} />
           {refCode && <input type="hidden" name="referral_code" value={refCode} />}
 
           {errorMsg && <div className={styles.error}>{errorMsg}</div>}
