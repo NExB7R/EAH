@@ -16,7 +16,7 @@ The pinned QA bootstrap changes **future tables and sequences created by `postgr
 | Sequences | No default privileges | `USAGE, SELECT, UPDATE` |
 | Functions | **Unchanged in this PR** | **Unchanged in this PR** |
 
-It does not revoke grants on existing objects. Existing grants require a separate object-by-object audit.
+It does not revoke grants on existing objects. Existing grants require a separate object-by-object audit. The SQL verifier checks both global and `public`-schema default ACL entries for browser-role inheritance before allowing the bootstrap to commit.
 
 ## Why function defaults are intentionally unchanged
 

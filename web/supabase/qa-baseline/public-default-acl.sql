@@ -74,12 +74,13 @@ BEGIN
     FROM pg_catalog.pg_default_acl AS d
     CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
     WHERE d.defaclrole = 'postgres'::regrole
-      AND d.defaclnamespace = 'public'::regnamespace
+      AND (d.defaclnamespace = 0 OR d.defaclnamespace = 'public'::regnamespace)
       AND d.defaclobjtype IN ('r', 'S')
-      AND (
-        acl.grantee = 0
-        OR acl.grantee IN ('anon'::regrole, 'authenticated'::regrole)
-      )
+      AND CASE
+        WHEN acl.grantee = 0 THEN true
+        ELSE pg_catalog.pg_has_role('anon', acl.grantee, 'USAGE')
+          OR pg_catalog.pg_has_role('authenticated', acl.grantee, 'USAGE')
+      END
   ) THEN
     RAISE EXCEPTION 'Browser/PUBLIC privileges remain in postgres public-schema table or sequence defaults';
   END IF;
