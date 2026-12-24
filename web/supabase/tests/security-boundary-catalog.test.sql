@@ -381,14 +381,20 @@ SELECT ok(
       AND qual ILIKE '%auth.uid%'
       AND qual ILIKE '%is_anonymous%'
       AND qual ILIKE '%is_public_non_qa_business%'
+      AND qual ILIKE '%approved%'
       AND with_check ILIKE '%auth.uid%'
       AND with_check ILIKE '%is_anonymous%'
       AND with_check ILIKE '%is_public_non_qa_business%'
+      AND with_check ILIKE '%deleted%'
     FROM pg_policies
     WHERE schemaname='public' AND tablename='business_comments'
       AND policyname='registered_account_only_business_comments_update'
-  ),
-  'comment updates remain scoped to published non-QA parents'
+  )
+  AND position(
+    'comment_parent_not_public_for_edit'
+    IN pg_get_functiondef('public.guard_business_comment_update()'::regprocedure)
+  ) > 0,
+  'comment content edits require a published non-QA parent while authors can soft-delete after it is hidden'
 );
 
 SELECT ok(
