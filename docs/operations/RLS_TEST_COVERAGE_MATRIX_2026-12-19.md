@@ -15,7 +15,7 @@
 
 The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) passed the 27-file mutation scan and the inventory guard verified the 34-file partition. This verifies source inventory only; the database job remains SKIPPED.
 
-## Selected read-only pgTAP files (26)
+## Selected read-only pgTAP files (27)
 
 1. `reputation-policy.test.sql`
 2. `phone-search-privacy.test.sql`
@@ -27,24 +27,25 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 8. `business-owner-single-activity.test.sql`
 9. `function-search-path.test.sql`
 10. `can-interact-scope.test.sql`
-11. `atomic-subscription-approval.test.sql`
-12. `security-definer-rpc-boundaries.test.sql`
-13. `security-definer-legacy-rpc-lockdown.test.sql`
-14. `server-only-table-read-grants.test.sql`
-15. `foreign-key-indexes.test.sql`
-16. `standing-and-trigger-rpc-permissions.test.sql`
-17. `public-child-privacy-boundaries.test.sql`
-18. `public-discovery-rpc-boundaries.test.sql`
-19. `security-boundary-catalog.test.sql` — 111 catalog assertions (current source; +20 order-write and +4 Default ACL assertions)
-20. `audit-phone-search-rls-initplan.test.sql`
-21. `business-owner-trial-trigger-removal.test.sql`
-22. `business-type-rejection-status.test.sql`
-23. `home-footer-ad-pricing.test.sql`
-24. `merchant-order-settings-rls.test.sql`
-25. `order-request-customer-identity.test.sql`
-26. `user-badges-rpc-lockdown.test.sql`
+11. `system-plan-ad-slot-catalog.test.sql`
+12. `atomic-subscription-approval.test.sql`
+13. `security-definer-rpc-boundaries.test.sql`
+14. `security-definer-legacy-rpc-lockdown.test.sql`
+15. `server-only-table-read-grants.test.sql`
+16. `foreign-key-indexes.test.sql`
+17. `standing-and-trigger-rpc-permissions.test.sql`
+18. `public-child-privacy-boundaries.test.sql`
+19. `public-discovery-rpc-boundaries.test.sql`
+20. `security-boundary-catalog.test.sql` — 114 catalog assertions (current source; +20 order-write and +4 Default ACL assertions)
+21. `audit-phone-search-rls-initplan.test.sql`
+22. `business-owner-trial-trigger-removal.test.sql`
+23. `business-type-rejection-status.test.sql`
+24. `home-footer-ad-pricing.test.sql`
+25. `merchant-order-settings-rls.test.sql`
+26. `order-request-customer-identity.test.sql`
+27. `user-badges-rpc-lockdown.test.sql`
 
-The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
+The selected catalog and boundary tests perform read-only catalog checks or inspect configuration established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
 
 
 
@@ -59,7 +60,7 @@ The original 87-assertion catalog baseline included four read-only checks for th
 
 A fresh **read-only** Production catalog recheck on 23 December found: zero rows and zero duplicate published primary groups; the sync trigger and public SELECT policy remain; the required partial unique index is absent. RLS is enabled (not forced), and only owner/public SELECT policies exist—there are no browser write policies. `authenticated` still has table-level INSERT/UPDATE/DELETE/MAINTAIN and independent INSERT/UPDATE grants on all eight columns; `anon` has MAINTAIN but no DML. Thus direct browser DML is currently blocked by RLS, but the grants remain over-broad. The trusted admin/merchant routes use the service-role client; first-row concurrent inserts are still unprotected without the unique index. These catalog assertions describe the target state, not the current Production state; no behavioral RLS test has run.
 
-No migration implementing the index/grant revocation is present on current `main` or applied to any database. Draft PR #72 contains `web/supabase/migrations/20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql`: it aborts if duplicate published logo/cover groups exist, creates the partial unique index, and revokes table-level browser writes/maintenance plus independent column INSERT/UPDATE grants. PR #72 remains Draft/non-mergeable and its branch has diverged substantially from current main; reconcile only the required migration and associated workflow/catalog coverage after establishing the QA backup/restore and schema baseline. Do not point this change at Production. Both upload routes already handle the named `23505` conflict and use exact read-back for ambiguous writes, but route-level handling does not replace the database uniqueness invariant.
+No migration implementing the index/grant revocation is present on current `main` or applied to any database. Draft PR #72 contains an older equivalent migration, but its branch has diverged substantially and must not be merged wholesale. Current Draft PR #156 stages a stricter, repeat-safe migration at `web/supabase/migrations/20261224132000_business_media_primary_unique_and_revoke_browser_dml.sql`; it validates any pre-existing index and revokes browser table plus per-column INSERT/UPDATE grants. It remains unapplied until the QA backup/restore and schema baseline gates pass. Do not point this change at Production. Both upload routes already handle the named `23505` conflict and use exact read-back for ambiguous writes, but route-level handling does not replace the database uniqueness invariant.
 
 ## Excluded legacy tests — do not execute (7)
 
