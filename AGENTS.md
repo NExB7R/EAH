@@ -119,7 +119,7 @@ The Vercel repository-level deployment guard was added after the last observed V
 - Netlify has been retired from EAH hosting and the owner confirmed the GitHub repository/site integration was detached on 24 December 2026. Do not treat Netlify as an active fallback or reconnect it without a new owner decision.
 
 
-## Vercel-first Preview gate — 2026-12-16
+## Vercel Preview gate — current owner-approved routing
 
 - Vercel is the only intended host; Netlify has been detached and is not a fallback.
 - Hobby is not approved for EAH's planned commercial use absent written Vercel approval for this exact use or an owner-approved commercially eligible plan. Do not upgrade, alter billing or deploy without separate owner approval.
