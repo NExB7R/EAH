@@ -11,7 +11,7 @@ EAH is a single Next.js App Router application housed in `web/`.
 - CSS Modules and shared design tokens; the interface is Arabic-first and RTL.
 - Supabase provides Postgres, Auth, Storage and Realtime.
 - Cloudinary handles activity imagery; Web Push handles browser notifications.
-- Hosting: Vercel only. `main` is the stable Production source branch; `develop` is the QA Preview branch. All Git deployments remain locked until Vercel plan eligibility, isolated QA schema/restore and Dashboard branch tracking are verified. Production deploys manually from an explicitly approved `main` SHA.
+- Hosting: Vercel only. `develop` is QA integration; `main` is the stable Preview-only source; `production-release` is the intended Production Branch/source. All Git deployments remain locked until commercial eligibility, isolated QA schema/restore and Dashboard branch tracking are verified. Production deploys manually from an explicitly approved `production-release` SHA.
 
 There is no separate root-level application package. Run npm commands from `web/`, where `package.json` and `package-lock.json` live.
 
