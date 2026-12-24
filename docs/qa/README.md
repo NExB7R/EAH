@@ -1,3 +1,11 @@
+
+### QA schema-only import and current blockers — 24 December 2026
+
+- Owner imported only schema.sql from the encrypted prelaunch export into isolated eah-qa, then ran an owner-held upgrade/test script. Reported result: 365 passed / 54 failed. The SQL and named failure output are not tracked, so this is not reproducible acceptance evidence.
+- This import is not a verified backup/restore. It created the application schema manually and did not establish an application migration ledger.
+- Read-only audit: 85 public tables + one private table; all public tables have RLS; eight public tables have no policies; pgTAP 1.3.3 is installed. The queried tables businesses, business_media, site_designs, subscription_plans, business_subscriptions, ad_slots and ad_slot_pricing each contain zero rows.
+- The postgres public default ACL still grants MAINTAIN, TRUNCATE and TRIGGER to anon/authenticated. The manifest is NOT_READY; remote PG17 restore proof, complete schema/source inventory, Default ACL evidence and external manifest hash are missing.
+- Do not run further DDL/migrations or add fixtures. No fake Auth users or business records were created. Home-footer ad placement/pricing remains unconfigured pending a separate business decision.
 # EAH — سياسة QA الحالية وما قبل الإطلاق
 
 ## الحالة المعتمدة حاليًا — 23 ديسمبر 2026
