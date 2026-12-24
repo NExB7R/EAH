@@ -1,3 +1,10 @@
+## 2026-12-24 — Production browser-role table ACL audit (read-only)
+
+- Read-only effective privilege counts across 85 Production public tables: anon SELECT 14, MAINTAIN 75, TRUNCATE/TRIGGER 8; authenticated SELECT 44, INSERT 32, UPDATE 28, DELETE 22, MAINTAIN 77, TRUNCATE/TRIGGER 8. The same eight explicit ACL targets as QA are affected.
+- The eight affected relations all have RLS enabled. Aggregate counts were zero except `customer_order_stats` (one row); no row data or identifier was retrieved. Preserve that row.
+- The only non-internal trigger among those tables is `user_2fa_touch` on `user_2fa`. Six SECURITY INVOKER trigger-returning functions are executable by both browser roles. Production Security Advisor counts remain 5 anon and 43 authenticated SECURITY DEFINER functions.
+- No direct PostgREST arbitrary-DDL/TRUNCATE/maintenance path was demonstrated. This is a confirmed database least-privilege over-grant, not proof of HTTP exploitation. Opened issue #162 and linked it from #128. No Production or QA mutation occurred.
+
 ## 2026-12-24 — Full QA effective ACL inventory and PWA branch synchronization
 
 - Extended read-only effective privilege counts across all 85 QA public tables: anon SELECT 14, MAINTAIN 75, TRUNCATE/TRIGGER 8; authenticated SELECT 44, INSERT 29, UPDATE 26, DELETE 22, MAINTAIN 77, TRUNCATE/TRIGGER 8. Row-operation counts remain subject to RLS; MAINTAIN/TRUNCATE/TRIGGER are separate table privileges.
