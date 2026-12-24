@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { PendingTaskCounter } from '@/lib/pending-task-counter'
 import dynamic from 'next/dynamic'
 import {
   CloseIcon,
@@ -95,6 +96,7 @@ export default function OrderModal({
   const [payment, setPayment] = useState<'cash' | 'instapay' | 'wallet'>('cash')
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [uploading, setUploading] = useState(false)
+  const pendingUploadsRef = useRef(new PendingTaskCounter())
   const [confirmed, setConfirmed] = useState(false)
 
   const imageInputRef = useRef<HTMLInputElement>(null)
@@ -121,7 +123,7 @@ export default function OrderModal({
   }, [defaultName, defaultPhone])
 
   const handleClose = () => {
-    if (pending) return
+    if (pending || pendingUploadsRef.current.isPending) return
     resetState()
     onClose()
   }
@@ -129,7 +131,7 @@ export default function OrderModal({
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !pending) {
+      if (e.key === 'Escape' && !pending && !pendingUploadsRef.current.isPending) {
         resetState()
         onClose()
       }
@@ -151,45 +153,49 @@ export default function OrderModal({
       setMsg('الحجم كبير (5MB max)')
       return
     }
-    setMsg(null)
-    setUploading(true)
-    try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('kind', kind)
-      const res = await fetch('/api/orders/upload', { method: 'POST', body: fd })
-      const data = (await res.json()) as {
-        ok?: boolean
-        url?: string
-        size?: number
-        mime?: string
-        duration_sec?: number
-        proof?: string
-        error?: string
+    return pendingUploadsRef.current.run(async () => {
+      setMsg(null)
+      try {
+        const fd = new FormData()
+        fd.append('file', file)
+        fd.append('kind', kind)
+        const res = await fetch('/api/orders/upload', { method: 'POST', body: fd })
+        const data = (await res.json()) as {
+          ok?: boolean
+          url?: string
+          size?: number
+          mime?: string
+          duration_sec?: number
+          proof?: string
+          error?: string
+        }
+        const uploadedUrl = typeof data.url === 'string' ? data.url : null
+        const attachmentProof = typeof data.proof === 'string' ? data.proof : null
+        if (!res.ok || !data.ok || !uploadedUrl || !attachmentProof) {
+          setMsg(data.error ?? 'فشل الرفع')
+          return
+        }
+        const uploadedAttachment: Attachment = {
+          type: kind,
+          url: uploadedUrl,
+          size: data.size ?? file.size,
+          mime: data.mime ?? file.type,
+          duration_sec: data.duration_sec,
+          proof: attachmentProof,
+        }
+        setAttachments((prev) => [...prev, uploadedAttachment])
+      } catch {
+        setMsg('فشل الاتصال')
       }
-      const uploadedUrl = typeof data.url === 'string' ? data.url : null
-      const attachmentProof = typeof data.proof === 'string' ? data.proof : null
-      if (!res.ok || !data.ok || !uploadedUrl || !attachmentProof) {
-        setMsg(data.error ?? 'فشل الرفع')
-        return
-      }
-      const uploadedAttachment: Attachment = {
-        type: kind,
-        url: uploadedUrl,
-        size: data.size ?? file.size,
-        mime: data.mime ?? file.type,
-        duration_sec: data.duration_sec,
-        proof: attachmentProof,
-      }
-      setAttachments((prev) => [...prev, uploadedAttachment])
-    } catch {
-      setMsg('فشل الاتصال')
-    } finally {
-      setUploading(false)
-    }
+    }, setUploading)
   }
 
   const handleImagePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (pendingUploadsRef.current.isPending) {
+      setMsg('استنى لما يخلص رفع المرفقات')
+      e.currentTarget.value = ''
+      return
+    }
     const files = Array.from(e.target.files ?? [])
     const remaining = MAX_FILES - attachments.filter((a) => a.type === 'image').length
     const toUpload = files.slice(0, remaining)
@@ -201,6 +207,11 @@ export default function OrderModal({
   }
 
   const handleVoicePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (pendingUploadsRef.current.isPending) {
+      setMsg('استنى لما يخلص رفع المرفقات')
+      e.currentTarget.value = ''
+      return
+    }
     const file = e.target.files?.[0]
     if (!file) return
     if (attachments.some((a) => a.type === 'voice')) {
@@ -217,6 +228,10 @@ export default function OrderModal({
   }
 
   const goReview = () => {
+    if (pendingUploadsRef.current.isPending) {
+      setMsg('استنى لما يخلص رفع المرفقات')
+      return
+    }
     if (customerName.trim().length < 2) {
       setMsg('اكتب اسمك (2 حرف على الأقل)')
       return
@@ -235,6 +250,10 @@ export default function OrderModal({
   }
 
   const submit = () => {
+    if (pendingUploadsRef.current.isPending) {
+      setMsg('استنى لما يخلص رفع المرفقات')
+      return
+    }
     if (!confirmed) {
       setMsg('لازم توافق على الشروط')
       return
