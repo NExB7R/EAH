@@ -4,7 +4,7 @@
 
 ## Verified branch state
 
-- `develop`: `9bdcd70c838567a893b7637ae3268bec30bd95b7` (QA integration).
+- `develop`: `9e78f4942508f4f1369b7f67049280613857cc7b` (QA integration; includes documentation-only PR #153).
 - `main`: `16c490a75eed93ee09743a6369a52dc2517c22c4` (stable Preview source only).
 - `production-release`: `f92a5b50b627660ef4036adff4fec152583530bc` (intended Production source).
 - All three branches are unprotected; GitHub Rulesets inventory is empty. See [issue #102](https://github.com/NExB7R/EAH/issues/102).
@@ -12,6 +12,7 @@
 
 ## Merged source work
 
+- PR #153 — merged documentation-only reconciliation, including current P0 Production public-read policy evidence and the narrow private Hobby Preview exception.
 - PR #147 — backup workflow pre-check/cleanup path fixed; workflow not dispatched.
 - PR #148 — responsive transformations restricted to public Cloudinary image URLs.
 - PR #152 — transient Whisper capped at 3.75 MiB file / 4 MiB request; durable media upload is still open.
@@ -21,20 +22,23 @@
 
 ## Current PR #151 — Draft, not ready to merge
 
-Current head: `9863484af57b0d47a735d0be7fbc5d2c73b589b4`, base `develop`, 20 files. Exact-head checks are all successful: Quality Gate [51507839697](https://github.com/NExB7R/EAH/actions/runs/51507839697), CodeQL [51507839649](https://github.com/NExB7R/EAH/actions/runs/51507839649), Invariants [51507839625](https://github.com/NExB7R/EAH/actions/runs/51507839625), Secret Scan [51507839633](https://github.com/NExB7R/EAH/actions/runs/51507839633), Public UI Smoke [51507839624](https://github.com/NExB7R/EAH/actions/runs/51507839624).
+Current head: `82e17842e2c7c91789df63c87f6d09c3d98e978b`, base `develop` at `9e78f4942508f4f1369b7f67049280613857cc7b`, 20 application/test files; 6 commits ahead / 0 behind `develop` after a non-force merge sync.
 
-Codex previously found a P1 legacy private-cache activation issue on an older head. The current source contains the install-time privacy migration and regression tests introduced at `5b02310`; current exact-head Codex review remains unverified because the review retry hit the usage limit. Keep Draft pending independent review, protected QA Preview, signed-in role journeys and installed desktop/mobile PWA acceptance.
+On exact head `82e1784`, Invariants [51579808808](https://github.com/NExB7R/EAH/actions/runs/51579808808) and Secret Scan [51579808802](https://github.com/NExB7R/EAH/actions/runs/51579808802) are SUCCESS; Quality Gate [51579808800](https://github.com/NExB7R/EAH/actions/runs/51579808800), CodeQL [51579808879](https://github.com/NExB7R/EAH/actions/runs/51579808879) and Public UI Smoke [51579808793](https://github.com/NExB7R/EAH/actions/runs/51579808793) were IN_PROGRESS at the last check.
+
+Codex previously found a P1 legacy private-cache activation issue. The current source contains the install-time non-deferrable privacy migration and regression tests; the review thread is RESOLVED on the current PR. Independent Codex re-review of the new head is not available because the review usage limit was reached. Keep Draft pending exact-head CI completion, independent review when available, protected QA Preview, signed-in role journeys and installed desktop/mobile PWA acceptance.
 
 ## Database, hosting and launch gates
 - **P0 — Production public read-policy drift:** a read-only audit found 50/50 `public.businesses` rows match QA/demo slug patterns and all 50 are published. `anon` has column-level SELECT on 41 columns; the live public RLS policy only checks `is_published = true` and omits the slug exclusions. The source fix `20261211120000_restrict_direct_business_reads_to_public_anon.sql` is not reflected in Production's migration ledger/live policy. The known search/follower RPCs filter these records, but direct table/Data API access remains open. Keep this as a P0 blocker; validate through QA first. Do not delete or modify the records.
 
 - QA `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY on PG17.12 but has no EAH application tables/migrations; encrypted backup integrity passed, remote restore is NOT VERIFIED, manifest is NOT_READY, and RLS/pgTAP are NOT RUN.
 - Production `npmpiivmdksdirrumbmt` contains live user data; 104 migrations are recorded and ten source migrations are missing from its ledger. Security advisor lists 5 anon and 43 authenticated SECURITY DEFINER execution warnings plus disabled leaked-password protection. No blanket revokes or Production SQL.
-- Vercel `eah` remains Hobby, `live=false`; old latest deployment is ERROR. Preview lacks QA-only `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`. Never use Production credentials.
-- Owner explicitly accepts a private, SSO-protected Hobby Preview for testing only, accepting possible suspension/payment request. This does not authorize public/commercial operation, Production deployment, upgrades or billing changes. Preview remains blocked until QA schema, restore, manifest, ACL/RLS/pgTAP and QA-only credentials are verified. See [issue #130](https://github.com/NExB7R/EAH).
+- Vercel `eah` remains Hobby, `live=false`; latest recorded deployment is ERROR on an old `main` SHA, and there is no current READY Preview. `web/vercel.json` still disables Git deployments. Preview has QA URL/publishable key/allow-list but lacks a QA-only `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`; Cloudinary, Upstash, Turnstile and OpenRouter Preview resources are present but isolation from Production is NOT VERIFIED. No values were decrypted.
+- Owner explicitly accepts a private, SSO-protected Hobby Preview for testing only, accepting possible suspension/payment request. This does not authorize public/commercial operation, Production deployment, upgrades or billing changes. Hobby is no longer a blocker for that narrow private test, but QA schema, restore, manifest, ACL/RLS/pgTAP, QA-only service-role credential, provider isolation and per-deployment approval remain required. See [issue #130](https://github.com/NExB7R/EAH).
 - Durable 5 MiB order/comment uploads need private signed direct upload ([issue #129](https://github.com/NExB7R/EAH/issues/129)). The last complete artifact inventory counted 734 unexpired `codeql-sarif-*` files; retain the other three artifacts ([issue #134](https://github.com/NExB7R/EAH/issues/134)).
 - Seasonal home integration remains open ([issue #126](https://github.com/NExB7R/EAH/issues/126)); `web/app/page.tsx` is protected by `docs/SACRED.md` and requires explicit file-specific owner approval.
 - No branch protections/rulesets, no Production deploy, no DB mutations, no secret/billing/DNS changes in this review.
+- The local `develop` sync completed cleanly at `9e78f494`; no local modifications remained.
 
 **Release rule:** no develop→main promotion, main→production-release promotion, Production deploy, database write or data cleanup until each corresponding QA/recovery/security/review gate and separate owner approval is complete.
 

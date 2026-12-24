@@ -1,3 +1,13 @@
+## 2026-12-24 — Sync PWA updates branch after canonical state merge
+
+- The owner fast-forwarded the local `develop` checkout to `9e78f4942508f4f1369b7f67049280613857cc7b`; the reported working tree was clean. `main` and `production-release` were not changed.
+- PR #153 merged documentation-only state reconciliation into develop as `9e78f494`. It records the P0 Production direct-read policy gap and the owner's narrow private Hobby Preview exception.
+- PR #151's feature branch had become one commit behind develop after #153. Verified there was no overlap between the 20 PR #151 application/test files and the five PR #153 documentation files.
+- Created a two-parent merge commit `82e17842e2c7c91789df63c87f6d09c3d98e978b` on `feature/release-updates-pwa-latest-mainline` with current develop as the second parent; update used `expected_sha` and was non-force. PR #151 now compares **6 ahead / 0 behind** develop, still 20 application/test files.
+- On exact PR #151 head `82e1784`, Invariants and Full Git History Secret Scan are SUCCESS; Quality Gate, CodeQL and Public UI Smoke were IN_PROGRESS at the last check. The older 5/5 pass on `9863484` is not substituted for the new head.
+- The P1 Service Worker private-cache thread is resolved on current PR #151. The requested independent Codex re-review remains unavailable after the review usage limit; no exact-head Codex approval is claimed.
+- A fresh Vercel inventory confirms the private Hobby Preview exception is owner-approved but no deployment is ready: project `eah` remains `live=false`, Git deployments remain disabled, the latest deployment is an old ERROR, Preview is missing the QA-only Service Role key and Groq key, and Preview Cloudinary/Upstash/Turnstile/OpenRouter resource isolation remains unverified.
+- No deployment, secret read/decryption or mutation, Vercel setting, billing, DNS, Supabase write, branch promotion or Production operation occurred.
 ## 2026-12-24 — Confirm Production direct-read exposure of published QA/demo-named businesses (read-only)
 
 - A focused Production catalog review counted 50 rows in `public.businesses`; all 50 match `qa-test-%`, `eah-qa-test-%` or `demo-%`, and all 50 are `is_published = true`. The query returned counts only and did not fetch names, UUIDs, owners or row payloads.
