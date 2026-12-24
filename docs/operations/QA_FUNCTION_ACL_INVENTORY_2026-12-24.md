@@ -4,7 +4,7 @@
 **Project:** `eah-qa` (`qtuiklyvlboazwcgyvoz`)  
 **Database:** PostgreSQL 17.12  
 **Active source checkpoint:** `develop` `cce8227601fd9e8084ce76d6781943115fe67ac3`  
-**Current documentation checkpoint:** `develop` `86a7990d611060c9ce64449c934aa23e2d163385`  
+**Current develop checkpoint:** `045f9b67e28b47bbe5c71f47a0976433fca50de9`; the CodeQL workflow now uploads findings directly to GitHub Code Scanning and does not publish downloadable SARIF/database artifacts.  
 **Related controls:** PR #114 (fail-closed pre-DDL guard), PR #117 (manual public table/sequence bootstrap), issue #124 (function/default-ACL caller inventory)
 
 > This report separates the live QA catalog from functions found in EAH source migrations. QA currently has no EAH application schema, so source candidates below are not claimed to exist in QA or Production. All live database queries used for this report were SELECT-only.
