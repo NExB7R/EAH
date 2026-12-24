@@ -416,6 +416,10 @@ jobs:
         if: steps.database_guard.outputs.database_available == 'true'
         run: node scripts/verify-qa-schema-baseline.mjs
 
+      - name: Apply pinned QA public default ACL baseline
+        if: steps.database_guard.outputs.database_available == 'true'
+        run: node scripts/verify-qa-schema-baseline.mjs --apply-default-acl
+
       - name: Apply canonical QA schema from the verified manifest
         if: steps.database_guard.outputs.database_available == 'true'
         run: node scripts/verify-qa-schema-baseline.mjs --apply-schema

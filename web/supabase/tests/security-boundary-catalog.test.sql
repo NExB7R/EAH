@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(111);
+SELECT plan(117);
 -- Public parent rows are readable only through the anon-scoped, non-QA policy;
 -- authenticated owners/admins retain their separate policy, not blanket public row access.
 SELECT ok(
@@ -99,6 +99,101 @@ SELECT ok(
       )
   ),
   'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects'
+);
+
+SELECT is(
+  coalesce((
+    SELECT array_agg(acl.privilege_type ORDER BY acl.privilege_type)
+    FROM pg_catalog.pg_default_acl AS d
+    CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 'public'::regnamespace
+      AND d.defaclobjtype = 'r'
+      AND acl.grantee = 'service_role'::regrole
+  ), ARRAY[]::text[]),
+  ARRAY['DELETE', 'INSERT', 'SELECT', 'UPDATE']::text[],
+  'service_role receives DML only on future public tables'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_default_acl AS d
+    CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 'public'::regnamespace
+      AND d.defaclobjtype = 'S'
+      AND (
+        acl.grantee = 0
+        OR acl.grantee IN ('anon'::regrole, 'authenticated'::regrole)
+      )
+  ),
+  'postgres public sequence defaults grant no privileges to browser roles or PUBLIC'
+);
+
+SELECT is(
+  coalesce((
+    SELECT array_agg(acl.privilege_type ORDER BY acl.privilege_type)
+    FROM pg_catalog.pg_default_acl AS d
+    CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 'public'::regnamespace
+      AND d.defaclobjtype = 'S'
+      AND acl.grantee = 'service_role'::regrole
+  ), ARRAY[]::text[]),
+  ARRAY['SELECT', 'UPDATE', 'USAGE']::text[],
+  'service_role receives only USAGE, SELECT and UPDATE on future public sequences'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_default_acl AS d
+    CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 'public'::regnamespace
+      AND d.defaclobjtype = 'f'
+      AND (
+        acl.grantee = 0
+        OR acl.grantee IN ('anon'::regrole, 'authenticated'::regrole)
+      )
+  ),
+  'postgres public function defaults grant no EXECUTE to browser roles or PUBLIC'
+);
+
+SELECT is(
+  coalesce((
+    SELECT array_agg(acl.privilege_type ORDER BY acl.privilege_type)
+    FROM pg_catalog.pg_default_acl AS d
+    CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 'public'::regnamespace
+      AND d.defaclobjtype = 'f'
+      AND acl.grantee = 'service_role'::regrole
+  ), ARRAY[]::text[]),
+  ARRAY['EXECUTE']::text[],
+  'service_role retains EXECUTE on future public functions'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.aclexplode(
+      coalesce(
+        (
+          SELECT d.defaclacl
+          FROM pg_catalog.pg_default_acl AS d
+          WHERE d.defaclrole = 'postgres'::regrole
+            AND d.defaclnamespace = 0
+            AND d.defaclobjtype = 'f'
+        ),
+        pg_catalog.acldefault('f', 'postgres'::regrole)
+      )
+    ) AS acl
+    WHERE acl.grantee = 0
+      AND acl.privilege_type = 'EXECUTE'
+  ),
+  'postgres global function defaults do not grant EXECUTE to PUBLIC'
 );
 
 SELECT ok(
