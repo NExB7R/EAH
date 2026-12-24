@@ -529,7 +529,7 @@ test('applies migrations in the exact pinned manifest order without shell interp
   });
 
   assert.equal(calls.length, REQUIRED_MIGRATION_PATHS.length + 1);
-  assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql', 'psql']);
+  assert.deepEqual(calls.map(({ command }) => command), Array(REQUIRED_MIGRATION_PATHS.length + 1).fill('psql'));
   assert.deepEqual(calls.map(({ args }) => args[args.indexOf('--file') + 1].split('/').slice(-1)[0]), [
     '20261029000000_first.sql',
     ...REQUIRED_MIGRATION_PATHS.map((path) => path.split('/').slice(-1)[0]),
