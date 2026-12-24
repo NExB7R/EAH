@@ -65,7 +65,11 @@ export default function ImageUploader({ category, initialUrl, label, aspect }: P
         {url ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={getPublicCloudinaryImageUrl(url, 560) ?? url} alt={label} className={styles.imagePreview} />
+            <img
+              src={getPublicCloudinaryImageUrl(url, 560) ?? url}
+              alt={label}
+              className={styles.imagePreview}
+            />
             {pending && <div className={styles.imageOverlay}>بيتحمّل…</div>}
           </>
         ) : pending ? (
