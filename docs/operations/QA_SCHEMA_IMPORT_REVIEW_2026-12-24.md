@@ -40,13 +40,13 @@ This is a schema-only import, not a verified full-database restore to a disposab
   - #92: business_media still has excessive browser table/column write privileges.
   Exact breakdown: **5 ACL/default-ACL + 2 comment controls + 2 RPC guards + 2 business-media protections = 11**.
 - Updated public child privacy suite is **28/30**; its two remaining failures match the missing hidden-parent soft-delete policy exception and the absent comment guard trigger. The clean-schema site_designs expectation and activity/like/follow self-removal assertions pass.
-- The comment-parent guard is absent. Home-footer ad slot/pricing is not configured. Atomic subscription approval/trial/expiry RPCs are absent and the real system plan catalog is empty. The staged subscription migration now refuses to proceed unless authentic Basic/Featured Monthly plan rows and a valid active/trial unique index are present.
+- The comment-parent guard is absent in live QA. Home-footer slot/pricing remains intentionally absent. The atomic subscription migration requires the Basic/Featured Monthly plans and a valid active/trial unique index. A separate source-only catalog migration now restores exactly the 14 reviewed Production plan rows and 4 current ad-slot rows, verifies equality on full restores, rejects partial/divergent catalogs, creates no home_footer slot and adds no duration-pricing rows.
 
 ## Source branch prepared, not applied
 
 Branch: fix/qa-database-security-and-test-drift-2026-12-24
 
-Staged SQL migrations:
+Seven staged SQL migrations (source only; none has been executed):
 
 1. Revoke excess browser-role MAINTAIN/TRUNCATE/TRIGGER/REFERENCES on existing public tables.
 2. Harden review replies and promo submissions; correct referral-summary volatility/search path.
@@ -55,7 +55,7 @@ Staged SQL migrations:
 5. Restore comment-parent integrity and guarded edits/soft deletion; revoke direct trigger-function execution.
 6. Add atomic subscription approval/trial/expiry RPCs, but abort unless authentic Basic and Featured Monthly plans and the active-subscription unique index exist.
 
-The branch also updates stale catalog assertions and requires these migrations in the QA manifest verifier. Home-footer migration is deliberately excluded because its historical form activates the slot and changes pricing metadata, which requires separate pricing approval.
+The branch also updates stale catalog assertions, adds a 10-assertion plan/ad-slot catalog pgTAP suite to the guarded quality workflow, and requires all seven migrations in the QA manifest verifier. Home-footer migration is deliberately excluded because its historical form activates the slot and changes pricing metadata, which requires separate pricing approval.
 
 None of these migrations has been executed on QA or Production. The branch is not permission to run SQL.
 
@@ -64,7 +64,7 @@ None of these migrations has been executed on QA or Production. The branch is no
 1. Complete a remote disposable PostgreSQL 17 restore drill.
 2. Build the canonical schema file and complete, hashed inventory of every SQL source/migration.
 3. Complete the QA default-ACL evidence and external manifest hash pin.
-4. Recover authentic system plan configuration; no placeholder prices, fake users or activity records.
+4. Apply only the staged non-personal catalog migration after the baseline gates; do not add placeholder prices, fake users or activity records.
 5. Only after those gates, apply the pinned baseline and ordered migrations through the guarded workflow, then run named pgTAP assertions.
 
 Production is not a QA target. No Production record should be deleted, unpublished, renamed or modified as part of this work.
