@@ -102,6 +102,7 @@ const LEGACY_PRIVATE_CACHE_NAMES = new Set([
   'eah-api',
   'eah-images',
   'eah-assets',
+  'next-image',
   'next-data',
   'apis',
   'pages-rsc-prefetch',

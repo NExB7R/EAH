@@ -161,11 +161,12 @@ describe('legacy service worker cache privacy migration', () => {
       getLegacyPrivateCacheCleanupPlan([
         'eah-pages',
         'eah-api',
+        'next-image',
         'pages-rsc',
         'eah-public-images-v2',
       ]),
     ).toEqual({
-      cacheNamesToDelete: ['eah-api', 'eah-pages', 'pages-rsc'],
+      cacheNamesToDelete: ['eah-api', 'eah-pages', 'next-image', 'pages-rsc'],
       requiresImmediateActivation: true,
     })
   })
