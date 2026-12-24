@@ -2,15 +2,15 @@
 
 > **Current verified operating state.** This top section is the only current operational snapshot. The historical record beginning at “1. Product and working contract” is retained below and must not override these verified facts.
 
-**Snapshot:** 24 December 2026 (Cairo). The owner fast-forwarded the local `develop` checkout cleanly to `f1addfd3d069b2875e865f22c563b56e2fceb627`; local `develop` now matches `origin/develop` and the working tree is clean. `main` and `production-release` are unchanged. GitHub and Supabase checks below are read-only; secrets were not decrypted. Current QA evidence is in [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md).
+**Snapshot:** 24 December 2026 (Cairo). The owner has now fast-forwarded the local `develop` checkout to `f7e9ae3abb886ff8dfbdf76f19fa8e66414b24e5`; local `develop` matches `origin/develop` and the working tree is clean. `main` remains `edd5a4f6f1356fb5b7703dcd1f3ec8ca7bd6f92e` and `production-release` remains `f92a5b50b627660ef4036adff4fec152583530bc`. GitHub and Supabase evidence below is read-only; no secrets were decrypted and no database, hosting or deployment write was performed. Current QA evidence is in [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md), and the proposed restore drill is tracked in [PR #166](https://github.com/NExB7R/EAH/pull/166).
 
 ## Current Git and release checkpoint
 
-- `develop` — QA integration: `f1addfd3d069b2875e865f22c563b56e2fceb627` (documentation-only PR #163 merged after PRs #157/#159/#161; no database migration was run). The owner confirmed a clean local fast-forward to this exact SHA.
+- `develop` — QA integration: `f7e9ae3abb886ff8dfbdf76f19fa8e66414b24e5` (documentation-only catalog/release-evidence refresh after PR #163; no database migration was run). The owner confirmed a clean local fast-forward to this exact SHA.
 - `main` — stable Preview source only: `edd5a4f6f1356fb5b7703dcd1f3ec8ca7bd6f92e`.
 - `production-release` — intended Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
 - All three long-lived branches report `protected=false`; repository Rulesets inventory is empty. Owner action: [issue #102](https://github.com/NExB7R/EAH/issues/102).
-- Current GitHub compare: `develop` is **42 commits ahead / 3 behind** `main`; `main` is **3 commits ahead / 0 behind** `production-release`. These branches are deliberately separate; do not merge/rebase them automatically.
+- Current GitHub compare: `develop` is **43 commits ahead / 3 behind** `main`; `main` is **3 commits ahead / 0 behind** `production-release`. These branches are deliberately separate; do not merge/rebase them automatically.
 - Source push checks on `efd32b1`: Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all **SUCCESS** (runs [51587368336](https://github.com/NExB7R/EAH/actions/runs/51587368336), [51587368442](https://github.com/NExB7R/EAH/actions/runs/51587368442), [51587368337](https://github.com/NExB7R/EAH/actions/runs/51587368337), [51587368383](https://github.com/NExB7R/EAH/actions/runs/51587368383)). Current docs-only develop `c5e1105` has Full Git History Secret Scan **SUCCESS** [51599169893](https://github.com/NExB7R/EAH/actions/runs/51599169893).
 - Release path remains reviewed feature PR → `develop`; after isolated QA acceptance, separately approved `develop → main`; after a further release decision, separately approved `main → production-release`; Production deployment is another independent owner action. Git deployments remain locked.
 
@@ -25,7 +25,7 @@
 
 ## Current open pull requests
 
-- **PR #151 — OPEN, Draft; do not merge yet.** Current head `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, base `develop` at `f1addfd3d069b2875e865f22c563b56e2fceb627`; patch touches **20 application/test files** and is **8 commits ahead / 0 behind**. PR #160 and #164 synchronized the feature branch with `develop`; no PWA feature code flowed into `develop`.
+- **PR #151 — OPEN, Draft; do not merge yet.** Current head `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, originally based on `develop` at `f1addfd3d069b2875e865f22c563b56e2fceb627`; patch touches **20 application/test files**. Against current `develop` (`f7e9ae3a`), the feature branch is **8 commits ahead / 1 behind**. The missing commit is the latest documentation-only catalog/release-evidence refresh; synchronize before further review. PR #160 and #164 synchronized the feature branch with the earlier `develop` tip; no PWA feature code flowed into `develop`.
   - CI on exact head `dfa13d8`: **ALL FIVE SUCCESS** — Quality Gate [51601986812](https://github.com/NExB7R/EAH/actions/runs/51601986812), CodeQL [51601986830](https://github.com/NExB7R/EAH/actions/runs/51601986830), Invariants [51601986869](https://github.com/NExB7R/EAH/actions/runs/51601986869), Full Git History Secret Scan [51601986880](https://github.com/NExB7R/EAH/actions/runs/51601986880) and Public UI Smoke [51601986827](https://github.com/NExB7R/EAH/actions/runs/51601986827). These are source/CI checks, not QA database or installed-PWA acceptance.
   - **P1 privacy review history:** Codex identified on earlier head `a8e15bf2fb921be454a516f78cb2c4a6020e3e3b` that a waiting legacy worker could continue serving cached private HTML/RSC/API responses while activation was deferred. Current source includes install-time, non-deferrable cleanup/activation when known legacy private-response caches exist; ordinary public/static-only caches retain user-approved deferral. Regression tests distinguish both cases. The P1 review thread is **RESOLVED** on the prior reviewed head; manual source inspection confirms the fix remains present.
   - The requested Codex re-review hit the review-usage limit; there is **no independent Codex review result for current head `dfa13d8`**. Do not describe that review as running or completed. Keep Draft pending independent review when available, protected QA Preview, signed-in admin/merchant/customer acceptance and installed desktop/mobile PWA testing.
@@ -36,6 +36,18 @@
 - **PR #163 — MERGED** as `f1addfd3d069b2875e865f22c563b56e2fceb627` (documentation only: live Production browser-role ACL evidence and release/session checkpoint).
 - **PR #160 — MERGED** as feature-branch sync commit `a677e4a6929161391773e93f8a2ba0af2f5072ab`; it merged current `develop` into PR #151's feature branch only.
 - **PR #80** remains stale/non-mergeable; do not apply a lockfile that downgrades `jsdom` 31 → 25 or overwrites the current QA guard. **PRs #78, #66 and #65** are separate major-version dependency reviews; do not bulk-merge. **PR #72** remains Draft pending source review and isolated QA proof.
+
+## PR #166 — guarded isolated QA restore drill
+
+- **OPEN, Draft**, head `93fb554b31b35a98b22574b95f1a9ba4adb5a6a5`, 17 commits ahead of `main`, zero behind.
+- Exact-head Quality Gate passed [run 51639092962](https://github.com/NExB7R/EAH/actions/runs/51639092962), CodeQL passed [run 51639092982](https://github.com/NExB7R/EAH/actions/runs/51639092982), and Invariants passed [run 51639092916](https://github.com/NExB7R/EAH/actions/runs/51639092916). The Quality Gate includes the restore guard unit tests, RLS read-only scanner, coverage guard and normal application tests.
+- The RLS/pgTAP database job and database-security companion are **SKIPPED**, not passed. The restore workflow has **NOT been dispatched** and no restore result exists.
+- The proposed manual workflow exports only the dedicated QA project, restores to temporary PostgreSQL 17 on a GitHub-hosted runner, compares catalog/data fingerprints, runs the selected read-only pgTAP inventory and removes temporary files. It does not write to QA or Production and does not upload a database artifact.
+- **Owner approval is still required before dispatch:** plaintext QA dump files temporarily exist on the ephemeral runner during restore. Review that data-transfer boundary and the existing `eah-qa-backup` Environment reviewer/secret configuration first. Keep the PR Draft; do not mark the manifest VERIFIED based on code checks or backup checksum alone.
+
+## PR #156 — stale QA remediation draft
+
+- **OPEN, Draft**, head `22858310a055b4dfb35cc320743741570710c580`, based on `develop` at `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d`. Against current `develop`, it is **52 commits ahead / 5 behind** and non-mergeable. Do not merge or apply its seven migrations; it needs a fresh base and a verified restore/baseline first.
 
 ## QA database — schema exists, lineage and baseline NOT VERIFIED
 
