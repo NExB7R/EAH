@@ -26,6 +26,7 @@ function AdCard({ ad, variant }: { ad: ActiveAd; variant: NonNullable<Props['var
             alt={ad.title}
             fill
             sizes="(max-width: 640px) 84vw, (max-width: 1024px) 46vw, 420px"
+            cloudinaryWidth={840}
             className={styles.image}
           />
         ) : (
