@@ -105,3 +105,14 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+## 2026-12-24 — QA schema import review and staged database remediations
+
+- Owner manually imported only the extracted schema.sql from the encrypted prelaunch export into eah-qa, then ran an owner-held upgrade/test SQL file. Reported output: 365 passed / 54 failed. The script and per-assertion output are not tracked; this is diagnostic only, not a reproducible RLS/pgTAP pass. A schema-only import is not a verified database restore.
+- Read-only QA inventory: 85 public tables + one private table, all public tables have RLS, eight public tables have no policies, pgTAP 1.3.3 installed, and no application migration ledger. Queried system tables businesses, business_media, site_designs, subscription_plans, business_subscriptions, ad_slots and ad_slot_pricing are empty.
+- Default ACL audit: postgres public table defaults still grant MAINTAIN, TRUNCATE and TRIGGER to anon/authenticated. QA manifest remains NOT_READY.
+- Focused checks: business-type 4/4, merchant order settings 9/9, server-only table read grants 14/14, legacy RPC lockdown 30/30. Child privacy 29/30 due a stale expectation for a site-design fixture row. The current 114-assertion security catalog showed 19 failures before staged expectation corrections; the global 365/54 cannot be mapped because the owner-held SQL artifact was not supplied.
+- Staged branch fix/qa-database-security-and-test-drift-2026-12-24 contains six fail-closed SQL migrations, catalog/child-privacy test corrections and an expanded QA manifest verifier. Nothing was executed on QA or Production. The atomic subscription migration aborts without authentic Basic/Featured Monthly plan rows and the active-subscription unique index. Home-footer pricing is excluded pending a separate pricing decision.
+- PR #155 merged to develop as efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0, correcting the malformed SQL quote in the chat parent-lock migration. Exact-head Quality Gate, CodeQL, Invariants and Full History Secret Scan passed.
+- PR #151 remains Draft. All five CI checks passed on exact head 82e1784, but the branch is now two commits behind develop after PRs #154/#155. Independent review and runtime PWA acceptance remain open.
+- This review performed no Production query/write or migration, no additional QA DDL/DML, no Vercel setting/deployment/secret, billing, DNS, branch-protection, Auth or Storage mutation. The owner's schema import/test SQL were restricted to QA.
