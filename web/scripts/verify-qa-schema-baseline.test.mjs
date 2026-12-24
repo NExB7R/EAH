@@ -161,7 +161,7 @@ test('rejects any required QA security migration omitted from the approved manif
       requiredPath,
     );
   }
-});;
+});
 
 test('rejects an absent manifest', () => {
   assert.throws(() => validateQaSchemaBaseline({}), /manifest is missing or invalid/);
