@@ -4,7 +4,7 @@
 
 ## Verified Git state and release model
 
-- `develop` = QA integration: `6cb19cc03feceacfec08115f77d4d6041f6218ac` (PR #138 merged; PR #136 Storage ACL preflight tests already in source).
+- `develop` = QA integration: `32775b971a155442812aafcde38edc7bc31eb15a` (documentation-only PR #141 merge); latest application/source checkpoint is `6cb19cc03feceacfec08115f77d4d6041f6218ac` (PR #138).
 - `main` = stable Vercel Preview-only source: `16c490a75eed93ee09743a6369a52dc2517c22c4`.
 - `production-release` = intended Vercel Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
 - No branch protections or repository Rulesets are enabled. Owner action: [issue #102](https://github.com/NExB7R/EAH).
@@ -12,9 +12,9 @@
 
 ## Current code changes and CI
 
-- **PR #138 merged:** fixes concurrent order-attachment upload state; waits for all pending uploads and disables review/submit/close/Escape/select-more-files actions until uploads settle. PR-head Quality Gate, CodeQL, Invariants, Secret Scan, Public UI Smoke and Codex code review passed. Post-merge Quality Gate [51500008978](https://github.com/NExB7R/EAH/actions/runs/51500008978), CodeQL [51500008950](https://github.com/NExB7R/EAH/actions/runs/51500008950), Invariants [51500009065](https://github.com/NExB7R/EAH/actions/runs/51500009065), Secret Scan [51500008935](https://github.com/NExB7R/EAH/actions/runs/51500008935) and Public UI Smoke [51500008856](https://github.com/NExB7R/EAH/actions/runs/51500008856) all passed. The post-merge CodeQL run created no SARIF artifact. No DB/Storage write occurred.
-- **PR #131 remains Draft:** current head `d46d91ef797872c4849332d54f845a16c359f4bf`, based on current develop `6cb19cc03feceacfec08115f77d4d6041f6218ac`. Invariants [51500174164](https://github.com/NExB7R/EAH/actions/runs/51500174164), Secret Scan [51500174084](https://github.com/NExB7R/EAH/actions/runs/51500174084), Quality Gate [51500173992](https://github.com/NExB7R/EAH/actions/runs/51500173992) and CodeQL [51500173995](https://github.com/NExB7R/EAH/actions/runs/51500173995) passed on this exact head; Public UI Smoke [51500173978](https://github.com/NExB7R/EAH/actions/runs/51500173978) was still running at last check. Codex current-head review is still running / setup has repeatedly failed; the earlier P2 auth-next finding is addressed in source but awaits final current-head confirmation. No merge until Smoke, review, protected Preview and authenticated/PWA acceptance pass.
-- PR #117, #132, #136 and #138 are merged; PR #121 is closed and superseded by #131. Stale docs PR #135 is closed, not merged.
+- **PR #138 merged:** fixes concurrent order-attachment upload state. Post-merge Quality Gate [51500008978](https://github.com/NExB7R/EAH/actions/runs/51500008978), CodeQL [51500008950](https://github.com/NExB7R/EAH/actions/runs/51500008950), Invariants [51500009065](https://github.com/NExB7R/EAH/actions/runs/51500009065), Secret Scan [51500008935](https://github.com/NExB7R/EAH/actions/runs/51500008935) and Public UI Smoke [51500008856](https://github.com/NExB7R/EAH/actions/runs/51500008856) all passed; no DB/Storage write occurred.
+- **PR #131 remains Draft:** current head `d46d91ef797872c4849332d54f845a16c359f4bf`. Quality Gate [51500173992](https://github.com/NExB7R/EAH/actions/runs/51500173992), CodeQL [51500173995](https://github.com/NExB7R/EAH/actions/runs/51500173995), Invariants [51500174164](https://github.com/NExB7R/EAH/actions/runs/51500174164), Secret Scan [51500174084](https://github.com/NExB7R/EAH/actions/runs/51500174084) and Public UI Smoke [51500173978](https://github.com/NExB7R/EAH/actions/runs/51500173978) all passed on this exact head. Auth `next` is now preserved securely for login; signup redirects only when a real session exists. The previous P2 finding has a current-head fix/reply. Codex review setup repeatedly failed and no current-head independent security result exists; do not treat it as approved. Protected QA Preview and installed-PWA role/device acceptance still block merge.
+- PR #117, #132, #136, #138 and documentation-only PR #141 are merged;
 
 ## Database, security and hosting blockers
 
