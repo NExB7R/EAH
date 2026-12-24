@@ -17,6 +17,10 @@
 - The manifest references `web/supabase/qa-baseline/schema.sql`, but that file is absent from the current `develop` tree.
 - Therefore, the current schema cannot safely be treated as a clean replay of the source migrations. Its exact origin and migration lineage remain unproven.
 
+## Extension availability — 24 December 2026
+
+The live extension inventory reports `pgtap` **1.3.3** and `fuzzystrmatch` **1.2** installed in schema `extensions`. This corrects older inventories that reported them as absent. **No RLS/pgTAP test suite has been executed**; extension installation alone is not evidence of a passing database test.
+
 ## Aggregate-only data checks
 
 The following tables each returned zero rows:
@@ -92,10 +96,10 @@ No direct HTTP/PostgREST arbitrary-DDL path was demonstrated. Track existing-obj
 
 - QA's current businesses direct-read policy matches the intended anon-only/three-prefix exclusion shape; owner/admin policies remain present. Production still has the broad policy under issue #128.
 
-- Local `develop` fast-forwarded cleanly to `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0`. That commit changes only the SQL literal in `20261224120000_lock_business_parent_during_chat_creation.sql` from the malformed `COALESCE(p_body, ')` to `COALESCE(p_body, '')`.
+- The owner has now fast-forwarded local `develop` cleanly to `f1addfd3d069b2875e865f22c563b56e2fceb627`; local and remote `develop` match and the working tree is clean. The additional chat-parent-lock migration remains develop-only and is not part of the ten-migration main-to-Production difference.
 - The live QA `public.start_chat(uuid,text)` definition contains that corrected expression and the row-locking logic. This one-function match does not prove the rest of the schema or migration lineage.
 - Push checks on `efd32b1`: Quality Gate [51587368336](https://github.com/NExB7R/EAH/actions/runs/51587368336), CodeQL [51587368442](https://github.com/NExB7R/EAH/actions/runs/51587368442), Invariants [51587368337](https://github.com/NExB7R/EAH/actions/runs/51587368337) and Full Git History Secret Scan [51587368383](https://github.com/NExB7R/EAH/actions/runs/51587368383) all succeeded.
-- PR #151 remains OPEN and Draft. Its current head is `a677e4a6929161391773e93f8a2ba0af2f5072ab`, based on current develop `c5e11055e3f04bc03bcb33a1818c33ec918b599a`, 7 commits ahead / 0 behind, and touches 20 application/test files. All five exact-head checks succeeded: Quality Gate [51599825414](https://github.com/NExB7R/EAH/actions/runs/51599825414), CodeQL [51599825118](https://github.com/NExB7R/EAH/actions/runs/51599825118), Invariants [51599825173](https://github.com/NExB7R/EAH/actions/runs/51599825173), Secret Scan [51599825147](https://github.com/NExB7R/EAH/actions/runs/51599825147) and Public UI Smoke [51599825201](https://github.com/NExB7R/EAH/actions/runs/51599825201). Independent review, QA Preview, role journeys and installed PWA acceptance remain open.
+- PR #151 remains OPEN and Draft. Its current head is `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, based on current develop `f1addfd3d069b2875e865f22c563b56e2fceb627`, 8 commits ahead / 0 behind, and touches 20 application/test files. All five exact-head checks succeeded: Quality Gate [51601986812](https://github.com/NExB7R/EAH/actions/runs/51601986812), CodeQL [51601986830](https://github.com/NExB7R/EAH/actions/runs/51601986830), Invariants [51601986869](https://github.com/NExB7R/EAH/actions/runs/51601986869), Secret Scan [51601986880](https://github.com/NExB7R/EAH/actions/runs/51601986880) and Public UI Smoke [51601986827](https://github.com/NExB7R/EAH/actions/runs/51601986827). Independent review, QA Preview, role journeys and installed PWA acceptance remain open.
 
 ## Required disposition
 

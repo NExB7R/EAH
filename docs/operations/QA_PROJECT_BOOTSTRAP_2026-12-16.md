@@ -1,6 +1,8 @@
 # EAH — Isolated QA Project Bootstrap Status
 
-## Latest verified state — 23 December 2026, read-only cross-project recheck
+> **HISTORICAL SNAPSHOT — SUPERSEDED BY THE 24 DECEMBER 2026 READ-ONLY RECHECK.** QA now contains an EAH application schema in `public` and `private`; it is not an empty application database. Its migration ledger is absent, `list_migrations` is empty, `schema.sql` is absent, the manifest is `NOT_READY`, and a disposable PostgreSQL 17 restore is still `NOT_VERIFIED`. The current extension inventory also confirms `pgtap` 1.3.3 and `fuzzystrmatch` 1.2 are installed in `extensions` (the older extension inventory below is historical). RLS/pgTAP has **not** been run. Use [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md) for current evidence; this file is retained for earlier bootstrap history.
+
+## Historical snapshot — 23 December 2026 (superseded by 24 December recheck)
 
 The isolated project `eah-qa` (`qtuiklyvlboazwcgyvoz`) remains `ACTIVE_HEALTHY` on PostgreSQL 17.12. Read-only catalog inspection confirms that EAH application relations and routines are absent from `public` and `private`, and the Supabase migration registry contains no EAH migration records. Supabase-managed system schemas remain present; this is not an empty PostgreSQL installation. Earlier read-only inspection on 21 December recorded zero Auth users/identities and zero Storage buckets/objects.
 
