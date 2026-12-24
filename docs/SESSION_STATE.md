@@ -1,53 +1,55 @@
 # EAH — Canonical Session State
 
-> **المصدر الوحيد للحالة التشغيلية الحالية.** هذا الملخص هو المرجع الحي؛ الأقسام التاريخية أدناه تحفظ الأدلة السابقة ولا تتغلب على الحالة الحالية.
+> **المصدر الوحيد للحالة التشغيلية الحالية.** هذا الملخص يصف الحالة الراهنة؛ الأقسام التاريخية أدناه تحفظ الأدلة السابقة ولا تتغلب على هذا الملخص.
 
 **Snapshot:** 24 December 2026 (Cairo).
 
 ## Git branches and release model
 
-- **develop** — QA integration branch. Normal feature/bugfix work starts on short-lived branches from develop and returns by reviewed PR.
-- **main** — stable Vercel Preview source only. It is not Production. QA-accepted changes are promoted with a reviewed PR from develop to main.
-- **production-release** — intended Vercel Production Branch/source. Created from stable main SHA `f92a5b50b627660ef4036adff4fec152583530bc`. It is **not automatically deployed**. An owner-approved PR from main updates its source; a separate explicit owner request is required before manual Production deployment from the exact approved SHA.
+- **develop** — QA integration branch. Normal feature/bugfix work starts from short-lived branches from develop and returns through reviewed PR.
+- **main** — stable Vercel Preview source only. It is not Production. QA-accepted changes promote with a reviewed PR from develop to main.
+- **production-release** — intended Vercel Production Branch/source. Created from stable main SHA `f92a5b50b627660ef4036adff4fec152583530bc`. It remains **unprotected** and excluded from Git-triggered deployment. An owner-approved PR from main updates the release source; a separate explicit owner request is required before manual Production deployment from the exact approved SHA.
 - **Hotfixes** start from production-release, merge through reviewed/owner-approved PR, then reconcile into main and develop.
-- No direct pushes to develop, main or production-release. All three currently report `protected=false`; branch protection/rulesets are not configured yet.
-- Remote refs: main `f92a5b50b627660ef4036adff4fec152583530bc`; develop `1dc5e0026523b1590bd2174d82d5076aa8be0b37`; production-release `f92a5b50b627660ef4036adff4fec152583530bc`.
-- Owner's last local report: clean `main` at `9a520688`, previously 7 commits behind origin/main and 0 ahead. Main has not advanced beyond `f92a5b50`; after the current PRs settle, fetch and fast-forward that clean local checkout with `--ff-only`.
+- No direct pushes to develop, main or production-release. All three currently report `protected=false`; no branch rulesets are active.
+- Remote refs: main `f92a5b50b627660ef4036adff4fec152583530bc`; develop `3b96e68f858122307df09570528f2329187b3742`; production-release `f92a5b50b627660ef4036adff4fec152583530bc`.
+- Owner's last local report: clean main at `9a520688`, 7 commits behind origin/main and 0 ahead. Remote main remains at `f92a5b50`; fast-forward the local checkout after the remaining development PRs settle.
 
 ## Pull requests and exact CI state
 
 - **PR #82:** merged into develop as `d91d83d8ddaf048fdbcadff76f373e02c5583d7c`. Exact-head Quality Gate, CodeQL, Invariants and secret scan passed. RLS/pgTAP and database companion were SKIPPED because QA is not ready.
-- **PR #83:** merged into develop as `1dc5e0026523b1590bd2174d82d5076aa8be0b37`. It consolidates the branch model, Vercel Preview/manual Production policy, data-protection instructions and release documentation. Exact-head Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and verify passed. Database jobs remained SKIPPED; no database was accessed.
-- **PR #81:** remains Draft, feature branch `feature/release-updates-and-pwa-prompt`, current head `9a7526435cfc760d662b1806ae49e8059d4c48f5`. It is now based on the current develop tree; compare shows 15 feature files ahead and 0 behind, with the current develop release guide and RLS verifier preserved. It adds signed-in Updates navigation for buyer/seller/admin, four color-coded categories, source-controlled Arabic notes, and user-approved PWA update. On exact head, Full Git History Secret Scan and verify passed; Quality Gate and CodeQL were still in progress; Public UI Smoke was queued. RLS/pgTAP and database companion are SKIPPED. Keep Draft until all checks pass and browser/PWA acceptance is possible on a protected Preview.
+- **PR #83:** merged into develop as `1dc5e0026523b1590bd2174d82d5076aa8be0b37`; it consolidated branch routing and operating instructions. Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and verify passed. Database jobs remained SKIPPED.
+- **PR #84:** merged into develop as `c9f8b9ccbccc8b40e2bd73f4f84aa8625d8ff488`; it refreshed SESSION_STATE and DEVLOG after the policy merge. The docs-only PR passed Full Git History Secret Scan.
+- **PR #85:** merged into develop as `3b96e68f858122307df09570528f2329187b3742`; it clarified that production-release is not yet protected and that a source PR merge does not deploy. Full Git History Secret Scan succeeded on its exact head.
+- **PR #81:** remains Draft, feature branch `feature/release-updates-and-pwa-prompt`, current head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f`. It adds the signed-in Updates page and global drawer link for buyer/seller/admin; guests do not see the link and direct access redirects to sign-in. Four user-facing categories use separate colors; release notes are source-controlled and only published notes show in Production. The PWA update prompt offers Update now/Later and waits for user approval.
+- **PR #81 exact-head checks:** Quality Gate **SUCCESS**; CodeQL **SUCCESS**; Invariants **SUCCESS**; Full Git History Secret Scan **SUCCESS**; verify **SUCCESS**; Public UI Smoke (public routes and responsive shell, no Supabase) **SUCCESS**. Database companion and RLS/pgTAP are **SKIPPED** because QA is not bootstrapped.
+- PR #81 is one documentation-only commit behind the latest develop after PR #85; its comparison contains only the 15 feature-owned application/test files. Before merging, synchronize that latest docs-only commit and rerun exact-head CI. Keep Draft until authenticated Updates-page and installed-PWA acceptance is performed on a protected Preview.
 - **PR #72:** Draft security proposal, heavily diverged. Preserve for independent review; no blind merge/rebase/cherry-pick.
-- **Open Dependabot PRs:** #80, #79, #78, #66 and #65 still target main from the previous configuration. Future Dependabot PRs are configured to target develop. Review old major/dependency changes individually; do not auto-merge.
-- The earlier documentation reconciliation branch has been merged and is retained as Git history; no active PR #83 remains.
+- **Open Dependabot PRs:** #80, #79, #78, #66 and #65 still target main from the previous configuration. Future Dependabot PRs target develop; review old dependency PRs individually and do not auto-merge.
 
 ## Supabase state and data boundary
 
 - **Production Supabase:** ref `npmpiivmdksdirrumbmt`, 104 recorded migrations and real-user operational use confirmed by the owner. Treat every existing row, Auth account, Storage object, audit record and setting as live operational data. Never use Production for QA, seeds, test fixtures, migration experiments, cleanup or synthetic test data.
 - **QA Supabase:** project `eah-qa`, ref `qtuiklyvlboazwcgyvoz`, ACTIVE_HEALTHY but zero EAH application tables and zero recorded migrations. Encrypted backup checksum/integrity passed; remote restore, canonical clean schema baseline and grants/default ACL verification remain NOT VERIFIED.
 - RLS/pgTAP and database security companion checks remain SKIPPED/BLOCKED until QA recovery/schema/grants are verified. SKIPPED is not PASS.
-- Do not create fake Auth accounts or persist synthetic activities/offers/orders/uploads as a workaround. No Production or QA database mutation was performed in this session.
+- No fake Auth accounts or persisted synthetic activities/offers/orders/uploads should be created. No Production or QA database mutation was performed in this session.
 
 ## Vercel and hosting state
 
 - Vercel project `eah` is linked to `NExB7R/EAH`; team `eah-74a0` remains Hobby. Project API reports `live=false`; SSO is enabled on existing deployment URLs.
 - All Git deployments remain locked by `web/vercel.json` (`git.deploymentEnabled=false`). No Preview or Production deployment was created.
-- Intended Dashboard Production Branch: `production-release`; stable Preview branch: `main`; Root Directory: `web/`. Dashboard routing must be confirmed before enabling anything.
-- Target Git allow-list after all prerequisites: wildcard false, main true, production-release false. This allows Preview from main only; Production remains manual-only.
-- Preview has QA-scoped Supabase URL, publishable key and project allow-list, but no QA-only `SUPABASE_SERVICE_ROLE_KEY`. Never copy the Production key into Preview.
-- Preview third-party secrets for Cloudinary, OpenRouter, Upstash and Turnstile exist in metadata, but QA-owned account/value provenance remains UNVERIFIED. Do not use them until verified.
-- Vercel team remains Hobby. Under current Vercel Terms, Hobby is restricted to personal/non-commercial use; EAH has real-user operations and planned commercial packages/ads. No EAH deployment on Hobby absent written Vercel permission for this exact use or owner-approved eligible plan.
-- Stable Preview URL candidate `https://eah-git-main-eah-74a0.vercel.app` is not yet safe to circulate: historical metadata showed the same alias while main was previously Production. Verify Dashboard Production Branch = production-release and a READY Preview from main first.
-- Netlify has no active source integration, build configuration or package dependency. Three dated Netlify incident/environment docs remain archival evidence only; the external Netlify account/site was not disabled by repository changes.
+- Intended Dashboard Production Branch: `production-release`; stable Preview branch: `main`; Root Directory: `web/`. Dashboard routing has not been changed or confirmed.
+- Target Git allow-list after all prerequisites: wildcard false, main true, production-release false. Only main may trigger Preview; Production remains manual-only.
+- Preview has QA-scoped Supabase URL, publishable key and project allow-list, but no QA-only `SUPABASE_SERVICE_ROLE_KEY`. Never copy Production credentials into Preview.
+- Preview third-party secrets for Cloudinary, OpenRouter, Upstash and Turnstile exist in metadata, but QA-owned account/value provenance remains UNVERIFIED.
+- Vercel Hobby is restricted to personal/non-commercial use. EAH has real-user operations and planned commercial packages/ads. No deployment on Hobby absent written Vercel approval for this exact usage or an owner-approved eligible plan.
+- Stable Preview URL candidate `https://eah-git-main-eah-74a0.vercel.app` is not yet safe to circulate: historical metadata showed the alias while main was previously Production. Verify Dashboard Production Branch = production-release and a READY Preview from main first.
+- Netlify has no active source integration, build configuration or package dependency. Three dated Netlify incident/environment docs remain archival evidence; the external Netlify account/site was not disabled by repository changes.
 
 ## GitHub controls, tags and release status
 
-- Repository is Public. All long-lived branches currently report `protected=false`; no branch rulesets are configured. Owner must protect develop, main and production-release with PR/status-check requirements, no force-push/deletion, and explicit owner approval on production-release.
-- Connected GitHub tools can inspect branches and PRs but do not expose branch-protection/ruleset write operations; no protection setting was changed.
+- Repository is Public. develop, main and production-release currently report `protected=false`; no branch rulesets are active. Owner must protect all three with PR/status-check requirements, no force-push/deletion, and explicit owner approval for production-release. The connected GitHub tool can inspect but cannot write branch protection.
 - Package version: `1.0.0`. Only three historical `archive/2026-12-09-*` tags exist; no stable v1.0.0 tag. Create a stable tag only after a verified manual Production deployment.
-- **Public marketing launch: NO-GO.** Blockers include commercial Vercel eligibility, QA restore/schema/default ACLs/RLS, QA Service Role and third-party secret provenance, Dashboard routing, branch protections, browser/role/PWA acceptance and outstanding Production migration/security review. This does not authorize any change to real Production users/data.
+- **Public marketing launch: NO-GO.** Blockers include Vercel commercial eligibility, QA restore/schema/default ACLs/RLS, QA Service Role and third-party secret provenance, Dashboard routing, branch protections, authenticated Updates/PWA acceptance and outstanding Production migration/security review. This does not authorize changes to real Production users/data.
 
 ## 1. Product and working contract
 

@@ -1,0 +1,322 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+import {
+  applyQaMigrations,
+  applyQaSchema,
+  EAH_QA_POSTGRES_MAJOR_VERSION,
+  EAH_QA_PROJECT_REF,
+  validateQaSchemaBaseline,
+} from './verify-qa-schema-baseline.mjs';
+
+const SOURCE_COMMIT = 'a'.repeat(40);
+const SCHEMA_PATH = 'web/supabase/qa-baseline/schema.sql';
+const MIGRATION_PATH = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
+const RESTORE_EVIDENCE = 'docs/operations/QA_RESTORE_DRILL_VERIFICATION.md';
+const ACL_EVIDENCE = 'docs/operations/QA_DEFAULT_ACL_VERIFICATION.md';
+const schemaBytes = Buffer.from('create schema if not exists public;\n');
+const migrationBytes = Buffer.from('select 1;\n');
+
+function sha256(value) {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+function createFixture() {
+  const migrationFiles = [{ path: MIGRATION_PATH, sha256: sha256(migrationBytes) }];
+  const sourceInventory = [{ path: MIGRATION_PATH, sha256: sha256(migrationBytes), disposition: 'apply' }];
+  const manifest = {
+    schema_version: 1,
+    status: 'VERIFIED',
+    project_ref: EAH_QA_PROJECT_REF,
+    postgres_major_version: EAH_QA_POSTGRES_MAJOR_VERSION,
+    source_commit: SOURCE_COMMIT,
+    migration_files: migrationFiles,
+    migration_inventory_sha256: sha256(JSON.stringify(migrationFiles)),
+    source_inventory: sourceInventory,
+    source_inventory_sha256: sha256(JSON.stringify(sourceInventory)),
+    schema_file: 'schema.sql',
+    schema_sha256: sha256(schemaBytes),
+    restore_drill: {
+      status: 'VERIFIED',
+      target_type: 'REMOTE_DISPOSABLE_POSTGRESQL_17',
+      postgres_major_version: EAH_QA_POSTGRES_MAJOR_VERSION,
+      verified_at: '2026-12-24T00:00:00.000Z',
+      evidence_path: RESTORE_EVIDENCE,
+    },
+    default_acl_review: {
+      status: 'VERIFIED',
+      verified_at: '2026-12-24T00:00:00.000Z',
+      evidence_path: ACL_EVIDENCE,
+    },
+  };
+  const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
+  const files = new Map([
+    [SCHEMA_PATH, schemaBytes],
+    [MIGRATION_PATH, migrationBytes],
+  ]);
+
+  return {
+    manifest,
+    manifestBytes,
+    projectRef: EAH_QA_PROJECT_REF,
+    postgresMajorVersion: EAH_QA_POSTGRES_MAJOR_VERSION,
+    expectedManifestSha256: sha256(manifestBytes),
+    readFile: (path) => files.get(path),
+    evidencePaths: new Set([RESTORE_EVIDENCE, ACL_EVIDENCE]),
+    trackedSqlFiles: [MIGRATION_PATH],
+    migrationChangesSinceBaseline: [],
+  };
+}
+
+test('workflow verifies before applying schema, migrations, or enabling pgTAP', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/quality.yml', import.meta.url), 'utf8');
+  const job = workflow.slice(
+    workflow.indexOf('  rls-tests:'),
+    workflow.indexOf('  database-tests-not-configured:'),
+  );
+  const baselineNameStep = job.indexOf('name: Verify canonical QA schema baseline');
+  const baselineCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs');
+  const schemaStep = job.indexOf('Apply canonical QA schema from the verified manifest');
+  const schemaCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-schema');
+  const migrationStep = job.indexOf('Apply pinned QA migrations from the verified manifest');
+  const migrationCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-migrations');
+  const extensionStep = job.indexOf('Enable pgTAP on test database');
+
+  assert.ok(baselineNameStep >= 0, 'the QA DDL job must define the baseline verifier step');
+  assert.ok(baselineCommand > baselineNameStep, 'the baseline verifier must run inside its named step');
+  assert.ok(schemaStep > baselineCommand && schemaCommand > schemaStep, 'the canonical schema must follow read-only verification');
+  assert.ok(migrationStep > schemaCommand && migrationCommand > migrationStep, 'pinned migrations must follow the canonical schema');
+  assert.ok(extensionStep > migrationCommand, 'pgTAP must be enabled after schema and migrations');
+  assert.ok(!job.includes('for migration in'), 'the workflow must not keep a second hardcoded SQL list');
+  assert.match(job.slice(baselineNameStep, schemaStep), /if: steps\.database_guard\.outputs\.database_available == 'true'/);
+});
+
+test('accepts an exact pinned QA schema baseline with restore and ACL evidence', () => {
+  const result = validateQaSchemaBaseline(createFixture());
+  assert.equal(result.projectRef, EAH_QA_PROJECT_REF);
+  assert.equal(result.postgresMajorVersion, 17);
+  assert.equal(result.schemaSha256, sha256(schemaBytes));
+  assert.equal(result.migrationCount, 1);
+});
+
+test('rejects an absent manifest', () => {
+  assert.throws(() => validateQaSchemaBaseline({}), /manifest is missing or invalid/);
+});
+
+test('rejects a NOT_READY baseline', () => {
+  const fixture = createFixture();
+  fixture.manifest.status = 'NOT_READY';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /NOT_READY/);
+});
+
+test('rejects any project other than the exact isolated EAH QA project', () => {
+  const fixture = createFixture();
+  fixture.projectRef = 'abcdefghijabcdefghij';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /exact isolated EAH QA project/);
+});
+
+test('rejects a non-PostgreSQL-17 target or baseline', () => {
+  const fixture = createFixture();
+  fixture.postgresMajorVersion = 16;
+  assert.throws(() => validateQaSchemaBaseline(fixture), /requires PostgreSQL 17/);
+});
+
+test('requires a verified remote disposable PostgreSQL 17 restore drill', () => {
+  const fixture = createFixture();
+  fixture.manifest.restore_drill.status = 'NOT_VERIFIED';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /restore drill must be VERIFIED/);
+});
+
+test('requires a verified QA default ACL review', () => {
+  const fixture = createFixture();
+  fixture.manifest.default_acl_review.status = 'NOT_VERIFIED';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /default ACL review must be VERIFIED/);
+});
+
+test('rejects a missing external manifest hash pin', () => {
+  const fixture = createFixture();
+  fixture.expectedManifestSha256 = '';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /does not pin the reviewed manifest/);
+});
+
+test('rejects manifest changes that are not reflected in the external hash pin', () => {
+  const fixture = createFixture();
+  fixture.manifest.source_commit = 'b'.repeat(40);
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\n');
+  assert.throws(() => validateQaSchemaBaseline(fixture), /does not pin the reviewed manifest/);
+});
+
+test('rejects schema bytes that differ from the manifest hash', () => {
+  const fixture = createFixture();
+  fixture.readFile = (path) => path === SCHEMA_PATH ? Buffer.from('changed schema') : migrationBytes;
+  assert.throws(() => validateQaSchemaBaseline(fixture), /does not match the manifest SHA-256/);
+});
+
+test('rejects a migration file whose contents changed after baseline creation', () => {
+  const fixture = createFixture();
+  fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed migration') : schemaBytes;
+  assert.throws(() => validateQaSchemaBaseline(fixture), /changed after inventory/);
+});
+
+test('rejects a tampered migration inventory digest', () => {
+  const fixture = createFixture();
+  fixture.manifest.migration_inventory_sha256 = '0'.repeat(64);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /inventory digest does not match/);
+});
+
+test('rejects path traversal in migration inventory entries', () => {
+  const fixture = createFixture();
+  fixture.manifest.migration_files[0].path = '../../production.sql';
+  assert.throws(() => validateQaSchemaBaseline(fixture), /invalid path or SHA-256/);
+});
+
+test('requires complete classification of every tracked migration-path SQL file', () => {
+  const fixture = createFixture();
+  fixture.trackedSqlFiles = [MIGRATION_PATH, 'docs/migrations/legacy.sql'];
+  assert.throws(() => validateQaSchemaBaseline(fixture), /does not cover every tracked/);
+});
+
+test('requires a reason for every source SQL file excluded from the bootstrap', () => {
+  const fixture = createFixture();
+  const excludedPath = 'docs/migrations/legacy.sql';
+  const excludedBytes = Buffer.from('select 2;\\n');
+  fixture.manifest.source_inventory.push({
+    path: excludedPath,
+    sha256: sha256(excludedBytes),
+    disposition: 'historical_one_off',
+    reason: 'Legacy one-off operation retained for historical traceability.',
+  });
+  fixture.manifest.source_inventory.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
+  fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
+  fixture.trackedSqlFiles = [MIGRATION_PATH, excludedPath];
+  const originalRead = fixture.readFile;
+  fixture.readFile = (path) => path === excludedPath ? excludedBytes : originalRead(path);
+  delete fixture.manifest.source_inventory.find((entry) => entry.disposition === 'historical_one_off').reason;
+  fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
+  fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /documented classification reason/);
+});
+
+test('requires every source file marked apply to appear in the ordered bootstrap list', () => {
+  const fixture = createFixture();
+  const secondPath = 'docs/migrations/second.sql';
+  const secondBytes = Buffer.from('select 3;\\n');
+  fixture.manifest.source_inventory.push({
+    path: secondPath,
+    sha256: sha256(secondBytes),
+    disposition: 'apply',
+  });
+  fixture.manifest.source_inventory.sort((a, b) => a.path.localeCompare(b.path));
+  fixture.manifest.source_inventory_sha256 = sha256(JSON.stringify(fixture.manifest.source_inventory));
+  fixture.manifestBytes = Buffer.from(JSON.stringify(fixture.manifest, null, 2) + '\\n');
+  fixture.expectedManifestSha256 = sha256(fixture.manifestBytes);
+  fixture.trackedSqlFiles = [MIGRATION_PATH, secondPath];
+  const originalRead = fixture.readFile;
+  fixture.readFile = (path) => path === secondPath ? secondBytes : originalRead(path);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /omits a source file classified as apply/);
+});
+
+test('rejects a source SQL file whose bytes differ from its classified hash', () => {
+  const fixture = createFixture();
+  fixture.readFile = (path) => path === MIGRATION_PATH ? Buffer.from('changed source') : schemaBytes;
+  assert.throws(() => validateQaSchemaBaseline(fixture), /changed after inventory/);
+});
+
+test('rejects migration source changes after the recorded baseline commit', () => {
+  const fixture = createFixture();
+  fixture.migrationChangesSinceBaseline = ['web/supabase/migrations/20261225000000_new_policy.sql'];
+  assert.throws(() => validateQaSchemaBaseline(fixture), /Migration source changed after the QA baseline commit/);
+});
+
+test('requires tracked restore and ACL evidence files', () => {
+  const fixture = createFixture();
+  fixture.evidencePaths = new Set([RESTORE_EVIDENCE]);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /evidence file is missing/);
+});
+
+test('applies the fixed canonical QA schema path with psql failure-on-error', () => {
+  const calls = [];
+  applyQaSchema({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0, error: null };
+    },
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].command, 'psql');
+  assert.ok(calls[0].args.includes('--no-psqlrc'));
+  assert.ok(calls[0].args.includes('--set=ON_ERROR_STOP=1'));
+  assert.equal(calls[0].args[calls[0].args.indexOf('--file') + 1].split('/').slice(-1)[0], 'schema.sql');
+  assert.ok(calls[0].options.cwd && calls[0].options.stdio === 'inherit');
+});
+
+test('stops when the canonical QA schema application fails', () => {
+  let calls = 0;
+  assert.throws(() => applyQaSchema({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: () => {
+      calls += 1;
+      return { status: 1, error: null };
+    },
+  }), /Failed to apply the canonical QA schema baseline/);
+  assert.equal(calls, 1);
+});
+
+test('applies migrations in the exact pinned manifest order without shell interpolation', () => {
+  const calls = [];
+  const migrations = [
+    { path: 'docs/migrations/20261029000000_first.sql' },
+    { path: MIGRATION_PATH },
+  ];
+
+  applyQaMigrations({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    migrations,
+    runPsql: (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0, error: null };
+    },
+  });
+
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql']);
+  assert.deepEqual(calls.map(({ args }) => args[args.indexOf('--file') + 1].split('/').slice(-1)[0]), [
+    '20261029000000_first.sql',
+    '20261222160000_restrict_order_requests_to_validated_server_writes.sql',
+  ]);
+  assert.ok(calls.every(({ args }) => args.includes('--no-psqlrc')));
+  assert.ok(calls.every(({ args }) => args.includes('--set=ON_ERROR_STOP=1')));
+  assert.ok(calls.every(({ options }) => options.cwd && options.stdio === 'inherit'));
+});
+
+test('stops immediately when a pinned QA migration fails', () => {
+  let calls = 0;
+  assert.throws(() => applyQaMigrations({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    migrations: [{ path: MIGRATION_PATH }, { path: 'docs/migrations/second.sql' }],
+    runPsql: () => {
+      calls += 1;
+      return { status: 1, error: null };
+    },
+  }), /Failed to apply the pinned QA migration/);
+  assert.equal(calls, 1);
+});
+
+test('rejects unsafe migration paths before invoking psql', () => {
+  let calls = 0;
+  assert.throws(() => applyQaMigrations({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    migrations: [{ path: '../../production.sql' }],
+    runPsql: () => {
+      calls += 1;
+      return { status: 0, error: null };
+    },
+  }), /unsafe migration path/);
+  assert.equal(calls, 0);
+});
