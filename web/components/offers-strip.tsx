@@ -71,6 +71,7 @@ export function OfferCard({
             alt={offer.title}
             fill
             sizes="220px"
+            cloudinaryWidth={440}
             className={styles.image}
           />
         ) : (
