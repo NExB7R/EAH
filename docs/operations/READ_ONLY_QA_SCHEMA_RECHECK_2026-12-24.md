@@ -38,10 +38,31 @@ Eight public tables with RLS enabled and no policies also returned zero rows: `a
 
 - Supabase's QA security checks report **5** public `SECURITY DEFINER` functions executable by `anon` and **43** executable by `authenticated`. The five anon-executable functions are `auth_is_admin()`, `get_business_follower_count(uuid)`, `get_follower_counts(uuid[])`, `is_admin()` and `search_businesses(...)`. This is an inventory for per-function review, not a reason for blanket revokes.
 - Eight public tables have RLS enabled and no policies. Their aggregate row counts are zero; the lack of policies means client-role access is fail-closed, but the intended server-only contracts still need documentation/tests.
-- The PostgreSQL default ACL for postgres-created functions in `public` currently grants `EXECUTE` only to `postgres`; no `PUBLIC`, `anon` or `authenticated` default function EXECUTE grant was present in that inventory.
+- The `pg_default_acl` catalog has no global row for postgres-created functions, so PostgreSQL's built-in global `EXECUTE TO PUBLIC` default remains active for newly created functions. The explicit schema-specific `public` function default ACL lists `postgres` only; it does not cancel the global default. The `storage` schema also has explicit postgres-owned function default EXECUTE entries for `anon`, `authenticated` and `service_role`; do not alter Supabase-managed Storage defaults.
 - The default ACL for postgres-created tables in `public` still contains `MAINTAIN`, `TRIGGER` and `TRUNCATE` for `anon` and `authenticated`. The current QA guard file `web/supabase/qa-baseline/public-default-acl.sql` requires browser/PUBLIC table and sequence privileges to be absent and expects the specific `service_role` DML defaults; the observed ACL does not satisfy that verification. The guard has not been applied.
 - Supabase-managed `storage` schema defaults were observed but not modified.
 - The `private` schema exists and has schema `USAGE` for `anon` and `authenticated`. Its `phone_search_hmac_keys` table has no direct table grants to those roles. The SQL session did not establish the project's PostgREST exposed-schema setting; whether `private` is exposed is **NOT VERIFIED** and must not be inferred from schema existence or USAGE alone.
+
+## Existing table ACLs — direct TRUNCATE/TRIGGER grants
+
+A follow-up catalog-only query found eight existing public application tables where both `anon` and `authenticated` have effective `TRUNCATE`, `TRIGGER` and `MAINTAIN` privileges:
+
+| Relation | Rows at review time | RLS policies |
+|---|---:|---:|
+| `ad_slot_pricing` | 0 | 0 |
+| `area_requests` | 0 | 4 |
+| `audit_events` | 0 | 2 |
+| `customer_order_stats` | 0 | 1 |
+| `order_reactions` | 0 | 3 |
+| `phone_search_log` | 0 | 2 |
+| `standing_events` | 0 | 0 |
+| `user_2fa` | 0 | 0 |
+
+The explicit table ACLs include `anon=Dtm` and `authenticated=Dtm`; `area_requests` has additional browser-role privileges. RLS does not restrict SQL `TRUNCATE`, so these grants cannot be treated as protected by row policies. This finding does not prove the PostgREST HTTP API exposes an operation that invokes TRUNCATE; it is a confirmed database privilege misconfiguration requiring per-object review. The eight relations were checked by aggregate row counts only. No row content was fetched.
+
+The postgres-owned `public` table default ACL also grants `MAINTAIN`, `TRIGGER` and `TRUNCATE` to browser roles, creating a future-object risk distinct from the existing grants. Do not use a blanket revoke across `public` or `storage`.
+
+Track existing-object table grants in [issue #158](https://github.com/NExB7R/EAH). Function defaults and legitimate caller scopes remain under [issue #124](https://github.com/NExB7R/EAH/issues/124).
 
 ## Latest source and PR evidence
 
@@ -52,10 +73,10 @@ Eight public tables with RLS enabled and no policies also returned zero rows: `a
 
 ## Required disposition
 
-1. Keep QA frozen for schema/migration/ACL writes. Do not run the current migration set over this unbaselined schema.
+1. Keep QA frozen for schema/migration/ACL writes. Do not run the current migration set over this unbaselined schema or revoke existing table/function privileges in bulk.
 2. Produce a controlled, read-only schema-only snapshot of QA and pin its hash. Do not export user data.
 3. Replay the complete source migration inventory on a **separate disposable PostgreSQL 17** database and compare the resulting schema/catalog to the QA snapshot. Investigate every difference; do not mark migrations applied manually.
-4. Verify the PostgREST exposed-schema configuration, schema ownership, existing object grants, function bodies/callers and both global/schema-specific default ACLs.
+4. Verify the PostgREST exposed-schema configuration, schema ownership, every existing table/sequence/function grant (including #158's TRUNCATE/TRIGGER privileges), function bodies/callers and both global/schema-specific default ACLs (including global PUBLIC EXECUTE and Storage-specific defaults).
 5. Only after exact lineage and restore evidence are established, regenerate the canonical `schema.sql`, inventories and externally pinned manifest. Then run QA-only ACL remediation, RLS/pgTAP and role tests under a separately reviewed change.
 6. Production remains a separate gate. Issue #128's P0 direct-read policy drift is still open; no Production migration or data change is authorized by this recheck.
 

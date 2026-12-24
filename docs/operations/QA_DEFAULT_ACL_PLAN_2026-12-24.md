@@ -1,8 +1,11 @@
 # QA public default ACL remediation plan — 24 December 2026
 
+> **HISTORICAL SNAPSHOT — SUPERSEDED.** The original catalog statement that QA had zero EAH application relations is no longer current. The read-only recheck now finds an EAH schema in `public/private`, no migration ledger, an unverified lineage, eight existing tables with browser-role `TRUNCATE/TRIGGER/MAINTAIN`, and unresolved global function defaults. Use [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md) as the current evidence. No ACL remediation has been executed.
+
+
 ## Current observed state
 
-A read-only catalog audit of the isolated QA project `qtuiklyvlboazwcgyvoz` on PostgreSQL 17.12 found that the `postgres` role's schema-specific defaults in `public` grant broad table privileges and sequence privileges to `anon`, `authenticated`, and `service_role`. This is a future-object risk; the QA project currently has zero EAH application relations and no EAH migration records.
+The earlier audit of the isolated QA project `qtuiklyvlboazwcgyvoz` found broad postgres-owned defaults. The current read-only recheck confirms the `public` table default ACL includes `MAINTAIN`, `TRIGGER` and `TRUNCATE` for `anon` and `authenticated`; separate existing-object ACL findings are recorded in issue #158. QA now has an EAH application schema, while its migration ledger remains absent and its lineage is unverified.
 
 The same audit found a function-default issue: PostgreSQL globally grants `EXECUTE` to `PUBLIC` on new functions. The project's private-schema/RLS helper inventory is not yet complete enough to safely revoke that global default.
 

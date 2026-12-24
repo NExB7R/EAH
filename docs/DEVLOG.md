@@ -1,3 +1,10 @@
+## 2026-12-24 — Follow-up QA ACL review: existing TRUNCATE and function defaults
+
+- After PR #157 merged as `0d674c9ffdd31a29c5deecad903af92059d0a1af`, a further read-only catalog query found that eight existing public tables grant both `anon` and `authenticated` effective `TRUNCATE`, `TRIGGER` and `MAINTAIN`: `ad_slot_pricing`, `area_requests`, `audit_events`, `customer_order_stats`, `order_reactions`, `phone_search_log`, `standing_events`, and `user_2fa`.
+- Aggregate-only counts for all eight tables were zero. RLS does not constrain SQL TRUNCATE. This is a confirmed DB privilege finding, not proof of a PostgREST HTTP exploit. Created issue #158 for per-object review; no ACL was changed.
+- Corrected the prior QA recheck wording about function defaults: absence of a global postgres-owned `pg_default_acl` function row means PostgreSQL's implicit global `PUBLIC EXECUTE` default remains; the explicit public-schema row does not cancel it. Storage also has schema-specific function defaults granting browser roles EXECUTE. Keep issue #124 open; do not change Supabase-managed Storage defaults or run blanket revokes.
+- Refreshed QA state documents and marked old ACL inventory notes as superseded. No QA/Production DDL/DML, ACL/RLS/Auth/Storage writes, migration, deploy, secret, billing, DNS or hosting-setting change occurred.
+
 ## 2026-12-24 — Reconcile live QA schema and default-ACL state after develop sync
 
 - The owner fast-forwarded local `develop` cleanly to `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0`; the commit corrects one SQL string literal in the new `start_chat` migration. Push Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all succeeded.
