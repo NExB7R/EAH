@@ -19,7 +19,28 @@ BEGIN
 END;
 $guard$;
 
-CREATE UNIQUE INDEX business_media_one_published_primary_per_business
+DO $index_guard$
+DECLARE
+  v_existing_index regclass := to_regclass('public.business_media_one_published_primary_per_business');
+BEGIN
+  IF v_existing_index IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_index AS index_row
+    WHERE index_row.indexrelid = v_existing_index
+      AND index_row.indisunique
+      AND index_row.indisvalid
+      AND pg_catalog.pg_get_indexdef(index_row.indexrelid) ILIKE '%(business_id, media_type)%'
+      AND pg_catalog.pg_get_expr(index_row.indpred, index_row.indrelid) ILIKE '%is_published%'
+      AND pg_catalog.pg_get_expr(index_row.indpred, index_row.indrelid) ILIKE '%logo%'
+      AND pg_catalog.pg_get_expr(index_row.indpred, index_row.indrelid) ILIKE '%cover%'
+  ) THEN
+    RAISE EXCEPTION
+      'business_media_primary_index_exists_but_is_invalid: review the existing index before retrying.';
+  END IF;
+END;
+$index_guard$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS business_media_one_published_primary_per_business
   ON public.business_media (business_id, media_type)
   WHERE is_published IS TRUE
     AND media_type IN ('logo', 'cover');
