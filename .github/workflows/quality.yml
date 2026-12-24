@@ -412,7 +412,7 @@ jobs:
         if: steps.database_guard.outputs.database_available == 'true'
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
-      - name: Verify canonical QA schema baseline and recovery evidence (read-only)
+      - name: Verify live QA default ACLs, canonical schema baseline and recovery evidence (read-only)
         if: steps.database_guard.outputs.database_available == 'true'
         run: node scripts/verify-qa-schema-baseline.mjs
 

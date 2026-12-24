@@ -9,6 +9,7 @@ import {
   EAH_QA_POSTGRES_MAJOR_VERSION,
   EAH_QA_PROJECT_REF,
   validateQaSchemaBaseline,
+  verifyQaDefaultAcl,
 } from './verify-qa-schema-baseline.mjs';
 
 const SOURCE_COMMIT = 'a'.repeat(40);
@@ -85,7 +86,7 @@ test('workflow verifies before applying schema, migrations, or enabling pgTAP', 
     workflow.indexOf('  rls-tests:'),
     workflow.indexOf('  database-tests-not-configured:'),
   );
-  const baselineNameStep = job.indexOf('name: Verify canonical QA schema baseline');
+  const baselineNameStep = job.indexOf('name: Verify live QA default ACLs, canonical schema baseline and recovery evidence (read-only)');
   const baselineCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs');
   const schemaStep = job.indexOf('Apply canonical QA schema from the verified manifest');
   const schemaCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-schema');
@@ -285,6 +286,79 @@ test('requires tracked restore and ACL evidence files', () => {
   const fixture = createFixture();
   fixture.evidencePaths = new Set([RESTORE_EVIDENCE]);
   assert.throws(() => validateQaSchemaBaseline(fixture), /evidence file is missing/);
+});
+
+test('rejects unsafe table, sequence and function defaults for browser roles, PUBLIC and inherited roles', () => {
+  for (const row of [
+    'public|table|anon|DELETE,INSERT,SELECT',
+    'public|table|authenticated|UPDATE',
+    'public|table|PUBLIC|SELECT',
+    '<global>|sequence|anon|SELECT,UPDATE,USAGE',
+    'public|sequence|authenticated|USAGE',
+    'public|function|PUBLIC|EXECUTE',
+    'public|function|qa_browser_parent|EXECUTE',
+  ]) {
+    assert.throws(
+      () => verifyQaDefaultAcl({
+        databaseUrl: 'postgresql://qa.example.invalid/database',
+        runPsql: () => ({ status: 0, error: null, stdout: row }),
+      }),
+      /Unsafe postgres-owned/,
+    );
+  }
+});
+
+test('checks PostgreSQL implicit PUBLIC EXECUTE and inherited role memberships', () => {
+  let query = '';
+  verifyQaDefaultAcl({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: (command, args) => {
+      query = args[args.indexOf('--command') + 1];
+      return { status: 0, error: null, stdout: '' };
+    },
+  });
+
+  assert.ok(query.includes("'<global>|function|PUBLIC|EXECUTE'"));
+  assert.ok(query.includes("global_function_acl.defaclobjtype = 'f'"));
+  assert.ok(query.includes('global_function_acl.defaclnamespace = 0'));
+  assert.ok(query.includes('NOT EXISTS'));
+  assert.ok(query.includes("pg_has_role('anon', grantee_role_oid, 'USAGE')"));
+  assert.ok(query.includes("pg_has_role('authenticated', grantee_role_oid, 'USAGE')"));
+});
+
+test('accepts clean browser-facing defaults without restricting the server-only service role', () => {
+  const calls = [];
+  const result = verifyQaDefaultAcl({
+    databaseUrl: 'postgresql://qa.example.invalid/database',
+    runPsql: (command, args, options) => {
+      calls.push({ command, args, options });
+      return { status: 0, error: null, stdout: '' };
+    },
+  });
+
+  assert.deepEqual(result, { safe: true });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].command, 'psql');
+  assert.ok(calls[0].args.includes('--no-psqlrc'));
+  assert.ok(calls[0].args.includes('--tuples-only'));
+  assert.ok(calls[0].args.includes('--set=ON_ERROR_STOP=1'));
+  assert.ok(calls[0].args.includes('--command'));
+  assert.equal(calls[0].args[calls[0].args.indexOf('--dbname') + 1], 'postgresql://qa.example.invalid/database');
+  assert.equal(calls[0].options.encoding, 'utf8');
+  const aclQuery = calls[0].args[calls[0].args.indexOf('--command') + 1];
+  assert.ok(aclQuery.includes("owner_role.rolname = 'postgres'"));
+  assert.ok(!aclQuery.includes("grantee_role.rolname IN ('anon', 'authenticated')"));
+  assert.ok(!aclQuery.includes("'service_role'"));
+});
+
+test('fails closed when the live default ACL query cannot be read', () => {
+  assert.throws(
+    () => verifyQaDefaultAcl({
+      databaseUrl: 'postgresql://qa.example.invalid/database',
+      runPsql: () => ({ status: 1, error: null, stdout: '' }),
+    }),
+    /Could not verify live PostgreSQL default ACLs/,
+  );
 });
 
 test('applies the fixed canonical QA schema path with psql failure-on-error', () => {
