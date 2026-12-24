@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import WmImage from './wm-image'
-import { getPublicCloudinaryImageUrl } from '@/lib/cloudinary-image-url'
 import { EyeIcon, HeartIcon, MessageCircleIcon, PhoneIcon, ShareIcon, StarIcon, StoreIcon, WhatsAppIcon } from './icons'
 import type { MediaItem } from '@/lib/data/business-detail'
 import type { BusinessType } from '@/lib/data/businesses'
