@@ -1,6 +1,6 @@
 # Current release status — 24 December 2026
 
-**NOT READY for the first real activity.**
+**NOT READY for public marketing launch.** Production already contains existing records; preserve them and never treat them as disposable QA data.
 
 - **Release model — owner-approved 24 December:** `develop` is the QA integration branch; `main` is the stable Preview-only source; `production-release` is the intended Production source/Branch. Features merge into `develop`; after QA acceptance a reviewed `develop → main` PR updates Preview. A separate owner-approved `main → production-release` PR updates Production source.
 - **Vercel:** only intended host. Team `eah-74a0` remains Hobby; project is source-locked by `web/vercel.json`. No Preview is active. Intended Production Branch is `production-release`; `main` alone may auto-deploy to Preview after all gates pass. Production deployment is manual from an approved `production-release` SHA.
@@ -9,7 +9,7 @@
 - **Supabase Production:** ref `npmpiivmdksdirrumbmt`, 104 migrations applied. Preserve existing rows and objects; no production test, fake account, cleanup or migration is authorized.
 - **Release-note feature:** Draft PR #81 adds an authenticated Arabic updates page and user-approved PWA update prompt using a source-controlled QA/published catalogue. It is not merged into `develop` yet. The legacy Supabase `public.release_notes` table is not used; QA lacks the table and Production's authenticated SELECT privilege is missing.
 - **PWA updates:** current service worker uses `skipWaiting: true`; it applies worker updates without a deliberate user prompt. A safe update-available prompt with user-controlled reload is a pending feature; do not treat current PWA update behavior as accepted.
-- **No first real activity yet.** Security/migration drift and complete create → publish → search/detail role testing remain open. No database write, deployment, secret edit, billing or DNS change occurred.
+- **Public marketing launch remains NO-GO.** Security/migration drift, QA recovery/bootstrap, RLS/pgTAP, hosting eligibility and complete create → publish → search/detail role testing remain open. Preserve all existing Production records. No database write, deployment, secret edit, billing or DNS change occurred.
 
 The seasonal admin/homepage integration is also incomplete: admin links use `?season=`, the home route reads `campaignPreview`, only two of seven editions trigger the super-admin session check, and persisted `seasonal_edition_mode` is not read by the homepage. The required fix touches protected `web/app/page.tsx` and is awaiting explicit owner approval. See [seasonal integration record](SEASONAL_EDITION_2027.md) and [error register](ERROR_REGISTER.md).
 
