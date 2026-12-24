@@ -42,8 +42,8 @@
 
 ### QA findings staged for source review
 
-- The 114-assertion security boundary catalog had 19 failures in the current imported QA state. Some were stale assertions (policy delegation, self-removal after a parent is hidden, soft-deleted comments, disabled legacy RPCs and trigger formatting); others expose real ACL, RPC, comment and media-integrity gaps.
-- Public child privacy was 29/30; the remaining assertion expected one drafted site-design row even though clean QA contains no fixture data. The staged test expects no fixture row.
+- The 114-assertion security boundary catalog was rerun read-only after aligning stale structural assertions; **11 failures remain**: #3/#4/#5/#6/#8 (current/default ACLs), #44/#51 (hidden-parent comment soft-delete policy and guard trigger), #64/#65 (promo/review RPC parent authorization), and #91/#92 (business-media uniqueness/browser grants). The exact breakdown and read-only evidence are in `docs/operations/QA_SCHEMA_IMPORT_REVIEW_2026-12-24.md`.
+- Public child privacy is **28/30**; the two failures are the same missing comment soft-delete policy exception and update trigger. The stale site-design fixture expectation is corrected; activity/like/follow self-removal checks pass.
 - Focused checks passed: business-type rejection 4/4, merchant order settings 9/9, server-only table-read grants 14/14 and legacy RPC lockdown 30/30.
 - The comment-parent guard is absent. Home-footer ad slot/pricing is not configured. Atomic subscription approval/trial/expiry functions are absent, and there are no system plan rows.
 - reply_to_review has a NULL-owner comparison weakness; request_promo_post lacks a published/non-QA parent check; get_my_referral_summary() is STABLE while its implementation writes. business_media lacks a published primary-media unique index and still has excess browser grants, although absent write policies currently block direct browser DML.
