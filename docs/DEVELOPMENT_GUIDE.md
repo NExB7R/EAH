@@ -147,10 +147,11 @@ Hosting deployments are separate from GitHub CI. The owner-confirmed default is 
 
 ### Vercel QA Preview and manual Production mode
 
-- main is the Production source branch; develop is the QA integration branch.
-- Feature and bugfix branches merge into develop by PR. After QA acceptance, a reviewed PR promotes develop into main.
-- Vercel Production Branch should be main. Automatic Git deployments are currently globally disabled. After commercial eligibility, QA schema/restore and Dashboard checks pass, enable develop only via branch-specific git.deploymentEnabled; keep main and all other branches disabled for automatic deployment.
-- Production deployment is manual from an exact approved main SHA. Never use Preview, CLI, Hooks or Redeploy as diagnostics.
+- `develop` is the QA integration branch; it does not deploy to Vercel by default.
+- Feature, bugfix and security branches merge into `develop) by PR. After QA acceptance, a reviewed `develop → main` PR updates the stable Preview source.
+- `main` is Preview-only. `production-release` is the intended Vercel Production Branch and changes only through a separate owner-approved `main → production-release` PR.
+- Vercel Production Branch should be `production-release`. Automatic Git deployments are currently globally disabled. After commercial eligibility, QA schema/restore, QA-only secret provenance and Dashboard checks pass, enable `main` only for Preview; keep wildcard, `develop` and `production-release` excluded from automatic deployment.
+- Production deployment is manual from an exact approved `production-release` SHA after a separate explicit owner request. Never use Preview, CLI, Hooks or Redeploy as diagnostics.
 - Preview must use QA Supabase and QA third-party credentials only. The current QA project has no EAH schema; do not start Preview until bootstrap and RLS/pgTAP pass.
 - Keep SSO/deployment protection and noindex,nofollow on Preview. No custom domain or DNS change without owner approval.
 - See docs/RELEASE_PROCESS.md for migration, tags, release notes and PWA update gates.
@@ -163,7 +164,7 @@ The dated Vercel quota, environment-variable and deployment observations from 13
 
 ### Production release authorization
 
-Vercel is the only approved hosting target. The source keeps automatic Git deployments disabled. Intended routing is `main` = Production source and `develop` = Preview after commercial eligibility, QA recovery/schema and Dashboard checks pass. Production deployment remains manual from an exact owner-approved `main` SHA. The old hosting account/site was not disabled by source cleanup.
+Vercel is the only approved hosting target. The source keeps automatic Git deployments disabled. Intended routing is `develop` = QA integration, `main` = stable Preview-only source and `production-release` = Production source. Only `main` may auto-deploy to Preview after commercial eligibility, QA recovery/schema and Dashboard checks pass. Production deployment remains manual from an exact owner-approved `production-release` SHA. The old hosting account/site was not disabled by source cleanup.
 
 ## 8. Safe update and release workflow
 
@@ -175,11 +176,12 @@ The current operating model is defined in `AGENTS.md` and `docs/RELEASE_PROCESS.
 4. Any user-visible change must include an Arabic preview release note in `web/lib/releases/release-notes.ts`. Internal-only changes must state why they have no user-facing note.
 5. Test schema/RLS/migrations on the dedicated QA Supabase project only. QA currently has no application schema, so database verification remains blocked until recovery and baseline pass.
 6. Review Vercel Preview from `develop` only after commercial eligibility, QA schema/restore, QA credentials and Dashboard routing are verified. Do not deploy as a diagnostic.
-7. After QA acceptance, prepare an explicit release PR from `develop` to `main`, with the exact migration set, version bump and final Arabic user summary.
-8. Merge the release PR only after owner approval. Production deployment is a separate manual action from the exact approved `main` SHA.
-9. For urgent Production fixes, create `hotfix/*` from `main`, verify it, merge through a PR, then reconcile it back into `develop`.
+7. After QA acceptance, prepare an explicit Preview-promotion PR from `develop` to `main`, with the exact migration set, version bump and final Arabic user summary.
+8. Review the stable Preview from `main`. Only after Preview acceptance and a separate owner release request, prepare an owner-approved `main → production-release` PR.
+9. Merge the Production-source PR only after owner approval. Production deployment remains a separate manual action from the exact approved `production-release` SHA.
+10. For urgent Production fixes, create `hotfix/*` from `production-release`, verify it, merge through a PR to `production-release`, then reconcile it back to `main` and `develop`.
 
-GitHub currently reports `main` and `develop` are unprotected and the repository has no Rulesets. The PR-only process is documented but not technically enforced; owner setup of branch protections is still required.
+GitHub currently reports `develop`, `main` and `production-release` are unprotected and the repository has no Rulesets. The PR-only process is documented but not technically enforced; owner setup of branch protections is still required.
 
 
 ### Rollback and database safety
@@ -204,7 +206,7 @@ Do not claim a full end-to-end pass unless the test actually covered create → 
 
 ### Vercel source guard is not live-verification
 
-Current source guard: `web/vercel.json` sets `git.deploymentEnabled=false`, so Vercel automatic Git deployments remain disabled. Intended Dashboard Production Branch is `main`; intended sole automatic Preview branch is `develop`. GitHub currently reports both branches unprotected and the repository Rulesets list empty. Owner setup of branch protections requiring PRs and CI is still required. Verify Root Directory `web/`, Production Branch `main`, Preview-only `develop` rule and SSO before enabling the single `develop` Preview exception.
+Current source guard: `web/vercel.json` sets `git.deploymentEnabled=false`, so Vercel automatic Git deployments remain disabled. Intended Dashboard Production Branch is `main`; intended sole automatic Preview branch is `develop`. GitHub currently reports both branches unprotected and the repository Rulesets list empty. Owner setup of branch protections requiring PRs and CI is still required. Verify Root Directory `web/`, Production Branch `production-release`, Preview-only `main` rule and SSO before enabling the single `main` Preview exception.
 
 ### New-maintainer and database hand-off
 
