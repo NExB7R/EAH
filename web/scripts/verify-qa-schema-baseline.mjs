@@ -278,8 +278,8 @@ function readRepositoryFile(repositoryPath) {
 
 /**
  * Inspect live PostgreSQL defaults before any QA schema DDL.
- * Browser roles and PUBLIC must receive no implicit table privileges from
- * postgres-owned global or public defaults. The trusted service_role is
+ * Browser roles and PUBLIC must receive no implicit table, sequence, or
+ * function privileges from postgres-owned global or public defaults. The trusted service_role is
  * intentionally excluded because it is used only by server-side workflows.
  */
 export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
@@ -290,6 +290,11 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
   const query = `
     SELECT
       COALESCE(schema_row.nspname, '<global>') || '|' ||
+      CASE default_acl.defaclobjtype
+        WHEN 'r' THEN 'table'
+        WHEN 'S' THEN 'sequence'
+        WHEN 'f' THEN 'function'
+      END || '|' ||
       CASE WHEN acl.grantee = 0 THEN 'PUBLIC' ELSE grantee_role.rolname END || '|' ||
       string_agg(acl.privilege_type, ',' ORDER BY acl.privilege_type)
     FROM pg_default_acl AS default_acl
@@ -298,10 +303,10 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
     CROSS JOIN LATERAL aclexplode(default_acl.defaclacl) AS acl
     LEFT JOIN pg_roles AS grantee_role ON grantee_role.oid = acl.grantee
     WHERE owner_role.rolname = 'postgres'
-      AND default_acl.defaclobjtype = 'r'
+      AND default_acl.defaclobjtype IN ('r', 'S', 'f')
       AND (default_acl.defaclnamespace = 0 OR schema_row.nspname = 'public')
       AND (acl.grantee = 0 OR grantee_role.rolname IN ('anon', 'authenticated'))
-    GROUP BY schema_row.nspname, acl.grantee, grantee_role.rolname
+    GROUP BY schema_row.nspname, default_acl.defaclobjtype, acl.grantee, grantee_role.rolname
     ORDER BY 1;
   `;
   const result = runPsql('psql', [
@@ -321,7 +326,7 @@ export function verifyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
   });
 
   if (result?.error || result?.status !== 0) {
-    throw new Error('Could not verify live PostgreSQL default table ACLs on isolated QA.');
+    throw new Error('Could not verify live PostgreSQL default ACLs on isolated QA.');
   }
 
   const violations = String(result.stdout || '')
