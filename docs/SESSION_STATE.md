@@ -44,6 +44,17 @@
 - Read-only migration ledger contains **104 applied migrations**, latest `20261111110948`; ten timestamped source migrations remain absent from the ledger. Reconcile on isolated QA first under [issue #128](https://github.com/NExB7R/EAH/issues/128). No Production migration or SQL was applied.
 - Current Supabase security-advisor response reports **5** `SECURITY DEFINER` functions executable by `anon`, **43** executable by `authenticated`, and leaked-password protection disabled. These are object-level review findings, not justification for blanket revokes; inspect signatures, bodies, callers and intended roles under [issues #20](https://github.com/NExB7R/EAH/issues/20) and [#124](https://github.com/NExB7R/EAH/issues/124). No setting/grant was changed.
 
+### P0 — Live public read-policy drift: 50 published QA/demo-named activities
+
+A focused **read-only** Production catalog audit on 24 December confirmed a live access-control mismatch:
+
+- `public.businesses` contains **50 rows**; all 50 have slugs matching `qa-test-%`, `eah-qa-test-%` or `demo-%`, and all 50 currently have `is_published = true`. No names, UUIDs, owner details or row payloads were fetched.
+- RLS is enabled. However, `anon` has **column-level SELECT on 41 columns** (table-level `has_table_privilege(..., 'SELECT')` alone returned false and therefore was an incomplete check). The live permissive `businesses_public_select` policy currently targets `{anon,authenticated}` and its predicate is only `is_published = true`; it does not exclude the three synthetic/QA slug families. This makes the 50 published rows readable through the direct public table/Data API column-grant path.
+- Known public RPC paths are narrower: live `search_businesses` and follower-count helpers explicitly exclude these slug families / use the non-QA helper. This does **not** close the separate direct-table path.
+- The intended source migration `20261211120000_restrict_direct_business_reads_to_public_anon.sql` exists in `develop`; it changes the public policy to `TO anon` and adds all three slug exclusions. Production's migration ledger remains at 104 entries through `20261111110948`; this migration is among the ten source migrations missing from the ledger. The live policy confirms the hardening is not reflected in Production.
+- **Disposition:** confirmed P0 public-read policy drift and launch blocker. Validate this exact migration and all dependent reads on isolated QA after a verified restore/schema baseline and RLS/pgTAP. Only then consider a separately approved Production migration. Do not delete, unpublish, rename or otherwise modify these rows during this audit.
+- **No mutation occurred:** all queries were SELECT/catalog reads; no SQL/DDL/DML, grant, policy, migration, Vercel or deployment change was made.
+
 ## Vercel Preview — owner exception recorded; runtime gates still block deployment
 
 - Vercel project `eah` is linked to `NExB7R/EAH`, team `eah-74a0`, plan **Hobby**, project `live=false`. SSO protection is enabled for deployment URLs except custom domains; password protection is disabled.
