@@ -1,52 +1,51 @@
-# Current release status — 24 December 2026
+# Current release status — 24 December 2026 (Cairo)
 
-**NOT READY — NO-GO for public marketing launch.** Production contains real-user data. This checklist does not authorize cleanup, migrations, database writes, deployment or deletion of existing records.
+**PUBLIC MARKETING LAUNCH: NO-GO.** Production is already used with real-user data. This checklist never authorizes cleanup, migrations, database writes, deployment, or deletion of existing records.
 
-## Verified Git state and release model
+## Verified branch state
 
-- `develop` = QA integration at `9bdcd70c838567a893b7637ae3268bec30bd95b7`.
-- `main` = `16c490a75eed93ee09743a6369a52dc2517c22c4`; intended Preview-only branch.
-- `production-release` = `f92a5b50b627660ef4036adff4fec152583530bc`; intended Production source.
-- Read-only compare: develop is 35 commits ahead / 2 behind main, and 35 ahead / 0 behind production-release. Do not merge these release branches automatically.
-- No branch protections or repository Rulesets are enabled. Owner action: [issue #102](https://github.com/NExB7R/EAH).
-- Promotion from develop to main, main to production-release, and manual Production deployment remain separate owner-approved actions.
+- `develop`: `9bdcd70c838567a893b7637ae3268bec30bd95b7` (QA integration).
+- `main`: `16c490a75eed93ee09743a6369a52dc2517c22c4` (stable Preview source only).
+- `production-release`: `f92a5b50b627660ef4036adff4fec152583530bc` (intended Production source).
+- All three branches are unprotected; GitHub Rulesets inventory is empty. See [issue #102](https://github.com/NExB7R/EAH/issues/102).
+- `develop` is 35 commits ahead / 2 behind `main`, and 35 ahead / 0 behind `production-release`. No automatic branch promotion.
 
-## Current merged changes
+## Merged source work
 
-- PR #147: backup workflow pre-check/cleanup path fixed; workflow not dispatched.
-- PR #148: responsive Cloudinary transformations only for public image URLs. Private/authenticated and other-provider URLs preserved; CI 5/5 passed.
-- PR #152: transient Whisper cap 3.75 MiB audio / 4 MiB request, strict Content-Length parsing and direct route rejection tests; CI 5/5 and Codex no-major-issues on exact merged head. Preview runtime acceptance still pending.
-- PR #138: concurrent order-attachment lifecycle race fixed; CI 5/5 passed. Durable-media request-size issue remains.
-- PR #117/#132/#136: QA-only ACL/bootstrap guard, CodeQL artifact publication hardening and managed Storage ACL regression coverage merged. No live DB mutation.
+- PR #147 — backup workflow pre-check/cleanup path fixed; workflow not dispatched.
+- PR #148 — responsive transformations restricted to public Cloudinary image URLs.
+- PR #152 — transient Whisper capped at 3.75 MiB file / 4 MiB request; durable media upload is still open.
+- PR #138 — concurrent order-attachment upload lifecycle fixed.
+- PRs #117/#132/#136 — QA ACL/bootstrap guard, CodeQL publication hardening and Storage ACL regression tests merged.
+- PRs #144/#145/#146 were closed without merge; do not count them as delivered.
 
-## Current open work
+## Current PR #151 — Draft, not ready to merge
 
-- PR #151 remains Draft (18 files, head `a8e15bf2fb921be454a516f78cb2c4a6020e3e3b`). Quality Gate, CodeQL, Invariants, Secret Scan and Public UI Smoke all passed on its exact head. Codex current-head review is still running. New PWA tests cover first install, update consent, one-time reload and a later update after dismissal. Keep Draft pending protected Preview, role journeys and installed device acceptance.
-- PR #80 Dependabot group is stale and non-mergeable; it would downgrade jsdom 31→25 and remove a QA guard from qa:test. Do not merge until regenerated on current develop. PR #78/#66/#65 are major-version reviews; keep separate.
-- PR #72 security hardening remains Draft pending source/migration review and isolated QA restore.
+Current head: `9863484af57b0d47a735d0be7fbc5d2c73b589b4`, base `develop`, 20 files. Exact-head checks are all successful: Quality Gate [51507839697](https://github.com/NExB7R/EAH/actions/runs/51507839697), CodeQL [51507839649](https://github.com/NExB7R/EAH/actions/runs/51507839649), Invariants [51507839625](https://github.com/NExB7R/EAH/actions/runs/51507839625), Secret Scan [51507839633](https://github.com/NExB7R/EAH/actions/runs/51507839633), Public UI Smoke [51507839624](https://github.com/NExB7R/EAH/actions/runs/51507839624).
 
-## Database, hosting and release gates
+Codex previously found a P1 legacy private-cache activation issue on an older head. The current source contains the install-time privacy migration and regression tests introduced at `5b02310`; current exact-head Codex review remains unverified because the review retry hit the usage limit. Keep Draft pending independent review, protected QA Preview, signed-in role journeys and installed desktop/mobile PWA acceptance.
 
-- QA remains empty of EAH app schema/migrations. PG17 remote restore is NOT VERIFIED; canonical manifest is NOT_READY; pgTAP is absent; QA RLS/pgTAP not run. Function defaults still contain implicit PUBLIC EXECUTE and schema-specific browser EXECUTE. No SQL/ACL/data change was made.
-- Production contains real-user data and migration-ledger drift. Preserve all data; reconcile on isolated QA first. No Production SQL is authorized.
-- Vercel remains Hobby. No develop Preview exists; the old main Preview failed closed because the Preview-only QA service-role key is missing. Preview also has no Groq key for Whisper live acceptance. Never reuse Production secrets. See issues #93 and #130.
-- Whisper's source-level cap does not solve durable 5 MiB order attachments/comment images; provider-neutral signed direct upload remains open in issue #129.
-- 734 unexpired legacy `codeql-sarif-*` artifacts remain out of 737; owner-only prefix cleanup is in issue #134. Preserve the other three.
-- Seasonal homepage/admin integration remains blocked in issue #126. `web/app/page.tsx` is protected by `docs/SACRED.md`; no changes without explicit file-specific approval.
+## Database, hosting and launch gates
 
-**Release rule:** no develop→main, main→production-release, Git deployment enablement, Production deploy, SQL write or cleanup until QA restore/schema/RLS/pgTAP, function ACL inventory, Production reconciliation, commercial hosting, branch protection, seasonal integration and authenticated/PWA acceptance pass with separate owner approvals.
+- QA `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY on PG17.12 but has no EAH application tables/migrations; encrypted backup integrity passed, remote restore is NOT VERIFIED, manifest is NOT_READY, and RLS/pgTAP are NOT RUN.
+- Production `npmpiivmdksdirrumbmt` contains live user data; 104 migrations are recorded and ten source migrations are missing from its ledger. Security advisor lists 5 anon and 43 authenticated SECURITY DEFINER execution warnings plus disabled leaked-password protection. No blanket revokes or Production SQL.
+- Vercel `eah` remains Hobby, `live=false`; old latest deployment is ERROR. Preview lacks QA-only `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`. Never use Production credentials.
+- Owner explicitly accepts a private, SSO-protected Hobby Preview for testing only, accepting possible suspension/payment request. This does not authorize public/commercial operation, Production deployment, upgrades or billing changes. Preview remains blocked until QA schema, restore, manifest, ACL/RLS/pgTAP and QA-only credentials are verified. See [issue #130](https://github.com/NExB7R/EAH).
+- Durable 5 MiB order/comment uploads need private signed direct upload ([issue #129](https://github.com/NExB7R/EAH/issues/129)). The last complete artifact inventory counted 734 unexpired `codeql-sarif-*` files; retain the other three artifacts ([issue #134](https://github.com/NExB7R/EAH/issues/134)).
+- Seasonal home integration remains open ([issue #126](https://github.com/NExB7R/EAH/issues/126)); `web/app/page.tsx` is protected by `docs/SACRED.md` and requires explicit file-specific owner approval.
+- No branch protections/rulesets, no Production deploy, no DB mutations, no secret/billing/DNS changes in this review.
+
+**Release rule:** no develop→main promotion, main→production-release promotion, Production deploy, database write or data cleanup until each corresponding QA/recovery/security/review gate and separate owner approval is complete.
 
 ---
 
 # EAH — قائمة اعتماد الإطلاق
 
-**آخر مراجعة:** 2026-12-24  
+**آخر مراجعة:** 24-12-2026  
 **الحالة:** `NOT READY — P0 BLOCKERS OPEN`  
-**خطة التنفيذ التفصيلية:** [LAUNCH_PLAN.md](./LAUNCH_PLAN.md)
+**مرجع الحالة التفصيلي:** [SESSION_STATE.md](./SESSION_STATE.md)
 
-> هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو لقطة/سجل موثق في `PROGRESS.md` و`ERROR_REGISTER.md`.
-
-**مرجع CI تاريخي:** سجل SHA `63b5ca50908bfcc8aaa6aeddb4586b0d726dd526` نتائج نجاح سابقة على Quality Gate وPublic UI Smoke وCodeQL وInvariants وContext Map. لا تعتبره أحدث نسخة حالية. الحالة الحالية لكل فرع وPR والفحوص الدقيقة موجودة في [SESSION_STATE.md](./SESSION_STATE.md) وتُراجع على SHA نفسه. فحوص RLS/pgTAP وQA التي تظهر `SKIPPED` ليست PASS.
+> هذه القائمة لا تعتبر الميزة مكتملة لمجرد وجود صفحة أو migration. كل علامة إكمال تحتاج SHA ونتيجة اختبار أو سجل موثق. فحوص RLS/pgTAP وQA التي تظهر `SKIPPED` أو `NOT RUN` ليست `PASS`.
 
 ## موردون والمقاطعة — بوابة قبل الإطلاق
 
