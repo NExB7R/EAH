@@ -2,15 +2,15 @@
 
 > **Current verified operating state.** This top section is the only current operational snapshot. The historical record beginning at “1. Product and working contract” is retained below and must not override these verified facts.
 
-**Snapshot:** 24 December 2026 (Cairo). The owner's last reported local `develop` sync is `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0`; remote `develop` is now `c5e11055e3f04bc03bcb33a1818c33ec918b599a` after documentation-only PRs #157 and #159. Local checkout needs a fast-forward to this remote head. GitHub and Supabase checks below are read-only; secrets were not decrypted. Current QA evidence is in [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md).
+**Snapshot:** 24 December 2026 (Cairo). The owner's last reported local `develop` sync is `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0`; remote `develop` is now `e63324f98e076b0078e012b6ca2a1fcf96c276d2` after documentation-only PRs #157, #159 and #161. Local checkout needs a fast-forward to this remote head. GitHub and Supabase checks below are read-only; secrets were not decrypted. Current QA evidence is in [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md).
 
 ## Current Git and release checkpoint
 
-- `develop` — QA integration: `c5e11055e3f04bc03bcb33a1818c33ec918b599a` (documentation-only PR #159 merged after PR #157; no database migration was run). The owner’s local checkout last reported `efd32b1` and needs a fast-forward.
+- `develop` — QA integration: `e63324f98e076b0078e012b6ca2a1fcf96c276d2` (documentation-only PR #161 merged after PRs #157/#159; no database migration was run). The owner’s local checkout last reported `efd32b1` and needs a fast-forward.
 - `main` — stable Preview source only: `edd5a4f6f1356fb5b7703dcd1f3ec8ca7bd6f92e`.
 - `production-release` — intended Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
 - All three long-lived branches report `protected=false`; repository Rulesets inventory is empty. Owner action: [issue #102](https://github.com/NExB7R/EAH/issues/102).
-- Current GitHub compare: `develop` is **40 commits ahead / 3 behind** `main`; `main` is **3 commits ahead / 0 behind** `production-release`. These branches are deliberately separate; do not merge/rebase them automatically.
+- Current GitHub compare: `develop` is **41 commits ahead / 3 behind** `main`; `main` is **3 commits ahead / 0 behind** `production-release`. These branches are deliberately separate; do not merge/rebase them automatically.
 - Source push checks on `efd32b1`: Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all **SUCCESS** (runs [51587368336](https://github.com/NExB7R/EAH/actions/runs/51587368336), [51587368442](https://github.com/NExB7R/EAH/actions/runs/51587368442), [51587368337](https://github.com/NExB7R/EAH/actions/runs/51587368337), [51587368383](https://github.com/NExB7R/EAH/actions/runs/51587368383)). Current docs-only develop `c5e1105` has Full Git History Secret Scan **SUCCESS** [51599169893](https://github.com/NExB7R/EAH/actions/runs/51599169893).
 - Release path remains reviewed feature PR → `develop`; after isolated QA acceptance, separately approved `develop → main`; after a further release decision, separately approved `main → production-release`; Production deployment is another independent owner action. Git deployments remain locked.
 
@@ -31,6 +31,7 @@
   - The requested Codex re-review hit the review-usage limit; there is **no independent Codex review result for current head `a677e4a`**. Do not describe that review as running or completed. Keep Draft pending independent review when available, protected QA Preview, signed-in admin/merchant/customer acceptance and installed desktop/mobile PWA testing.- **PR #153 — MERGED** as `9e78f4942508f4f1369b7f67049280613857cc7b` (documentation only: `AGENTS.md`, `docs/DEVLOG.md`, `docs/ERROR_REGISTER.md`, `docs/LAUNCH_CHECKLIST.md`, `docs/SESSION_STATE.md`). It records the Production public-read policy P0 and the owner-approved private Hobby Preview exception.
 - **PR #157 — MERGED** as `0d674c9ffdd31a29c5deecad903af92059d0a1af` (documentation only: corrected the live QA schema/lineage state and refreshed branch/CI evidence).
 - **PR #159 — MERGED** as `c5e11055e3f04bc03bcb33a1818c33ec918b599a` (documentation only: expanded live QA effective table/function ACL findings).
+- **PR #161 — MERGED** as `e63324f98e076b0078e012b6ca2a1fcf96c276d2` (documentation only: current QA effective ACL inventory and PR #151 state).
 - **PR #160 — MERGED** as feature-branch sync commit `a677e4a6929161391773e93f8a2ba0af2f5072ab`; it merged current `develop` into PR #151's feature branch only.
 - **PR #80** remains stale/non-mergeable; do not apply a lockfile that downgrades `jsdom` 31 → 25 or overwrites the current QA guard. **PRs #78, #66 and #65** are separate major-version dependency reviews; do not bulk-merge. **PR #72** remains Draft pending source review and isolated QA proof.
 
@@ -67,6 +68,16 @@ A focused **read-only** Production catalog audit on 24 December confirmed a live
 - The intended source migration `20261211120000_restrict_direct_business_reads_to_public_anon.sql` exists in `develop`; it changes the public policy to `TO anon` and adds all three slug exclusions. Production's migration ledger remains at 104 entries through `20261111110948`; this migration is among the ten source migrations missing from the ledger. The live policy confirms the hardening is not reflected in Production.
 - **Disposition:** confirmed P0 public-read policy drift and launch blocker. Validate this exact migration and all dependent reads on isolated QA after a verified restore/schema baseline and RLS/pgTAP. Only then consider a separately approved Production migration. Do not delete, unpublish, rename or otherwise modify these rows during this audit.
 - **No mutation occurred:** all queries were SELECT/catalog reads; no SQL/DDL/DML, grant, policy, migration, Vercel or deployment change was made.
+
+### P1 — Production browser-role table ACL over-grants (separate from P0 direct-read gap)
+
+A focused **read-only** PostgreSQL catalog audit on 24 December found the same explicit table privilege pattern in Production as in QA:
+- Across 85 public tables, `anon` has effective SELECT on 14, MAINTAIN on 75 and TRUNCATE/TRIGGER on 8; `authenticated` has SELECT on 44, INSERT on 32, UPDATE on 28, DELETE on 22, MAINTAIN on 77 and TRUNCATE/TRIGGER on 8. Row-operation privileges remain subject to RLS; MAINTAIN/TRUNCATE/TRIGGER are separate table privileges.
+- Eight existing tables grant both browser roles TRUNCATE, TRIGGER and MAINTAIN: `ad_slot_pricing`, `area_requests`, `audit_events`, `customer_order_stats`, `order_reactions`, `phone_search_log`, `standing_events`, `user_2fa`. RLS is enabled on all eight. Aggregate counts were zero except `customer_order_stats`, which returned one row; no row payload or identifier was read.
+- The explicit ACLs are generally `anon=Dtm` and `authenticated=Dtm`; `area_requests` has additional authenticated SELECT/INSERT. The only non-internal trigger on the eight tables is `user_2fa_touch` on `user_2fa`. Six SECURITY INVOKER trigger-returning functions are executable by both browser roles.
+- The postgres-owned `public` default table ACL also grants MAINTAIN/TRIGGER/TRUNCATE to browser roles for future tables. Supabase-managed Storage defaults must not be changed. The implicit global PUBLIC EXECUTE default remains active for new postgres-created functions.
+- No PostgREST HTTP path for arbitrary DDL/TRUNCATE/maintenance was demonstrated. This is a confirmed database-level least-privilege misconfiguration, not a demonstrated HTTP exploit.
+- **Disposition:** separate high-priority blocker tracked in [issue #162](https://github.com/NExB7R/EAH). Keep Production frozen; no blanket revokes. Reconcile and prove the per-object repair on isolated QA/disposable PG17 first, then request separate exact approval for any Production ACL change. Preserve the one row in `customer_order_stats` and all other live data. Full evidence: [READ_ONLY_PRODUCTION_ACL_RECHECK_2026-12-24.md](./operations/READ_ONLY_PRODUCTION_ACL_RECHECK_2026-12-24.md).
 
 ## Vercel Preview — owner exception recorded; runtime gates still block deployment
 
