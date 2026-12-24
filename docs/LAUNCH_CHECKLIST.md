@@ -1,6 +1,6 @@
 # Current release status — 24 December 2026
 
-**<span style="color:red">NO-GO</span> for public marketing launch.** The repository has strong source-level CI, but the isolated QA database, Production migration/security drift, commercial hosting eligibility, branch protection and runtime acceptance gates are still open. Preserve every existing Production row, account and Storage object.
+**NO-GO for public marketing launch.** The repository has strong source-level CI, but the isolated QA database, Production migration/security drift, commercial hosting eligibility, branch protection and runtime acceptance gates are still open. Preserve every existing Production row, account and Storage object.
 
 ## Verified Git and CI state
 
