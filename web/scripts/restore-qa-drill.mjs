@@ -487,6 +487,11 @@ async function main() {
   const targetUrl = parseLocalStatusDatabaseUrl(status)
   validateLocalRestoreDatabaseUrl(targetUrl)
 
+  const targetBefore = inspectDatabase(targetUrl)
+  if (targetBefore.tableCount !== 0 || targetBefore.totalRows !== '0') {
+    throw new Error('Refusing restore: the disposable PostgreSQL target is not empty.')
+  }
+
   const sourceBefore = inspectDatabase(sourceUrl)
   const backupRoot = resolve(process.env.RUNNER_TEMP || tmpdir(), 'eah-qa-restore-drill-backups')
 
