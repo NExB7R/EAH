@@ -19,6 +19,11 @@ const SOURCE_DISPOSITIONS = new Set(['apply', 'historical_one_off', 'retired_stu
 const REQUIRED_QA_MIGRATIONS = [
   'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql',
   'web/supabase/migrations/20261224120000_lock_business_parent_during_chat_creation.sql',
+  'web/supabase/migrations/20261224130000_revoke_excess_public_table_browser_privileges.sql',
+  'web/supabase/migrations/20261224131000_harden_review_promo_and_referral_rpcs.sql',
+  'web/supabase/migrations/20261224132000_business_media_primary_unique_and_revoke_browser_dml.sql',
+  'web/supabase/migrations/20261224133000_reconcile_business_owner_link_runtime_marker.sql',
+  'web/supabase/migrations/20261224134000_comment_parent_integrity_guard.sql',
 ];
 
 function digest(value) {
