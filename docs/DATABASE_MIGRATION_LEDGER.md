@@ -1,5 +1,7 @@
 # EAH — Database Migration Ledger
 
+> **Current QA correction — 24 December 2026:** the QA database is **not empty**. Read-only catalog inspection found EAH relations in both `public` and `private`; `supabase_migrations.schema_migrations` is absent and Supabase `list_migrations` returns no migration records. The canonical manifest remains `NOT_READY`, `schema.sql` is absent, and the disposable PostgreSQL 17 restore is `NOT_VERIFIED`, so the schema's origin and migration lineage remain unknown. The current extension inventory confirms `pgtap` 1.3.3 and `fuzzystrmatch` 1.2 are installed in `extensions`; RLS/pgTAP suites remain **NOT RUN**. Older statements below describing an empty QA application schema or missing pgTAP are historical snapshots and are superseded. See [the 24 December QA schema recheck](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md).
+
 **Reviewed:** 23 December 2026 (Production migration history, isolated QA baseline and Default ACL regression coverage recheck).  
 **Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
 **Method:** read-only Git-tree/workflow and database-catalog inspection. No production database was changed.
@@ -35,19 +37,19 @@ The eleventh entry was added after the prior 23 December ledger snapshot. It rep
 **Safety decision:** no SQL, DDL, migration, extension, grant, ACL, data, Auth, Storage or deployment action was performed. Do not apply any of these eleven files to Production. Do not bootstrap QA from this 32-file directory or the curated CI patch list. First establish the canonical schema lineage and verified restore path, correct QA default ACLs under a reviewed plan, then test approved migrations individually on isolated QA. Production changes require a separate exact migration/recovery plan and separate owner approval.
 
 
-### Current isolated QA environment — read-only recheck 23 December 2026
+### Historical isolated QA environment snapshot — 23 December 2026 (superseded by the 24 December recheck)
 
 A separate Supabase project `eah-qa` (Project Ref `qtuiklyvlboazwcgyvoz`, region `eu-central-1`, PostgreSQL 17.12) is `ACTIVE_HEALTHY`. Read-only catalog inspection confirms no EAH application relations or routines in `public` or `private`, and no application migration records. Supabase-managed system schemas remain present; this is not an empty PostgreSQL installation. Earlier read-only inspection on 21 December recorded zero Auth users/identities and zero Storage buckets/objects. Local `psql` TCP to pooler ports 5432/6543 remains unreachable before authentication.
 
 The QA `postgres` default ACL for future `public` tables grants all eight table privileges to `anon` and `authenticated`; Production grants those browser roles only `MAINTAIN`, `TRUNCATE` and `TRIGGER`. QA's future-table default is therefore broader than Production and must be corrected before creating the EAH schema. The internal `supabase_admin` default ACL is present in both projects and cannot be changed by `postgres`; a read-only ownership check found no public relations or functions owned by that role in either project.
 
-QA is missing `pgtap` and `fuzzystrmatch` compared with Production; `supabase_vault` is 0.3.2 in QA vs 0.3.1 in Production. These are inventory differences only. No extension, grant, default ACL, schema, migration, data or storage object was changed. No backup/restore or reproducible clean-install baseline is verified. See [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
+At this 23 December snapshot, the extension inventory was recorded as missing `pgtap` and `fuzzystrmatch`; a later 24 December `list_extensions` check supersedes that result and confirms both are installed. `supabase_vault` was 0.3.2 in QA vs 0.3.1 in Production in the earlier inventory. No extension, grant, default ACL, schema, migration, data or storage object was changed during the rechecks. No backup/restore or reproducible clean-install baseline is verified. See [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md).
 
 ### QA database-job preflight finding — 23 December 2026
 
 The manual `rls-tests` job requires four Boolean confirmations, `EAH_RLS_TESTS_ENABLED=true` and an allow-listed QA URL. The target guard verifies the Project Ref but not the database's schema baseline. The baseline confirmation is currently only a manual checkbox: no checked-in baseline manifest or SHA-256 verifier runs before the job's first DDL. The job installs pgTAP before running the curated 47-file patch chain.
 
-Because QA currently has no EAH application relations or applied migrations, the database job must remain disabled. Do not dispatch it with all confirmations enabled. Before any QA DDL, obtain a provenance-backed schema baseline and QA-only encrypted backup, verify restoration, correct QA `postgres` default privileges, and add a fail-closed artifact/provenance verifier before the pgTAP installation step. No SQL or extension change was made during this review.
+Because this 23 December snapshot found no EAH application relations or applied migrations, the database job was kept disabled; the 24 December catalog recheck supersedes the relation-count statement but not the missing-lineage / NOT_READY gates. Do not dispatch it with all confirmations enabled. Before any QA DDL, obtain a provenance-backed schema baseline and QA-only encrypted backup, verify restoration, correct QA `postgres` default privileges, and add a fail-closed artifact/provenance verifier before the pgTAP installation step. No SQL or extension change was made during this review.
 
 ### Primary Production migration delta — read-only recheck 22 December 2026
 
