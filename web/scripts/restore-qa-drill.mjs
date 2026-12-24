@@ -165,7 +165,7 @@ function snapshotSql() {
     '  SELECT jsonb_build_array(',
     "    'column', n.nspname, c.relname, a.attnum, a.attname,",
     '    format_type(a.atttypid, a.atttypmod), a.attnotnull,',
-    "    COALESCE(pg_get_expr(ad.adbin, ad.adrelid), ''), a.attidentity, a.attgenerated",
+    "    COALESCE(pg_get_expr(ad.adbin, ad.adrelid), ''), a.attidentity, a.attgenerated, COALESCE(a.attacl::text, '')",
     '  )',
     '  FROM pg_attribute a',
     '  JOIN pg_class c ON c.oid = a.attrelid',
