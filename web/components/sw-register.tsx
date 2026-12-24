@@ -8,11 +8,25 @@ import styles from './sw-register.module.css'
 // EAH — Service Worker Registration + Queue Flusher
 // ═══════════════════════════════════════════════════════════
 
+export function handleServiceWorkerControllerChange(
+  state: { hadController: boolean; refreshing: boolean },
+  reload: () => void,
+): void {
+  // The first controller belongs to installation; only an approved update
+  // should refresh an existing page, and duplicate events must not reload twice.
+  if (state.hadController && !state.refreshing) {
+    state.refreshing = true
+    reload()
+    return
+  }
+  state.hadController = true
+}
+
 export default function SwRegister() {
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null)
   const [dismissed, setDismissed] = useState(false)
   const [isApplying, setIsApplying] = useState(false)
-  const refreshing = useRef(false)
+  const controllerChange = useRef({ hadController: false, refreshing: false })
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -22,7 +36,10 @@ export default function SwRegister() {
     let installingWorker: ServiceWorker | null = null
     let onInstallingStateChange: (() => void) | null = null
     let mounted = true
-    let hadController = Boolean(navigator.serviceWorker.controller)
+    controllerChange.current = {
+      hadController: Boolean(navigator.serviceWorker.controller),
+      refreshing: false,
+    }
 
     const revealWaitingWorker = (worker: ServiceWorker | null | undefined) => {
       if (!mounted || !worker || !navigator.serviceWorker.controller) return
@@ -74,14 +91,7 @@ export default function SwRegister() {
     }
 
     const onControllerChange = () => {
-      // Skip the first installation. Existing controlled pages reload once
-      // when an approved waiting worker becomes active.
-      if (hadController && !refreshing.current) {
-        refreshing.current = true
-        window.location.reload()
-        return
-      }
-      hadController = true
+      handleServiceWorkerControllerChange(controllerChange.current, () => window.location.reload())
     }
 
     navigator.serviceWorker.addEventListener('message', onMessage)

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import SwRegister from './sw-register'
+import SwRegister, { handleServiceWorkerControllerChange } from './sw-register'
 
 vi.mock('@/lib/offline/queue', () => ({
   flushQueue: vi.fn().mockResolvedValue({ flushed: 0, failed: 0, discarded: 0 }),
@@ -132,6 +132,28 @@ describe('SwRegister update consent', () => {
     })
     expect(screen.getByRole('button', { name: 'جارٍ التحديث…' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'لاحقًا' })).toBeDisabled()
+  })
+
+  it('does not reload the page when the first service worker takes control', () => {
+    const state = { hadController: false, refreshing: false }
+    const reload = vi.fn()
+
+    handleServiceWorkerControllerChange(state, reload)
+
+    expect(reload).not.toHaveBeenCalled()
+    expect(state.hadController).toBe(true)
+    expect(state.refreshing).toBe(false)
+  })
+
+  it('reloads an existing controlled tab exactly once after an approved update activates', () => {
+    const state = { hadController: true, refreshing: false }
+    const reload = vi.fn()
+
+    handleServiceWorkerControllerChange(state, reload)
+    handleServiceWorkerControllerChange(state, reload)
+
+    expect(reload).toHaveBeenCalledOnce()
+    expect(state.refreshing).toBe(true)
   })
 
   it('reveals the prompt when a new worker finishes installing', async () => {
