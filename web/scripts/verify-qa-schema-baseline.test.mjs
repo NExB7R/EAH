@@ -32,6 +32,7 @@ const REQUIRED_MIGRATION_PATHS = [
   'web/supabase/migrations/20261224132000_business_media_primary_unique_and_revoke_browser_dml.sql',
   'web/supabase/migrations/20261224133000_reconcile_business_owner_link_runtime_marker.sql',
   'web/supabase/migrations/20261224134000_comment_parent_integrity_guard.sql',
+  'web/supabase/migrations/20261224134500_restore_reviewed_subscription_and_ad_slot_catalog.sql',
   'web/supabase/migrations/20261224135000_atomic_business_subscription_approval_and_expiry.sql',
 ];
 const REQUIRED_MIGRATION_BYTES = new Map(
