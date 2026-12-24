@@ -7,9 +7,11 @@ export const WHISPER_MAX_AUDIO_BYTES = WHISPER_MAX_REQUEST_BYTES - 256 * 1024
 
 export function isWhisperRequestWithinLimit(contentLength: string | null): boolean {
   if (contentLength === null) return true
-  if (contentLength.trim() === '') return false
 
-  const bytes = Number(contentLength)
+  const normalized = contentLength.trim()
+  if (!/^\d+$/.test(normalized)) return false
+
+  const bytes = Number(normalized)
   return Number.isSafeInteger(bytes) && bytes >= 0 && bytes <= WHISPER_MAX_REQUEST_BYTES
 }
 

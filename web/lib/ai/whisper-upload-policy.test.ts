@@ -10,6 +10,7 @@ describe('Whisper upload request limits', () => {
   it('allows requests up to the conservative 4 MiB body ceiling', () => {
     expect(isWhisperRequestWithinLimit(String(WHISPER_MAX_REQUEST_BYTES))).toBe(true)
     expect(isWhisperRequestWithinLimit(String(WHISPER_MAX_REQUEST_BYTES - 1))).toBe(true)
+    expect(isWhisperRequestWithinLimit(' 1024 ')).toBe(true)
   })
 
   it('rejects requests above the body ceiling and malformed lengths', () => {
@@ -17,6 +18,10 @@ describe('Whisper upload request limits', () => {
       String(WHISPER_MAX_REQUEST_BYTES + 1),
       '-1',
       '1.5',
+      '1e6',
+      '0x10',
+      '+10',
+      '1,000',
       'not-a-number',
       '',
     ]) {
