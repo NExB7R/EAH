@@ -4,7 +4,7 @@
 
 ## Verified release model and Git state
 
-- `develop` = QA integration: `b337d952ed698ebdf712cd8a2f92688424875fbb`.
+- `develop` = QA integration: `cce8227601fd9e8084ce76d6781943115fe67ac3` (PR #117 merged).
 - `main` = stable Vercel Preview-only source: `16c490a75eed93ee09743a6369a52dc2517c22c4`.
 - `production-release` = intended Vercel Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
 - Feature/bugfix/security work returns to develop by reviewed PR. Only QA-accepted source promotes to main; main → production-release and a manual Production deployment each require separate owner approval.
@@ -13,14 +13,16 @@
 ## Exact source checks and current review targets
 
 - PR #114 merged the fail-closed, read-only QA ACL preflight into develop. Its merge SHA checks (Quality Gate, CodeQL, Invariants, Full Git History Secret Scan) all passed. This is a source guard, not a live ACL repair.
+- PR #122 is a documentation-only QA ACL runbook. Its current head adds inherited-role checks and transaction rollback verification plus a separate service_role sequence-default query; secret scan passed and Codex re-review is running. The runbook was not executed.
 - PR #121 is the sole current Draft for the signed-in Updates/PWA feature. Its exact-head Quality Gate, CodeQL, Invariants, Secret Scan and Public UI Smoke all passed. Codex code review completed with no major issues; a separate security review was requested. No merge until protected QA Preview and authenticated buyer/seller/admin plus installed-PWA journeys pass.
-- PR #117 is a Draft QA ACL bootstrap proposal at head `debe8046c0fe61905faee376e70cd5ebdf045f2f`. It contains a manual workflow applier but is fail-closed behind exact QA project, PG17, verified manifest/restore/schema/migration hashes and function-default checks across all schemas. Manifest is NOT_READY with null hashes; observed global PUBLIC EXECUTE and browser-role function defaults remain unsafe and block the applier. The 111-vs-114 coverage guard and missing fixture constant were corrected. Quality Gate and CodeQL were still running at last check; Invariants and Secret Scan passed. Issue #124 tracks the helper inventory and least-privilege grants. Do not dispatch QA DDL or weaken the guard.
+- PR #117 is merged into `develop` as `cce8227601fd9e8084ce76d6781943115fe67ac3`. Its exact PR head passed Quality Gate, CodeQL, Invariants and Secret Scan. The merge SHA still has Quality Gate running; CodeQL, Invariants and Secret Scan passed. The applier remains fail-closed: manifest NOT_READY with null pins, global PUBLIC EXECUTE and schema-specific public/storage function defaults remain unsafe. No SQL/ACL change was executed.
 - PRs #111 and #118 are closed duplicates superseded by #121. PRs #116 and #119 are closed stale documentation proposals; the current documentation refresh is PR #123 on develop.
 - Database/RLS checks skipped by CI are **NOT RUN**, never PASS.
 
 ## Database, hosting and runtime blockers
 
-- QA `eah-qa` (`qtuiklyvlboazwcgyvoz`) is ACTIVE_HEALTHY on PostgreSQL 17.12 but has zero EAH application relations/migrations. Encrypted backup checksum passed; remote disposable PG17 restore and canonical schema baseline are NOT VERIFIED. Manifest remains NOT_READY. The live default ACL has not been changed.
+- QA `eah-qa`
+- Read-only QA function ACL catalog: no global postgres function-default row (implicit PUBLIC EXECUTE remains); schema-specific function defaults exist for `public` and `storage` with browser-role EXECUTE grants. QA has no EAH `public`/`private` functions and no `private` schema; 24 Storage functions are owned by `supabase_storage_admin`. Three SECURITY DEFINER functions have restricted ACLs; other Storage functions show catalog EXECUTE plus schema USAGE for anon/authenticated. This alone does not establish API exposure—review Exposed Schemas and caller paths before any ACL mutation. Issue #124 tracks this inventory.
 - Production `npmpiivmdksdirrumbmt` has 104 recorded migrations; ten timestamped source migrations are absent from its ledger. Existing users, businesses, orders, Auth records and Storage objects must be preserved. No Production SQL or cleanup is authorized.
 - Netlify was detached by the owner; [issue #92](https://github.com/NExB7R/EAH/issues/92) is closed. Vercel is the only intended host.
 - Vercel Hobby commercial eligibility and Model Training preference are unresolved ([issue #93](https://github.com/NExB7R/EAH/issues/93)). Git deployments remain disabled in `web/vercel.json`; no Preview/Production deploy or billing change occurred.
