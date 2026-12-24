@@ -366,6 +366,7 @@ function verifyBackupIntegrity(backup) {
     manifest.postgres_major_version !== EAH_QA_POSTGRES_MAJOR_VERSION ||
     !Array.isArray(manifest.files) ||
     manifest.files.length !== expectedFiles.size ||
+    new Set(manifest.files.map((file) => file.name)).size !== expectedFiles.size ||
     manifest.files.some((file) => !expectedFiles.has(file.name))
   ) {
     throw new Error('The QA dump manifest does not match the dedicated project, PostgreSQL version and expected file set.')
