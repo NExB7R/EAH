@@ -206,7 +206,7 @@ Do not claim a full end-to-end pass unless the test actually covered create → 
 
 ### Vercel source guard is not live-verification
 
-Current source guard: `web/vercel.json` sets `git.deploymentEnabled=false`, so Vercel automatic Git deployments remain disabled. Intended Dashboard Production Branch is `main`; intended sole automatic Preview branch is `develop`. GitHub currently reports both branches unprotected and the repository Rulesets list empty. Owner setup of branch protections requiring PRs and CI is still required. Verify Root Directory `web/`, Production Branch `production-release`, Preview-only `main` rule and SSO before enabling the single `main` Preview exception.
+Current source guard: `web/vercel.json` sets `git.deploymentEnabled=false`, so Vercel automatic Git deployments remain disabled. Intended Dashboard Production Branch is `production-release`; intended sole automatic Preview branch is `main`. GitHub currently reports `develop`, `main` and `production-release` unprotected and the repository Rulesets list empty. Owner setup of branch protections requiring PRs and CI is still required. Verify Root Directory `web/`, Production Branch `production-release`, Preview-only `main` rule and SSO before enabling the single `main` Preview exception.
 
 ### New-maintainer and database hand-off
 
