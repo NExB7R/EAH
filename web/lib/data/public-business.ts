@@ -4,27 +4,35 @@ import type { Business, PublicBusiness } from './businesses'
  * Only this projection may cross into public browser components.
  * Ranking and publication controls are consumed before this function runs.
  */
+const PRIVATE_BUSINESS_FIELDS = new Set<string>([
+  'owner_profile_id',
+  'successful_orders',
+  'verified_at',
+  'trust_score',
+  'trust_tier',
+  'trust_updated_at',
+  'velocity_score',
+  'engagement_score',
+  'diversity_score',
+  'featured_order',
+  'featured_until',
+  'featured_pin',
+  'new_until',
+  'open_now_override',
+  'accepts_online_orders',
+  'response_time_avg_seconds',
+  'response_rate',
+  'last_activity_at',
+])
+
+/**
+ * Only this projection may cross into public browser components.
+ * Ranking and publication controls are consumed before this function runs.
+ */
 export function toPublicBusiness(business: Business): PublicBusiness {
-  const {
-    owner_profile_id: _ownerProfileId,
-    verified_at: _verifiedAt,
-    trust_score: _trustScore,
-    trust_tier: _trustTier,
-    trust_updated_at: _trustUpdatedAt,
-    velocity_score: _velocityScore,
-    engagement_score: _engagementScore,
-    diversity_score: _diversityScore,
-    featured_order: _featuredOrder,
-    featured_until: _featuredUntil,
-    featured_pin: _featuredPin,
-    new_until: _newUntil,
-    open_now_override: _openNowOverride,
-    accepts_online_orders: _acceptsOnlineOrders,
-    response_time_avg_seconds: _responseTimeAvgSeconds,
-    response_rate: _responseRate,
-    last_activity_at: _lastActivityAt,
-    ...publicFields
-  } = business as Business & { trust_updated_at?: string | null }
+  const publicFields = Object.fromEntries(
+    Object.entries(business).filter(([key]) => !PRIVATE_BUSINESS_FIELDS.has(key)),
+  ) as unknown as PublicBusiness
 
   const hasApprovedCustomType = business.business_type_status === 'approved'
   return {
