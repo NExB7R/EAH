@@ -50,7 +50,8 @@ const LEGACY_CACHE_NAMES = new Set([
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
-  skipWaiting: true,
+  // Wait for the user to approve a new version from the in-app update prompt.
+  skipWaiting: false,
   clientsClaim: true,
   navigationPreload: false,
   runtimeCaching: [
