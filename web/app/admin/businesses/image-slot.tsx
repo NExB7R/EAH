@@ -150,7 +150,10 @@ export default function ImageSlot({
         <>
           <div className={`${styles.imageBox} ${aspect === 'square' ? styles.imageBoxSquare : ''}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={getPublicCloudinaryImageUrl(url, aspect === 'square' ? 440 : 880) ?? url} alt={label} />
+            <img
+              src={getPublicCloudinaryImageUrl(url, aspect === 'square' ? 440 : 880) ?? url}
+              alt={label}
+            />
           </div>
           <button
             type="button"
