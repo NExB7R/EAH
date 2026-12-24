@@ -43,6 +43,26 @@ Eight public tables with RLS enabled and no policies also returned zero rows: `a
 - Supabase-managed `storage` schema defaults were observed but not modified.
 - The `private` schema exists and has schema `USAGE` for `anon` and `authenticated`. Its `phone_search_hmac_keys` table has no direct table grants to those roles. The SQL session did not establish the project's PostgREST exposed-schema setting; whether `private` is exposed is **NOT VERIFIED** and must not be inferred from schema existence or USAGE alone.
 
+## QA businesses policy parity
+
+A read-only catalog SELECT shows that QA currently has `businesses_public_select` targeting `anon` only, requiring `is_published IS TRUE` and excluding `demo-%`, `qa-test-%` and `eah-qa-test-%`. The dedicated authenticated `businesses_owner_select` and `businesses_admin_all` policies are present. This matches the intended source policy shape, but because the migration ledger is absent it does **not** prove how or when the policy was created. Production still has the broad `anon, authenticated` policy.
+
+## Expanded effective table ACL counts
+
+Across 85 existing `public` tables, the effective PostgreSQL privileges are:
+
+| Privilege | anon | authenticated |
+|---|---:|---:|
+| SELECT | 14 | 44 |
+| INSERT | 0 | 29 |
+| UPDATE | 0 | 26 |
+| DELETE | 0 | 22 |
+| MAINTAIN | 75 | 77 |
+| TRUNCATE | 8 | 8 |
+| TRIGGER | 8 | 8 |
+
+SELECT/INSERT/UPDATE/DELETE are subject to RLS. MAINTAIN, TRUNCATE and TRIGGER are separate table privileges. PostgreSQL 17 defines MAINTAIN for maintenance operations including VACUUM, ANALYZE, REINDEX, REFRESH MATERIALIZED VIEW, CLUSTER and LOCK TABLE. No direct PostgREST arbitrary-DDL/maintenance route was demonstrated or invoked.
+
 ## Existing table ACLs — direct TRUNCATE/TRIGGER grants
 
 A follow-up catalog-only query found eight existing public application tables where both `anon` and `authenticated` have effective `TRUNCATE`, `TRIGGER` and `MAINTAIN` privileges:
@@ -62,14 +82,20 @@ The explicit table ACLs include `anon=Dtm` and `authenticated=Dtm`; `area_reques
 
 The postgres-owned `public` table default ACL also grants `MAINTAIN`, `TRIGGER` and `TRUNCATE` to browser roles, creating a future-object risk distinct from the existing grants. Do not use a blanket revoke across `public` or `storage`.
 
-Track existing-object table grants in [issue #158](https://github.com/NExB7R/EAH). Function defaults and legitimate caller scopes remain under [issue #124](https://github.com/NExB7R/EAH/issues/124).
+The same eight tables also grant `MAINTAIN`; effective MAINTAIN applies to 75/85 public tables for `anon` and 77/85 for `authenticated`. The future-object public table default ACL includes browser-role MAINTAIN/TRIGGER/TRUNCATE.
+
+The function inventory found 158 public functions, 144 SECURITY DEFINER. All 144 have explicit but varying per-function `search_path` settings; this is not a blanket safe pass. Fifteen public functions have anon EXECUTE, 53 have authenticated EXECUTE; 5/43 respectively are SECURITY DEFINER subsets. Six RETURNS TRIGGER functions are executable by both browser roles: `check_branch_name_unique()`, `check_business_location()`, `ensure_single_primary_branch()`, `prevent_merchant_toggle_orders_enabled()`, `set_new_until()`, `touch_updated_at()`. They are SECURITY INVOKER. The only non-internal trigger among the eight affected tables is `user_2fa_touch` on `user_2fa`. `area_requests` is the only affected table with browser-role row DML grants (authenticated SELECT/INSERT). No trigger was created or invoked.
+
+No direct HTTP/PostgREST arbitrary-DDL path was demonstrated. Track existing-object table grants in [issue #158](https://github.com/NExB7R/EAH). Function defaults and legitimate caller scopes remain under [issue #124](https://github.com/NExB7R/EAH/issues/124).
 
 ## Latest source and PR evidence
+
+- QA's current businesses direct-read policy matches the intended anon-only/three-prefix exclusion shape; owner/admin policies remain present. Production still has the broad policy under issue #128.
 
 - Local `develop` fast-forwarded cleanly to `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0`. That commit changes only the SQL literal in `20261224120000_lock_business_parent_during_chat_creation.sql` from the malformed `COALESCE(p_body, ')` to `COALESCE(p_body, '')`.
 - The live QA `public.start_chat(uuid,text)` definition contains that corrected expression and the row-locking logic. This one-function match does not prove the rest of the schema or migration lineage.
 - Push checks on `efd32b1`: Quality Gate [51587368336](https://github.com/NExB7R/EAH/actions/runs/51587368336), CodeQL [51587368442](https://github.com/NExB7R/EAH/actions/runs/51587368442), Invariants [51587368337](https://github.com/NExB7R/EAH/actions/runs/51587368337) and Full Git History Secret Scan [51587368383](https://github.com/NExB7R/EAH/actions/runs/51587368383) all succeeded.
-- PR #151 remains OPEN and Draft. All five checks on exact head `82e17842e2c7c91789df63c87f6d09c3d98e978b` succeeded, but the branch is 6 commits ahead / 2 behind current `develop`; independent review, QA Preview, role journeys and installed PWA acceptance remain open.
+- PR #151 remains OPEN and Draft. Its current head is `a677e4a6929161391773e93f8a2ba0af2f5072ab`, based on current develop `c5e11055e3f04bc03bcb33a1818c33ec918b599a`, 7 commits ahead / 0 behind, and touches 20 application/test files. All five exact-head checks succeeded: Quality Gate [51599825414](https://github.com/NExB7R/EAH/actions/runs/51599825414), CodeQL [51599825118](https://github.com/NExB7R/EAH/actions/runs/51599825118), Invariants [51599825173](https://github.com/NExB7R/EAH/actions/runs/51599825173), Secret Scan [51599825147](https://github.com/NExB7R/EAH/actions/runs/51599825147) and Public UI Smoke [51599825201](https://github.com/NExB7R/EAH/actions/runs/51599825201). Independent review, QA Preview, role journeys and installed PWA acceptance remain open.
 
 ## Required disposition
 

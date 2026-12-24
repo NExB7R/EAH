@@ -1,3 +1,12 @@
+## 2026-12-24 — Full QA effective ACL inventory and PWA branch synchronization
+
+- Extended read-only effective privilege counts across all 85 QA public tables: anon SELECT 14, MAINTAIN 75, TRUNCATE/TRIGGER 8; authenticated SELECT 44, INSERT 29, UPDATE 26, DELETE 22, MAINTAIN 77, TRUNCATE/TRIGGER 8. Row-operation counts remain subject to RLS; MAINTAIN/TRUNCATE/TRIGGER are separate table privileges.
+- Eight public tables have both browser-role TRUNCATE/TRIGGER/MAINTAIN; all eight returned zero rows in aggregate checks. Six SECURITY INVOKER RETURNS TRIGGER functions are executable by both browser roles; only one non-internal trigger among the eight tables was observed. No trigger was created or invoked, and no direct PostgREST arbitrary-DDL path was demonstrated.
+- QA's live businesses_public_select policy currently matches the intended anon-only three-prefix exclusion shape, and owner/admin policies are present. This is policy-shape evidence only, not migration-lineage proof.
+- Function inventory: 158 public functions, 144 SECURITY DEFINER; all 144 have explicit but varied search_path values. Fifteen public functions have anon EXECUTE, 53 authenticated EXECUTE; 5/43 are SECURITY DEFINER subsets. Global implicit PUBLIC EXECUTE remains for future postgres-created functions. Issue #124 has expanded evidence; issue #158 tracks table ACLs.
+- PR #151 synchronized with develop through PR #160; feature head is now a677e4a, 7 ahead / 0 behind, still 20 application/test files. All five exact-head CI checks passed. PR remains Draft pending independent review, private QA Preview, role journeys and installed PWA acceptance.
+- Updated canonical QA/launch documentation. No QA/Production DDL/DML, grants, RLS, migrations, Auth/Storage writes, deployments, secrets, billing, DNS or hosting-setting changes occurred.
+
 ## 2026-12-24 — Follow-up QA ACL review: existing TRUNCATE and function defaults
 
 - After PR #157 merged as `0d674c9ffdd31a29c5deecad903af92059d0a1af`, a further read-only catalog query found that eight existing public tables grant both `anon` and `authenticated` effective `TRUNCATE`, `TRIGGER` and `MAINTAIN`: `ad_slot_pricing`, `area_requests`, `audit_events`, `customer_order_stats`, `order_reactions`, `phone_search_log`, `standing_events`, and `user_2fa`.
