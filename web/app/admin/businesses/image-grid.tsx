@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { prepareBusinessImageUpload } from '@/lib/business-image-upload'
 import { AlertIcon, CloseIcon, PlusIcon } from '@/components/icons'
+import { getPublicCloudinaryImageUrl } from '@/lib/cloudinary-image-url'
 import styles from './business-form.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -161,7 +162,7 @@ export default function ImageGrid({
             className={`${styles.imageGridItem} ${aspect === 'square' ? styles.imageGridItemSquare : ''}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.url} alt="" />
+            <img src={getPublicCloudinaryImageUrl(item.url, aspect === 'square' ? 440 : 720) ?? item.url} alt="" />
             <button
               type="button"
               className={styles.imageGridRemove}
