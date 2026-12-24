@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import CardImage from './card-image'
 import DistanceBadge from './distance-badge'
-import type { Business } from '@/lib/data/businesses'
+import type { PublicBusiness } from '@/lib/data/businesses'
 import { isBusinessOpen } from '@/lib/utils/working-hours'
 import { getBusinessTypeLabel } from '@/lib/business-type-label'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
@@ -28,7 +28,7 @@ export type CardTone = 'gold' | 'orange' | 'purple' | 'teal' | 'pink' | 'blue'
 export type CardContext = 'default' | 'featured' | 'trending' | 'new' | 'nearby'
 
 type Props = {
-  business: Business
+  business: PublicBusiness
   tone?: CardTone
   variant?: 'default' | 'featured'
   context?: CardContext
