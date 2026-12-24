@@ -1,7 +1,7 @@
 -- Targeted regression tests for the SECURITY DEFINER function audit.
 -- Run only against a dedicated non-production QA database; never target the primary EAH project.
 BEGIN;
-SELECT plan(55);
+SELECT plan(56);
 
 -- Legacy RPCs with no browser callsites must remain server-only.
 SELECT is(has_function_privilege('authenticated', 'public.get_business_features(uuid)', 'EXECUTE'), false, 'get_business_features is not callable from authenticated clients');
@@ -283,6 +283,15 @@ SELECT ok(
   position('on conflict (business_id, customer_id)' IN lower(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0
   AND position('FOR UPDATE' IN upper(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0,
   'concurrent first-contact requests reuse and lock the unique chat row'
+);
+
+SELECT ok(
+  position('SELECT BUSINESS_ROW.ID' IN upper(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))) > 0
+  AND position('FOR SHARE' IN upper(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)))
+    > position('FROM PUBLIC.BUSINESSES' IN upper(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)))
+  AND position('FOR SHARE' IN upper(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure)))
+    < position('INSERT INTO PUBLIC.CHATS' IN upper(pg_get_functiondef('public.start_chat(uuid, text)'::regprocedure))),
+  'start_chat locks the eligible business row before creating a chat'
 );
 
 SELECT * FROM finish();

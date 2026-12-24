@@ -179,6 +179,7 @@ try {
     'authenticated has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects',
     'supabase_admin owns no public relations or functions',
+    'start_chat locks the eligible business row before creating a chat',
   ];
   for (const requirement of requiredCatalogAssertions) {
     if (!catalog.includes(requirement)) {
@@ -191,6 +192,7 @@ try {
   }
 
   const orderMigration = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
+  const chatLockMigration = 'web/supabase/migrations/20261224120000_lock_business_parent_during_chat_creation.sql';
   const orderMigrationFile = path.join(repositoryRoot, orderMigration);
   const schemaBaselinePath = path.join(repositoryRoot, 'web/supabase/qa-baseline/manifest.json');
   const migrationRunnerPath = path.join(scriptDirectory, 'verify-qa-schema-baseline.mjs');
@@ -201,10 +203,25 @@ try {
     throw new Error('The validated server-only order migration is missing from the repository.');
   }
 
+  const chatLockMigrationFile = path.join(repositoryRoot, chatLockMigration);
+  let chatLockSource;
+  try {
+    chatLockSource = readFileSync(chatLockMigrationFile, 'utf8');
+  } catch {
+    throw new Error('The chat parent-row lock migration is missing from the repository.');
+  }
+  if (
+    !chatLockSource.includes('v_locked_business_id') ||
+    !chatLockSource.includes('FOR SHARE')
+  ) {
+    throw new Error('The chat parent-row lock migration must lock the eligible business row.');
+  }
+
   const migrationRunner = readFileSync(migrationRunnerPath, 'utf8');
   if (
     !migrationRunner.includes("migrations: manifest.migration_files") ||
     !migrationRunner.includes("process.argv.includes('--apply-migrations')") ||
+    !migrationRunner.includes(chatLockMigration) ||
     !migrationRunner.includes('export function applyQaSchema') ||
     !migrationRunner.includes("process.argv.includes('--apply-schema')")
   ) {
@@ -231,9 +248,12 @@ try {
 
   const schemaBaseline = JSON.parse(readFileSync(schemaBaselinePath, 'utf8'));
   if (schemaBaseline.status === 'VERIFIED') {
+    const requiredMigrations = [orderMigration, chatLockMigration];
     if (!Array.isArray(schemaBaseline.migration_files) ||
-      !schemaBaseline.migration_files.some((migration) => migration.path === orderMigration)) {
-      throw new Error('The validated server-only order migration is missing from the verified QA baseline inventory.');
+      requiredMigrations.some((requiredPath) =>
+        !schemaBaseline.migration_files.some((migration) => migration.path === requiredPath)
+      )) {
+      throw new Error('A required order/chat security migration is missing from the verified QA baseline inventory.');
     }
   } else if (schemaBaseline.status !== 'NOT_READY') {
     throw new Error('The QA schema baseline must remain NOT_READY until its evidence is independently verified.');
