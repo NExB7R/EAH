@@ -8,7 +8,8 @@ SET LOCAL statement_timeout = '30s';
 
 DO $preflight$
 DECLARE
-  v_active_index oid := to_regclass('public.business_subscriptions_one_active_idx');
+  v_active_index regclass := to_regclass('public.business_subscriptions_one_active_idx');
+  v_pending_index regclass := to_regclass('public.business_subscriptions_one_pending_idx');
 BEGIN
   IF NOT EXISTS (
     SELECT 1
@@ -41,10 +42,24 @@ BEGIN
       AND i.indisunique
       AND i.indisvalid
       AND pg_catalog.pg_get_expr(i.indpred, i.indrelid) ILIKE '%active%'
+      AND pg_catalog.pg_get_expr(i.indpred, i.indrelid) ILIKE '%trial%'
       AND pg_catalog.pg_get_indexdef(i.indexrelid) ILIKE '%(business_id)%'
   ) THEN
     RAISE EXCEPTION
       'business_subscriptions_one_active_idx_missing_or_invalid: the active/trial uniqueness invariant must exist before enabling subscription transitions.';
+  END IF;
+
+  IF v_pending_index IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_index AS i
+    WHERE i.indexrelid = v_pending_index
+      AND i.indisunique
+      AND i.indisvalid
+      AND pg_catalog.pg_get_expr(i.indpred, i.indrelid) ILIKE '%pending%'
+      AND pg_catalog.pg_get_indexdef(i.indexrelid) ILIKE '%(business_id)%'
+  ) THEN
+    RAISE EXCEPTION
+      'business_subscriptions_one_pending_idx_exists_but_is_invalid: review the existing pending index before retrying.';
   END IF;
 
   IF EXISTS (
