@@ -412,6 +412,10 @@ jobs:
         if: steps.database_guard.outputs.database_available == 'true'
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
+      - name: Apply pinned QA public table/sequence ACL baseline
+        if: steps.database_guard.outputs.database_available == 'true'
+        run: node scripts/verify-qa-schema-baseline.mjs --apply-default-acl
+
       - name: Verify live QA default ACLs, canonical schema baseline and recovery evidence (read-only)
         if: steps.database_guard.outputs.database_available == 'true'
         run: node scripts/verify-qa-schema-baseline.mjs

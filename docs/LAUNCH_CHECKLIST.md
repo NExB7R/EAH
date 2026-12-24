@@ -1,39 +1,34 @@
 # Current release status — 24 December 2026
 
-**NOT READY for public marketing launch.** Production is already used with real users per the owner; this status must not be interpreted as permission to treat existing Production data as test data or to wipe it.
+**NOT READY — NO-GO for public marketing launch.** Production already contains real-user operational data. Nothing in this checklist authorizes deletion, cleanup, schema changes, deployment or migration of Production.
 
-**Current decision:** source controls are improving, but public release remains NO-GO until recoverable QA and runtime RLS/pgTAP evidence exist and the confirmed Production exposure/write-boundary gaps are tested on QA then separately approved for Production.
+## Verified Git release model
 
-- **Release model — owner clarification 24 December:** `develop` is QA integration; `main` is Vercel Preview-only; `production-release` is the intended Vercel Production Branch; GitHub protection is not active yet. `production-release` was created from stable source SHA `f92a5b50b627660ef4036adff4fec152583530bc` without deploying or changing Production. Feature/bugfix PRs target `develop`; QA acceptance promotes to `main`; an owner-approved `main → production-release` PR updates the release source only; Production deployment remains a distinct manual action from the exact approved SHA.
-- **Vercel:** only host. Team `eah-74a0` remains Hobby and source Git deployments are locked. Intended Production Branch is `production-release`; only `main` may auto-deploy to Preview after plan eligibility, QA recovery/schema, QA-only credential provenance and Dashboard verification. The stable branch URL is expected to be `eah-git-main-eah-74a0.vercel.app`, but it is not approved for use until a READY Preview from `main` verifies routing.
-- **GitHub verification:** current `main` and `production-release` remain `f92a5b50b627660ef4036adff4fec152583530bc`; current `develop` is `fa071ac64996f6a27e3e12dbeff558b6b02a5f2d`. PR #87 is merged into develop as `5d2c46725e7087785d4d862da75d1617a81fcee9`; its feature head passed all five PR checks including Public UI Smoke. On the current develop SHA, Quality Gate, CodeQL, Invariants and Full Git History Secret Scan passed; RLS/pgTAP is SKIPPED and the database companion is NOT RUN. PR #81 remains Draft at synchronized head `b66138acbca490c827872f8dd15542e1e868d021`; secret scan passed on the new head, while the other CI checks were in progress/queued.
-- **Supabase QA:** `eah-qa` ref `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY but has zero public tables and zero migrations. The QA encrypted backup passed checksum verification; remote restore and canonical baseline remain NOT VERIFIED. PR #87 has now merged a fail-closed verifier, but the manifest is deliberately `NOT_READY`; no schema or migration can run until the remote PG17 restore, canonical schema, complete migration inventory, ACL evidence and external manifest pin are independently verified.
-- **Supabase Production:** ref `npmpiivmdksdirrumbmt`, 104 migrations applied. Preserve existing rows and objects; no production test, fake account, cleanup or migration is authorized.
-- **Fresh live Production security recheck (read-only, 24 December):** 50/50 published QA/demo-prefixed businesses remain in scope for the current `businesses_public_select` policy (`anon` + `authenticated`, publication-only predicate). `anon` has 41 column-level SELECT grants; `authenticated` has 57, including `owner_profile_id`, `trust_score` and `engagement_score`. Authenticated retains direct INSERT/UPDATE on chats/messages and order_requests. `start_chat` lacks QA/demo exclusions, partner invitation transitions lack the intended row locks, `review_promo_post` lacks the pending-only transition, and the merchant report RPC is not period-bounded. Ten source migrations are still absent from the Production ledger. Do not delete these rows; no rows or settings were changed. See [the full read-only recheck](operations/READ_ONLY_LAUNCH_RECHECK_2026-12-24.md).
+- `develop` = QA integration: `cce8227601fd9e8084ce76d6781943115fe67ac3`.
+- `main` = stable Vercel Preview-only source: `16c490a75eed93ee09743a6369a52dc2517c22c4`.
+- `production-release` = intended Vercel Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
+- Branch protections remain absent on all three long-lived branches. Owner configuration is tracked in [issue #102](https://github.com/NExB7R/EAH).
+- Production promotion and actual Production deployment remain separate owner-approved actions.
 
-- **Release-note feature:** Draft PR #81 adds a signed-in Arabic Updates page, a global drawer link for buyer/seller/admin, and four color-coded categories (New, Improvement, Fix, Removal). It uses the source-controlled catalogue; Production shows only notes marked published. The PWA update prompt offers Update now/Later and waits for consent. The branch is synchronized at `b66138acbca490c827872f8dd15542e1e868d021` (0 commits behind develop); exact-head CI is being rerun. Authenticated/installed-PWA acceptance on a protected Preview remains pending.
-- **PWA updates:** current stable source still uses `skipWaiting: true`; PR #81 changes this to a user-approved update. The feature branch shows Update now/Later and a single reload after activation, but this is not merged or visually accepted on an installed PWA yet.
-- **Production data boundary:** public marketing launch is pending, but Production is already used with real users. Preserve current users, businesses, offers, orders, audit history and Storage. Do not delete rows based only on historical QA/demo naming. Security/migration drift and complete role journeys remain open. No database write, deployment, secret edit, billing or DNS change occurred.
+## Verified source changes and PWA review
 
-The seasonal admin/homepage integration is also incomplete: admin links use `?season=`, the home route reads `campaignPreview`, only two of seven editions trigger the super-admin session check, and persisted `seasonal_edition_mode` is not read by the homepage. The required fix touches protected `web/app/page.tsx` and is awaiting explicit owner approval. See [seasonal integration record](SEASONAL_EDITION_2027.md) and [error register](ERROR_REGISTER.md).
+- **PR #117 merged:** the QA-only ACL bootstrap is source-controlled and fail-closed. It changes defaults for future `public` tables/sequences only, preserving service-role DML/sequence access. It deliberately leaves function EXECUTE defaults unchanged; its function-only preflight and full postcondition prevent the table/sequence bootstrap from running while unsafe global/public function ACLs remain.
+- **Current QA manifest remains NOT_READY.** The restore drill, canonical schema, complete migration inventory, default-ACL review evidence and external manifest digest are not verified. The ACL applier will stop before `psql`; no ACL SQL or schema DDL was run.
+- **PR #121 remains Draft:** Updates/PWA source checks passed on its feature head, but it must be synchronized with current develop and tested on a protected Preview. Authenticated buyer/seller/admin flows and installed desktop/mobile PWA acceptance remain pending.
+- Historical PRs #122/#123 are superseded by one consolidated documentation refresh; do not merge old ACL wording that implies global table/sequence changes.
 
-See [Vercel Preview setup](operations/VERCEL_PREVIEW_SETUP_2026-12-16.md), [QA bootstrap report](operations/QA_PROJECT_BOOTSTRAP_2026-12-16.md), and [database migration ledger](DATABASE_MIGRATION_LEDGER.md).
+## Database, hosting and runtime blockers
 
----
+- QA `eah-qa` (`qtuiklyvlboazwcgyvoz`) is ACTIVE_HEALTHY on PostgreSQL 17.12 but still has zero EAH application tables and migrations. Encrypted backup checksum passed; remote restore proof remains NOT VERIFIED. RLS/pgTAP has not run.
+- PostgreSQL function defaults remain a blocker: revoking global `PUBLIC EXECUTE` can affect all schemas. A full signature-by-signature inventory of private/RLS helper functions and their callers/grants must be completed first. The current ACL PR does not change function privileges.
+- Production `npmpiivmdksdirrumbmt` has real-user data and 104 recorded migrations; ten source migrations remain absent from its ledger. Preserve all existing records and objects. No Production SQL, cleanup or migration is authorized.
+- Netlify is detached; Vercel is the only intended host. Commercial eligibility and dashboard routing are unresolved. Git deployments remain disabled; no Preview or Production deployment/billing change occurred.
+- Function upload limits still conflict with EAH's image/attachment and voice paths; secure direct-upload architecture and protected Preview acceptance remain open.
 
-# Hosting and release gates — current model (24 December 2026)
+**Release rule:** do not promote `develop → main`, `main → production-release`, enable Git deploys, deploy Production, write SQL or begin the first public campaign until QA restore/schema/RLS/pgTAP, function grants, Production reconciliation, commercial hosting, branch protections and authenticated/PWA runtime acceptance are independently satisfied.
 
-- Vercel is the only intended host. The team remains Hobby; commercial eligibility is unresolved. No Preview or Production deployment is enabled.
-- `develop` is QA integration; `main` is Preview-only; `production-release` is the Production source. Feature/bugfix PRs target `develop`; approved `develop → main` PRs update Preview; approved `main → production-release` PRs release Production.
-- `web/vercel.json` keeps Git deployments globally disabled. Before Preview, set Dashboard Production Branch to `production-release`, verify Root Directory `web/`, SSO and environment scopes, then enable only `main` for Preview. Keep `production-release` excluded from Git-triggered deployment; Production remains a separate manual release.
-- Supabase QA `qtuiklyvlboazwcgyvoz` is active but has zero application tables and migrations. Restore and clean-install baseline are NOT VERIFIED; RLS/pgTAP is SKIPPED. No migration or test write may target Production.
-- GitHub inventory on 24 December found `main` and `develop` unprotected and Rulesets empty. The newly created `production-release` branch also requires owner-configured protection. The connected tool does not expose a branch-protection write action; require PRs, CI checks, no force-push/deletion and explicit owner approval for `production-release`.
-- The former hosting integration was removed from source and dependencies. Its account/site was not disabled by source cleanup; historical incidents remain archived.
-- Vercel Function request-body compatibility remains a separate technical blocker for order attachments (5 MiB), comment images (up to 5 MiB) and audio/AI requests (up to 10 MiB) against the documented 4.5 MB Function request limit. Review direct-upload architecture before release.
-- Keep `middleware.ts` until a tested Next.js Proxy migration preserves CSP, Supabase session refresh and protected-route behavior.
 
 ---
-
 
 # EAH — قائمة اعتماد الإطلاق
 
