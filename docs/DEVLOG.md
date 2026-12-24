@@ -1,3 +1,12 @@
+## 2026-12-24 — Reconcile live QA schema and default-ACL state after develop sync
+
+- The owner fast-forwarded local `develop` cleanly to `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0`; the commit corrects one SQL string literal in the new `start_chat` migration. Push Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all succeeded.
+- Rechecked QA project `qtuiklyvlboazwcgyvoz` using read-only metadata, migration inventory, security checks and catalog/aggregate SELECTs. The database contains a substantial EAH schema in `public` and `private`, contrary to the prior session snapshot. The migration ledger table is absent and `list_migrations` is empty; the canonical manifest remains `NOT_READY`, and `schema.sql` is missing from source.
+- Aggregate counts were zero for businesses, profiles, offers, orders, chats, messages, reviews and business media; eight RLS-enabled tables with no policies also returned zero rows. This does not prove every relation is empty.
+- QA security inventory reports 5 anon-executable and 43 authenticated-executable public SECURITY DEFINER functions, plus 8 RLS tables without policies. Public function default EXECUTE is restricted to postgres, but public table defaults still grant MAINTAIN/TRIGGER/TRUNCATE to anon and authenticated; the current ACL guard would fail. Supabase-managed storage defaults were not changed.
+- The private schema has USAGE for anon/authenticated, but its actual PostgREST exposure was not established. The private HMAC-key table has no direct browser-role table grants. The live QA `start_chat` definition matches the corrected source body, but cannot establish complete migration lineage.
+- Updated the canonical session and launch status to classify QA as **schema-present but unbaselined**, not schema-empty. Required next gate is a controlled schema-only snapshot compared with a clean disposable PG17 source-migration replay. No QA/Production writes, migration execution, ACL changes, Auth/Storage writes, deployment, secret, billing, DNS or hosting changes occurred.
+
 ## 2026-12-24 — Sync PWA updates branch after canonical state merge
 
 - The owner fast-forwarded the local `develop` checkout to `9e78f4942508f4f1369b7f67049280613857cc7b`; the reported working tree was clean. `main` and `production-release` were not changed.
