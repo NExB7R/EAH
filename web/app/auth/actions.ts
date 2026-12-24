@@ -235,5 +235,5 @@ export async function loginAction(formData: FormData): Promise<AuthResult> {
     }
   }
 
-  return { ok: true, redirect: '/' }
+  return { ok: true, redirect: getSafePostAuthRedirect(str(formData, 'next')) }
 }
