@@ -123,6 +123,7 @@ export default function MenuSlider({ open, onClose, images, offers = [], busines
                 alt={`منيو ${businessName} — ${index + 1}`}
                 fill
                 sizes="(max-width: 768px) 100vw, 800px"
+                cloudinaryWidth={1600}
                 className={styles.image}
               />
             </div>
@@ -142,6 +143,7 @@ export default function MenuSlider({ open, onClose, images, offers = [], busines
                           alt={o.title}
                           fill
                           sizes="60px"
+                          cloudinaryWidth={160}
                           className={styles.offerImg}
                         />
                       </span>
