@@ -1,3 +1,12 @@
+## 2026-12-24 — Confirm Production direct-read exposure of published QA/demo-named businesses (read-only)
+
+- A focused Production catalog review counted 50 rows in `public.businesses`; all 50 match `qa-test-%`, `eah-qa-test-%` or `demo-%`, and all 50 are `is_published = true`. The query returned counts only and did not fetch names, UUIDs, owners or row payloads.
+- The table has RLS enabled, but `anon` has column-level SELECT on 41 columns. The live permissive `businesses_public_select` policy currently targets `{anon,authenticated}` and checks only `is_published = true`. Therefore those published rows are readable through the direct public Data API path; a table-level SELECT privilege check alone would have missed this because the grant is column-level.
+- Inspected the relevant live functions: `search_businesses` filters all three slug families; follower-count functions also apply the non-QA filter. Those RPC safeguards do not close direct-table access.
+- Source migration `20261211120000_restrict_direct_business_reads_to_public_anon.sql` narrows the policy to `anon` and excludes all three patterns, but it is absent from the 104-entry Production migration ledger (latest recorded `20261111110948`). The live policy still has the older predicate.
+- Added the evidence as a P0 launch blocker in the current state and Error Register and attached a reconciliation note to issue #128. Required path: QA restore + canonical baseline → apply/test exact policy migration on QA → RLS/pgTAP + role/read verification → separate owner-approved Production change. No record deletion or unpublishing is part of this review.
+- All operations were read-only catalog/aggregate SELECTs. No database writes, secret changes, Vercel setting, deployment, branch promotion, billing or DNS change occurred.
+
 ## 2026-12-24 — PWA privacy correction, exact-head CI and Vercel Preview owner decision
 
 - Reconciled PR #151 against its current exact head `9863484af57b0d47a735d0be7fbc5d2c73b589b4` (20 files; base `develop` at `9bdcd70c838567a893b7637ae3268bec30bd95b7)). Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke all completed SUCCESS on that exact SHA (runs 51507839697, 51507839649, 51507839625, 51507839633 and 51507839624 respectively).
