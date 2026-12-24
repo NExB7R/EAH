@@ -48,8 +48,8 @@ Do not create Supabase branches/projects or buy compute without quoting the cost
 2. Verified QA backup/restore and canonical schema baseline.
 3. Dedicated QA Supabase URL, publishable key and Service Role key; never copy Production credentials.
 4. Review Cloudinary, Upstash, Turnstile and AI provider credentials for QA-specific account/project provenance.
-5. Vercel Production Branch confirmed as main, Root Directory web/, SSO and deployment protection verified.
-6. Enable only develop automatic Preview deployments.
+5. Vercel Production Branch confirmed as `production-release`, Root Directory `web/`, SSO and deployment protection verified.
+6. Enable only `main` automatic Preview deployments; keep `production-release` excluded from Git-triggered deployment.
 7. Verify the stable branch URL and no-index behavior.
 
 No new build should be triggered as a diagnostic or quota test.
