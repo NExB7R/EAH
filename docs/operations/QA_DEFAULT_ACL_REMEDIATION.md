@@ -51,6 +51,28 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
   REVOKE ALL ON SEQUENCES FROM anon, authenticated, PUBLIC;
 
+-- Stop and roll back if a browser role still inherits any global/public
+-- table or sequence default privilege through a custom role.
+DO $verify$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM pg_default_acl AS d
+    CROSS JOIN LATERAL aclexplode(d.defaclacl) AS acl
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclobjtype IN ('r', 'S')
+      AND (d.defaclnamespace = 0 OR d.defaclnamespace = 'public'::regnamespace)
+      AND CASE
+        WHEN acl.grantee = 0 THEN true
+        ELSE pg_has_role('anon', acl.grantee, 'USAGE')
+          OR pg_has_role('authenticated', acl.grantee, 'USAGE')
+      END
+  ) THEN
+    RAISE EXCEPTION 'Browser/PUBLIC table or sequence default privileges remain; rolling back';
+  END IF;
+END
+$verify$;
+
 COMMIT;
 ```
 
@@ -137,7 +159,27 @@ GROUP BY 1, 2
 ORDER BY 1;
 ```
 
-The exact expected `service_role` privilege set must be compared with the pre-change read-only evidence. Do not grant additional privileges as part of this procedure. Also confirm that no unexpected schema/role changes occurred. Save sanitized evidence (query text, timestamp, target ref, result row count and reviewer) without credentials.
+Also verify the preserved server-only sequence default separately:
+
+```sql
+SELECT
+  COALESCE(n.nspname, '<global>') AS schema_name,
+  owner_role.rolname AS owner_role,
+  string_agg(acl.privilege_type, ',' ORDER BY acl.privilege_type) AS privileges
+FROM pg_default_acl AS d
+JOIN pg_roles AS owner_role ON owner_role.oid = d.defaclrole
+LEFT JOIN pg_namespace AS n ON n.oid = d.defaclnamespace
+CROSS JOIN LATERAL aclexplode(d.defaclacl) AS acl
+LEFT JOIN pg_roles AS grantee_role ON grantee_role.oid = acl.grantee
+WHERE owner_role.rolname = 'postgres'
+  AND d.defaclobjtype = 'S'
+  AND (d.defaclnamespace = 0 OR n.nspname = 'public')
+  AND grantee_role.rolname = 'service_role'
+GROUP BY 1, 2
+ORDER BY 1;
+```
+
+Compare both the table and sequence privilege sets with the exact pre-change read-only evidence. Do not grant additional privileges as part of this procedure. Also confirm that no unexpected schema/role changes occurred. Save sanitized evidence (query text, timestamp, target ref, result row count and reviewer) without credentials. Do not grant additional privileges as part of this procedure. Also confirm that no unexpected schema/role changes occurred. Save sanitized evidence (query text, timestamp, target ref, result row count and reviewer) without credentials.
 
 ## 5. What remains blocked afterwards
 
