@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState, useEffect } from 'react'
+import { useActionState, useState, useEffect, startTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Logo from '@/components/logo'
 import AreaDropdown from '@/components/area-dropdown'
@@ -136,7 +136,15 @@ export default function AuthForm({ nonce }: { nonce: string }) {
           </button>
         </div>
 
-        <form action={dispatch} className={styles.form}>
+        <form
+          className={styles.form}
+          onSubmit={(e) => {
+            // action= بيمسح الحقول بعد أي خطأ، فبنبعت البيانات بنفسنا
+            e.preventDefault()
+            const data = new FormData(e.currentTarget)
+            startTransition(() => dispatch(data))
+          }}
+        >
           <input type="hidden" name="_mode" value={tab} />
           {refCode && <input type="hidden" name="referral_code" value={refCode} />}
 
@@ -257,11 +265,13 @@ export default function AuthForm({ nonce }: { nonce: string }) {
                       gender === 'male' ? styles.genderOptionActive : ''
                     }`}
                     onClick={() => setGender(gender === 'male' ? null : 'male')}
+                    aria-pressed={gender === 'male'}
                     disabled={isPending}
                   >
                     <span className={styles.genderIconWrap}>
                       <MaleIcon size={20} />
                     </span>
+                    <span>ذكر</span>
                   </button>
                   <button
                     type="button"
@@ -269,11 +279,13 @@ export default function AuthForm({ nonce }: { nonce: string }) {
                       gender === 'female' ? styles.genderOptionActive : ''
                     }`}
                     onClick={() => setGender(gender === 'female' ? null : 'female')}
+                    aria-pressed={gender === 'female'}
                     disabled={isPending}
                   >
                     <span className={styles.genderIconWrap}>
                       <FemaleIcon size={20} />
                     </span>
+                    <span>أنثى</span>
                   </button>
                 </div>
                 <input type="hidden" name="gender" value={gender ?? ''} />

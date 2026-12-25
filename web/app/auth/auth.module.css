@@ -134,7 +134,7 @@
 
 .tabIndicatorRight {
   /* RTL: نتحرك للشمال (سلبي) بدل اليمين */
-  transform: translateX(calc(-100% - 8px));
+  transform: translateX(-100%);
 }
 
 /* ─── Form ─── */
@@ -210,6 +210,10 @@
 .input:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.input[type='tel'] {
+  direction: rtl;
 }
 
 /* input بدون أيقونة (نادر) */
@@ -505,7 +509,13 @@
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .gpsBtn:hover:not(:disabled) {
@@ -561,7 +571,6 @@
   text-align: center;
 }
 
-
 /* ─── Honest recovery availability state ─── */
 .recoveryNotice {
   display: flex;
@@ -607,7 +616,9 @@
   font-size: 0.85rem;
   font-weight: 850;
   text-decoration: none;
-  transition: transform var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
+  transition:
+    transform var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease);
 }
 
 .recoveryPrimary:hover {
@@ -629,7 +640,6 @@
     transform: none;
   }
 }
-
 
 .recoveryBrand {
   color: var(--gold-light);
