@@ -1,3 +1,62 @@
+# EAH — Superseding live verification delta
+
+**Refreshed:** 25 December 2026, Cairo (after the 03:13 UTC Production migration batch).  
+**Decision:** `NO-GO` for public/commercial launch.  
+**Important:** This addendum supersedes conflicting observations in the earlier 00:47 checkpoint below. This is a read-only verification. No Production/QA writes, migrations, Auth/Storage changes, secret decryption, deployment, billing, DNS, or hosting-setting changes were performed.
+
+## 1. GitHub and release branches
+
+- Repository `NExB7R/EAH` remains **Public**. The long-lived branches `develop`, `main`, and `production-release` remain **unprotected**; no repository Rulesets were found.
+- `develop` = `f7e9ae3abb886ff8dfbdf76f19fa8e66414b24e5`; `main` = `edd5a4f6f1356fb5b7703dcd1f3ec8ca7bd6f92e`; `production-release` = `f92a5b50b627660ef4036adff4fec152583530bc`. Do not merge or rebase these branches automatically.
+- Compare remains divergent: `develop` is 43 ahead / 3 behind `main`; `main` is 3 ahead / 0 behind `production-release`.
+- PR #151 remains Draft. Its exact head `073a785564f5d28458b5ffd221d4bb9171d4356d` passed five source CI checks (157 test files / 921 tests); independent current-head review, signed-in buyer/seller/admin acceptance and installed desktop/mobile PWA tests remain open.
+- PR #166 remains Draft and its restore workflow has **not** been dispatched. Its proposed drill exports the QA database to temporary plaintext files on a GitHub-hosted runner before restoring to disposable PostgreSQL 17. No dump artifact is uploaded and cleanup removes temporary files, but this data transfer still requires the owner's explicit approval.
+- PR #156 remains stale/non-mergeable and Draft. Do not merge or apply its staged SQL set.
+
+## 2. Supabase — refreshed live findings
+
+- Production `npmpiivmdksdirrumbmt` is ACTIVE_HEALTHY. Its migration ledger now has **113** records; latest is `20261225031309_bound_merchant_business_report_period`.
+- QA `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY, has 85 public tables plus one private application table, but has **zero** Supabase migration records. Its source lineage, canonical schema dump, restore and baseline manifest remain NOT VERIFIED / NOT READY. pgTAP is installed, but RLS/pgTAP has not passed against a verified baseline.
+- Active `develop/web/supabase/migrations` currently contains 32 SQL files. **11 source migration versions are absent from the Production ledger**, while the Production ledger also contains applied version identifiers that do not have same-version files in that active directory. Reconcile both directions and preserve exact applied SQL before any clean replay or future QA restore; do not bulk-apply the missing files.
+- **Production business public-read policy is now corrected in the live catalog.** `businesses_public_select` targets `anon` only and requires published status while excluding `demo-%`, `qa-test-%`, and `eah-qa-test-%`. Owner/admin policies remain separate. This supersedes the earlier P0 claim that this exact direct-read policy was still broad.
+- The Production table still contains **50 published QA/demo-prefixed businesses**, 50 associated contact-method rows and 10 associated offers. Aggregate checks found no related business-media, reviews or comments. These rows remain stored; do not delete, unpublish or rename them during this remediation.
+- **Current P0 — direct order creation remains possible.** Production still grants `authenticated` table-level INSERT and UPDATE on `public.order_requests`. Its permissive customer INSERT policy requires a non-null `customer_profile_id = auth.uid()`, and a restrictive policy requires a registered non-anonymous session, but the database does not yet require the target business to be published/non-QA, owned by an eligible merchant, accepting online orders, or operational. The table currently has zero rows. The source migration `20261222160000_restrict_order_requests_to_validated_server_writes.sql` exists on `develop` but is not recorded in Production. It revokes browser INSERT and installs a locked, fail-closed eligibility trigger. Validate on verified QA first, then request separate Production approval.
+- Direct browser INSERT/UPDATE privileges on `chats` and `messages` are now false for `authenticated`; their remaining RLS policies do not by themselves restore table privileges. This supersedes the older direct-chat-write finding.
+- Live Production function definitions now include the pending-only `review_promo_post` transition, row-locked pending-only partner invitation decisions, a 1–365 day bound on `merchant_business_report`, and QA/demo exclusions plus conflict-safe reuse in `start_chat`. Production's `get_my_referral_summary()` is now VOLATILE; QA's remains STABLE while its body can update a profile, so QA still differs and is not a validated baseline. The newer develop-only parent-row `FOR SHARE` lock in `start_chat` is not confirmed in Production.
+- All 85 Production public tables have RLS enabled. Supabase Security Advisor reports 5 anon-executable and 43 authenticated-executable SECURITY DEFINER functions, 114 multiple-permissive-policy findings, 8 RLS-enabled/no-policy tables, 68 unused-index findings, and leaked-password protection disabled. The current query returned no critical-severity Advisor result. Review individual functions/policies; do not blanket-revoke.
+- Browser-role table ACLs remain excessive: `anon` has MAINTAIN on 75/85 public tables; `authenticated` on 77/85; both roles have TRUNCATE and TRIGGER on eight tables. The `postgres` default table ACL in `public` also grants MAINTAIN/TRUNCATE/TRIGGER to browser roles for future tables. Supabase-managed `supabase_admin` defaults are a separate platform boundary and must not be changed.
+- `private.phone_search_hmac_keys` has RLS disabled and one Production row, but read-only catalog checks found no direct anon/authenticated table grants. Actual PostgREST exposure of the `private` schema remains NOT VERIFIED. Do not blindly enable RLS or change helper grants without proving the intended server-only access path.
+- In Production, `business_media` has RLS enabled but authenticated table DML grants remain despite SELECT-only policies; its reviewed one-primary partial unique index is absent. Current business-media rows are zero. Treat this as a least-privilege/race-condition finding, not proof of a current direct browser write path.
+
+## 3. Vercel Preview — current state
+
+- The latest recorded CLI deployment is **READY** from `develop` SHA `f7e9ae3`: https://eah-n1f8ffhb9-eah-74a0.vercel.app
+- Project `eah` remains on Hobby with `live=false`; SSO deployment protection is enabled. Git deployments remain locked by `web/vercel.json`.
+- Environment metadata confirms a `SUPABASE_SERVICE_ROLE_KEY` entry targeted to Preview, plus QA URL, publishable key and project allow-list. Secret values were not decrypted; the entry's existence does **not** prove that the key is valid or that its source is the QA-only project.
+- `GROQ_API_KEY` is absent from the Preview project-level inventory; browser speech recognition may work, but the optional Groq transcription fallback is not ready. Cloudinary, Upstash, Turnstile and OpenRouter have Preview entries; resource isolation from Production is NOT VERIFIED.
+- Preview being READY is build/deployment status only. No authenticated role journey, order submission, image upload, PWA install/update or runtime acceptance is claimed.
+
+## 4. Product/design acceptance
+
+- The repository has a documented EAH visual identity and a componentized RTL/mobile shell. `docs/CONTEXT_MAP.md` inventories 115 routes and 118 components (last generated 23 December).
+- `docs/SACRED.md` protects the identity/core layout files, including `web/app/globals.css`, `web/app/layout.tsx`, `web/app/page.tsx`, `web/components/home-hero.tsx`, `featured-bento`, `business-card`, and `floating-capsule`. Do not alter these core files without explicit file-specific owner approval.
+- Visual acceptance on authenticated buyer/seller/admin screens, responsive widths, accessibility, reduced-motion, image loading, PWA and performance budgets remains NOT RUN. Do not describe the UI as fully approved based on source CI.
+
+## 5. Current order of work
+
+1. Owner makes the GitHub repository Private and configures protection for `develop`, `main` and `production-release`; keep the branches separate.
+2. Owner reviews PR #166 and explicitly approves or declines the temporary QA export to the ephemeral GitHub-hosted runner. Do not dispatch without that approval.
+3. Complete the restore drill, canonical schema/source inventory, PG17 clean replay and default-ACL proof. Keep QA write-frozen until those gates pass.
+4. Reconcile the Production migration ledger with source files; validate the staged order-request boundary, remaining ACL fixes and RLS/pgTAP on the verified QA baseline.
+5. Test the real Preview flows with existing authorized sessions; do not create fake Auth users or persisted synthetic activity. Complete the PWA/design/accessibility/runtime acceptance.
+6. Only after approval, promote reviewed source changes through `develop → main → production-release`, separately approve exact Production migrations, and separately request a Production deployment.
+
+**Final gate:** the business public-read policy is corrected, but order-request direct-write, migration provenance/drift, ACL, Auth, role-journey, PWA and design acceptance gates remain open. Public/commercial launch remains **NO-GO**.
+
+---
+
+# EAH — Earlier 25 December checkpoint (historical; superseded above)
+
 # EAH — Read-only launch checkpoint
 
 **Date:** 25 December 2026 (Cairo)  
