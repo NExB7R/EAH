@@ -157,8 +157,8 @@ describe('MenuDrawer public utility navigation', () => {
   })
 })
 
-describe('MenuDrawer QA preview navigation', () => {
-  it('shows the QA catalogue shortcuts to the admin and marks the active route', () => {
+describe('MenuDrawer seasonal preview navigation', () => {
+  it('keeps seasonal previews available to the admin without exposing retired QA shortcuts', () => {
     navigationState.pathname = '/explore'
     navigationState.search = 'qaPreview=1'
 
@@ -201,35 +201,9 @@ describe('MenuDrawer QA preview navigation', () => {
       />,
     )
 
-    expect(screen.getByText('معاينة البيانات التجريبية')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'الرئيسية — بيانات الاختبار' })).toHaveAttribute(
-      'href',
-      '/?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
-      'href',
-      '/explore?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'العروض التجريبية' })).toHaveAttribute(
-      'href',
-      '/offers?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'الأنشطة الجديدة التجريبية' })).toHaveAttribute(
-      'href',
-      '/new?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'قريب منك — تجريبي' })).toHaveAttribute(
-      'href',
-      '/nearby?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'الترند — تجريبي' })).toHaveAttribute(
-      'href',
-      '/trends?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'المميز — تجريبي' })).toHaveAttribute(
-      'href',
-      '/featured?qaPreview=1',
-    )
+    expect(screen.queryByText('معاينة البيانات التجريبية')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'اكتشف — بيانات الاختبار' })).not.toBeInTheDocument()
+
     const seasonalPreviewGroup = screen.getByText('معاينة إصدارات رمضان والعيد')
     expect(seasonalPreviewGroup).toBeInTheDocument()
     fireEvent.click(seasonalPreviewGroup)
@@ -241,14 +215,9 @@ describe('MenuDrawer QA preview navigation', () => {
       'href',
       '/?campaignPreview=eid-fitr-2027',
     )
-    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-
   })
 
-  it('does not expose QA shortcuts to a visitor when the private preview gate is closed', () => {
+  it('does not expose QA-only shortcuts to a visitor', () => {
     navigationState.pathname = '/trust'
     navigationState.search = ''
 
@@ -269,36 +238,7 @@ describe('MenuDrawer QA preview navigation', () => {
     expect(screen.queryByText('معاينة البيانات التجريبية')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'اكتشف — بيانات الاختبار' })).not.toBeInTheDocument()
   })
-
-  it('shows QA preview shortcuts to a visitor when the server authorizes the private preview', () => {
-    navigationState.pathname = '/trust'
-    navigationState.search = ''
-
-    render(
-      <MenuDrawer
-        open
-        onClose={vi.fn()}
-        session={null}
-        qaPreviewAvailable
-        contactLinks={{
-          enabled: false,
-          supportWhatsappUrl: null,
-          whatsappChannelUrl: null,
-          facebookUrl: null,
-        }}
-      />,
-    )
-
-    expect(screen.getByText('معاينة البيانات التجريبية')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
-      'href',
-      '/explore?qaPreview=1',
-    )
-    expect(screen.queryByText('معاينة إصدارات رمضان والعيد')).not.toBeInTheDocument()
-  })
 })
-
-
 
 function FocusManagementHarness() {
   const [open, setOpen] = useState(false)
