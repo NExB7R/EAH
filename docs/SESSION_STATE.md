@@ -77,6 +77,20 @@
 - Read-only migration ledger contains **104 applied migrations**, latest `20261111110948`; ten timestamped source migrations remain absent from the ledger. Reconcile on isolated QA first under [issue #128](https://github.com/NExB7R/EAH/issues/128). No Production migration or SQL was applied.
 - Latest Supabase Security Advisor query on 25 December reports **5** anon-executable and **43** authenticated-executable `SECURITY DEFINER` functions and leaked-password protection disabled; the critical-severity query returned no findings. Review each function and Auth setting individually; no blanket revokes or Auth settings were changed. These are object-level review findings, not justification for blanket revokes; inspect signatures, bodies, callers and intended roles under [issues #20](https://github.com/NExB7R/EAH/issues/20) and [#124](https://github.com/NExB7R/EAH/issues/124). No setting/grant was changed.
 
+### P1 — Live SECURITY DEFINER function-body drift between QA and Production
+
+A read-only hash comparison of all 43 public `SECURITY DEFINER` functions executable by `authenticated` found five differing bodies (38 match):
+- `review_promo_post`: Production has no pending-only state predicate; replaying an approval can extend an active subscription by 15 days each time. QA uses a pending-only conditional transition and caps the note at 500 characters.
+- `merchant_business_report`: Production leaves `p_days` unbounded; QA clamps to 1–365.
+- `start_chat`: Production accepts published demo/QA businesses and uses a non-atomic read/insert; QA excludes all three QA/demo slug patterns and uses unique-key conflict handling, with a further `FOR SHARE` business-row lock in its live body.
+- `accept_partner_invitation` / `reject_partner_invitation`: Production performs unlocked reads and updates by id; QA locks the invitation and rechecks `pending` in the state transition.
+
+Production's applied migration ledger contains none of `20261211115000`, `20261216120000`, `20261216121000`, or `20261216123000`; their source files exist in `main`. The additional QA business-parent lock is in develop-only migration `20261224120000_lock_business_parent_during_chat_creation.sql`. Full evidence and the ordered remediation rule are recorded in [issue #128](https://github.com/NExB7R/EAH/issues/128#issuecomment-8051038852). Do not apply these migrations until QA restore, source lineage, PG17 replay and role/concurrency tests are verified, then seek separate exact Production approval.
+
+The shared `get_my_referral_summary()` definition is also `STABLE SECURITY DEFINER` in both projects while conditionally issuing an UPDATE to `profiles.referral_code`. The volatility correction is currently a docs-only migration proposal, not a live applied migration.
+
+The five anon-executable public functions were inspected and return caller-scoped booleans or public/aggregate data with QA/demo exclusions. Browser roles cannot CREATE in `public` or `private`. However, browser roles have USAGE on `private` and selected private EXECUTE grants; the exposed PostgREST schema list could not be verified from database session settings. Do not assume `private` is or is not exposed until checked in project API configuration.
+
 ### P0 — Live public read-policy drift: 50 published QA/demo-named activities
 
 A focused **read-only** Production catalog audit on 24 December confirmed a live access-control mismatch:
