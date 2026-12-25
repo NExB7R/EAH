@@ -77,7 +77,7 @@ test('summarizes read-only RLS audit output without retaining database object na
     '"2_using_true","public.businesses","CRITICAL: USING (true)"',
     '"2_using_true","public.businesses_archive","CRITICAL: USING (true)"',
     '"5_sensitive_cols","profiles.phone","INFO: sensitive column"',
-  ].join('\\n'))
+  ].join('\n'))
 
   assert.deepEqual(summary, {
     rowCount: 4,
