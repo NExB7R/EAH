@@ -6,6 +6,7 @@ import test from 'node:test'
 import {
   extractRlsPgtapTestFiles,
   parseLocalStatusDatabaseUrl,
+  summarizeRlsAuditCsv,
   validateLocalRestoreDatabaseUrl,
 } from './restore-qa-drill.mjs'
 
@@ -67,4 +68,36 @@ test('extracts the disposable database URL from Supabase local status without ac
     'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
   )
   assert.throws(() => parseLocalStatusDatabaseUrl('API_URL=http://127.0.0.1:54321'), /did not return DB_URL/)
+})
+
+ 
+test('summarizes read-only RLS audit output without retaining database object names', () => {
+  const summary = summarizeRlsAuditCsv([
+    '"1_no_rls","public.accounts","CRITICAL: RLS disabled"',
+    '"2_using_true","public.businesses","CRITICAL: USING (true)"',
+    '"2_using_true","public.businesses_archive","CRITICAL: USING (true)"',
+    '"5_sensitive_cols","profiles.phone","INFO: sensitive column"',
+  ].join('\\n'))
+
+  assert.deepEqual(summary, {
+    rowCount: 4,
+    byCheck: {
+      '1_no_rls': 1,
+      '2_using_true': 2,
+      '5_sensitive_cols': 1,
+    },
+  })
+  assert.equal(JSON.stringify(summary).includes('businesses'), false)
+  assert.equal(JSON.stringify(summary).includes('phone'), false)
+})
+
+test('rejects malformed read-only RLS audit CSV instead of reporting an incomplete summary', () => {
+  assert.throws(
+    () => summarizeRlsAuditCsv('"unexpected","shape"'),
+    /unexpected result shape/,
+  )
+  assert.throws(
+    () => summarizeRlsAuditCsv('"unterminated'),
+    /malformed CSV/,
+  )
 })
