@@ -2,6 +2,7 @@ import { useState, type AnchorHTMLAttributes } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import MenuDrawer, { getMenuDrawerFocusableElements } from './menu-drawer'
+import type { UserSession } from '@/lib/data/user'
 
 const navigationState = vi.hoisted(() => ({ pathname: '/trust', search: '' }))
 
@@ -30,6 +31,81 @@ vi.mock('./logo', () => ({
 vi.mock('./global-share-action', () => ({
   default: () => null,
 }))
+
+const createSession = (role: UserSession['role']): UserSession => ({
+  userId: 'signed-in-user',
+  email: null,
+  displayName: 'مستخدم EAH',
+  phone: null,
+  avatarUrl: null,
+  role,
+  hasBusiness: role === 'merchant',
+  hasActiveAds: false,
+  notifCount: 0,
+  phoneVerified: false,
+  isVerified: false,
+  isPaidMember: false,
+  emailVerified: false,
+  trustScore: 0,
+  trustTier: 'member',
+  streakDays: 0,
+  legendPoints: 0,
+  isPremium: false,
+  premiumUntil: null,
+  displayNameMode: 'anonymous',
+  alias: null,
+  hideAvatar: false,
+  hideFavorites: false,
+  hideFollowing: false,
+})
+
+describe('MenuDrawer platform updates navigation', () => {
+  it.each(['customer', 'merchant', 'super_admin'] as const)(
+    'shows platform updates to the signed-in %s role',
+    (role) => {
+      navigationState.pathname = '/account'
+      navigationState.search = ''
+      render(
+        <MenuDrawer
+          open
+          onClose={vi.fn()}
+          session={createSession(role)}
+          contactLinks={{
+            enabled: false,
+            supportWhatsappUrl: null,
+            whatsappChannelUrl: null,
+            facebookUrl: null,
+          }}
+        />,
+      )
+
+      expect(screen.getByRole('link', { name: 'تحديثات المنصة' })).toHaveAttribute(
+        'href',
+        '/account/updates',
+      )
+    },
+  )
+
+  it('does not expose the signed-in updates link to visitors', () => {
+    navigationState.pathname = '/trust'
+    navigationState.search = ''
+    render(
+      <MenuDrawer
+        open
+        onClose={vi.fn()}
+        session={null}
+        contactLinks={{
+          enabled: false,
+          supportWhatsappUrl: null,
+          whatsappChannelUrl: null,
+          facebookUrl: null,
+        }}
+      />,
+    )
+
+    expect(screen.queryByRole('link', { name: 'تحديثات المنصة' })).not.toBeInTheDocument()
+  })
+})
 
 describe('MenuDrawer trust navigation', () => {
   it('places public trust standards with EAH information', () => {
@@ -81,8 +157,8 @@ describe('MenuDrawer public utility navigation', () => {
   })
 })
 
-describe('MenuDrawer QA preview navigation', () => {
-  it('shows the QA catalogue shortcuts to the admin and marks the active route', () => {
+describe('MenuDrawer seasonal preview navigation', () => {
+  it('keeps seasonal previews available to the admin without exposing retired QA shortcuts', () => {
     navigationState.pathname = '/explore'
     navigationState.search = 'qaPreview=1'
 
@@ -125,35 +201,9 @@ describe('MenuDrawer QA preview navigation', () => {
       />,
     )
 
-    expect(screen.getByText('معاينة البيانات التجريبية')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'الرئيسية — بيانات الاختبار' })).toHaveAttribute(
-      'href',
-      '/?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
-      'href',
-      '/explore?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'العروض التجريبية' })).toHaveAttribute(
-      'href',
-      '/offers?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'الأنشطة الجديدة التجريبية' })).toHaveAttribute(
-      'href',
-      '/new?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'قريب منك — تجريبي' })).toHaveAttribute(
-      'href',
-      '/nearby?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'الترند — تجريبي' })).toHaveAttribute(
-      'href',
-      '/trends?qaPreview=1',
-    )
-    expect(screen.getByRole('link', { name: 'المميز — تجريبي' })).toHaveAttribute(
-      'href',
-      '/featured?qaPreview=1',
-    )
+    expect(screen.queryByText('معاينة البيانات التجريبية')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'اكتشف — بيانات الاختبار' })).not.toBeInTheDocument()
+
     const seasonalPreviewGroup = screen.getByText('معاينة إصدارات رمضان والعيد')
     expect(seasonalPreviewGroup).toBeInTheDocument()
     fireEvent.click(seasonalPreviewGroup)
@@ -165,14 +215,9 @@ describe('MenuDrawer QA preview navigation', () => {
       'href',
       '/?campaignPreview=eid-fitr-2027',
     )
-    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-
   })
 
-  it('does not expose QA shortcuts to a visitor when the private preview gate is closed', () => {
+  it('does not expose QA-only shortcuts to a visitor', () => {
     navigationState.pathname = '/trust'
     navigationState.search = ''
 
@@ -193,36 +238,7 @@ describe('MenuDrawer QA preview navigation', () => {
     expect(screen.queryByText('معاينة البيانات التجريبية')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'اكتشف — بيانات الاختبار' })).not.toBeInTheDocument()
   })
-
-  it('shows QA preview shortcuts to a visitor when the server authorizes the private preview', () => {
-    navigationState.pathname = '/trust'
-    navigationState.search = ''
-
-    render(
-      <MenuDrawer
-        open
-        onClose={vi.fn()}
-        session={null}
-        qaPreviewAvailable
-        contactLinks={{
-          enabled: false,
-          supportWhatsappUrl: null,
-          whatsappChannelUrl: null,
-          facebookUrl: null,
-        }}
-      />,
-    )
-
-    expect(screen.getByText('معاينة البيانات التجريبية')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'اكتشف — بيانات الاختبار' })).toHaveAttribute(
-      'href',
-      '/explore?qaPreview=1',
-    )
-    expect(screen.queryByText('معاينة إصدارات رمضان والعيد')).not.toBeInTheDocument()
-  })
 })
-
-
 
 function FocusManagementHarness() {
   const [open, setOpen] = useState(false)

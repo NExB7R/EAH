@@ -53,7 +53,6 @@ type Props = {
   session: UserSession | null
   contactLinks: PublicContactLinks
   siteUrl?: string
-  qaPreviewAvailable?: boolean
 }
 
 const MENU_FOCUSABLE_SELECTOR = [
@@ -160,6 +159,7 @@ const ACCOUNT_ITEMS: MenuItem[] = [
   { href: '/account/favorites', label: 'المفضلات', Icon: StarIcon },
   { href: '/account/following', label: 'المتابعات', Icon: StoreIcon },
   { href: '/account/notifications', label: 'الإشعارات', Icon: BellIcon },
+  { href: '/account/updates', label: 'تحديثات المنصة', Icon: SparklesIcon },
   { href: '/account/points', label: 'النقاط', Icon: GiftIcon },
   { href: '/account/loyalty', label: 'الولاء', Icon: CrownGoldIcon },
   { href: '/account/badges', label: 'الشارات', Icon: SparklesIcon },
@@ -211,18 +211,9 @@ const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin/fraud', label: 'كشف الاحتيال', Icon: ShieldIcon },
   { href: '/admin/audit', label: 'سجل التدقيق', Icon: FileTextIcon },
   { href: '/admin/notifications', label: 'الإشعارات', Icon: BellIcon },
+  { href: '/account/updates', label: 'تحديثات المنصة', Icon: SparklesIcon },
   { href: '/admin/settings', label: 'إعدادات المنصة', Icon: SettingsIcon },
   { href: '/admin/profile', label: 'الملف الشخصي للأدمن', Icon: UserIcon },
-]
-
-const ADMIN_QA_PREVIEW_ITEMS: MenuItem[] = [
-  { href: '/?qaPreview=1', label: 'الرئيسية — بيانات الاختبار', Icon: HomeIcon },
-  { href: '/explore?qaPreview=1', label: 'اكتشف — بيانات الاختبار', Icon: CompassIcon },
-  { href: '/offers?qaPreview=1', label: 'العروض التجريبية', Icon: TagIcon },
-  { href: '/new?qaPreview=1', label: 'الأنشطة الجديدة التجريبية', Icon: SparklesIcon },
-  { href: '/nearby?qaPreview=1', label: 'قريب منك — تجريبي', Icon: LocationIcon },
-  { href: '/trends?qaPreview=1', label: 'الترند — تجريبي', Icon: TrendingUpIcon },
-  { href: '/featured?qaPreview=1', label: 'المميز — تجريبي', Icon: CrownGoldIcon },
 ]
 
 const ADMIN_SEASONAL_PREVIEW_ITEMS: MenuItem[] = [
@@ -253,7 +244,6 @@ const ALL_MENU_ITEMS: MenuItem[] = [
   ...SELLER_SECTION,
   ...SELLER_ONBOARDING_ITEMS,
   ...ADMIN_ITEMS,
-  ...ADMIN_QA_PREVIEW_ITEMS,
   ...ADMIN_SEASONAL_PREVIEW_ITEMS,
   ...BOTTOM_ITEMS,
   ...LEGAL_ITEMS,
@@ -305,6 +295,12 @@ type MenuGroupDefinition = {
 }
 
 const ACCOUNT_GROUPS: MenuGroupDefinition[] = [
+  {
+    key: 'updates',
+    label: 'آخر تحديثات المنصة',
+    Icon: SparklesIcon,
+    items: ACCOUNT_ITEMS.filter(({ href }) => href === '/account/updates'),
+  },
   {
     key: 'account',
     label: 'بياناتي وأماني',
@@ -359,6 +355,12 @@ const SELLER_GROUPS: MenuGroupDefinition[] = [
 ]
 
 const ADMIN_GROUPS: MenuGroupDefinition[] = [
+  {
+    key: 'updates',
+    label: 'تحديثات المنصة',
+    Icon: SparklesIcon,
+    items: ADMIN_ITEMS.filter(({ href }) => href === '/account/updates'),
+  },
   {
     key: 'overview',
     label: 'نظرة عامة وصحة المنصة',
@@ -469,7 +471,6 @@ export default function MenuDrawer({
   session,
   contactLinks,
   siteUrl,
-  qaPreviewAvailable = false,
 }: Props) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -784,18 +785,6 @@ export default function MenuDrawer({
             </>
           )}
 
-          {(isAdmin || qaPreviewAvailable) && (
-            <>
-              <div className={styles.divider} />
-              <MenuGroup
-                label="معاينة البيانات التجريبية"
-                Icon={SparklesIcon}
-                items={ADMIN_QA_PREVIEW_ITEMS}
-                activeHref={activeHref}
-                onClose={onClose}
-              />
-            </>
-          )}
 
           {/* معلومات المنصة والمساعدة */}
           <div className={styles.divider} />
