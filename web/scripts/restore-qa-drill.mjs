@@ -465,7 +465,68 @@ function runPgtap(databaseUrl, files) {
   }
 }
 
-function writeSummary(source, pgtap) {
+export function summarizeRlsAuditCsv(output) {
+  const source = String(output ?? '').trim()
+  if (!source) return { rowCount: 0, byCheck: {} }
+
+  const rows = []
+  let row = []
+  let field = ''
+  let quoted = false
+
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source[index]
+
+    if (quoted) {
+      if (character === '"' && source[index + 1] === '"') {
+        field += '"'
+        index += 1
+      } else if (character === '"') {
+        quoted = false
+      } else {
+        field += character
+      }
+      continue
+    }
+
+    if (character === '"' && field.length === 0) {
+      quoted = true
+    } else if (character === ',') {
+      row.push(field)
+      field = ''
+    } else if (character === '\n') {
+      row.push(field)
+      if (row.some((value) => value.length > 0)) rows.push(row)
+      row = []
+      field = ''
+    } else if (character !== '\r') {
+      field += character
+    }
+  }
+
+  if (quoted) throw new Error('The read-only RLS audit returned malformed CSV.')
+  if (field.length > 0 || row.length > 0) {
+    row.push(field)
+    if (row.some((value) => value.length > 0)) rows.push(row)
+  }
+
+  const byCheck = {}
+  for (const values of rows) {
+    if (
+      values.length !== 3 ||
+      !/^\d+_[a-z0-9_]+$/.test(values[0]) ||
+      values[2].trim() === ''
+    ) {
+      throw new Error('The read-only RLS audit returned an unexpected result shape.')
+    }
+
+    byCheck[values[0]] = (byCheck[values[0]] ?? 0) + 1
+  }
+
+  return { rowCount: rows.length, byCheck }
+}
+
+function writeSummary(source, pgtap, rlsAudit) {
   const summaryPath = process.env.GITHUB_STEP_SUMMARY
   if (!summaryPath) return
 
@@ -482,6 +543,10 @@ function writeSummary(source, pgtap) {
     '- Row-count and row-content fingerprint SHA-256: ' + source.rowCountHash + '.',
     '- Selected read-only pgTAP files: ' + pgtap.files + '.',
     '- Failed pgTAP files: ' + pgtap.failedFiles + '; failed assertions: ' + pgtap.failedAssertions + '.',
+    '- Read-only RLS catalog diagnostic rows: ' + rlsAudit.rowCount + '.',
+    '- RLS diagnostic counts by check: ' + (Object.entries(rlsAudit.byCheck).map(([check, count]) => check + '=' + count).join(', ') || 'no rows returned') + '.',
+    '- The RLS catalog audit is informational only; its output is summarized without table, column or function identifiers and is not treated as a pass/fail security gate.',
+    '- The selected 26-file pgTAP suite remains the blocking database test gate; an empty diagnostic result does not establish that the database is secure.',
     '- The QA source was not restored over or modified. No test accounts, activities, fixtures, or Storage objects were created.',
     '- The plaintext dump and temporary database are removed at job cleanup; no dump artifact is uploaded.',
     '- This verifies restore fidelity only. It does not establish canonical migration provenance or make the QA baseline manifest VERIFIED.',
@@ -541,17 +606,20 @@ async function main() {
     )
 
     const pgtap = runPgtap(targetUrl, testFiles)
-    run('psql', [
+    const rlsAuditOutput = run('psql', [
       '--no-psqlrc',
       '--quiet',
+      '--tuples-only',
+      '--csv',
       '--set=ON_ERROR_STOP=1',
       '--dbname', targetUrl,
       '--file', auditPath,
     ], { label: 'Standalone read-only RLS catalog audit', maxBuffer: 16 * 1024 * 1024 })
+    const rlsAudit = summarizeRlsAuditCsv(rlsAuditOutput)
 
     const afterTests = inspectDatabase(targetUrl)
     assertSameSnapshot(sourceAfter, afterTests, 'after read-only test suite')
-    writeSummary(sourceAfter, pgtap)
+    writeSummary(sourceAfter, pgtap, rlsAudit)
 
     process.stdout.write('QA restore comparison completed. Selected pgTAP result: ' + (pgtap.passed ? 'PASS' : 'FAIL') + '.\n')
     if (!pgtap.passed) throw new Error('Restore matched, but selected read-only pgTAP assertions failed.')
