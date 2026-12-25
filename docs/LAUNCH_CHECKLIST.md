@@ -53,7 +53,7 @@ The latest code removes the retired QA-preview drawer shortcuts and obsolete `qa
 
 # EAH — قائمة اعتماد الإطلاق
 
-**آخر مراجعة:** 24-12-2026  
+**آخر مراجعة:** 25-12-2026  
 **الحالة:** `NOT READY — P0 BLOCKERS OPEN`  
 **مرجع الحالة التفصيلي:** [SESSION_STATE.md](./SESSION_STATE.md)
 
