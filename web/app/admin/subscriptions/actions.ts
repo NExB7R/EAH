@@ -252,7 +252,7 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
   const base = expiresAt > now ? expiresAt : now
   const next = new Date(base.getTime() + days * 24 * 60 * 60 * 1000)
 
-  const { data: updated, error } = await adminDb
+  const { data: updated, error } = await ctx.supabase
     .from('business_subscriptions')
     .update({ expires_at: next.toISOString(), updated_at: now.toISOString() })
     .eq('id', parsedId.data)
@@ -306,7 +306,7 @@ export async function cancelSubscription(id: string): Promise<Result> {
     }
   }
 
-  const { data: updated, error } = await adminDb
+  const { data: updated, error } = await ctx.supabase
     .from('business_subscriptions')
     .update({ status: 'cancelled', updated_at: new Date().toISOString() })
     .eq('id', parsedId.data)
