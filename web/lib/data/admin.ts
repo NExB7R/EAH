@@ -391,9 +391,8 @@ export type AuditLog = {
 }
 
 export async function getAuditLogs(limit = 100, action?: string): Promise<AuditLog[]> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
-  let q = supabase
+  let q = adminProfiles
     .from('audit_logs')
     .select('id, actor_user_id, action, entity_type, entity_id, metadata, created_at')
     .order('created_at', { ascending: false })
@@ -463,7 +462,7 @@ export type DeviceStat = {
 }
 
 export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
-  const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   const now = new Date()
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()
   const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString()
@@ -649,9 +648,8 @@ export type ReportRow = {
 }
 
 export async function getReports(status: string = 'open'): Promise<ReportRow[]> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
-  let q = supabase
+  let q = adminProfiles
     .from('reports')
     .select('id, reporter_id, entity_type, entity_id, reason, note, status, admin_note, reviewed_by, reviewed_at, created_at')
     .order('created_at', { ascending: false })
