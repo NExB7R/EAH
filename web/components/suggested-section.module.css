@@ -107,7 +107,7 @@
 
 .cta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 26px rgba(224, 184, 255, 0.6);
+  box-shadow: var(--glow-purple-md);
 }
 
 @media (max-width: 480px) {

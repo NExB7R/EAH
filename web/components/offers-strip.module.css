@@ -222,10 +222,9 @@
 
 .meta {
   display: flex;
-  margin-top: auto;
   align-items: center;
   gap: 4px;
-  margin: 0;
+  margin: auto 0 0;
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--text-tertiary);

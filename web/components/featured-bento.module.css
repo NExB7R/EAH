@@ -81,15 +81,9 @@
   height: 1px;
   width: 100%;
   margin-bottom: 14px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(232, 199, 154, 0.35) 20%,
-    var(--gold-primary) 50%,
-    rgba(232, 199, 154, 0.35) 80%,
-    transparent 100%
-  );
   border-radius: var(--radius-full);
+  background: linear-gradient(90deg, transparent, var(--border-purple-soft), transparent);
+  opacity: 0.65;
 }
 
 /* ─── Carousel (Wrapper + Arrows) ─── */
@@ -117,7 +111,8 @@
 
 @media (max-width: 1023px) {
   .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 280px));
+    justify-content: center;
     gap: 10px;
   }
 }
@@ -300,4 +295,11 @@
   .grid { grid-template-columns: repeat(2, minmax(0, 200px)); }
   .gridSingle { grid-template-columns: minmax(0, 200px); }
   .gridPair, .gridTrio { grid-template-columns: repeat(2, minmax(0, 200px)); }
+}
+
+@media (max-width: 400px) {
+  .grid { grid-template-columns: minmax(0, 200px); }
+  .gridSingle,
+  .gridPair,
+  .gridTrio { grid-template-columns: minmax(0, 200px); }
 }
