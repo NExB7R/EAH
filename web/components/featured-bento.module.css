@@ -13,13 +13,9 @@
   margin: 0 auto;
   padding: 22px 20px 18px;
   border-radius: var(--radius-22);
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.82));
-  border: 1.5px solid rgba(232, 199, 154, 0.32);
-  box-shadow:
-    0 0 0 1px var(--gold-06),
-    0 0 40px rgba(232, 199, 154, 0.12),
-    0 0 80px var(--purple-2-06),
-    inset 0 1px 0 rgba(232, 199, 154, 0.1);
+  background: var(--surface-gradient-soft);
+  border: 1px solid var(--border-purple-soft);
+  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
 }
 
 /* ─── Header ─── */
@@ -128,32 +124,36 @@
 
 @media (max-width: 640px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    justify-content: center;
     gap: 8px;
   }
 }
 
 /* The layout follows the number of cards, not a fixed four-column template. */
 .gridSingle {
-  grid-template-columns: minmax(0, min(100%, 360px));
+  grid-template-columns: minmax(0, 280px);
   justify-content: center;
 }
 
 .gridPair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 280px));
+  justify-content: center;
 }
 
 .gridTrio {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 280px));
+  justify-content: center;
 }
 
 @media (max-width: 640px) {
   .gridSingle {
-    grid-template-columns: minmax(0, min(100%, 320px));
+    grid-template-columns: minmax(0, 220px);
   }
 
+  .gridPair,
   .gridTrio {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 220px));
   }
 }
 
@@ -294,4 +294,10 @@
   .arrow:hover {
     transform: none;
   }
+}
+
+@media (max-width: 400px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 200px)); }
+  .gridSingle { grid-template-columns: minmax(0, 200px); }
+  .gridPair, .gridTrio { grid-template-columns: repeat(2, minmax(0, 200px)); }
 }
