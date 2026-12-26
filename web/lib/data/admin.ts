@@ -304,8 +304,10 @@ export async function getAudienceCounts(): Promise<AudienceCount[]> {
     ])
 
   const message = 'تعذر تحميل أعداد فئات المستخدمين. حاول إعادة تحميل الصفحة.'
-  for (const result of [allResult, customersResult, merchantsResult, verifiedResult, premiumResult]) {
-    requireSuccessfulQuery(result, message)
+  if ([allResult, customersResult, merchantsResult, verifiedResult, premiumResult].some(
+    (result) => result.error,
+  )) {
+    throw new Error(message)
   }
 
   return [
