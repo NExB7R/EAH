@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getUserSession } from '@/lib/data/user'
 import styles from './admin.module.css'
+import PageHeader from '@/components/page-header'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -17,6 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <a className={styles.skipLink} href="#admin-content">
         تخطي إلى المحتوى الرئيسي
       </a>
+      <PageHeader showBack={false} logoSize="md" compact />
       <div id="admin-content" className={styles.content} tabIndex={-1}>
         {children}
       </div>

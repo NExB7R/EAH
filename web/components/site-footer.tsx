@@ -35,7 +35,7 @@ const COLUMNS = [
       { href: '/featured', label: 'المميزون', Icon: CrownGoldIcon },
       { href: '/trends', label: 'الترند', Icon: TrendingUpIcon },
       { href: '/offers', label: 'العروض', Icon: GiftIcon },
-      { href: '/new', label: 'بدايات', Icon: LampIcon },
+      { href: '/new', label: 'الأنشطة الجديدة', Icon: LampIcon },
       { href: '/nearby', label: 'قريب منك', Icon: MapPinIcon },
     ],
   },
@@ -77,7 +77,29 @@ const COLUMNS = [
 export default async function SiteFooter() {
   if (!(await shouldRenderPublicChrome())) return null
 
-  const [texts, contacts] = await Promise.all([getAppTexts(), getPublicContactSettings()])
+  const [textsResult, contactsResult] = await Promise.allSettled([
+    getAppTexts(),
+    getPublicContactSettings(),
+  ])
+  if (textsResult.status === 'rejected') {
+    console.error('[SiteFooter] copyright text unavailable:', textsResult.reason)
+  }
+  if (contactsResult.status === 'rejected') {
+    console.error('[SiteFooter] public contact settings unavailable:', contactsResult.reason)
+  }
+  const texts =
+    textsResult.status === 'fulfilled'
+      ? textsResult.value
+      : { footer_copyright: 'جميع الحقوق محفوظة © EAH' }
+  const contacts =
+    contactsResult.status === 'fulfilled'
+      ? contactsResult.value
+      : {
+          enabled: false,
+          whatsappChannelUrl: null,
+          facebookUrl: null,
+          supportWhatsappUrl: null,
+        }
 
   // شيلنا كارت الإيميل — بس واتساب + فيسبوك + قناة واتساب
   const contactCards = [
@@ -215,16 +237,19 @@ export default async function SiteFooter() {
           ))}
         </nav>
 
-        <div className={styles.palestine}>
-          <PalestineHeart />
-        </div>
+      </div>
 
-        <div className={styles.signature}>
-          <Signature />
-        </div>
-
-        <div className={styles.bottom}>
-          <p className={styles.copyright}>{texts.footer_copyright}</p>
+      <div className={styles.brandBar} data-testid="footer-brand-band" aria-label="هوية EAH وحقوق النشر">
+        <div className={styles.brandInner}>
+          <div className={styles.palestine}>
+            <PalestineHeart />
+          </div>
+          <div className={styles.signature}>
+            <Signature />
+          </div>
+          <div className={styles.bottom}>
+            <p className={styles.copyright}>{texts.footer_copyright}</p>
+          </div>
         </div>
       </div>
     </footer>

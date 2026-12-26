@@ -53,29 +53,27 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 0;
-  flex: 0 1 auto;
+  min-height: 100%;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: flex-start;
   gap: 7px;
   overflow: hidden;
   box-sizing: border-box;
-  padding: 13px 14px;
-  border: 1px solid var(--purple-2-22);
+  padding: 16px;
+  border: 1px solid var(--border-purple-soft);
   border-radius: var(--radius-18);
   color: var(--text-primary);
-  background: linear-gradient(150deg, rgba(24, 15, 37, 0.94), rgba(10, 7, 19, 0.98));
+  background: var(--surface-gradient-soft);
   text-decoration: none;
-  transition:
-    transform 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
+  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
 }
 
 .card::before {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 90% 0%, var(--purple-2-12), transparent 58%);
+  background: radial-gradient(ellipse at 90% 0%, var(--purple-2-06), transparent 58%);
   pointer-events: none;
   content: '';
 }
@@ -83,8 +81,8 @@
 .card:hover,
 .card:focus-visible {
   transform: translateY(-2px);
-  border-color: rgba(232, 199, 154, 0.38);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  border-color: var(--border-purple);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--purple-2-08);
 }
 
 .card:focus-visible {
@@ -175,16 +173,11 @@
   background: var(--purple-2-08);
 }
 
-.seller .iconWrap {
-  color: var(--teal-40);
-  border-color: var(--teal-32);
-  background: var(--teal-15);
-}
-
+.seller .iconWrap,
 .advertiser .iconWrap {
-  color: var(--gold-light);
-  border-color: var(--gold-15);
-  background: var(--gold-06);
+  color: var(--purple-light);
+  border-color: var(--purple-2-22);
+  background: var(--purple-2-08);
 }
 
 @media (min-width: 700px) {

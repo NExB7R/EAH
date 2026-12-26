@@ -1,28 +1,26 @@
 /* Activity cards: a consistent image, clear identity, and one honest details action. */
 .card {
   display: flex;
-  container-name: business-card;
-  container-type: inline-size;
-  min-width: 0;
+  height: 100%;
   min-height: 100%;
   flex-direction: column;
   overflow: hidden;
-  color: var(--text-primary, #f4f2fa);
+  color: var(--text-primary);
   text-decoration: none;
   background: var(--surface-gradient-soft);
-  border: 1px solid var(--purple-line);
+  border: 1px solid var(--border-purple-soft);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-base);
+  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
   transition:
-    transform 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 
 .card:hover {
-  transform: translateY(-3px);
-  border-color: var(--purple-light);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--border-purple);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--purple-2-08);
 }
 
 .card:focus-visible {
@@ -30,20 +28,22 @@
   outline-offset: 3px;
 }
 
-.purple { border-color: var(--purple-2-50); }
-.gold { border-color: var(--gold-50); }
-.orange { border-color: rgba(253, 186, 116, 0.5); }
-.teal { border-color: var(--teal-40); }
-.pink { border-color: var(--purple-line); }
-.blue { border-color: var(--purple-line); }
+.purple,
+.gold,
+.orange,
+.teal,
+.pink,
+.blue {
+  border-color: var(--border-purple-soft);
+}
 
-.featured { border-color: var(--gold-line); }
-.featured:hover { border-color: var(--gold-light); }
+.featured { border-color: var(--border-gold-soft); }
+.featured:hover { border-color: var(--border-gold-soft); }
 
 .imageWrap {
   position: relative;
   width: 100%;
-  min-height: 148px;
+  min-height: 0;
   overflow: hidden;
   aspect-ratio: 16 / 10;
   isolation: isolate;
@@ -388,8 +388,8 @@
   padding: 18%;
   object-fit: contain;
   background:
-    radial-gradient(circle at 25% 25%, rgb(168 85 247 / 30%), transparent 52%),
-    linear-gradient(145deg, #27133a, #11091c);
+    radial-gradient(circle at 25% 25%, var(--purple-2-30), transparent 52%),
+    var(--bg-surface);
 }
 
 .placeholder {
@@ -402,9 +402,9 @@
   gap: 5px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 10%, rgb(168 85 247 / 26%), transparent 58%),
-    radial-gradient(circle at 82% 86%, rgb(232 199 154 / 10%), transparent 34%),
-    linear-gradient(145deg, #21122f, #10091b 72%);
+    radial-gradient(ellipse at 50% 10%, var(--purple-2-12), transparent 58%),
+    radial-gradient(circle at 82% 86%, var(--gold-06), transparent 34%),
+    var(--surface-gradient);
 }
 
 .placeholder::before {
@@ -441,7 +441,7 @@
   place-items: center;
   border: 1px solid rgb(245 217 167 / 32%);
   border-radius: 20px;
-  color: #f5d9a7;
+  color: var(--gold-light);
   background: linear-gradient(145deg, rgb(168 85 247 / 18%), rgb(232 199 154 / 7%));
   font-family: var(--font-display, inherit);
   font-size: clamp(1.6rem, 4vw, 2.4rem);
@@ -451,7 +451,7 @@
 }
 
 .placeholderCaption {
-  color: rgb(235 225 247 / 62%);
+  color: var(--text-tertiary);
   font-size: clamp(0.55rem, 1.1vw, 0.66rem);
   font-weight: 700;
 }
