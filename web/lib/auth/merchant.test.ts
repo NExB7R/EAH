@@ -134,14 +134,14 @@ describe('requireMerchantBusiness', () => {
     const missing = setupSupabase({ user: null })
     expect(await requireMerchantBusiness()).toEqual({
       ok: false,
-      error: 'لازم تسجل دخول بحساب صاحب نشاط',
+      error: 'لازم تسجل دخول بحساب صاحب النشاط',
     })
     expect(missing.from).not.toHaveBeenCalled()
 
     setupSupabase({ user: { id: 'user-1', is_anonymous: true } })
     expect(await requireMerchantBusiness()).toEqual({
       ok: false,
-      error: 'لازم تسجل دخول بحساب صاحب نشاط',
+      error: 'لازم تسجل دخول بحساب صاحب النشاط',
     })
   })
 
