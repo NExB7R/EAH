@@ -35,7 +35,7 @@ Projects:
 
 ### Confirmed order-request boundary drift — P0
 
-- Production still grants `authenticated` direct table-level INSERT and UPDATE on `public.order_requests`. The current INSERT policies require the caller's own non-null `customer_profile_id` and a registered, non-anonymous session, but do not enforce the full current business eligibility rule at the database boundary.
+- Production still grants `authenticated` direct table-level INSERT on `public.order_requests`. The INSERT policies require the caller's own non-null `customer_profile_id` and a registered, non-anonymous session, but do not enforce the full current business eligibility rule at the database boundary. The table also grants authenticated UPDATE, but the active `guard_order_update_state` trigger restricts buyers to one private feedback update after delivery and sellers to valid status transitions on their own business orders; it freezes identity and all other server-managed fields. This UPDATE path is constrained by RLS and the trigger and is not the same P0 as INSERT.
 - QA has authenticated INSERT revoked and has the `a_enforce_order_request_business_eligibility` trigger. Production does not have that trigger in the live catalog.
 - The staged source migration `20261222160000_restrict_order_requests_to_validated_server_writes.sql` is not recorded in Production. It must be validated against a verified QA baseline and receive separate explicit Production approval. Do not apply it directly from this review.
 - Both projects currently report zero `order_requests` rows. No order data was created or changed in this review.
