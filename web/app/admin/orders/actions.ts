@@ -102,7 +102,7 @@ export async function adminExtendEta(orderId: string, minutes: number): Promise<
     : Date.now()
   const newAt = new Date(Math.max(base, Date.now()) + addMin * 60 * 1000).toISOString()
 
-  const { error } = await adminProfiles
+  const { error } = await ctx.supabase
     .from('order_requests')
     .update({
       expected_delivery_at: newAt,
