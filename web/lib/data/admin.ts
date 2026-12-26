@@ -321,27 +321,57 @@ export async function getAudienceCounts(): Promise<AudienceCount[]> {
 
 export async function getUserIdsForAudience(type: AudienceType): Promise<string[]> {
   const adminProfiles = await createAdminServiceClient()
+  const pageSize = 500
+  const userIds: string[] = []
 
   if (type === 'customers' || type === 'merchants') {
     const role = type === 'customers' ? 'customer' : 'merchant'
-    const { data, error } = await adminProfiles
-      .from('user_roles')
-      .select('user_id')
-      .eq('role', role)
-    if (error) throw new Error('تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.')
-    return (data ?? []).map((r) => r.user_id as string)
+    let afterUserId: string | null = null
+
+    while (true) {
+      let query = adminProfiles
+        .from('user_roles')
+        .select('user_id')
+        .eq('role', role)
+        .order('user_id', { ascending: true })
+        .limit(pageSize)
+      if (afterUserId) query = query.gt('user_id', afterUserId)
+
+      const { data, error } = await query
+      if (error) throw new Error('تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.')
+
+      const page = data ?? []
+      userIds.push(...page.map((row) => row.user_id))
+      if (page.length < pageSize) break
+      afterUserId = page[page.length - 1]?.user_id ?? null
+      if (!afterUserId) break
+    }
+
+    return userIds
   }
 
-  let q = adminProfiles.from('profiles').select('id')
-  if (type === 'verified') q = q.not('phone_verified_at', 'is', null)
-  if (type === 'premium') q = q.eq('is_premium', true)
+  let afterUserId: string | null = null
+  while (true) {
+    let query = adminProfiles
+      .from('profiles')
+      .select('id')
+      .order('id', { ascending: true })
+      .limit(pageSize)
+    if (type === 'verified') query = query.not('phone_verified_at', 'is', null)
+    if (type === 'premium') query = query.eq('is_premium', true)
+    if (afterUserId) query = query.gt('id', afterUserId)
 
-  const result = await q
-  const data = requireSuccessfulQuery(
-    result,
-    'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
-  )
-  return (data ?? []).map((r) => r.id)
+    const { data, error } = await query
+    if (error) throw new Error('تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.')
+
+    const page = data ?? []
+    userIds.push(...page.map((row) => row.id))
+    if (page.length < pageSize) break
+    afterUserId = page[page.length - 1]?.id ?? null
+    if (!afterUserId) break
+  }
+
+  return userIds
 }
 
 // ═══════════════════════════════════════════════════════════
