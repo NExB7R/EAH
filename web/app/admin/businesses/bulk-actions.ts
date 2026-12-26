@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { logAudit } from '@/lib/logging/audit'
 import { createNotification } from '@/lib/notifications/server'
 
@@ -18,11 +19,12 @@ const idsSchema = z.array(z.string().uuid()).min(1).max(100)
 export async function bulkApproveBusinesses(ids: string[]): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
+  const adminDb = await createAdminServiceClient()
 
   const parsed = idsSchema.safeParse(ids)
   if (!parsed.success) return { ok: false, error: 'قائمة غير صالحة' }
 
-  const { data: businesses, error: lookupError } = await ctx.supabase
+  const { data: businesses, error: lookupError } = await adminDb
     .from('businesses')
     .select('id, name, slug, owner_profile_id')
     .in('id', parsed.data)
@@ -32,7 +34,7 @@ export async function bulkApproveBusinesses(ids: string[]): Promise<Result> {
   if (selectedBusinesses.length !== parsed.data.length) {
     return { ok: false, error: 'بعض الأنشطة المحددة غير موجود أو غير متاح للمراجعة' }
   }
-  const { data: updated, error } = await ctx.supabase
+  const { data: updated, error } = await adminDb
     .from('businesses')
     .update({
       is_published: true,
@@ -95,13 +97,14 @@ const bulkRejectSchema = z.object({
 export async function bulkRejectBusinesses(ids: string[], reason: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
+  const adminDb = await createAdminServiceClient()
 
   const parsed = bulkRejectSchema.safeParse({ ids, reason: reason.trim() })
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات غير صحيحة' }
   }
 
-  const { data: businesses, error: lookupError } = await ctx.supabase
+  const { data: businesses, error: lookupError } = await adminDb
     .from('businesses')
     .select('id, name, owner_profile_id')
     .in('id', parsed.data.ids)
@@ -111,7 +114,7 @@ export async function bulkRejectBusinesses(ids: string[], reason: string): Promi
     return { ok: false, error: 'بعض الأنشطة المحددة غير موجود أو غير متاح للمراجعة' }
   }
 
-  const { data: updated, error } = await ctx.supabase
+  const { data: updated, error } = await adminDb
     .from('businesses')
     .update({
       is_published: false,
@@ -168,11 +171,12 @@ export async function bulkRejectBusinesses(ids: string[], reason: string): Promi
 export async function bulkArchiveBusinesses(ids: string[]): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
+  const adminDb = await createAdminServiceClient()
 
   const parsed = idsSchema.safeParse(ids)
   if (!parsed.success) return { ok: false, error: 'قائمة غير صالحة' }
 
-  const { data: archived, error } = await ctx.supabase
+  const { data: archived, error } = await adminDb
     .from('businesses')
     .update({ is_published: false })
     .in('id', parsed.data)
