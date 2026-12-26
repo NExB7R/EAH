@@ -174,7 +174,7 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
     return { ok: false, error: 'لا يمكن رفض طلب لم يعد معلقًا.' }
   }
 
-  const { data: updated, error } = await adminDb
+  const { data: updated, error } = await ctx.supabase
     .from('business_subscriptions')
     .update({ status: 'rejected', rejected_reason: parsed.data.reason })
     .eq('id', parsedId.data)
