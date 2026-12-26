@@ -476,12 +476,12 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
     weekRawResult,
     monthRawResult,
   ] = await Promise.all([
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', todayStart),
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', weekStart),
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', monthStart),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', todayStart).limit(5000),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', weekStart).limit(10000),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', monthStart).limit(20000),
+    adminProfiles.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', todayStart),
+    adminProfiles.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', weekStart),
+    adminProfiles.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', monthStart),
+    adminProfiles.from('page_view_events').select('visitor_id').gte('occurred_at', todayStart).limit(5000),
+    adminProfiles.from('page_view_events').select('visitor_id').gte('occurred_at', weekStart).limit(10000),
+    adminProfiles.from('page_view_events').select('visitor_id').gte('occurred_at', monthStart).limit(20000),
   ])
 
   const message = 'تعذر تحميل التحليلات. حاول إعادة تحميل الصفحة.'
