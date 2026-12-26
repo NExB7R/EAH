@@ -215,16 +215,19 @@ export default async function SiteFooter() {
           ))}
         </nav>
 
-        <div className={styles.palestine}>
-          <PalestineHeart />
-        </div>
+      </div>
 
-        <div className={styles.signature}>
-          <Signature />
-        </div>
-
-        <div className={styles.bottom}>
-          <p className={styles.copyright}>{texts.footer_copyright}</p>
+      <div className={styles.brandBar} data-testid="footer-brand-band" aria-label="هوية EAH وحقوق النشر">
+        <div className={styles.brandInner}>
+          <div className={styles.palestine}>
+            <PalestineHeart />
+          </div>
+          <div className={styles.signature}>
+            <Signature />
+          </div>
+          <div className={styles.bottom}>
+            <p className={styles.copyright}>{texts.footer_copyright}</p>
+          </div>
         </div>
       </div>
     </footer>

@@ -582,3 +582,123 @@
     transition: none;
   }
 }
+
+
+/* 2027 refinement: keep the footer connected to the page surface and isolate brand/legal sign-off. */
+.footer {
+  margin-top: 8px;
+  padding-bottom: 0;
+  border-top: 0;
+  background: transparent;
+}
+
+.glow {
+  opacity: 0.42;
+  background:
+    radial-gradient(ellipse 36% 22% at 12% 10%, var(--gold-06), transparent 76%),
+    radial-gradient(ellipse 44% 24% at 88% 0%, var(--purple-2-08), transparent 78%);
+}
+
+.container {
+  padding-bottom: clamp(22px, 3vw, 36px);
+}
+
+.card {
+  min-height: 88px;
+  background: var(--surface-gradient-soft);
+  border-color: var(--border-purple-soft);
+  box-shadow: inset 0 1px 0 var(--purple-2-06);
+}
+
+.card:hover {
+  border-color: var(--border-gold-soft);
+  background: var(--surface-gradient-strong);
+  box-shadow: var(--shadow-base), inset 0 1px 0 var(--gold-06);
+}
+
+.columns {
+  border-block-color: var(--border-purple-soft);
+}
+
+.mobileGroup {
+  background: var(--surface-gradient-soft);
+  border-color: var(--border-purple-soft);
+}
+
+.brandBar {
+  position: relative;
+  width: 100%;
+  border-top: 1px solid var(--border-purple-soft);
+  background: rgba(10, 5, 20, 0.42);
+}
+
+.brandInner {
+  display: grid;
+  width: min(100%, 1240px);
+  min-height: 104px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-inline: auto;
+  padding: 18px clamp(16px, 3vw, 28px) calc(18px + env(safe-area-inset-bottom));
+}
+
+.brandInner .palestine,
+.brandInner .signature,
+.brandInner .bottom {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.brandInner .palestine {
+  justify-content: flex-start;
+}
+
+.brandInner .signature {
+  justify-content: center;
+}
+
+.brandInner .bottom {
+  justify-content: flex-end;
+}
+
+.brandInner .copyright {
+  text-align: end;
+}
+
+@media (max-width: 700px) {
+  .contacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brandInner {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 10px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .brandInner .palestine,
+  .brandInner .signature,
+  .brandInner .bottom {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .brandInner .copyright {
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .contacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brandInner {
+    gap: 8px;
+  }
+}

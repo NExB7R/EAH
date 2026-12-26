@@ -43,6 +43,15 @@ beforeEach(() => {
 })
 
 describe('SiteFooter mobile navigation', () => {
+  it('keeps Palestine, the signature, and copyright together in a separate bottom band', async () => {
+    render(await SiteFooter())
+
+    const brandBand = screen.getByTestId('footer-brand-band')
+    expect(within(brandBand).getByTestId('palestine-heart')).toBeInTheDocument()
+    expect(within(brandBand).getByTestId('footer-signature')).toBeInTheDocument()
+    expect(within(brandBand).getByText('حقوق النشر EAH')).toBeInTheDocument()
+  })
+
   it('keeps every footer destination available in collapsible mobile groups', async () => {
     render(await SiteFooter())
 
