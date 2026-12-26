@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireSuccessfulQuery } from './query-result'
-import { getAccountPointsBalance } from './account-points'
+import { getAccountPointsBalance, getAccountPointsLog } from './account-points'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { Business } from './businesses'
 import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
@@ -255,17 +255,7 @@ export async function getOrders(userId: string): Promise<OrderItem[]> {
 // ─── Points ───
 export async function getPointsLog(userId: string, limit = 50): Promise<PointLogItem[]> {
   const supabase = await createClient()
-  const result = await supabase
-    .from('points_log')
-    .select('id, delta, reason, balance_after, created_at')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(limit)
-
-  return (requireSuccessfulQuery(
-    result,
-    'تعذر تحميل سجل النقاط. حاول إعادة تحميل الصفحة.',
-  ) ?? []) as PointLogItem[]
+  return getAccountPointsLog(userId, supabase, limit)
 }
 
 // ─── Notifications ───
