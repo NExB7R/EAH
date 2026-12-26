@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireSuccessfulQuery } from './query-result'
+import { getAccountPointsBalance } from './account-points'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { Business } from './businesses'
 import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
@@ -121,13 +122,7 @@ export async function getAccountStats(userId: string): Promise<AccountStats> {
       .from('order_requests')
       .select('*', { count: 'exact', head: true })
       .eq('customer_profile_id', userId),
-    supabase
-      .from('points_log')
-      .select('balance_after')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+    getAccountPointsBalance(userId, supabase),
     supabase
       .from('notifications')
       .select('*', { count: 'exact', head: true })
@@ -146,13 +141,13 @@ export async function getAccountStats(userId: string): Promise<AccountStats> {
     requireSuccessfulQuery(result, message)
   }
 
-  const pointsRow = requireSuccessfulQuery(pointsResult, message)
+  const pointsBalance = pointsResult
 
   return {
     favoritesCount: favoritesResult.count ?? 0,
     followsCount: followsResult.count ?? 0,
     ordersCount: ordersResult.count ?? 0,
-    pointsBalance: pointsRow?.balance_after ?? 0,
+    pointsBalance: pointsBalance ?? 0,
     unreadNotifs: unreadNotifsResult.count ?? 0,
   }
 }
