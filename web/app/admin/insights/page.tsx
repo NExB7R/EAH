@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { SparklesIcon, StoreIcon, FileTextIcon, CrownGoldIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -11,8 +11,8 @@ import styles from './storage.module.css'
 export const dynamic = 'force-dynamic'
 
 async function getBusinessList(): Promise<{ id: string; name: string }[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const { data } = await adminProfiles
     .from('businesses')
     .select('id, name')
     .order('name', { ascending: true })
