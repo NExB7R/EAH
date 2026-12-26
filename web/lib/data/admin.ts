@@ -65,13 +65,13 @@ export async function getAdminStats(): Promise<AdminStats> {
     totalOrdersResult,
     totalReviewsResult,
   ] = await Promise.all([
-    supabase.from('businesses').select('id', { count: 'exact', head: true }),
-    supabase
+    adminProfiles.from('businesses').select('id', { count: 'exact', head: true }),
+    adminProfiles
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .eq('is_published', false)
       .is('rejected_at', null),
-    supabase
+    adminProfiles
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .eq('is_published', true),
@@ -106,7 +106,8 @@ export async function getBusinessesByStatus(
   status: BusinessStatus = 'pending',
   limit = 100,
 ): Promise<PendingBusiness[]> {
-  const supabase = await createClient()
+  // أعمدة الرفض والمصدر مقفولة على جلسة المستخدم حتى للأدمن
+  const supabase = await createAdminServiceClient()
 
   let query = supabase
     .from('businesses')
@@ -171,26 +172,25 @@ export async function getAdminRecent(): Promise<AdminRecent> {
   const adminProfiles = await createAdminServiceClient()
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
 
-  const [
-    newBusinessesResult,
-    newUsersResult,
-    newOrdersResult,
-    newReviewsResult,
-  ] = await Promise.all([
-    supabase
-      .from('businesses')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', since),
-    adminProfiles.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', since),
-    supabase
-      .from('order_requests')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', since),
-    supabase
-      .from('business_reviews')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', since),
-  ])
+  const [newBusinessesResult, newUsersResult, newOrdersResult, newReviewsResult] =
+    await Promise.all([
+      supabase
+        .from('businesses')
+        .select('id', { count: 'exact', head: true })
+        .gte('created_at', since),
+      adminProfiles
+        .from('profiles')
+        .select('id', { count: 'exact', head: true })
+        .gte('created_at', since),
+      supabase
+        .from('order_requests')
+        .select('id', { count: 'exact', head: true })
+        .gte('created_at', since),
+      supabase
+        .from('business_reviews')
+        .select('id', { count: 'exact', head: true })
+        .gte('created_at', since),
+    ])
 
   const message = 'تعذر تحميل ملخص نشاط آخر 24 ساعة. حاول إعادة تحميل الصفحة.'
   for (const result of [newBusinessesResult, newUsersResult, newOrdersResult, newReviewsResult]) {
@@ -307,7 +307,13 @@ export async function getAudienceCounts(): Promise<AudienceCount[]> {
     ])
 
   const message = 'تعذر تحميل أعداد فئات المستخدمين. حاول إعادة تحميل الصفحة.'
-  for (const result of [allResult, customersResult, merchantsResult, verifiedResult, premiumResult]) {
+  for (const result of [
+    allResult,
+    customersResult,
+    merchantsResult,
+    verifiedResult,
+    premiumResult,
+  ]) {
     requireSuccessfulQuery(result, message)
   }
 
@@ -327,10 +333,7 @@ export async function getUserIdsForAudience(type: AudienceType): Promise<string[
   if (type === 'customers' || type === 'merchants') {
     const role = type === 'customers' ? 'customer' : 'merchant'
     const result = await supabase.from('user_roles').select('user_id').eq('role', role)
-    const data = requireSuccessfulQuery(
-      result,
-      'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
-    )
+    const data = requireSuccessfulQuery(result, 'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.')
     return (data ?? []).map((r) => r.user_id as string)
   }
 
@@ -339,10 +342,7 @@ export async function getUserIdsForAudience(type: AudienceType): Promise<string[
   if (type === 'premium') q = q.eq('is_premium', true)
 
   const result = await q
-  const data = requireSuccessfulQuery(
-    result,
-    'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
-  )
+  const data = requireSuccessfulQuery(result, 'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.')
   return (data ?? []).map((r) => r.id)
 }
 
@@ -448,12 +448,33 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
     weekRawResult,
     monthRawResult,
   ] = await Promise.all([
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', todayStart),
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', weekStart),
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', monthStart),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', todayStart).limit(5000),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', weekStart).limit(10000),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', monthStart).limit(20000),
+    supabase
+      .from('page_view_events')
+      .select('id', { count: 'exact', head: true })
+      .gte('occurred_at', todayStart),
+    supabase
+      .from('page_view_events')
+      .select('id', { count: 'exact', head: true })
+      .gte('occurred_at', weekStart),
+    supabase
+      .from('page_view_events')
+      .select('id', { count: 'exact', head: true })
+      .gte('occurred_at', monthStart),
+    supabase
+      .from('page_view_events')
+      .select('visitor_id')
+      .gte('occurred_at', todayStart)
+      .limit(5000),
+    supabase
+      .from('page_view_events')
+      .select('visitor_id')
+      .gte('occurred_at', weekStart)
+      .limit(10000),
+    supabase
+      .from('page_view_events')
+      .select('visitor_id')
+      .gte('occurred_at', monthStart)
+      .limit(20000),
   ])
 
   const message = 'تعذر تحميل التحليلات. حاول إعادة تحميل الصفحة.'
@@ -476,8 +497,6 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
   }
 }
 
-
-
 export async function getTopPages(days = 7, limit = 10): Promise<TopPage[]> {
   const supabase = await createClient()
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -488,7 +507,10 @@ export async function getTopPages(days = 7, limit = 10): Promise<TopPage[]> {
     .gte('occurred_at', since)
     .limit(10000)
 
-  const data = requireSuccessfulQuery(result, 'تعذر تحميل أكثر الصفحات زيارة. حاول إعادة تحميل الصفحة.')
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر تحميل أكثر الصفحات زيارة. حاول إعادة تحميل الصفحة.',
+  )
   const counts = new Map<string, number>()
   for (const row of data ?? []) counts.set(row.path, (counts.get(row.path) ?? 0) + 1)
 
@@ -497,8 +519,6 @@ export async function getTopPages(days = 7, limit = 10): Promise<TopPage[]> {
     .sort((a, b) => b.count - a.count)
     .slice(0, limit)
 }
-
-
 
 export async function getTopBusinesses(days = 7, limit = 10): Promise<TopBusiness[]> {
   const supabase = await createClient()
@@ -510,7 +530,10 @@ export async function getTopBusinesses(days = 7, limit = 10): Promise<TopBusines
     .gte('occurred_at', since)
     .not('business_id', 'is', null)
     .limit(20000)
-  const data = requireSuccessfulQuery(eventsResult, 'تعذر تحميل أكثر الأنشطة زيارة. حاول إعادة تحميل الصفحة.')
+  const data = requireSuccessfulQuery(
+    eventsResult,
+    'تعذر تحميل أكثر الأنشطة زيارة. حاول إعادة تحميل الصفحة.',
+  )
 
   const counts = new Map<string, number>()
   for (const row of data ?? []) {
@@ -524,7 +547,10 @@ export async function getTopBusinesses(days = 7, limit = 10): Promise<TopBusines
   const businessResult = await supabase
     .from('businesses')
     .select('id, name, slug')
-    .in('id', topIds.map(([id]) => id))
+    .in(
+      'id',
+      topIds.map(([id]) => id),
+    )
   const businesses = requireSuccessfulQuery(
     businessResult,
     'تعذر تحميل بيانات الأنشطة الأكثر زيارة. حاول إعادة تحميل الصفحة.',
@@ -538,8 +564,6 @@ export async function getTopBusinesses(days = 7, limit = 10): Promise<TopBusines
     })
     .filter((x): x is TopBusiness => x !== null)
 }
-
-
 
 export async function getReferrers(days = 7, limit = 6): Promise<ReferrerStat[]> {
   const supabase = await createClient()
@@ -571,8 +595,6 @@ export async function getReferrers(days = 7, limit = 6): Promise<ReferrerStat[]>
     .slice(0, limit)
 }
 
-
-
 export async function getDevices(days = 7): Promise<DeviceStat[]> {
   const supabase = await createClient()
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -582,7 +604,10 @@ export async function getDevices(days = 7): Promise<DeviceStat[]> {
     .select('device_type')
     .gte('occurred_at', since)
     .limit(10000)
-  const data = requireSuccessfulQuery(result, 'تعذر تحميل إحصائيات الأجهزة. حاول إعادة تحميل الصفحة.')
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر تحميل إحصائيات الأجهزة. حاول إعادة تحميل الصفحة.',
+  )
 
   const counts = new Map<string, number>()
   for (const row of data ?? []) {
@@ -594,8 +619,6 @@ export async function getDevices(days = 7): Promise<DeviceStat[]> {
     .map(([device, count]) => ({ device, count }))
     .sort((a, b) => b.count - a.count)
 }
-
-
 
 // ═══════════════════════════════════════════════════════════
 // Admin — Reports
@@ -621,7 +644,9 @@ export async function getReports(status: string = 'open'): Promise<ReportRow[]> 
   const adminProfiles = await createAdminServiceClient()
   let q = supabase
     .from('reports')
-    .select('id, reporter_id, entity_type, entity_id, reason, note, status, admin_note, reviewed_by, reviewed_at, created_at')
+    .select(
+      'id, reporter_id, entity_type, entity_id, reason, note, status, admin_note, reviewed_by, reviewed_at, created_at',
+    )
     .order('created_at', { ascending: false })
     .limit(100)
 
@@ -630,10 +655,7 @@ export async function getReports(status: string = 'open'): Promise<ReportRow[]> 
 
   const reportsResult = await q
   const reports =
-    requireSuccessfulQuery(
-      reportsResult,
-      'تعذر تحميل البلاغات. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+    requireSuccessfulQuery(reportsResult, 'تعذر تحميل البلاغات. حاول إعادة تحميل الصفحة.') ?? []
   if (reports.length === 0) return []
 
   const reporterIds = [...new Set(reports.map((r) => r.reporter_id))]
@@ -731,7 +753,10 @@ export async function getDailyViews(days: number = 30): Promise<DailyView[]> {
     .select('occurred_at, visitor_id')
     .gte('occurred_at', since)
     .limit(50000)
-  const data = requireSuccessfulQuery(result, 'تعذر تحميل الزيارات اليومية. حاول إعادة تحميل الصفحة.')
+  const data = requireSuccessfulQuery(
+    result,
+    'تعذر تحميل الزيارات اليومية. حاول إعادة تحميل الصفحة.',
+  )
 
   const byDay = new Map<string, { count: number; visitors: Set<string> }>()
   for (const row of data ?? []) {
@@ -760,8 +785,6 @@ export async function getDailyViews(days: number = 30): Promise<DailyView[]> {
   return resultRows
 }
 
-
-
 // ═══════════════════════════════════════════════════════════
 // Admin — Period Delta (مقارنة بالفترة السابقة)
 // ═══════════════════════════════════════════════════════════
@@ -783,10 +806,26 @@ export async function getPeriodDelta(days: number = 7): Promise<PeriodDelta> {
   const prevStart = new Date(now - 2 * safeDays * 24 * 60 * 60 * 1000).toISOString()
 
   const [viewsCurrentResult, viewsPrevResult, currentRawResult, prevRawResult] = await Promise.all([
-    supabase.from('page_view_events').select('*', { count: 'exact', head: true }).gte('occurred_at', currentStart),
-    supabase.from('page_view_events').select('*', { count: 'exact', head: true }).gte('occurred_at', prevStart).lt('occurred_at', currentStart),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', currentStart).limit(20000),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', prevStart).lt('occurred_at', currentStart).limit(20000),
+    supabase
+      .from('page_view_events')
+      .select('*', { count: 'exact', head: true })
+      .gte('occurred_at', currentStart),
+    supabase
+      .from('page_view_events')
+      .select('*', { count: 'exact', head: true })
+      .gte('occurred_at', prevStart)
+      .lt('occurred_at', currentStart),
+    supabase
+      .from('page_view_events')
+      .select('visitor_id')
+      .gte('occurred_at', currentStart)
+      .limit(20000),
+    supabase
+      .from('page_view_events')
+      .select('visitor_id')
+      .gte('occurred_at', prevStart)
+      .lt('occurred_at', currentStart)
+      .limit(20000),
   ])
 
   const message = 'تعذر تحميل مقارنة فترات التحليلات. حاول إعادة تحميل الصفحة.'
@@ -801,12 +840,18 @@ export async function getPeriodDelta(days: number = 7): Promise<PeriodDelta> {
   const currentUniques = uniq(currentRaw)
   const previousUniques = uniq(prevRaw)
 
-  const deltaPct = previousCount === 0
-    ? (currentCount > 0 ? 100 : 0)
-    : Math.round(((currentCount - previousCount) / previousCount) * 100)
-  const uniquesDeltaPct = previousUniques === 0
-    ? (currentUniques > 0 ? 100 : 0)
-    : Math.round(((currentUniques - previousUniques) / previousUniques) * 100)
+  const deltaPct =
+    previousCount === 0
+      ? currentCount > 0
+        ? 100
+        : 0
+      : Math.round(((currentCount - previousCount) / previousCount) * 100)
+  const uniquesDeltaPct =
+    previousUniques === 0
+      ? currentUniques > 0
+        ? 100
+        : 0
+      : Math.round(((currentUniques - previousUniques) / previousUniques) * 100)
 
   return {
     viewsCurrent: currentCount,
@@ -817,8 +862,6 @@ export async function getPeriodDelta(days: number = 7): Promise<PeriodDelta> {
     uniquesDeltaPct,
   }
 }
-
-
 
 // ═══════════════════════════════════════════════════════════
 // Admin — Audit Stats
@@ -840,9 +883,19 @@ export async function getAuditStats(): Promise<AuditStats> {
 
   const [totalResult, todayResult, thisWeekResult, uniqueResult] = await Promise.all([
     supabase.from('audit_logs').select('*', { count: 'exact', head: true }),
-    supabase.from('audit_logs').select('*', { count: 'exact', head: true }).gte('created_at', todayStart),
-    supabase.from('audit_logs').select('*', { count: 'exact', head: true }).gte('created_at', weekStart),
-    supabase.from('audit_logs').select('action, actor_user_id').gte('created_at', weekStart).limit(2000),
+    supabase
+      .from('audit_logs')
+      .select('*', { count: 'exact', head: true })
+      .gte('created_at', todayStart),
+    supabase
+      .from('audit_logs')
+      .select('*', { count: 'exact', head: true })
+      .gte('created_at', weekStart),
+    supabase
+      .from('audit_logs')
+      .select('action, actor_user_id')
+      .gte('created_at', weekStart)
+      .limit(2000),
   ])
 
   const message = 'تعذر تحميل إحصائيات سجل التدقيق. حاول إعادة تحميل الصفحة.'
