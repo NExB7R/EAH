@@ -137,3 +137,10 @@
 .compact {
   padding-top: 8px;
 }
+
+/* اللوجو مايدخلش تحت الشريط العلوي */
+@media (max-width: 640px) {
+  .header:not(.compact) {
+    padding-top: calc(80px + env(safe-area-inset-top));
+  }
+}
