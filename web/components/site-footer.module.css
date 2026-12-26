@@ -3,12 +3,10 @@
 
 .footer {
   position: relative;
-  margin-top: 12px;
-  padding: 0 0 calc(32px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border-purple-soft);
-  background:
-    radial-gradient(ellipse 70% 28% at 50% 0%, rgba(168, 85, 247, 0.08), transparent 72%),
-    linear-gradient(180deg, rgba(15, 9, 24, 0.72), var(--bg-base) 45%);
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .glow {
@@ -17,9 +15,10 @@
   z-index: 0;
   display: block;
   pointer-events: none;
+  opacity: 0.42;
   background:
-    radial-gradient(ellipse 34% 20% at 12% 12%, rgba(232, 199, 154, 0.045), transparent 75%),
-    radial-gradient(ellipse 44% 26% at 88% 0%, rgba(168, 85, 247, 0.075), transparent 76%);
+    radial-gradient(ellipse 36% 22% at 12% 10%, var(--gold-06), transparent 76%),
+    radial-gradient(ellipse 44% 24% at 88% 0%, var(--purple-2-08), transparent 78%);
 }
 
 .heroWrap {
@@ -34,7 +33,7 @@
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  padding-inline: clamp(16px, 3vw, 28px);
+  padding: 0 clamp(16px, 3vw, 28px) clamp(22px, 3vw, 36px);
 }
 
 /* Contact channels */
@@ -48,7 +47,7 @@
 .card {
   display: flex;
   min-width: 0;
-  min-height: 82px;
+  min-height: 88px;
   align-items: center;
   gap: 12px;
   padding: 14px 15px;
@@ -57,6 +56,7 @@
   background: var(--surface-gradient-soft);
   color: inherit;
   text-decoration: none;
+  box-shadow: inset 0 1px 0 var(--purple-2-06);
   transition:
     border-color 180ms var(--ease),
     background 180ms var(--ease),
@@ -66,7 +66,7 @@
 .card:hover {
   border-color: var(--border-gold-soft);
   background: var(--surface-gradient-strong);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-base), inset 0 1px 0 var(--gold-06);
 }
 
 .card:focus-visible {
@@ -487,7 +487,7 @@
   overflow: hidden;
   border: 1px solid var(--border-purple-soft);
   border-radius: var(--radius-14);
-  background: rgba(16, 10, 27, 0.48);
+  background: var(--surface-gradient-soft);
 }
 
 .mobileGroupSummary {
@@ -584,47 +584,7 @@
 }
 
 
-/* 2027 refinement: keep the footer connected to the page surface and isolate brand/legal sign-off. */
-.footer {
-  margin-top: 8px;
-  padding-bottom: 0;
-  border-top: 0;
-  background: transparent;
-}
-
-.glow {
-  opacity: 0.42;
-  background:
-    radial-gradient(ellipse 36% 22% at 12% 10%, var(--gold-06), transparent 76%),
-    radial-gradient(ellipse 44% 24% at 88% 0%, var(--purple-2-08), transparent 78%);
-}
-
-.container {
-  padding-bottom: clamp(22px, 3vw, 36px);
-}
-
-.card {
-  min-height: 88px;
-  background: var(--surface-gradient-soft);
-  border-color: var(--border-purple-soft);
-  box-shadow: inset 0 1px 0 var(--purple-2-06);
-}
-
-.card:hover {
-  border-color: var(--border-gold-soft);
-  background: var(--surface-gradient-strong);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--gold-06);
-}
-
-.columns {
-  border-block-color: var(--border-purple-soft);
-}
-
-.mobileGroup {
-  background: var(--surface-gradient-soft);
-  border-color: var(--border-purple-soft);
-}
-
+/* Dedicated identity/legal band beneath the navigation footer. */
 .brandBar {
   position: relative;
   width: 100%;
