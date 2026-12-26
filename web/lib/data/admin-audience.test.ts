@@ -89,8 +89,8 @@ describe('admin audience data access', () => {
     const roleReads = records.filter((record) => record.table === 'user_roles')
     expect(roleReads).toHaveLength(2)
     expect(roleReads.map((record) => record.selectArgs[0])).toEqual(['user_id', 'user_id'])
-    expect(roleReads[0].filters).toContainEqual({ method: 'eq', args: ['role', 'customer'] })
-    expect(roleReads[1].filters).toContainEqual({ method: 'eq', args: ['role', 'merchant'] })
+    expect(roleReads[0]?.filters).toContainEqual({ method: 'eq', args: ['role', 'customer'] })
+    expect(roleReads[1]?.filters).toContainEqual({ method: 'eq', args: ['role', 'merchant'] })
   })
 
   it('resolves broadcast recipient IDs from all matching roles through the verified service client', async () => {
@@ -109,7 +109,7 @@ describe('admin audience data access', () => {
     expect(createAdminServiceClientMock).toHaveBeenCalledOnce()
     expect(createClientMock).not.toHaveBeenCalled()
     expect(from).toHaveBeenCalledWith('user_roles')
-    expect(records[0].selectArgs[0]).toBe('user_id')
-    expect(records[0].filters).toContainEqual({ method: 'eq', args: ['role', 'customer'] })
+    expect(records[0]?.selectArgs[0]).toBe('user_id')
+    expect(records[0]?.filters).toContainEqual({ method: 'eq', args: ['role', 'customer'] })
   })
 })
