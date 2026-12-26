@@ -23,7 +23,7 @@ export async function approveBusinessType(businessId: string): Promise<Result> {
   const parsed = idSchema.safeParse(businessId)
   if (!parsed.success) return { ok: false, error: 'معرّف غير صالح' }
 
-  const { data: business, error } = await adminDb
+  const { data: business, error } = await ctx.supabase
     .from('businesses')
     .update({
       business_type_status: 'approved',
