@@ -28,7 +28,7 @@ export async function getAccountPointsBalance(
       throw new Error(ACCOUNT_POINTS_ERROR)
     }
 
-    const result = await createServiceClient().rpc('get_user_points', {
+    const result = await createServiceClient().rpc('get_user_points' as never, {
       p_user: user.id,
     })
     return requireSuccessfulQuery(result, ACCOUNT_POINTS_ERROR) ?? 0
