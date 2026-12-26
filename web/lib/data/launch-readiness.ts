@@ -108,7 +108,7 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       category: 'محتوى',
       label: 'تقييمات معتمدة',
       status: n === null || n === 0 ? 'warning' : 'ready',
-      detail: n === null ? 'تعذر التحقق من عدد التقييمات المعتمدة' : n > 0 ? `${n} تقييم` : 'مفيش تقييمات — المستخدمين الجدد هيشوفوا نشاط بدون مراجعات',
+      detail: n === null ? 'تعذر التحقق من عدد التقييمات المعتمدة' : n > 0 ? `${n} تقييم` : 'مفيش تقييمات — المستخدم الجديد هيشوف نشاط من غير مراجعات',
       weight: 2,
     })
   } catch {
@@ -149,7 +149,7 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       category: 'مستخدمين',
       label: 'حسابات أصحاب الأنشطة',
       status: n === null ? 'warning' : n >= 1 ? 'ready' : 'warning',
-      detail: n === null ? 'تعذر التحقق من عدد حسابات أصحاب الأنشطة' : n >= 1 ? `${n} صاحب نشاط` : 'مفيش أصحاب الأنشطة مسجلين',
+      detail: n === null ? 'تعذر التحقق من عدد حسابات أصحاب الأنشطة' : n >= 1 ? `${n} حساب لصاحب نشاط` : 'مفيش أصحاب أنشطة مسجلين',
       weight: 2,
     })
   } catch {

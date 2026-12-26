@@ -259,7 +259,7 @@ function SlideCover() {
       <p className={styles.coverText}>
         منصة اكتشاف محلية مصرية
         <br />
-        مجانية للمستخدم · بدون عمولة على صاحب النشاط
+        مجانية للمستخدمين · بدون عمولة على صاحب النشاط
       </p>
     </div>
   )
@@ -275,7 +275,7 @@ function SlideProblem() {
       <div className={styles.trioGrid}>
         <TrioCard num="01" title="مفيش دليل موحد" text="كل نشاط في حتة — مفيش مكان يجمعهم." />
         <TrioCard num="02" title="تقييمات مبعترة" text="مفيش طريقة موثوقة تعرف منها الكويس." />
-        <TrioCard num="03" title="أصحاب الأنشطة محتاجين ظهور" text="محتاجين يوصلوا للمستخدمن — بدون عمولات." />
+        <TrioCard num="03" title="أصحاب الأنشطة محتاجين ظهور" text="محتاجين يوصلوا للمستخدمين — بدون عمولات." />
       </div>
     </div>
   )
@@ -295,7 +295,7 @@ function SlideIdea() {
             <CheckCircleIcon size={22} />
           </span>
           <div>
-            <strong className={styles.ideaStrong}>مجانية للمستخدم</strong>
+            <strong className={styles.ideaStrong}>مجانية للمستخدمين</strong>
             <p className={styles.ideaText}>صفر رسوم · صفر اشتراكات</p>
           </div>
         </div>
@@ -356,7 +356,7 @@ function SlideSolution() {
 function SlideCustomer() {
   return (
     <div className={styles.slide}>
-      <span className={`${styles.slideBadge} ${styles.badgePurple}`}>للمستخدم</span>
+      <span className={`${styles.slideBadge} ${styles.badgePurple}`}>للمستخدمين</span>
       <h2 className={styles.slideTitle}>مجاناً 100%</h2>
       <div className={styles.iconGrid}>
         <IconTile Icon={SearchIcon} label="بحث ذكي" />

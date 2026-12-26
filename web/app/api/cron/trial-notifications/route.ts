@@ -152,7 +152,7 @@ export async function GET(req: Request) {
     const supabase = createServiceClient()
     const now = new Date()
 
-    // 1) Downgrade أصحاب الأنشطةب المنتهية أولاً
+    // 1) Downgrade حسابات أصحاب الأنشطة المنتهية أولًا
     const expiry = await expireDueSubscriptions(supabase, now)
 
     // 2) إشعارات الـ milestones للتجارب النشطة

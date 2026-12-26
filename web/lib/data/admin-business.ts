@@ -294,7 +294,7 @@ export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerCandida
     console.error('[admin-business] failed to load owner roles:', roleError.message)
     return {
       owners: [],
-      error: 'تعذر تحميل حسابات المستخدم وصاحب النشاط للربط. تقدر تكمل بدون مالك أو تعيد المحاولة.',
+      error: 'تعذر تحميل حسابات المستخدمين وأصحاب الأنشطة للربط. تقدر تكمل بدون مالك أو تعيد المحاولة.',
     }
   }
 

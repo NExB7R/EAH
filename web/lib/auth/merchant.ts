@@ -20,7 +20,7 @@ export async function requireMerchantBusiness() {
       return { ok: false as const, error: 'تعذر التحقق من تسجيل الدخول' }
     }
     if (!user || user.is_anonymous) {
-      return { ok: false as const, error: 'لازم تسجل دخول بحساب صاحب نشاط' }
+      return { ok: false as const, error: 'لازم تسجل دخول بحساب صاحب النشاط' }
     }
 
     const [roleResult, businessResult] = await Promise.all([

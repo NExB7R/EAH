@@ -55,12 +55,12 @@ export default function OptionsStep({
                 onChange={(e) => update({ owner_user_id: e.target.value })}
                 className={styles.input}
               >
-                <option value="">— بدون حساب صاحب نشاط مرتبط —</option>
+                <option value="">— بدون حساب مرتبط —</option>
                 {owners.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.display_name}
                     {o.phone ? ` — ${o.phone}` : ''}
-                    {o.role === 'merchant' ? ' — صاحب نشاط' : ' — مستخدم'}
+                    {o.role === 'merchant' ? ' — صاحب النشاط' : ' — المستخدم'}
                   </option>
                 ))}
               </select>
@@ -71,7 +71,7 @@ export default function OptionsStep({
             </label>
             {owners.length === 0 && (
               <p className={styles.gpsHint}>
-                لا توجد حسابات مستخدمين أو أصحاب أنشطة متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من غير صاحب نشاط
+                لا توجد حسابات مستخدمين أو أصحاب أنشطة متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من غير حساب مرتبط
                 مرتبط، وتربطه لاحقًا من الإدارة.
               </p>
             )}

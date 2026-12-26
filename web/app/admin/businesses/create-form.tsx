@@ -136,7 +136,7 @@ export default function CreateForm({ owners }: { owners: BusinessOwnerOption[] }
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="owner_profile_id">
-          صاحب النشاط المرتبط بالنشاط
+          صاحب النشاط
         </label>
         <select
           id="owner_profile_id"
@@ -144,7 +144,7 @@ export default function CreateForm({ owners }: { owners: BusinessOwnerOption[] }
           className={styles.select}
           defaultValue=""
         >
-          <option value="">بدون صاحب نشاط مرتبط</option>
+          <option value="">بدون حساب مرتبط</option>
           {owners.map((o) => (
             <option key={o.id} value={o.id}>
               {o.display_name} {o.phone ? `— ${o.phone}` : ''}
@@ -152,7 +152,7 @@ export default function CreateForm({ owners }: { owners: BusinessOwnerOption[] }
           ))}
         </select>
         <span className={styles.hint}>
-          اختيار صاحب النشاط المرتبط اختياري. يمكن نشر النشاط دون ربط حساب صاحب نشاط، ثم ربطه لاحقًا من لوحة الإدارة.
+          اختيار صاحب النشاط المرتبط اختياري. يمكن نشر النشاط دون ربط حساب صاحب النشاط، ثم ربطه لاحقًا من لوحة الإدارة.
         </span>
       </div>
 

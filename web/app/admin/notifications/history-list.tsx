@@ -19,7 +19,7 @@ export type HistoryItem = {
 
 const AUDIENCE_LABEL: Record<string, string> = {
   all: 'الكل',
-  customers: 'المستخدمين',
+  customers: 'المستخدمون',
   merchants: 'أصحاب الأنشطة',
   verified: 'الموثّقون',
   premium: 'مميز',

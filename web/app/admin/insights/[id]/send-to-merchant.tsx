@@ -34,7 +34,7 @@ export default function SendToMerchant({ insightId }: Props) {
       onClick={send}
       disabled={pending || state === 'ok'}
       className={styles.btn}
-      title={error ?? 'إرسال إشعار لصاحب النشاط المرتبط بالنشاط'}
+      title={error ?? 'إرسال إشعار لصاحب النشاط'}
     >
       {state === 'ok' ? (
         <>
@@ -49,7 +49,7 @@ export default function SendToMerchant({ insightId }: Props) {
       ) : (
         <>
           <BellIcon size={13} />
-          <span>{pending ? '…' : 'إرسال لصاحب النشاط المرتبط بالنشاط'}</span>
+          <span>{pending ? '…' : 'إرسال لصاحب النشاط'}</span>
         </>
       )}
     </button>

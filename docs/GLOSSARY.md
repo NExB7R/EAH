@@ -109,13 +109,13 @@ Next.js Proxy (proxy.ts)
 ## أدوار
 
 customer
-- مستخدم عادي
+- المستخدم
 
 merchant
-- صاحب نشاط
+- صاحب النشاط
 
 super_admin
-- أدمن (فيه مفيش admin عادي)
+- الأدمن (فيه مفيش admin عادي)
 
 ---
 

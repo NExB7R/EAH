@@ -64,7 +64,7 @@ export async function enableOrders(
     return { ok: false, error: 'تعذر التحقق من دور مالك النشاط؛ لم يتم تفعيل استقبال الطلبات.' }
   }
   if (!isMerchantOrderOwnerRole(ownerRole?.role)) {
-    return { ok: false, error: 'لا يمكن تفعيل الطلبات قبل ربط النشاط بحساب صاحب نشاط مؤهل.' }
+    return { ok: false, error: 'لا يمكن تفعيل الطلبات قبل ربط النشاط بحساب صاحب النشاط المؤهل.' }
   }
 
   const { data: activeBranches, error: branchError } = await adminDb

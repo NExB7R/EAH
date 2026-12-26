@@ -65,7 +65,7 @@ const ADDITIONAL_PUBLIC_PAGES = [
   { path: '/trust', expectedContent: /معلومات مبنية على/ },
   { path: '/find', expectedHeading: 'ابحث برقم' },
   { path: '/contact', expectedContent: /إحنا هنا عشان نساعدك/ },
-  { path: '/advertise', expectedContent: /خلّي نشاطك أقرب للمشترين/ },
+  { path: '/advertise', expectedContent: /خلّي نشاطك أقرب للمستخدمين/ },
   { path: '/pricing', expectedContent: /ابدأ بنشاطك/ },
   { path: '/explore', expectedContent: /تعذّر تحميل الدليل/ },
   { path: '/featured', expectedContent: /تعذّر تحميل الأنشطة المميزة/ },

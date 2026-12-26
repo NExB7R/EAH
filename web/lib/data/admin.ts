@@ -313,7 +313,7 @@ export async function getAudienceCounts(): Promise<AudienceCount[]> {
 
   return [
     { type: 'all', label: 'كل المستخدمين', count: allResult.count ?? 0 },
-    { type: 'customers', label: 'المستخدمين', count: customersResult.count ?? 0 },
+    { type: 'customers', label: 'المستخدمون', count: customersResult.count ?? 0 },
     { type: 'merchants', label: 'أصحاب الأنشطة', count: merchantsResult.count ?? 0 },
     { type: 'verified', label: 'الموثقين', count: verifiedResult.count ?? 0 },
     { type: 'premium', label: 'المميزين', count: premiumResult.count ?? 0 },

@@ -43,12 +43,12 @@ export default async function QrPage() {
     <div>
       <AccountPageHeader
         title="رمز الاستجابة السريعة للنشاط"
-        description="حمّل الكود واطبعه — المستخدمين يمسحوه ويفتحوا صفحتك فورًا"
+        description="حمّل الكود واطبعه — أي شخص يمسحه هتفتح له صفحة نشاطك فورًا"
       />
 
       <section className={styles.hero}>
         <p className={styles.hint}>
-          حط الكود على: واجهة المحل، المنيو، السيارات، أو أي حتة يشوفها المستخدمين.
+          حط الكود على: واجهة المحل، المنيو، السيارات، أو أي مكان يقدر الناس يشوفوا الكود فيه.
         </p>
       </section>
 

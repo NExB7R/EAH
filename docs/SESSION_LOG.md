@@ -1787,3 +1787,10 @@ Admin list:
 - لم تتغير مفاتيح الأدوار `super_admin` / `merchant` / `customer`، ولا قيم قاعدة البيانات، أو مسارات `/merchant`، أو أسماء حقول/API؛ لا حاجة إلى migration أو تغيير صلاحيات لهذا القرار.
 - المرجع الدائم: `docs/PRODUCT_LANGUAGE.md`. هذا القرار يحل محل التسميات الواردة في السجلات التاريخية الأقدم دون إعادة كتابة التاريخ.
 - لم تُنشأ حسابات أو بيانات QA، ولم تُجرَ أي عمليات على Production أو قاعدة البيانات أو النشر.
+
+
+## 2026-12-26 — مراجعة لغوية وتشخيص Public UI Smoke
+- أُجريت مراجعة يدوية بعد التوحيد الأول؛ تم إصلاح صيغ الجمع، وحروف الجر، والتكرار في رسائل المساعدة والشروط وإدارة النشاط والطلبات والإعلانات والتنبيهات.
+- فشل Public UI Smoke الأول [51890973965](https://github.com/NExB7R/EAH/actions/runs/51890973965) في اختبار واحد فقط: توقع صفحة `/advertise` ظل يبحث عن «المشترين» بعد اعتماد «المستخدمين». نجحت الاختبارات الـ23 الأخرى. تم تحديث assertion في `.github/eah-public-no-db.spec.ts` ليطابق نص المنتج المعتمد؛ يجب التحقق من إعادة تشغيله على رأس `main` النهائي.
+- Quality Gate [51890974003](https://github.com/NExB7R/EAH/actions/runs/51890974003)، CodeQL [51890973910](https://github.com/NExB7R/EAH/actions/runs/51890973910)، Invariants [51890973974](https://github.com/NExB7R/EAH/actions/runs/51890973974)، Context Map [51890974000](https://github.com/NExB7R/EAH/actions/runs/51890974000)، وFull Git History Secret Scan [51890974025](https://github.com/NExB7R/EAH/actions/runs/51890974025) نجحت على الـcommit الأول. إعادة الفحص مطلوبة بعد التصحيحات.
+- لم يحدث أي تغيير في السلوك أو المفاتيح أو الصلاحيات أو قاعدة البيانات. QA DB companion ما زال NOT RUN وRLS/pgTAP SKIPPED. لم يحدث أي Deploy أو تغيير إنتاجي.

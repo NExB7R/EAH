@@ -225,7 +225,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
 
   return (
     <div>
-      <AccountPageHeader title="المستخدمين" description={`${users.length} مستخدم`} />
+      <AccountPageHeader title="المستخدمون" description={`${users.length} مستخدم`} />
 
       {/* Tabs */}
       <nav className={styles.tabs} aria-label="تصفية المستخدمين">

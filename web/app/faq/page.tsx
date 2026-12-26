@@ -7,8 +7,8 @@ import styles from './faq.module.css'
 
 export const metadata: Metadata = {
   title: 'الأسئلة الشائعة',
-  description: 'أسئلة متكررة عن EAH — للمستخدم وصاحب النشاط',
-  ...buildPublicPageSocialMetadata('/faq', 'الأسئلة الشائعة', 'أسئلة متكررة عن EAH — للمستخدم وصاحب النشاط'),
+  description: 'أسئلة متكررة عن EAH — للمستخدمين وأصحاب الأنشطة',
+  ...buildPublicPageSocialMetadata('/faq', 'الأسئلة الشائعة', 'أسئلة متكررة عن EAH — للمستخدمين وأصحاب الأنشطة'),
 }
 
 export const revalidate = 3600
@@ -36,7 +36,7 @@ const CUSTOMER_FAQ: QA[] = [
   },
   {
     q: 'الرقم بيبان لأي حد؟',
-    a: 'لا. رقمك محفوظ ومش بيظهر لأي حد — لا أصحاب الأنشطة ولا مستخدمن آخرين. صاحب النشاط المرتبط بالنشاط يشوف إحصائيات الاتصال بس (كم واحد اتصل).',
+    a: 'لا. رقمك محفوظ ومش بيظهر للناس. وصاحب النشاط المرتبط بيشوف إحصائيات الاتصال فقط، زي عدد مرات الاتصال.',
   },
   {
     q: 'إزاي أفعّل الإشعارات؟',
@@ -80,7 +80,7 @@ const MERCHANT_FAQ: QA[] = [
   },
   {
     q: 'إيه فايدة المساعد الذكي؟',
-    a: 'بتحلل نشاطك، بتديك توصيات (إيه الأوقات اللي بيجي فيها مستخدمن أكتر، إيه اللي ينقصك)، وتقارير قابلة للطباعة.',
+    a: 'بتحلل نشاطك، بتديك توصيات (إيه الأوقات اللي بيجي فيها مستخدمين أكتر، إيه اللي ينقصك)، وتقارير قابلة للطباعة.',
     link: { href: '/merchant/insights', label: 'جربه' },
   },
   {
@@ -121,7 +121,7 @@ const GENERAL_FAQ: QA[] = [
 
 const CATEGORIES = [
   { key: 'customer', title: 'للمستخدمين', Icon: UserIcon, items: CUSTOMER_FAQ, tone: 'purple' },
-  { key: 'merchant', title: 'للصاحب نشاط', Icon: StoreIcon, items: MERCHANT_FAQ, tone: 'gold' },
+  { key: 'merchant', title: 'لأصحاب الأنشطة', Icon: StoreIcon, items: MERCHANT_FAQ, tone: 'gold' },
   { key: 'general', title: 'عام', Icon: ShieldCheckIcon, items: GENERAL_FAQ, tone: 'teal' },
 ] as const
 
@@ -138,7 +138,7 @@ export default function FaqPage() {
           </span>
           <h1 className={styles.introTitle}>كل اللي محتاج تعرفه عن EAH</h1>
           <p className={styles.introText}>
-            جمّعنا هنا الأسئلة الأكثر شيوعاً — للمستخدم، وصاحب النشاط، وأسئلة عامة.
+            جمّعنا هنا الأسئلة الأكثر شيوعاً — للمستخدمين وأصحاب الأنشطة، وأسئلة عامة.
           </p>
         </section>
 

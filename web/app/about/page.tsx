@@ -27,14 +27,14 @@ import styles from './about.module.css'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — About / Pitch
-//   • بيتش كامل للمنصة (للمستخدم + للصاحب نشاط)
+//   • بيتش كامل للمنصة (للمستخدمين + لأصحاب الأنشطة)
 //   • صفر JS — Server Component
 // ═══════════════════════════════════════════════════════════
 
 export const metadata: Metadata = {
   title: 'من نحن',
-  description: 'EAH — منصة اكتشاف محلية مصرية. مجانية للمستخدم، بدون عمولة على صاحب النشاط.',
-  ...buildPublicPageSocialMetadata('/about', 'من نحن', 'EAH — منصة اكتشاف محلية مصرية. مجانية للمستخدم، بدون عمولة على صاحب النشاط.'),
+  description: 'EAH — منصة اكتشاف محلية مصرية. مجانية للمستخدمين، بدون عمولة على أصحاب الأنشطة.',
+  ...buildPublicPageSocialMetadata('/about', 'من نحن', 'EAH — منصة اكتشاف محلية مصرية. مجانية للمستخدمين، بدون عمولة على أصحاب الأنشطة.'),
 }
 
 export default async function AboutPage() {
@@ -203,11 +203,11 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* ═══ 5. للصاحب نشاط ═══ */}
+      {/* ═══ 5. لأصحاب الأنشطة ═══ */}
       <section className={styles.section}>
         <div className={styles.container}>
           <header className={styles.sectionHeader}>
-            <span className={`${styles.sectionBadge} ${styles.badgeGold}`}>للصاحب نشاط</span>
+            <span className={`${styles.sectionBadge} ${styles.badgeGold}`}>لأصحاب الأنشطة</span>
             <h2 className={styles.sectionTitle}>ظهور مجاني. بدون عمولة.</h2>
             <p className={styles.sectionText}>سجّل نشاطك في 5 دقايق. مش بناخد أي نسبة من طلباتك.</p>
           </header>
@@ -243,7 +243,7 @@ export default async function AboutPage() {
               title="شارة الثقة"
               text="كل ما تتفاعل، تترقّى في التصنيف."
             />
-            <FeatureCard Icon={GiftIcon} title="عروض وقسائم" text="اعمل عروض لجذب مستخدمن جدد." />
+            <FeatureCard Icon={GiftIcon} title="عروض وقسائم" text="اعمل عروض لجذب مستخدمين جدد." />
             <FeatureCard
               Icon={CrownGoldIcon}
               title="ترقيات اختيارية"
@@ -271,7 +271,7 @@ export default async function AboutPage() {
               num={publishedCount === null ? '—' : String(publishedCount)}
               label={publishedCount === null ? 'عدد الأنشطة غير متاح' : 'نشاط منشور'}
             />
-            <StatCard num="100%" label="مجاني للمستخدم" />
+            <StatCard num="100%" label="مجاني للمستخدمين" />
             <StatCard num="0%" label="عمولة على صاحب النشاط" />
             <StatCard num="24/7" label="متاح دايماً" />
           </div>

@@ -77,7 +77,7 @@ export default async function AdvertisePage() {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <h1 className={styles.heroTitle}>
-            خلّي نشاطك أقرب للمستخدمن في منطقتك
+            خلّي نشاطك أقرب للمستخدمين في منطقتك
             <span className={styles.accent}> مع EAH</span>
           </h1>
           <p className={styles.heroDesc}>
@@ -211,7 +211,7 @@ export default async function AdvertisePage() {
           <div className={styles.noteBody}>
             <h3 className={styles.noteTitle}>مهم تعرف قبل الحجز</h3>
             <ul className={styles.rulesList}>
-              <li>لازم يكون عندك حساب صاحب نشاط ونشاط مرتبط بحسابك على المنصة.</li>
+              <li>لازم يكون عندك حساب صاحب النشاط ونشاط مرتبط بحسابك على المنصة.</li>
               <li>السعر الأسبوعي هو السعر الأساسي المعتمد؛ أي مدة أخرى لا تظهر إلا بعد اعتماد سعرها.</li>
               <li>تأكيد الدفع يتم يدويًا من الإدارة؛ لا يوجد دفع إلكتروني أو تجديد تلقائي حاليًا.</li>
               <li>لا نعرض عدد مشاهدات أو نقرات أو CTR؛ قياس أداء الإعلانات لم يُفعّل بعد.</li>

@@ -663,7 +663,7 @@ export async function createBusiness(formData: FormData): Promise<Result> {
       return {
         ok: false,
         error:
-          'تعذّر تفعيل الحساب المرتبط بالنشاط كصاحب نشاط، وتم إلغاء إنشاء النشاط. حاول مرة أخرى أو راجع صلاحيات النظام.',
+          'تعذّر تفعيل الحساب المرتبط بالنشاط كصاحب النشاط، وتم إلغاء إنشاء النشاط. حاول مرة أخرى أو راجع صلاحيات النظام.',
       }
     }
   }
@@ -784,7 +784,7 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات الإدارة غير متاحة مؤقتًا — حاول تاني' }
   if (!(await isAtomicSubscriptionRuntimeReady())) {
-    return { ok: false, error: 'تفعيل أصحاب الأنشطةب متوقف حتى تثبيت مسار الاشتراكات الذري الآمن.' }
+    return { ok: false, error: 'تفعيل ربط حسابات أصحاب الأنشطة متوقف حتى تثبيت مسار الاشتراكات الآمن.' }
   }
 
   const { data: biz, error: businessError } = await admin
@@ -799,7 +799,7 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
     return { ok: false, error: 'انشر النشاط بعد اعتماده قبل بدء التجربة المجانية.' }
   }
   if (!biz.owner_profile_id) {
-    return { ok: false, error: 'اربط النشاط بحساب صاحب نشاط أولاً قبل بدء التجربة.' }
+    return { ok: false, error: 'اربط النشاط بحساب صاحب النشاط أولًا قبل بدء التجربة.' }
   }
 
   const { data: ownerRole, error: ownerRoleError } = await admin
@@ -1065,7 +1065,7 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
     return {
       ok: false,
       error:
-        'تم إيقاف زر الطلب لحماية النشاط، لكن تعذر حفظ إعداداته. لم يتغير ربط صاحب النشاط المرتبط؛ راجع الإعدادات وحاول تاني.',
+        'تم إيقاف زر الطلب لحماية النشاط، لكن تعذر حفظ إعداداته. لم يتغير ربط حساب صاحب النشاط المرتبط؛ راجع الإعدادات وحاول تاني.',
     }
   }
 
@@ -1163,7 +1163,7 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
 
       return {
         ok: false,
-        error: 'تعذّر تفعيل الحساب المرتبط بالنشاط كصاحب نشاط، وتم التراجع عن الربط. حاول تاني.',
+        error: 'تعذّر تفعيل الحساب المرتبط بالنشاط كصاحب النشاط، وتم التراجع عن الربط. حاول تاني.',
       }
     }
   }
@@ -1225,7 +1225,7 @@ export async function unlinkBusinessOwner(businessId: string): Promise<Result> {
   }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
 
-  if (!biz.owner_profile_id) return { ok: false, error: 'النشاط غير مرتبط بحساب صاحب نشاط' }
+  if (!biz.owner_profile_id) return { ok: false, error: 'النشاط غير مرتبط بحساب صاحب النشاط' }
 
   // Unlinking must close both order flags before the activity becomes ownerless.
   const { error: closePublicOrdersError } = await admin

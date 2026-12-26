@@ -72,14 +72,14 @@ export default function OrderSettingsPanel({
             <h3 className={styles.panelTitle}>استلام الطلبات</h3>
             <p className={styles.panelSub}>
               {ownerMissing
-                ? 'اربط حساب صاحب نشاط لتفعيل الطلب الداخلي'
+                ? 'اربط حساب صاحب النشاط لتفعيل الطلب الداخلي'
                 : isEnabled
                   ? `مفعّل — الرد خلال ${settings?.deadline_minutes} دقايق`
                   : 'مش مفعّل'}
             </p>
           </div>
           <span className={`${styles.badge} ${isEnabled ? styles.badgeOn : styles.badgeOff}`}>
-            {isEnabled ? 'مفعّل' : ownerMissing ? 'يتطلب ربط صاحب النشاط' : 'موقوف'}
+            {isEnabled ? 'مفعّل' : ownerMissing ? 'يتطلب ربط حساب صاحب النشاط' : 'موقوف'}
           </span>
         </div>
 
@@ -87,7 +87,7 @@ export default function OrderSettingsPanel({
           <div className={styles.ownerNotice} role="status">
             <AlertIcon size={14} />
             <span>
-              النشاط يظل ظاهرًا للناس، لكن الطلب الداخلي يحتاج ربط حساب صاحب نشاط أولًا. قنوات الاتصال المباشر
+              النشاط يظل ظاهرًا للناس، لكن الطلب الداخلي يحتاج ربط حساب صاحب النشاط أولًا. قنوات الاتصال المباشر
               تظل منفصلة.
             </span>
           </div>
@@ -114,7 +114,7 @@ export default function OrderSettingsPanel({
           ) : ownerMissing ? (
             <button type="button" disabled className={styles.primaryBtn}>
               <CheckCircleIcon size={14} />
-              <span>اربط حساب صاحب نشاط أولًا</span>
+              <span>اربط حساب صاحب النشاط أولًا</span>
             </button>
           ) : (
             <button

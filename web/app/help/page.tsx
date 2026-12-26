@@ -24,8 +24,8 @@ import PointsGuide from '../account/points-guide/points-guide'
 
 export const metadata: Metadata = {
   title: 'المساعدة',
-  description: 'دليل استخدام EAH — للمستخدم وصاحب النشاط',
-  ...buildPublicPageSocialMetadata('/help', 'المساعدة', 'دليل استخدام EAH — للمستخدم وصاحب النشاط'),
+  description: 'دليل استخدام EAH — للمستخدمين وأصحاب الأنشطة',
+  ...buildPublicPageSocialMetadata('/help', 'المساعدة', 'دليل استخدام EAH — للمستخدمين وأصحاب الأنشطة'),
 }
 
 export const revalidate = 3600
@@ -47,7 +47,7 @@ const CUSTOMER_TOPICS: Topic[] = [
   {
     Icon: WhatsAppIcon,
     title: 'اطلب على واتساب',
-    body: 'افتح صفحة النشاط واضغط "اطلب على واتساب" — رسالة جاهزة بتوصل للصاحب نشاط مباشرة، بدون وسيط.',
+    body: 'افتح صفحة النشاط واضغط "اطلب على واتساب" — رسالة جاهزة بتوصل لصاحب النشاط مباشرة، بدون وسيط.',
   },
   {
     Icon: GiftIcon,
@@ -91,7 +91,7 @@ const MERCHANT_TOPICS: Topic[] = [
   {
     Icon: QrCodeIcon,
     title: 'رمز الاستجابة السريعة للنشاط',
-    body: 'حمّل الكود واطبعه — المستخدمين يمسحوه ويوصلوا لصفحتك في ثانية.',
+    body: 'حمّل الكود واطبعه — أي شخص يمسحه هتفتح له صفحة نشاطك فورًا.',
     link: { href: '/merchant/qr', label: 'رمز الاستجابة السريعة' },
   },
   {
@@ -151,7 +151,7 @@ export default async function HelpPage() {
           <div className={styles.sectionHead}>
             <span className={`${styles.sectionBadge} ${styles.badgeGold}`}>
               <StoreIcon size={12} />
-              للصاحب نشاط
+              لصاحب النشاط
             </span>
             <h2 className={styles.sectionTitle}>إزاي تنمّي نشاطك</h2>
           </div>
@@ -205,7 +205,7 @@ export default async function HelpPage() {
           <details className={styles.faqItem}>
             <summary>الرقم بيبان لأي حد؟</summary>
             <p>
-              لا. الرقم محمي — أي حد يشوف نشاطك لازم يكون مسجل. صاحب النشاط المرتبط بالنشاط يشوف إحصائيات الاتصال
+              لا. الرقم محمي — أي حد يشوف نشاطك لازم يكون مسجل. صاحب النشاط المرتبط بيشوف إحصائيات الاتصال
               بس.
             </p>
           </details>

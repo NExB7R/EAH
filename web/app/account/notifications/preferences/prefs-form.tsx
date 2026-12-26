@@ -31,7 +31,7 @@ const PREFS: Pref[] = [
   {
     key: 'review_reply',
     label: 'ردود على تقييماتي',
-    desc: 'لما صاحب النشاط المرتبط بالنشاط يرد على تقييمك',
+    desc: 'لما صاحب النشاط يرد على تقييمك',
     Icon: MessageCircleIcon,
     defaultOn: true,
   },
