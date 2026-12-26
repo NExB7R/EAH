@@ -1,0 +1,105 @@
+name: EAH isolated QA restore drill
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eah-qa-restore-drill
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type RESTORE-EAH-QA-ONLY to confirm an isolated backup restore drill
+        required: true
+        type: string
+
+jobs:
+  restore:
+    name: Restore QA export to disposable PostgreSQL 17 and compare
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'RESTORE-EAH-QA-ONLY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: eah-qa-backup
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Validate explicit confirmation and QA-only connection
+        env:
+          EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
+          EAH_QA_RESTORE_CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          if [[ "$EAH_QA_RESTORE_CONFIRMATION" != "RESTORE-EAH-QA-ONLY" ]]; then
+            echo "::error::Explicit restore-drill confirmation did not match."
+            exit 1
+          fi
+          if [[ -z "$EAH_QA_DATABASE_URL" ]]; then
+            echo "::error::The eah-qa-backup Environment must provide EAH_QA_DATABASE_URL."
+            exit 1
+          fi
+          echo "Manual confirmation and dedicated QA connection are present; the URL was not printed."
+
+      - name: Checkout main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.122.0
+
+      - name: Install PostgreSQL client
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y postgresql-client
+
+      - name: Prepare an isolated local Supabase work directory
+        run: |
+          set -euo pipefail
+          workdir="$RUNNER_TEMP/eah-qa-restore-work"
+          install -d -m 700 "$workdir/supabase"
+          cp web/supabase/config.toml "$workdir/supabase/config.toml"
+          test -s "$workdir/supabase/config.toml"
+          if [[ -e "$workdir/supabase/migrations" ]]; then
+            echo "::error::The disposable restore workdir must not contain application migrations."
+            exit 1
+          fi
+          echo "EAH_QA_RESTORE_WORKDIR=$workdir" >> "$GITHUB_ENV"
+          echo "Prepared temporary PostgreSQL 17 workdir without application migration files."
+
+      - name: Start disposable PostgreSQL 17
+        run: |
+          set -euo pipefail
+          supabase --workdir "$EAH_QA_RESTORE_WORKDIR" db start
+          supabase --workdir "$EAH_QA_RESTORE_WORKDIR" status --output env >/dev/null
+
+      - name: Restore QA backup, compare fingerprints and run read-only pgTAP
+        working-directory: web
+        env:
+          EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
+          EAH_QA_RESTORE_CONFIRMATION: ${{ inputs.confirmation }}
+        run: node scripts/restore-qa-drill.mjs
+
+      - name: Remove temporary database and plaintext backup files
+        if: always()
+        run: |
+          set +e
+          workdir="$RUNNER_TEMP/eah-qa-restore-work"
+          if [[ -d "$workdir/supabase" ]]; then
+            supabase --workdir "$workdir" stop --no-backup >/dev/null 2>&1
+          fi
+          rm -rf "$workdir"
+          rm -rf "$RUNNER_TEMP/eah-qa-restore-drill-backups"
+          echo "Disposable PostgreSQL and temporary plaintext backup directory removed."

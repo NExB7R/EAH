@@ -20,7 +20,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
-    "qa:test": "node --test scripts/qa-fixture-policy.test.mjs scripts/qa-fixtures.test.mjs scripts/qa-fixture-plan.test.mjs scripts/backup-prelaunch.test.mjs scripts/backup-qa.test.mjs scripts/seed-qa-accounts.disabled.test.mjs",
+    "qa:test": "node --test scripts/qa-fixture-policy.test.mjs scripts/qa-fixtures.test.mjs scripts/qa-fixture-plan.test.mjs scripts/backup-prelaunch.test.mjs scripts/backup-qa.test.mjs scripts/restore-qa-drill.test.mjs scripts/seed-qa-accounts.disabled.test.mjs",
     "qa:backup:prelaunch": "node scripts/backup-prelaunch.mjs",
     "qa:backup:isolated": "node scripts/backup-qa.mjs"
   },
