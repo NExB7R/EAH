@@ -37,7 +37,7 @@ function queryBuilder(table: string, result: QueryResult, records: QueryRecord[]
     record.selectArgs = args
     return builder
   })
-  for (const method of ['eq', 'not', 'is', 'in']) {
+  for (const method of ['eq', 'not', 'is', 'in', 'gt', 'order', 'limit']) {
     builder[method] = vi.fn((...args: unknown[]) => {
       record.filters.push({ method, args })
       return builder
@@ -112,4 +112,59 @@ describe('admin audience data access', () => {
     expect(records[0]?.selectArgs[0]).toBe('user_id')
     expect(records[0]?.filters).toContainEqual({ method: 'eq', args: ['role', 'customer'] })
   })
+  it('loads every recipient page instead of silently stopping at the API row limit', async () => {
+    const firstPage = Array.from({ length: 500 }, (_, index) => ({
+      user_id: `buyer-${String(index).padStart(3, '0')}`,
+    }))
+    const secondPage = [{ user_id: 'buyer-500' }]
+    const { from, records } = setup([
+      { table: 'user_roles', result: { data: firstPage, error: null } },
+      { table: 'user_roles', result: { data: secondPage, error: null } },
+    ])
+
+    const recipients = await getUserIdsForAudience('customers')
+
+    expect(recipients).toHaveLength(501)
+    expect(recipients[0]).toBe('buyer-000')
+    expect(recipients[500]).toBe('buyer-500')
+    expect(from).toHaveBeenCalledTimes(2)
+    expect(records[0]?.filters).toContainEqual({
+      method: 'order',
+      args: ['user_id', { ascending: true }],
+    })
+    expect(records[1]?.filters).toContainEqual({
+      method: 'gt',
+      args: ['user_id', 'buyer-499'],
+    })
+    expect(records[1]?.filters).toContainEqual({
+      method: 'limit',
+      args: [500],
+    })
+  })
+
+  it('paginates profile-based audiences with the stable profile ID cursor', async () => {
+    const { from, records } = setup([
+      {
+        table: 'profiles',
+        result: {
+          data: Array.from({ length: 500 }, (_, index) => ({
+            id: `profile-${String(index).padStart(3, '0')}`,
+          })),
+          error: null,
+        },
+      },
+      { table: 'profiles', result: { data: [{ id: 'profile-500' }], error: null } },
+    ])
+
+    const recipients = await getUserIdsForAudience('all')
+
+    expect(recipients).toHaveLength(501)
+    expect(recipients[500]).toBe('profile-500')
+    expect(from).toHaveBeenCalledTimes(2)
+    expect(records[1]?.filters).toContainEqual({
+      method: 'gt',
+      args: ['id', 'profile-499'],
+    })
+  })
+
 })
