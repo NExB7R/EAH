@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getAudienceCounts, getUserIdsForAudience } from './admin'
+import { getAdminFeaturedBusinesses, getAudienceCounts, getTopBusinesses, getUserIdsForAudience } from './admin'
 
 const { createClientMock, createAdminServiceClientMock } = vi.hoisted(() => ({
   createClientMock: vi.fn(),
@@ -37,7 +37,7 @@ function queryBuilder(table: string, result: QueryResult, records: QueryRecord[]
     record.selectArgs = args
     return builder
   })
-  for (const method of ['eq', 'not', 'is', 'in', 'gt', 'order', 'limit']) {
+  for (const method of ['eq', 'not', 'is', 'in', 'gt', 'gte', 'lt', 'order', 'limit', 'or']) {
     builder[method] = vi.fn((...args: unknown[]) => {
       record.filters.push({ method, args })
       return builder
@@ -164,6 +164,81 @@ describe('admin audience data access', () => {
     expect(records[1]?.filters).toContainEqual({
       method: 'gt',
       args: ['id', 'profile-499'],
+    })
+  })
+
+  it('loads restricted admin featured-business data only after the admin guard', async () => {
+    const featuredRow = {
+      id: 'business-1',
+      name: 'مطعم الاختبار',
+      slug: 'restaurant-1',
+      business_type: 'restaurant',
+      area: 'شبين القناطر',
+      cover_image_url: null,
+      is_published: true,
+      is_featured: true,
+      featured_pin: false,
+      featured_order: 1,
+      featured_until: null,
+      created_at: '2026-12-01T00:00:00.000Z',
+    }
+    const { from, records } = setup([
+      { table: 'businesses', result: { data: [featuredRow], error: null } },
+    ])
+
+    await expect(getAdminFeaturedBusinesses()).resolves.toEqual([featuredRow])
+
+    expect(createAdminServiceClientMock).toHaveBeenCalledOnce()
+    expect(createClientMock).not.toHaveBeenCalled()
+    expect(from).toHaveBeenCalledWith('businesses')
+    expect(records[0]?.filters).toContainEqual({
+      method: 'or',
+      args: ['is_featured.eq.true,is_published.eq.true'],
+    })
+  })
+
+  it('loads top-visited business details using the verified admin client and excludes QA/demo slugs', async () => {
+    const { from, records } = setup([
+      {
+        table: 'page_view_events',
+        result: {
+          data: [
+            { business_id: 'business-1' },
+            { business_id: 'business-1' },
+            { business_id: 'business-qa' },
+          ],
+          error: null,
+        },
+      },
+      {
+        table: 'businesses',
+        result: {
+          data: [{ id: 'business-1', name: 'مطعم حي', slug: 'local-restaurant' }],
+          error: null,
+        },
+      },
+    ])
+
+    await expect(getTopBusinesses(7, 10)).resolves.toEqual([
+      { id: 'business-1', name: 'مطعم حي', slug: 'local-restaurant', count: 2 },
+    ])
+
+    expect(createAdminServiceClientMock).toHaveBeenCalledOnce()
+    expect(createClientMock).not.toHaveBeenCalled()
+    expect(from).toHaveBeenNthCalledWith(1, 'page_view_events')
+    expect(from).toHaveBeenNthCalledWith(2, 'businesses')
+    const businessRead = records.find((record) => record.table === 'businesses')
+    expect(businessRead?.filters).toContainEqual({
+      method: 'not',
+      args: ['slug', 'ilike', 'demo-%'],
+    })
+    expect(businessRead?.filters).toContainEqual({
+      method: 'not',
+      args: ['slug', 'ilike', 'qa-test-%'],
+    })
+    expect(businessRead?.filters).toContainEqual({
+      method: 'not',
+      args: ['slug', 'ilike', 'eah-qa-test-%'],
     })
   })
 
