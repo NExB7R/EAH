@@ -64,7 +64,7 @@ Projects:
 - Preview environment metadata contains the QA project ref allow-list and QA Supabase URL/publishable-key entries. A Preview-targeted service-key entry exists, but its secret value and source were deliberately not decrypted; QA provenance/validity is not certified here.
 - The last inspected Preview deployment was READY but had no production target or public aliases. Runtime logs on the inspected Preview deployments showed admin KPI, account-summary, audience-count and business-count failures. The root causes identified in those reads are covered by PR #168; the fix has not been merged or deployed, so runtime remediation is not yet verified.
 - Vercel's official Terms restrict Hobby to personal/non-commercial use. EAH's planned marketing/subscription model is commercial; use a commercially eligible plan before public/commercial hosting. See [Vercel Terms of Service](https://vercel.com/legal/terms) and [Vercel plans](https://vercel.com/pricing).
-- Supabase Security Advisor reports leaked-password protection disabled. Confirm the project's eligible plan and enable it through the Auth settings when supported; no billing or Auth setting was changed by this review.
+- The Supabase organization `EAH` currently reports plan `free` for both Production and QA. Supabase documents leaked-password protection as Pro-plan-and-above only, so this Advisor warning cannot be cleared on the current plan. Once the owner approves a paid plan, enable it in Supabase Auth settings; no billing or Auth setting was changed by this review. See [Supabase password security](https://supabase.com/docs/guides/auth/password-security) and [Supabase pricing](https://supabase.com/pricing).
 
 ## 4. Owner actions and release order
 
