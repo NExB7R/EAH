@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { requireAdmin } from '@/lib/auth/admin'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { createNotification } from '@/lib/notifications/server'
 import { logAudit } from '@/lib/logging/audit'
 
@@ -21,7 +22,8 @@ export async function adminCancelOrder(orderId: string, reason: string): Promise
     .slice(0, 300)
   if (safeReason.length < 3) return { ok: false, error: 'اكتب سبب الإلغاء' }
 
-  const { data: order } = await ctx.supabase
+  const adminProfiles = await createAdminServiceClient()
+  const { data: order } = await adminProfiles
     .from('order_requests')
     .select('id, status, customer_profile_id, order_code, business:businesses(name)')
     .eq('id', orderId)
@@ -32,7 +34,7 @@ export async function adminCancelOrder(orderId: string, reason: string): Promise
     return { ok: false, error: 'الطلب مقفول' }
   }
 
-  const { error } = await ctx.supabase
+  const { error } = await adminProfiles
     .from('order_requests')
     .update({
       status: 'cancelled',
@@ -42,7 +44,7 @@ export async function adminCancelOrder(orderId: string, reason: string): Promise
 
   if (error) return { ok: false, error: 'فشل الإلغاء' }
 
-  await ctx.supabase.from('order_reactions').insert({
+  await adminProfiles.from('order_reactions').insert({
     order_id: orderId,
     actor_type: 'admin',
     actor_id: ctx.userId,
@@ -83,7 +85,8 @@ export async function adminExtendEta(orderId: string, minutes: number): Promise<
   const addMin = Math.max(5, Math.min(120, Math.trunc(minutes) || 0))
   if (addMin < 5) return { ok: false, error: 'الحد الأدنى 5 دقائق' }
 
-  const { data: order } = await ctx.supabase
+  const adminProfiles = await createAdminServiceClient()
+  const { data: order } = await adminProfiles
     .from('order_requests')
     .select('id, status, expected_delivery_at, customer_profile_id, order_code')
     .eq('id', orderId)
