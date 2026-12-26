@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import { SparklesIcon } from '@/components/icons'
@@ -23,8 +23,8 @@ export type PendingType = {
 }
 
 async function getPendingTypes(): Promise<PendingType[]> {
-  const supabase = await createClient()
-  const result = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const result = await adminProfiles
     .from('businesses')
     .select('id, name, slug, custom_business_type, area, created_at')
     .eq('business_type_status', 'pending')
