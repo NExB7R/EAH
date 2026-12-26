@@ -114,7 +114,7 @@ export async function bulkRejectBusinesses(ids: string[], reason: string): Promi
     return { ok: false, error: 'بعض الأنشطة المحددة غير موجود أو غير متاح للمراجعة' }
   }
 
-  const { data: updated, error } = await adminDb
+  const { data: updated, error } = await ctx.supabase
     .from('businesses')
     .update({
       is_published: false,
