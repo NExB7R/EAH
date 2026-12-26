@@ -171,12 +171,11 @@ export async function bulkRejectBusinesses(ids: string[], reason: string): Promi
 export async function bulkArchiveBusinesses(ids: string[]): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
-  const adminDb = await createAdminServiceClient()
 
   const parsed = idsSchema.safeParse(ids)
   if (!parsed.success) return { ok: false, error: 'قائمة غير صالحة' }
 
-  const { data: archived, error } = await adminDb
+  const { data: archived, error } = await ctx.supabase
     .from('businesses')
     .update({ is_published: false })
     .in('id', parsed.data)
