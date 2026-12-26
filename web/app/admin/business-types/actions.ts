@@ -3,7 +3,6 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
-import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { logAudit } from '@/lib/logging/audit'
 import { createNotification } from '@/lib/notifications/server'
 
@@ -18,7 +17,6 @@ const idSchema = z.string().uuid()
 export async function approveBusinessType(businessId: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
-  const adminDb = await createAdminServiceClient()
 
   const parsed = idSchema.safeParse(businessId)
   if (!parsed.success) return { ok: false, error: 'معرّف غير صالح' }
@@ -71,14 +69,13 @@ export async function approveBusinessType(businessId: string): Promise<Result> {
 export async function rejectBusinessType(businessId: string, reason: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
-  const adminDb = await createAdminServiceClient()
 
   const parsed = idSchema.safeParse(businessId)
   if (!parsed.success) return { ok: false, error: 'معرّف غير صالح' }
 
   const cleanReason = reason.trim().slice(0, 300)
 
-  const { data: business, error } = await adminDb
+  const { data: business, error } = await ctx.supabase
     .from('businesses')
     .update({
       business_type_status: 'rejected',
