@@ -10,6 +10,7 @@
 
 .track {
   display: flex;
+  align-items: stretch;
   gap: 12px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -28,6 +29,7 @@
 }
 
 .track > * {
+  height: auto;
   scroll-snap-align: start;
 }
 

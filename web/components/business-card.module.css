@@ -36,11 +36,6 @@
 .blue {
   border-color: var(--border-purple-soft);
 }
-.gold { border-color: var(--gold-50); }
-.orange { border-color: rgba(253, 186, 116, 0.5); }
-.teal { border-color: var(--teal-40); }
-.pink { border-color: var(--purple-line); }
-.blue { border-color: var(--purple-line); }
 
 .featured { border-color: var(--border-gold-soft); }
 .featured:hover { border-color: var(--border-gold-soft); }
