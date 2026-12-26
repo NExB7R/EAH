@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { BusinessStatus, PendingBusiness } from '@/lib/data/admin'
@@ -63,11 +65,10 @@ export async function getAdminBusinessesPage({
   const context = await requireAdmin()
   if (!context.ok) throw new Error(context.error)
 
-  // This function has passed an explicit admin authorization check. The
-  // service client is used narrowly for owner profile data because profile
-  // phone fields are not generally readable through the user session client.
-  const supabase = context.supabase
-  const service = createServiceClient()
+  // Authorization is checked before creating a trusted client. Business
+  // details and counts are intentionally not readable through browser roles.
+  const supabase = createServiceClient()
+  const service = supabase
   const normalizedQuery = normalizeQuery(query)
   const safeQuery = safeTextFilter(normalizedQuery)
   const requestedPage = Number.isSafeInteger(page) && page > 0 ? Math.min(page, 10_000) : 1

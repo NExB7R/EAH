@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { requireSuccessfulQuery } from './query-result'
 import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
@@ -37,8 +37,8 @@ export type AdminOrdersStats = {
 }
 
 export async function getAdminOrders(limit = 300): Promise<AdminOrder[]> {
-  const supabase = await createClient()
-  const result = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const result = await adminProfiles
     .from('order_requests')
     .select(
       `
@@ -117,26 +117,26 @@ export type AdminOrderFlow = {
 }
 
 export async function getAdminOrderFlowStats(): Promise<AdminOrderFlow> {
-  const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   const todayStart = new Date()
   todayStart.setHours(0, 0, 0, 0)
   const todayIso = todayStart.toISOString()
 
   const [todayResult, pendingResult, inProgressResult, deliveredTodayResult] =
     await Promise.all([
-      supabase
+      adminProfiles
         .from('order_requests')
         .select('id', { count: 'exact', head: true })
         .gte('created_at', todayIso),
-      supabase
+      adminProfiles
         .from('order_requests')
         .select('id', { count: 'exact', head: true })
         .in('status', ['sent', 'seen']),
-      supabase
+      adminProfiles
         .from('order_requests')
         .select('id', { count: 'exact', head: true })
         .in('status', ['accepted', 'preparing', 'on_way']),
-      supabase
+      adminProfiles
         .from('order_requests')
         .select('id', { count: 'exact', head: true })
         .eq('status', 'delivered')

@@ -1,6 +1,7 @@
 'use server'
 
 import { requireAdmin } from '@/lib/auth/admin'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { createNotification } from '@/lib/notifications/server'
 
 type Result = { ok: true } | { ok: false; error: string }
@@ -9,7 +10,8 @@ export async function sendInsightToMerchant(insightId: string): Promise<Result> 
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
-  const { data: insight } = await ctx.supabase
+  const adminProfiles = await createAdminServiceClient()
+  const { data: insight } = await adminProfiles
     .from('business_insights')
     .select('id, business_id, summary, business:businesses(name, owner_profile_id)')
     .eq('id', insightId)
