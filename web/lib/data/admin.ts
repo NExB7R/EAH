@@ -106,8 +106,9 @@ export async function getBusinessesByStatus(
   limit = 100,
 ): Promise<PendingBusiness[]> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
 
-  let query = supabase
+  let query = adminProfiles
     .from('businesses')
     .select(
       'id, name, slug, business_type, custom_business_type, area, cover_image_url, description, created_at, is_published, rejection_reason, rejected_at, business_type_status, source, trial_used',
