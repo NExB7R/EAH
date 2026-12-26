@@ -34,7 +34,7 @@ export async function adminCancelOrder(orderId: string, reason: string): Promise
     return { ok: false, error: 'الطلب مقفول' }
   }
 
-  const { error } = await adminProfiles
+  const { error } = await ctx.supabase
     .from('order_requests')
     .update({
       status: 'cancelled',
