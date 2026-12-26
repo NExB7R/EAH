@@ -52,6 +52,19 @@ describe('SiteFooter mobile navigation', () => {
     expect(within(brandBand).getByText('حقوق النشر EAH')).toBeInTheDocument()
   })
 
+  it('keeps the footer visible when public contact settings are unavailable', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    getPublicContactSettingsMock.mockRejectedValueOnce(new Error('contact settings unavailable'))
+
+    render(await SiteFooter())
+
+    expect(screen.getByTestId('footer-brand-band')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'روابط الفوتر' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'قنوات التواصل الرسمية' })).toBeNull()
+
+    errorSpy.mockRestore()
+  })
+
   it('keeps every footer destination available in collapsible mobile groups', async () => {
     render(await SiteFooter())
 

@@ -388,8 +388,8 @@
   padding: 18%;
   object-fit: contain;
   background:
-    radial-gradient(circle at 25% 25%, rgb(168 85 247 / 30%), transparent 52%),
-    linear-gradient(145deg, #27133a, #11091c);
+    radial-gradient(circle at 25% 25%, var(--purple-2-30), transparent 52%),
+    var(--bg-surface);
 }
 
 .placeholder {
@@ -402,9 +402,9 @@
   gap: 5px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 10%, rgb(168 85 247 / 26%), transparent 58%),
-    radial-gradient(circle at 82% 86%, rgb(232 199 154 / 10%), transparent 34%),
-    linear-gradient(145deg, #21122f, #10091b 72%);
+    radial-gradient(ellipse at 50% 10%, var(--purple-2-12), transparent 58%),
+    radial-gradient(circle at 82% 86%, var(--gold-06), transparent 34%),
+    var(--surface-gradient);
 }
 
 .placeholder::before {
@@ -441,7 +441,7 @@
   place-items: center;
   border: 1px solid rgb(245 217 167 / 32%);
   border-radius: 20px;
-  color: #f5d9a7;
+  color: var(--gold-light);
   background: linear-gradient(145deg, rgb(168 85 247 / 18%), rgb(232 199 154 / 7%));
   font-family: var(--font-display, inherit);
   font-size: clamp(1.6rem, 4vw, 2.4rem);
@@ -451,7 +451,7 @@
 }
 
 .placeholderCaption {
-  color: rgb(235 225 247 / 62%);
+  color: var(--text-tertiary);
   font-size: clamp(0.55rem, 1.1vw, 0.66rem);
   font-weight: 700;
 }
