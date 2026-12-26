@@ -137,3 +137,16 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+## 2026-12-26 — EAH 2027 shared visual refinement (PR #170)
+
+- Opened PR #170 from `feature/2027-visual-refresh` into `develop`; the PR remains unmerged and no Preview or Production deployment was requested.
+- Unified the visual surfaces for discovery sections, activity and offer cards, role journeys, account headers, the mobile navigation dock, and the footer using existing EAH palette and typography tokens. No palette values, fonts, global styles, or sacred hero/header components were changed.
+- Preserved the current homepage section order, HomeHero, floating-header structure, data sources, ranking behavior, permissions, and role navigation.
+- Standardized repeated activity/offer card widths and image ratios across nearby, featured, trending, new, and offer sections. A lone item no longer expands beyond the normal card width; narrow-screen widths are reduced consistently.
+- Retained the footer's existing PageHeader/EAH logo and tagline, PalestineHeart, and Signature components. Palestine, signature, and copyright now occupy a dedicated responsive bottom identity band beneath the navigation footer.
+- Added the shared PageHeader to account, merchant, and admin workspace layouts; public secondary pages continue to use PageHeader via SecondaryHero.
+- Added footer regression coverage for the identity band and for contact-settings read failure. Footer contact-settings failure now degrades without removing the main footer.
+- Weather popover remains deferred: the existing Open-Meteo free endpoint is restricted to non-commercial use, while EAH plans advertising and paid packages. Do not expand commercial use without an approved commercial licence or separately audited provider. The existing temperature badge was left unchanged.
+- Source CI evidence on code commit `e07ea0a1e129d0674bf5a02568e42ddee448d464`: TypeScript, ESLint, Prettier on changed files, Stylelint, webpack build, QA fixture safety guards, CodeQL, Invariants, and full-history secret scan were observed successful at the last check; unit tests and public UI smoke were still running. RLS/pgTAP and the database companion were SKIPPED because isolated QA is not enabled; they are not recorded as passing.
+- Responsive visual acceptance in a real browser/Preview remains NOT VERIFIED. No Supabase operation, migration, secret, hosting setting, billing change, deployment, or Production action occurred.
