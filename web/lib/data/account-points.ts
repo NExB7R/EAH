@@ -36,3 +36,52 @@ export async function getAccountPointsBalance(
     throw new Error(ACCOUNT_POINTS_ERROR)
   }
 }
+
+
+export type AccountPointLogItem = {
+  id: string
+  delta: number
+  reason: string
+  balance_after: number
+  created_at: string
+}
+
+/**
+ * Read only the current account's points history. Table SELECT is deliberately
+ * unavailable to browser roles, so this stays server-only and revalidates
+ * the request identity before issuing an owner-filtered service query.
+ */
+export async function getAccountPointsLog(
+  userId: string,
+  authClient: ServerClient,
+  requestedLimit = 50,
+): Promise<AccountPointLogItem[]> {
+  try {
+    const {
+      data: { user },
+      error: authError,
+    } = await authClient.auth.getUser()
+
+    if (authError || !user || user.is_anonymous || user.id !== userId) {
+      throw new Error('تعذر تحميل سجل النقاط. حاول إعادة تحميل الصفحة.')
+    }
+
+    const limit = Number.isSafeInteger(requestedLimit)
+      ? Math.min(Math.max(requestedLimit, 1), 100)
+      : 50
+
+    const result = await createServiceClient()
+      .from('points_log')
+      .select('id, delta, reason, balance_after, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(limit)
+
+    return (requireSuccessfulQuery(
+      result,
+      'تعذر تحميل سجل النقاط. حاول إعادة تحميل الصفحة.',
+    ) ?? []) as AccountPointLogItem[]
+  } catch {
+    throw new Error('تعذر تحميل سجل النقاط. حاول إعادة تحميل الصفحة.')
+  }
+}
