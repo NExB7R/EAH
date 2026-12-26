@@ -247,8 +247,8 @@ export async function getFeaturedBusinesses(): Promise<FeaturedBusiness[]> {
 }
 
 export async function getAdminFeaturedBusinesses(): Promise<FeaturedBusiness[]> {
-  const supabase = await createClient()
-  const result = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const result = await adminProfiles
     .from('businesses')
     .select(
       'id, name, slug, business_type, area, cover_image_url, is_published, is_featured, featured_pin, featured_order, featured_until, created_at',
@@ -529,10 +529,10 @@ export async function getTopPages(days = 7, limit = 10): Promise<TopPage[]> {
 
 
 export async function getTopBusinesses(days = 7, limit = 10): Promise<TopBusiness[]> {
-  const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
 
-  const eventsResult = await supabase
+  const eventsResult = await adminProfiles
     .from('page_view_events')
     .select('business_id')
     .gte('occurred_at', since)
@@ -549,10 +549,13 @@ export async function getTopBusinesses(days = 7, limit = 10): Promise<TopBusines
   const topIds = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit)
   if (topIds.length === 0) return []
 
-  const businessResult = await supabase
+  const businessResult = await adminProfiles
     .from('businesses')
     .select('id, name, slug')
     .in('id', topIds.map(([id]) => id))
+    .not('slug', 'ilike', 'demo-%')
+    .not('slug', 'ilike', 'qa-test-%')
+    .not('slug', 'ilike', 'eah-qa-test-%')
   const businesses = requireSuccessfulQuery(
     businessResult,
     'تعذر تحميل بيانات الأنشطة الأكثر زيارة. حاول إعادة تحميل الصفحة.',
