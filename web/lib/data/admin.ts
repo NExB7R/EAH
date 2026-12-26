@@ -322,11 +322,11 @@ export async function getUserIdsForAudience(type: AudienceType): Promise<string[
 
   if (type === 'customers' || type === 'merchants') {
     const role = type === 'customers' ? 'customer' : 'merchant'
-    const result = await adminProfiles.from('user_roles').select('user_id').eq('role', role)
-    const data = requireSuccessfulQuery(
-      result,
-      'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
-    )
+    const { data, error } = await adminProfiles
+      .from('user_roles')
+      .select('user_id')
+      .eq('role', role)
+    if (error) throw new Error('تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.')
     return (data ?? []).map((r) => r.user_id as string)
   }
 
