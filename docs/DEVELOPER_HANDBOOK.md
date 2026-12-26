@@ -14,8 +14,8 @@ The three registered roles are fixed:
 | Display label | Stored role | Main responsibility |
 |---|---|---|
 | الأدمن | super_admin | Platform administration, moderation, activity and system management |
-| البايع | merchant | Manage the single activity linked to the account under server/DB ownership checks |
-| المشتري | customer | Discover activities and use permitted buyer interactions |
+| صاحب النشاط | merchant | Manage the single activity linked to the account under server/DB ownership checks |
+| المستخدم | customer | Discover activities and use permitted buyer interactions |
 
 A visitor is an access state, not a fourth role. Keep role, owner relationship, account standing, verification, subscription, publication and order eligibility separate. Admin-created activities may be ownerless; linking an existing user is optional.
 

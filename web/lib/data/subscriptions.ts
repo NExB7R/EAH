@@ -112,7 +112,7 @@ export const FEATURE_LABEL: Record<PlanFeatureKey, string> = {
   basic_listing: 'صفحة نشاط كاملة',
   whatsapp_orders: 'استقبال طلبات على واتساب',
   online_orders: 'استقبال طلبات أونلاين داخل EAH',
-  reply_to_reviews: 'رد على تقييمات المشترين',
+  reply_to_reviews: 'رد على تقييمات المستخدمين',
   public_stats: 'إحصائيات أساسية عامة',
   featured_badge: 'شارة "مميز"',
   verified_badge: 'إظهار حالة التوثيق بعد اعتماد النشاط',

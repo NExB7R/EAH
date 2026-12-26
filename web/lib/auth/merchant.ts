@@ -20,7 +20,7 @@ export async function requireMerchantBusiness() {
       return { ok: false as const, error: 'تعذر التحقق من تسجيل الدخول' }
     }
     if (!user || user.is_anonymous) {
-      return { ok: false as const, error: 'لازم تسجل دخول بحساب بايع' }
+      return { ok: false as const, error: 'لازم تسجل دخول بحساب صاحب نشاط' }
     }
 
     const [roleResult, businessResult] = await Promise.all([
@@ -42,7 +42,7 @@ export async function requireMerchantBusiness() {
       return { ok: false as const, error: 'تعذر التحقق من النشاط المرتبط بحسابك' }
     }
     if (roleResult.data?.role !== 'merchant') {
-      return { ok: false as const, error: 'الصلاحية دي متاحة للبايع فقط' }
+      return { ok: false as const, error: 'الصلاحية دي متاحة لصاحب النشاط فقط' }
     }
     if (!businessResult.data) {
       return { ok: false as const, error: 'مفيش نشاط مرتبط بحسابك' }
@@ -63,6 +63,6 @@ export async function requireMerchantBusiness() {
       '[requireMerchantBusiness] authorization lookup rejected:',
       error instanceof Error ? error.message : 'unknown error',
     )
-    return { ok: false as const, error: 'تعذر التحقق من صلاحيات البايع' }
+    return { ok: false as const, error: 'تعذر التحقق من صلاحيات صاحب النشاط' }
   }
 }

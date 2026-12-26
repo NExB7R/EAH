@@ -73,7 +73,7 @@ Points
 
 RSC
 - React Server Component
-- يعمل على السيرفر بدون JS للعميل
+- يعمل على السيرفر بدون JS للمستخدم
 
 Client Component
 - مكون يعمل على المتصفح

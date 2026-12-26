@@ -39,8 +39,8 @@ The only registered user roles and display names are:
 | Display name | Stored role |
 |---|---|
 | الأدمن | super_admin |
-| البايع | merchant |
-| المشتري | customer |
+| صاحب النشاط | merchant |
+| المستخدم | customer |
 
 A visitor is an access state, not a fourth role. Activity ownership, account standing, verification, subscription, publication and order eligibility are separate facts. Admin-created activities may be ownerless; linking an existing account is optional.
 
@@ -51,7 +51,7 @@ A visitor is an access state, not a fourth role. Activity ownership, account sta
 **Order-expiry regression verification:** Quality Gate [51374274638](https://github.com/NExB7R/EAH/actions/runs/51374274638) **SUCCESS** on `5946186`, which includes the mocked competing-transition regression. Public UI Smoke [51374274541](https://github.com/NExB7R/EAH/actions/runs/51374274541) also **SUCCESS** (24/24 public no-database checks). This verifies source/unit behavior only; no live database concurrency test or historical duplicate-row/notification audit was performed. The full dev-tree audit still reports two informational High findings (`jsdom` and transitive `parse5`); its dry-run proposed zero package changes.
 **Latest public UI Smoke:** [51374274541](https://github.com/NExB7R/EAH/actions/runs/51374274541) **SUCCESS — 24/24** on `5946186`; this covers public routes and responsive shell only, without Supabase or authenticated role journeys. The mocked order-expiry regression itself is included in the successful Quality Gate [51374274638](https://github.com/NExB7R/EAH/actions/runs/51374274638) on `5946186`.
 **Additional gates for this change:** Context Map [51374226054](https://github.com/NExB7R/EAH/actions/runs/51374226054), CodeQL [51374226171](https://github.com/NExB7R/EAH/actions/runs/51374226171), and Invariants [51374226059](https://github.com/NExB7R/EAH/actions/runs/51374226059) **SUCCESS** on `4ca567b`. Full Git History Secret Scan [51374226440](https://github.com/NExB7R/EAH/actions/runs/51374226440) was cancelled by the subsequent push; no new successful scan is claimed. The database companion job recorded **NOT RUN** and RLS/pgTAP was **SKIPPED**; no live database validation is claimed.
-**Cross-role responsive source scope — 22 December:** admin workspace/moderation/settings, seller onboarding/business/branches/ads/offers/orders/insights/trust, buyer loyalty/referrals/points/notification preferences, and public discovery/business cards/tabs/fixed activity CTA. The moderation navigation and four status filters use separate CSS selectors; the fixed CTA is offset above the shared dock/safe area; dense business cards adjust via container queries.  
+**Cross-role responsive source scope — 22 December:** admin workspace/moderation/settings, activity-owner onboarding/business/branches/ads/offers/orders/insights/trust, user loyalty/referrals/points/notification preferences, and public discovery/business cards/tabs/fixed activity CTA. The moderation navigation and four status filters use separate CSS selectors; the fixed CTA is offset above the shared dock/safe area; dense business cards adjust via container queries.  
 **P2 order-expiry concurrency correction — 23 December:** source commit `4ca567bfc7735b12c8b5b3e35a5a53000b30d9d5` captures IDs returned by the guarded UPDATE and limits subsequent reactions, counters/suspension, notifications and the return count to confirmed transitions. The mocked lost-race regression from `5946186` is included in successful Quality Gate [51374274638](https://github.com/NExB7R/EAH/actions/runs/51374274638). No live DB concurrency run or historical duplicate-notification audit has been performed; QA has no EAH schema.
 
 **Default ACL and Supabase-managed ownership coverage — 23 December:** the 111-plan catalog suite checks existing browser grants, no `postgres` global/public default table privileges reaching browser roles or `PUBLIC`, and no public relations/functions owned by `supabase_admin`. The final check reflects Supabase's supported model: `postgres` cannot change the internal `supabase_admin` defaults, and the read-only ownership audit found no public objects owned by that role. Quality Gate [51386110962](https://github.com/NExB7R/EAH/actions/runs/51386110962), CodeQL [51386111017](https://github.com/NExB7R/EAH/actions/runs/51386111017), Invariants [51386110959](https://github.com/NExB7R/EAH/actions/runs/51386110959), Context Map [51386111048](https://github.com/NExB7R/EAH/actions/runs/51386111048), and Secret Scan [51386111382](https://github.com/NExB7R/EAH/actions/runs/51386111382) all SUCCESS on `d1de9f8`. DB companion remains NOT RUN; RLS/pgTAP remains SKIPPED.
@@ -216,3 +216,10 @@ Never:
 
 
 **QA backup export hardening and CI — 23 December:** the QA-only data dump explicitly excludes the Supabase-managed Storage tables `storage.buckets_vectors`, `storage.vector_indexes` and `storage.buckets_analytics`. Quality Gate [51396091019](https://github.com/NExB7R/EAH/actions/runs/51396091019), CodeQL [51396090925](https://github.com/NExB7R/EAH/actions/runs/51396090925), Invariants [51396090867](https://github.com/NExB7R/EAH/actions/runs/51396090867), Context Map [51396090918](https://github.com/NExB7R/EAH/actions/runs/51396090918) and Full Git History Secret Scan [51396090939](https://github.com/NExB7R/EAH/actions/runs/51396090939) all SUCCESS on `a4f4849e`. QA database companion = NOT RUN; RLS/pgTAP = SKIPPED. This was the pre-dispatch status recorded before run `51440302867`; the Environment is now configured and the encrypted export is integrity-verified. Restore remains NOT VERIFIED.
+
+## قرار مصطلحات المنتج — 2026-12-26
+
+- المسميات الظاهرة المعتمدة: **الأدمن، صاحب النشاط، المستخدم**؛ والزائر حالة وصول لا دور.
+- «صاحب الطلب» صياغة سياقية عند الإشارة إلى طرف طلب بعينه.
+- مفاتيح الأدوار `super_admin` و`merchant` و`customer`، وقيم قاعدة البيانات والمسارات `/merchant` وواجهات API لم تتغير.
+- المرجع الدائم: `docs/PRODUCT_LANGUAGE.md`. أي نص جديد أو تعديل واجهة أو توثيق أو اختبار يجب أن يلتزم به.

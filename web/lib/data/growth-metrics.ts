@@ -302,7 +302,7 @@ export async function getGrowthMetrics(days = 30): Promise<GrowthMetrics> {
   )
   const ownedPublishedBusinessesNow = countOrThrow(
     ownedPublishedBusinessesResult,
-    'تعذر تحميل عدد الأنشطة المرتبطة ببايع لمؤشرات النمو.',
+    'تعذر تحميل عدد الأنشطة المرتبطة بصاحب نشاط لمؤشرات النمو.',
   )
 
   return {

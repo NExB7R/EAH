@@ -16,8 +16,8 @@ EAH is a local Egyptian discovery and activity platform. Its registered roles ar
 | User-facing role | Stored key | Scope |
 |---|---|---|
 | الأدمن | `super_admin` | Platform operations, user moderation and activity management |
-| البايع | `merchant` | Management of the activity linked to the account |
-| المشتري | `customer` | Discovery, orders and permitted customer interactions |
+| صاحب النشاط | `merchant` | Management of the activity linked to the account |
+| المستخدم | `customer` | Discovery, orders and permitted customer interactions |
 
 A visitor is not a role. Role, activity ownership, account standing, verification, subscription, publication and order eligibility must be checked independently. The authoritative rules are in `docs/PRODUCT_SPEC.md` and `docs/ROLES_MATRIX.md`.
 

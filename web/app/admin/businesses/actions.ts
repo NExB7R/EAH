@@ -69,7 +69,7 @@ export async function approveBusiness(businessId: string): Promise<Result> {
   if (!updated)
     return { ok: false, error: 'تعذر نشر النشاط — حدّث القائمة وتأكد إن النشاط ما زال موجودًا' }
 
-  // إشعار البايع المرتبط لا يجب أن يحوّل عملية نشر ناجحة إلى فشل ظاهر.
+  // إشعار صاحب النشاط المرتبط لا يجب أن يحوّل عملية نشر ناجحة إلى فشل ظاهر.
   if (biz.owner_profile_id) {
     try {
       await createNotification({
@@ -152,7 +152,7 @@ export async function rejectBusiness(businessId: string, formData: FormData): Pr
   if (!updated)
     return { ok: false, error: 'تعذر حفظ قرار الرفض — حدّث القائمة وتأكد إن النشاط ما زال موجودًا' }
 
-  // إشعار البايع المرتبط لا يجب أن يحوّل قرارًا محفوظًا إلى فشل ظاهر.
+  // إشعار صاحب النشاط المرتبط لا يجب أن يحوّل قرارًا محفوظًا إلى فشل ظاهر.
   if (biz.owner_profile_id) {
     try {
       await createNotification({
@@ -459,7 +459,7 @@ export async function createBusiness(formData: FormData): Promise<Result> {
       }
     }
     if (roleRow.role !== 'customer' && roleRow.role !== 'merchant') {
-      return { ok: false, error: 'اختر حساب المشتري أو البايع، ولا تربط النشاط بحساب إداري' }
+      return { ok: false, error: 'اختر حساب المستخدم أو صاحب النشاط، ولا تربط النشاط بحساب إداري' }
     }
 
     // The current merchant workspace supports one linked business per account.
@@ -663,7 +663,7 @@ export async function createBusiness(formData: FormData): Promise<Result> {
       return {
         ok: false,
         error:
-          'تعذّر تفعيل الحساب المرتبط بالنشاط كبايع، وتم إلغاء إنشاء النشاط. حاول مرة أخرى أو راجع صلاحيات النظام.',
+          'تعذّر تفعيل الحساب المرتبط بالنشاط كصاحب نشاط، وتم إلغاء إنشاء النشاط. حاول مرة أخرى أو راجع صلاحيات النظام.',
       }
     }
   }
@@ -674,7 +674,7 @@ export async function createBusiness(formData: FormData): Promise<Result> {
         userId: d.owner_profile_id,
         type: 'admin',
         title: 'تم ربط نشاط بحسابك',
-        body: `نشاط "${d.name}" اتربط بحسابك — تقدر تديره من لوحة البايع`,
+        body: `نشاط "${d.name}" اتربط بحسابك — تقدر تديره من لوحة إدارة النشاط`,
         deepLink: '/merchant',
       })
     } catch {
@@ -784,7 +784,7 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات الإدارة غير متاحة مؤقتًا — حاول تاني' }
   if (!(await isAtomicSubscriptionRuntimeReady())) {
-    return { ok: false, error: 'تفعيل التجارب متوقف حتى تثبيت مسار الاشتراكات الذري الآمن.' }
+    return { ok: false, error: 'تفعيل أصحاب الأنشطةب متوقف حتى تثبيت مسار الاشتراكات الذري الآمن.' }
   }
 
   const { data: biz, error: businessError } = await admin
@@ -799,7 +799,7 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
     return { ok: false, error: 'انشر النشاط بعد اعتماده قبل بدء التجربة المجانية.' }
   }
   if (!biz.owner_profile_id) {
-    return { ok: false, error: 'اربط النشاط بحساب بايع أولاً قبل بدء التجربة.' }
+    return { ok: false, error: 'اربط النشاط بحساب صاحب نشاط أولاً قبل بدء التجربة.' }
   }
 
   const { data: ownerRole, error: ownerRoleError } = await admin
@@ -808,9 +808,9 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
     .eq('user_id', biz.owner_profile_id)
     .maybeSingle()
 
-  if (ownerRoleError) return { ok: false, error: 'تعذر التحقق من دور البايع المرتبط. لم تبدأ التجربة.' }
+  if (ownerRoleError) return { ok: false, error: 'تعذر التحقق من دور صاحب النشاط المرتبط. لم تبدأ التجربة.' }
   if (ownerRole?.role !== 'merchant') {
-    return { ok: false, error: 'الحساب المرتبط يجب أن يكون مسجلاً بدور البايع.' }
+    return { ok: false, error: 'الحساب المرتبط يجب أن يكون مسجلاً بدور صاحب النشاط.' }
   }
 
   const { data: trialPlan, error: planError } = await admin
@@ -929,7 +929,7 @@ export async function findUserByPhone(phone: string): Promise<UserLookup> {
     return { ok: false, error: 'تعذر تحميل بيانات الحساب المرتبط بالنشاط — حاول تاني' }
   }
   if (!roleRes.data || (roleRes.data.role !== 'customer' && roleRes.data.role !== 'merchant')) {
-    return { ok: false, error: 'حساب المستخدم غير مهيأ لدور المشتري أو البايع' }
+    return { ok: false, error: 'حساب المستخدم غير مهيأ بدور يسمح بربط النشاط' }
   }
 
   return {
@@ -959,7 +959,7 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
     // role and activity metadata are not fully readable under self/public RLS.
     privileged = createServiceClient()
   } catch {
-    return { ok: false, error: 'تعذر تجهيز خدمة ربط البايع المرتبط — حاول تاني' }
+    return { ok: false, error: 'تعذر تجهيز خدمة ربط حساب صاحب النشاط — حاول تاني' }
   }
 
   const { data: profile, error: profileError } = await privileged
@@ -1005,7 +1005,7 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
     return {
       ok: false,
       error:
-        'ربط البايع متوقف مؤقتًا لحماية الاشتراكات. يلزم إزالة مسار التجربة التلقائي القديم والتحقق منه قبل تغيير المالك.',
+        'ربط حساب صاحب النشاط متوقف مؤقتًا لحماية الاشتراكات. يلزم إزالة مسار التجربة التلقائي القديم والتحقق منه قبل تغيير المالك.',
     }
   }
 
@@ -1042,7 +1042,7 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
   if (closePublicOrdersError) {
     return {
       ok: false,
-      error: 'تعذر إيقاف الطلبات قبل تغيير البايع المرتبط؛ لم يتغير ارتباط النشاط.',
+      error: 'تعذر إيقاف الطلبات قبل تغيير حساب صاحب النشاط المرتبط؛ لم يتغير ارتباط النشاط.',
     }
   }
 
@@ -1065,7 +1065,7 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
     return {
       ok: false,
       error:
-        'تم إيقاف زر الطلب لحماية النشاط، لكن تعذر حفظ إعداداته. لم يتغير ربط البايع المرتبط؛ راجع الإعدادات وحاول تاني.',
+        'تم إيقاف زر الطلب لحماية النشاط، لكن تعذر حفظ إعداداته. لم يتغير ربط صاحب النشاط المرتبط؛ راجع الإعدادات وحاول تاني.',
     }
   }
 
@@ -1127,7 +1127,7 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
         return {
           ok: false,
           error:
-            'النشاط ما زال مربوطًا بالحساب، لكن تعذّر تفعيل دور البايع. أوقفنا الطلبات لحماية النشاط؛ راجع الدور وإعدادات الطلب.',
+            'النشاط ما زال مربوطًا بالحساب، لكن تعذّر تفعيل دور صاحب النشاط. أوقفنا الطلبات لحماية النشاط؛ راجع الدور وإعدادات الطلب.',
         }
       }
 
@@ -1163,7 +1163,7 @@ export async function linkBusinessToUser(businessId: string, userId: string): Pr
 
       return {
         ok: false,
-        error: 'تعذّر تفعيل الحساب المرتبط بالنشاط كبايع، وتم التراجع عن الربط. حاول تاني.',
+        error: 'تعذّر تفعيل الحساب المرتبط بالنشاط كصاحب نشاط، وتم التراجع عن الربط. حاول تاني.',
       }
     }
   }
@@ -1221,11 +1221,11 @@ export async function unlinkBusinessOwner(businessId: string): Promise<Result> {
     .maybeSingle()
 
   if (businessLookupError) {
-    return { ok: false, error: 'تعذر تحميل بيانات النشاط قبل فك ارتباط البايع. لم يتغير الربط؛ حاول مرة أخرى.' }
+    return { ok: false, error: 'تعذر تحميل بيانات النشاط قبل فك ارتباط حساب صاحب النشاط. لم يتغير الربط؛ حاول مرة أخرى.' }
   }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
 
-  if (!biz.owner_profile_id) return { ok: false, error: 'النشاط غير مرتبط بحساب بايع' }
+  if (!biz.owner_profile_id) return { ok: false, error: 'النشاط غير مرتبط بحساب صاحب نشاط' }
 
   // Unlinking must close both order flags before the activity becomes ownerless.
   const { error: closePublicOrdersError } = await admin
@@ -1233,7 +1233,7 @@ export async function unlinkBusinessOwner(businessId: string): Promise<Result> {
     .update({ accepts_orders: false })
     .eq('id', businessId)
   if (closePublicOrdersError) {
-    return { ok: false, error: 'تعذر إيقاف الطلبات قبل فك ربط البايع المرتبط؛ لم يتغير الربط.' }
+    return { ok: false, error: 'تعذر إيقاف الطلبات قبل فك ارتباط حساب صاحب النشاط؛ لم يتغير الربط.' }
   }
 
   const { error: closeOrderSettingsError } = await admin

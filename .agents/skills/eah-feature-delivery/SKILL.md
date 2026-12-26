@@ -7,7 +7,7 @@ description: Implement or repair an EAH feature that spans route UI, data access
 
 1. Read `AGENTS.md`, `docs/AI_CONTRACT.md`, `docs/PRODUCT_SPEC.md`, `docs/ROLES_MATRIX.md`, and the relevant parts of `docs/CONTEXT_MAP.md`.
 2. Inspect the current branch, working tree, recent commit, callers, data source, cache/revalidation path, permissions, and tests before editing.
-3. Keep the three user-facing roles exactly: الأدمن, البايع, المشتري. A visitor is an access state, not a role.
+3. Keep the three user-facing roles exactly: الأدمن, صاحب النشاط, المستخدم. A visitor is an access state, not a role.
 4. Treat role, ownership, account standing, verification, subscription, publication, and order eligibility as separate facts. Never infer one from another.
 5. For admin activity creation, owner assignment remains optional; the owner's personal phone is not required. Drafts must never leak into public discovery.
 6. Trace the full path: route/component → action/API → validation → authorization → data access → cache invalidation → user-visible result. Use existing domain helpers rather than duplicating rules.

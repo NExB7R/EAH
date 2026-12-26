@@ -41,7 +41,7 @@ const BOOKING_STEPS = [
   {
     number: '02',
     title: 'أرسل طلبك',
-    description: 'من لوحة البايع، اختر نشاطك وأضف عنوان الإعلان والصورة والرابط ومواعيد العرض.',
+    description: 'من لوحة إدارة النشاط، اختر نشاطك وأضف عنوان الإعلان والصورة والرابط ومواعيد العرض.',
   },
   {
     number: '03',
@@ -51,7 +51,7 @@ const BOOKING_STEPS = [
   {
     number: '04',
     title: 'التفعيل والمتابعة',
-    description: 'بعد تأكيد استلام الدفع يدويًا، تتابع حالة الإعلان ومواعيده من لوحة البايع.',
+    description: 'بعد تأكيد استلام الدفع يدويًا، تتابع حالة الإعلان ومواعيده من لوحة إدارة النشاط.',
   },
 ]
 
@@ -77,7 +77,7 @@ export default async function AdvertisePage() {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <h1 className={styles.heroTitle}>
-            خلّي نشاطك أقرب للمشترين في منطقتك
+            خلّي نشاطك أقرب للمستخدمن في منطقتك
             <span className={styles.accent}> مع EAH</span>
           </h1>
           <p className={styles.heroDesc}>
@@ -89,7 +89,7 @@ export default async function AdvertisePage() {
               <span>ابدأ طلب إعلان</span>
               <ArrowLeftIcon size={16} />
             </Link>
-            <span className={styles.heroHint}>الخدمة متاحة للبايع المرتبط بنشاط على EAH</span>
+            <span className={styles.heroHint}>الخدمة متاحة لصاحب النشاط المرتبط بنشاط على EAH</span>
           </div>
         </div>
       </section>
@@ -99,7 +99,7 @@ export default async function AdvertisePage() {
           <div>
             <h2 id="ad-spaces-title" className={styles.sectionTitle}>المساحات الإعلانية النشطة</h2>
             <p className={styles.sectionIntro}>
-              نعرض المساحات المفعّلة في النظام فقط. الإتاحة الفعلية للموعد تُؤكَّد عند مراجعة طلب البايع. لا نعرض أماكن مستقبلية أو أسعارًا غير معتمدة.
+              نعرض المساحات المفعّلة في النظام فقط. الإتاحة الفعلية للموعد تُؤكَّد عند مراجعة طلب صاحب النشاط. لا نعرض أماكن مستقبلية أو أسعارًا غير معتمدة.
             </p>
           </div>
           <span className={styles.inventoryCount}>
@@ -211,7 +211,7 @@ export default async function AdvertisePage() {
           <div className={styles.noteBody}>
             <h3 className={styles.noteTitle}>مهم تعرف قبل الحجز</h3>
             <ul className={styles.rulesList}>
-              <li>لازم يكون عندك حساب بايع ونشاط مرتبط بحسابك على المنصة.</li>
+              <li>لازم يكون عندك حساب صاحب نشاط ونشاط مرتبط بحسابك على المنصة.</li>
               <li>السعر الأسبوعي هو السعر الأساسي المعتمد؛ أي مدة أخرى لا تظهر إلا بعد اعتماد سعرها.</li>
               <li>تأكيد الدفع يتم يدويًا من الإدارة؛ لا يوجد دفع إلكتروني أو تجديد تلقائي حاليًا.</li>
               <li>لا نعرض عدد مشاهدات أو نقرات أو CTR؛ قياس أداء الإعلانات لم يُفعّل بعد.</li>
@@ -232,7 +232,7 @@ export default async function AdvertisePage() {
 
       <section className={styles.ctaSection}>
         <Link href="/merchant/ads" className={styles.ctaBtn}>
-          <span>افتح لوحة إعلانات البايع</span>
+          <span>افتح لوحة إعلانات النشاط</span>
           <ArrowLeftIcon size={16} />
         </Link>
         <Link href="/contact" className={styles.ctaSecondary}>

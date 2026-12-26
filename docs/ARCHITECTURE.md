@@ -128,7 +128,7 @@ A service-role query is never proof that RLS works. A server action using the se
 
 These rules are cross-layer invariants, not UI-only conventions:
 
-- Exactly three registered roles: الأدمن (`super_admin`), البايع (`merchant`) and المشتري (`customer`). A visitor is an access state, not a role.
+- The three registered role keys remain `super_admin`, `merchant`, and `customer`. Their user-facing Arabic labels are الأدمن، صاحب النشاط، المستخدم. الزائر حالة وصول فقط وليس دورًا رابعًا. مفاتيح التخزين والمسار `/merchant` ومعرّفات API تظل كما هي؛ راجع `docs/PRODUCT_LANGUAGE.md` قبل تعديل نصوص المنتج.
 - Role, ownership, verification, account standing, subscription and publication are separate facts.
 - The admin may create an activity without an owner. Linking an existing platform user is optional.
 - Only published and eligible activities may appear in public discovery or public detail pages.

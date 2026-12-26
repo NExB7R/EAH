@@ -108,7 +108,7 @@ describe('requireMerchantBusiness', () => {
     async (role) => {
       setupSupabase({ role })
       const result = await requireMerchantBusiness()
-      expect(result).toEqual({ ok: false, error: 'الصلاحية دي متاحة للبايع فقط' })
+      expect(result).toEqual({ ok: false, error: 'الصلاحية دي متاحة لصاحب النشاط فقط' })
     },
   )
 
@@ -134,14 +134,14 @@ describe('requireMerchantBusiness', () => {
     const missing = setupSupabase({ user: null })
     expect(await requireMerchantBusiness()).toEqual({
       ok: false,
-      error: 'لازم تسجل دخول بحساب بايع',
+      error: 'لازم تسجل دخول بحساب صاحب نشاط',
     })
     expect(missing.from).not.toHaveBeenCalled()
 
     setupSupabase({ user: { id: 'user-1', is_anonymous: true } })
     expect(await requireMerchantBusiness()).toEqual({
       ok: false,
-      error: 'لازم تسجل دخول بحساب بايع',
+      error: 'لازم تسجل دخول بحساب صاحب نشاط',
     })
   })
 

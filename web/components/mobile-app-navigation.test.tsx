@@ -99,7 +99,7 @@ describe('MobileAppNavigation', () => {
     navigationState.search = ''
     render(<MobileAppNavigation session={session('merchant')} />)
 
-    expect(screen.getByRole('navigation', { name: 'تنقل البايع السريع' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'تنقل صاحب النشاط السريع' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'مساحتي' })).toHaveAttribute('href', '/merchant')
     expect(screen.getByRole('link', { name: 'النشاط' })).toHaveAttribute('href', '/merchant/business')
     expect(screen.getByRole('link', { name: 'الطلبات' })).toHaveAttribute('aria-current', 'page')

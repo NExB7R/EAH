@@ -5,7 +5,7 @@
 ## المبدأ
 
 - **المنصة = مصدر الحقيقة.** كل طلب، كل رد فعل، كل تقييم = صف في DB.
-- **التاجر يوافق/يرفض داخل المنصة** (مش على واتساب).
+- **صاحب النشاط يوافق/يرفض داخل المنصة** (مش على واتساب).
 - **مفيش auto-accept** — كل طلب يحتاج قرار يدوي.
 - **كل رد مسجّل** في `order_reactions`.
 
@@ -25,8 +25,8 @@
 
 ## ملاحظة الخصوصية الحالية — 2026-12-09
 
-- سياسة `mos_select_authenticated USING (true)` كانت تاريخيًا لتسهيل حساب توافر الطلب للمشتري، لكنها توسّع قراءة إعدادات كل الأنشطة للمستخدمين المسجلين.
-- تطبيق EAH الحالي يحسب التوافر العام وفحص إرسال الطلب عبر خدمة الخادم فقط. صفحات إعدادات البايع والأدمن تستخدم قراءة مرتبطة بصاحب النشاط أو الأدمن من خلال `mos_select_own`.
+- سياسة `mos_select_authenticated USING (true)` كانت تاريخيًا لتسهيل حساب توافر الطلب للمستخدم، لكنها توسّع قراءة إعدادات كل الأنشطة للمستخدمين المسجلين.
+- تطبيق EAH الحالي يحسب التوافر العام وفحص إرسال الطلب عبر خدمة الخادم فقط. صفحات إعدادات صاحب النشاط والأدمن تستخدم قراءة مرتبطة بصاحب النشاط أو الأدمن من خلال `mos_select_own`.
 - تمت إضافة `DROP POLICY IF EXISTS mos_select_authenticated` إلى `docs/migrations/2026-12-02-public-child-qa-boundary.sql`، مع اختبار pgTAP يضمن إزالة القراءة الشاملة وبقاء سياسة المالك/الأدمن.
 - هذا الإصلاح ما زال staged في Git فقط؛ لا تغييرات على قاعدة EAH الحية. راجع `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`.
 
@@ -73,7 +73,7 @@
 
 ## Triggers
 
-1. **`trg_prevent_toggle_orders_enabled`** — يمنع التاجر من تغيير `orders_enabled`
+1. **`trg_prevent_toggle_orders_enabled`** — يمنع صاحب النشاط من تغيير `orders_enabled`
 2. **`trg_customer_stats_insert`** — يحدّث `customer_order_stats.total_orders`
 3. **`trg_customer_stats_delivered`** — يحدّث `successful_orders` + `is_vip`
 4. **`trg_update_business_rating`** — syncs `businesses.rating_avg/count` عند feedback

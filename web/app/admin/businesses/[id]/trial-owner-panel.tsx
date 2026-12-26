@@ -19,7 +19,7 @@ import {
 import styles from './trial-owner-panel.module.css'
 
 // ═══════════════════════════════════════════════════════════
-// Admin Panel — إدارة التجربة + ربط البايع المرتبط
+// Admin Panel — إدارة التجربة + ربط حساب صاحب النشاط
 // ═══════════════════════════════════════════════════════════
 
 type UserFound = {
@@ -44,8 +44,8 @@ type Props = {
 }
 
 const ROLE_LABEL: Record<string, string> = {
-  customer: 'المشتري',
-  merchant: 'البايع',
+  customer: 'المستخدم',
+  merchant: 'صاحب النشاط',
   admin: 'غير محدد',
   super_admin: 'الأدمن',
 }
@@ -153,7 +153,7 @@ export default function TrialOwnerPanel({
           <span
             className={`${styles.chip} ${source === 'admin' ? styles.chipAdmin : styles.chipMerchant}`}
           >
-            {source === 'admin' ? 'الأدمن' : 'البايع'}
+            {source === 'admin' ? 'الأدمن' : 'صاحب النشاط'}
           </span>
         </div>
         <div className={styles.statusItem}>
@@ -163,7 +163,7 @@ export default function TrialOwnerPanel({
           </span>
         </div>
         <div className={styles.statusItem}>
-          <span className={styles.statusLabel}>البايع المرتبط</span>
+          <span className={styles.statusLabel}>صاحب النشاط المرتبط</span>
           <span className={styles.ownerText}>{ownerDisplayName ?? '— غير مربوط —'}</span>
         </div>
       </div>
@@ -198,9 +198,9 @@ export default function TrialOwnerPanel({
 
       {!trialUsed && !ownerProfileId && (
         <div className={styles.section}>
-          <strong className={styles.sectionTitle}>اربط النشاط ببايع أولاً</strong>
+          <strong className={styles.sectionTitle}>اربط النشاط بحساب صاحبه أولًا</strong>
           <p className={styles.sectionDesc}>
-            التجربة المجانية متاحة بعد ربط النشاط بحساب بايع ونشر صفحته للزوار.
+            التجربة المجانية متاحة بعد ربط النشاط بحساب صاحب نشاط ونشر صفحته للزوار.
           </p>
         </div>
       )}
@@ -209,7 +209,7 @@ export default function TrialOwnerPanel({
         <div className={styles.section}>
           <strong className={styles.sectionTitle}>انشر النشاط أولاً</strong>
           <p className={styles.sectionDesc}>
-            بعد اعتماد النشاط ونشر صفحته، يقدر البايع المرتبط يبدأ تجربته المجانية.
+            بعد اعتماد النشاط ونشر صفحته، يستطيع صاحب الحساب المرتبط بدء تجربته المجانية.
           </p>
         </div>
       )}
@@ -311,7 +311,7 @@ export default function TrialOwnerPanel({
             </span>
             <div>
               <strong className={styles.sectionTitle}>
-                البايع المرتبط حاليًا: {ownerDisplayName ?? '—'}
+                صاحب النشاط الحالي: {ownerDisplayName ?? '—'}
               </strong>
               {ownerPhone && (
                 <p className={styles.sectionDesc} dir="ltr">

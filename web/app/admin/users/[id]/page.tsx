@@ -32,8 +32,8 @@ function timeAgo(date: string) {
 
 function getRoleLabel(role: string) {
   if (role === 'super_admin') return 'الأدمن'
-  if (role === 'merchant') return 'البايع'
-  return 'المشتري'
+  if (role === 'merchant') return 'صاحب النشاط'
+  return 'المستخدم'
 }
 
 function isBanActive(bannedUntil: string | null): boolean {

@@ -211,7 +211,7 @@ export default function AdsManager({ ads }: Props) {
                 <div>
                   <h4 className={styles.moderationTitle}>مراجعة الطلب واعتماد الموعد</h4>
                   <p className={styles.moderationHint}>
-                    المواعيد المحفوظة من البايع تظهر تلقائيًا. غيّرها فقط عند الاتفاق على موعد آخر.
+                    المواعيد المحفوظة من صاحب النشاط تظهر تلقائيًا. غيّرها فقط عند الاتفاق على موعد آخر.
                   </p>
                 </div>
 
@@ -250,7 +250,7 @@ export default function AdsManager({ ads }: Props) {
 
                 {rejectingId === ad.id ? (
                   <form onSubmit={(event) => handleReject(event, ad.id)} className={styles.rejectForm}>
-                    <label htmlFor={`ad-reason-${ad.id}`}>سبب الرفض (سيظهر للبايع)</label>
+                    <label htmlFor={`ad-reason-${ad.id}`}>سبب الرفض (سيظهر لصاحب النشاط)</label>
                     <textarea
                       id={`ad-reason-${ad.id}`}
                       name="reason"

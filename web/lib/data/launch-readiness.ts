@@ -108,7 +108,7 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       category: 'محتوى',
       label: 'تقييمات معتمدة',
       status: n === null || n === 0 ? 'warning' : 'ready',
-      detail: n === null ? 'تعذر التحقق من عدد التقييمات المعتمدة' : n > 0 ? `${n} تقييم` : 'مفيش تقييمات — المشترين الجدد هيشوفوا نشاط بدون مراجعات',
+      detail: n === null ? 'تعذر التحقق من عدد التقييمات المعتمدة' : n > 0 ? `${n} تقييم` : 'مفيش تقييمات — المستخدمين الجدد هيشوفوا نشاط بدون مراجعات',
       weight: 2,
     })
   } catch {
@@ -147,13 +147,13 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
     items.push({
       id: 'merchants',
       category: 'مستخدمين',
-      label: 'حسابات بايعين',
+      label: 'حسابات أصحاب الأنشطة',
       status: n === null ? 'warning' : n >= 1 ? 'ready' : 'warning',
-      detail: n === null ? 'تعذر التحقق من عدد حسابات البايعين' : n >= 1 ? `${n} بايع` : 'مفيش بايعين مسجلين',
+      detail: n === null ? 'تعذر التحقق من عدد حسابات أصحاب الأنشطة' : n >= 1 ? `${n} صاحب نشاط` : 'مفيش أصحاب الأنشطة مسجلين',
       weight: 2,
     })
   } catch {
-    items.push({ id: 'merchants', category: 'مستخدمين', label: 'حسابات بايعين', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
+    items.push({ id: 'merchants', category: 'مستخدمين', label: 'حسابات أصحاب الأنشطة', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
   }
 
   // ─── 7. Standing System ───

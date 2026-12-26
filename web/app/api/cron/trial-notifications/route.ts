@@ -41,7 +41,7 @@ const MILESTONES: Milestone[] = [
   {
     day: 21,
     title: '💡 خلّي صفحة نشاطك أقوى',
-    body: 'راجع زيارات نشاطك الأساسية، وحدّث الصور أو تفاصيل النشاط ووسائل التواصل لتسهيل وصول المشترين إليك.',
+    body: 'راجع زيارات نشاطك الأساسية، وحدّث الصور أو تفاصيل النشاط ووسائل التواصل لتسهيل وصول المستخدمين إليك.',
     deepLink: '/merchant/business',
   },
   {
@@ -152,7 +152,7 @@ export async function GET(req: Request) {
     const supabase = createServiceClient()
     const now = new Date()
 
-    // 1) Downgrade التجارب المنتهية أولاً
+    // 1) Downgrade أصحاب الأنشطةب المنتهية أولاً
     const expiry = await expireDueSubscriptions(supabase, now)
 
     // 2) إشعارات الـ milestones للتجارب النشطة

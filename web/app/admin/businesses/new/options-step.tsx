@@ -26,7 +26,7 @@ export default function OptionsStep({
     <div>
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>الخيارات والحالة</h2>
-        <p className={styles.cardHint}>اضبط حالة النشاط وحدد البايع المرتبط إن وجد</p>
+        <p className={styles.cardHint}>اضبط حالة النشاط وحدد حساب صاحب النشاط المرتبط إن وجد</p>
       </div>
 
       <div className={styles.fields}>
@@ -47,7 +47,7 @@ export default function OptionsStep({
         ) : ownerLinkAvailable ? (
           <>
             <label className={styles.field}>
-              <span className={styles.label}>حساب البايع المرتبط (اختياري)</span>
+              <span className={styles.label}>حساب صاحب النشاط (اختياري)</span>
               <select
                 value={
                   owners.some((owner) => owner.id === data.owner_user_id) ? data.owner_user_id : ''
@@ -55,23 +55,23 @@ export default function OptionsStep({
                 onChange={(e) => update({ owner_user_id: e.target.value })}
                 className={styles.input}
               >
-                <option value="">— بدون بايع مرتبط —</option>
+                <option value="">— بدون حساب صاحب نشاط مرتبط —</option>
                 {owners.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.display_name}
                     {o.phone ? ` — ${o.phone}` : ''}
-                    {o.role === 'merchant' ? ' — بايع' : ' — مشتري'}
+                    {o.role === 'merchant' ? ' — صاحب نشاط' : ' — مستخدم'}
                   </option>
                 ))}
               </select>
               <span className={styles.hint}>
-                <UserIcon size={11} /> ربط حساب البايع اختياري تمامًا؛ مش مطلوب رقم هاتف المالك الشخصي.
+                <UserIcon size={11} /> ربط حساب صاحب النشاط اختياري تمامًا؛ مش مطلوب رقم هاتف المالك الشخصي.
                 تقدر تختار مستخدمًا موجودًا أو تحفظ النشاط بدون مالك وتربطه لاحقًا من الإدارة.
               </span>
             </label>
             {owners.length === 0 && (
               <p className={styles.gpsHint}>
-                لا توجد حسابات مشتري أو بايع متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من غير بايع
+                لا توجد حسابات مستخدمين أو أصحاب أنشطة متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من غير صاحب نشاط
                 مرتبط، وتربطه لاحقًا من الإدارة.
               </p>
             )}
@@ -82,7 +82,7 @@ export default function OptionsStep({
               <UserIcon size={16} />
             </span>
             <div className={styles.orderNoticeBody}>
-              <strong className={styles.orderNoticeTitle}>ربط البايع متوقف مؤقتًا</strong>
+              <strong className={styles.orderNoticeTitle}>ربط حساب صاحب النشاط متوقف مؤقتًا</strong>
               <p className={styles.orderNoticeText}>
                 تقدر تنشئ النشاط الآن بدون مالك مرتبط. أوقفنا الربط مؤقتًا لحماية دورة الاشتراكات،
                 وسيظهر اختيار الحساب بعد إتاحة مسار الربط الآمن.
@@ -130,7 +130,7 @@ export default function OptionsStep({
             </span>
           </label>
           <p className={styles.hint}>
-            الطلبات داخل EAH مستقلة عن واتساب. لا يظهر زر الطلبات للزوار إلا بعد ربط البايع
+            الطلبات داخل EAH مستقلة عن واتساب. لا يظهر زر الطلبات للزوار إلا بعد ربط حساب صاحب النشاط
             واستكمال إعدادات الاستلام والرد والتسليم.
           </p>
         </div>
@@ -143,7 +143,7 @@ export default function OptionsStep({
             <strong className={styles.orderNoticeTitle}>طلبات أونلاين داخل EAH</strong>
             <p className={styles.orderNoticeText}>
               قناة طلبات داخل EAH — مستقلة عن واتساب. تتفعّل من تبويب «إعدادات الطلبات» بعد
-              ربط البايع ووجود رقم تواصل. النشاط يُنشر بعد اكتمال بياناته وإنهاء المسودة.
+              ربط حساب صاحب النشاط ووجود رقم تواصل. النشاط يُنشر بعد اكتمال بياناته وإنهاء المسودة.
             </p>
           </div>
         </div>

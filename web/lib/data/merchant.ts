@@ -61,7 +61,7 @@ export type MerchantSubscription = {
     plan_name_ar: string
     price_egp: number
   } | null
-  /** التجربة متاحة مرة واحدة للنشاط المنشور المرتبط ببايع مؤهل. */
+  /** التجربة متاحة مرة واحدة للنشاط المنشور المرتبط بصاحب نشاط مؤهل. */
   trial_available?: boolean
 }
 
@@ -75,7 +75,7 @@ export type MerchantStats = {
   reviewsCount: number
 }
 
-// ─── Business (ملك التاجر) ───
+// ─── Business (ملك صاحب النشاط) ───
 export async function getMyBusiness(userId: string): Promise<MerchantBusiness | null> {
   const supabase = await createClient()
   const businessResult = await supabase

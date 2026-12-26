@@ -24,8 +24,8 @@ import PointsGuide from '../account/points-guide/points-guide'
 
 export const metadata: Metadata = {
   title: 'المساعدة',
-  description: 'دليل استخدام EAH — للمشتري والبايع',
-  ...buildPublicPageSocialMetadata('/help', 'المساعدة', 'دليل استخدام EAH — للمشتري والبايع'),
+  description: 'دليل استخدام EAH — للمستخدم وصاحب النشاط',
+  ...buildPublicPageSocialMetadata('/help', 'المساعدة', 'دليل استخدام EAH — للمستخدم وصاحب النشاط'),
 }
 
 export const revalidate = 3600
@@ -47,7 +47,7 @@ const CUSTOMER_TOPICS: Topic[] = [
   {
     Icon: WhatsAppIcon,
     title: 'اطلب على واتساب',
-    body: 'افتح صفحة النشاط واضغط "اطلب على واتساب" — رسالة جاهزة بتوصل للبايع مباشرة، بدون وسيط.',
+    body: 'افتح صفحة النشاط واضغط "اطلب على واتساب" — رسالة جاهزة بتوصل للصاحب نشاط مباشرة، بدون وسيط.',
   },
   {
     Icon: GiftIcon,
@@ -85,13 +85,13 @@ const MERCHANT_TOPICS: Topic[] = [
   {
     Icon: BellIcon,
     title: 'استقبل الطلبات',
-    body: 'المشتري يكلمك واتساب مباشرة. أكّد الطلب خلال 10 دقايق (الافتراضي).',
+    body: 'المستخدم يكلمك واتساب مباشرة. أكّد الطلب خلال 10 دقايق (الافتراضي).',
     link: { href: '/merchant/orders', label: 'شوف الطلبات' },
   },
   {
     Icon: QrCodeIcon,
     title: 'رمز الاستجابة السريعة للنشاط',
-    body: 'حمّل الكود واطبعه — المشترين يمسحوه ويوصلوا لصفحتك في ثانية.',
+    body: 'حمّل الكود واطبعه — المستخدمين يمسحوه ويوصلوا لصفحتك في ثانية.',
     link: { href: '/merchant/qr', label: 'رمز الاستجابة السريعة' },
   },
   {
@@ -125,7 +125,7 @@ export default async function HelpPage() {
           <div className={styles.sectionHead}>
             <span className={styles.sectionBadge}>
               <UserIcon size={12} />
-              للمشترين
+              للمستخدمين
             </span>
             <h2 className={styles.sectionTitle}>إزاي تستخدم EAH</h2>
           </div>
@@ -151,7 +151,7 @@ export default async function HelpPage() {
           <div className={styles.sectionHead}>
             <span className={`${styles.sectionBadge} ${styles.badgeGold}`}>
               <StoreIcon size={12} />
-              للبايع
+              للصاحب نشاط
             </span>
             <h2 className={styles.sectionTitle}>إزاي تنمّي نشاطك</h2>
           </div>
@@ -191,7 +191,7 @@ export default async function HelpPage() {
           <details className={styles.faqItem}>
             <summary>هل EAH مجانية؟</summary>
             <p>
-              أيوه — 100% مجانية للمشتري. وبدون عمولة على البايع. الربح من باقات اختيارية + إعلانات.
+              أيوه — 100% مجانية للمستخدم. وبدون عمولة على صاحب النشاط. الربح من باقات اختيارية + إعلانات.
             </p>
           </details>
           <details className={styles.faqItem}>
@@ -205,7 +205,7 @@ export default async function HelpPage() {
           <details className={styles.faqItem}>
             <summary>الرقم بيبان لأي حد؟</summary>
             <p>
-              لا. الرقم محمي — أي حد يشوف نشاطك لازم يكون مسجل. البايع المرتبط بالنشاط يشوف إحصائيات الاتصال
+              لا. الرقم محمي — أي حد يشوف نشاطك لازم يكون مسجل. صاحب النشاط المرتبط بالنشاط يشوف إحصائيات الاتصال
               بس.
             </p>
           </details>

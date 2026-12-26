@@ -51,7 +51,7 @@ export async function enableOrders(
     .maybeSingle()
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
   if (!biz.owner_profile_id) {
-    return { ok: false, error: 'اربط حساب البايع بالنشاط أولًا قبل تفعيل استلام الطلبات' }
+    return { ok: false, error: 'اربط حساب صاحب النشاط بالنشاط أولًا قبل تفعيل استلام الطلبات' }
   }
 
   const { data: ownerRole, error: ownerRoleError } = await adminDb
@@ -64,7 +64,7 @@ export async function enableOrders(
     return { ok: false, error: 'تعذر التحقق من دور مالك النشاط؛ لم يتم تفعيل استقبال الطلبات.' }
   }
   if (!isMerchantOrderOwnerRole(ownerRole?.role)) {
-    return { ok: false, error: 'لا يمكن تفعيل الطلبات قبل ربط النشاط بحساب بايع مؤهل.' }
+    return { ok: false, error: 'لا يمكن تفعيل الطلبات قبل ربط النشاط بحساب صاحب نشاط مؤهل.' }
   }
 
   const { data: activeBranches, error: branchError } = await adminDb
@@ -104,7 +104,7 @@ export async function enableOrders(
   if (!hasOrderContact) {
     return {
       ok: false,
-      error: 'ضيف رقم هاتف أو واتساب للنشاط نفسه قبل تفعيل استقبال الطلبات. رقم البايع الشخصي مش مطلوب.',
+      error: 'ضيف رقم هاتف أو واتساب للنشاط نفسه قبل تفعيل استقبال الطلبات. رقم صاحب النشاط الشخصي مش مطلوب.',
     }
   }
   const { error: updErr } = await adminDb.from('merchant_order_settings').upsert(

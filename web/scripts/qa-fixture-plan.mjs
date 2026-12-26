@@ -85,16 +85,16 @@ export function parseTrialRpcResult(value) {
 }
 
 export const QA_ACCOUNT_DEFINITIONS = Object.freeze([
-  { key: 'customer', role: 'customer', name: 'مشتري اختبار EAH' },
-  { key: 'merchant_owner', role: 'merchant', name: 'بايع اختبار EAH — مالك' },
-  { key: 'merchant_outsider', role: 'merchant', name: 'بايع اختبار EAH — غير مالك' },
+  { key: 'customer', role: 'customer', name: 'مستخدم اختبار EAH' },
+  { key: 'merchant_owner', role: 'merchant', name: 'صاحب نشاط اختبار EAH — مالك' },
+  { key: 'merchant_outsider', role: 'merchant', name: 'صاحب نشاط اختبار EAH — غير مالك' },
 ])
 
 export const QA_BUSINESS_DEFINITIONS = Object.freeze([
   { key: 'admin-ownerless-draft', suffix: 'admin-ownerless-draft', name: 'نشاط أدمن تجريبي — مسودة بلا مالك', businessType: 'misc', ownerKey: null, published: false, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
   { key: 'admin-ownerless-public', suffix: 'admin-ownerless-public', name: 'نشاط أدمن تجريبي — منشور بلا مالك', businessType: 'misc', ownerKey: null, published: true, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
-  { key: 'merchant-owner-public', suffix: 'merchant-owner-public', name: 'نشاط بايع تجريبي — مالك', businessType: 'restaurant', ownerKey: 'merchant_owner', published: true, isOpen: true, acceptsOrders: true, whatsapp: '+12025550101', ordersEnabled: true },
-  { key: 'merchant-outsider-public', suffix: 'merchant-outsider-public', name: 'نشاط بايع تجريبي — حساب آخر', businessType: 'pharmacy', ownerKey: 'merchant_outsider', published: true, isOpen: false, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
+  { key: 'merchant-owner-public', suffix: 'merchant-owner-public', name: 'نشاط تجريبي لصاحب النشاط — مالك', businessType: 'restaurant', ownerKey: 'merchant_owner', published: true, isOpen: true, acceptsOrders: true, whatsapp: '+12025550101', ordersEnabled: true },
+  { key: 'merchant-outsider-public', suffix: 'merchant-outsider-public', name: 'نشاط تجريبي لصاحب النشاط — حساب آخر', businessType: 'pharmacy', ownerKey: 'merchant_outsider', published: true, isOpen: false, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
 ])
 
 export function buildQaFixturePlan(batchCode, accountIds) {
@@ -267,7 +267,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       businessKey: 'merchant-owner-public',
       customerKey: 'customer',
       orderCode: 'E2E-' + batchCode.toUpperCase() + '-01',
-      customerName: 'مشتري اختبار EAH',
+      customerName: 'مستخدم اختبار EAH',
       customerPhone: '+12025550102',
       customerArea: 'شبين القناطر',
       customerAddress: 'عنوان اختباري — لا تتعامل معه',
@@ -293,7 +293,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       businessKey: 'merchant-owner-public',
       authorKey: 'merchant_owner',
       parentKey: 'comment-root',
-      content: 'رد تجريبي من البايع لاختبار الرد على تعليق المشتري.',
+      content: 'رد تجريبي من صاحب النشاط لاختبار الرد على تعليق المستخدم.',
     },
   ]
 
@@ -383,7 +383,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       userKey: 'merchant_owner',
       type: 'follow_new',
       title: 'متابع جديد — إشعار تجريبي',
-      body: 'مشتري اختبار تابع نشاطك التجريبي.',
+      body: 'مستخدم اختبار بدأ متابعة نشاطك التجريبي.',
       deepLink: '/businesses/eah-qa-test-' + batchCode + '-merchant-owner-public',
       readAt: null,
     },
@@ -391,7 +391,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       key: 'notification-buyer-announcement',
       userKey: 'customer',
       type: 'announcement',
-      title: 'إعلان تجريبي للمشتري',
+      title: 'إعلان تجريبي للمستخدم',
       body: 'إعلان اصطناعي لعرض حالة الإشعار غير المقروء.',
       deepLink: '/announcements',
       readAt: null,
@@ -410,7 +410,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       userKey: 'merchant_owner',
       type: 'order_new',
       title: 'طلب اختبار جديد',
-      body: 'طلب تجريبي بحالة مرسل — لا تتواصل مع المشتري.',
+      body: 'طلب تجريبي بحالة مرسل — لا تتواصل مع صاحب الطلب.',
       deepLink: '/merchant/orders',
       readAt: null,
     },

@@ -19,9 +19,9 @@ export default async function MerchantTrustPage() {
     <div>
       <AccountPageHeader
         title="مؤشرات الثقة لنشاطك"
-        description="راجع حالة التوثيق والتقييمات والطلبات المكتملة كما تظهر للمشترين."
+        description="راجع حالة التوثيق والتقييمات والطلبات المكتملة كما تظهر للمستخدمين."
       />
-      <section className={styles.summaryGrid} aria-label="المؤشرات الظاهرة للمشترين">
+      <section className={styles.summaryGrid} aria-label="المؤشرات الظاهرة للمستخدمين">
         <article className={styles.summaryCard}>
           <span className={styles.summaryIcon}><ShieldCheckIcon size={20} /></span>
           <span className={styles.summaryLabel}>توثيق إدارة EAH</span>
@@ -34,7 +34,7 @@ export default async function MerchantTrustPage() {
         </article>
         <article className={styles.summaryCard}>
           <span className={styles.summaryIcon}><StarIcon size={20} /></span>
-          <span className={styles.summaryLabel}>تقييمات المشترين</span>
+          <span className={styles.summaryLabel}>تقييمات المستخدمين</span>
           <strong className={styles.summaryValue}>
             {business.rating_count > 0 ? `${business.rating_avg.toFixed(1)} / 5` : 'لا توجد تقييمات بعد'}
           </strong>
@@ -54,7 +54,7 @@ export default async function MerchantTrustPage() {
         <h2 className={styles.helpTitle}>إزاي تحافظ على ملف نشاط واضح وموثوق؟</h2>
         <ul className={styles.helpList}>
           <li>✅ حافظ على معلومات النشاط وصوره ومواعيده محدثة.</li>
-          <li>✅ وضّح حالة الطلب للمشتري وتابع الطلبات حتى اكتمالها.</li>
+          <li>✅ وضّح حالة الطلب للمستخدم وتابع الطلبات حتى اكتمالها.</li>
           <li>✅ اطلب تقييمًا بعد تجربة حقيقية، وتجنب التقييمات الوهمية أو المتبادلة.</li>
           <li>✅ تعامل مع الشكاوى بجدية؛ البلاغ وحده لا يثبت مخالفة، لكن الأدلة المثبتة قد تستدعي مراجعة الإدارة.</li>
         </ul>
@@ -63,7 +63,7 @@ export default async function MerchantTrustPage() {
       <section className={styles.noticeCard}>
         <AlertIcon size={17} />
         <p>
-          نقاط المشاركة والمشاهدات والإعجابات ليست دليلًا على جودة التعامل، ولا تدخل في ترتيب النشاط. لن يظهر للمشتري رقم مصداقية افتراضي؛ تظهر له حالة التوثيق والتقييمات وسجل الطلبات، كلٌّ بمعناه.
+          نقاط المشاركة والمشاهدات والإعجابات ليست دليلًا على جودة التعامل، ولا تدخل في ترتيب النشاط. لن يظهر للمستخدم رقم مصداقية افتراضي؛ تظهر له حالة التوثيق والتقييمات وسجل الطلبات، كلٌّ بمعناه.
         </p>
       </section>
       <section className={styles.footer}>

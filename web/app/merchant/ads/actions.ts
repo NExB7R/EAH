@@ -99,10 +99,10 @@ async function getVerifiedMerchantAdDb(ctx: MerchantContext) {
   ])
 
   if (businessResult.error || roleResult.error) {
-    return { ok: false as const, error: 'تعذر إعادة التحقق من صلاحيات البايع والنشاط' }
+    return { ok: false as const, error: 'تعذر إعادة التحقق من صلاحيات صاحب النشاط والنشاط' }
   }
   if (!businessResult.data || roleResult.data?.role !== 'merchant') {
-    return { ok: false as const, error: 'صلاحية البايع أو ملكية النشاط اتغيرت. حدّث الصفحة.' }
+    return { ok: false as const, error: 'صلاحية صاحب النشاط أو ملكية النشاط اتغيرت. حدّث الصفحة.' }
   }
 
   return { ok: true as const, adminDb }

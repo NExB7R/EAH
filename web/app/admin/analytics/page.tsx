@@ -104,7 +104,7 @@ export default async function AdminAnalyticsPage({
             tone="gold"
           />
           <GrowthMetric
-            label="أنشطة منشورة ومرتبطة ببايع"
+            label="أنشطة منشورة ومرتبطة بأصحاب أنشطة"
             value={fmt(growth.supply.ownedPublishedBusinessesNow)}
             hint="قاعدة العرض القابلة للإدارة والتفعيل"
           />
@@ -158,7 +158,7 @@ export default async function AdminAnalyticsPage({
             <strong>الإيراد:</strong> لا يوجد تحصيل إلكتروني/سجل مدفوعات موصول. موافقة الأدمن على الباقة ليست رقم إيراد، لذلك لن نحسب قيمة مالية غير مثبتة.
           </p>
           <p className={styles.growthNote}>
-            <strong>تسجيل الحسابات:</strong> لا نعرض أعداد حسابات البايع والمشتري حاليًا؛ لا توجد علامة موثوقة تفصل هويات QA عن الحسابات الحقيقية في مصدر الأدوار.
+            <strong>تسجيل الحسابات:</strong> لا نعرض أعداد حسابات صاحب النشاط والمستخدم حاليًا؛ لا توجد علامة موثوقة تفصل هويات QA عن الحسابات الحقيقية في مصدر الأدوار.
           </p>
         </div>
       </section>

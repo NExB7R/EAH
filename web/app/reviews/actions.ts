@@ -143,7 +143,7 @@ export async function submitReview(
     metadata: { review_id: null },
   })
 
-  // إشعار للبايع المرتبط بالنشاط
+  // إشعار لصاحب النشاط المرتبط بالنشاط
   const { data: biz } = await privileged
     .from('businesses')
     .select('owner_profile_id, name')
@@ -169,7 +169,7 @@ export async function submitReview(
   return { ok: true }
 }
 
-// ─── رد البايع ───
+// ─── رد صاحب النشاط ───
 export async function replyToReview(
   reviewId: string,
   businessSlug: string,
@@ -227,7 +227,7 @@ export async function replyToReview(
     return { ok: false, error: 'التقييم غير متاح' }
   }
   if (linkedBusiness.owner_profile_id !== user.id) {
-    return { ok: false, error: 'مش البايع المرتبط بالنشاط' }
+    return { ok: false, error: 'مش صاحب النشاط المرتبط بالنشاط' }
   }
 
   const { data: updatedReview, error } = await supabase
@@ -253,7 +253,7 @@ export async function replyToReview(
     void createNotification({
       userId: review.user_id,
       type: 'review_reply',
-      title: 'رد البايع المرتبط بالنشاط على تقييمك',
+      title: 'رد صاحب النشاط المرتبط بالنشاط على تقييمك',
       body: 'شوف رده على تقييمك — يمكن يجاوب على استفسارك',
       deepLink: `/businesses/${businessSlug}#reviews-section`,
       pushTag: 'review-reply',

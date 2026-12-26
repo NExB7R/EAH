@@ -5,7 +5,7 @@ describe('AI narrative evidence guard', () => {
   it('rejects unsupported percentage claims, including Arabic numerals', () => {
     expect(isNarrativeCopySafe('الصور بتزود المبيعات 60%.')).toBe(false)
     expect(isNarrativeCopySafe('التوثيق بيرفع الثقة ٤٠٪')).toBe(false)
-    expect(isNarrativeCopySafe('واتساب بيفضله 70 بالمية من المشترين.')).toBe(false)
+    expect(isNarrativeCopySafe('واتساب بيفضله 70 بالمية من المستخدمين.')).toBe(false)
   })
 
   it('rejects claims that paid plans grant verification', () => {

@@ -308,9 +308,9 @@ The following migrations were applied to the owner-authorized development/testin
 
 **المرجع الحالي:** `docs/operations/LIVE_DATABASE_AUDIT_2026-12-09.md`. هذا التحديث يتقدم على أي تعداد أقدم أدناه.
 
-- إصلاحات EAH-003 إلى EAH-008 تحققت بالقراءة الحية للسياسات والمنح: دور البايع في إدخال الإعلان، قراءة الحساب ذاتيًا، هوية المشتري عند إدخال الطلب، الأعمدة الداخلية التسعة في businesses، وقراءة business_activities الذاتية.
+- إصلاحات EAH-003 إلى EAH-008 تحققت بالقراءة الحية للسياسات والمنح: دور صاحب النشاط في إدخال الإعلان، قراءة الحساب ذاتيًا، هوية المستخدم عند إدخال الطلب، الأعمدة الداخلية التسعة في businesses، وقراءة business_activities الذاتية.
 - تحديث 2026-12-11: RPC `search_businesses` أصبحت تستبعد بادئات `demo-*`, `qa-test-*`, `eah-qa-test-*`؛ استدعاؤها بدور anon أعاد صفر نشاط QA. لكن قراءة `businesses.slug` مباشرة ما زالت تكشف 50 نشاطًا QA لكل من anon وauthenticated غير المالك بسبب Column Grants وسياسة `businesses_public_select`. أضيف ترحيل `20261211120000` لحصر السياسة في anon واستبعاد البادئات الثلاث؛ Git-only ولم يُطبق. سياسة العروض الحية تستخدم `private.is_public_non_qa_business`، ولا يوجد دليل حالي على تسرب العروض عبر المسار المباشر.
-- اكتُشفت سياسة `mos_select_authenticated USING (true)` على `merchant_order_settings`. الجدول فارغ حاليًا (0 صفوف)، لكن السياسة تمنح أي مستخدم مسجل قراءة إعدادات البايع وعدّادات الفوات والسبب/مدة الإيقاف عند وجود صفوف. أُضيف حذفها إلى migration المرحلية مع إبقاء `mos_select_own` للمالك والأدمن، واختبار pgTAP مستقل. لم تُطبق migration.
+- اكتُشفت سياسة `mos_select_authenticated USING (true)` على `merchant_order_settings`. الجدول فارغ حاليًا (0 صفوف)، لكن السياسة تمنح أي مستخدم مسجل قراءة إعدادات صاحب النشاط وعدّادات الفوات والسبب/مدة الإيقاف عند وجود صفوف. أُضيف حذفها إلى migration المرحلية مع إبقاء `mos_select_own` للمالك والأدمن، واختبار pgTAP مستقل. لم تُطبق migration.
 - suite `public-qa-fixture-boundary.test.sql` أصبح 88 assertion؛ مع `can-interact-scope.test.sql` (9) الإجمالي 97. هذه اختبارات مخططة في Git وليست منفذة في قاعدة EAH؛ pgTAP غير مثبت ولا توجد QA DB مستقلة.
 - لا DDL/DML/GRANT/RLS/Auth/Storage/Secret أو Deploy في هذه المراجعة. لا تعتبر حدود قاعدة البيانات محمية قبل Backup وهدف QA معتمد وتشغيل pgTAP/مراجعة الكتالوج بعد التطبيق.
 
@@ -379,9 +379,9 @@ The following migrations were applied to the owner-authorized development/testin
 
 ### سلامة استحقاق التجربة المجانية — 2026-12-05
 
-- **خلل مباشر في قاعدة البيانات:** Trigger `public.businesses_grant_trial` يعمل بعد `INSERT` أو تغيير `owner_profile_id` في `public.businesses`، ويستدعي `public.grant_trial_on_owner()` ذات `SECURITY DEFINER` و`search_path=public`. الدالة تنشئ سجل `trial` تلقائيًا بمجرد ربط المالك، وتختار أول خطة نشطة بدل `featured_monthly`، ولا تتحقق من دور `merchant` أو النشر أو `trial_used`. هذا يتجاوز موافقة البايع الصريحة وشروط Runtime v3.
+- **خلل مباشر في قاعدة البيانات:** Trigger `public.businesses_grant_trial` يعمل بعد `INSERT` أو تغيير `owner_profile_id` في `public.businesses`، ويستدعي `public.grant_trial_on_owner()` ذات `SECURITY DEFINER` و`search_path=public`. الدالة تنشئ سجل `trial` تلقائيًا بمجرد ربط المالك، وتختار أول خطة نشطة بدل `featured_monthly`، ولا تتحقق من دور `merchant` أو النشر أو `trial_used`. هذا يتجاوز موافقة صاحب النشاط الصريحة وشروط Runtime v3.
 - **تاريخ سابق يحتاج حماية من التكرار:** القراءة الحية وجدت سجل تجربة واحدًا قائمًا (`is_trial=true`) لنشاط لا مالك له حاليًا، مع `plan_id=NULL` و`businesses.trial_used=false` وانتهاء في 27 ديسمبر 2026. لا يُغيَّر سجل الاشتراك أو المالك.
-- الـSeeder أصبح يفشل مغلقًا إذا أدى ربط مالك لنشاط QA إلى اشتراك تلقائي، ويحاول التراجع عن بيانات النشاط الجديد فقط. كما يشترط التطبيق الآن Marker منفصلًا `business_owner_link_runtime` قبل إنشاء نشاط مع مالك أو تغيير المالك أو قبول تقديم نشاط من البايع. غياب Marker يغلق هذه المسارات؛ إنشاء نشاط أدمن بلا مالك يظل متاحًا.
+- الـSeeder أصبح يفشل مغلقًا إذا أدى ربط مالك لنشاط QA إلى اشتراك تلقائي، ويحاول التراجع عن بيانات النشاط الجديد فقط. كما يشترط التطبيق الآن Marker منفصلًا `business_owner_link_runtime` قبل إنشاء نشاط مع مالك أو تغيير المالك أو قبول تقديم نشاط من صاحب النشاط. غياب Marker يغلق هذه المسارات؛ إنشاء نشاط أدمن بلا مالك يظل متاحًا.
 - Marker ربط المالك لا يساوي `subscription_trial_runtime` v3. يجب أن يثبت صراحةً `legacy_owner_trial_trigger_removed=true` بعد حذف Trigger والدالة واختبارهما. لا يُسمح بتفعيله يدويًا.
 - **الحالة:** LIVE TRIGGER STILL ACTIVE; APPLICATION OWNER-LINK PATHS FAIL CLOSED. تعديل Migration لإزالة Trigger والدالة وعمل backfill يحتاج موافقة المالك الصريحة؛ لا يمكن اعتبار Runtime v3 أو ربط المالك جاهزًا قبل pgTAP وBackup وتطبيق مصرح به.
 
@@ -394,8 +394,8 @@ The following migrations were applied to the owner-authorized development/testin
 ### تحديث نزاهة الطلبات — 2026-12-22
 
 - **إغلاق NULL customer:** سجل DEVLOG يوثق تطبيق EAH-005 في 9 ديسمبر. فحص `pg_policies` الحالي يؤكد أن `order_requests_customer_insert` يشترط `customer_profile_id IS NOT NULL AND customer_profile_id = auth.uid()`، مع سياسة الحساب المسجل غير المجهول. لذلك `ORDER-RLS-NULL-CUSTOMER-01` مغلق في RLS الحية؛ لا تستخدم الملاحظة التاريخية أعلاه كحالة راهنة.
-- **فجوة Production مفتوحة؛ إصلاح المصدر مُجهّز:** Production ما زالت تملك `authenticated` table-level INSERT على `public.order_requests` وقت آخر فحص للقراءة فقط (`has_table_privilege(..., 'INSERT') = true`). فحص `information_schema.column_privileges` لم يُظهر منح INSERT مستقلة على الأعمدة؛ المنحة الحالية على مستوى الجدول. سياسة الإدخال لا تفرض نشر النشاط/استبعاده من QA أو أهلية البايع وإعدادات التشغيل. لذلك تبقى الفجوة قائمة حيًا حتى تطبيق ترحيل معتمد.
-- أُضيف المصدر `20261222160000_restrict_order_requests_to_validated_server_writes.sql`: يسحب INSERT على مستوى الجدول من `PUBLIC`, `anon`, `authenticated`، ويضيف أيضًا REVOKE احتياطيًا على 52 عمودًا مسمى (وليس 52 منحة حية منفصلة)، ويحافظ على صلاحية `service_role`. Trigger SECURITY DEFINER قبل الإدخال يعيد التحقق من هوية المشتري والنشاط المنشور غير التجريبي والمالك البايع وإعدادات الطلب ونوافذ التشغيل تحت `FOR SHARE` locks، ويعيد ضبط الحالة والحقول الحساسة والمواعيد من إعدادات الخادم. `submitOrder` يستخدم الآن عميل الخدمة بعد تحقق الجلسة ومحدد المعدل المغلق 5/15 دقيقة وباقي التحقق/إثباتات المرفقات.
+- **فجوة Production مفتوحة؛ إصلاح المصدر مُجهّز:** Production ما زالت تملك `authenticated` table-level INSERT على `public.order_requests` وقت آخر فحص للقراءة فقط (`has_table_privilege(..., 'INSERT') = true`). فحص `information_schema.column_privileges` لم يُظهر منح INSERT مستقلة على الأعمدة؛ المنحة الحالية على مستوى الجدول. سياسة الإدخال لا تفرض نشر النشاط/استبعاده من QA أو أهلية صاحب النشاط وإعدادات التشغيل. لذلك تبقى الفجوة قائمة حيًا حتى تطبيق ترحيل معتمد.
+- أُضيف المصدر `20261222160000_restrict_order_requests_to_validated_server_writes.sql`: يسحب INSERT على مستوى الجدول من `PUBLIC`, `anon`, `authenticated`، ويضيف أيضًا REVOKE احتياطيًا على 52 عمودًا مسمى (وليس 52 منحة حية منفصلة)، ويحافظ على صلاحية `service_role`. Trigger SECURITY DEFINER قبل الإدخال يعيد التحقق من هوية المستخدم والنشاط المنشور غير التجريبي والمالك صاحب النشاط وإعدادات الطلب ونوافذ التشغيل تحت `FOR SHARE` locks، ويعيد ضبط الحالة والحقول الحساسة والمواعيد من إعدادات الخادم. `submitOrder` يستخدم الآن مستخدم الخدمة بعد تحقق الجلسة ومحدد المعدل المغلق 5/15 دقيقة وباقي التحقق/إثباتات المرفقات.
 - تمت إضافة 20 assertion كتالوجية للحد الجديد؛ إجمالي `security-boundary-catalog.test.sql` أصبح 107. حارس التغطية يطابق الخطة ويشترط وجود migration في سلسلة QA اليدوية. هذا فحص مصدر فقط؛ الترحيل غير مطبق على QA أو Production، وRLS/pgTAP ما زالت SKIPPED / NOT RUN. لا يتم تفعيل DDL اليدوي قبل backup/restore وschema baseline وموافقة المالك الدقيقة. راجع `ORDER-RLS-BUSINESS-ELIGIBILITY-01` في `ERROR_REGISTER.md`.
 - **نتيجة CI للمصدر المصحح:** Quality Gate [51066942523](https://github.com/NExB7R/EAH/actions/runs/51066942523) نجح (149/149 ملفات اختبار و871/871 اختبار وحدة، TypeScript/ESLint/Prettier/Stylelint/Webpack، حارس inventory، 27 ملف SQL read-only، production audit = صفر ثغرات). CodeQL [51066942432](https://github.com/NExB7R/EAH/actions/runs/51066942432)، Invariants [51066942402](https://github.com/NExB7R/EAH/actions/runs/51066942402)، Context Map [51066942439](https://github.com/NExB7R/EAH/actions/runs/51066942439) وSecret Scan [51066942417](https://github.com/NExB7R/EAH/actions/runs/51066942417) نجحت أيضًا. قاعدة البيانات لم تختبر: DB companion = NOT RUN وRLS/pgTAP = SKIPPED. لا تعتبر نجاح CI تطبيقًا على Production.
 
@@ -409,7 +409,7 @@ The following migrations were applied to the owner-authorized development/testin
 ### قراءة ملفات حسابات الآخرين عبر PostgREST — 2026-12-05 (تم إصلاح القراءة الخام وتأكيدها 2026-12-11)
 
 - **الحالة الحية الحالية:** سياسة `profiles_authenticated_read` لم تعد موجودة. `profiles_self_read` هي سياسة SELECT الوحيدة من نوع PERMISSIVE وتقيّد الصف بـ`auth.uid() = id`. `anon` لا يملك SELECT، وauthenticated لديه Column Grants محدودة لكن RLS تمنع قراءة صفوف الحسابات الأخرى.
-- Column Grants الحالية ما زالت محدودة إلى أعمدة غير حساسة نسبيًا للعميل؛ الهاتف و`phone_e164` والعنوان والإحداثيات وحقول الحظر/سبب الحظر غير قابلة للقراءة من authenticated. وبسبب سياسة self-only لا تُقرأ الأعمدة الممنوحة إلا من صف الحساب نفسه.
+- Column Grants الحالية ما زالت محدودة إلى أعمدة غير حساسة نسبيًا للمستخدم؛ الهاتف و`phone_e164` والعنوان والإحداثيات وحقول الحظر/سبب الحظر غير قابلة للقراءة من authenticated. وبسبب سياسة self-only لا تُقرأ الأعمدة الممنوحة إلا من صف الحساب نفسه.
 - سياسة RLS/Column Grants الخام لا تفرض hide flags؛ يمكن قراءة avatar_url مباشرة حتى مع hide_avatar=true. على مستوى التطبيق، صفحة تقييمات النشاط لم تعد تستخدم join مباشرًا إلى profiles: تجلب إسقاطًا خادميًا محدودًا ثم تطبق toPublicReviewer لاختيار display_name_mode واحترام hide_avatar في أوضاع الاسم الحقيقي/المستعار/الاسمين، بينما الوضع المجهول لا يعيد صورة. اجتازت هذه المعالجة اختبار الوحدة وQuality Gate. هذا يحمي مخرجات مسار تقييمات النشاط فقط؛ ولا يمنع PostgREST المباشر أو يعالج تلقائيًا بقية مستهلكي profiles.
 - فحص السياسات أثبت أيضًا أن `profiles_self_update` تقيد تحديث الصف بـ`auth.uid() = id`، وأن `registered_account_only_profiles_update` من نوع RESTRICTIVE (لا توسّع صلاحية التحديث).
 - النتيجة `LIVE-PROFILES-AUTH-DIRECTORY-01` **FIXED IN LIVE RLS** بعد migration `2026-12-05-profiles-self-only-read.sql`؛ تأكد حيًا من اختفاء سياسة القراءة الشاملة وبقاء سياسة self-only. إسقاطات الملفات العامة تظل Server-side وتحتاج استمرار اختبار إعدادات إخفاء الاسم/الصورة في كل مسار.
@@ -459,7 +459,7 @@ The following migrations were applied to the owner-authorized development/testin
 - **إجراء العقوبات الإداري:** `manageStandingAction` أصبح يستخدم `requireAdmin()` والتحقق من المدخلات والهدف. Migration 2026-12-02 تعيد تعريف RPC بحيث تمنع تعديل حساب المستدعي أو حساب أدمن آخر حتى عند استدعائها مباشرة، وتتحقق من توافق الإجراء والحالة. تغييرات DB ما زالت غير مطبقة.
 - **الأوفلاين وحالة الحساب:** المفضلة والمتابعة وإعجاب التعليق عبر المزامنة المؤجلة تتحقق من النشاط العام غير التجريبي وحالة الالتزام قبل إضافة أي تفاعل؛ الحذف/إلغاء الإعجاب يظل متاحًا لإزالة التفاعل القديم. العمليات غير الصالحة تُسقط من الطابور مع رمز discard واضح.
 - **RPC عامة مرتبطة بالنشاط:** القراءة المباشرة لتعريفات `start_chat(uuid,text)` و`request_promo_post(uuid,text,text)` و`reply_to_review(uuid,text)` أظهرت أنها دوال SECURITY DEFINER. Migration 2026-12 تعيد تعريفها بحيث لا تعمل إلا على أنشطة منشورة وغير QA؛ طلب الترويج يشترط المالك، ورد التقييم يشترط تقييمًا معتمدًا بلا رد سابق. `get_business_follower_count` و`get_follower_counts` و`has_feature` أصبحت تفلتر الأنشطة غير المنشورة وQA. لم تُطبق هذه التغييرات على قاعدة EAH.
-- **حدود RPC/الملكية:** `start_chat(uuid,text)` و`request_promo_post(uuid,text,text)` و`reply_to_review(uuid,text)` أصبحت في Migration تقبل فقط نشاطًا منشورًا وغير QA؛ طلب الترويج يتحقق من ملكية البايع، ورد التقييم يشترط مراجعة معتمدة بلا رد سابق. صلاحية EXECUTE لهذه الثلاثة محصورة في `authenticated`، واختبارات pgTAP تتحقق من منع `anon` ومن شروط النشاط.
+- **حدود RPC/الملكية:** `start_chat(uuid,text)` و`request_promo_post(uuid,text,text)` و`reply_to_review(uuid,text)` أصبحت في Migration تقبل فقط نشاطًا منشورًا وغير QA؛ طلب الترويج يتحقق من ملكية صاحب النشاط، ورد التقييم يشترط مراجعة معتمدة بلا رد سابق. صلاحية EXECUTE لهذه الثلاثة محصورة في `authenticated`، واختبارات pgTAP تتحقق من منع `anon` ومن شروط النشاط.
 - **أمن إضافي:** لا تُعتبر دوال `auth_is_admin()` و`is_admin()` تسريبًا لمجرد أنها قابلة للتنفيذ من anon؛ هما مساعدتا Boolean لسياسات RLS وترجعان false للزائر. ما زالت مراجعة كل SECURITY DEFINER عامة أخرى مطلوبة حسب الغرض والمخرجات.
 - **النشر:** لم يحدث نشر Vercel. المالك أوضح أن التوقف مرتبط بانتهاء التجربة/الحد المجاني، والعودة المتوقعة 2026-12-15؛ يعاد التحقق بعد التاريخ دون تعديل فوترة أو خطة أو أسرار.
 - **بيانات الدخول:** أُزيلت كلمة مرور الاختبار المضمنة من دليل الاختبار الحالي؛ Git history لم يُنظف ولم يتم تدوير أي كلمة مرور أو سر.
@@ -492,7 +492,7 @@ The following migrations were applied to the owner-authorized development/testin
 - لا توجد قاعدة Supabase QA مستقلة تم التحقق من Project Ref الخاص بها واعتمادها. لا تُجرَ أي writes أو migrations أو seeding أو رفع أو تنظيف على الإنتاج.
 - Vercel يعيد `Account is blocked` على commits الحديثة؛ هذا حظر حساب خارجي وليس فشل Build. لا تطلب deploy قبل 2026-12-15 وإعادة فحص الحالة.
 - GitHub API يعرّف المستودع على أنه Public. وثائق تاريخية كانت تتضمن كلمة مرور اختبار ثابتة ومعرّفات حسابات؛ أزيلت من النسخ الحالية، لكن Git history لم يُنظف. تُعامل كلمات المرور التاريخية على أنها مكشوفة، ويلزم أن يراجع مالك المشروع الحسابات المرتبطة ويدوّر كلمات مرورها أو يعطّلها. لم يتم تغيير أي حساب أو سر في هذه الجلسة.
-- المسميات الظاهرة الرسمية: الأدمن والبايع والمشتري فقط. القيم التقنية تظل `super_admin` و`merchant` و`customer`. تم توحيد دفعة من شاشات الإدارة والملفات العامة؛ يبقى المسح الشامل والاختبار البصري للواجهة غير مكتملين.
+- المسميات الظاهرة الرسمية: الأدمن وصاحب النشاط والمستخدم فقط. القيم التقنية تظل `super_admin` و`merchant` و`customer`. تم توحيد دفعة من شاشات الإدارة والملفات العامة؛ يبقى المسح الشامل والاختبار البصري للواجهة غير مكتملين.
 - تم فحص Supabase Advisor وRLS/EXECUTE grants قراءةً فقط بتاريخ 2026-12-02؛ لم يُنفذ اختبار اختراق أو تدقيق أسرار كامل. لا تفسّر هذا الملخص على أنه شهادة أمن شاملة أو إغلاق لكل المخاطر.
 
 ### إجراءات لم تُنفذ
@@ -595,7 +595,7 @@ upgrade-insecure-requests
 - Self read/write: profiles, favorites, follows, orders
 - Admin full: عبر is_admin()
 - أي RPC من نوع `SECURITY DEFINER` يستقبل معرّف مستخدم لازم يفرض تطابقه مع `auth.uid()`، مع استثناء واضح للأدمن أو `service_role` الموثوق فقط.
-- `can_interact(uuid)` يسمح للعميل/التاجر بفحص حسابه فقط. فحص حساب آخر يتم من مسار سيرفر محمي باستخدام `service_role`.
+- `can_interact(uuid)` يسمح للمستخدم/صاحب النشاط بفحص حسابه فقط. فحص حساب آخر يتم من مسار سيرفر محمي باستخدام `service_role`.
 
 ### 2.3 Zod Validation
 
@@ -628,7 +628,7 @@ upgrade-insecure-requests
 
 | الثغرة | الاستغلال | الحل الحالي |
 |--------|-----------|-------------|
-| تقييم النفس | حساب عميل ويقيّم | DB Trigger ✅ |
+| تقييم النفس | حساب مستخدم ويقيّم | DB Trigger ✅ |
 | طلبات وهمية | طلبات لنفسه | DB Trigger ✅ |
 | ردود متطابقة | رد متكرر | Rate Limit (بعدين) |
 
@@ -810,7 +810,7 @@ upgrade-insecure-requests
 - ARCHITECTURE.md §15 — Security
 - SACRED.md §11 — ممنوعات الأمان
 - QUALITY.md — نظام الجودة
-- LESSONS.md — التجارب
+- LESSONS.md — أصحاب الأنشطةب
 
 ---
 
@@ -834,8 +834,8 @@ upgrade-insecure-requests
 - مراجعة `pg_policies` للقراءة فقط وجدت أن السياسة الحالية `businesses_public_select` تسمح لـanon/authenticated بقراءة أي نشاط `is_published=true` دون استثناء `qa-test-*` أو `eah-qa-test-*`. وبما أن الـ50 نشاطًا الحاليين منشورون وكلهم ببادئة `qa-test-*`، فهم مؤهلون للقراءة المباشرة عبر Supabase REST رغم أن طبقة الواجهة الخادمية تستبعد البادئة. قد تكون بعض العروض والموارد التابعة المنشورة/العامة قابلة للقراءة وفق شروط سياساتها.
 - هذا التعرض قائم في سياسات القاعدة الآن؛ لا يعني أن المستخدمين يشاهدونه في واجهة المنصة، لكنه يعني أن إخفاءه في Next.js وحده غير كافٍ.
 - توجد ثلاث migrations في Git لإصلاح ذلك: `2026-12-02-public-business-qa-boundary.sql` و`2026-12-02-public-child-qa-boundary.sql` و`2026-12-02-public-search-definer-hardening.sql`. لم تطبق على Supabase حتى آخر مراجعة.
-- تعمد migration الأولى قصر القراءة المباشرة لجدول `businesses` على `anon`، بينما تبقى قراءة المالك/الأدمن عبر سياساتهم. العميل المسجل غير المالك لا يقرأ `owner_profile_id` من الجدول الخام؛ البحث العام يستمر عبر RPC `search_businesses` والصفحات العامة عبر طبقة القراءة الخادمية. تم تصحيح pgTAP ليثبت هذا السلوك.
-- تم توسيع pgTAP sentinel ليغطي البادئتين التاريخية والجديدة. وبعد تطبيق migrations، يجب أن تنجح جميع assertions الـ85 قبل تثبيت Registry أو Seed. الـSeeder أضيف إليه فحص قراءة فقط لعميل anon على نشاط QA قديم وRPC البحث وموارد الأب؛ يتوقف إذا لم تُخفَ.
+- تعمد migration الأولى قصر القراءة المباشرة لجدول `businesses` على `anon`، بينما تبقى قراءة المالك/الأدمن عبر سياساتهم. المستخدم المسجل غير المالك لا يقرأ `owner_profile_id` من الجدول الخام؛ البحث العام يستمر عبر RPC `search_businesses` والصفحات العامة عبر طبقة القراءة الخادمية. تم تصحيح pgTAP ليثبت هذا السلوك.
+- تم توسيع pgTAP sentinel ليغطي البادئتين التاريخية والجديدة. وبعد تطبيق migrations، يجب أن تنجح جميع assertions الـ85 قبل تثبيت Registry أو Seed. الـSeeder أضيف إليه فحص قراءة فقط لمستخدم anon على نشاط QA قديم وRPC البحث وموارد الأب؛ يتوقف إذا لم تُخفَ.
 - **لم يحدث DDL أو DML:** لا migrations، لا Registry، لا Seed/Cleanup ولا تغيير RLS فعلي حتى الآن. يلزم Backup خاص صالح قبل تطبيق أي SQL دائم.
 
 ## المصادقة الثنائية — غير متاحة لحين فرضها عند تسجيل الدخول — 2026-12-06
