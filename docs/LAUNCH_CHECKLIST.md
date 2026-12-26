@@ -24,7 +24,7 @@
 - Production and QA have excessive browser-role table/default ACLs (MAINTAIN/TRUNCATE/TRIGGER); this is a least-privilege defect, not a demonstrated PostgREST table-wipe exploit. Review per-object after QA recovery; no blanket revokes.
 - Targeted live SECURITY DEFINER review corrected older notes for several functions; the five anon-callable endpoints were reviewed as bounded public/aggregate/caller-scoped results. The full set of 43 authenticated-executable functions has **not** been exhaustively reviewed; no blanket EXECUTE revokes.
 - `public.user_2fa` has zero rows in both projects. Production has no service-role SELECT grant; the app keeps setup/verification disabled and PR #168 removes the unsupported state-table read. No grant change made.
-- Supabase leaked-password protection is disabled; confirm plan eligibility and enable through the owner dashboard only when supported.
+- Supabase organization `EAH` is currently on Free for Production and QA. Leaked-password protection requires Pro or above, so clearing this Auth warning requires an owner-approved plan upgrade and enabling the feature in Auth settings. No billing/Auth setting changed.
 
 ## Hosting, product and release gates
 
