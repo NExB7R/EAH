@@ -34,7 +34,7 @@ export async function bulkApproveBusinesses(ids: string[]): Promise<Result> {
   if (selectedBusinesses.length !== parsed.data.length) {
     return { ok: false, error: 'بعض الأنشطة المحددة غير موجود أو غير متاح للمراجعة' }
   }
-  const { data: updated, error } = await adminDb
+  const { data: updated, error } = await ctx.supabase
     .from('businesses')
     .update({
       is_published: true,
