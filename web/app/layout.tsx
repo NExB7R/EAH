@@ -112,7 +112,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <BottomBar />
             </SiteChromeGate>
           </Suspense>
-          <SiteChromeGate>
+          <SiteChromeGate scope="siteFooter">
             <SiteFooter />
           </SiteChromeGate>
           <Suspense fallback={null}>

@@ -5,11 +5,12 @@ import type { ReactNode } from 'react'
 const HIDDEN: Record<string, string[]> = {
   footer: ['/auth'],
   mobile: ['/auth', '/businesses'],
+  siteFooter: ['/auth', '/admin'],
 }
 
 type Props = {
   children: ReactNode
-  scope?: 'footer' | 'mobile'
+  scope?: 'footer' | 'mobile' | 'siteFooter'
 }
 
 export default function SiteChromeGate({ children, scope = 'footer' }: Props) {
