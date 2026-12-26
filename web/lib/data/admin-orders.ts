@@ -128,15 +128,15 @@ export async function getAdminOrderFlowStats(): Promise<AdminOrderFlow> {
         .from('order_requests')
         .select('id', { count: 'exact', head: true })
         .gte('created_at', todayIso),
-      supabase
+      adminProfiles
         .from('order_requests')
         .select('id', { count: 'exact', head: true })
         .in('status', ['sent', 'seen']),
-      supabase
+      adminProfiles
         .from('order_requests')
         .select('id', { count: 'exact', head: true })
         .in('status', ['accepted', 'preparing', 'on_way']),
-      supabase
+      adminProfiles
         .from('order_requests')
         .select('id', { count: 'exact', head: true })
         .eq('status', 'delivered')
