@@ -59,19 +59,17 @@
 .neonLine {
   position: relative;
   width: min(60%, 400px);
-  height: 2px;
+  height: 1px;
   margin: 12px auto 0;
   border-radius: var(--radius-full);
   background: linear-gradient(
     90deg,
-    transparent 0%,
-    var(--purple-2-30) 24%,
-    var(--purple-neon) 45%,
-    var(--gold-light) 55%,
-    var(--gold-25) 78%,
-    transparent 100%
+    transparent,
+    var(--border-purple-soft) 28%,
+    var(--gold-15) 50%,
+    var(--border-purple-soft) 72%,
+    transparent
   );
-  box-shadow: 0 0 8px var(--purple-2-20);
 }
 
 .titleRow {
