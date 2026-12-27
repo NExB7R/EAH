@@ -66,7 +66,9 @@
 .card:hover {
   border-color: var(--border-gold-soft);
   background: var(--surface-gradient-strong);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--gold-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--gold-06);
 }
 
 .card:focus-visible {
@@ -349,7 +351,6 @@
     gap: 20px 28px;
     max-width: 720px;
   }
-
 }
 
 /* Mobile */
@@ -468,7 +469,6 @@
   }
 }
 
-
 /* Mobile navigation: keep all destinations discoverable without a long link wall. */
 .mobileColumns {
   display: none;
@@ -541,7 +541,9 @@
   border-bottom: 1.5px solid var(--text-muted);
   content: '';
   transform: rotate(45deg);
-  transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+  transition:
+    transform 160ms var(--ease),
+    border-color 160ms var(--ease);
 }
 
 .mobileGroup[open] .mobileGroupSummary {
@@ -582,7 +584,6 @@
     transition: none;
   }
 }
-
 
 /* Dedicated identity/legal band beneath the navigation footer. */
 .brandBar {

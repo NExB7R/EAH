@@ -20,10 +20,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   if (redirectTo) redirect(redirectTo)
 
   return (
-    <main
-      className={styles.page}
-      style={{ paddingTop: 'calc(90px + env(safe-area-inset-top))' }}
-    >
+    <main className={styles.page} style={{ paddingTop: 'calc(90px + env(safe-area-inset-top))' }}>
       <PageHeader showBack={false} logoSize="md" compact />
       <div className={styles.content}>{children}</div>
     </main>

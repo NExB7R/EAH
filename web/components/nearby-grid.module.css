@@ -16,7 +16,9 @@
   border-radius: var(--radius-22);
   background: var(--surface-gradient-soft);
   border: 1px solid var(--border-purple-soft);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--purple-2-06);
 }
 
 .header {
@@ -65,7 +67,13 @@
   border-radius: var(--radius-full);
   background: var(--purple-soft);
   border: 1px solid var(--purple-line);
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   flex-shrink: 0;
 }
 
@@ -152,7 +160,6 @@
   }
 }
 
-
 .titleText {
   display: flex;
   min-width: 0;
@@ -192,7 +199,9 @@
   font-size: 0.69rem;
   font-weight: 800;
   cursor: pointer;
-  transition: background 180ms var(--ease), border-color 180ms var(--ease);
+  transition:
+    background 180ms var(--ease),
+    border-color 180ms var(--ease);
 }
 
 .locationAction:hover {
@@ -258,9 +267,14 @@
   }
 }
 
-
-
 @media (max-width: 400px) {
-  .cardWrap { width: 200px; flex-basis: 200px; }
-  .singleCard .cardWrap { width: 200px; max-width: 200px; flex-basis: 200px; }
+  .cardWrap {
+    width: 200px;
+    flex-basis: 200px;
+  }
+  .singleCard .cardWrap {
+    width: 200px;
+    max-width: 200px;
+    flex-basis: 200px;
+  }
 }

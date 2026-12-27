@@ -6,7 +6,9 @@
   border: 1px solid var(--border-purple-soft);
   border-radius: var(--radius-16);
   background: var(--surface-gradient-soft);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--purple-2-06);
 }
 
 .header::before {
@@ -38,6 +40,10 @@
 }
 
 @media (max-width: 360px) {
-  .header { padding: 12px 14px; }
-  .desc { font-size: 0.75rem; }
+  .header {
+    padding: 12px 14px;
+  }
+  .desc {
+    font-size: 0.75rem;
+  }
 }

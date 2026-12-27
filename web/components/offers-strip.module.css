@@ -16,7 +16,9 @@
   border-radius: var(--radius-22);
   background: var(--surface-gradient-soft);
   border: 1px solid var(--border-purple-soft);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--purple-2-06);
 }
 
 .header {
@@ -62,7 +64,13 @@
   border-radius: var(--radius-full);
   background: rgba(199, 125, 255, 0.08);
   border: 1px solid rgba(199, 125, 255, 0.32);
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   flex-shrink: 0;
 }
 
@@ -96,7 +104,10 @@
   color: inherit;
   text-decoration: none;
   box-shadow: inset 0 1px 0 var(--purple-2-06);
-  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 
 .gridCard {
@@ -150,8 +161,7 @@
   color: #c77dff;
   opacity: 0.75;
   background:
-    radial-gradient(circle at 30% 30%, var(--purple-2-12), transparent 60%),
-    var(--bg-surface);
+    radial-gradient(circle at 30% 30%, var(--purple-2-12), transparent 60%), var(--bg-surface);
 }
 
 .badge {
@@ -281,5 +291,8 @@
 }
 
 @media (max-width: 400px) {
-  .card { width: 200px; flex-basis: 200px; }
+  .card {
+    width: 200px;
+    flex-basis: 200px;
+  }
 }

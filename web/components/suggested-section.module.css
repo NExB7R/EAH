@@ -15,7 +15,9 @@
   border-radius: var(--radius-22);
   background: var(--surface-gradient-soft);
   border: 1px solid var(--border-purple-soft);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--purple-2-06);
 }
 
 .header {
@@ -102,7 +104,9 @@
   background: linear-gradient(135deg, var(--purple-primary), var(--purple-neon));
   text-decoration: none;
   box-shadow: var(--shadow-sm);
-  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+  transition:
+    transform 180ms var(--ease),
+    box-shadow 180ms var(--ease);
 }
 
 .cta:hover {
@@ -140,7 +144,6 @@
     padding-right: 12px;
   }
 }
-
 
 /* EAH_SPACING_PATCH — Suggested Section */
 .section {

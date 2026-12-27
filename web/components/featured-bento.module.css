@@ -15,7 +15,9 @@
   border-radius: var(--radius-22);
   background: var(--surface-gradient-soft);
   border: 1px solid var(--border-purple-soft);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--purple-2-06);
 }
 
 /* ─── Header ─── */
@@ -65,7 +67,13 @@
   border-radius: var(--radius-full);
   background: var(--gold-08);
   border: 1px solid rgba(232, 199, 154, 0.3);
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   flex-shrink: 0;
 }
 
@@ -178,7 +186,13 @@
   color: var(--gold-light);
   cursor: pointer;
   z-index: 5;
-  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
+  transition:
+    color 200ms var(--ease),
+    background 200ms var(--ease),
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    transform 200ms var(--ease),
+    opacity 200ms var(--ease);
 }
 
 .arrow:hover {
@@ -271,9 +285,6 @@
   }
 }
 
-
-
-
 @media (prefers-reduced-motion: reduce) {
   .viewAll,
   .arrow {
@@ -300,9 +311,16 @@
 }
 
 @media (max-width: 400px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 200px)); }
-  .gridSingle { grid-template-columns: minmax(0, 200px); }
-  .gridPair, .gridTrio { grid-template-columns: repeat(2, minmax(0, 200px)); }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 200px));
+  }
+  .gridSingle {
+    grid-template-columns: minmax(0, 200px);
+  }
+  .gridPair,
+  .gridTrio {
+    grid-template-columns: repeat(2, minmax(0, 200px));
+  }
 }
 
 @media (max-width: 400px) {
