@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { requireAdmin } from '@/lib/auth/admin'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { strictLimiter, checkRateLimit } from '@/lib/rate-limit'
 import { logAudit } from '@/lib/logging/audit'
 import { getBusinessMetrics, getCategoryComparison } from '@/lib/data/insights'
@@ -42,8 +43,9 @@ export async function generateAdminInsight(
   })
   if (!rateLimit.ok) return { ok: false, error: rateLimit.error }
 
-  // Validate business exists
-  const { data: biz } = await ctx.supabase
+  // Validate business exists through the verified Admin-only client.
+  const adminProfiles = await createAdminServiceClient()
+  const { data: biz } = await adminProfiles
     .from('businesses')
     .select('id, name, slug, owner_profile_id')
     .eq('id', businessId)
