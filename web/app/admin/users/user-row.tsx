@@ -43,7 +43,7 @@ export default function UserRow({
   const [modal, setModal] = useState<null | 'ban' | 'trust' | 'role'>(null)
 
   const isBanned = !!u.banned_until && new Date(u.banned_until) > new Date()
-  const joined = new Date(u.created_at).toLocaleDateString('ar-EG', {
+  const joined = new Date(u.created_at).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -187,7 +187,7 @@ export default function UserRow({
               <span>حظر</span>
             </button>
           )}
-  
+
           <button
             type="button"
             onClick={() => setModal('role')}
@@ -197,7 +197,7 @@ export default function UserRow({
             <UserIcon size={14} />
             <span>تغيير الدور</span>
           </button>
-  
+
           <button
             type="button"
             onClick={() => setModal('trust')}
@@ -207,7 +207,7 @@ export default function UserRow({
             <StarIcon size={14} />
             <span>تعديل الثقة</span>
           </button>
-  
+
           <button
             type="button"
             onClick={handlePremium}
@@ -340,7 +340,7 @@ export default function UserRow({
           <ShieldCheckIcon size={12} />
           <span>
             موثّق منذ{' '}
-            {new Date(u.verified_at).toLocaleDateString('ar-EG', {
+            {new Date(u.verified_at).toLocaleDateString('ar-EG-u-nu-latn', {
               year: 'numeric',
               month: 'short',
               day: 'numeric',

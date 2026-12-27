@@ -137,7 +137,9 @@ export default async function MerchantSubscriptionPage() {
                         الباقة الأساسية مجانية ودائمة
                       </span>
                     ) : (
-                      <span className={`${styles.chip} ${(daysLeft ?? 0) < 7 ? styles.chipWarn : ''}`}>
+                      <span
+                        className={`${styles.chip} ${(daysLeft ?? 0) < 7 ? styles.chipWarn : ''}`}
+                      >
                         <AlertIcon size={11} />
                         باقي {daysLeft ?? 0} يوم
                       </span>
@@ -179,8 +181,8 @@ export default async function MerchantSubscriptionPage() {
             <strong>طلب ترقية قيد المراجعة</strong>
             <p>
               طلب باقة {subscription.pending_request.plan_name_ar} بقيمة{' '}
-              {subscription.pending_request.price_egp.toLocaleString('ar-EG')} ج.م وصل للإدارة،
-              وباقتك الحالية تفضل فعالة لحد ما الطلب يتراجع.
+              {subscription.pending_request.price_egp.toLocaleString('ar-EG-u-nu-latn')} ج.م وصل
+              للإدارة، وباقتك الحالية تفضل فعالة لحد ما الطلب يتراجع.
             </p>
           </div>
         </div>

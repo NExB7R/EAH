@@ -33,14 +33,7 @@ const data: WizardData = {
 
 describe('admin activity review while owner linking is paused', () => {
   it('does not present a saved draft owner as linked when runtime linking is unavailable', () => {
-    render(
-      <ReviewStep
-        data={data}
-        owners={owners}
-        ownerLinkAvailable={false}
-        goTo={vi.fn()}
-      />,
-    )
+    render(<ReviewStep data={data} owners={owners} ownerLinkAvailable={false} goTo={vi.fn()} />)
 
     expect(screen.getByText('ربط حساب صاحب النشاط متوقف مؤقتًا')).toBeInTheDocument()
     expect(screen.queryByText('حساب صاحب نشاط تجريبي')).not.toBeInTheDocument()
@@ -63,14 +56,7 @@ describe('admin activity review while owner linking is paused', () => {
   })
 
   it('shows the selected existing owner when the runtime is available', () => {
-    render(
-      <ReviewStep
-        data={data}
-        owners={owners}
-        ownerLinkAvailable
-        goTo={vi.fn()}
-      />,
-    )
+    render(<ReviewStep data={data} owners={owners} ownerLinkAvailable goTo={vi.fn()} />)
 
     expect(screen.getByText('حساب صاحب نشاط تجريبي')).toBeInTheDocument()
   })

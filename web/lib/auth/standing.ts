@@ -11,7 +11,7 @@ export function getStandingErrorMessage(standing: StandingCheck): string {
   const expiryDate = standing.expiresAt ? new Date(standing.expiresAt) : null
   const expiry =
     expiryDate && Number.isFinite(expiryDate.getTime())
-      ? ` لحد ${expiryDate.toLocaleDateString('ar-EG')}`
+      ? ` لحد ${expiryDate.toLocaleDateString('ar-EG-u-nu-latn')}`
       : ''
   const statusLabel = standing.standing === 'suspended' ? 'موقوف' : 'مقيد'
 
@@ -81,4 +81,3 @@ export async function checkCanInteract(userId: string): Promise<StandingCheck> {
     }
   }
 }
-

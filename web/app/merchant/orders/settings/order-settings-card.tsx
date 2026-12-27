@@ -150,7 +150,8 @@ export default function OrderSettingsCard({ settings, status }: Props) {
             <p>{settings.suspension_reason ?? 'بسبب ردود متأخرة'}</p>
             {settings.suspended_until && (
               <p className={styles.noticeHint}>
-                هيرجع تلقائياً: {new Date(settings.suspended_until).toLocaleString('ar-EG')}
+                هيرجع تلقائياً:{' '}
+                {new Date(settings.suspended_until).toLocaleString('ar-EG-u-nu-latn')}
               </p>
             )}
           </div>
@@ -255,7 +256,7 @@ export default function OrderSettingsCard({ settings, status }: Props) {
 
       {status === 'offline' && settings.offline_until && (
         <p className={styles.offlineHint}>
-          هيرجع تلقائياً: {new Date(settings.offline_until).toLocaleString('ar-EG')}
+          هيرجع تلقائياً: {new Date(settings.offline_until).toLocaleString('ar-EG-u-nu-latn')}
         </p>
       )}
 

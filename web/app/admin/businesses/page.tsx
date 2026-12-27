@@ -69,8 +69,8 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
         title="إدارة الأنشطة"
         description={
           total === counts.all
-            ? `${counts.all.toLocaleString('ar-EG')} نشاط إجمالي`
-            : `${counts.all.toLocaleString('ar-EG')} نشاط إجمالي — ${total.toLocaleString('ar-EG')} في الحالة الحالية`
+            ? `${counts.all.toLocaleString('ar-EG-u-nu-latn')} نشاط إجمالي`
+            : `${counts.all.toLocaleString('ar-EG-u-nu-latn')} نشاط إجمالي — ${total.toLocaleString('ar-EG-u-nu-latn')} في الحالة الحالية`
         }
       />
 
@@ -81,7 +81,9 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
             <AlertIcon size={20} />
           </span>
           <div>
-            <span className={styles.statValue}>{counts.pending.toLocaleString('ar-EG')}</span>
+            <span className={styles.statValue}>
+              {counts.pending.toLocaleString('ar-EG-u-nu-latn')}
+            </span>
             <span className={styles.statLabel}>بانتظار موافقة</span>
           </div>
         </div>
@@ -90,7 +92,9 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
             <CheckCircleIcon size={20} />
           </span>
           <div>
-            <span className={styles.statValue}>{counts.published.toLocaleString('ar-EG')}</span>
+            <span className={styles.statValue}>
+              {counts.published.toLocaleString('ar-EG-u-nu-latn')}
+            </span>
             <span className={styles.statLabel}>منشور</span>
           </div>
         </div>
@@ -99,7 +103,9 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
             <CloseIcon size={20} />
           </span>
           <div>
-            <span className={styles.statValue}>{counts.rejected.toLocaleString('ar-EG')}</span>
+            <span className={styles.statValue}>
+              {counts.rejected.toLocaleString('ar-EG-u-nu-latn')}
+            </span>
             <span className={styles.statLabel}>مرفوض</span>
           </div>
         </div>
@@ -108,7 +114,9 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
             <CrownGoldIcon size={20} />
           </span>
           <div>
-            <span className={styles.statValue}>{counts.adminOwned.toLocaleString('ar-EG')}</span>
+            <span className={styles.statValue}>
+              {counts.adminOwned.toLocaleString('ar-EG-u-nu-latn')}
+            </span>
             <span className={styles.statLabel}>بإدارة الأدمن</span>
           </div>
         </div>
@@ -156,8 +164,8 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
 
       {ownerSearchLimited && q && (
         <p className={styles.searchNotice} role="status">
-          البحث في حسابات أصحاب الأنشطة المرتبطة واسع أو غير متاح مؤقتًا. ضيّق الاسم أو رقم الهاتف لتحصل على نتائج
-          أدق.
+          البحث في حسابات أصحاب الأنشطة المرتبطة واسع أو غير متاح مؤقتًا. ضيّق الاسم أو رقم الهاتف
+          لتحصل على نتائج أدق.
         </p>
       )}
 
@@ -179,8 +187,8 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
           {total > businessPage.pageSize && (
             <nav className={styles.pagination} aria-label="صفحات الأنشطة">
               <span className={styles.pageSummary}>
-                صفحة {businessPage.page.toLocaleString('ar-EG')} من{' '}
-                {Math.ceil(total / businessPage.pageSize).toLocaleString('ar-EG')}
+                صفحة {businessPage.page.toLocaleString('ar-EG-u-nu-latn')} من{' '}
+                {Math.ceil(total / businessPage.pageSize).toLocaleString('ar-EG-u-nu-latn')}
               </span>
               <div className={styles.pageActions}>
                 {businessPage.page > 1 && (

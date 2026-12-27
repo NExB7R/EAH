@@ -4,7 +4,11 @@ import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
 import { SELLER_TRIAL_PLAN_CODE } from '@/lib/subscription-policy'
 import { isAtomicSubscriptionRuntimeReady } from './subscription-runtime'
-import { getPublishedShare, hasPositivePaidPlanPrice, type PlanPriceRelation } from './growth-metrics-core'
+import {
+  getPublishedShare,
+  hasPositivePaidPlanPrice,
+  type PlanPriceRelation,
+} from './growth-metrics-core'
 
 export type GrowthMetrics = {
   periodDays: number
@@ -97,8 +101,7 @@ async function countContactReveals(
   )
 
   return results.reduce(
-    (total, result) =>
-      total + countOrThrow(result, 'تعذر تحميل كشوف التواصل للأنشطة الحقيقية.'),
+    (total, result) => total + countOrThrow(result, 'تعذر تحميل كشوف التواصل للأنشطة الحقيقية.'),
     0,
   )
 }
@@ -283,9 +286,7 @@ export async function getGrowthMetrics(days = 30): Promise<GrowthMetrics> {
     countOrders(service, businessIds, since),
     countReviews(service, businessIds, since),
     countPaidPlanApprovals(service, businessIds, since),
-    trialRuntimeReady
-      ? countSellerTrialStarts(service, businessIds, since)
-      : Promise.resolve(null),
+    trialRuntimeReady ? countSellerTrialStarts(service, businessIds, since) : Promise.resolve(null),
   ])
 
   const newBusinesses = countOrThrow(

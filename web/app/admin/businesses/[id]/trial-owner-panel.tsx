@@ -92,17 +92,10 @@ export default function TrialOwnerPanel({
 
   const handleStartTrial = () => {
     if (trialUsed || !ownerProfileId || !isPublished || trialDays < 1) return
-    if (
-      !confirm(
-        `تبدأ تجربة ${trialDays} يومًا على باقة مميز للنشاط "${businessName}"؟`,
-      )
-    ) {
+    if (!confirm(`تبدأ تجربة ${trialDays} يومًا على باقة مميز للنشاط "${businessName}"؟`)) {
       return
     }
-    runAction(
-      () => adminStartTrial(businessId),
-      `التجربة بدأت — ${trialDays} يومًا على باقة مميز`,
-    )
+    runAction(() => adminStartTrial(businessId), `التجربة بدأت — ${trialDays} يومًا على باقة مميز`)
   }
 
   const handleSearch = async () => {
@@ -180,8 +173,8 @@ export default function TrialOwnerPanel({
                 ابدأ تجربة مجانية لمدة {trialDays} يومًا
               </strong>
               <p className={styles.sectionDesc}>
-                المزايا المتاحة في التجربة: {featureLabels.join('، ')}.
-                لا تشمل مزايا غير موجودة في الباقة أو ظهورًا مضمونًا في الرئيسية.
+                المزايا المتاحة في التجربة: {featureLabels.join('، ')}. لا تشمل مزايا غير موجودة في
+                الباقة أو ظهورًا مضمونًا في الرئيسية.
               </p>
             </div>
           </div>

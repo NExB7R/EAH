@@ -11,7 +11,11 @@ const STATUS_ICON: Record<string, string> = {
   blocker: '❌',
 }
 
-export default function LaunchReadiness({ initialResult }: { initialResult: ReadinessResult | null }) {
+export default function LaunchReadiness({
+  initialResult,
+}: {
+  initialResult: ReadinessResult | null
+}) {
   const [result, setResult] = useState<ReadinessResult | null>(initialResult)
   const [isPending, startTransition] = useTransition()
 
@@ -24,21 +28,14 @@ export default function LaunchReadiness({ initialResult }: { initialResult: Read
     })
   }
 
-return (
+  return (
     <section className={styles.section}>
       <div className={styles.header}>
         <div>
           <h2 className={styles.title}>🚀 جاهزية الإطلاق</h2>
-          <p className={styles.subtitle}>
-            نسبة جاهزية المنصة للإطلاق (مرجحة حسب أهمية كل فحص)
-          </p>
+          <p className={styles.subtitle}>نسبة جاهزية المنصة للإطلاق (مرجحة حسب أهمية كل فحص)</p>
         </div>
-        <button
-          type="button"
-          onClick={compute}
-          disabled={isPending}
-          className={styles.runBtn}
-        >
+        <button type="button" onClick={compute} disabled={isPending} className={styles.runBtn}>
           {isPending ? 'جاري الحساب...' : result ? '🔄 إعادة الحساب' : '▶ احسب الجاهزية'}
         </button>
       </div>
@@ -49,9 +46,19 @@ return (
           <div className={styles.gaugeWrap}>
             <div className={styles.gauge}>
               <svg viewBox="0 0 200 200" className={styles.gaugeSvg}>
-                <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="16" />
                 <circle
-                  cx="100" cy="100" r="88" fill="none"
+                  cx="100"
+                  cy="100"
+                  r="88"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeWidth="16"
+                />
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="88"
+                  fill="none"
                   stroke={getReadinessGrade(result.overallPercent).color}
                   strokeWidth="16"
                   strokeDasharray={`${(result.overallPercent / 100) * 552.92} 552.92`}
@@ -60,10 +67,15 @@ return (
                 />
               </svg>
               <div className={styles.gaugeText}>
-                <div className={styles.gaugePercent} style={{ color: getReadinessGrade(result.overallPercent).color }}>
+                <div
+                  className={styles.gaugePercent}
+                  style={{ color: getReadinessGrade(result.overallPercent).color }}
+                >
                   {result.overallPercent}%
                 </div>
-                <div className={styles.gaugeLabel}>{getReadinessGrade(result.overallPercent).label}</div>
+                <div className={styles.gaugeLabel}>
+                  {getReadinessGrade(result.overallPercent).label}
+                </div>
               </div>
             </div>
           </div>
@@ -106,7 +118,7 @@ return (
           })}
 
           <p className={styles.timestamp}>
-            آخر حساب: {new Date(result.timestamp).toLocaleString('ar-EG')}
+            آخر حساب: {new Date(result.timestamp).toLocaleString('ar-EG-u-nu-latn')}
           </p>
         </>
       )}

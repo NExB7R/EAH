@@ -8,7 +8,11 @@ import styles from './faq.module.css'
 export const metadata: Metadata = {
   title: 'الأسئلة الشائعة',
   description: 'أسئلة متكررة عن EAH — للمستخدمين وأصحاب الأنشطة',
-  ...buildPublicPageSocialMetadata('/faq', 'الأسئلة الشائعة', 'أسئلة متكررة عن EAH — للمستخدمين وأصحاب الأنشطة'),
+  ...buildPublicPageSocialMetadata(
+    '/faq',
+    'الأسئلة الشائعة',
+    'أسئلة متكررة عن EAH — للمستخدمين وأصحاب الأنشطة',
+  ),
 }
 
 export const revalidate = 3600

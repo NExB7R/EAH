@@ -157,10 +157,14 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
   const legacyWhatsapp = formData.get('whatsapp')?.toString().trim() ?? ''
   const phoneNumbers = submittedPhones.values.length
     ? submittedPhones.values
-    : legacyPhone ? [legacyPhone] : []
+    : legacyPhone
+      ? [legacyPhone]
+      : []
   const whatsappNumbers = submittedWhatsapps.values.length
     ? submittedWhatsapps.values
-    : legacyWhatsapp ? [legacyWhatsapp] : []
+    : legacyWhatsapp
+      ? [legacyWhatsapp]
+      : []
 
   const raw = {
     name: formData.get('name')?.toString() ?? '',

@@ -27,7 +27,7 @@ const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const
 const RESOLVED_STATES = ['all', 'unresolved', 'resolved'] as const
 
 function displayCount(count: number | null): string {
-  return count === null ? '—' : count.toLocaleString('ar-EG')
+  return count === null ? '—' : count.toLocaleString('ar-EG-u-nu-latn')
 }
 
 export default async function AdminHealthPage({
@@ -67,7 +67,7 @@ export default async function AdminHealthPage({
             textDecoration: 'none',
           }}
         >
-          📋 Launch Checklist
+          📋 قائمة الإطلاق
         </Link>
         <Link
           href="https://github.com/NExB7R/EAH/blob/main/docs/TESTING_GUIDE.md"
@@ -87,7 +87,7 @@ export default async function AdminHealthPage({
             textDecoration: 'none',
           }}
         >
-          🧪 Testing Guide
+          🧪 دليل الاختبار
         </Link>
       </div>
 
@@ -167,13 +167,21 @@ async function ErrorsTab({
           <div className={styles.cardValue}>{displayCount(summary.last7d)}</div>
         </article>
         <article
-          className={summary.unresolved !== null && summary.unresolved > 0 ? `${styles.card} ${styles.cardWarn}` : styles.card}
+          className={
+            summary.unresolved !== null && summary.unresolved > 0
+              ? `${styles.card} ${styles.cardWarn}`
+              : styles.card
+          }
         >
           <div className={styles.cardLabel}>غير محلولة</div>
           <div className={styles.cardValue}>{displayCount(summary.unresolved)}</div>
         </article>
         <article
-          className={summary.critical24h !== null && summary.critical24h > 0 ? `${styles.card} ${styles.cardDanger}` : styles.card}
+          className={
+            summary.critical24h !== null && summary.critical24h > 0
+              ? `${styles.card} ${styles.cardDanger}`
+              : styles.card
+          }
         >
           <div className={styles.cardLabel}>حرجة خلال 24 ساعة</div>
           <div className={styles.cardValue}>{displayCount(summary.critical24h)}</div>
@@ -189,7 +197,9 @@ async function ErrorsTab({
             {summary.topPaths.map((item) => (
               <li key={item.path} className={styles.pathItem}>
                 <code className={styles.pathCode}>{item.path}</code>
-                <span className={styles.pathCount}>{item.count.toLocaleString('ar-EG')}</span>
+                <span className={styles.pathCount}>
+                  {item.count.toLocaleString('ar-EG-u-nu-latn')}
+                </span>
               </li>
             ))}
           </ul>

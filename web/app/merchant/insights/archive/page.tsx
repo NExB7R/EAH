@@ -19,7 +19,7 @@ type Report = {
 
 function monthLabel(dateStr: string): string {
   const d = new Date(dateStr)
-  return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long' })
+  return d.toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long' })
 }
 
 export default async function MerchantArchivePage() {
@@ -56,7 +56,7 @@ export default async function MerchantArchivePage() {
     <div>
       <AccountPageHeader
         title="أرشيف التقارير"
-        description={`${reports.length.toLocaleString('ar-EG')} تقرير لنشاط "${biz.name}"`}
+        description={`${reports.length.toLocaleString('ar-EG-u-nu-latn')} تقرير لنشاط "${biz.name}"`}
       />
 
       {reports.length === 0 ? (

@@ -98,7 +98,9 @@ async function expireDueSubscriptions(
   // Do not run legacy multi-step updates when the atomic database runtime is absent.
   // The trial stays untouched until the reviewed atomic expiry migration is installed.
   if (!(await isAtomicSubscriptionRuntimeReady())) {
-    console.error('[subscription-expiry] atomic runtime is not ready; subscription rows were left unchanged')
+    console.error(
+      '[subscription-expiry] atomic runtime is not ready; subscription rows were left unchanged',
+    )
     return { count: 0, ids: [], mode: 'blocked_until_atomic_runtime' }
   }
 
@@ -111,9 +113,11 @@ async function expireDueSubscriptions(
   // error. Never fall back to independent UPDATE + INSERT statements.
   if (error) throw error
 
-  const result = data as
-    | { ok: boolean; count?: number; subscriptions?: ExpiredSubscription[] }
-    | null
+  const result = data as {
+    ok: boolean
+    count?: number
+    subscriptions?: ExpiredSubscription[]
+  } | null
   if (!result?.ok) throw new Error('Subscription expiry RPC returned an invalid response')
 
   const expired = result.subscriptions ?? []

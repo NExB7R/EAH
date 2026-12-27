@@ -118,7 +118,7 @@ export async function approveSubscription(id: string, formData: FormData): Promi
           'اشتراك "' +
           biz.name +
           '" اتفعّل لمدة ' +
-          parsed.data.days.toLocaleString('ar-EG') +
+          parsed.data.days.toLocaleString('ar-EG-u-nu-latn') +
           ' يوم.',
         deepLink: '/merchant/subscription',
       })

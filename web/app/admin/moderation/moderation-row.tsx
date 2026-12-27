@@ -26,7 +26,7 @@ export default function ModerationRow({ review: r }: Props) {
   const [hidden, setHidden] = useState(false)
   const router = useRouter()
 
-  const date = new Date(r.created_at).toLocaleDateString('ar-EG', {
+  const date = new Date(r.created_at).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

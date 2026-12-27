@@ -82,8 +82,8 @@ describe('admin audience data access', () => {
 
     await expect(getAudienceCounts()).resolves.toEqual([
       { type: 'all', label: 'كل المستخدمين', count: 100 },
-      { type: 'customers', label: 'المشترين', count: 60 },
-      { type: 'merchants', label: 'البايعين', count: 40 },
+      { type: 'customers', label: 'المستخدمون العاديون', count: 60 },
+      { type: 'merchants', label: 'أصحاب الأنشطة', count: 40 },
       { type: 'verified', label: 'الموثقين', count: 35 },
       { type: 'premium', label: 'المميزين', count: 12 },
     ])

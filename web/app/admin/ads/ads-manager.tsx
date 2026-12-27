@@ -32,7 +32,7 @@ function formatDate(iso: string | null): string {
   if (!iso) return '—'
   const date = new Date(iso)
   if (!Number.isFinite(date.getTime())) return '—'
-  return date.toLocaleDateString('ar-EG', {
+  return date.toLocaleDateString('ar-EG-u-nu-latn', {
     timeZone: 'Africa/Cairo',
     year: 'numeric',
     month: 'short',
@@ -62,7 +62,7 @@ function formatDateTime(iso: string | null): string {
   if (!iso) return 'غير محدد'
   const date = new Date(iso)
   if (!Number.isFinite(date.getTime())) return 'غير صالح'
-  return date.toLocaleString('ar-EG', {
+  return date.toLocaleString('ar-EG-u-nu-latn', {
     timeZone: 'Africa/Cairo',
     year: 'numeric',
     month: 'short',
@@ -84,7 +84,9 @@ export default function AdsManager({ ads }: Props) {
         const result = await action()
         if (!result.ok) setError(result.error ?? 'تعذر تنفيذ الإجراء.')
       } catch {
-        setError('تعذر الاتصال بالخادم؛ لم يتم تأكيد تنفيذ الإجراء. حدّث الصفحة وتحقق من الحالة قبل إعادة المحاولة.')
+        setError(
+          'تعذر الاتصال بالخادم؛ لم يتم تأكيد تنفيذ الإجراء. حدّث الصفحة وتحقق من الحالة قبل إعادة المحاولة.',
+        )
       }
     })
   }
@@ -110,7 +112,9 @@ export default function AdsManager({ ads }: Props) {
           setRejectingId(null)
         }
       } catch {
-        setError('تعذر الاتصال بالخادم؛ لم يتم تأكيد رفض الإعلان. حدّث الصفحة وتحقق من الحالة قبل إعادة المحاولة.')
+        setError(
+          'تعذر الاتصال بالخادم؛ لم يتم تأكيد رفض الإعلان. حدّث الصفحة وتحقق من الحالة قبل إعادة المحاولة.',
+        )
       }
     })
   }
@@ -131,7 +135,11 @@ export default function AdsManager({ ads }: Props) {
 
   return (
     <div className={styles.adsList}>
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
 
       <p className={styles.adStatsNotice} role="note">
         قياس مرات الظهور والنقرات غير متاح بعد؛ لا تستخدم حقول impressions و clicks كتقارير أداء.
@@ -177,7 +185,12 @@ export default function AdsManager({ ads }: Props) {
 
             {imageUrl ? (
               <p className={styles.adMeta}>
-                <a href={imageUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                <a
+                  href={imageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.link}
+                >
                   فتح صورة الإعلان
                 </a>
               </p>
@@ -189,7 +202,12 @@ export default function AdsManager({ ads }: Props) {
 
             {destinationUrl ? (
               <p className={styles.adMeta}>
-                <a href={destinationUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                <a
+                  href={destinationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.link}
+                >
                   معاينة رابط الوجهة
                 </a>
               </p>
@@ -211,11 +229,15 @@ export default function AdsManager({ ads }: Props) {
                 <div>
                   <h4 className={styles.moderationTitle}>مراجعة الطلب واعتماد الموعد</h4>
                   <p className={styles.moderationHint}>
-                    المواعيد المحفوظة من صاحب النشاط تظهر تلقائيًا. غيّرها فقط عند الاتفاق على موعد آخر.
+                    المواعيد المحفوظة من صاحب النشاط تظهر تلقائيًا. غيّرها فقط عند الاتفاق على موعد
+                    آخر.
                   </p>
                 </div>
 
-                <form onSubmit={(event) => handleApprove(event, ad.id)} className={styles.approvalForm}>
+                <form
+                  onSubmit={(event) => handleApprove(event, ad.id)}
+                  className={styles.approvalForm}
+                >
                   <div className={styles.approvalFields}>
                     <div className={styles.approvalField}>
                       <label htmlFor={startsId}>بداية العرض — بتوقيت القاهرة</label>
@@ -249,7 +271,10 @@ export default function AdsManager({ ads }: Props) {
                 </form>
 
                 {rejectingId === ad.id ? (
-                  <form onSubmit={(event) => handleReject(event, ad.id)} className={styles.rejectForm}>
+                  <form
+                    onSubmit={(event) => handleReject(event, ad.id)}
+                    className={styles.rejectForm}
+                  >
                     <label htmlFor={`ad-reason-${ad.id}`}>سبب الرفض (سيظهر لصاحب النشاط)</label>
                     <textarea
                       id={`ad-reason-${ad.id}`}

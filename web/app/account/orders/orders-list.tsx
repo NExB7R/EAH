@@ -157,7 +157,7 @@ export default function OrdersList({ orders }: Props) {
           {filtered.map((order) => {
             const meta: StatusMeta = STATUS_META[order.status] ??
               STATUS_META.sent ?? { label: order.status, tone: 'pending', step: 1 }
-            const date = new Date(order.created_at).toLocaleString('ar-EG', {
+            const date = new Date(order.created_at).toLocaleString('ar-EG-u-nu-latn', {
               day: '2-digit',
               month: 'short',
               hour: '2-digit',
@@ -197,10 +197,13 @@ export default function OrdersList({ orders }: Props) {
                     <span>
                       هيوصلك خلال{' '}
                       <strong>
-                        {new Date(order.expected_delivery_at).toLocaleTimeString('ar-EG', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
+                        {new Date(order.expected_delivery_at).toLocaleTimeString(
+                          'ar-EG-u-nu-latn',
+                          {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          },
+                        )}
                       </strong>
                     </span>
                   </div>

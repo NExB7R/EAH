@@ -77,7 +77,7 @@ export default function BusinessTypesList({ items }: Props) {
 
       <div className={styles.list}>
         {visible.map((b) => {
-          const date = new Date(b.created_at).toLocaleDateString('ar-EG', {
+          const date = new Date(b.created_at).toLocaleDateString('ar-EG-u-nu-latn', {
             day: '2-digit',
             month: 'short',
           })

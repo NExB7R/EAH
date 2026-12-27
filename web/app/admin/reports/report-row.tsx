@@ -45,7 +45,7 @@ export default function ReportRow({ report }: Props) {
   const [adminNote, setAdminNote] = useState(report.admin_note ?? '')
   const [msg, setMsg] = useState<string | null>(null)
 
-  const date = new Date(report.created_at).toLocaleString('ar-EG', {
+  const date = new Date(report.created_at).toLocaleString('ar-EG-u-nu-latn', {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',

@@ -41,7 +41,7 @@ export default function AdminProfileForm({ initial }: Props) {
     })
   }
 
-  const memberSince = new Date(initial.createdAt).toLocaleDateString('ar-EG', {
+  const memberSince = new Date(initial.createdAt).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric',
     month: 'long',
   })

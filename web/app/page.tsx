@@ -138,10 +138,23 @@ function isWithinPromotionWindow(until: string | null): boolean {
 }
 
 // Keep the public hero visible while optional session/business personalization resolves.
-async function PersonalizedHomeHero({ qaPreview, seasonalEdition }: { qaPreview: boolean; seasonalEdition: SeasonalEdition | null }) {
+async function PersonalizedHomeHero({
+  qaPreview,
+  seasonalEdition,
+}: {
+  qaPreview: boolean
+  seasonalEdition: SeasonalEdition | null
+}) {
   const session = await getUserSession().catch(() => null)
   const business = session ? await getMyBusiness(session.userId).catch(() => null) : null
-  return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} qaPreview={qaPreview} seasonalEdition={seasonalEdition} />
+  return (
+    <HomeHero
+      isLoggedIn={!!session}
+      hasBusiness={!!business}
+      qaPreview={qaPreview}
+      seasonalEdition={seasonalEdition}
+    />
+  )
 }
 
 async function HomeSections({
@@ -198,7 +211,9 @@ async function HomeSections({
   const featuredRaw = mergeUniqueBusinesses(
     featuredPublicRaw,
     qaPreviewBusinesses
-      .filter((business) => business.is_featured && isWithinPromotionWindow(business.featured_until))
+      .filter(
+        (business) => business.is_featured && isWithinPromotionWindow(business.featured_until),
+      )
       .map(toPublicBusiness),
   )
   const newRaw = mergeUniqueBusinesses(
@@ -274,16 +289,7 @@ async function HomeSections({
         />
       )}
       {allRaw.length === 0 && (
-        <HomeDirectoryEmpty
-          status={publishedCount === 0 ? 'empty' : 'unavailable'}
-          enabledSections={{
-            nearby: flags.nearby_enabled,
-            featured: flags.featured_enabled,
-            trending: flags.trends_enabled,
-            offers: flags.offers_enabled,
-            new: flags.new_enabled,
-          }}
-        />
+        <HomeDirectoryEmpty status={publishedCount === 0 ? 'empty' : 'unavailable'} />
       )}
       {allRaw.length > 0 && all.length === 0 && typeFilter && typeFilter !== 'all' && (
         <section style={{ maxWidth: 900, margin: '0 auto', padding: '24px 20px' }}>
@@ -337,7 +343,7 @@ async function HomeSections({
           <SuggestedSection />
         </div>
       )}
-      <ThreeWorlds />
+      {!isEmpty && <ThreeWorlds />}
       {!isEmpty && homeFooterSlot && (
         <div className={[styles.adPlacementWrap, styles.adPlacementFooter].join(' ')}>
           <AdPlacement slot={homeFooterSlot} ads={homeFooter} />

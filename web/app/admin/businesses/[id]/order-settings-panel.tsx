@@ -87,8 +87,8 @@ export default function OrderSettingsPanel({
           <div className={styles.ownerNotice} role="status">
             <AlertIcon size={14} />
             <span>
-              النشاط يظل ظاهرًا للناس، لكن الطلب الداخلي يحتاج ربط حساب صاحب النشاط أولًا. قنوات الاتصال المباشر
-              تظل منفصلة.
+              النشاط يظل ظاهرًا للناس، لكن الطلب الداخلي يحتاج ربط حساب صاحب النشاط أولًا. قنوات
+              الاتصال المباشر تظل منفصلة.
             </span>
           </div>
         )}
@@ -195,7 +195,8 @@ export default function OrderSettingsPanel({
         <Modal onClose={() => !pending && setShowDisable(false)}>
           <h3 className={styles.modalTitle}>إيقاف استلام الطلبات</h3>
           <p className={styles.modalText}>
-            هيتولّد <strong>تقرير ملخص</strong> لفترة الاستلام + إشعار لصاحب النشاط بالنتائج. الاستمرار؟
+            هيتولّد <strong>تقرير ملخص</strong> لفترة الاستلام + إشعار لصاحب النشاط بالنتائج.
+            الاستمرار؟
           </p>
           <div className={styles.modalActions}>
             <button

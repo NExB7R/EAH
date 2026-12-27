@@ -143,9 +143,7 @@ export default function BusinessTabs({
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const isRtl = getComputedStyle(event.currentTarget).direction === 'rtl'
-    const tabs = Array.from(
-      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-    )
+    const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
     if (tabs.length === 0) return
 
     const currentIndex = tabs.indexOf(document.activeElement as HTMLButtonElement)
@@ -330,7 +328,9 @@ export default function BusinessTabs({
                         ) : (
                           <span className={styles.hoursRange} dir="ltr">
                             <span className={styles.hoursTime}>{h.open}</span>
-                            <span className={styles.hoursSeparator} aria-hidden="true">–</span>
+                            <span className={styles.hoursSeparator} aria-hidden="true">
+                              –
+                            </span>
                             <span className={styles.hoursTime}>{h.close}</span>
                             {overnight && (
                               <span className={styles.overnightNote} dir="rtl">
@@ -366,21 +366,38 @@ export default function BusinessTabs({
                 <MapPinIcon size={14} />
                 العنوان والموقع
               </h3>
-              {business.address_text && <p className={styles.addressText}>{business.address_text}</p>}
+              {business.address_text && (
+                <p className={styles.addressText}>{business.address_text}</p>
+              )}
               {directionsMapUrl && (
-                <a href={directionsMapUrl} target="_blank" rel="noopener noreferrer" className={styles.mapBtn}>
+                <a
+                  href={directionsMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.mapBtn}
+                >
                   <MapPinIcon size={14} />
                   <span>الاتجاهات للوصول عبر Google Maps</span>
                 </a>
               )}
               {googleMapUrl && (
-                <a href={googleMapUrl} target="_blank" rel="noopener noreferrer" className={styles.mapBtn}>
+                <a
+                  href={googleMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.mapBtn}
+                >
                   <MapPinIcon size={14} />
                   <span>افتح رابط الخريطة المسجل</span>
                 </a>
               )}
               {osmMapUrl && (
-                <a href={osmMapUrl} target="_blank" rel="noopener noreferrer" className={styles.mapBtn}>
+                <a
+                  href={osmMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.mapBtn}
+                >
                   <MapPinIcon size={14} />
                   <span>افتح على OpenStreetMap</span>
                 </a>
@@ -431,11 +448,20 @@ export default function BusinessTabs({
                       className={styles.galleryImg}
                     />
                     <span className={styles.galleryZoom} aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        <line x1="11" y1="8" x2="11" y2="14"/>
-                        <line x1="8" y1="11" x2="14" y2="11"/>
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        <line x1="11" y1="8" x2="11" y2="14" />
+                        <line x1="8" y1="11" x2="14" y2="11" />
                       </svg>
                     </span>
                   </button>
@@ -485,16 +511,16 @@ export default function BusinessTabs({
                       {isNonEmpty(offer.description) && (
                         <p className={styles.offerDesc}>{offer.description.trim()}</p>
                       )}
-                      {(offer.price !== null && offer.price > 0 || hasValidEndDate) && (
+                      {((offer.price !== null && offer.price > 0) || hasValidEndDate) && (
                         <div className={styles.offerMeta}>
                           {offer.price !== null && offer.price > 0 && (
                             <span className={styles.offerPrice}>
-                              {offer.price.toLocaleString('ar-EG')} ج.م
+                              {offer.price.toLocaleString('ar-EG-u-nu-latn')} ج.م
                             </span>
                           )}
                           {hasValidEndDate && (
                             <span className={styles.offerEnds}>
-                              ينتهي {endDate.toLocaleDateString('ar-EG')}
+                              ينتهي {endDate.toLocaleDateString('ar-EG-u-nu-latn')}
                             </span>
                           )}
                         </div>

@@ -270,7 +270,9 @@ export default function ApplyWizard({ areas }: Props) {
                     onChange={(e) =>
                       setPhoneNumbers((current) =>
                         current.map((value, itemIndex) =>
-                          itemIndex === index ? e.target.value.replace(/\D/g, '').slice(0, 11) : value,
+                          itemIndex === index
+                            ? e.target.value.replace(/\D/g, '').slice(0, 11)
+                            : value,
                         ),
                       )
                     }
@@ -287,7 +289,9 @@ export default function ApplyWizard({ areas }: Props) {
                       type="button"
                       className={styles.removeNumber}
                       onClick={() =>
-                        setPhoneNumbers((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                        setPhoneNumbers((current) =>
+                          current.filter((_, itemIndex) => itemIndex !== index),
+                        )
                       }
                       aria-label="حذف رقم الاتصال"
                     >
@@ -320,7 +324,9 @@ export default function ApplyWizard({ areas }: Props) {
                     onChange={(e) =>
                       setWhatsappNumbers((current) =>
                         current.map((value, itemIndex) =>
-                          itemIndex === index ? e.target.value.replace(/\D/g, '').slice(0, 11) : value,
+                          itemIndex === index
+                            ? e.target.value.replace(/\D/g, '').slice(0, 11)
+                            : value,
                         ),
                       )
                     }
@@ -334,7 +340,9 @@ export default function ApplyWizard({ areas }: Props) {
                     type="button"
                     className={styles.removeNumber}
                     onClick={() =>
-                      setWhatsappNumbers((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                      setWhatsappNumbers((current) =>
+                        current.filter((_, itemIndex) => itemIndex !== index),
+                      )
                     }
                     aria-label="حذف رقم واتساب"
                   >
@@ -431,12 +439,22 @@ export default function ApplyWizard({ areas }: Props) {
               </div>
               <div className={styles.summaryRow}>
                 <span className={styles.summaryLabel}>الموبايل</span>
-                <span className={styles.summaryValue}>{phoneNumbers.map((value) => value.trim()).filter(Boolean).join('، ')}</span>
+                <span className={styles.summaryValue}>
+                  {phoneNumbers
+                    .map((value) => value.trim())
+                    .filter(Boolean)
+                    .join('، ')}
+                </span>
               </div>
               {whatsappNumbers.some((value) => value.trim()) && (
                 <div className={styles.summaryRow}>
                   <span className={styles.summaryLabel}>واتساب</span>
-                  <span className={styles.summaryValue}>{whatsappNumbers.map((value) => value.trim()).filter(Boolean).join('، ')}</span>
+                  <span className={styles.summaryValue}>
+                    {whatsappNumbers
+                      .map((value) => value.trim())
+                      .filter(Boolean)
+                      .join('، ')}
+                  </span>
                 </div>
               )}
               <div className={styles.summaryRow}>

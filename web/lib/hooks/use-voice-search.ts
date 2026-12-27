@@ -262,7 +262,7 @@ export function useVoiceSearch({ onResult, onError, onPermissionDenied }: VoiceS
     }
 
     const recognition = new SpeechRecognition()
-    recognition.lang = 'ar-EG'
+    recognition.lang = 'ar-EG-u-nu-latn'
     recognition.continuous = false
     recognition.interimResults = false
 

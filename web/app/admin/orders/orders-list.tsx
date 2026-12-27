@@ -119,7 +119,9 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
         ))}
       </div>
 
-      <div className={styles.resultCount}>{filtered.length.toLocaleString('ar-EG')} نتيجة</div>
+      <div className={styles.resultCount}>
+        {filtered.length.toLocaleString('ar-EG-u-nu-latn')} نتيجة
+      </div>
 
       <div className={styles.list}>
         {filtered.map((o) => (

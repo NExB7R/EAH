@@ -50,7 +50,10 @@ export async function approveBusiness(businessId: string): Promise<Result> {
     .maybeSingle()
 
   if (businessLookupError) {
-    return { ok: false, error: 'تعذر تحميل النشاط قبل الموافقة؛ لم يتم تغيير حالته. حاول مرة أخرى.' }
+    return {
+      ok: false,
+      error: 'تعذر تحميل النشاط قبل الموافقة؛ لم يتم تغيير حالته. حاول مرة أخرى.',
+    }
   }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
   const { data: updated, error } = await admin
@@ -132,7 +135,10 @@ export async function rejectBusiness(businessId: string, formData: FormData): Pr
     .maybeSingle()
 
   if (businessLookupError) {
-    return { ok: false, error: 'تعذر تحميل النشاط قبل تسجيل قرار الرفض. لم تتغير حالته؛ حاول مرة أخرى.' }
+    return {
+      ok: false,
+      error: 'تعذر تحميل النشاط قبل تسجيل قرار الرفض. لم تتغير حالته؛ حاول مرة أخرى.',
+    }
   }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
 
@@ -784,7 +790,10 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
   const admin = createAdminServiceClient()
   if (!admin) return { ok: false, error: 'عمليات الإدارة غير متاحة مؤقتًا — حاول تاني' }
   if (!(await isAtomicSubscriptionRuntimeReady())) {
-    return { ok: false, error: 'تفعيل ربط حسابات أصحاب الأنشطة متوقف حتى تثبيت مسار الاشتراكات الآمن.' }
+    return {
+      ok: false,
+      error: 'تفعيل ربط حسابات أصحاب الأنشطة متوقف حتى تثبيت مسار الاشتراكات الآمن.',
+    }
   }
 
   const { data: biz, error: businessError } = await admin
@@ -808,7 +817,8 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
     .eq('user_id', biz.owner_profile_id)
     .maybeSingle()
 
-  if (ownerRoleError) return { ok: false, error: 'تعذر التحقق من دور صاحب النشاط المرتبط. لم تبدأ التجربة.' }
+  if (ownerRoleError)
+    return { ok: false, error: 'تعذر التحقق من دور صاحب النشاط المرتبط. لم تبدأ التجربة.' }
   if (ownerRole?.role !== 'merchant') {
     return { ok: false, error: 'الحساب المرتبط يجب أن يكون مسجلاً بدور صاحب النشاط.' }
   }
@@ -1221,7 +1231,11 @@ export async function unlinkBusinessOwner(businessId: string): Promise<Result> {
     .maybeSingle()
 
   if (businessLookupError) {
-    return { ok: false, error: 'تعذر تحميل بيانات النشاط قبل فك ارتباط حساب صاحب النشاط. لم يتغير الربط؛ حاول مرة أخرى.' }
+    return {
+      ok: false,
+      error:
+        'تعذر تحميل بيانات النشاط قبل فك ارتباط حساب صاحب النشاط. لم يتغير الربط؛ حاول مرة أخرى.',
+    }
   }
   if (!biz) return { ok: false, error: 'النشاط مش موجود' }
 
@@ -1233,7 +1247,10 @@ export async function unlinkBusinessOwner(businessId: string): Promise<Result> {
     .update({ accepts_orders: false })
     .eq('id', businessId)
   if (closePublicOrdersError) {
-    return { ok: false, error: 'تعذر إيقاف الطلبات قبل فك ارتباط حساب صاحب النشاط؛ لم يتغير الربط.' }
+    return {
+      ok: false,
+      error: 'تعذر إيقاف الطلبات قبل فك ارتباط حساب صاحب النشاط؛ لم يتغير الربط.',
+    }
   }
 
   const { error: closeOrderSettingsError } = await admin

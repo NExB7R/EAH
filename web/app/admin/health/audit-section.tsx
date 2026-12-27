@@ -111,7 +111,7 @@ function formatMetadata(metadata: Record<string, unknown>): string {
     if (!label || value === null || value === undefined) return []
 
     if (key === 'ids' && Array.isArray(value)) {
-      return [`${label}: ${value.length.toLocaleString('ar-EG')}`]
+      return [`${label}: ${value.length.toLocaleString('ar-EG-u-nu-latn')}`]
     }
 
     if ((key === 'fields' || key === 'keys') && Array.isArray(value)) {
@@ -126,7 +126,7 @@ function formatMetadata(metadata: Record<string, unknown>): string {
     }
 
     if (typeof value === 'number') {
-      return [`${label}: ${value.toLocaleString('ar-EG')}`]
+      return [`${label}: ${value.toLocaleString('ar-EG-u-nu-latn')}`]
     }
 
     if (typeof value === 'string') {
@@ -145,7 +145,7 @@ function formatMetadata(metadata: Record<string, unknown>): string {
 }
 
 function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleString('ar-EG', {
+  return new Date(iso).toLocaleString('ar-EG-u-nu-latn', {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',
@@ -197,7 +197,9 @@ export default async function AuditSection({ q: qRaw, action, actor }: Props) {
             <FileTextIcon size={20} />
           </span>
           <div>
-            <span className={styles.statValue}>{stats.total.toLocaleString('ar-EG')}</span>
+            <span className={styles.statValue}>
+              {stats.total.toLocaleString('ar-EG-u-nu-latn')}
+            </span>
             <span className={styles.statLabel}>إجمالي</span>
           </div>
         </div>
@@ -237,9 +239,7 @@ export default async function AuditSection({ q: qRaw, action, actor }: Props) {
           Icon={q || actionFilter || actorFilter ? AlertIcon : FileTextIcon}
           title={logs.length === 0 ? 'مفيش عمليات لسه' : 'مفيش نتائج للفلتر'}
           description={
-            logs.length === 0
-              ? 'أي عملية إدارية هتتسجل هنا تلقائياً'
-              : 'جرّب فلتر تاني أو امسح البحث'
+            logs.length === 0 ? 'أي عملية إدارية هتتسجل هنا تلقائياً' : 'جرّب فلتر تاني أو امسح البحث'
           }
         />
       ) : (

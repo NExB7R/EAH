@@ -35,11 +35,7 @@ export default function OptionsStep({
             <div className={styles.orderNoticeBody}>
               <strong className={styles.orderNoticeTitle}>تعذر تحميل قائمة حسابات الربط</strong>
               <p className={styles.orderNoticeText}>{ownerLoadError}</p>
-              <button
-                type="button"
-                className={styles.retryOwners}
-                onClick={() => router.refresh()}
-              >
+              <button type="button" className={styles.retryOwners} onClick={() => router.refresh()}>
                 إعادة تحميل الحسابات
               </button>
             </div>
@@ -65,14 +61,14 @@ export default function OptionsStep({
                 ))}
               </select>
               <span className={styles.hint}>
-                <UserIcon size={11} /> ربط حساب صاحب النشاط اختياري تمامًا؛ مش مطلوب رقم هاتف المالك الشخصي.
-                تقدر تختار مستخدمًا موجودًا أو تحفظ النشاط بدون مالك وتربطه لاحقًا من الإدارة.
+                <UserIcon size={11} /> ربط حساب صاحب النشاط اختياري تمامًا؛ مش مطلوب رقم هاتف المالك
+                الشخصي. تقدر تختار مستخدمًا موجودًا أو تحفظ النشاط بدون مالك وتربطه لاحقًا من الإدارة.
               </span>
             </label>
             {owners.length === 0 && (
               <p className={styles.gpsHint}>
-                لا توجد حسابات مستخدمين أو أصحاب أنشطة متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من غير حساب مرتبط
-                مرتبط، وتربطه لاحقًا من الإدارة.
+                لا توجد حسابات مستخدمين أو أصحاب أنشطة متاحة للربط حاليًا. تقدر تكمل إنشاء النشاط من
+                غير حساب مرتبط مرتبط، وتربطه لاحقًا من الإدارة.
               </p>
             )}
           </>
@@ -130,8 +126,8 @@ export default function OptionsStep({
             </span>
           </label>
           <p className={styles.hint}>
-            الطلبات داخل EAH مستقلة عن واتساب. لا يظهر زر الطلبات للزوار إلا بعد ربط حساب صاحب النشاط
-            واستكمال إعدادات الاستلام والرد والتسليم.
+            الطلبات داخل EAH مستقلة عن واتساب. لا يظهر زر الطلبات للزوار إلا بعد ربط حساب صاحب
+            النشاط واستكمال إعدادات الاستلام والرد والتسليم.
           </p>
         </div>
 
@@ -142,8 +138,8 @@ export default function OptionsStep({
           <div className={styles.orderNoticeBody}>
             <strong className={styles.orderNoticeTitle}>طلبات أونلاين داخل EAH</strong>
             <p className={styles.orderNoticeText}>
-              قناة طلبات داخل EAH — مستقلة عن واتساب. تتفعّل من تبويب «إعدادات الطلبات» بعد
-              ربط حساب صاحب النشاط ووجود رقم تواصل. النشاط يُنشر بعد اكتمال بياناته وإنهاء المسودة.
+              قناة طلبات داخل EAH — مستقلة عن واتساب. تتفعّل من تبويب «إعدادات الطلبات» بعد ربط حساب
+              صاحب النشاط ووجود رقم تواصل. النشاط يُنشر بعد اكتمال بياناته وإنهاء المسودة.
             </p>
           </div>
         </div>

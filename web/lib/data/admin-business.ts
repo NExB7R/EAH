@@ -116,45 +116,45 @@ export async function getBusinessById(id: string): Promise<AdminBusiness | null>
 
   const [ownerResult, contactsResult, branchesResult, mediaResult, locationResult, offersResult] =
     await Promise.all([
-    b.owner_profile_id
-      ? supabase
-          .from('profiles')
-          .select('id, display_name, phone')
-          .eq('id', b.owner_profile_id as string)
-          .maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
-    supabase
-      .from('business_contact_methods')
-      .select('method_type, value, is_primary, sort_order')
-      .eq('business_id', id)
-      .order('sort_order', { ascending: true }),
-    supabase
-      .from('business_branches')
-      .select(
-        'id, name, area, address_text, latitude, longitude, phone, whatsapp, is_primary, is_active, sort_order',
-      )
-      .eq('business_id', id)
-      .order('is_primary', { ascending: false })
-      .order('sort_order', { ascending: true }),
-    supabase
-      .from('business_media')
-      .select('id, media_type, storage_path')
-      .eq('business_id', id)
-      .order('sort_order', { ascending: true }),
-    supabase
-      .from('business_locations')
-      .select('latitude, longitude, is_primary')
-      .eq('business_id', id)
-      .order('is_primary', { ascending: false })
-      .limit(1),
-    supabase
-      .from('offers')
-      .select(
-        'id, title, description, price, image_url, teaser_image_url, starts_at, ends_at, is_published, created_at',
-      )
-      .eq('business_id', id)
-      .order('created_at', { ascending: false }),
-  ])
+      b.owner_profile_id
+        ? supabase
+            .from('profiles')
+            .select('id, display_name, phone')
+            .eq('id', b.owner_profile_id as string)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      supabase
+        .from('business_contact_methods')
+        .select('method_type, value, is_primary, sort_order')
+        .eq('business_id', id)
+        .order('sort_order', { ascending: true }),
+      supabase
+        .from('business_branches')
+        .select(
+          'id, name, area, address_text, latitude, longitude, phone, whatsapp, is_primary, is_active, sort_order',
+        )
+        .eq('business_id', id)
+        .order('is_primary', { ascending: false })
+        .order('sort_order', { ascending: true }),
+      supabase
+        .from('business_media')
+        .select('id, media_type, storage_path')
+        .eq('business_id', id)
+        .order('sort_order', { ascending: true }),
+      supabase
+        .from('business_locations')
+        .select('latitude, longitude, is_primary')
+        .eq('business_id', id)
+        .order('is_primary', { ascending: false })
+        .limit(1),
+      supabase
+        .from('offers')
+        .select(
+          'id, title, description, price, image_url, teaser_image_url, starts_at, ends_at, is_published, created_at',
+        )
+        .eq('business_id', id)
+        .order('created_at', { ascending: false }),
+    ])
 
   const owner = requireSuccessfulQuery(
     ownerResult,
@@ -166,25 +166,13 @@ export async function getBusinessById(id: string): Promise<AdminBusiness | null>
       'تعذر تحميل أرقام ووسائل التواصل. حاول إعادة تحميل الصفحة.',
     ) ?? []
   const branches =
-    requireSuccessfulQuery(
-      branchesResult,
-      'تعذر تحميل فروع النشاط. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+    requireSuccessfulQuery(branchesResult, 'تعذر تحميل فروع النشاط. حاول إعادة تحميل الصفحة.') ?? []
   const media =
-    requireSuccessfulQuery(
-      mediaResult,
-      'تعذر تحميل صور النشاط. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+    requireSuccessfulQuery(mediaResult, 'تعذر تحميل صور النشاط. حاول إعادة تحميل الصفحة.') ?? []
   const locations =
-    requireSuccessfulQuery(
-      locationResult,
-      'تعذر تحميل موقع النشاط. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+    requireSuccessfulQuery(locationResult, 'تعذر تحميل موقع النشاط. حاول إعادة تحميل الصفحة.') ?? []
   const offers =
-    requireSuccessfulQuery(
-      offersResult,
-      'تعذر تحميل عروض النشاط. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+    requireSuccessfulQuery(offersResult, 'تعذر تحميل عروض النشاط. حاول إعادة تحميل الصفحة.') ?? []
 
   return {
     id: b.id as string,
@@ -278,7 +266,10 @@ export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerCandida
   try {
     supabase = createServiceClient()
   } catch {
-    return { owners: [], error: 'قائمة حسابات الربط غير متاحة مؤقتًا. تقدر تنشئ النشاط بدون مالك وتحاول الربط لاحقًا.' }
+    return {
+      owners: [],
+      error: 'قائمة حسابات الربط غير متاحة مؤقتًا. تقدر تنشئ النشاط بدون مالك وتحاول الربط لاحقًا.',
+    }
   }
 
   // user_roles.user_id references auth.users, not profiles directly. Avoid a
@@ -294,7 +285,8 @@ export async function getBusinessOwnerCandidates(): Promise<BusinessOwnerCandida
     console.error('[admin-business] failed to load owner roles:', roleError.message)
     return {
       owners: [],
-      error: 'تعذر تحميل حسابات المستخدمين وأصحاب الأنشطة للربط. تقدر تكمل بدون مالك أو تعيد المحاولة.',
+      error:
+        'تعذر تحميل حسابات المستخدمين وأصحاب الأنشطة للربط. تقدر تكمل بدون مالك أو تعيد المحاولة.',
     }
   }
 

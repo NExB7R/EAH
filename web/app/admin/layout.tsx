@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <a className={styles.skipLink} href="#admin-content">
         تخطي إلى المحتوى الرئيسي
       </a>
-      <PageHeader showBack={false} logoSize="md" compact />
+      <PageHeader showBack={false} logoSize="sm" compact />
       <div id="admin-content" className={styles.content} tabIndex={-1}>
         {children}
       </div>
