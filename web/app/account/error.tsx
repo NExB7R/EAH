@@ -14,7 +14,7 @@ export default function Error({
       error={error}
       reset={reset}
       homeHref="/account"
-      homeLabel="مساحة المشتري"
+      homeLabel="مساحة المستخدم"
     />
   )
 }

@@ -68,7 +68,7 @@ describe('SiteFooter mobile navigation', () => {
     render(await SiteFooter())
 
     const mobileNav = screen.getByRole('navigation', { name: 'روابط المنصة' })
-    const buyerTitle = within(mobileNav).getByText('للمشتري')
+    const buyerTitle = within(mobileNav).getByText('للمستخدمين')
     const buyerGroup = buyerTitle.closest('details')
 
     expect(buyerGroup).not.toBeNull()

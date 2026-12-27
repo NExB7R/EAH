@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
 const owners: OwnerOption[] = [
   {
     id: 'owner-1',
-    display_name: 'حساب بايع تجريبي',
+    display_name: 'حساب صاحب نشاط تجريبي',
     phone: '01012345678',
     role: 'merchant',
   },
@@ -51,9 +51,9 @@ describe('admin activity owner selection', () => {
     )
 
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('ربط البايع متوقف مؤقتًا')
+    expect(screen.getByRole('status')).toHaveTextContent('ربط حساب صاحب النشاط متوقف مؤقتًا')
     expect(screen.getByRole('status')).toHaveTextContent('بدون مالك مرتبط')
-    expect(screen.queryByText('حساب بايع تجريبي')).not.toBeInTheDocument()
+    expect(screen.queryByText('حساب صاحب نشاط تجريبي')).not.toBeInTheDocument()
     expect(screen.queryByText('01012345678')).not.toBeInTheDocument()
   })
 
@@ -68,9 +68,9 @@ describe('admin activity owner selection', () => {
       />,
     )
 
-    const picker = screen.getByRole('combobox', { name: /حساب البايع المرتبط/ })
+    const picker = screen.getByRole('combobox', { name: /حساب صاحب النشاط/ })
     expect(picker).toBeEnabled()
-    expect(screen.getByRole('option', { name: /حساب بايع تجريبي/ })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /حساب صاحب نشاط تجريبي/ })).toBeInTheDocument()
 
     fireEvent.change(picker, { target: { value: 'owner-1' } })
     expect(update).toHaveBeenCalledWith({ owner_user_id: 'owner-1' })

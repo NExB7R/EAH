@@ -16,8 +16,8 @@ EAH is a local Egyptian discovery and activity platform. Its registered roles ar
 | User-facing role | Stored key | Scope |
 |---|---|---|
 | الأدمن | `super_admin` | Platform operations, user moderation and activity management |
-| البايع | `merchant` | Management of the activity linked to the account |
-| المشتري | `customer` | Discovery, orders and permitted customer interactions |
+| صاحب النشاط | `merchant` | Management of the activity linked to the account |
+| المستخدم | `customer` | Discovery, orders and permitted customer interactions |
 
 A visitor is not a role. Role, activity ownership, account standing, verification, subscription, publication and order eligibility must be checked independently. The authoritative rules are in `docs/PRODUCT_SPEC.md` and `docs/ROLES_MATRIX.md`.
 
@@ -44,18 +44,18 @@ The current global role-aware navigation is `FloatingCapsule` + `MenuDrawer`. Th
 
 ## 2.1 Single-maintainer workflow
 
-EAH is maintained by the owner with one primary AI coding assistant. Keep the workflow understandable, reviewable and safe for a single maintainer.
+EAH is maintained by the owner with one primary AI coding assistant. Keep the workflow understandable without a second agent, paid orchestration service or unnecessary external tool.
 
-- The owner is the product decision-maker and approves product trade-offs, sensitive operations, releases and any Production/database/provider mutation.
-- Normal work starts from the latest clean origin/develop. Create one short-lived feature/* or bugfix/* branch from develop, then open a PR back to develop.
-- Do not push routine changes directly to `develop`, `main` or `production-release`. `develop` is QA integration; `main` is Preview-only and receives owner-reviewed QA promotion PRs; `production-release` receives only owner-approved Production release/hotfix PRs.
-- An urgent Production fix starts from `production-release` as `hotfix/*`; after it is verified and merged by an owner-approved PR, reconcile the same fix into `main` and `develop`.
-- Keep each PR focused. Require the applicable Quality Gate, CodeQL, Invariants, secret scan and UI checks on the exact head SHA. A PR is not approved merely because it was created.
-- Database/RLS/pgTAP checks must target the isolated QA Supabase project only. If QA backup/restore/schema baseline is not verified, database checks remain BLOCKED/SKIPPED; do not substitute Production.
-- A Git merge, Supabase migration and hosting deployment are separate operations. A PR to `main` authorizes only a Preview update. Production requires a separate owner-approved PR merge into `production-release` and separately approved database migration operations.
-- When local tooling is unavailable, use GitHub Actions or repository inspection where valid. A skipped or unavailable test remains unverified.
-- Use GitHub Actions for heavyweight builds rather than repeatedly running full builds on the owner's workstation.
-- End every task with the exact SHA, changed files, checks and results, unverified parts, blockers and one next safe task. Update SESSION_STATE.md, DEVLOG.md and ERROR_REGISTER.md when the evidence or operational state changes.
+- The owner is the product decision-maker and approves product trade-offs, sensitive operations and release decisions.
+- The AI assistant performs repository exploration, impact analysis, small code changes, tests, documentation and hand-off in the same working thread.
+- Start from the latest `main`, inspect the working tree and recent commits, then read the relevant source-of-truth files before editing.
+- Routine bug fixes, refactors, tests and documentation can proceed without repeated approval. Stop before Sacred files, schema/data changes, permission/security policy changes, dependency additions, secrets, destructive operations, paid resources or deployment.
+- Work in one reviewable task at a time. Prefer the smallest safe patch; do not combine an unrelated UI change with database/security changes.
+- When local tooling is unavailable, use GitHub Actions or repository inspection where valid. A skipped or unavailable test remains unverified; never replace it with an assumption.
+- The owner provides a screenshot or runs a manual step only when the task needs access to a real device, local environment or account permission the assistant does not have.
+- End every task with the exact SHA, changed files, tests and results, unverified parts, blockers and next single task. Update `SESSION_STATE.md` when verified status or the next safe task changes; add chronological evidence to `DEVLOG.md`, and add an `ERROR_REGISTER.md` entry for material defects or risks.
+
+This section implements the owner-confirmed direct-`main` operating mode in `AGENTS.md`; it does not override its safety or approval boundaries.
 
 ## 2.2 Automatic incident and knowledge capture
 
@@ -145,15 +145,16 @@ For each change, inspect the exact commit's GitHub Actions. A check that failed 
 
 Hosting deployments are separate from GitHub CI. The owner-confirmed default is no Preview or Production deployment until the relevant plan, QA, secret and Dashboard gates pass. `web/vercel.json` currently sets `git.deploymentEnabled=false`; keep automatic deployments disabled until those gates close. A green CI run is not equivalent to launch approval.
 
-### Vercel Preview-only and Production-release branch mode
+### Vercel QA Preview and manual Production mode
 
-- `develop` is the QA integration branch. Feature/bugfix PRs merge there after source review and CI.
-- A reviewed `develop → main` PR updates the stable Preview source. `main` is never the Vercel Production Branch and must never be described as Production.
-- Vercel Production Branch must be `production-release`. Only `main` creates Preview deployments. production-release is the Vercel Production Branch but remains excluded from Git-triggered deployment; Production is deployed manually only after an exact owner-approved release request.
-- Automatic Git deployments remain locked in `web/vercel.json` until commercial eligibility, QA restore/schema, QA-only credentials and Dashboard routing are verified. The future allow-list is `{"*": false, "main": true}`. Keep production-release excluded from Git-triggered deployment; Production is deployed manually from the exact owner-approved SHA after an explicit release request.
-- Preview uses QA Supabase and QA-owned third-party credentials only. The current QA project has no EAH schema; do not deploy until restore/bootstrap, grants and RLS/pgTAP pass.
-- Keep SSO/deployment protection and noindex/nofollow on Preview. No custom domain or DNS change without owner approval.
-- See `docs/RELEASE_PROCESS.md` for migrations, tags, user-facing release notes and PWA updates.
+- `develop` is the QA integration branch; it does not deploy to Vercel by default.
+- Feature, bugfix and security branches merge into `develop` by PR. After QA acceptance, a reviewed `develop → main` PR updates the stable Preview source.
+- `main` is Preview-only. `production-release` is the intended Vercel Production Branch and changes only through a separate owner-approved `main → production-release` PR.
+- Vercel Production Branch should be `production-release`. Automatic Git deployments are currently globally disabled. After commercial eligibility, QA schema/restore, QA-only secret provenance and Dashboard checks pass, enable `main` only for Preview; keep wildcard, `develop` and `production-release` excluded from automatic deployment.
+- Production deployment is manual from an exact approved `production-release` SHA after a separate explicit owner request. Never use Preview, CLI, Hooks or Redeploy as diagnostics.
+- Preview must use QA Supabase and QA third-party credentials only. The current QA project has no EAH schema; do not start Preview until bootstrap and RLS/pgTAP pass.
+- Keep SSO/deployment protection and noindex,nofollow on Preview. No custom domain or DNS change without owner approval.
+- See docs/RELEASE_PROCESS.md for migration, tags, release notes and PWA update gates.
 
 
 ### Historical hosting preflight — 13 December 2026
@@ -163,7 +164,7 @@ The dated Vercel quota, environment-variable and deployment observations from 13
 
 ### Production release authorization
 
-Vercel is the only approved hosting target. The source keeps automatic Git deployments disabled. Intended routing is `production-release` = Vercel Production Branch and `main` = the sole stable Preview branch, after commercial eligibility, QA recovery/schema and Dashboard checks pass. The stable branch URL is expected to be `https://eah-git-main-eah-74a0.vercel.app`, but must not be circulated until a READY Preview proves the routing. Production source changes only through an owner-approved PR merge into `production-release`; the resulting SHA is deployed manually only after a separate explicit release request.
+Vercel is the only approved hosting target. The source keeps automatic Git deployments disabled. Intended routing is `develop` = QA integration, `main` = stable Preview-only source and `production-release` = Production source. Only `main` may auto-deploy to Preview after commercial eligibility, QA recovery/schema and Dashboard checks pass. Production deployment remains manual from an exact owner-approved `production-release` SHA. The old hosting account/site was not disabled by source cleanup.
 
 ## 8. Safe update and release workflow
 
@@ -174,12 +175,13 @@ The current operating model is defined in `AGENTS.md` and `docs/RELEASE_PROCESS.
 3. Require Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and relevant UI smoke checks on the exact PR head. A skipped database job is not a pass.
 4. Any user-visible change must include an Arabic preview release note in `web/lib/releases/release-notes.ts`. Internal-only changes must state why they have no user-facing note.
 5. Test schema/RLS/migrations on the dedicated QA Supabase project only. QA currently has no application schema, so database verification remains blocked until recovery and baseline pass.
-6. Review the fixed Vercel Preview from `main` only after commercial eligibility, QA schema/restore, QA credentials and Dashboard routing are verified. Do not deploy as a diagnostic.
-7. After QA acceptance, prepare a Preview promotion PR from `develop` to `main`. Review the exact SHA on the stable Preview URL; this is not Production approval.
-8. Only after an explicit owner release decision, prepare a separate PR from `main` to `production-release`, with the exact approved code/migration set, version bump and Arabic release summary. Merge only after the required branch checks and owner approval. This updates the release source but does not deploy; Production deployment is a separate manual action from the exact approved SHA after a distinct owner request.
-9. For urgent Production fixes, create `hotfix/*` from `production-release`, verify it, merge through a reviewed/approved PR, then reconcile it into `main` and `develop`.
+6. Review Vercel Preview from `develop` only after commercial eligibility, QA schema/restore, QA credentials and Dashboard routing are verified. Do not deploy as a diagnostic.
+7. After QA acceptance, prepare an explicit Preview-promotion PR from `develop` to `main`, with the exact migration set, version bump and final Arabic user summary.
+8. Review the stable Preview from `main`. Only after Preview acceptance and a separate owner release request, prepare an owner-approved `main → production-release` PR.
+9. Merge the Production-source PR only after owner approval. Production deployment remains a separate manual action from the exact approved `production-release` SHA.
+10. For urgent Production fixes, create `hotfix/*` from `production-release`, verify it, merge through a PR to `production-release`, then reconcile it back to `main` and `develop`.
 
-GitHub currently reports `main` and `develop` are unprotected and the repository has no Rulesets. The PR-only process is documented but not technically enforced; owner setup of branch protections is still required.
+GitHub currently reports `develop`, `main` and `production-release` are unprotected and the repository has no Rulesets. The PR-only process is documented but not technically enforced; owner setup of branch protections is still required.
 
 
 ### Rollback and database safety
@@ -204,7 +206,7 @@ Do not claim a full end-to-end pass unless the test actually covered create → 
 
 ### Vercel source guard is not live-verification
 
-Current source guard: `web/vercel.json` sets `git.deploymentEnabled=false`, so Vercel automatic Git deployments remain disabled. Intended Dashboard Production Branch is `production-release`; intended sole automatic Preview branch is `main`. GitHub has not yet verified protections for `production-release`; branch protection must require PRs, exact CI checks, no direct pushes, no force-push/deletion and owner approval for release. Verify Root Directory `web/`, Production Branch `production-release`, Preview-only `main` routing and SSO before enabling either allowed branch.
+Current source guard: `web/vercel.json` sets `git.deploymentEnabled=false`, so Vercel automatic Git deployments remain disabled. Intended Dashboard Production Branch is `production-release`; intended sole automatic Preview branch is `main`. GitHub currently reports `develop`, `main` and `production-release` unprotected and the repository Rulesets list empty. Owner setup of branch protections requiring PRs and CI is still required. Verify Root Directory `web/`, Production Branch `production-release`, Preview-only `main` rule and SSO before enabling the single `main` Preview exception.
 
 ### New-maintainer and database hand-off
 

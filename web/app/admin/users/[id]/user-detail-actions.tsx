@@ -15,8 +15,8 @@ type Props = {
 }
 
 const ROLES = [
-  { value: 'customer', label: 'المشتري' },
-  { value: 'merchant', label: 'البايع' },
+  { value: 'customer', label: 'المستخدم' },
+  { value: 'merchant', label: 'صاحب النشاط' },
 ]
 
 function getRoleLabel(role: string): string {
