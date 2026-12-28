@@ -33,7 +33,7 @@ const PHASES: {
 }[] = [
   {
     key: 'v1',
-    title: 'الأساس الحالي — قيد الاستكمال',
+    title: 'اللي شغالين عليه دلوقتي',
     Icon: CheckCircleIcon,
     items: [
       {
@@ -112,7 +112,7 @@ const PHASES: {
   },
   {
     key: 'v2',
-    title: 'مرحلة النمو — بعد إثبات التشغيل',
+    title: 'اللي جاي بعد كده',
     Icon: LampIcon,
     items: [
       {

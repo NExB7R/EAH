@@ -46,9 +46,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: 'EAH اللى نفسك فيه ؟',
-    template: '%s | EAH',
+    template: '%s في EAH',
   },
-  description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
+  description: 'دليلك للأماكن والخدمات اللي حواليك من قلب شبين القناطر',
   manifest: '/manifest.webmanifest',
   robots: PUBLIC_INDEXING_ENABLED ? { index: true, follow: true } : { index: false, follow: false },
   ...(Object.keys(searchVerification).length > 0 ? { verification: searchVerification } : {}),
@@ -72,12 +72,12 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: 'EAH',
     title: 'EAH اللى نفسك فيه ؟',
-    description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
+    description: 'دليلك للأماكن والخدمات اللي حواليك من قلب شبين القناطر',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'EAH اللى نفسك فيه ؟',
-    description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
+    description: 'دليلك للأماكن والخدمات اللي حواليك من قلب شبين القناطر',
   },
 }
 

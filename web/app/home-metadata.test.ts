@@ -15,14 +15,16 @@ describe('homepage organization structured data', () => {
   })
 
   it('adds only valid, unique HTTPS official social profiles', () => {
-    expect(buildOrganizationJsonLd([
-      'https://facebook.com/eah',
-      'https://instagram.com/eah',
-      'javascript:alert(1)',
-      'https://scammer.example/eah',
-      null,
-      'https://facebook.com/eah'
-    ]).sameAs).toEqual(['https://facebook.com/eah', 'https://instagram.com/eah'])
+    expect(
+      buildOrganizationJsonLd([
+        'https://facebook.com/eah',
+        'https://instagram.com/eah',
+        'javascript:alert(1)',
+        'https://scammer.example/eah',
+        null,
+        'https://facebook.com/eah',
+      ]).sameAs,
+    ).toEqual(['https://facebook.com/eah', 'https://instagram.com/eah'])
   })
 
   it('does not emit an empty sameAs list when profiles are not configured', () => {
