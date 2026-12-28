@@ -1,4 +1,3 @@
-import { createClient } from '@/lib/supabase/server'
 import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { requireSuccessfulQuery } from './query-result'
 import { buildViolationStats, type ViolationStats } from './violation-stats'
@@ -48,7 +47,6 @@ export type UserDetail = {
 }
 
 export async function getAdminUserDetail(userId: string): Promise<UserDetail | null> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
 
   const profileResult = await adminProfiles
@@ -66,20 +64,20 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
   if (!profile) return null
 
   const [rolesRes, auditRes, bizRes, reviewsRes] = await Promise.all([
-    supabase.from('user_roles').select('role').eq('user_id', userId).maybeSingle(),
-    supabase
+    adminProfiles.from('user_roles').select('role').eq('user_id', userId).maybeSingle(),
+    adminProfiles
       .from('audit_logs')
       .select('id, action, created_at, entity_type')
       .eq('actor_user_id', userId)
       .order('created_at', { ascending: false })
       .limit(30),
-    supabase
+    adminProfiles
       .from('businesses')
       .select('id, name, slug, is_published, created_at')
       .eq('owner_profile_id', userId)
       .order('created_at', { ascending: false })
       .limit(20),
-    supabase
+    adminProfiles
       .from('business_reviews')
       .select('id, rating, comment, status, created_at, business:businesses(name, slug)')
       .eq('user_id', userId)
@@ -87,18 +85,9 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
       .limit(10),
   ])
 
-  const roleData = requireSuccessfulQuery(
-    rolesRes,
-    'تعذر تحميل دور المستخدم. حاول مرة أخرى.',
-  )
-  const auditLogs = requireSuccessfulQuery(
-    auditRes,
-    'تعذر تحميل سجل النشاطات. حاول مرة أخرى.',
-  )
-  const businesses = requireSuccessfulQuery(
-    bizRes,
-    'تعذر تحميل الأنشطة المرتبطة. حاول مرة أخرى.',
-  )
+  const roleData = requireSuccessfulQuery(rolesRes, 'تعذر تحميل دور المستخدم. حاول مرة أخرى.')
+  const auditLogs = requireSuccessfulQuery(auditRes, 'تعذر تحميل سجل النشاطات. حاول مرة أخرى.')
+  const businesses = requireSuccessfulQuery(bizRes, 'تعذر تحميل الأنشطة المرتبطة. حاول مرة أخرى.')
   const reviewData = requireSuccessfulQuery(
     reviewsRes,
     'تعذر تحميل تقييمات المستخدم. حاول مرة أخرى.',
@@ -163,10 +152,12 @@ export async function getStandingEvents(userId: string): Promise<StandingEventsR
     const supabase = await createAdminServiceClient()
     const { data, error } = await supabase
       .from('standing_events')
-      .select(`
+      .select(
+        `
         id, action, previous_standing, new_standing, reason, expires_at, created_at,
         admin:admin_id(display_name)
-      `)
+      `,
+      )
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
 
@@ -184,7 +175,7 @@ export async function getStandingEvents(userId: string): Promise<StandingEventsR
 }
 
 export async function getViolationStats(userId: string): Promise<ViolationStats> {
-  const supabase = await createClient()
+  const supabase = await createAdminServiceClient()
   const since = new Date()
   since.setDate(since.getDate() - 30)
 

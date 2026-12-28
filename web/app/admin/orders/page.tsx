@@ -23,7 +23,7 @@ export default async function AdminOrdersPage() {
     <div>
       <AccountPageHeader
         title="الطلبات"
-        description={`${stats.total.toLocaleString('ar-EG')} طلب — ${stats.today.toLocaleString('ar-EG')} اليوم`}
+        description={`${stats.total.toLocaleString('ar-EG-u-nu-latn')} طلب — ${stats.today.toLocaleString('ar-EG-u-nu-latn')} اليوم`}
       />
 
       <div

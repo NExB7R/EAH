@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import AreaDropdown from '@/components/area-dropdown'
 import { AvatarUploader } from '@/components/profile/avatar-uploader'
-import { updateProfile, updatePrivacy } from './actions'
+import { updateProfile, updatePrivacy, saveNearbyArea } from './actions'
 import styles from './edit.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -18,6 +19,7 @@ type Props = {
     alias: string | null
     gender: string | null
     bio: string | null
+    defaultArea: string | null
     avatarUrl: string | null
     displayNameMode: Mode
     hideAvatar: boolean
@@ -54,6 +56,28 @@ export default function EditProfileForm({ initial }: Props) {
 
   const [profileMsg, setProfileMsg] = useState<string | null>(null)
   const [privacyMsg, setPrivacyMsg] = useState<string | null>(null)
+
+  const [area, setArea] = useState(initial.defaultArea ?? '')
+  const [areaMsg, setAreaMsg] = useState<string | null>(null)
+  const [pendingArea, startArea] = useTransition()
+
+  const onAreaChange = (next: string) => {
+    const previous = area
+    setArea(next)
+    setAreaMsg(null)
+    const fd = new FormData()
+    fd.set('area', next)
+    startArea(async () => {
+      const res = await saveNearbyArea(fd)
+      if (res.ok) {
+        setAreaMsg('✓ اتحفظت')
+        router.refresh()
+      } else {
+        setArea(previous)
+        setAreaMsg(res.error)
+      }
+    })
+  }
 
   // ─── حفظ البيانات ───
   const onProfileSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -212,6 +236,19 @@ export default function EditProfileForm({ initial }: Props) {
           {profileMsg && <span className={styles.msg}>{profileMsg}</span>}
         </div>
       </form>
+
+      <section className={styles.card}>
+        <header className={styles.cardHeader}>
+          <h3 className={styles.cardTitle}>منطقتك</h3>
+          <p className={styles.cardDesc}>عشان نعرضلك الأماكن القريبة منك</p>
+        </header>
+        <AreaDropdown value={area} onChange={onAreaChange} disabled={pendingArea} />
+        {areaMsg && (
+          <span className={styles.msg} role="status">
+            {areaMsg}
+          </span>
+        )}
+      </section>
 
       {/* ═══ Card 3: الخصوصية ═══ */}
       <section className={styles.card}>

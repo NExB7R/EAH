@@ -40,7 +40,7 @@ const SELLER_ITEMS = [
 const ADMIN_ITEMS = [
   { href: '/admin', label: 'الرئيسية', Icon: LayoutDashboardIcon },
   { href: '/admin/businesses', label: 'الأنشطة', Icon: StoreIcon },
-  { href: '/admin/users', label: 'المستخدمون', Icon: UserIcon },
+  { href: '/admin/users', label: 'الأعضاء', Icon: UserIcon },
   { href: '/admin/orders', label: 'الطلبات', Icon: FileTextIcon },
 ]
 
@@ -76,15 +76,16 @@ export default function MobileAppNavigation({ session, aiEnabled = true }: Props
     href: isQaPreview ? `${item.href}?qaPreview=1` : item.href,
   }))
 
-  const activeHref = items
-    .map(({ href }) => href.split('?')[0] ?? href)
-    .filter((href) => {
-      if (href === '/' || href === '/admin' || href === '/merchant') {
-        return pathname === href
-      }
-      return pathname === href || pathname.startsWith(`${href}/`)
-    })
-    .sort((a, b) => b.length - a.length)[0] ?? null
+  const activeHref =
+    items
+      .map(({ href }) => href.split('?')[0] ?? href)
+      .filter((href) => {
+        if (href === '/' || href === '/admin' || href === '/merchant') {
+          return pathname === href
+        }
+        return pathname === href || pathname.startsWith(`${href}/`)
+      })
+      .sort((a, b) => b.length - a.length)[0] ?? null
 
   const navigationLabel = isAdminWorkspace
     ? 'تنقل الأدمن السريع'
@@ -94,7 +95,10 @@ export default function MobileAppNavigation({ session, aiEnabled = true }: Props
 
   return (
     <>
-      <nav className={aiEnabled ? styles.nav : [styles.nav, styles.navWithoutAssistant].join(" ")} aria-label={navigationLabel}>
+      <nav
+        className={aiEnabled ? styles.nav : [styles.nav, styles.navWithoutAssistant].join(' ')}
+        aria-label={navigationLabel}
+      >
         {items.map(({ href, label, Icon }) => {
           const destination = href.split('?')[0] ?? href
           const active = destination === activeHref

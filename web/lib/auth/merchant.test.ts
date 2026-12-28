@@ -1,13 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { requireMerchantBusiness } from './merchant'
 
-const { createClientMock } = vi.hoisted(() => ({
+const { createClientMock, serviceFromMock } = vi.hoisted(() => ({
   createClientMock: vi.fn(),
+  serviceFromMock: vi.fn(),
 }))
 
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/supabase/server', () => ({
   createClient: createClientMock,
+}))
+// قراءة النشاط بتتم بمفتاح السيرفر لأن trial_used مقفول على جلسة المستخدم
+vi.mock('@/lib/supabase/service', () => ({
+  createServiceClient: () => ({ from: serviceFromMock }),
 }))
 
 type SetupOptions = {
@@ -77,6 +82,7 @@ function setupSupabase(options: SetupOptions = {}) {
 
   const supabase = { auth: { getUser }, from }
   createClientMock.mockResolvedValue(supabase)
+  serviceFromMock.mockImplementation(from)
 
   return { supabase, from, roleEq, businessEq, businessLimit, getUser }
 }

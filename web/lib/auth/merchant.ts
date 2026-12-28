@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { canManageMerchantBusiness } from './merchant-access-core'
 
 /**
@@ -25,7 +26,8 @@ export async function requireMerchantBusiness() {
 
     const [roleResult, businessResult] = await Promise.all([
       supabase.from('user_roles').select('role').eq('user_id', user.id).maybeSingle(),
-      supabase
+      // trial_used مقفول على جلسة المستخدم؛ القراءة محصورة بصاحب النشاط المتحقق منه
+      createServiceClient()
         .from('businesses')
         .select('id, slug, name, owner_profile_id, trial_used, is_published')
         .eq('owner_profile_id', user.id)
@@ -38,7 +40,10 @@ export async function requireMerchantBusiness() {
       return { ok: false as const, error: 'تعذر التحقق من دور الحساب' }
     }
     if (businessResult.error) {
-      console.error('[requireMerchantBusiness] ownership lookup failed:', businessResult.error.message)
+      console.error(
+        '[requireMerchantBusiness] ownership lookup failed:',
+        businessResult.error.message,
+      )
       return { ok: false as const, error: 'تعذر التحقق من النشاط المرتبط بحسابك' }
     }
     if (roleResult.data?.role !== 'merchant') {

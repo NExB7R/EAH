@@ -53,7 +53,6 @@ type Props = {
   session: UserSession | null
   contactLinks: PublicContactLinks
   siteUrl?: string
-  qaPreviewAvailable?: boolean
 }
 
 const MENU_FOCUSABLE_SELECTOR = [
@@ -87,10 +86,7 @@ export function getMenuDrawerFocusableElements(drawer: HTMLElement | null): HTML
         return false
       }
 
-      if (
-        element.tagName !== 'SUMMARY' &&
-        element.closest('details:not([open])')
-      ) {
+      if (element.tagName !== 'SUMMARY' && element.closest('details:not([open])')) {
         return false
       }
 
@@ -215,21 +211,10 @@ const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin/profile', label: 'الملف الشخصي للأدمن', Icon: UserIcon },
 ]
 
-const ADMIN_QA_PREVIEW_ITEMS: MenuItem[] = [
-  { href: '/?qaPreview=1', label: 'الرئيسية — بيانات الاختبار', Icon: HomeIcon },
-  { href: '/explore?qaPreview=1', label: 'اكتشف — بيانات الاختبار', Icon: CompassIcon },
-  { href: '/offers?qaPreview=1', label: 'العروض التجريبية', Icon: TagIcon },
-  { href: '/new?qaPreview=1', label: 'الأنشطة الجديدة التجريبية', Icon: SparklesIcon },
-  { href: '/nearby?qaPreview=1', label: 'قريب منك — تجريبي', Icon: LocationIcon },
-  { href: '/trends?qaPreview=1', label: 'الترند — تجريبي', Icon: TrendingUpIcon },
-  { href: '/featured?qaPreview=1', label: 'المميز — تجريبي', Icon: CrownGoldIcon },
-]
-
 const ADMIN_SEASONAL_PREVIEW_ITEMS: MenuItem[] = [
   { href: '/?campaignPreview=ramadan-2027', label: 'رمضان 1448', Icon: SparklesIcon },
   { href: '/?campaignPreview=eid-fitr-2027', label: 'عيد الفطر 1448', Icon: GiftIcon },
 ]
-
 
 const BOTTOM_ITEMS: MenuItem[] = [
   { href: '/about', label: 'مين إحنا', Icon: InfoIcon },
@@ -246,14 +231,12 @@ const LEGAL_ITEMS: MenuItem[] = [
   { href: '/cookies', label: 'ملفات الكوكيز', Icon: CookieIcon },
 ]
 
-
 const ALL_MENU_ITEMS: MenuItem[] = [
   ...PUBLIC_ITEMS,
   ...ACCOUNT_ITEMS,
   ...SELLER_SECTION,
   ...SELLER_ONBOARDING_ITEMS,
   ...ADMIN_ITEMS,
-  ...ADMIN_QA_PREVIEW_ITEMS,
   ...ADMIN_SEASONAL_PREVIEW_ITEMS,
   ...BOTTOM_ITEMS,
   ...LEGAL_ITEMS,
@@ -266,7 +249,9 @@ function getActiveMenuHref(
   const matching = ALL_MENU_ITEMS.filter(({ href }) => {
     const [baseHref = href, queryString] = href.split('?')
     const pathMatches =
-      baseHref === '/' ? pathname === '/' : pathname === baseHref || pathname.startsWith(`${baseHref}/`)
+      baseHref === '/'
+        ? pathname === '/'
+        : pathname === baseHref || pathname.startsWith(`${baseHref}/`)
     if (!pathMatches) return false
 
     if (queryString) {
@@ -283,7 +268,9 @@ function getActiveMenuHref(
   }).sort((a, b) => {
     const aPath = a.href.split('?')[0] ?? a.href
     const bPath = b.href.split('?')[0] ?? b.href
-    return bPath.length - aPath.length || Number(b.href.includes('?')) - Number(a.href.includes('?'))
+    return (
+      bPath.length - aPath.length || Number(b.href.includes('?')) - Number(a.href.includes('?'))
+    )
   })
 
   return matching[0]?.href ?? null
@@ -318,7 +305,12 @@ const ACCOUNT_GROUPS: MenuGroupDefinition[] = [
     label: 'طلباتي وتفاعلي',
     Icon: CompassIcon,
     items: ACCOUNT_ITEMS.filter(({ href }) =>
-      ['/account/orders', '/account/favorites', '/account/following', '/account/notifications'].includes(href),
+      [
+        '/account/orders',
+        '/account/favorites',
+        '/account/following',
+        '/account/notifications',
+      ].includes(href),
     ),
   },
   {
@@ -326,7 +318,9 @@ const ACCOUNT_GROUPS: MenuGroupDefinition[] = [
     label: 'نقاطي ومكافآتي',
     Icon: GiftIcon,
     items: ACCOUNT_ITEMS.filter(({ href }) =>
-      ['/account/points', '/account/loyalty', '/account/badges', '/account/referral'].includes(href),
+      ['/account/points', '/account/loyalty', '/account/badges', '/account/referral'].includes(
+        href,
+      ),
     ),
   },
 ]
@@ -337,7 +331,13 @@ const SELLER_GROUPS: MenuGroupDefinition[] = [
     label: 'إدارة النشاط',
     Icon: StoreIcon,
     items: SELLER_SECTION.filter(({ href }) =>
-      ['/merchant', '/merchant/business', '/merchant/branches', '/merchant/settings', '/merchant/orders/settings'].includes(href),
+      [
+        '/merchant',
+        '/merchant/business',
+        '/merchant/branches',
+        '/merchant/settings',
+        '/merchant/orders/settings',
+      ].includes(href),
     ),
   },
   {
@@ -353,7 +353,12 @@ const SELLER_GROUPS: MenuGroupDefinition[] = [
     label: 'النمو والاشتراك',
     Icon: TrendingUpIcon,
     items: SELLER_SECTION.filter(({ href }) =>
-      ['/merchant/insights', '/merchant/trust', '/merchant/subscription', '/account/notifications'].includes(href),
+      [
+        '/merchant/insights',
+        '/merchant/trust',
+        '/merchant/subscription',
+        '/account/notifications',
+      ].includes(href),
     ),
   },
 ]
@@ -372,7 +377,13 @@ const ADMIN_GROUPS: MenuGroupDefinition[] = [
     label: 'الأنشطة والتصنيفات',
     Icon: StoreIcon,
     items: ADMIN_ITEMS.filter(({ href }) =>
-      ['/admin/businesses', '/admin/businesses/new', '/admin/featured', '/admin/business-types', '/admin/insights'].includes(href),
+      [
+        '/admin/businesses',
+        '/admin/businesses/new',
+        '/admin/featured',
+        '/admin/business-types',
+        '/admin/insights',
+      ].includes(href),
     ),
   },
   {
@@ -463,14 +474,7 @@ function MenuGroup({
   )
 }
 
-export default function MenuDrawer({
-  open,
-  onClose,
-  session,
-  contactLinks,
-  siteUrl,
-  qaPreviewAvailable = false,
-}: Props) {
+export default function MenuDrawer({ open, onClose, session, contactLinks, siteUrl }: Props) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const activeHref = getActiveMenuHref(pathname, searchParams)
@@ -479,12 +483,48 @@ export default function MenuDrawer({
   const [logoutError, setLogoutError] = useState<string | null>(null)
 
   const publicChannelLinks: PublicChannelLink[] = [
-    { key: 'facebook', label: 'فيسبوك', href: contactLinks.facebookUrl ?? '', Icon: FacebookIcon, external: true },
-    { key: 'instagram', label: 'إنستجرام', href: contactLinks.instagramUrl ?? '', Icon: GlobeIcon, external: true },
-    { key: 'telegram', label: 'تيليجرام', href: contactLinks.telegramUrl ?? '', Icon: BroadcastIcon, external: true },
-    { key: 'tiktok', label: 'تيك توك', href: contactLinks.tiktokUrl ?? '', Icon: GlobeIcon, external: true },
-    { key: 'whatsapp-channel', label: 'قناة واتساب', href: contactLinks.whatsappChannelUrl ?? '', Icon: WhatsAppIcon, external: true },
-    { key: 'support-whatsapp', label: 'تواصل مع الدعم', href: contactLinks.supportWhatsappUrl ?? '', Icon: WhatsAppIcon, external: true },
+    {
+      key: 'facebook',
+      label: 'فيسبوك',
+      href: contactLinks.facebookUrl ?? '',
+      Icon: FacebookIcon,
+      external: true,
+    },
+    {
+      key: 'instagram',
+      label: 'إنستجرام',
+      href: contactLinks.instagramUrl ?? '',
+      Icon: GlobeIcon,
+      external: true,
+    },
+    {
+      key: 'telegram',
+      label: 'تيليجرام',
+      href: contactLinks.telegramUrl ?? '',
+      Icon: BroadcastIcon,
+      external: true,
+    },
+    {
+      key: 'tiktok',
+      label: 'تيك توك',
+      href: contactLinks.tiktokUrl ?? '',
+      Icon: GlobeIcon,
+      external: true,
+    },
+    {
+      key: 'whatsapp-channel',
+      label: 'قناة واتساب',
+      href: contactLinks.whatsappChannelUrl ?? '',
+      Icon: WhatsAppIcon,
+      external: true,
+    },
+    {
+      key: 'support-whatsapp',
+      label: 'تواصل مع الدعم',
+      href: contactLinks.supportWhatsappUrl ?? '',
+      Icon: WhatsAppIcon,
+      external: true,
+    },
   ].filter(({ href }) => href.length > 0)
 
   const drawerRef = useRef<HTMLElement>(null)
@@ -591,7 +631,15 @@ export default function MenuDrawer({
     <>
       <div className={styles.backdrop} onClick={onClose} aria-hidden />
 
-      <aside id="eah-menu-drawer" ref={drawerRef} className={styles.drawer} role="dialog" aria-modal="true" aria-label="القائمة الرئيسية" tabIndex={-1}>
+      <aside
+        id="eah-menu-drawer"
+        ref={drawerRef}
+        className={styles.drawer}
+        role="dialog"
+        aria-modal="true"
+        aria-label="القائمة الرئيسية"
+        tabIndex={-1}
+      >
         <div className={styles.header}>
           <Link href="/" onClick={onClose} aria-label="EAH">
             <Logo size="xs" variant="compact" href={null} />
@@ -761,7 +809,7 @@ export default function MenuDrawer({
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <ShieldCheckIcon size={14} />
-                <span>إدارة المنصة — الأدمن</span>
+                <span>إدارة المنصة، الأدمن</span>
               </div>
               {ADMIN_GROUPS.map((group) => (
                 <MenuGroup
@@ -778,19 +826,6 @@ export default function MenuDrawer({
                 label="معاينة إصدارات رمضان والعيد"
                 Icon={GiftIcon}
                 items={ADMIN_SEASONAL_PREVIEW_ITEMS}
-                activeHref={activeHref}
-                onClose={onClose}
-              />
-            </>
-          )}
-
-          {(isAdmin || qaPreviewAvailable) && (
-            <>
-              <div className={styles.divider} />
-              <MenuGroup
-                label="معاينة البيانات التجريبية"
-                Icon={SparklesIcon}
-                items={ADMIN_QA_PREVIEW_ITEMS}
                 activeHref={activeHref}
                 onClose={onClose}
               />
@@ -820,7 +855,13 @@ export default function MenuDrawer({
               </li>
             ))}
 
-            <li><GlobalShareAction canonicalUrl={siteUrl} className={styles.item} label="شارك المنصة ورمزها السريع" /></li>
+            <li>
+              <GlobalShareAction
+                canonicalUrl={siteUrl}
+                className={styles.item}
+                label="شارك المنصة ورمزها السريع"
+              />
+            </li>
           </ul>
 
           {/* Legal */}
@@ -849,10 +890,21 @@ export default function MenuDrawer({
               <ul className={styles.list} aria-label="قنوات التواصل الرسمية">
                 {publicChannelLinks.map(({ key, label, href, Icon, external }) => (
                   <li key={key}>
-                    <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} className={styles.item}>
-                      <span className={styles.itemIcon}><Icon size={20} /></span>
+                    <a
+                      href={href}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
+                      className={styles.item}
+                    >
+                      <span className={styles.itemIcon}>
+                        <Icon size={20} />
+                      </span>
                       <span>{label}</span>
-                      {external && <span className={styles.externalIcon}><ExternalLinkIcon size={14} /></span>}
+                      {external && (
+                        <span className={styles.externalIcon}>
+                          <ExternalLinkIcon size={14} />
+                        </span>
+                      )}
                     </a>
                   </li>
                 ))}

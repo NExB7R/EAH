@@ -122,6 +122,26 @@ A successful encrypted export, decryption and valid checksums do not equal a suc
 
 **Hard gate:** do not dispatch the QA DDL/RLS workflow, create application schema objects, correct default ACLs, or create any fixtures until the owner has a verified encrypted export, a documented successful restore drill, a provenance-backed clean-install baseline, and an automated baseline verifier ahead of the first DDL step.
 
+## 6. Fail-closed baseline verification before QA DDL
+
+The manual RLS/pgTAP job runs `web/scripts/verify-qa-schema-baseline.mjs` after verifying the exact QA connection and installing the PostgreSQL client, but **before any DDL**. After this read-only preflight succeeds, the job applies the pinned `schema.sql` baseline, applies the ordered `migration_files`, and only then enables pgTAP.
+
+The verifier requires all of the following:
+
+- A tracked `web/supabase/qa-baseline/manifest.json` with `status: VERIFIED` and a matching GitHub Environment variable named `EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256`.
+- Exact QA project ref `qtuiklyvlboazwcgyvoz` and PostgreSQL major version 17 on both the manifest and the connected QA database.
+- A tracked `schema.sql` whose SHA-256 matches the manifest.
+- A non-empty ordered migration inventory with per-file SHA-256 values and a matching inventory digest.
+- A complete, path-sorted classification of every tracked SQL file under `docs/migrations/` and `web/supabase/migrations/`, with a SHA-256 hash for each file and a reason for every excluded file. The ordered bootstrap list must exactly match the classified `apply` entries.
+- An exact source commit, with no changes under `docs/migrations/` or `web/supabase/migrations/` since that commit.
+- Tracked evidence that the QA backup was restored successfully to a remote disposable PostgreSQL 17 target, plus a completed QA default-ACL review.
+
+**Current state:** the committed manifest is deliberately `NOT_READY`; the canonical `schema.sql`, restore proof, default-ACL evidence and external manifest hash pin do not exist yet. This is intentional. Even if all manual workflow confirmations are selected, the verifier must stop before the first DDL statement. Do not set the GitHub Environment variable or dispatch the workflow until the actual baseline and its evidence have been independently reviewed.
+
+The offline regression suite is included in `npm run qa:test`. These tests validate guard logic only; they do not connect to Supabase, restore a database, execute DDL or establish an RLS/pgTAP pass.
+
+The DDL job does not maintain a second hardcoded migration list. `--apply-schema` re-runs the verifier and applies only the fixed canonical `web/supabase/qa-baseline/schema.sql` file whose hash is pinned in the manifest. Then `--apply-migrations` re-runs the verifier and applies exactly `migration_files` from the pinned manifest, in manifest order, stopping on the first `psql` failure. pgTAP is installed only after both schema and migration steps succeed.
+
 ## References
 
 - [GitHub CLI: gh secret set](https://cli.github.com/manual/gh_secret_set)

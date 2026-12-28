@@ -9,7 +9,7 @@
   font-weight: 800;
   color: var(--purple-light);
   background: var(--purple-2-12);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   cursor: pointer;
   transition: background 160ms ease;
 }

@@ -77,7 +77,7 @@ export default function AdminOrderCard({ order }: { order: Order }) {
   const isFinal = ['delivered', 'cancelled', 'rejected', 'expired'].includes(order.status)
   const tone = STATUS_TONE[order.status] ?? 'pending'
 
-  const date = new Date(order.created_at).toLocaleString('ar-EG', {
+  const date = new Date(order.created_at).toLocaleString('ar-EG-u-nu-latn', {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',
@@ -85,7 +85,7 @@ export default function AdminOrderCard({ order }: { order: Order }) {
   })
 
   const etaLabel = order.expected_delivery_at
-    ? new Date(order.expected_delivery_at).toLocaleTimeString('ar-EG', {
+    ? new Date(order.expected_delivery_at).toLocaleTimeString('ar-EG-u-nu-latn', {
         hour: '2-digit',
         minute: '2-digit',
       })

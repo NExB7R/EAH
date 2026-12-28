@@ -19,6 +19,8 @@ import {
   QA_DISCOVERY_CACHE_VARIANT,
 } from './published-business-pool'
 import { disableQaPreviewBusinessActions } from './qa-preview-safety'
+import { toPublicBusiness, type PublicBusiness } from './public-business'
+export type { PublicBusiness } from './public-business'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Data Fetching Layer
@@ -160,7 +162,18 @@ function normalizeBusiness(raw: Record<string, unknown>): Business {
 async function normalizeBusinesses(
   data: unknown[] | null,
   supabase: ReturnType<typeof createServiceClient>,
-): Promise<Business[]> {
+  options: { includeInternalSignals: true },
+): Promise<Business[]>
+async function normalizeBusinesses(
+  data: unknown[] | null,
+  supabase: ReturnType<typeof createServiceClient>,
+  options?: { includeInternalSignals?: false },
+): Promise<PublicBusiness[]>
+async function normalizeBusinesses(
+  data: unknown[] | null,
+  supabase: ReturnType<typeof createServiceClient>,
+  options?: { includeInternalSignals?: boolean },
+): Promise<Business[] | PublicBusiness[]> {
   if (!data || data.length === 0) return []
 
   const rows = data.map((row) => row as Record<string, unknown>)
@@ -179,7 +192,7 @@ async function normalizeBusinesses(
     ),
   ])
 
-  return rows.map((row) =>
+  const normalized = rows.map((row) =>
     normalizeBusiness({
       ...row,
       accepts_orders: configuredInAppOrderIds.has(String(row.id ?? '')),
@@ -191,6 +204,7 @@ async function normalizeBusinesses(
       ),
     }),
   )
+  return options?.includeInternalSignals ? normalized : normalized.map(toPublicBusiness)
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -203,7 +217,7 @@ export const getPublishedBusinesses = unstable_cache(
   async (
     requestedLimit = DEFAULT_PUBLISHED_BUSINESSES,
     approvedCustomType?: string,
-  ): Promise<Business[]> => {
+  ): Promise<PublicBusiness[]> => {
     const limit = getPublishedBusinessLimit(requestedLimit)
     const supabase = createServiceClient()
     let query = supabase
@@ -246,7 +260,7 @@ export const getPublishedBusinesses = unstable_cache(
 
 /** Public activities for one allowlisted locality; never includes drafts or QA fixtures. */
 export const getPublishedBusinessesByArea = unstable_cache(
-  async (area: string, requestedLimit = 200): Promise<Business[]> => {
+  async (area: string, requestedLimit = 200): Promise<PublicBusiness[]> => {
     const cleanArea = area.trim()
     if (!cleanArea || cleanArea.length > 120) return []
 
@@ -413,7 +427,7 @@ export const getPublishedBusinessCount = unstable_cache(
 // ═══════════════════════════════════════════════════════════
 
 export const getFeaturedBusinesses = unstable_cache(
-  async (limit?: number): Promise<Business[]> => {
+  async (limit?: number): Promise<PublicBusiness[]> => {
     const supabase = createServiceClient()
     const pageSize = 200
     const rows: unknown[] = []
@@ -471,7 +485,7 @@ export const getFeaturedBusinesses = unstable_cache(
 // ═══════════════════════════════════════════════════════════
 
 export const getNewBusinesses = unstable_cache(
-  async (limit = 10): Promise<Business[]> => {
+  async (limit = 10): Promise<PublicBusiness[]> => {
     const supabase = createServiceClient()
     let query = supabase
       .from('businesses')
@@ -505,7 +519,7 @@ export const getNewBusinesses = unstable_cache(
 // ═══════════════════════════════════════════════════════════
 
 export const getBusinessesByType = unstable_cache(
-  async (type: BusinessType, limit = 20): Promise<Business[]> => {
+  async (type: BusinessType, limit = 20): Promise<PublicBusiness[]> => {
     const supabase = createServiceClient()
     let query = supabase
       .from('businesses')
@@ -552,7 +566,7 @@ export const getBusinessesByType = unstable_cache(
 // ═══════════════════════════════════════════════════════════
 
 export const getTrendingBusinesses = unstable_cache(
-  async (limit = 10): Promise<Business[]> => {
+  async (limit = 10): Promise<PublicBusiness[]> => {
     const supabase = createServiceClient()
     const pageSize = 200
     const concurrency = 4
@@ -646,7 +660,7 @@ export const getActiveOffers = unstable_cache(
       .select(
         `
         id, title, description, price, image_url, starts_at, ends_at, created_at,
-        business:businesses!inner(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders, is_published)
+        business:businesses!inner(id, slug, name, area, is_verified, rating_avg)
       `,
       )
       .eq('is_published', true)
@@ -668,7 +682,7 @@ export const getActiveOffers = unstable_cache(
     }
     return (data ?? []) as unknown as Offer[]
   },
-  ['offers-active-v4', QA_DISCOVERY_CACHE_VARIANT],
+  ['offers-active-v5', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['offers'] },
 )
 
@@ -718,7 +732,7 @@ export const getActiveOfferCount = unstable_cache(
 // ═══════════════════════════════════════════════════════════
 
 export const getNearbyBusinesses = unstable_cache(
-  async (area?: string, limit = 4): Promise<Business[]> => {
+  async (area?: string, limit = 4): Promise<PublicBusiness[]> => {
     const supabase = createServiceClient()
     let q = supabase
       .from('businesses')
@@ -774,7 +788,7 @@ export async function getAdminQaPreviewBusinesses(
     return []
   }
 
-  return (await normalizeBusinesses(data, supabase)).map(disableQaPreviewBusinessActions)
+  return (await normalizeBusinesses(data, supabase, { includeInternalSignals: true })).map(disableQaPreviewBusinessActions)
 }
 
 /** Active published QA offers for the same server-authorized preview. */
@@ -794,7 +808,7 @@ export async function getAdminQaPreviewOffers(
     .select(
       `
       id, title, description, price, image_url, starts_at, ends_at, created_at,
-      business:businesses!inner(id, slug, name, area, is_verified, rating_avg, rating_count, successful_orders, is_published)
+      business:businesses!inner(id, slug, name, area, is_verified, rating_avg)
     `,
     )
     .eq('is_published', true)

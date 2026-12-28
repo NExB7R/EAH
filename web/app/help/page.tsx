@@ -25,7 +25,11 @@ import PointsGuide from '../account/points-guide/points-guide'
 export const metadata: Metadata = {
   title: 'المساعدة',
   description: 'دليل استخدام EAH — للمستخدمين وأصحاب الأنشطة',
-  ...buildPublicPageSocialMetadata('/help', 'المساعدة', 'دليل استخدام EAH — للمستخدمين وأصحاب الأنشطة'),
+  ...buildPublicPageSocialMetadata(
+    '/help',
+    'المساعدة',
+    'دليل استخدام EAH — للمستخدمين وأصحاب الأنشطة',
+  ),
 }
 
 export const revalidate = 3600
@@ -47,7 +51,7 @@ const CUSTOMER_TOPICS: Topic[] = [
   {
     Icon: WhatsAppIcon,
     title: 'اطلب على واتساب',
-    body: 'افتح صفحة النشاط واضغط "اطلب على واتساب" — رسالة جاهزة بتوصل لصاحب النشاط مباشرة، بدون وسيط.',
+    body: 'افتح صفحة النشاط واضغط "اطلب على واتساب"، رسالة جاهزة بتوصل لصاحب النشاط مباشرة، بدون وسيط.',
   },
   {
     Icon: GiftIcon,
@@ -79,7 +83,7 @@ const MERCHANT_TOPICS: Topic[] = [
   {
     Icon: StoreIcon,
     title: 'سجّل نشاطك',
-    body: 'سجّل في 5 دقايق. ظهور مجاني — بدون عمولة على الطلبات.',
+    body: 'سجّل في 5 دقايق. ظهور مجاني، بدون عمولة على الطلبات.',
     link: { href: '/merchant/apply', label: 'ابدأ التسجيل' },
   },
   {
@@ -91,13 +95,13 @@ const MERCHANT_TOPICS: Topic[] = [
   {
     Icon: QrCodeIcon,
     title: 'رمز الاستجابة السريعة للنشاط',
-    body: 'حمّل الكود واطبعه — أي شخص يمسحه هتفتح له صفحة نشاطك فورًا.',
+    body: 'حمّل الكود واطبعه، أي شخص يمسحه هتفتح له صفحة نشاطك فورًا.',
     link: { href: '/merchant/qr', label: 'رمز الاستجابة السريعة' },
   },
   {
     Icon: LampIcon,
     title: 'المساعد الذكي',
-    body: 'تحليل نشاطك، توصيات، تقارير — كلها في مكان واحد.',
+    body: 'تحليل نشاطك، توصيات، تقارير، كلها في مكان واحد.',
     link: { href: '/merchant/insights', label: 'جربه' },
   },
   {
@@ -191,22 +195,23 @@ export default async function HelpPage() {
           <details className={styles.faqItem}>
             <summary>هل EAH مجانية؟</summary>
             <p>
-              أيوه — 100% مجانية للمستخدم. وبدون عمولة على صاحب النشاط. الربح من باقات اختيارية + إعلانات.
+              أيوه — 100% مجانية للمستخدم. وبدون عمولة على صاحب النشاط. الربح من باقات اختيارية +
+              إعلانات.
             </p>
           </details>
           <details className={styles.faqItem}>
             <summary>إزاي أحذف حسابي؟</summary>
             <p>
               لا يوجد حاليًا حذف ذاتي للحساب أو مهلة حذف معلنة. مسار استقبال طلبات الخصوصية وتنفيذها
-              ما زال مطلوبًا قبل الإطلاق العام. راجع <Link href="/privacy">سياسة الخصوصية</Link> لمعرفة
-              الحقوق والإجراءات المتاحة حاليًا.
+              ما زال مطلوبًا قبل الإطلاق العام. راجع <Link href="/privacy">سياسة الخصوصية</Link>{' '}
+              لمعرفة الحقوق والإجراءات المتاحة حاليًا.
             </p>
           </details>
           <details className={styles.faqItem}>
             <summary>الرقم بيبان لأي حد؟</summary>
             <p>
-              لا. الرقم محمي — أي حد يشوف نشاطك لازم يكون مسجل. صاحب النشاط المرتبط بيشوف إحصائيات الاتصال
-              بس.
+              لا. الرقم محمي، أي حد يشوف نشاطك لازم يكون مسجل. صاحب النشاط المرتبط بيشوف إحصائيات
+              الاتصال بس.
             </p>
           </details>
           <details className={styles.faqItem}>

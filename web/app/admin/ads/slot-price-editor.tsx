@@ -82,7 +82,9 @@ export default function SlotPriceEditor({
         setFeedback('تم حفظ السعر الأسبوعي وتسجيل مراجعته')
       } catch {
         setFailed(true)
-        setFeedback('تعذر الاتصال بالخادم؛ لم يتم تأكيد حفظ السعر. حدّث الصفحة وتحقق من السعر الحالي قبل إعادة المحاولة.')
+        setFeedback(
+          'تعذر الاتصال بالخادم؛ لم يتم تأكيد حفظ السعر. حدّث الصفحة وتحقق من السعر الحالي قبل إعادة المحاولة.',
+        )
       }
     })
   }
@@ -134,7 +136,9 @@ export default function SlotPriceEditor({
         setDurationFeedback(`تم حفظ سعر ${durationDays} يومًا وتسجيل المراجعة`)
       } catch {
         setDurationFailed(true)
-        setDurationFeedback('تعذر الاتصال بالخادم؛ لم يتم تأكيد حفظ سعر المدة. حدّث الصفحة وتحقق من السعر قبل إعادة المحاولة.')
+        setDurationFeedback(
+          'تعذر الاتصال بالخادم؛ لم يتم تأكيد حفظ سعر المدة. حدّث الصفحة وتحقق من السعر قبل إعادة المحاولة.',
+        )
       }
     })
   }
@@ -151,18 +155,26 @@ export default function SlotPriceEditor({
 
       <div className={styles.slotCapacity} data-at-capacity={liveAdsCount >= slot.max_concurrent}>
         <span>إعلانات بحالة نشطة</span>
-        <strong>{liveAdsCount.toLocaleString('ar-EG')} / {slot.max_concurrent.toLocaleString('ar-EG')}</strong>
-        <span>{liveAdsCount >= slot.max_concurrent ? 'بلغ العدد الحد المسجل' : 'العدد أقل من الحد المسجل'}</span>
+        <strong>
+          {liveAdsCount.toLocaleString('ar-EG-u-nu-latn')} /{' '}
+          {slot.max_concurrent.toLocaleString('ar-EG-u-nu-latn')}
+        </strong>
+        <span>
+          {liveAdsCount >= slot.max_concurrent
+            ? 'بلغ العدد الحد المسجل'
+            : 'العدد أقل من الحد المسجل'}
+        </span>
       </div>
       <p className={styles.slotCapacityNote} role="note">
         العدد إرشادي حسب حالة الإعلان فقط؛ لا يحجز مواعيد ولا يتحقق من تداخل الفترات. راجع جدول
-        المواعيد قبل الاعتماد. منع الاعتماد المتزامن فوق السعة يحتاج حماية ذرية على مستوى قاعدة البيانات.
+        المواعيد قبل الاعتماد. منع الاعتماد المتزامن فوق السعة يحتاج حماية ذرية على مستوى قاعدة
+        البيانات.
       </p>
 
       <div className={styles.slotPrice}>
         {savedPrice > 0 ? (
           <>
-            <span className={styles.priceNum}>{savedPrice.toLocaleString('ar-EG')}</span>
+            <span className={styles.priceNum}>{savedPrice.toLocaleString('ar-EG-u-nu-latn')}</span>
             <span className={styles.priceUnit}>ج.م / 7 أيام</span>
           </>
         ) : (
@@ -215,7 +227,10 @@ export default function SlotPriceEditor({
       </label>
 
       {feedback && (
-        <p className={failed ? styles.priceError : styles.priceSuccess} role={failed ? 'alert' : 'status'}>
+        <p
+          className={failed ? styles.priceError : styles.priceSuccess}
+          role={failed ? 'alert' : 'status'}
+        >
           {failed ? <AlertIcon size={14} /> : <CheckIcon size={14} />}
           <span>{feedback}</span>
         </p>
@@ -245,9 +260,7 @@ export default function SlotPriceEditor({
                           const value = event.target.value
                           setDurationDrafts((previous) =>
                             previous.map((item) =>
-                              item.durationDays === draft.durationDays
-                                ? { ...item, value }
-                                : item,
+                              item.durationDays === draft.durationDays ? { ...item, value } : item,
                             ),
                           )
                           setDurationFeedback(null)
@@ -273,7 +286,7 @@ export default function SlotPriceEditor({
                   </button>
                   <small className={styles.durationMeta}>
                     {draft.isActive && draft.reviewedAt
-                      ? `آخر مراجعة: ${new Date(draft.reviewedAt).toLocaleDateString('ar-EG')}`
+                      ? `آخر مراجعة: ${new Date(draft.reviewedAt).toLocaleDateString('ar-EG-u-nu-latn')}`
                       : 'لم يُعتمد سعر لهذه المدة'}
                   </small>
                 </div>
@@ -291,7 +304,8 @@ export default function SlotPriceEditor({
           </>
         ) : (
           <p className={styles.durationUnavailable} role="status">
-            تعذر تحميل إعدادات أسعار المدد الإضافية. لم نعرض أسعارًا تقديرية؛ حدّث الصفحة أو راجع جاهزية جدول التسعير قبل تعديل هذه المدد.
+            تعذر تحميل إعدادات أسعار المدد الإضافية. لم نعرض أسعارًا تقديرية؛ حدّث الصفحة أو راجع
+            جاهزية جدول التسعير قبل تعديل هذه المدد.
           </p>
         )}
       </details>

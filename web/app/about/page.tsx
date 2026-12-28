@@ -34,7 +34,11 @@ import styles from './about.module.css'
 export const metadata: Metadata = {
   title: 'من نحن',
   description: 'EAH — منصة اكتشاف محلية مصرية. مجانية للمستخدمين، بدون عمولة على أصحاب الأنشطة.',
-  ...buildPublicPageSocialMetadata('/about', 'من نحن', 'EAH — منصة اكتشاف محلية مصرية. مجانية للمستخدمين، بدون عمولة على أصحاب الأنشطة.'),
+  ...buildPublicPageSocialMetadata(
+    '/about',
+    'من نحن',
+    'EAH — منصة اكتشاف محلية مصرية. مجانية للمستخدمين، بدون عمولة على أصحاب الأنشطة.',
+  ),
 }
 
 export default async function AboutPage() {
@@ -174,7 +178,7 @@ export default async function AboutPage() {
             <FeatureCard
               Icon={SearchIcon}
               title="بحث ذكي"
-              text="باللهجة المصرية — يفهمك من أول كلمة."
+              text="باللهجة المصرية، يفهمك من أول كلمة."
             />
             <FeatureCard Icon={MicIcon} title="بحث صوتي" text="اتكلم، والنظام يدور لك." />
             <FeatureCard
@@ -221,7 +225,7 @@ export default async function AboutPage() {
             <FeatureCard
               Icon={WhatsAppIcon}
               title="طلبات واتساب"
-              text="المستخدم يكلمك مباشرة — بدون وسيط."
+              text="المستخدم يكلمك مباشرة، بدون وسيط."
             />
             <FeatureCard
               Icon={LayoutDashboardIcon}
@@ -297,12 +301,12 @@ export default async function AboutPage() {
             <div className={styles.step}>
               <span className={styles.stepNum}>2</span>
               <h3 className={styles.stepTitle}>اتواصل</h3>
-              <p className={styles.stepText}>دوس زر الواتساب — رسالة جاهزة لنشاطك المفضل.</p>
+              <p className={styles.stepText}>دوس زر الواتساب، رسالة جاهزة لنشاطك المفضل.</p>
             </div>
             <div className={styles.step}>
               <span className={styles.stepNum}>3</span>
               <h3 className={styles.stepTitle}>قيّم</h3>
-              <p className={styles.stepText}>ساعد غيرك — تقييمك بيعلي تقييم النشاط.</p>
+              <p className={styles.stepText}>ساعد غيرك، تقييمك بيعلي تقييم النشاط.</p>
             </div>
           </div>
         </div>
@@ -317,7 +321,8 @@ export default async function AboutPage() {
               <span className={styles.palestineFlag}>🇵🇸</span>
               <h2 className={styles.palestineTitle}>فلسطين في القلب</h2>
               <p className={styles.palestineText}>
-                EAH منصة فلسطينية الهوى، مصرية الجذور. بنؤمن بدعم أهلنا في فلسطين، وهنعلن تفاصيل أي مساهمة مالية بعد اعتماد نسبتها وآلية تحويلها ونشر ما يثبتها.
+                EAH منصة فلسطينية الهوى، مصرية الجذور. بنؤمن بدعم أهلنا في فلسطين، وهنعلن تفاصيل أي
+                مساهمة مالية بعد اعتماد نسبتها وآلية تحويلها ونشر ما يثبتها.
               </p>
               <Link href="/support-palestine" className={styles.btnGhost}>
                 اعرف أكتر

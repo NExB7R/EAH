@@ -108,7 +108,7 @@ export default async function MerchantSubscriptionPage() {
             </span>
             <span className={styles.currentName}>
               {isExpired
-                ? 'الباقة الأساسية متاحة — يمكنك طلب باقة جديدة'
+                ? 'الباقة الأساسية متاحة، يمكنك طلب باقة جديدة'
                 : (subscription?.plan?.name_ar ?? 'بدون اشتراك')}
             </span>
             {subscription && (
@@ -121,7 +121,7 @@ export default async function MerchantSubscriptionPage() {
                 ) : isExpired ? (
                   <span className={`${styles.chip} ${styles.chipWarn}`}>
                     <AlertIcon size={11} />
-                    انتهت المدة — يمكنك طلب التجديد
+                    انتهت المدة، يمكنك طلب التجديد
                   </span>
                 ) : (
                   <>
@@ -137,7 +137,9 @@ export default async function MerchantSubscriptionPage() {
                         الباقة الأساسية مجانية ودائمة
                       </span>
                     ) : (
-                      <span className={`${styles.chip} ${(daysLeft ?? 0) < 7 ? styles.chipWarn : ''}`}>
+                      <span
+                        className={`${styles.chip} ${(daysLeft ?? 0) < 7 ? styles.chipWarn : ''}`}
+                      >
                         <AlertIcon size={11} />
                         باقي {daysLeft ?? 0} يوم
                       </span>
@@ -179,8 +181,8 @@ export default async function MerchantSubscriptionPage() {
             <strong>طلب ترقية قيد المراجعة</strong>
             <p>
               طلب باقة {subscription.pending_request.plan_name_ar} بقيمة{' '}
-              {subscription.pending_request.price_egp.toLocaleString('ar-EG')} ج.م وصل للإدارة،
-              وباقتك الحالية تفضل فعالة لحد ما الطلب يتراجع.
+              {subscription.pending_request.price_egp.toLocaleString('ar-EG-u-nu-latn')} ج.م وصل
+              للإدارة، وباقتك الحالية تفضل فعالة لحد ما الطلب يتراجع.
             </p>
           </div>
         </div>
@@ -232,13 +234,13 @@ export default async function MerchantSubscriptionPage() {
                 <div className={styles.planPrice}>
                   {isFree ? (
                     <span className={styles.freeText}>
-                      {plan.code === 'basic' ? 'مجاناً — دائم' : 'مجاناً'}
+                      {plan.code === 'basic' ? 'مجاناً، دائم' : 'مجاناً'}
                     </span>
                   ) : (
                     <>
                       <span className={styles.price}>{plan.price_egp}</span>
                       <span className={styles.currency}>
-                        ج.م — كامل مدة {getDurationLabel(plan.duration_days)}
+                        ج.م، كامل مدة {getDurationLabel(plan.duration_days)}
                       </span>
                     </>
                   )}

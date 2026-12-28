@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import styles from './business-hero.module.css'
+import { getPublicCloudinaryImageUrl } from '@/lib/cloudinary-image-url'
 
 type Props = {
   src: string | null
@@ -23,7 +24,7 @@ export default function DetailLogo({ src, alt, initial }: Props) {
 
   return (
     <Image
-      src={src}
+      src={getPublicCloudinaryImageUrl(src, 320) ?? src}
       alt={alt}
       fill
       sizes="120px"

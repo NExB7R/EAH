@@ -86,10 +86,7 @@ export async function getMyBusiness(userId: string): Promise<MerchantBusiness | 
     .eq('owner_profile_id', userId)
     .limit(1)
     .maybeSingle()
-  const data = requireSuccessfulQuery(
-    businessResult,
-    'تعذر تحميل نشاطك. حاول إعادة تحميل الصفحة.',
-  )
+  const data = requireSuccessfulQuery(businessResult, 'تعذر تحميل نشاطك. حاول إعادة تحميل الصفحة.')
 
   if (!data) return null
 
@@ -102,10 +99,7 @@ export async function getMyBusiness(userId: string): Promise<MerchantBusiness | 
     .order('sort_order', { ascending: true })
     .limit(1)
     .maybeSingle()
-  const logo = requireSuccessfulQuery(
-    logoResult,
-    'تعذر تحميل شعار نشاطك. حاول إعادة تحميل الصفحة.',
-  )
+  const logo = requireSuccessfulQuery(logoResult, 'تعذر تحميل شعار نشاطك. حاول إعادة تحميل الصفحة.')
 
   const rawLocations =
     (
@@ -183,36 +177,43 @@ export async function getMyContacts(businessId: string): Promise<MerchantContact
 // ─── Subscription ───
 export async function getMySubscription(businessId: string): Promise<MerchantSubscription | null> {
   const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return null
 
-  const [currentResult, pendingResult, businessResult, atomicTrialRuntimeReady] = await Promise.all([
-    supabase
-      .from('business_subscriptions')
-      .select(
-        `
+  const [currentResult, pendingResult, businessResult, atomicTrialRuntimeReady] = await Promise.all(
+    [
+      supabase
+        .from('business_subscriptions')
+        .select(
+          `
         id, status, is_trial, starts_at, expires_at,
         plan:subscription_plans(code, name_ar, price_egp, features, is_active)
       `,
-      )
-      .eq('business_id', businessId)
-      .in('status', ['active', 'trial'])
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase
-      .from('business_subscriptions')
-      .select('id, plan:subscription_plans(name_ar, price_egp)')
-      .eq('business_id', businessId)
-      .eq('status', 'pending')
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase
-      .from('businesses')
-      .select('trial_used, owner_profile_id, is_published')
-      .eq('id', businessId)
-      .maybeSingle(),
-    isAtomicSubscriptionRuntimeReady(),
-  ])
+        )
+        .eq('business_id', businessId)
+        .in('status', ['active', 'trial'])
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('business_subscriptions')
+        .select('id, plan:subscription_plans(name_ar, price_egp)')
+        .eq('business_id', businessId)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      createServiceClient()
+        .from('businesses')
+        .select('trial_used, owner_profile_id, is_published')
+        .eq('id', businessId)
+        .eq('owner_profile_id', user.id)
+        .maybeSingle(),
+      isAtomicSubscriptionRuntimeReady(),
+    ],
+  )
 
   const readMessage = 'تعذر تحميل حالة الاشتراك. حاول إعادة تحميل الصفحة.'
   const current = requireSuccessfulQuery(currentResult, readMessage)
@@ -409,10 +410,8 @@ export async function getMerchantOrders(businessId: string, limit = 50): Promise
     .order('created_at', { ascending: false })
     .limit(limit)
   const data =
-    requireSuccessfulQuery(
-      ordersResult,
-      'تعذر تحميل الطلبات الحالية. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+    requireSuccessfulQuery(ordersResult, 'تعذر تحميل الطلبات الحالية. حاول إعادة تحميل الصفحة.') ??
+    []
 
   const rows = (data ?? []) as unknown as MerchantOrderRow[]
   const buyerIds = [
@@ -507,10 +506,8 @@ export async function getMerchantOffers(businessId: string): Promise<MerchantOff
     .order('created_at', { ascending: false })
     .limit(100)
 
-  return (requireSuccessfulQuery(
-    result,
-    'تعذر تحميل عروض نشاطك. حاول إعادة تحميل الصفحة.',
-  ) ?? []) as MerchantOffer[]
+  return (requireSuccessfulQuery(result, 'تعذر تحميل عروض نشاطك. حاول إعادة تحميل الصفحة.') ??
+    []) as MerchantOffer[]
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -570,10 +567,8 @@ export async function getMyBranches(businessId: string): Promise<MerchantBranch[
     .order('is_primary', { ascending: false })
     .order('sort_order', { ascending: true })
 
-  return (requireSuccessfulQuery(
-    result,
-    'تعذر تحميل فروع نشاطك. حاول إعادة تحميل الصفحة.',
-  ) ?? []) as MerchantBranch[]
+  return (requireSuccessfulQuery(result, 'تعذر تحميل فروع نشاطك. حاول إعادة تحميل الصفحة.') ??
+    []) as MerchantBranch[]
 }
 
 export type MerchantOrderFlow = {
@@ -617,8 +612,9 @@ export async function getMerchantOrderFlow(businessId: string): Promise<Merchant
 
   const averageRating =
     ratingsList.length > 0
-      ? Math.round((ratingsList.reduce((total, rating) => total + rating, 0) / ratingsList.length) *
-          10) / 10
+      ? Math.round(
+          (ratingsList.reduce((total, rating) => total + rating, 0) / ratingsList.length) * 10,
+        ) / 10
       : null
 
   return {

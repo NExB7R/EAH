@@ -18,11 +18,7 @@
   position: absolute;
   inset: -50% -10% auto -10%;
   height: 200px;
-  background: radial-gradient(
-    ellipse 60% 60% at 50% 0%,
-    var(--gold-15),
-    transparent 65%
-  );
+  background: radial-gradient(ellipse 60% 60% at 50% 0%, var(--gold-15), transparent 65%);
   pointer-events: none;
 }
 .currentBody {
@@ -80,7 +76,7 @@
   font-weight: 800;
   color: var(--text-secondary);
   background: var(--purple-2-08);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
 }
 .chipTrial {
   color: #b8f0e6;
@@ -115,7 +111,7 @@
   padding: 16px 20px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(168, 85, 247, 0.1), rgba(20, 14, 34, 0.6));
-  border: 1.5px dashed rgba(168, 85, 247, 0.4);
+  border: 1.5px dashed var(--gold-line);
   margin-bottom: 20px;
 }
 .trialMsgIcon {
@@ -176,7 +172,7 @@
   padding: 18px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.5), rgba(10, 7, 20, 0.7));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 .planCurrent {
   border-color: rgba(232, 199, 154, 0.55);
@@ -235,7 +231,7 @@
   list-style: none;
   margin: 0 0 12px;
   padding: 12px 0 0;
-  border-top: 1px solid rgba(168, 85, 247, 0.1);
+  border-top: 1px solid var(--gold-line);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -263,7 +259,13 @@
   background: var(--gold-08);
   border: 1px solid rgba(232, 199, 154, 0.3);
   text-decoration: none;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 .planCta:hover {
   background: rgba(232, 199, 154, 0.18);

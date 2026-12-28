@@ -1,47 +1,22 @@
-# EAH — Development Workflow
+# EAH — Development Workflow (retired)
 
-آخر تحديث: 2026-11-15
+> **هذا الملف متقاعد منذ 24 ديسمبر 2026. لا تنفذ أوامر Git أو Supabase أو الاستضافة الواردة في محتواه التاريخي.**
+>
+> كان هذا الملف يعكس إعدادات نوفمبر 2026، ومنها الدفع المباشر إلى `main` واستخدام قاعدة Supabase المتصلة محليًا وطرق استضافة لم تعد معتمدة. هذه التعليمات لم تعد سارية.
 
-## الوضع الحالي
+## المراجع الحالية
 
-- Vercel Paused (Free CPU) حتى 15 ديسمبر
-- التطوير: npm run dev محليًا + git push
-- قبل الإطلاق: Vercel Pro ($20/شهر) + eah.store
-- اقرأ docs/RULES.md + docs/HANDOFF.md أولاً
+1. [تعليمات المشروع](../AGENTS.md) — حدود العمل والأمان والموافقات.
+2. [حالة المشروع الحالية](./SESSION_STATE.md) — الحالة المثبتة والفحوص والعوائق.
+3. [عملية التطوير والإصدارات والبيئات](./RELEASE_PROCESS.md) — `develop` و`main` والفروع القصيرة وPR والترحيلات والوسوم.
+4. [دليل العمل اليومي من الطرفية](./OWNER_WORKING_GUIDE.md) — أوامر Git الخفيفة وطريقة فحصها.
 
-## العمل اليومي
+## قواعد لا تتغير
 
-1. Terminal 1: cd ~/EAH/web && npm run dev
-2. عدّل + اختبر في http://localhost:3000
-3. Chrome mobile view (F12 → Ctrl+Shift+M → iPhone 12 Pro)
-4. tsc: npx tsc --noEmit (يجب EXIT=0)
-5. cd ~/EAH && git add -A && git commit -m "..." && git push origin main
+- لا تستخدم Production للاختبارات أو بيانات الاختبار أو التجارب.
+- لا تدفع التعديلات العادية مباشرة إلى `main` أو `develop`.
+- لا تطبق Migration لمجرد وجود ملف SQL في Git.
+- لا تنشر من Vercel أو تغيّر الأسرار أو الفواتير أو DNS دون موافقة مستقلة.
+- `SKIPPED` و`NOT RUN` و`CANCELED` لا تعني PASS.
 
-## القيود
-
-- لا preview deployments
-- لا اختبار موبايل حقيقي (Chrome mobile view)
-- Supabase الحقيقي يعمل من localhost (نفس DB)
-
-## المنجز (2026-11-15)
-
-- Avatar + Hero + Tabs + Audit log
-- Phone search v6 (3 modes + privacy)
-- Privacy settings UI
-- 2FA backend + UI
-- Sidebar مجموعات + StatCard + Footer
-- 0 أنشطة، 1 مستخدم (super_admin)
-
-## المتبقي قبل الإطلاق
-
-1. إدخال 50 نشاط حقيقي
-2. اختبار 2FA
-3. ربط تجار بأنشطة
-4. Save & Next في wizard
-5. /about + /blog
-
-## نهاية الشهر
-
-1. Vercel Pro
-2. آخر commit → ينشر تلقائيًا
-3. ربط eah.store
+المحتوى التاريخي السابق محفوظ في سجل Git عند الحاجة إلى معرفة ما كان مستخدمًا في نوفمبر 2026.

@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { requireSuccessfulQuery } from './query-result'
 import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
@@ -37,8 +37,8 @@ export type AdminOrdersStats = {
 }
 
 export async function getAdminOrders(limit = 300): Promise<AdminOrder[]> {
-  const supabase = await createClient()
-  const result = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const result = await adminProfiles
     .from('order_requests')
     .select(
       `
@@ -52,10 +52,7 @@ export async function getAdminOrders(limit = 300): Promise<AdminOrder[]> {
     .limit(limit)
 
   const data =
-    requireSuccessfulQuery(
-      result,
-      'تعذر تحميل الطلبات الإدارية. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+    requireSuccessfulQuery(result, 'تعذر تحميل الطلبات الإدارية. حاول إعادة تحميل الصفحة.') ?? []
   return data.map((r) => {
     const biz = r.business as unknown as { name: string; slug: string } | null
     return {
@@ -117,31 +114,30 @@ export type AdminOrderFlow = {
 }
 
 export async function getAdminOrderFlowStats(): Promise<AdminOrderFlow> {
-  const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   const todayStart = new Date()
   todayStart.setHours(0, 0, 0, 0)
   const todayIso = todayStart.toISOString()
 
-  const [todayResult, pendingResult, inProgressResult, deliveredTodayResult] =
-    await Promise.all([
-      supabase
-        .from('order_requests')
-        .select('id', { count: 'exact', head: true })
-        .gte('created_at', todayIso),
-      supabase
-        .from('order_requests')
-        .select('id', { count: 'exact', head: true })
-        .in('status', ['sent', 'seen']),
-      supabase
-        .from('order_requests')
-        .select('id', { count: 'exact', head: true })
-        .in('status', ['accepted', 'preparing', 'on_way']),
-      supabase
-        .from('order_requests')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'delivered')
-        .gte('delivered_at', todayIso),
-    ])
+  const [todayResult, pendingResult, inProgressResult, deliveredTodayResult] = await Promise.all([
+    adminProfiles
+      .from('order_requests')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', todayIso),
+    adminProfiles
+      .from('order_requests')
+      .select('id', { count: 'exact', head: true })
+      .in('status', ['sent', 'seen']),
+    adminProfiles
+      .from('order_requests')
+      .select('id', { count: 'exact', head: true })
+      .in('status', ['accepted', 'preparing', 'on_way']),
+    adminProfiles
+      .from('order_requests')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'delivered')
+      .gte('delivered_at', todayIso),
+  ])
 
   const message = 'تعذر تحميل مؤشرات الطلبات. حاول إعادة تحميل الصفحة.'
   for (const result of [todayResult, pendingResult, inProgressResult, deliveredTodayResult]) {

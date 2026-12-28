@@ -20,14 +20,14 @@ export default async function OrdersPage() {
     <div>
       <AccountPageHeader
         title="طلباتي"
-        description={`${orders.length} طلب — تابع حالتهم في الوقت الفعلي`}
+        description={`${orders.length} طلب، تابع حالتهم في الوقت الفعلي`}
       />
 
       {orders.length === 0 ? (
         <EmptyState
           Icon={FileTextIcon}
           title="مفيش طلبات لسه"
-          description="لما تطلب من أي نشاط، هتلاقي تفاصيل الطلب هنا — تقدر تتابع حالته في الوقت الفعلي"
+          description="لما تطلب من أي نشاط، هتلاقي تفاصيل الطلب هنا، تقدر تتابع حالته في الوقت الفعلي"
           ctaHref="/explore"
           ctaLabel="اكتشف أنشطة"
           variant="info"

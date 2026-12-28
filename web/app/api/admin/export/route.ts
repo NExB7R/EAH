@@ -109,7 +109,7 @@ export async function GET(req: NextRequest) {
 
   // ─── Businesses ───
   if (type === 'businesses') {
-    let qb = supabase
+    let qb = createServiceClient()
       .from('businesses')
       .select(
         'id, name, slug, business_type, area, city, address_text, is_published, is_featured, trust_score, rating_avg, rating_count, successful_orders, source, created_at, rejected_at',
@@ -180,8 +180,7 @@ export async function GET(req: NextRequest) {
 
     if (status === 'merchants') rows = rows.filter((r) => r.role === 'merchant')
     else if (status === 'customers') rows = rows.filter((r) => r.role === 'customer')
-    else if (status === 'admins')
-      rows = rows.filter((r) => r.role === 'super_admin')
+    else if (status === 'admins') rows = rows.filter((r) => r.role === 'super_admin')
     else if (status === 'premium') rows = rows.filter((r) => r.is_premium)
     else if (status === 'banned') {
       const now = Date.now()
@@ -280,7 +279,10 @@ export async function GET(req: NextRequest) {
       .order('featured_order', { ascending: true })
       .limit(1000)
 
-    let rows: Row[] = (data ?? []).map((row) => ({ ...row, featured_pin: YES_NO(row.featured_pin) }))
+    let rows: Row[] = (data ?? []).map((row) => ({
+      ...row,
+      featured_pin: YES_NO(row.featured_pin),
+    }))
     if (q)
       rows = rows.filter((r) =>
         String(r.name ?? '')
@@ -422,7 +424,13 @@ export async function GET(req: NextRequest) {
     }
     rows = rows.map((row) => ({
       ...row,
-      severity: ({ critical: 'حرج', error: 'خطأ', warning: 'تحذير', info: 'معلومة' } as Record<string, string>)[String(row.severity)] ?? 'غير محدد',
+      severity:
+        (
+          { critical: 'حرج', error: 'خطأ', warning: 'تحذير', info: 'معلومة' } as Record<
+            string,
+            string
+          >
+        )[String(row.severity)] ?? 'غير محدد',
       source: String(row.source ?? 'مصدر غير محدد'),
       path: String(row.path ?? ''),
       message: String(row.message ?? 'لا توجد تفاصيل'),

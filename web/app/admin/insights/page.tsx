@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { SparklesIcon, StoreIcon, FileTextIcon, CrownGoldIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -11,8 +11,8 @@ import styles from './storage.module.css'
 export const dynamic = 'force-dynamic'
 
 async function getBusinessList(): Promise<{ id: string; name: string }[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const { data } = await adminProfiles
     .from('businesses')
     .select('id, name')
     .order('name', { ascending: true })
@@ -50,7 +50,7 @@ export default async function AdminInsightsPage({
     <div>
       <AccountPageHeader
         title="تقارير الأنشطة"
-        description={`${totalReports.toLocaleString('ar-EG')} تقرير عبر ${uniqueBusinesses.toLocaleString('ar-EG')} نشاط`}
+        description={`${totalReports.toLocaleString('ar-EG-u-nu-latn')} تقرير عبر ${uniqueBusinesses.toLocaleString('ar-EG-u-nu-latn')} نشاط`}
       />
 
       <div className={styles.toolbar}>
@@ -84,28 +84,34 @@ export default async function AdminInsightsPage({
           <span className={styles.summaryIcon}>
             <FileTextIcon size={20} />
           </span>
-          <span className={styles.summaryValue}>{totalReports.toLocaleString('ar-EG')}</span>
+          <span className={styles.summaryValue}>
+            {totalReports.toLocaleString('ar-EG-u-nu-latn')}
+          </span>
           <span className={styles.summaryLabel}>تقرير</span>
         </div>
         <div className={styles.summaryCard}>
           <span className={styles.summaryIcon}>
             <StoreIcon size={20} />
           </span>
-          <span className={styles.summaryValue}>{uniqueBusinesses.toLocaleString('ar-EG')}</span>
+          <span className={styles.summaryValue}>
+            {uniqueBusinesses.toLocaleString('ar-EG-u-nu-latn')}
+          </span>
           <span className={styles.summaryLabel}>نشاط</span>
         </div>
         <div className={styles.summaryCard}>
           <span className={styles.summaryIcon}>
             <SparklesIcon size={20} />
           </span>
-          <span className={styles.summaryValue}>{avgScore.toLocaleString('ar-EG')}</span>
+          <span className={styles.summaryValue}>{avgScore.toLocaleString('ar-EG-u-nu-latn')}</span>
           <span className={styles.summaryLabel}>متوسط التقييم</span>
         </div>
         <div className={styles.summaryCard}>
           <span className={styles.summaryIcon}>
             <CrownGoldIcon size={20} />
           </span>
-          <span className={styles.summaryValue}>{businesses.length.toLocaleString('ar-EG')}</span>
+          <span className={styles.summaryValue}>
+            {businesses.length.toLocaleString('ar-EG-u-nu-latn')}
+          </span>
           <span className={styles.summaryLabel}>نشاط متاح</span>
         </div>
       </div>

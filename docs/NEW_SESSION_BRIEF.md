@@ -17,7 +17,7 @@ The bootstrap script reports the actual local branch, HEAD, working-tree state a
 
 ## Continuity rules
 
-- Work on main directly for routine changes, as directed by AGENTS.md.
+- For normal work, create a short-lived feature/bugfix branch from `develop` and open a PR to `develop`; use `main` only for approved release/hotfix PRs.
 - Keep one writer on the shared working tree at a time.
 - Do not reread every historical session or giant progress file at every start. Search the relevant record only when the task needs its history.
 - Update SESSION_STATE.md whenever the next safe action, release status, evidence or blocker changes.

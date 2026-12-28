@@ -46,7 +46,7 @@ export default async function MerchantOffersPage() {
     <div>
       <AccountPageHeader
         title="العروض"
-        description={`${offers.length} عرض — يمكنك إدارة النشر والإيقاف من هنا`}
+        description={`${offers.length} عرض، يمكنك إدارة النشر والإيقاف من هنا`}
       />
       {canManageOffers ? (
         <OfferForm />
@@ -68,9 +68,11 @@ export default async function MerchantOffersPage() {
         <EmptyState
           Icon={GiftIcon}
           title="مفيش عروض لسه"
-          description={canManageOffers
-            ? 'انشر عرضك، وسنحاول إشعار المتابعين حسب تفضيلاتهم وتوفر خدمة الإشعارات.'
-            : 'لا توجد عروض بعد؛ يمكنك الاطلاع على الباقات لمعرفة متطلبات استخدام الميزة.'}
+          description={
+            canManageOffers
+              ? 'انشر عرضك، وسنحاول إشعار المتابعين حسب تفضيلاتهم وتوفر خدمة الإشعارات.'
+              : 'لا توجد عروض بعد؛ يمكنك الاطلاع على الباقات لمعرفة متطلبات استخدام الميزة.'
+          }
         />
       ) : (
         <OfferList offers={offers} />

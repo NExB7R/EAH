@@ -9,7 +9,7 @@
   padding: 20px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.7), rgba(10, 7, 20, 0.85));
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
 }
 
 /* ─── Status Bar ─── */
@@ -18,7 +18,7 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--purple-2-12);
+  border-bottom: 1px solid var(--gold-line);
 }
 
 .statusItem {
@@ -63,7 +63,7 @@
 .chipMerchant {
   color: var(--purple-light);
   background: var(--purple-2-12);
-  border-color: rgba(168, 85, 247, 0.35);
+  border-color: var(--gold-line);
 }
 
 .chipUsed {
@@ -86,7 +86,7 @@
   padding: 14px;
   border-radius: var(--radius-12);
   background: rgba(10, 5, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 .sectionHead {
@@ -167,7 +167,13 @@
   font-weight: 900;
   border: none;
   cursor: pointer;
-  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
+  transition:
+    color var(--motion-fast) var(--ease),
+    background var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease),
+    opacity var(--motion-fast) var(--ease);
 }
 
 .primaryBtnSm:disabled {
@@ -183,13 +189,19 @@
   padding: 0 16px;
   border-radius: var(--radius-base);
   background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
+  transition:
+    color var(--motion-fast) var(--ease),
+    background var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease),
+    opacity var(--motion-fast) var(--ease);
   flex-shrink: 0;
 }
 
@@ -211,10 +223,16 @@
   height: 36px;
   border-radius: var(--radius-sm);
   background: transparent;
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: var(--text-tertiary);
   cursor: pointer;
-  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
+  transition:
+    color var(--motion-fast) var(--ease),
+    background var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease),
+    opacity var(--motion-fast) var(--ease);
 }
 
 .ghostBtn:hover {
@@ -233,7 +251,13 @@
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
+  transition:
+    color var(--motion-fast) var(--ease),
+    background var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease),
+    opacity var(--motion-fast) var(--ease);
   width: fit-content;
 }
 
@@ -258,7 +282,7 @@
   padding: 0 14px;
   border-radius: var(--radius-base);
   background: rgba(10, 5, 20, 0.7);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 0.9rem;

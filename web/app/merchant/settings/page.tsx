@@ -61,7 +61,7 @@ export default async function MerchantSettingsPage({ searchParams }: Props) {
                 <strong>إعدادات استلام الطلبات</strong>
                 <small>
                   {orderSettings?.orders_enabled
-                    ? `مفعّل — تسليم ${orderSettings.delivery_eta_minutes ?? '—'} دقيقة`
+                    ? `مفعّل، تسليم ${orderSettings.delivery_eta_minutes ?? '—'} دقيقة`
                     : 'مش مفعّل حالياً'}
                 </small>
               </div>

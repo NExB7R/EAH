@@ -39,7 +39,14 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       blockerCount: 1,
       categories: [],
       items: [
-        { id: 'auth', category: 'أساسي', label: 'صلاحيات الأدمن', status: 'blocker', detail: 'غير مصرح', weight: 3 },
+        {
+          id: 'auth',
+          category: 'أساسي',
+          label: 'صلاحيات الأدمن',
+          status: 'blocker',
+          detail: 'غير مصرح',
+          weight: 3,
+        },
       ],
     }
   }
@@ -49,7 +56,10 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
 
   // ─── 1. DB Connection ───
   try {
-    const { error } = await svc.from('profiles').select('id', { count: 'exact', head: true }).limit(1)
+    const { error } = await svc
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .limit(1)
     items.push({
       id: 'db',
       category: 'بنية تحتية',
@@ -59,7 +69,14 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       weight: 3,
     })
   } catch {
-    items.push({ id: 'db', category: 'بنية تحتية', label: 'قاعدة البيانات متصلة', status: 'blocker', detail: 'Connection failed', weight: 3 })
+    items.push({
+      id: 'db',
+      category: 'بنية تحتية',
+      label: 'قاعدة البيانات متصلة',
+      status: 'blocker',
+      detail: 'Connection failed',
+      weight: 3,
+    })
   }
 
   // ─── 2. RLS verification ───
@@ -84,16 +101,42 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       .eq('is_published', true)
     const n = getVerifiedCount(publishedCount, publishedError)
     if (n === null) {
-      items.push({ id: 'businesses', category: 'محتوى', label: 'إجمالي الأنشطة المنشورة', status: 'warning', detail: 'تعذر التحقق من عدد الأنشطة المنشورة', weight: 3 })
+      items.push({
+        id: 'businesses',
+        category: 'محتوى',
+        label: 'إجمالي الأنشطة المنشورة',
+        status: 'warning',
+        detail: 'تعذر التحقق من عدد الأنشطة المنشورة',
+        weight: 3,
+      })
     } else {
       let status: 'ready' | 'warning' | 'blocker' = 'ready'
       let detail = `${n} نشاط منشور`
-      if (n === 0) { status = 'blocker'; detail = 'مفيش أنشطة منشورة' }
-      else if (n < 5) { status = 'warning'; detail = `${n} نشاط (ينصح بـ 5+)` }
-      items.push({ id: 'businesses', category: 'محتوى', label: 'إجمالي الأنشطة المنشورة', status, detail, weight: 3 })
+      if (n === 0) {
+        status = 'blocker'
+        detail = 'مفيش أنشطة منشورة'
+      } else if (n < 5) {
+        status = 'warning'
+        detail = `${n} نشاط (ينصح بـ 5+)`
+      }
+      items.push({
+        id: 'businesses',
+        category: 'محتوى',
+        label: 'إجمالي الأنشطة المنشورة',
+        status,
+        detail,
+        weight: 3,
+      })
     }
   } catch {
-    items.push({ id: 'businesses', category: 'محتوى', label: 'أنشطة منشورة', status: 'warning', detail: 'تعذر الفحص', weight: 3 })
+    items.push({
+      id: 'businesses',
+      category: 'محتوى',
+      label: 'أنشطة منشورة',
+      status: 'warning',
+      detail: 'تعذر الفحص',
+      weight: 3,
+    })
   }
 
   // ─── 4. Approved reviews ───
@@ -108,11 +151,23 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       category: 'محتوى',
       label: 'تقييمات معتمدة',
       status: n === null || n === 0 ? 'warning' : 'ready',
-      detail: n === null ? 'تعذر التحقق من عدد التقييمات المعتمدة' : n > 0 ? `${n} تقييم` : 'مفيش تقييمات — المستخدم الجديد هيشوف نشاط من غير مراجعات',
+      detail:
+        n === null
+          ? 'تعذر التحقق من عدد التقييمات المعتمدة'
+          : n > 0
+            ? `${n} تقييم`
+            : 'مفيش تقييمات، المستخدم الجديد هيشوف نشاط من غير مراجعات',
       weight: 2,
     })
   } catch {
-    items.push({ id: 'reviews', category: 'محتوى', label: 'تقييمات معتمدة', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
+    items.push({
+      id: 'reviews',
+      category: 'محتوى',
+      label: 'تقييمات معتمدة',
+      status: 'warning',
+      detail: 'تعذر الفحص',
+      weight: 2,
+    })
   }
 
   // ─── 5. Real (non-demo) businesses ───
@@ -130,11 +185,23 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       category: 'محتوى',
       label: 'أنشطة حقيقية منشورة',
       status: n === null ? 'warning' : n >= 3 ? 'ready' : n >= 1 ? 'warning' : 'blocker',
-      detail: n === null ? 'تعذر التحقق من عدد الأنشطة الحقيقية' : n >= 1 ? `${n} نشاط حقيقي` : 'مفيش أنشطة حقيقية منشورة',
+      detail:
+        n === null
+          ? 'تعذر التحقق من عدد الأنشطة الحقيقية'
+          : n >= 1
+            ? `${n} نشاط حقيقي`
+            : 'مفيش أنشطة حقيقية منشورة',
       weight: 3,
     })
   } catch {
-    items.push({ id: 'real-businesses', category: 'محتوى', label: 'أنشطة حقيقية منشورة', status: 'warning', detail: 'تعذر الفحص', weight: 3 })
+    items.push({
+      id: 'real-businesses',
+      category: 'محتوى',
+      label: 'أنشطة حقيقية منشورة',
+      status: 'warning',
+      detail: 'تعذر الفحص',
+      weight: 3,
+    })
   }
 
   // ─── 6. Merchant accounts ───
@@ -149,16 +216,31 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       category: 'مستخدمين',
       label: 'حسابات أصحاب الأنشطة',
       status: n === null ? 'warning' : n >= 1 ? 'ready' : 'warning',
-      detail: n === null ? 'تعذر التحقق من عدد حسابات أصحاب الأنشطة' : n >= 1 ? `${n} حساب لصاحب نشاط` : 'مفيش أصحاب أنشطة مسجلين',
+      detail:
+        n === null
+          ? 'تعذر التحقق من عدد حسابات أصحاب الأنشطة'
+          : n >= 1
+            ? `${n} حساب لصاحب نشاط`
+            : 'مفيش أصحاب أنشطة مسجلين',
       weight: 2,
     })
   } catch {
-    items.push({ id: 'merchants', category: 'مستخدمين', label: 'حسابات أصحاب الأنشطة', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
+    items.push({
+      id: 'merchants',
+      category: 'مستخدمين',
+      label: 'حسابات أصحاب الأنشطة',
+      status: 'warning',
+      detail: 'تعذر الفحص',
+      weight: 2,
+    })
   }
 
   // ─── 7. Standing System ───
   try {
-    const { error } = await svc.rpc('can_interact' as never, { p_user_id: '00000000-0000-0000-0000-000000000000' } as never)
+    const { error } = await svc.rpc(
+      'can_interact' as never,
+      { p_user_id: '00000000-0000-0000-0000-000000000000' } as never,
+    )
     items.push({
       id: 'standing',
       category: 'أنظمة',
@@ -168,15 +250,25 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       weight: 3,
     })
   } catch {
-    items.push({ id: 'standing', category: 'أنظمة', label: 'Standing System (الالتزام)', status: 'blocker', detail: 'RPC فاشل', weight: 3 })
+    items.push({
+      id: 'standing',
+      category: 'أنظمة',
+      label: 'Standing System (الالتزام)',
+      status: 'blocker',
+      detail: 'RPC فاشل',
+      weight: 3,
+    })
   }
 
   // ─── 8. Autopilot ───
   try {
-    const { data, error } = await svc.rpc('check_trigger_status' as never, {
-      p_table: 'public.trust_events',
-      p_trigger: 'trigger_autopilot_penalties',
-    } as never)
+    const { data, error } = await svc.rpc(
+      'check_trigger_status' as never,
+      {
+        p_table: 'public.trust_events',
+        p_trigger: 'trigger_autopilot_penalties',
+      } as never,
+    )
     const d = data as { exists?: boolean; enabled?: boolean } | null
     items.push({
       id: 'autopilot',
@@ -187,7 +279,14 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       weight: 2,
     })
   } catch {
-    items.push({ id: 'autopilot', category: 'أنظمة', label: 'Autopilot (عقوبات تلقائية)', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
+    items.push({
+      id: 'autopilot',
+      category: 'أنظمة',
+      label: 'Autopilot (عقوبات تلقائية)',
+      status: 'warning',
+      detail: 'تعذر الفحص',
+      weight: 2,
+    })
   }
 
   // ─── 9. Contact Privacy ───
@@ -203,11 +302,23 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       category: 'أمان',
       label: 'أرقام التواصل العامة (يجب 0)',
       status: n === null ? 'warning' : n === 0 ? 'ready' : 'blocker',
-      detail: n === null ? 'تعذر التحقق من قنوات التواصل؛ الخصوصية غير مؤكدة' : n === 0 ? 'محمي (0 رقم عام)' : `${n} رقم مكشوف!`,
+      detail:
+        n === null
+          ? 'تعذر التحقق من قنوات التواصل؛ الخصوصية غير مؤكدة'
+          : n === 0
+            ? 'محمي (0 رقم عام)'
+            : `${n} رقم مكشوف!`,
       weight: 3,
     })
   } catch {
-    items.push({ id: 'contact-privacy', category: 'أمان', label: 'أرقام التواصل العامة (يجب 0)', status: 'warning', detail: 'تعذر الفحص', weight: 3 })
+    items.push({
+      id: 'contact-privacy',
+      category: 'أمان',
+      label: 'أرقام التواصل العامة (يجب 0)',
+      status: 'warning',
+      detail: 'تعذر الفحص',
+      weight: 3,
+    })
   }
 
   // ─── 10. Orphan branches ───
@@ -226,7 +337,14 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       weight: 1,
     })
   } catch {
-    items.push({ id: 'orphan-branches', category: 'جودة البيانات', label: 'فروع يتيمة', status: 'warning', detail: 'تعذر الفحص', weight: 1 })
+    items.push({
+      id: 'orphan-branches',
+      category: 'جودة البيانات',
+      label: 'فروع يتيمة',
+      status: 'warning',
+      detail: 'تعذر الفحص',
+      weight: 1,
+    })
   }
 
   // ─── 11. Demo data presence ───
@@ -234,7 +352,10 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
     const demoResults = await Promise.all([
       svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'demo-%'),
       svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'qa-test-%'),
-      svc.from('businesses').select('id', { count: 'exact', head: true }).like('slug', 'eah-qa-test-%'),
+      svc
+        .from('businesses')
+        .select('id', { count: 'exact', head: true })
+        .like('slug', 'eah-qa-test-%'),
     ])
     const demoCounts = demoResults.map((result) => getVerifiedCount(result.count, result.error))
     if (demoCounts.some((count) => count === null)) {
@@ -258,7 +379,14 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
       })
     }
   } catch {
-    items.push({ id: 'demo-data', category: 'جودة البيانات', label: 'بيانات التجربة وQA (يجب 0 قبل الإطلاق)', status: 'warning', detail: 'تعذر الفحص', weight: 2 })
+    items.push({
+      id: 'demo-data',
+      category: 'جودة البيانات',
+      label: 'بيانات التجربة وQA (يجب 0 قبل الإطلاق)',
+      status: 'warning',
+      detail: 'تعذر الفحص',
+      weight: 2,
+    })
   }
 
   // ─── الحساب ───

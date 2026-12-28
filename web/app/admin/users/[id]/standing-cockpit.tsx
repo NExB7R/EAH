@@ -61,7 +61,12 @@ export default function StandingCockpit({
   const weighted = Math.max(0, violationStats?.weighted ?? 0)
   const total = Math.max(0, violationStats?.total ?? 0)
   const progress = Math.min((weighted / 10) * 100, 100)
-  const progressTone = weighted >= 6 ? styles.progressDanger : weighted >= 3 ? styles.progressWarning : styles.progressNeutral
+  const progressTone =
+    weighted >= 6
+      ? styles.progressDanger
+      : weighted >= 3
+        ? styles.progressWarning
+        : styles.progressNeutral
   const standingClass =
     currentStanding === 'suspended'
       ? styles.statusDanger
@@ -104,13 +109,19 @@ export default function StandingCockpit({
     <section className={styles.panel} aria-labelledby="standing-cockpit-title">
       <header className={styles.header}>
         <div className={styles.heading}>
-          <span className={styles.headingIcon}><ShieldCheckIcon size={18} /></span>
+          <span className={styles.headingIcon}>
+            <ShieldCheckIcon size={18} />
+          </span>
           <div>
-            <h2 id="standing-cockpit-title" className={styles.title}>لوحة قيادة الالتزام</h2>
+            <h2 id="standing-cockpit-title" className={styles.title}>
+              لوحة قيادة الالتزام
+            </h2>
             <p className={styles.subtitle}>حالة الحساب والإجراءات الإدارية وسجلها</p>
           </div>
         </div>
-        <span className={styles.automation}><CheckCircleIcon size={13} /> المتابعة التلقائية مفعّلة</span>
+        <span className={styles.automation}>
+          <CheckCircleIcon size={13} /> المتابعة التلقائية مفعّلة
+        </span>
       </header>
 
       <div className={styles.currentStatus}>
@@ -120,7 +131,7 @@ export default function StandingCockpit({
         </span>
         {expiresAt && (
           <span className={styles.expiry}>
-            ينتهي: {new Date(expiresAt).toLocaleString('ar-EG')}
+            ينتهي: {new Date(expiresAt).toLocaleString('ar-EG-u-nu-latn')}
           </span>
         )}
       </div>
@@ -138,7 +149,8 @@ export default function StandingCockpit({
               </div>
               {violationStats.nextThreshold && (
                 <span className={styles.threshold}>
-                  متبقٍ {Math.max(0, violationStats.nextThreshold.at - weighted)} إلى {violationStats.nextThreshold.level}
+                  متبقٍ {Math.max(0, violationStats.nextThreshold.at - weighted)} إلى{' '}
+                  {violationStats.nextThreshold.level}
                 </span>
               )}
             </div>
@@ -150,9 +162,14 @@ export default function StandingCockpit({
               aria-valuemax={10}
               aria-valuenow={Math.min(weighted, 10)}
             >
-              <span className={`${styles.progressFill} ${progressTone}`} style={{ width: `${progress}%` }} />
+              <span
+                className={`${styles.progressFill} ${progressTone}`}
+                style={{ width: `${progress}%` }}
+              />
             </div>
-            <p className={styles.progressHint}>المؤشر يوضح الاقتراب من عتبات المراجعة، وليس تقييمًا عامًا للمستخدم.</p>
+            <p className={styles.progressHint}>
+              المؤشر يوضح الاقتراب من عتبات المراجعة، وليس تقييمًا عامًا للمستخدم.
+            </p>
           </>
         ) : (
           <p className={styles.empty} role="status">
@@ -188,7 +205,7 @@ export default function StandingCockpit({
           <h3 className={styles.subheading}>تأكيد: {ACTION_LABELS[actionType]}</h3>
           {actionType !== 'pardon' && (
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>المدة بالأيام — صفر يعني إجراء دائم</span>
+              <span className={styles.fieldLabel}>المدة بالأيام، صفر يعني إجراء دائم</span>
               <input
                 type="number"
                 name="durationDays"
@@ -215,9 +232,19 @@ export default function StandingCockpit({
               required
             />
           </label>
-          {error && <p className={styles.error} role="alert"><AlertIcon size={15} />{error}</p>}
+          {error && (
+            <p className={styles.error} role="alert">
+              <AlertIcon size={15} />
+              {error}
+            </p>
+          )}
           <div className={styles.formActions}>
-            <button type="button" className={styles.cancelButton} disabled={loading} onClick={() => setShowForm(false)}>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              disabled={loading}
+              onClick={() => setShowForm(false)}
+            >
               إلغاء
             </button>
             <button type="submit" className={styles.submitButton} disabled={loading}>
@@ -227,11 +254,24 @@ export default function StandingCockpit({
         </form>
       )}
 
-      {error && !showForm && <p className={styles.error} role="alert"><AlertIcon size={15} />{error}</p>}
-      {success && <p className={styles.success} role="status"><CheckCircleIcon size={15} />{success}</p>}
+      {error && !showForm && (
+        <p className={styles.error} role="alert">
+          <AlertIcon size={15} />
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className={styles.success} role="status">
+          <CheckCircleIcon size={15} />
+          {success}
+        </p>
+      )}
 
       <div className={styles.history}>
-        <h3 className={styles.subheading}><ClockIcon size={15} />سجل الإجراءات</h3>
+        <h3 className={styles.subheading}>
+          <ClockIcon size={15} />
+          سجل الإجراءات
+        </h3>
         {!historyAvailable ? (
           <p className={styles.empty} role="status">
             تعذر تحميل سجل الإجراءات حاليًا. أعد تحميل الصفحة للمحاولة مرة أخرى.
@@ -245,7 +285,10 @@ export default function StandingCockpit({
                 <div className={styles.historyTop}>
                   <strong>{ACTION_LABELS[event.action] || event.action}</strong>
                   <time dateTime={event.created_at}>
-                    {new Date(event.created_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}
+                    {new Date(event.created_at).toLocaleString('ar-EG-u-nu-latn', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    })}
                   </time>
                 </div>
                 {event.reason && <p>السبب: {event.reason}</p>}

@@ -10,7 +10,7 @@ export default function BranchesSection() {
   return (
     <>
       {ctx.branches.length === 0 && (
-        <p className={styles.hint}>مفيش فروع — الفرع الأساسي في قسم الموقع</p>
+        <p className={styles.hint}>مفيش فروع، الفرع الأساسي في قسم الموقع</p>
       )}
       <div className={styles.branchesList}>
         {ctx.branches.map((br, idx) => (

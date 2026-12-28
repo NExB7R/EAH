@@ -41,7 +41,7 @@ export default function AdminProfileForm({ initial }: Props) {
     })
   }
 
-  const memberSince = new Date(initial.createdAt).toLocaleDateString('ar-EG', {
+  const memberSince = new Date(initial.createdAt).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric',
     month: 'long',
   })
@@ -53,7 +53,7 @@ export default function AdminProfileForm({ initial }: Props) {
       <section className={styles.card}>
         <header className={styles.cardHeader}>
           <h3 className={styles.cardTitle}>المعلومات الأساسية</h3>
-          <p className={styles.cardDesc}>بيانات حسابك — للقراءة فقط</p>
+          <p className={styles.cardDesc}>بيانات حسابك، للقراءة فقط</p>
         </header>
         <dl className={styles.infoList}>
           <div className={styles.infoRow}>
@@ -130,7 +130,7 @@ export default function AdminProfileForm({ initial }: Props) {
             maxLength={200}
             rows={3}
             dir="rtl"
-            placeholder="اكتب نبذة قصيرة عنك — تظهر في بحث الهاتف"
+            placeholder="اكتب نبذة قصيرة عنك، تظهر في بحث الهاتف"
           />
         </div>
         <div className={styles.actions}>

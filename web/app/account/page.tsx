@@ -63,7 +63,7 @@ export default async function AccountPage() {
         role={primaryRole}
         subtitle={
           currentPoints > 0
-            ? `عندك ${currentPoints} نقطة — كمّل كده!`
+            ? `عندك ${currentPoints} نقطة، كمّل كده!`
             : 'ابدأ قيم الأنشطة واكسب نقاطك الأولى'
         }
         badges={headerBadges}
@@ -160,7 +160,7 @@ export default async function AccountPage() {
                 </div>
               ))
             ) : (
-              <div className={styles.badgeEmpty}>لسه مفيش شارات — ابدأ قيم الأنشطة!</div>
+              <div className={styles.badgeEmpty}>لسه مفيش شارات، ابدأ قيم الأنشطة!</div>
             )}
           </div>
         </div>

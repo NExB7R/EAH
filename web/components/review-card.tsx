@@ -37,7 +37,7 @@ function formatDate(iso: string): string {
   if (diffDays === 1) return 'امبارح'
   if (diffDays < 7) return `قبل ${diffDays} أيام`
   if (diffDays < 30) return `قبل ${Math.floor(diffDays / 7)} أسابيع`
-  return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short' })
+  return d.toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'short' })
 }
 
 export default function ReviewCard({ review, isOwner, canReply, onReply }: Props) {

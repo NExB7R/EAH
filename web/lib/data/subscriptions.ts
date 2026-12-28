@@ -49,7 +49,8 @@ export function normalizePlanFeatures(code: string, rawFeatures: unknown): PlanF
   const features = Array.isArray(rawFeatures)
     ? rawFeatures.filter(
         (feature): feature is PlanFeatureKey =>
-          typeof feature === 'string' && Object.prototype.hasOwnProperty.call(FEATURE_LABEL, feature),
+          typeof feature === 'string' &&
+          Object.prototype.hasOwnProperty.call(FEATURE_LABEL, feature),
       )
     : []
   const normalized: PlanFeatureKey[] = []
@@ -94,7 +95,10 @@ export async function getAdSlots(): Promise<SlotInventoryResult<AdSlot>> {
     })) as SlotInventoryResult<AdSlot>
 
     if (!result.ok) {
-      console.error('[subscriptions] active ad slot read failed:', query.error?.message ?? 'unknown error')
+      console.error(
+        '[subscriptions] active ad slot read failed:',
+        query.error?.message ?? 'unknown error',
+      )
     }
 
     return result

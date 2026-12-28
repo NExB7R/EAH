@@ -104,7 +104,8 @@ export async function enableOrders(
   if (!hasOrderContact) {
     return {
       ok: false,
-      error: 'ضيف رقم هاتف أو واتساب للنشاط نفسه قبل تفعيل استقبال الطلبات. رقم صاحب النشاط الشخصي مش مطلوب.',
+      error:
+        'ضيف رقم هاتف أو واتساب للنشاط نفسه قبل تفعيل استقبال الطلبات. رقم صاحب النشاط الشخصي مش مطلوب.',
     }
   }
   const { error: updErr } = await adminDb.from('merchant_order_settings').upsert(
@@ -245,7 +246,7 @@ export async function disableOrders(businessId: string): Promise<Result> {
   const acceptRate = total > 0 ? Math.round((accepted / total) * 100) : 0
 
   // Save summary report in business_insights (uses existing schema)
-  const periodLabel = `${periodStart.toLocaleDateString('ar-EG', { day: '2-digit', month: 'short' })} — ${periodEnd.toLocaleDateString('ar-EG', { day: '2-digit', month: 'short' })}`
+  const periodLabel = `${periodStart.toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: 'short' })} — ${periodEnd.toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: 'short' })}`
   const summaryText = `ملخص فترة استلام الطلبات (${periodLabel}) — ${total} طلب وارد`
   const topPoints = [
     `📥 ${total} طلب وارد في الفترة`,
@@ -256,7 +257,7 @@ export async function disableOrders(businessId: string): Promise<Result> {
     `⚡ متوسط الرد: ${avgMin} دقيقة`,
   ]
   const narrative = [
-    `التقرير يلخص فترة استلام الطلبات من ${periodStart.toLocaleString('ar-EG')} إلى ${periodEnd.toLocaleString('ar-EG')}.`,
+    `التقرير يلخص فترة استلام الطلبات من ${periodStart.toLocaleString('ar-EG-u-nu-latn')} إلى ${periodEnd.toLocaleString('ar-EG-u-nu-latn')}.`,
     '',
     `إجمالي الطلبات: ${total}`,
     `نسبة القبول: ${acceptRate}%`,
@@ -323,7 +324,10 @@ export async function disableOrders(businessId: string): Promise<Result> {
       entityId: businessId,
       metadata: { error: updErr.message },
     })
-    return { ok: false, error: 'زر الطلب اتوقف عن الظهور، لكن تعذر حفظ إعداد الاستلام. راجع الإعدادات وحاول تاني.' }
+    return {
+      ok: false,
+      error: 'زر الطلب اتوقف عن الظهور، لكن تعذر حفظ إعداد الاستلام. راجع الإعدادات وحاول تاني.',
+    }
   }
 
   // Notify merchant with summary

@@ -38,7 +38,8 @@ export default function ReportButton({
   useEffect(() => {
     if (!open) return
 
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
     const modal = modalRef.current
     const getFocusable = () =>
       Array.from(
@@ -146,13 +147,19 @@ export default function ReportButton({
             {done ? (
               <div className={styles.doneBox}>
                 <CheckCircleIcon size={32} />
-                <p role="status" aria-live="polite">وصلنا بلاغك — شكراً</p>
+                <p role="status" aria-live="polite">
+                  وصلنا بلاغك، شكراً
+                </p>
                 <small>هيتم المراجعة خلال 24-48 ساعة</small>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className={styles.form}>
-                <h3 className={styles.title} id="report-dialog-title">إبلاغ</h3>
-                <p className={styles.subtitle} id="report-dialog-description">اختار السبب:</p>
+                <h3 className={styles.title} id="report-dialog-title">
+                  إبلاغ
+                </h3>
+                <p className={styles.subtitle} id="report-dialog-description">
+                  اختار السبب:
+                </p>
 
                 <div className={styles.reasons}>
                   {REASONS.map((r) => (
@@ -172,7 +179,11 @@ export default function ReportButton({
                   dir="rtl"
                 />
 
-                {error && <div className={styles.error} role="alert">{error}</div>}
+                {error && (
+                  <div className={styles.error} role="alert">
+                    {error}
+                  </div>
+                )}
 
                 <button type="submit" disabled={pending} className={styles.submitBtn}>
                   {pending ? 'جاري الإرسال...' : 'إرسال البلاغ'}

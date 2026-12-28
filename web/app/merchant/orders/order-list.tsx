@@ -177,7 +177,9 @@ export default function OrderList({ orders, isEnabled }: Props) {
         </div>
       </div>
 
-      <div className={styles.resultCount}>{filtered.length.toLocaleString('ar-EG')} نتيجة</div>
+      <div className={styles.resultCount}>
+        {filtered.length.toLocaleString('ar-EG-u-nu-latn')} نتيجة
+      </div>
 
       {filtered.length === 0 ? (
         <div className={styles.empty}>

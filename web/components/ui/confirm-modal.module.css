@@ -32,7 +32,7 @@
   padding: 28px 24px 24px;
   border-radius: var(--radius-20);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
-  border: 1.5px solid rgba(168, 85, 247, 0.3);
+  border: 1.5px solid var(--gold-line);
   box-shadow:
     0 20px 60px rgba(0, 0, 0, 0.5),
     0 0 40px var(--purple-2-15);
@@ -73,7 +73,13 @@
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .closeBtn:hover {
@@ -136,18 +142,24 @@
   padding: 12px 16px;
   border-radius: var(--radius-12);
   background: transparent;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .cancelBtn:hover:not(:disabled) {
   color: var(--text-primary);
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
   background: var(--purple-2-06);
 }
 
@@ -160,7 +172,13 @@
   font-size: 0.85rem;
   font-weight: 900;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .confirm_danger {

@@ -121,3 +121,21 @@
     transition: none;
   }
 }
+
+/* الموبايل: العنوان في سطر واحد عشان المحتوى يظهر أسرع */
+@media (max-width: 640px) {
+  .wrap {
+    flex-direction: row;
+    justify-content: center;
+    margin: 6px 0 12px;
+  }
+
+  .iconWrap {
+    width: 36px;
+    height: 36px;
+  }
+
+  .line {
+    display: none;
+  }
+}

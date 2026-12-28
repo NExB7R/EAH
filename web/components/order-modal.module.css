@@ -44,7 +44,13 @@
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
   z-index: 2;
 }
 
@@ -186,7 +192,13 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .submitBtn:hover:not(:disabled) {
@@ -294,11 +306,17 @@
   font-size: 0.85rem;
   font-weight: 800;
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   cursor: pointer;
   min-height: 44px;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
 }
 
 .methodTab:hover:not(:disabled) {
@@ -330,7 +348,7 @@
   padding: 4px;
   border-radius: var(--radius-10);
   background: var(--purple-2-06);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
 }
 
 .attachmentThumb {
@@ -393,11 +411,17 @@
   padding: 12px 14px;
   border-radius: var(--radius-10);
   background: rgba(7, 2, 13, 0.4);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   cursor: pointer;
   text-align: start;
   font-family: var(--font-body);
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
   min-height: 56px;
 }
 
@@ -433,7 +457,7 @@
   padding: 12px;
   border-radius: var(--radius-10);
   background: rgba(7, 2, 13, 0.4);
-  border: 1px solid rgba(168, 85, 247, 0.1);
+  border: 1px solid var(--gold-line);
 }
 
 .reviewTitle {
@@ -518,7 +542,7 @@
   padding: 14px;
   border-radius: var(--radius-12);
   background: var(--purple-2-08);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.85rem;
@@ -537,7 +561,7 @@
   padding: 14px;
   border-radius: var(--radius-10);
   background: var(--purple-2-06);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   text-align: start;
 }
 

@@ -75,10 +75,7 @@ async function recordAdAudit(
   await logAudit(adminDb, { ...input, entityType: 'advertisement' })
 }
 
-type MerchantContext = Extract<
-  Awaited<ReturnType<typeof requireMerchantBusiness>>,
-  { ok: true }
->
+type MerchantContext = Extract<Awaited<ReturnType<typeof requireMerchantBusiness>>, { ok: true }>
 
 async function getVerifiedMerchantAdDb(ctx: MerchantContext) {
   let adminDb: ReturnType<typeof createServiceClient>
@@ -196,7 +193,10 @@ export async function requestAd(formData: FormData): Promise<Result> {
     .eq('role', 'super_admin')
 
   if (adminsError) {
-    console.error('[merchant-ads] could not load admin notification recipients:', adminsError.message)
+    console.error(
+      '[merchant-ads] could not load admin notification recipients:',
+      adminsError.message,
+    )
   }
   if (admins && admins.length > 0) {
     await Promise.allSettled(
@@ -265,12 +265,18 @@ export async function cancelMyAd(id: string): Promise<Result> {
 
   if (error) {
     if (error.code === 'PGRST116') {
-      return { ok: false, error: 'لم يتم إلغاء الإعلان؛ ربما تغيرت حالته أو لم تعد صلاحية الحذف متاحة.' }
+      return {
+        ok: false,
+        error: 'لم يتم إلغاء الإعلان؛ ربما تغيرت حالته أو لم تعد صلاحية الحذف متاحة.',
+      }
     }
     return { ok: false, error: 'تعذر إلغاء طلب الإعلان. حاول مرة تانية.' }
   }
   if (!deleted) {
-    return { ok: false, error: 'لم يتم إلغاء الإعلان؛ ربما تغيرت حالته أو لم تعد صلاحية الحذف متاحة.' }
+    return {
+      ok: false,
+      error: 'لم يتم إلغاء الإعلان؛ ربما تغيرت حالته أو لم تعد صلاحية الحذف متاحة.',
+    }
   }
 
   await recordAdAudit(adminDb, {

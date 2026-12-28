@@ -41,7 +41,7 @@ export default async function AdminProfilePage() {
         displayName={profile.display_name}
         avatarUrl={profile.avatar_url}
         role="super_admin"
-        subtitle="لوحة الإدارة — سوبر أدمن"
+        subtitle="لوحة الإدارة، سوبر أدمن"
         badges={badges}
       />
       <ProfileTabs

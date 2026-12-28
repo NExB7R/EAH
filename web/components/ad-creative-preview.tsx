@@ -49,6 +49,7 @@ export default function AdCreativePreview({
               alt={displayTitle}
               fill
               sizes="(max-width: 640px) 100vw, 720px"
+              cloudinaryWidth={1440}
               className={styles.image}
             />
           ) : (

@@ -4,6 +4,10 @@ import { transcribeAudio } from '@/lib/ai/whisper'
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
 import { getClientIp } from '@/lib/rate-limit'
+import {
+  isWhisperAudioWithinLimit,
+  isWhisperRequestWithinLimit,
+} from '@/lib/ai/whisper-upload-policy'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
@@ -24,6 +28,10 @@ function getLimiter(): Ratelimit | null {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isWhisperRequestWithinLimit(req.headers.get('content-length'))) {
+      return NextResponse.json({ error: 'حجم الطلب أكبر من المسموح' }, { status: 413 })
+    }
+
     const supabase = await createClient()
     const {
       data: { user },
@@ -49,11 +57,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'خدمة تحويل الصوت غير متاحة مؤقتًا' }, { status: 503 })
     }
 
-    const contentLength = Number(req.headers.get('content-length') ?? '0')
-    if (Number.isFinite(contentLength) && contentLength > 11 * 1024 * 1024) {
-      return NextResponse.json({ error: 'حجم الطلب أكبر من المسموح' }, { status: 413 })
-    }
-
     const form = await req.formData().catch(() => null)
     if (!form) return NextResponse.json({ error: 'بيانات الصوت غير صحيحة' }, { status: 400 })
     const file = form.get('audio')
@@ -61,8 +64,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'مفيش صوت' }, { status: 400 })
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      return NextResponse.json({ error: 'الصوت طويل — سجّل أقل' }, { status: 400 })
+    if (!isWhisperAudioWithinLimit(file.size)) {
+      return NextResponse.json({ error: 'التسجيل حجمه كبير — سجّل مدة أقصر' }, { status: 413 })
     }
 
     const result = await transcribeAudio(file)

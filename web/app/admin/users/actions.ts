@@ -21,9 +21,7 @@ const banSchema = z.object({
 
 const userIdSchema = z.string().uuid()
 
-type ModerationTargetResult =
-  | { ok: true; role: string }
-  | { ok: false; error: string }
+type ModerationTargetResult = { ok: true; role: string } | { ok: false; error: string }
 
 async function validateModerationTarget(
   admin: ReturnType<typeof createServiceClient>,
@@ -462,7 +460,8 @@ export async function manageStandingAction(formData: FormData): Promise<Result> 
 
   const outcome = rpcResult as unknown as { ok?: unknown; error?: unknown } | null
   if (outcome?.ok !== true) {
-    const message = typeof outcome?.error === 'string' ? outcome.error : 'تعذر تأكيد تحديث حالة الالتزام'
+    const message =
+      typeof outcome?.error === 'string' ? outcome.error : 'تعذر تأكيد تحديث حالة الالتزام'
     return { ok: false, error: message }
   }
 

@@ -3,6 +3,7 @@ import { getNewBusinesses } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
 import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
+import { toPublicBusiness } from '@/lib/data/public-business'
 import { SunriseIcon } from '@/components/icons'
 import SectionLayout from '@/components/section-layout'
 
@@ -41,7 +42,7 @@ export default async function NewPage({
   const publicBusinesses = businessesResult.status === 'fulfilled' ? businessesResult.value : []
   const businesses = mergeQaPreviewById(
     publicBusinesses,
-    preview.businesses.filter((business) => business.is_new_project),
+    preview.businesses.filter((business) => business.is_new_project).map(toPublicBusiness),
   )
   const count = countResult.status === 'fulfilled' ? countResult.value : null
   const unavailable = isCatalogueReadUnavailable({

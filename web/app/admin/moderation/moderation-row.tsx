@@ -26,7 +26,7 @@ export default function ModerationRow({ review: r }: Props) {
   const [hidden, setHidden] = useState(false)
   const router = useRouter()
 
-  const date = new Date(r.created_at).toLocaleDateString('ar-EG', {
+  const date = new Date(r.created_at).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -152,7 +152,7 @@ export default function ModerationRow({ review: r }: Props) {
       {modal === 'delete' && (
         <div className={styles.modalForm}>
           <h4 className={styles.modalTitle}>حذف نهائي</h4>
-          <p className={styles.modalWarning}>⚠️ الحذف نهائي — مش هيرجع. متأكد؟</p>
+          <p className={styles.modalWarning}>⚠️ الحذف نهائي، مش هيرجع. متأكد؟</p>
           <div className={styles.modalActions}>
             <button
               type="button"

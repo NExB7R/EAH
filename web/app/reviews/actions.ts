@@ -209,7 +209,8 @@ export async function replyToReview(
 
   if (reviewLookupError) return { ok: false, error: 'تعذر التحقق من التقييم. حاول مرة أخرى.' }
   if (!review) return { ok: false, error: 'التقييم مش موجود' }
-  if (review.status !== 'approved') return { ok: false, error: 'الرد متاح بعد اعتماد التقييم من الإدارة' }
+  if (review.status !== 'approved')
+    return { ok: false, error: 'الرد متاح بعد اعتماد التقييم من الإدارة' }
   if (review.merchant_reply) return { ok: false, error: 'رديت على التقييم ده قبل كده' }
 
   const { data: linkedBusiness, error: businessLookupError } = await privileged

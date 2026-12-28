@@ -36,7 +36,7 @@ const EMPTY: OfferForm = {
 function fmtDate(iso: string | null): string {
   if (!iso) return '—'
   try {
-    return new Date(iso).toLocaleDateString('ar-EG', {
+    return new Date(iso).toLocaleDateString('ar-EG-u-nu-latn', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -240,10 +240,10 @@ export default function OffersSection() {
 
   return (
     <>
-      <p className={styles.hint}>العروض تظهر في الصفحة العامة — العروض المنتهية تختفي تلقائياً</p>
+      <p className={styles.hint}>العروض تظهر في الصفحة العامة، العروض المنتهية تختفي تلقائياً</p>
 
       {offers.length === 0 ? (
-        <p className={styles.hint}>مفيش عروض — ضيف أول عرض</p>
+        <p className={styles.hint}>مفيش عروض، ضيف أول عرض</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {offers.map((o) => (

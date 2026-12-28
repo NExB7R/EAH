@@ -39,7 +39,7 @@ export default function HistoryList({ items }: { items: HistoryItem[] }) {
   return (
     <div className={styles.historyList}>
       {items.map((it) => {
-        const date = new Date(it.created_at).toLocaleString('ar-EG', {
+        const date = new Date(it.created_at).toLocaleString('ar-EG-u-nu-latn', {
           year: 'numeric',
           month: 'short',
           day: 'numeric',

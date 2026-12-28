@@ -19,7 +19,7 @@ const VIEW_W = 600
 
 function shortDate(iso: string): string {
   const d = new Date(iso)
-  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'numeric' })
+  return d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'numeric' })
 }
 
 export default function ViewChart({ data, height = 180 }: Props) {

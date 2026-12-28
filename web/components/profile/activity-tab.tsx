@@ -17,7 +17,7 @@ const ACTION_LABELS: Record<string, { label: string; icon: 'user' | 'check' | 's
 
 function formatTime(iso: string): string {
   try {
-    return new Date(iso).toLocaleString('ar-EG', {
+    return new Date(iso).toLocaleString('ar-EG-u-nu-latn', {
       dateStyle: 'short',
       timeStyle: 'short',
     })

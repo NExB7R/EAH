@@ -5,7 +5,8 @@
 // + Cold-start boost
 // ═══════════════════════════════════════════════════════════
 
-import type { Business, Offer } from '@/lib/data/businesses'
+import type { Offer } from '@/lib/data/businesses'
+import type { PublicBusiness } from '@/lib/data/public-business'
 import { getBusinessReputationScore } from '@/lib/reputation'
 
 export type FairWeights = {
@@ -24,18 +25,18 @@ export const WEIGHTS: Record<string, FairWeights> = {
   suggest: { quality: 0.3, freshness: 0.1, fairness: 0.25, relevance: 0.35 },
 }
 
-function qualityScore(b: Business): number {
+function qualityScore(b: PublicBusiness): number {
   return getBusinessReputationScore(b) / 100
 }
 
-function freshnessScore(b: Business): number {
+function freshnessScore(b: PublicBusiness): number {
   const updated = b.updated_at ? new Date(b.updated_at).getTime() : 0
   if (!updated) return 0
   const days = (Date.now() - updated) / 86400000
   return Math.max(0.2, 1 - days / 60)
 }
 
-function relevanceScore(b: Business, ctx: { type?: string; area?: string }): number {
+function relevanceScore(b: PublicBusiness, ctx: { type?: string; area?: string }): number {
   let score = 0.5
   if (ctx.type && b.business_type === ctx.type) score += 0.3
   if (ctx.area && b.area === ctx.area) score += 0.2
@@ -60,7 +61,7 @@ function fairnessBoost(id: string, seed: number): number {
   return (hash(id + seed) % 1000) / 1000
 }
 
-function coldStartBoost(b: Business): number {
+function coldStartBoost(b: PublicBusiness): number {
   if (!b.is_new_project) return 0
   const created = new Date(b.created_at).getTime()
   if (!created) return 0
@@ -70,7 +71,7 @@ function coldStartBoost(b: Business): number {
 }
 
 export function fairScore(
-  b: Business,
+  b: PublicBusiness,
   section: keyof typeof WEIGHTS,
   ctx: { type?: string; area?: string } = {},
   seed?: number,
@@ -93,10 +94,10 @@ export function fairScore(
   )
 }
 
-function applyDiversity(sorted: Business[], topWindow = 8, maxPerType = 2): Business[] {
-  const result: Business[] = []
+function applyDiversity(sorted: PublicBusiness[], topWindow = 8, maxPerType = 2): PublicBusiness[] {
+  const result: PublicBusiness[] = []
   const typeCount = new Map<string, number>()
-  const deferred: Business[] = []
+  const deferred: PublicBusiness[] = []
 
   for (const b of sorted) {
     if (result.length >= topWindow) {
@@ -116,11 +117,11 @@ function applyDiversity(sorted: Business[], topWindow = 8, maxPerType = 2): Busi
 }
 
 export function fairOrder(
-  businesses: Business[],
+  businesses: PublicBusiness[],
   section: keyof typeof WEIGHTS,
   ctx: { type?: string; area?: string } = {},
   options: { topWindow?: number; maxPerType?: number } = {},
-): Business[] {
+): PublicBusiness[] {
   const seed = daySeed()
   const scored = businesses.map((b) => ({
     b,

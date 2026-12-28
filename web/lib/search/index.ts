@@ -1,4 +1,4 @@
-import type { Business } from '@/lib/data/businesses'
+import type { PublicBusiness } from '@/lib/data/public-business'
 import { cachedNormalize, tokenize } from './normalize'
 import { extractTypes } from './synonyms'
 import { getBusinessReputationScore } from '@/lib/reputation'
@@ -15,7 +15,7 @@ import { getBusinessReputationScore } from '@/lib/reputation'
 export type SearchIntent = 'quality' | 'nearby' | 'open_now' | 'general'
 
 export type SearchResult = {
-  business: Business
+  business: PublicBusiness
   score: number
   matchedOn: 'name' | 'area' | 'description' | 'hook' | 'type'
 }
@@ -64,7 +64,7 @@ function fuzzyMatch(word: string, target: string): number {
 // ─── Score لكل نشاط ───
 
 function scoreBusiness(
-  business: Business,
+  business: PublicBusiness,
   tokens: string[],
   fullQuery: string,
 ): SearchResult | null {
@@ -158,7 +158,7 @@ function scoreBusiness(
 
 // ─── Secondary ranking (بعد الـ score) ───
 
-function secondaryScore(b: Business): number {
+function secondaryScore(b: PublicBusiness): number {
   let s = 0
   if (b.is_open) s += 30
   if (b.is_featured) s += 15
@@ -178,7 +178,7 @@ function detectIntent(query: string): SearchIntent {
 
 // ─── الدالة الرئيسية ───
 
-export function smartSearch(businesses: Business[], rawQuery: string, limit = 100): SearchResult[] {
+export function smartSearch(businesses: PublicBusiness[], rawQuery: string, limit = 100): SearchResult[] {
   const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 500)
   const q = rawQuery.trim()
   if (!q) return []
@@ -193,7 +193,7 @@ export function smartSearch(businesses: Business[], rawQuery: string, limit = 10
   const intent = detectIntent(q)
 
   // ─── 1) فلترة بالأنواع (لو موجودة) ───
-  let pool: Business[]
+  let pool: PublicBusiness[]
   let typeFiltered = false
 
   if (types.length > 0) {

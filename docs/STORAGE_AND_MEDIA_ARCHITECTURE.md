@@ -1,6 +1,6 @@
 # EAH — Storage and Media Architecture
 
-**Reviewed:** 14 December 2026  
+**Reviewed:** 24 December 2026 (source follow-up; provider/object inventory remains as last verified)  
 **Status:** source audit plus verified Cloudinary delete-URL, proof-failure cleanup, avatar and business-media compare-and-set, and ambiguous-write confirmation; Cloudinary remains temporary; replacement provider not selected; no storage migration authorized.
 
 > This document records observed source behavior and open design work. It does not approve a vendor, bucket, migration, secret change, object deletion or production operation.
@@ -13,7 +13,7 @@
 | Profile avatar | `profiles.avatar_url` | `POST` and `DELETE /api/upload/avatar` | Public profile/reviewer image; optimized by `getAvatarImageUrl` |
 | Comment images | `business_comments.image_urls` (array, max three) | `POST /api/upload/comment-image`, followed by `createComment` | Public images attached to comments; deletion is currently soft deletion |
 | Order image/voice attachments | `order_requests.attachments` JSON with URL, kind, MIME, size and voice duration | `POST /api/orders/upload` | Private authenticated Cloudinary assets; read through the order attachment route after session/RLS checks |
-| Audio-to-text input | No persistent EAH media reference in the reviewed route | `POST /api/ai/transcribe` | Transient request processed by the transcription provider; application limit is 10 MiB |
+| Audio-to-text input | No persistent EAH media reference in the reviewed route | `POST /api/ai/transcribe` | Transient request processed by Groq; PR #146 proposes a 3.75 MiB audio-file / 4 MiB whole-request ceiling below Vercel's default body cap. This is pending merge and protected Preview verification. |
 
 Main provider implementation: `web/lib/cloudinary.ts` (server-only). These classes have different privacy, retention and deletion requirements. Never treat every stored URL as a public, independently deletable object.
 
@@ -74,7 +74,7 @@ Baseline: `main` at `97e0734141a2164364440eb5bdab02ebe5c08cab`. These are static
 
 `docs/PALESTINE_POLICY.md` classifies Cloudinary as a temporary dependency whose replacement is P0. Garage and SeaweedFS are research candidates only; no storage software, host, data center or account is approved. Read `docs/PALESTINE_MIGRATION_PLAN.md` for supplier review and owner-approval gates.
 
-Do not add a Cloudinary-specific browser-upload workaround for the Vercel 4.5 MiB request-body limit. The eventual design must be provider-neutral and must not deepen the temporary vendor coupling. The payload mismatch remains open as `HOST-VERCEL-UPLOAD-BODY-LIMIT-01` in `docs/ERROR_REGISTER.md`.
+Do not add a Cloudinary-specific browser-upload workaround for the Vercel 4.5 MiB request-body limit. The eventual durable-media design must be provider-neutral and must not deepen the temporary vendor coupling. PR #146 proposes a separate, non-persistent Whisper cap (3.75 MiB audio / 4 MiB full request); it does not solve durable media uploads. The remaining order-attachment (5 MiB) and comment-image (5 MiB) payload mismatch remains open as `HOST-VERCEL-UPLOAD-BODY-LIMIT-01` in `docs/ERROR_REGISTER.md`.
 
 A future adapter should represent an object separately from its delivery URL. Persist, at minimum: stable object key/ID and namespace; provider identity; public/private visibility; owning user/business/order/comment relationship; verified content type, byte length and checksum; creation/deletion state; retention window; and audit provenance.
 

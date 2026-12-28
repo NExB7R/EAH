@@ -82,7 +82,7 @@ export default function FeaturedList({ businesses: initial }: Props) {
       {dirty && (
         <div className={styles.dragToolbar}>
           <div className={styles.dragToolbarLeft}>
-            <span className={styles.dragDirty}>الترتيب اتغيّر — احفظ عشان يتطبق</span>
+            <span className={styles.dragDirty}>الترتيب اتغيّر، احفظ عشان يتطبق</span>
           </div>
           <div className={styles.dragToolbarRight}>
             <button
@@ -115,7 +115,9 @@ export default function FeaturedList({ businesses: initial }: Props) {
 
       <p className={styles.dragHint}>
         <SettingsIcon size={12} />
-        <span>اسحب الصفوف لإعادة ترتيب فهرس «كل المميزين» — لا يغيّر الدوران العشوائي في الرئيسية</span>
+        <span>
+          اسحب الصفوف لإعادة ترتيب فهرس «كل المميزين»، لا يغيّر الدوران العشوائي في الرئيسية
+        </span>
       </p>
 
       <div className={styles.list}>

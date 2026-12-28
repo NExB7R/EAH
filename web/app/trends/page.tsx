@@ -9,6 +9,7 @@ import AdSlot from '@/components/ad-slot'
 import { getActiveAdsForSlot } from '@/lib/data/ads'
 import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import { SITE_URL } from '@/lib/site-config'
+import { toPublicBusiness } from '@/lib/data/public-business'
 
 export const metadata: Metadata = {
   title: 'الترند',
@@ -34,7 +35,7 @@ export default async function TrendsPage({
   const publicRows = trendingResult.status === 'fulfilled' ? trendingResult.value : []
   const raw = mergeQaPreviewById(
     publicRows,
-    preview.businesses.filter((business) => business.velocity_score > 0),
+    preview.businesses.filter((business) => business.velocity_score > 0).map(toPublicBusiness),
   )
   const count = countResult.status === 'fulfilled' ? countResult.value : null
   const ads = adsResult.status === 'fulfilled' ? adsResult.value : []

@@ -35,7 +35,7 @@ function formatDate(iso: string): string {
   if (hrs < 24) return `قبل ${hrs} ساعة`
   const days = Math.floor(hrs / 24)
   if (days < 7) return `قبل ${days} يوم`
-  return d.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' })
+  return d.toLocaleDateString('ar-EG-u-nu-latn', { month: 'short', day: 'numeric' })
 }
 
 export default function CommentItem({

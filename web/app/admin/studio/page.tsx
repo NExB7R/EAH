@@ -14,7 +14,7 @@ export default async function StudioPage() {
     <div>
       <AccountPageHeader
         title="الاستوديو"
-        description="تحكم كامل في ميزات المنصة ونصوصها — من مكان واحد"
+        description="تحكم كامل في ميزات المنصة ونصوصها، من مكان واحد"
       />
 
       <div className={styles.intro}>

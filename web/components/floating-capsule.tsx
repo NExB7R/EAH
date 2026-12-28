@@ -22,15 +22,9 @@ type Props = {
   session: UserSession | null
   contactLinks: PublicContactLinks
   siteUrl: string
-  qaPreviewAvailable?: boolean
 }
 
-export default function FloatingCapsule({
-  session,
-  contactLinks,
-  siteUrl,
-  qaPreviewAvailable = false,
-}: Props) {
+export default function FloatingCapsule({ session, contactLinks, siteUrl }: Props) {
   const mounted = useMounted()
   const [scrolled, setScrolled] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -168,7 +162,6 @@ export default function FloatingCapsule({
         session={session}
         contactLinks={contactLinks}
         siteUrl={siteUrl}
-        qaPreviewAvailable={qaPreviewAvailable}
       />
     </>
   )

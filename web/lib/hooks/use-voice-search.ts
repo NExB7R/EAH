@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { isWhisperAudioWithinLimit } from '@/lib/ai/whisper-upload-policy'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Voice Search Hook (Hybrid)
@@ -181,6 +182,11 @@ export function useVoiceSearch({ onResult, onError, onPermissionDenied }: VoiceS
             return
           }
 
+          if (!isWhisperAudioWithinLimit(blob.size)) {
+            showError(sessionId, 'التسجيل حجمه كبير — جرّب تسجيل أقصر')
+            return
+          }
+
           const controller = new AbortController()
           transcriptionAbortRef.current = controller
           try {
@@ -256,7 +262,7 @@ export function useVoiceSearch({ onResult, onError, onPermissionDenied }: VoiceS
     }
 
     const recognition = new SpeechRecognition()
-    recognition.lang = 'ar-EG'
+    recognition.lang = 'ar-EG-u-nu-latn'
     recognition.continuous = false
     recognition.interimResults = false
 

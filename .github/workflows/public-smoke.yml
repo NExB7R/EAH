@@ -2,7 +2,23 @@ name: Public UI Smoke (no database)
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
+    paths:
+      - '.github/eah-public-no-db.spec.ts'
+      - '.github/workflows/public-smoke.yml'
+      - 'web/app/**'
+      - 'web/components/**'
+      - 'web/lib/**'
+      - 'web/public/**'
+      - 'web/middleware.ts'
+      - 'web/next.config.ts'
+      - 'web/proxy.ts'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - 'web/playwright.config.ts'
+      - 'web/playwright.public-smoke.config.ts'
+  pull_request:
+    branches: [main, develop]
     paths:
       - '.github/eah-public-no-db.spec.ts'
       - '.github/workflows/public-smoke.yml'

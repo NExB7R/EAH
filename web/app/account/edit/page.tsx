@@ -56,6 +56,7 @@ export default async function EditPage() {
           alias: profile.alias,
           gender: profile.gender,
           bio: profile.bio,
+          defaultArea: profile.default_area,
           avatarUrl: profile.avatar_url,
           displayNameMode,
           hideAvatar: profile.hide_avatar,

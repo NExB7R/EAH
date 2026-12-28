@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { prepareBusinessImageUpload } from '@/lib/business-image-upload'
 import { AlertIcon } from '@/components/icons'
+import { getPublicCloudinaryImageUrl } from '@/lib/cloudinary-image-url'
 import styles from './business-form.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -149,7 +150,10 @@ export default function ImageSlot({
         <>
           <div className={`${styles.imageBox} ${aspect === 'square' ? styles.imageBoxSquare : ''}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt={label} />
+            <img
+              src={getPublicCloudinaryImageUrl(url, aspect === 'square' ? 440 : 880) ?? url}
+              alt={label}
+            />
           </div>
           <button
             type="button"

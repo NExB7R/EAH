@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireSuccessfulQuery } from './query-result'
+import { getAccountPointsBalance, getAccountPointsLog } from './account-points'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { Business } from './businesses'
 import { toOrderAttachmentPreviews } from '@/lib/data/order-attachments'
@@ -84,10 +85,7 @@ async function getPublishedBusinessCards(
   }
 
   return new Map(
-    ((data ?? []) as unknown as PublicBusinessCardRow[]).map((business) => [
-      business.id,
-      business,
-    ]),
+    ((data ?? []) as unknown as PublicBusinessCardRow[]).map((business) => [business.id, business]),
   )
 }
 
@@ -105,54 +103,38 @@ export type NotificationItem = {
 export async function getAccountStats(userId: string): Promise<AccountStats> {
   const supabase = await createClient()
 
-  const [
-    favoritesResult,
-    followsResult,
-    ordersResult,
-    pointsResult,
-    unreadNotifsResult,
-  ] = await Promise.all([
-    supabase.from('favorites').select('*', { count: 'exact', head: true }).eq('user_id', userId),
-    supabase
-      .from('business_follows')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId),
-    supabase
-      .from('order_requests')
-      .select('*', { count: 'exact', head: true })
-      .eq('customer_profile_id', userId),
-    supabase
-      .from('points_log')
-      .select('balance_after')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase
-      .from('notifications')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .is('read_at', null)
-      .not('notification_type', 'in', '("system","admin","announcement")'),
-  ])
+  const [favoritesResult, followsResult, ordersResult, pointsResult, unreadNotifsResult] =
+    await Promise.all([
+      supabase.from('favorites').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+      supabase
+        .from('business_follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId),
+      supabase
+        .from('order_requests')
+        .select('*', { count: 'exact', head: true })
+        .eq('customer_profile_id', userId),
+      getAccountPointsBalance(userId, supabase),
+      supabase
+        .from('notifications')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId)
+        .is('read_at', null)
+        .not('notification_type', 'in', '("system","admin","announcement")'),
+    ])
 
   const message = 'تعذر تحميل ملخص حسابك. حاول إعادة تحميل الصفحة.'
-  for (const result of [
-    favoritesResult,
-    followsResult,
-    ordersResult,
-    unreadNotifsResult,
-  ]) {
+  for (const result of [favoritesResult, followsResult, ordersResult, unreadNotifsResult]) {
     requireSuccessfulQuery(result, message)
   }
 
-  const pointsRow = requireSuccessfulQuery(pointsResult, message)
+  const pointsBalance = pointsResult
 
   return {
     favoritesCount: favoritesResult.count ?? 0,
     followsCount: followsResult.count ?? 0,
     ordersCount: ordersResult.count ?? 0,
-    pointsBalance: pointsRow?.balance_after ?? 0,
+    pointsBalance: pointsBalance ?? 0,
     unreadNotifs: unreadNotifsResult.count ?? 0,
   }
 }
@@ -166,11 +148,7 @@ export async function getFavorites(userId: string): Promise<FavoriteItem[]> {
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
 
-  const data =
-    requireSuccessfulQuery(
-      result,
-      'تعذر تحميل المفضلة. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+  const data = requireSuccessfulQuery(result, 'تعذر تحميل المفضلة. حاول إعادة تحميل الصفحة.') ?? []
   if (data.length === 0) return []
   const businessMap = await getPublishedBusinessCards(
     data.map((row) => (row as { business_id: string }).business_id),
@@ -179,9 +157,7 @@ export async function getFavorites(userId: string): Promise<FavoriteItem[]> {
   return data.flatMap((row) => {
     const businessId = (row as { business_id: string }).business_id
     const business = businessMap.get(businessId)
-    return business
-      ? [{ id: business.id, created_at: row.created_at, business }]
-      : []
+    return business ? [{ id: business.id, created_at: row.created_at, business }] : []
   })
 }
 
@@ -195,10 +171,8 @@ export async function getFollowing(userId: string): Promise<FollowItem[]> {
     .order('created_at', { ascending: false })
 
   const data =
-    requireSuccessfulQuery(
-      result,
-      'تعذر تحميل الأنشطة التي تتابعها. حاول إعادة تحميل الصفحة.',
-    ) ?? []
+    requireSuccessfulQuery(result, 'تعذر تحميل الأنشطة التي تتابعها. حاول إعادة تحميل الصفحة.') ??
+    []
   if (data.length === 0) return []
   const businessMap = await getPublishedBusinessCards(
     data.map((row) => (row as { business_id: string }).business_id),
@@ -207,9 +181,7 @@ export async function getFollowing(userId: string): Promise<FollowItem[]> {
   return data.flatMap((row) => {
     const businessId = (row as { business_id: string }).business_id
     const business = businessMap.get(businessId)
-    return business
-      ? [{ id: business.id, created_at: row.created_at, business }]
-      : []
+    return business ? [{ id: business.id, created_at: row.created_at, business }] : []
   })
 }
 
@@ -224,8 +196,7 @@ export async function getOrders(userId: string): Promise<OrderItem[]> {
     .eq('customer_profile_id', userId)
     .order('created_at', { ascending: false })
 
-  const data =
-    requireSuccessfulQuery(result, 'تعذر تحميل طلباتك. حاول إعادة تحميل الصفحة.') ?? []
+  const data = requireSuccessfulQuery(result, 'تعذر تحميل طلباتك. حاول إعادة تحميل الصفحة.') ?? []
   if (data.length === 0) return []
 
   const privileged = createServiceClient()
@@ -260,17 +231,7 @@ export async function getOrders(userId: string): Promise<OrderItem[]> {
 // ─── Points ───
 export async function getPointsLog(userId: string, limit = 50): Promise<PointLogItem[]> {
   const supabase = await createClient()
-  const result = await supabase
-    .from('points_log')
-    .select('id, delta, reason, balance_after, created_at')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(limit)
-
-  return (requireSuccessfulQuery(
-    result,
-    'تعذر تحميل سجل النقاط. حاول إعادة تحميل الصفحة.',
-  ) ?? []) as PointLogItem[]
+  return getAccountPointsLog(userId, supabase, limit)
 }
 
 // ─── Notifications ───
@@ -283,10 +244,8 @@ export async function getNotifications(userId: string, limit = 50): Promise<Noti
     .order('created_at', { ascending: false })
     .limit(limit)
 
-  return (requireSuccessfulQuery(
-    result,
-    'تعذر تحميل إشعاراتك. حاول إعادة تحميل الصفحة.',
-  ) ?? []) as NotificationItem[]
+  return (requireSuccessfulQuery(result, 'تعذر تحميل إشعاراتك. حاول إعادة تحميل الصفحة.') ??
+    []) as NotificationItem[]
 }
 
 // ─── Profile (Full) — عبر RPC (SECURITY DEFINER) ───
@@ -356,7 +315,6 @@ export async function getFullProfile(_userId: string): Promise<FullProfile | nul
 export async function getFavoriteIds(userId: string): Promise<Set<string>> {
   const supabase = await createClient()
   const result = await supabase.from('favorites').select('business_id').eq('user_id', userId)
-  const data =
-    requireSuccessfulQuery(result, 'تعذر تحميل المفضلة. حاول إعادة تحميل الصفحة.') ?? []
+  const data = requireSuccessfulQuery(result, 'تعذر تحميل المفضلة. حاول إعادة تحميل الصفحة.') ?? []
   return new Set(data.map((r) => r.business_id as string))
 }

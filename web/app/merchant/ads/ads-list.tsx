@@ -33,7 +33,7 @@ function formatDate(iso: string | null): string {
   if (!iso) return '—'
   const date = new Date(iso)
   if (!Number.isFinite(date.getTime())) return '—'
-  return date.toLocaleString('ar-EG', {
+  return date.toLocaleString('ar-EG-u-nu-latn', {
     timeZone: 'Africa/Cairo',
     year: 'numeric',
     month: 'short',
@@ -139,7 +139,11 @@ export default function AdsList({ ads, businessName }: Props) {
         ))}
       </div>
 
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
 
       {filtered.length === 0 ? (
         <p className={styles.emptyFiltered}>مفيش إعلانات في الحالة دي</p>
@@ -177,7 +181,12 @@ export default function AdsList({ ads, businessName }: Props) {
 
                 {imageUrl ? (
                   <p className={styles.cardMeta}>
-                    <a href={imageUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                    <a
+                      href={imageUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.link}
+                    >
                       عرض صورة الإعلان
                     </a>
                   </p>
@@ -189,7 +198,12 @@ export default function AdsList({ ads, businessName }: Props) {
 
                 {destinationUrl ? (
                   <p className={styles.cardMeta}>
-                    <a href={destinationUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                    <a
+                      href={destinationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.link}
+                    >
                       فتح رابط الوجهة
                     </a>
                   </p>

@@ -42,7 +42,12 @@ export default function OverviewPanel({ biz }: { biz: AdminBusiness }) {
       )}
 
       <section className={styles.overviewStats}>
-        <StatCard icon={ShieldCheckIcon} label="نقاط المشاركة" value={biz.trust_score} tone="teal" />
+        <StatCard
+          icon={ShieldCheckIcon}
+          label="نقاط المشاركة"
+          value={biz.trust_score}
+          tone="teal"
+        />
         <StatCard
           icon={StarIcon}
           label="التقييم"
@@ -75,7 +80,7 @@ export default function OverviewPanel({ biz }: { biz: AdminBusiness }) {
 
       <Panel title={`جهات الاتصال (${biz.contacts.length})`}>
         {biz.contacts.length === 0 ? (
-          <p className={styles.muted}>لا يوجد — أضفها من تبويب التعديل</p>
+          <p className={styles.muted}>لا يوجد، أضفها من تبويب التعديل</p>
         ) : (
           <ul className={styles.contactList}>
             {biz.contacts.map((c, i) => (
@@ -119,7 +124,7 @@ export default function OverviewPanel({ biz }: { biz: AdminBusiness }) {
           <div className={styles.dangerHead}>
             <h3 className={styles.dangerTitle}>منطقة الخطر</h3>
             <p className={styles.dangerText}>
-              حذف النشاط نهائياً — لا يمكن التراجع. كل البيانات (تقييمات، طلبات، فروع) هتتمسح.
+              حذف النشاط نهائياً، لا يمكن التراجع. كل البيانات (تقييمات، طلبات، فروع) هتتمسح.
             </p>
           </div>
           <DeleteBusinessButton id={biz.id} name={biz.name} />

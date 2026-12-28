@@ -104,12 +104,12 @@ try {
   const rlsJob = workflow.split('  rls-tests:')[1]?.split('  database-tests-not-configured:')[0] ?? '';
   if (
     !rlsJob.includes("github.event_name == 'workflow_dispatch'") ||
-    !rlsJob.includes("github.ref == 'refs/heads/main'") ||
+    !rlsJob.includes("github.ref == 'refs/heads/develop'") ||
     rlsJob.includes("github.event_name == 'push'") ||
     !rlsJob.includes('environment:') ||
     !rlsJob.includes('name: eah-qa-ddl')
   ) {
-    throw new Error('The RLS DDL job must be manual-only on main and use the eah-qa-ddl environment.');
+    throw new Error('The RLS DDL job must be manual-only on develop and use the eah-qa-ddl environment.');
   }
   for (const input of dispatchInputs) {
     if (!rlsJob.includes('inputs.' + input + ' == true')) {
@@ -178,6 +178,9 @@ try {
     'anon has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'authenticated has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects',
+    'service_role receives DML only on future public tables',
+    'postgres public sequence defaults grant no privileges to browser roles or PUBLIC',
+    'service_role receives only USAGE, SELECT and UPDATE on future public sequences',
     'supabase_admin owns no public relations or functions',
   ];
   for (const requirement of requiredCatalogAssertions) {
@@ -185,14 +188,85 @@ try {
       throw new Error('A required catalog regression assertion is missing: ' + requirement);
     }
   }
+  const rpcBoundaryTests = readFileSync(
+    path.join(testDirectory, 'security-definer-rpc-boundaries.test.sql'),
+    'utf8',
+  );
+  if (!rpcBoundaryTests.includes('start_chat locks the eligible business row before creating a chat')) {
+    throw new Error('The SECURITY DEFINER boundary suite must assert the start_chat business-row lock.');
+  }
 
-  if (!/SELECT plan\(111\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
-    throw new Error('The 111-assertion catalog-only regression suite has an unexpected plan, order/media assertions, or transaction ending.');
+
+  if (!/SELECT plan\(114\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
+    throw new Error('The 114-assertion catalog-only regression suite has an unexpected plan, order/media/ACL assertions, or transaction ending.');
   }
 
   const orderMigration = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
-  if (!workflow.includes(orderMigration)) {
-    throw new Error('The validated server-only order migration is missing from the manual QA migration sequence.');
+  const chatLockMigration = 'web/supabase/migrations/20261224120000_lock_business_parent_during_chat_creation.sql';
+  const orderMigrationFile = path.join(repositoryRoot, orderMigration);
+  const schemaBaselinePath = path.join(repositoryRoot, 'web/supabase/qa-baseline/manifest.json');
+  const migrationRunnerPath = path.join(scriptDirectory, 'verify-qa-schema-baseline.mjs');
+
+  try {
+    readFileSync(orderMigrationFile, 'utf8');
+  } catch {
+    throw new Error('The validated server-only order migration is missing from the repository.');
+  }
+
+  const chatLockMigrationFile = path.join(repositoryRoot, chatLockMigration);
+  let chatLockSource;
+  try {
+    chatLockSource = readFileSync(chatLockMigrationFile, 'utf8');
+  } catch {
+    throw new Error('The chat parent-row lock migration is missing from the repository.');
+  }
+  if (
+    !chatLockSource.includes('v_locked_business_id') ||
+    !chatLockSource.includes('FOR SHARE')
+  ) {
+    throw new Error('The chat parent-row lock migration must lock the eligible business row.');
+  }
+
+  const migrationRunner = readFileSync(migrationRunnerPath, 'utf8');
+  if (
+    !migrationRunner.includes("migrations: manifest.migration_files") ||
+    !migrationRunner.includes("process.argv.includes('--apply-migrations')") ||
+    !migrationRunner.includes(chatLockMigration) ||
+    !migrationRunner.includes('export function applyQaSchema') ||
+    !migrationRunner.includes("process.argv.includes('--apply-schema')")
+  ) {
+    throw new Error('The QA runner must apply the verified schema file and only the pinned manifest migration inventory.');
+  }
+
+  const schemaStep = workflow.indexOf('Apply canonical QA schema from the verified manifest');
+  const schemaCommand = workflow.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-schema');
+  const migrationStep = workflow.indexOf('Apply pinned QA migrations from the verified manifest');
+  const migrationCommand = workflow.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-migrations');
+  const pgtapStep = workflow.indexOf('Enable pgTAP on test database');
+  const verifierStep = workflow.indexOf('node scripts/verify-qa-schema-baseline.mjs');
+
+  if (
+    verifierStep < 0 ||
+    schemaStep <= verifierStep ||
+    schemaCommand <= schemaStep ||
+    migrationStep <= schemaCommand ||
+    migrationCommand <= migrationStep ||
+    pgtapStep <= migrationCommand
+  ) {
+    throw new Error('The QA workflow must verify first, apply schema, apply pinned migrations, then enable pgTAP.');
+  }
+
+  const schemaBaseline = JSON.parse(readFileSync(schemaBaselinePath, 'utf8'));
+  if (schemaBaseline.status === 'VERIFIED') {
+    const requiredMigrations = [orderMigration, chatLockMigration];
+    if (!Array.isArray(schemaBaseline.migration_files) ||
+      requiredMigrations.some((requiredPath) =>
+        !schemaBaseline.migration_files.some((migration) => migration.path === requiredPath)
+      )) {
+      throw new Error('A required order/chat security migration is missing from the verified QA baseline inventory.');
+    }
+  } else if (schemaBaseline.status !== 'NOT_READY') {
+    throw new Error('The QA schema baseline must remain NOT_READY until its evidence is independently verified.');
   }
 
   process.stdout.write(

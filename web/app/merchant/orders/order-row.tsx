@@ -1,7 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { CheckCircleIcon, AlertIcon, PhoneIcon, WhatsAppIcon, ClockIcon, ShieldCheckIcon } from '@/components/icons'
+import {
+  CheckCircleIcon,
+  AlertIcon,
+  PhoneIcon,
+  WhatsAppIcon,
+  ClockIcon,
+  ShieldCheckIcon,
+} from '@/components/icons'
 import { updateOrderStatus } from './actions'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 import { getPreferredScrollBehavior } from '@/lib/utils/motion'
@@ -137,7 +144,7 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
     }
   }, [isHighlighted])
 
-  const date = new Date(order.created_at).toLocaleString('ar-EG', {
+  const date = new Date(order.created_at).toLocaleString('ar-EG-u-nu-latn', {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',
@@ -193,20 +200,28 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
         <p className={styles.customerName}>{order.customer_name ?? '—'}</p>
         <div className={styles.buyerSignals} aria-label="معلومات مرتبطة بالحساب في هذا الطلب">
           {!order.buyerAccountLinked ? (
-            <span className={styles.buyerSignalNeutral}>طلب ضيف — لا يوجد حساب EAH مرتبط</span>
+            <span className={styles.buyerSignalNeutral}>طلب ضيف، لا يوجد حساب EAH مرتبط</span>
           ) : (
             <>
-              <span className={order.buyerPhoneVerified === true ? `${styles.buyerSignal} ${styles.buyerSignalVerified}` : `${styles.buyerSignal} ${styles.buyerSignalNeutral}`}>
+              <span
+                className={
+                  order.buyerPhoneVerified === true
+                    ? `${styles.buyerSignal} ${styles.buyerSignalVerified}`
+                    : `${styles.buyerSignal} ${styles.buyerSignalNeutral}`
+                }
+              >
                 {order.buyerPhoneVerified === true && <ShieldCheckIcon size={12} />}
                 {order.buyerPhoneVerified === null
                   ? 'تعذّر التحقق من حالة الهاتف مؤقتًا'
-                  : order.buyerPhoneVerified ? 'الهاتف موثّق' : 'الهاتف لم يتم توثيقه'}
+                  : order.buyerPhoneVerified
+                    ? 'الهاتف موثّق'
+                    : 'الهاتف لم يتم توثيقه'}
               </span>
               <span className={styles.buyerSignalNeutral}>
                 {order.buyerCompletedOrders === null
                   ? 'تعذّر تحميل سجل الطلبات مؤقتًا'
                   : order.buyerCompletedOrders > 0
-                    ? `${order.buyerCompletedOrders.toLocaleString('ar-EG')} طلب مكتمل على EAH`
+                    ? `${order.buyerCompletedOrders.toLocaleString('ar-EG-u-nu-latn')} طلب مكتمل على EAH`
                     : 'لا يوجد سجل طلبات مكتملة كافٍ بعد'}
               </span>
             </>

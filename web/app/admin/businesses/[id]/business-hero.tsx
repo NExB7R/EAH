@@ -67,7 +67,7 @@ export default function BusinessHero({
               <ExternalLinkIcon size={10} />
             </Link>
           ) : (
-            <span className={styles.heroSlug} aria-label="معرّف النشاط — الصفحة العامة غير منشورة">
+            <span className={styles.heroSlug} aria-label="معرّف النشاط، الصفحة العامة غير منشورة">
               {biz.slug}
             </span>
           )}

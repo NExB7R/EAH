@@ -13,7 +13,7 @@ export default function DeleteBusinessButton({ id, name }: { id: string; name: s
 
   const handleDelete = () => {
     if (!confirm(`حذف "${name}" نهائياً؟ مفيش رجوع!`)) return
-    if (!confirm('تأكيد أخير — كل البيانات (تقييمات، طلبات، صور) هتتمسح.')) return
+    if (!confirm('تأكيد أخير، كل البيانات (تقييمات، طلبات، صور) هتتمسح.')) return
     startTransition(async () => {
       const res = await deleteBusiness(id)
       if (res.ok) {

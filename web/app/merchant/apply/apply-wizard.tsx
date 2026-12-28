@@ -188,7 +188,7 @@ export default function ApplyWizard({ areas }: Props) {
                 className={styles.input}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="مثال: كشري التحرير — شبين"
+                placeholder="مثال: كشري التحرير، شبين"
                 maxLength={80}
               />
             </label>
@@ -232,7 +232,7 @@ export default function ApplyWizard({ areas }: Props) {
                 className={styles.textarea}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="اكتب عن النشاط — إيه اللي بيقدمه، وإيه اللي يميزه..."
+                placeholder="اكتب عن النشاط، إيه اللي بيقدمه، وإيه اللي يميزه..."
                 maxLength={500}
                 rows={4}
               />
@@ -270,7 +270,9 @@ export default function ApplyWizard({ areas }: Props) {
                     onChange={(e) =>
                       setPhoneNumbers((current) =>
                         current.map((value, itemIndex) =>
-                          itemIndex === index ? e.target.value.replace(/\D/g, '').slice(0, 11) : value,
+                          itemIndex === index
+                            ? e.target.value.replace(/\D/g, '').slice(0, 11)
+                            : value,
                         ),
                       )
                     }
@@ -287,7 +289,9 @@ export default function ApplyWizard({ areas }: Props) {
                       type="button"
                       className={styles.removeNumber}
                       onClick={() =>
-                        setPhoneNumbers((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                        setPhoneNumbers((current) =>
+                          current.filter((_, itemIndex) => itemIndex !== index),
+                        )
                       }
                       aria-label="حذف رقم الاتصال"
                     >
@@ -310,7 +314,7 @@ export default function ApplyWizard({ areas }: Props) {
             <div className={styles.contactGroup}>
               <div className={styles.contactGroupHeader}>
                 <span className={styles.label}>أرقام واتساب</span>
-                <span className={styles.contactHint}>اختياري — لا يعني قبول طلبات واتساب</span>
+                <span className={styles.contactHint}>اختياري، لا يعني قبول طلبات واتساب</span>
               </div>
               {whatsappNumbers.map((number, index) => (
                 <div className={styles.contactRow} key={`whatsapp-${index}`}>
@@ -320,7 +324,9 @@ export default function ApplyWizard({ areas }: Props) {
                     onChange={(e) =>
                       setWhatsappNumbers((current) =>
                         current.map((value, itemIndex) =>
-                          itemIndex === index ? e.target.value.replace(/\D/g, '').slice(0, 11) : value,
+                          itemIndex === index
+                            ? e.target.value.replace(/\D/g, '').slice(0, 11)
+                            : value,
                         ),
                       )
                     }
@@ -334,7 +340,9 @@ export default function ApplyWizard({ areas }: Props) {
                     type="button"
                     className={styles.removeNumber}
                     onClick={() =>
-                      setWhatsappNumbers((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                      setWhatsappNumbers((current) =>
+                        current.filter((_, itemIndex) => itemIndex !== index),
+                      )
                     }
                     aria-label="حذف رقم واتساب"
                   >
@@ -431,12 +439,22 @@ export default function ApplyWizard({ areas }: Props) {
               </div>
               <div className={styles.summaryRow}>
                 <span className={styles.summaryLabel}>الموبايل</span>
-                <span className={styles.summaryValue}>{phoneNumbers.map((value) => value.trim()).filter(Boolean).join('، ')}</span>
+                <span className={styles.summaryValue}>
+                  {phoneNumbers
+                    .map((value) => value.trim())
+                    .filter(Boolean)
+                    .join('، ')}
+                </span>
               </div>
               {whatsappNumbers.some((value) => value.trim()) && (
                 <div className={styles.summaryRow}>
                   <span className={styles.summaryLabel}>واتساب</span>
-                  <span className={styles.summaryValue}>{whatsappNumbers.map((value) => value.trim()).filter(Boolean).join('، ')}</span>
+                  <span className={styles.summaryValue}>
+                    {whatsappNumbers
+                      .map((value) => value.trim())
+                      .filter(Boolean)
+                      .join('، ')}
+                  </span>
                 </div>
               )}
               <div className={styles.summaryRow}>
@@ -459,7 +477,7 @@ export default function ApplyWizard({ areas }: Props) {
               </span>
             </label>
 
-            <div className={styles.freeNote}>🎁 اشتراكك الأساسي مجاني للأبد — بدون رسوم</div>
+            <div className={styles.freeNote}>🎁 اشتراكك الأساسي مجاني للأبد، بدون رسوم</div>
           </>
         )}
 

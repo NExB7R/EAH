@@ -30,7 +30,7 @@ export default function AboutFreeApp() {
         </h2>
 
         <p className={styles.lead}>
-          تخيّل: اسم نشاطك قدام المستخدم. يشوف منيو، يتواصل معاك، ويطلب في ثانية. كل حاجة عندك — بدون
+          تخيّل: اسم نشاطك قدام المستخدم. يشوف منيو، يتواصل معاك، ويطلب في ثانية. كل حاجة عندك، بدون
           رغي، بدون وسطاء.
         </p>
 
@@ -40,7 +40,7 @@ export default function AboutFreeApp() {
               <StoreIcon size={24} />
             </span>
             <h3 className={styles.cardTitle}>صفحتك باسمك</h3>
-            <p className={styles.cardText}>صورة، وصف، منيو، فروع، أوقات — كلها على تطبيقك الخاص.</p>
+            <p className={styles.cardText}>صورة، وصف، منيو، فروع، أوقات، كلها على تطبيقك الخاص.</p>
           </div>
 
           <div className={styles.card}>
@@ -49,7 +49,7 @@ export default function AboutFreeApp() {
             </span>
             <h3 className={styles.cardTitle}>طلبات كاملة في ثانية</h3>
             <p className={styles.cardText}>
-              اسم، رقم، عنوان، أصناف، ملاحظات — كله يوصلك جاهز على واتساب.
+              اسم، رقم، عنوان، أصناف، ملاحظات، كله يوصلك جاهز على واتساب.
             </p>
           </div>
 
@@ -58,14 +58,14 @@ export default function AboutFreeApp() {
               <InstallIcon size={24} />
             </span>
             <h3 className={styles.cardTitle}>ثبّته على موبايلك</h3>
-            <p className={styles.cardText}>تطبيق ويب — يشتغل دون الحاجة إلى متجر التطبيقات.</p>
+            <p className={styles.cardText}>تطبيق ويب، يشتغل دون الحاجة إلى متجر التطبيقات.</p>
           </div>
         </div>
 
         <ul className={styles.benefits}>
           <li>
             <CheckCircleIcon size={16} />
-            <span>مجاناً للأبد — من غير بطاقة</span>
+            <span>مجاناً للأبد، من غير بطاقة</span>
           </li>
           <li>
             <CheckCircleIcon size={16} />
@@ -73,7 +73,7 @@ export default function AboutFreeApp() {
           </li>
           <li>
             <CheckCircleIcon size={16} />
-            <span>ترقيات اختيارية — تفضل صاحب القرار</span>
+            <span>ترقيات اختيارية، تفضل صاحب القرار</span>
           </li>
         </ul>
 

@@ -5,7 +5,7 @@ import type { SectionTone } from './section-title'
 import type { CardTone } from './business-card'
 import { TargetIcon } from './icons'
 import LoadMoreGrid from './load-more'
-import type { Business } from '@/lib/data'
+import type { PublicBusiness } from '@/lib/data'
 import styles from './section-layout.module.css'
 
 type IconComp = ComponentType<{ size?: number; className?: string }>
@@ -15,7 +15,7 @@ type Props = {
   title: string
   Icon: IconComp
   tone: SectionTone
-  businesses: Business[]
+  businesses: PublicBusiness[]
   pageSize?: number
   unavailable?: boolean
   emptyTitle?: string

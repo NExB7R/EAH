@@ -37,7 +37,7 @@ export default function SecondaryHero({
 }: Props) {
   return (
     <>
-      <PageHeader showBack={false} logoSize="md" compact={compact}>
+      <PageHeader showBack={false} logoSize="sm" compact={compact}>
         {children}
       </PageHeader>
 

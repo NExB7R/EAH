@@ -25,7 +25,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid var(--purple-2-18);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-16);
   color: var(--text-primary);
   background:
@@ -115,7 +115,7 @@
 
 .customGroup {
   padding-top: 10px;
-  border-top: 1px solid var(--border-purple-soft);
+  border-top: 1px solid var(--gold-line);
 }
 
 .groupHeading {

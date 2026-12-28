@@ -23,7 +23,11 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'الباقات',
   description: 'قارن أسعار ومدد ومزايا باقات EAH للأنشطة المحلية.',
-  ...buildPublicPageSocialMetadata('/pricing', 'الباقات', 'قارن أسعار ومدد ومزايا باقات EAH للأنشطة المحلية.'),
+  ...buildPublicPageSocialMetadata(
+    '/pricing',
+    'الباقات',
+    'قارن أسعار ومدد ومزايا باقات EAH للأنشطة المحلية.',
+  ),
 }
 
 export default async function PricingPage() {
@@ -132,9 +136,9 @@ export default async function PricingPage() {
             <p className={styles.noteText}>
               لا توجد عمولة على الطلبات أو مدفوعات تلقائية بعد التجربة. تظل صفحة النشاط وبياناته
               ومؤشرات الأداء الأساسية متاحة مجانًا. التحليلات المتقدمة والتقارير تحتاج باقة تتضمنها.
-              التوثيق قرار مستقل بعد مراجعة الأدمن؛ الاشتراك لا يمنح شارة «موثّق» تلقائيًا.
-              و«فلسطين في القلب» جزء من هوية EAH؛ أي مبادرة دعم مالي سنعلن تفاصيلها ونسبها بعد
-              اعتماد آلية موثقة ونشر ما يثبت التحويل والجهة المستفيدة.
+              التوثيق قرار مستقل بعد مراجعة الأدمن؛ الاشتراك لا يمنح شارة «موثّق» تلقائيًا. و«فلسطين
+              في القلب» جزء من هوية EAH؛ أي مبادرة دعم مالي سنعلن تفاصيلها ونسبها بعد اعتماد آلية
+              موثقة ونشر ما يثبت التحويل والجهة المستفيدة.
             </p>
           </div>
         </div>
@@ -156,7 +160,7 @@ export default async function PricingPage() {
           <>
             <Link href="/merchant/apply" className={styles.ctaBtn}>
               <CrownGoldIcon size={20} />
-              <span>سجّل نشاطك — ثم اختار الباقة المناسبة</span>
+              <span>سجّل نشاطك، ثم اختار الباقة المناسبة</span>
             </Link>
             <Link href="/advertise" className={styles.ctaSecondary}>
               <span>أو أعلن معانا ←</span>
@@ -166,7 +170,7 @@ export default async function PricingPage() {
           <>
             <Link href="/auth?next=/merchant/apply" className={styles.ctaBtn}>
               <CrownGoldIcon size={20} />
-              <span>سجّل حسابك — وابدأ تسجيل نشاطك</span>
+              <span>سجّل حسابك، وابدأ تسجيل نشاطك</span>
             </Link>
             <Link href="/advertise" className={styles.ctaSecondary}>
               <span>أو أعلن معانا ←</span>

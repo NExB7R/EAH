@@ -21,8 +21,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .icon {
@@ -78,7 +84,7 @@
   min-height: 44px;
   padding: 10px 22px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, #9D4EDD, #C77DFF);
+  background: linear-gradient(135deg, #9d4edd, #c77dff);
   color: #fff;
   border: none;
   font-family: var(--font-body);
@@ -86,7 +92,9 @@
   font-weight: 900;
   cursor: pointer;
   box-shadow: 0 4px 18px rgba(157, 78, 221, 0.35);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .btnPrimary:hover {
@@ -103,16 +111,18 @@
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--text-secondary);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 800;
   text-decoration: none;
-  transition: border-color 180ms ease, color 180ms ease;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease;
 }
 
 .btnSecondary:hover {
-  border-color: var(--purple-2-50);
+  border-color: var(--gold-line);
   color: var(--purple-light);
 }
 

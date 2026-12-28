@@ -136,7 +136,7 @@ export default function OrderSettingsCard({ settings, status }: Props) {
             </li>
             <li>
               <AlertIcon size={13} />
-              <span>المتأخر ينقص تقييمك — اقفل مؤقتاً لو مش متاح (بدون عقوبة)</span>
+              <span>المتأخر ينقص تقييمك، اقفل مؤقتاً لو مش متاح (بدون عقوبة)</span>
             </li>
           </ul>
         </>
@@ -150,7 +150,8 @@ export default function OrderSettingsCard({ settings, status }: Props) {
             <p>{settings.suspension_reason ?? 'بسبب ردود متأخرة'}</p>
             {settings.suspended_until && (
               <p className={styles.noticeHint}>
-                هيرجع تلقائياً: {new Date(settings.suspended_until).toLocaleString('ar-EG')}
+                هيرجع تلقائياً:{' '}
+                {new Date(settings.suspended_until).toLocaleString('ar-EG-u-nu-latn')}
               </p>
             )}
           </div>
@@ -178,7 +179,7 @@ export default function OrderSettingsCard({ settings, status }: Props) {
             </li>
             <li>
               <CrownGoldIcon size={13} />
-              <span>مش متاح؟ اقفل الاستلام مؤقتاً — بدون عقوبة</span>
+              <span>مش متاح؟ اقفل الاستلام مؤقتاً، بدون عقوبة</span>
             </li>
           </ul>
         </div>
@@ -255,7 +256,7 @@ export default function OrderSettingsCard({ settings, status }: Props) {
 
       {status === 'offline' && settings.offline_until && (
         <p className={styles.offlineHint}>
-          هيرجع تلقائياً: {new Date(settings.offline_until).toLocaleString('ar-EG')}
+          هيرجع تلقائياً: {new Date(settings.offline_until).toLocaleString('ar-EG-u-nu-latn')}
         </p>
       )}
 

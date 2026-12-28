@@ -10,7 +10,7 @@ import { markOwnNotificationRead } from './actions'
 import styles from './notifications.module.css'
 
 function formatDate(value: string): string {
-  return new Date(value).toLocaleString('ar-EG', {
+  return new Date(value).toLocaleString('ar-EG-u-nu-latn', {
     timeZone: 'Africa/Cairo',
     year: 'numeric',
     month: 'short',
@@ -50,7 +50,7 @@ export default function InboxList({ initialItems }: { initialItems: Notification
         )
         router.refresh()
       } catch {
-        setError('تعذر تحديث الإشعار — حاول تاني')
+        setError('تعذر تحديث الإشعار، حاول تاني')
       } finally {
         setPendingId(null)
       }

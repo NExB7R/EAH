@@ -19,13 +19,7 @@ import styles from './wizard.module.css'
 // ═══════════════════════════════════════════════════════════
 
 export type ContactKind =
-  | 'phone'
-  | 'whatsapp'
-  | 'complaints'
-  | 'manager'
-  | 'shift_morning'
-  | 'shift_evening'
-  | 'additional'
+  'phone' | 'whatsapp' | 'complaints' | 'manager' | 'shift_morning' | 'shift_evening' | 'additional'
 
 export type Contact = {
   tempId: string
@@ -236,10 +230,10 @@ export default function NewBusinessWizard({
         router.push(`/admin/businesses/${res.id}?tab=edit&from=create`)
         router.refresh()
       } else {
-        setSubmitError(res.ok ? 'النشاط اتعمل لكن تعذر فتح صفحته — افتح قائمة الأنشطة' : res.error)
+        setSubmitError(res.ok ? 'النشاط اتعمل لكن تعذر فتح صفحته، افتح قائمة الأنشطة' : res.error)
       }
     } catch {
-      setSubmitError('حدث خطأ غير متوقع — حاول تاني')
+      setSubmitError('حدث خطأ غير متوقع، حاول تاني')
     } finally {
       setSubmitting(false)
     }
@@ -299,13 +293,15 @@ export default function NewBusinessWizard({
               update={update}
             />
           )}
-          {step === 3 && <ReviewStep
-            data={data}
-            owners={ownerSelectionAvailable ? owners : []}
-            ownerLoadError={ownerLoadError}
-            ownerLinkAvailable={ownerSelectionAvailable}
-            goTo={jumpTo}
-          />}
+          {step === 3 && (
+            <ReviewStep
+              data={data}
+              owners={ownerSelectionAvailable ? owners : []}
+              ownerLoadError={ownerLoadError}
+              ownerLinkAvailable={ownerSelectionAvailable}
+              goTo={jumpTo}
+            />
+          )}
         </div>
 
         {submitError && (

@@ -4,7 +4,8 @@ import { createPublicClient } from '@/lib/supabase/public'
 import { createServiceClient } from '@/lib/supabase/service'
 import { toPublicReviewer } from '@/lib/profile/public-reviewer'
 import { requireSuccessfulQuery } from './query-result'
-import { isBusinessOpen, isOpenNow, type Business, type WorkingHours } from './businesses'
+import { isBusinessOpen, isOpenNow, type Business, type PublicBusiness, type WorkingHours } from './businesses'
+import { toPublicBusiness } from './public-business'
 import { getWhatsAppDestinationBusinessIds } from './contact-availability'
 import { getInAppOrderAvailableBusinessIds } from './in-app-order-availability'
 import { toInAppOrderCandidate } from './in-app-order-availability-core'
@@ -27,7 +28,7 @@ import {
 async function normalizeBusinessRows(
   data: unknown[] | null,
   supabase: ReturnType<typeof createServiceClient>,
-): Promise<Business[]> {
+): Promise<PublicBusiness[]> {
   if (!data || data.length === 0) return []
   const rows = data.map((row) => ({ ...(row as Record<string, unknown>) }))
   const ids = rows.map((row) => String(row.id ?? ''))
@@ -65,9 +66,7 @@ async function normalizeBusinessRows(
       is_open: typeof raw.is_open === 'boolean' ? raw.is_open : null,
     })
     delete raw.business_locations
-    // Do not leak the internal owner profile ID through public detail/similar-business payloads.
-    delete raw.owner_profile_id
-    return {
+    return toPublicBusiness({
       ...(raw as unknown as Business),
       location,
       is_open: isOpen,
@@ -77,7 +76,7 @@ async function normalizeBusinessRows(
       accepts_whatsapp_orders: acceptsWhatsApp,
       accepts_online_orders: Boolean(raw.accepts_online_orders),
       orders_enabled: acceptsOrders,
-    }
+    })
   })
 }
 
@@ -128,7 +127,7 @@ export function computeIsOpenNow(
 }
 
 export type BusinessDetail = {
-  business: Omit<Business, 'owner_profile_id'>
+  business: PublicBusiness
   contacts: PublicContactMethod[]
   contactOptions: ContactOption[]
   media: MediaItem[]
@@ -138,7 +137,6 @@ export type BusinessDetail = {
   logo: MediaItem | null
   cover: MediaItem | null
   notice: BusinessNoticeData | null
-  openNowOverride: boolean | null
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -243,10 +241,8 @@ async function readBusinessDetail(
       configuredWhatsAppIds,
     )
     delete rawBiz.business_locations
-    // Owner IDs are private linkage data; return only the derived availability flag.
-    delete rawBiz.owner_profile_id
-    const business = {
-      ...(rawBiz as unknown as Omit<Business, 'owner_profile_id'>),
+    const business = toPublicBusiness({
+      ...(rawBiz as unknown as Business),
       location,
       is_open: isBusinessOpen({
         working_hours: (rawBiz.working_hours as WorkingHours | null) ?? null,
@@ -260,7 +256,7 @@ async function readBusinessDetail(
       accepts_whatsapp_orders: acceptsWhatsApp,
       accepts_online_orders: Boolean(rawBiz.accepts_online_orders),
       orders_enabled: acceptsOrders,
-    }
+    })
 
     const noticeText = ((rawBiz.important_notice as string | null) ?? '').trim()
     const noticeExpiresAt = (rawBiz.notice_expires_at as string | null) ?? null
@@ -269,7 +265,6 @@ async function readBusinessDetail(
       noticeSeverityRaw === 'warning' || noticeSeverityRaw === 'critical'
         ? noticeSeverityRaw
         : 'info'
-    const openNowOverride = (rawBiz.open_now_override as boolean | null) ?? null
     const noticeExpired = noticeExpiresAt !== null && new Date(noticeExpiresAt) <= new Date()
     const notice: BusinessNoticeData | null =
       noticeText && !noticeExpired
@@ -375,7 +370,6 @@ async function readBusinessDetail(
       logo,
       cover,
       notice,
-      openNowOverride,
     }
 
     return isQaFixture ? makeQaPreviewDetailReadOnly(detail) : detail
@@ -384,7 +378,7 @@ async function readBusinessDetail(
 export const getBusinessDetail = unstable_cache(
   async (slug: string): Promise<BusinessDetail | null> =>
     readBusinessDetail(slug, shouldIncludeQaFixturesInLocalDemo()),
-  ['business-detail-v9', QA_DISCOVERY_CACHE_VARIANT],
+  ['business-detail-v10', QA_DISCOVERY_CACHE_VARIANT],
   { revalidate: 60, tags: ['businesses'] },
 )
 
@@ -543,7 +537,7 @@ export async function getUserReview(businessId: string, userId: string) {
 // ═══════════════════════════════════════════════════════════
 
 export const getSimilarBusinesses = unstable_cache(
-  async (businessId: string, businessType: string, limit = 8): Promise<Business[]> => {
+  async (businessId: string, businessType: string, limit = 8): Promise<PublicBusiness[]> => {
     const supabase = createServiceClient()
     const result = await supabase
       .from('businesses')
@@ -580,7 +574,7 @@ export const getSimilarBusinesses = unstable_cache(
       ) ?? []
     return await normalizeBusinessRows(data, supabase)
   },
-  ['business-similar-v5'],
+  ['business-similar-v6'],
   { revalidate: 60, tags: ['businesses'] },
 )
 

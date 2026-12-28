@@ -31,7 +31,7 @@ export default function BasicsSection() {
     ctx.business.business_type_status === 'approved'
       ? 'معتمد'
       : ctx.business.business_type_status === 'rejected'
-        ? 'مرفوض — عدّل الاسم وأرسله للمراجعة'
+        ? 'مرفوض، عدّل الاسم وأرسله للمراجعة'
         : ctx.business.business_type_status === 'pending'
           ? 'بانتظار مراجعة الإدارة'
           : 'لا يوجد اسم مخصص'

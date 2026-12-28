@@ -53,9 +53,7 @@ export default function ReviewStep({
   ownerLinkAvailable,
   goTo,
 }: Props) {
-  const owner = ownerLinkAvailable
-    ? owners.find((o) => o.id === data.owner_user_id)
-    : undefined
+  const owner = ownerLinkAvailable ? owners.find((o) => o.id === data.owner_user_id) : undefined
   const needsTypeApproval =
     data.business_type === 'misc' && data.custom_business_type.trim().length > 0
   const hasWhatsAppContact = data.contacts.some(
@@ -63,8 +61,8 @@ export default function ReviewStep({
   )
   const onlineOrdersEnabled = data.accepts_online_orders
   const publishStatus = needsTypeApproval
-    ? 'هيتحفظ كمسودة — النوع المخصص قيد المراجعة'
-    : 'هيتحفظ كمسودة — جاهز للتحرير والنشر'
+    ? 'هيتحفظ كمسودة، النوع المخصص قيد المراجعة'
+    : 'هيتحفظ كمسودة، جاهز للتحرير والنشر'
   const draftSummary = ownerLoadError
     ? 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط؛ تعذر التحقق من حسابات الربط، ويمكن إعادة المحاولة قبل ربط أي حساب.'
     : !ownerLinkAvailable
@@ -84,7 +82,8 @@ export default function ReviewStep({
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>مراجعة نهائية</h2>
         <p className={styles.cardHint}>
-          راجع البيانات — الحفظ هنا لا ينشر النشاط. سيظل مسودة حتى تستكمل الصور وساعات العمل وتؤكد النشر.
+          راجع البيانات، الحفظ هنا لا ينشر النشاط. سيظل مسودة حتى تستكمل الصور وساعات العمل وتؤكد
+          النشر.
         </p>
       </div>
 
@@ -119,7 +118,7 @@ export default function ReviewStep({
             ownerLoadError
               ? 'تعذر تحميل حسابات الربط'
               : ownerLinkAvailable
-                ? owner?.display_name ?? null
+                ? (owner?.display_name ?? null)
                 : 'ربط حساب صاحب النشاط متوقف مؤقتًا'
           }
           empty={!owner && ownerLinkAvailable && !ownerLoadError}
@@ -133,12 +132,12 @@ export default function ReviewStep({
           value={
             onlineOrdersEnabled
               ? ownerLoadError
-                ? 'تم تحديدها مبدئيًا — يلزم التحقق من حساب صاحب النشاط قبل تشغيل الطلبات'
+                ? 'تم تحديدها مبدئيًا، يلزم التحقق من حساب صاحب النشاط قبل تشغيل الطلبات'
                 : !ownerLinkAvailable
-                  ? 'تم تحديدها مبدئيًا — يلزم تفعيل ربط حساب صاحب النشاط قبل تشغيل الطلبات'
+                  ? 'تم تحديدها مبدئيًا، يلزم تفعيل ربط حساب صاحب النشاط قبل تشغيل الطلبات'
                   : owner
-                    ? 'تم تحديدها — التفعيل النهائي من إعدادات الطلبات'
-                    : 'تم تحديدها — يلزم ربط حساب صاحب النشاط وإكمال إعدادات الطلبات'
+                    ? 'تم تحديدها، التفعيل النهائي من إعدادات الطلبات'
+                    : 'تم تحديدها، يلزم ربط حساب صاحب النشاط وإكمال إعدادات الطلبات'
               : 'غير مفعّلة'
           }
           step={2}
@@ -146,11 +145,7 @@ export default function ReviewStep({
         />
         <Item
           label="واتساب للتواصل المباشر"
-          value={
-            hasWhatsAppContact
-              ? 'رقم صالح متاح للتواصل'
-              : 'لم يُضف رقم واتساب'
-          }
+          value={hasWhatsAppContact ? 'رقم صالح متاح للتواصل' : 'لم يُضف رقم واتساب'}
           step={2}
           goTo={goTo}
         />

@@ -87,11 +87,11 @@ export default function VoiceSearch({ open, onClose, onResult }: Props) {
         <p className={styles.label}>{statusLabel}</p>
         <p className={styles.hint}>
           {voice.status === 'listening'
-            ? 'اتكلم عادي — مثلاً "عايز مطعم بيتزا"'
+            ? 'اتكلم عادي، مثلاً "عايز مطعم بيتزا"'
             : voice.status === 'processing'
               ? 'ثانية واحدة...'
               : voice.status === 'denied'
-                ? 'لازم تسمح بالمايك من إعدادات المتصفح — اضغط على أيقونة القفل بجانب العنوان وسمح بالمايك'
+                ? 'لازم تسمح بالمايك من إعدادات المتصفح، اضغط على أيقونة القفل بجانب العنوان وسمح بالمايك'
                 : 'اضغط وأعد المحاولة'}
         </p>
 

@@ -42,7 +42,7 @@ export default function VerifyLaunchButton() {
     <div className={styles.wrap}>
       <div className={styles.header}>
         <div>
-          <h3 className={styles.title}>🔍 Verify Launch</h3>
+          <h3 className={styles.title}>🔍 فحص الإطلاق</h3>
           <p className={styles.subtitle}>
             تشغيل فحوص تشغيل وأمان فعلية؛ ما لا يمكن إثباته سيظهر كتحذير
           </p>
@@ -75,7 +75,7 @@ export default function VerifyLaunchButton() {
           </ul>
 
           <div className={styles.timestamp}>
-            آخر تشغيل: {new Date(result.timestamp).toLocaleString('ar-EG')}
+            آخر تشغيل: {new Date(result.timestamp).toLocaleString('ar-EG-u-nu-latn')}
           </div>
         </>
       )}

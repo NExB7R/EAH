@@ -64,7 +64,7 @@
 .trial {
   color: var(--purple-bright);
   background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  border: 1px solid var(--gold-line);
 }
 .active {
   color: var(--green);
@@ -79,7 +79,7 @@
 .cancelled {
   color: var(--text-muted);
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -121,7 +121,7 @@
   width: 70px;
   padding: 6px 8px;
   border-radius: var(--radius-8);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.4);
   color: var(--text-primary);
   font-size: 0.75rem;
@@ -141,7 +141,13 @@
   font-weight: 800;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
 }
 
 .okBtn {
@@ -164,7 +170,7 @@
 
 .cancelBtn {
   background: transparent;
-  border-color: var(--purple-2-25);
+  border-color: var(--gold-line);
   color: var(--text-tertiary);
 }
 .cancelBtn:hover:not(:disabled) {
@@ -199,7 +205,7 @@
 .rejectInput {
   padding: 8px 10px;
   border-radius: var(--radius-8);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.4);
   color: var(--text-primary);
   font-family: inherit;
@@ -210,7 +216,7 @@
 
 .rejectInput:focus {
   outline: none;
-  border-color: rgba(168, 85, 247, 0.5);
+  border-color: var(--gold-line);
 }
 
 .rejectActions {
@@ -242,7 +248,7 @@
   padding: 16px 18px;
   border-radius: var(--radius-14);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.75));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 
 .statWarn {
@@ -294,7 +300,7 @@
   padding: 4px;
   border-radius: var(--radius-12);
   background: rgba(10, 5, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -318,7 +324,13 @@
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .tab:hover {
@@ -342,12 +354,12 @@
   height: 44px;
   border-radius: var(--radius-12);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   transition: border-color 180ms var(--ease);
 }
 
 .searchWrap:focus-within {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
 }
 
 .searchIcon {

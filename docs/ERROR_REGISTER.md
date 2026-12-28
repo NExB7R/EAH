@@ -1,3 +1,36 @@
+## PROD-PUBLIC-BUSINESS-READ-POLICY-DRIFT-2026-12-24 — P0 — CONFIRMED LIVE ACCESS-CONTROL GAP / NO MUTATION
+
+**Scope:** Production `npmpiivmdksdirrumbmt`, `public.businesses`, anon Data API and QA/demo-named published activities. This is a catalog/access-policy finding, not a claim that private user fields were retrieved.
+
+- **Read-only row inventory:** 50 total `public.businesses` rows; 50 match `qa-test-%`, `eah-qa-test-%` or `demo-%`; all 50 have `is_published = true`. The query returned aggregate counts only; no business names, row IDs, owners or payloads were fetched.
+- **Live RLS:** `relrowsecurity=true`. The current permissive `businesses_public_select` policy has roles `{anon,authenticated}` and predicate `is_published = true` only. It has no QA/demo slug predicate.
+- **Effective column grants:** `information_schema.column_privileges` reports `anon` has SELECT on **41 columns** (and no column INSERT/UPDATE/DELETE). Table-level SELECT privilege was false, but that check alone misses column-level grants. Combined with the permissive published-row policy, the 50 published QA/demo-pattern rows are readable through the direct public table/Data API path.
+- **Narrower RPC safeguards:** live `search_businesses` excludes all three slug patterns. `get_follower_counts` also excludes them, and `get_business_follower_count` checks `private.is_public_non_qa_business`. Those function-level exclusions do not protect the independent direct-table path.
+- **Source correction:** `web/supabase/migrations/20261211120000_restrict_direct_business_reads_to_public_anon.sql` in current `develop` replaces the broad policy with `TO anon` and excludes `demo-%`, `qa-test-%` and `eah-qa-test-%`. Production's migration ledger remains 104 applied through `20261111110948`; this migration is among the ten missing source migrations. Live catalog policy matches the older, uncorrected form.
+- **Required handling:** treat as P0 launch blocker. Validate the exact migration and its server/read dependencies against a verified isolated QA baseline and real RLS/pgTAP before planning any Production change. The owner must separately approve the exact Production target/SHA/migration batch. Do not bulk-revoke grants; do not remove records as a shortcut.
+- **Preservation:** this review did not fetch individual rows or expose owner/user details. No update/delete, SQL write, DDL, grant, policy, migration, Auth/Storage action or deployment occurred.
+
+**Status:** confirmed live direct public-read gap; source remediation exists but is not reflected in Production. QA proof and separately approved Production remediation remain OPEN.
+
+---
+
+## PWA-LEGACY-PRIVATE-CACHE-ACTIVATION-2026-12-24 — P1 — FIXED IN CURRENT SOURCE / RUNTIME ACCEPTANCE OPEN
+
+**Scope:** Draft PR #151, Service Worker lifecycle and cached private responses. This is a code-review finding, not a confirmed report of user-data exposure.
+
+- **Finding:** Codex review on earlier PR head `a8e15bf2fb921be454a516f78cb2c4a6020e3e3b` identified that a waiting worker with `skipWaiting: false` could leave the prior worker active. If legacy caches containing private HTML, RSC or API responses existed, the old worker could continue serving them after sign-out/account switching because cleanup occurred only after activation.
+- **Affected source:** `web/app/sw.ts`, with policy in `web/lib/offline/service-worker-policy.ts` and registration UI in `web/components/sw-register.tsx`.
+- **Correction:** commit `5b02310a864200aa28f3e3bfc7c0c3e750f77282` added an install-time privacy migration. If known legacy private-response cache names exist, the worker immediately activates and deletes those buckets within the install event; ordinary updates with only public/static caches continue to wait for explicit user approval. Registration UI suppresses a stale consent prompt when the security worker is no longer actually waiting.
+- **Regression coverage:** tests distinguish private-cache immediate cleanup/activation from public-only deferral and ignore unrelated cache names. Current PR head `9863484af57b0d47a735d0be7fbc5d2c73b589b4` still contains this logic on manual source inspection.
+- **Current exact-head CI:** Quality Gate [51507839697](https://github.com/NExB7R/EAH/actions/runs/51507839697), CodeQL [51507839649](https://github.com/NExB7R/EAH/actions/runs/51507839649), Invariants [51507839625](https://github.com/NExB7R/EAH/actions/runs/51507839625), Full Git History Secret Scan [51507839633](https://github.com/NExB7R/EAH/actions/runs/51507839633), Public UI Smoke [51507839624](https://github.com/NExB7R/EAH/actions/runs/51507839624): all SUCCESS.
+- **Review boundary:** an independent Codex re-review request for `5b02310` hit the review usage limit. There is no Codex result for current head `9863484`; do not mark independent review complete.
+- **Still unverified:** protected QA Preview runtime, old-worker behavior in a real browser with an existing installation, sign-out/account-switch behavior, signed-in admin/merchant/customer sessions, and installed desktop/mobile acceptance.
+- **Safety:** no database, Auth, Storage, Vercel setting, deployment, secret or billing change occurred. Keep PR #151 Draft until exact-head review and runtime gates are complete.
+
+**Status:** source remediation present and CI verified; independent review and runtime acceptance remain OPEN.
+
+---
+
 ## LAUNCH-READINESS-AUDIT-2026-12-23 — 23 December 2026
 
 **Priority: P1 — OPEN / PRE-LAUNCH RELEASE BLOCKERS CONFIRMED BY READ-ONLY SOURCE, GITHUB, SUPABASE AND VERCEL REVIEW. NO DATABASE OR DEPLOYMENT MUTATION.**
@@ -362,7 +395,9 @@ The precise live distinction is recorded above: accept already checks pending bu
 - Server-side signature/MIME validation, admin/merchant ownership/auth, rate limits, Cloudinary signing, media compare-and-set/persistence checks remain unchanged. Remote-image URL ingestion retains its independent server-to-server 5 MiB limit.
 - CI on source commit a7a81c4a5385d29adcb9f152105b9342eafac690: Quality Gate PASS (147 Vitest files / 838 tests), Playwright Public UI Smoke 23/23 PASS, CodeQL/Invariants/Context Map PASS.
 - No real Vercel Preview was deployed, so runtime upload and delivery remain unverified.
-- Order attachments (5 MiB), comment images (5 MiB) and AI transcription/voice (up to 10 MiB) remain above the request cap and are separate open blockers. Do not assume this mitigation covers them.
+- Order attachments (5 MiB) and comment images (5 MiB) remain above the 4.5 MiB request cap and require the separate provider-neutral signed direct-upload design in issue #129.
+- AI transcription/voice previously allowed a 10 MiB file and an 11 MiB multipart request. PR #146 proposes a source-level mitigation: reject full requests above 4 MiB and audio Blobs above 3.75 MiB in both the browser and server route. This PR is **not yet merged**, and the change has not been exercised in a protected Vercel Preview; do not mark Whisper runtime compatibility resolved until that acceptance passes.
+- Order attachments and comment images are not covered by PR #146.
 
 ---
 
@@ -2761,3 +2796,18 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Safety boundary:** no PR was merged; no Netlify setting, build, secret, environment variable, database, DNS, billing or production deployment was changed.
 
 **Status: CLOSED — the three PR Deploy Previews were canceled. Keep the `[context.deploy-preview]` ignore control. The private `main` branch preview remains a separate, unverified hosting gate.**
+
+
+## QA-RLS-WORKFLOW-GUARD-2026-12-24 — FIXED IN SOURCE / CI VERIFIED
+
+**Priority:** P2 — CI policy-consistency defect. **Affected scope:** `web/scripts/verify-rls-test-coverage.mjs`, `.github/workflows/quality.yml`, PR #81 Quality Gate. **Observed:** 24 December 2026.
+
+- **Symptom:** Quality Gate run [51457576190](https://github.com/NExB7R/EAH/actions/runs/51457576190) failed at the final RLS coverage guard with: `The RLS DDL job must be manual-only on main and use the eah-qa-ddl environment.`
+- **Evidence:** The actual workflow in `develop` already limited `rls-tests` to manual `workflow_dispatch` on `develop`, all four explicit boolean acknowledgements, repository variable `EAH_RLS_TESTS_ENABLED == true`, and the `eah-qa-ddl` environment. The checker alone still expected `main`.
+- **Root cause:** stale static verifier expectation after the QA workflow was correctly moved to `develop`; this was not an application runtime failure and did not indicate a failed live database test.
+- **Fix:** PR [#82](https://github.com/NExB7R/EAH/pull/82), head `f4ce46021496690fe780a890e3c399f812af260b`, changed the checker expectation and message to `develop`. Squash-merged to `develop` as `d91d83d8ddaf048fdbcadff76f373e02c5583d7c`.
+- **Verification:** Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all **SUCCESS** on the exact PR head. RLS/pgTAP and the database companion were **SKIPPED**, because QA schema/restore is not ready. These skipped jobs are not a database PASS.
+- **Safety:** no Supabase connection, SQL, DDL, DML, migration, Auth/Storage change, Vercel deployment, secret, billing or DNS change was performed.
+- **Prevention:** keep the static verifier's branch expectation synchronized with the workflow's manual QA dispatch condition; retain all four confirmations, the dedicated `eah-qa-ddl` environment and the repository-level disabled-by-default gate.
+
+**Status: CLOSED — source/CI verified. Database/RLS runtime remains NOT VERIFIED.**

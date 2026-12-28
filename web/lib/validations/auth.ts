@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { AREAS } from '@/lib/data/area-list'
 import { isEgyptianMobileNumber } from '@/lib/phone-validation'
 
 // ═══════════════════════════════════════════════════════════
@@ -23,6 +22,8 @@ const displayNameSchema = z
 const phoneSchema = z
   .string()
   .trim()
+  // لوحة المفاتيح العربي بتكتب أرقام عربية
+  .transform((v) => v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)))
   .refine(isEgyptianMobileNumber, 'الرقم مش صح — لازم 11 رقم يبدأ بـ 010/011/012/015')
 
 // ─── كلمة السر ───
@@ -35,7 +36,12 @@ const passwordSchema = z
 const genderSchema = z.enum(['male', 'female']).optional().nullable()
 
 // ─── المنطقة (اختياري) ───
-const areaSchema = z.enum(AREAS).optional().nullable()
+const areaSchema = z
+  .string()
+  .trim()
+  .max(60, 'اسم المنطقة طويل — 60 حرف كحد أقصى')
+  .optional()
+  .nullable()
 
 // ─── العنوان الافتراضي (اختياري) ───
 const addressSchema = z

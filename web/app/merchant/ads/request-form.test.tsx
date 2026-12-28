@@ -50,7 +50,6 @@ function openAndFillForm() {
 }
 
 describe('RequestForm reliability', () => {
-
   it('keeps the request toggle mounted and synchronizes its expanded state', () => {
     render(<RequestForm slots={slots} durationPrices={durationPrices} businessName="نشاط تجريبي" />)
 
@@ -97,12 +96,10 @@ describe('RequestForm reliability', () => {
       target: { value: 'slot-1' },
     })
 
-    expect(screen.getByText(`${(400).toLocaleString('ar-EG')} ج.م`)).toBeInTheDocument()
-    expect(screen.getByText(`${(720).toLocaleString('ar-EG')} ج.م`)).toBeInTheDocument()
-    expect(screen.getByText(`${(1350).toLocaleString('ar-EG')} ج.م`)).toBeInTheDocument()
-    expect(
-      screen.getByText(/هذا الطلب لا يحجز المساحة ولا يثبت المبلغ/),
-    ).toBeInTheDocument()
+    expect(screen.getByText(`${(400).toLocaleString('ar-EG-u-nu-latn')} ج.م`)).toBeInTheDocument()
+    expect(screen.getByText(`${(720).toLocaleString('ar-EG-u-nu-latn')} ج.م`)).toBeInTheDocument()
+    expect(screen.getByText(`${(1350).toLocaleString('ar-EG-u-nu-latn')} ج.م`)).toBeInTheDocument()
+    expect(screen.getByText(/هذا الطلب لا يحجز المساحة ولا يثبت المبلغ/)).toBeInTheDocument()
   })
 
   it('keeps the form open and explains an unexpected server action failure', async () => {

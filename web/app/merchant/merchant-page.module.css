@@ -29,9 +29,7 @@
   min-width: 0;
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-xl);
-  background:
-    radial-gradient(ellipse at 100% 0%, var(--purple-soft), transparent 52%),
-    var(--surface-gradient);
+  background: var(--surface-gradient-soft);
 }
 
 .heroGlow {
@@ -371,8 +369,7 @@ a.sectionHint:hover {
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(ellipse at 50% 0%, var(--purple-soft), transparent 58%),
-    var(--surface-gradient);
+    radial-gradient(ellipse at 50% 0%, var(--purple-soft), transparent 58%), var(--surface-gradient);
   text-align: center;
 }
 

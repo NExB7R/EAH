@@ -4,6 +4,7 @@ import { getFeaturedBusinesses } from '@/lib/data'
 import { getPublishedBusinessCount } from '@/lib/data/businesses'
 import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-preview'
 import { isCatalogueReadUnavailable } from '@/lib/data/catalogue-availability'
+import { toPublicBusiness } from '@/lib/data/public-business'
 import { CrownGoldIcon, TargetIcon } from '@/components/icons'
 import SecondaryHero from '@/components/secondary-hero'
 import LoadMoreGrid from '@/components/load-more'
@@ -44,7 +45,7 @@ export default async function FeaturedPage({
   const publicBusinesses = businessesResult.status === 'fulfilled' ? businessesResult.value : []
   const all = mergeQaPreviewById(
     publicBusinesses,
-    preview.businesses.filter((business) => business.is_featured),
+    preview.businesses.filter((business) => business.is_featured).map(toPublicBusiness),
   )
   const count = countResult.status === 'fulfilled' ? countResult.value : null
   const unavailable = isCatalogueReadUnavailable({

@@ -2,7 +2,6 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { AREAS } from '@/lib/data/areas'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Account Edit Server Actions
@@ -78,8 +77,14 @@ export async function saveNearbyLocation(formData: FormData): Promise<ActionResu
 
   const latitude = Number(formData.get('latitude'))
   const longitude = Number(formData.get('longitude'))
-  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
-      !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+  if (
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
     return { ok: false, error: 'إحداثيات الموقع غير صحيحة' }
   }
 
@@ -103,8 +108,8 @@ export async function saveNearbyArea(formData: FormData): Promise<ActionResult> 
   if (!user || user.is_anonymous) return { ok: false, error: 'سجّل دخولك الأول عشان نحفظ منطقتك' }
 
   const area = String(formData.get('area') ?? '').trim()
-  if (!area || !(AREAS as readonly string[]).includes(area)) {
-    return { ok: false, error: 'اختار منطقة صحيحة من القائمة' }
+  if (!area || area.length > 60) {
+    return { ok: false, error: 'اختار منطقتك أو اكتب اسمها (60 حرف كحد أقصى)' }
   }
 
   // A manual area choice replaces stale GPS coordinates; no distance is shown

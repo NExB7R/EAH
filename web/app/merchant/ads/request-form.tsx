@@ -41,7 +41,9 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
       try {
         result = await requestAd(formData)
       } catch {
-        setError('تعذر الاتصال بالخادم؛ لم يتم تأكيد إرسال الطلب. راجع قائمة إعلاناتك قبل إعادة المحاولة.')
+        setError(
+          'تعذر الاتصال بالخادم؛ لم يتم تأكيد إرسال الطلب. راجع قائمة إعلاناتك قبل إعادة المحاولة.',
+        )
         return
       }
 
@@ -70,7 +72,11 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
 
   return (
     <>
-      {success && <p className={styles.success} role="status">{success}</p>}
+      {success && (
+        <p className={styles.success} role="status">
+          {success}
+        </p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -98,7 +104,9 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
           <div className={styles.formHead}>
             <div>
               <h3 className={styles.formTitle}>تفاصيل طلب الإعلان</h3>
-              <p className={styles.formIntro}>املأ البيانات الأساسية، وستراجع الإدارة الطلب قبل التفعيل.</p>
+              <p className={styles.formIntro}>
+                املأ البيانات الأساسية، وستراجع الإدارة الطلب قبل التفعيل.
+              </p>
             </div>
             <button
               type="button"
@@ -119,11 +127,13 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
               value={selectedSlotId}
               onChange={(event) => setSelectedSlotId(event.target.value)}
             >
-              <option value="" disabled>اختر مكان الإعلان</option>
+              <option value="" disabled>
+                اختر مكان الإعلان
+              </option>
               {slots.map((slot) => {
                 const priceLabel =
                   slot.base_price_egp > 0
-                    ? `${slot.base_price_egp.toLocaleString('ar-EG')} ج.م / 7 أيام`
+                    ? `${slot.base_price_egp.toLocaleString('ar-EG-u-nu-latn')} ج.م / 7 أيام`
                     : 'السعر يؤكد مع الإدارة'
 
                 return (
@@ -134,12 +144,17 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
               })}
             </select>
             <span className={styles.fieldHint}>
-              السعة القصوى للمكان لا تعني وجود مكان شاغر في كل موعد؛ الإدارة تؤكد الإتاحة عند المراجعة.
+              السعة القصوى للمكان لا تعني وجود مكان شاغر في كل موعد؛ الإدارة تؤكد الإتاحة عند
+              المراجعة.
             </span>
           </div>
 
           {selectedSlot && (
-            <section className={styles.pricingSummary} aria-label={`أسعار مساحة ${selectedSlot.name_ar}`} aria-live="polite">
+            <section
+              className={styles.pricingSummary}
+              aria-label={`أسعار مساحة ${selectedSlot.name_ar}`}
+              aria-live="polite"
+            >
               <div className={styles.pricingSummaryHead}>
                 <strong>أسعار المساحة المختارة</strong>
                 <span>للاسترشاد قبل إرسال الطلب</span>
@@ -147,7 +162,9 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
               <div className={styles.pricingPrices}>
                 {selectedSlot.base_price_egp > 0 ? (
                   <div className={styles.pricingPrice}>
-                    <strong>{selectedSlot.base_price_egp.toLocaleString('ar-EG')} ج.م</strong>
+                    <strong>
+                      {selectedSlot.base_price_egp.toLocaleString('ar-EG-u-nu-latn')} ج.م
+                    </strong>
                     <span>7 أيام</span>
                   </div>
                 ) : (
@@ -158,7 +175,7 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
                 )}
                 {selectedSlotPrices.map((price) => (
                   <div key={price.duration_days} className={styles.pricingPrice}>
-                    <strong>{price.price_egp.toLocaleString('ar-EG')} ج.م</strong>
+                    <strong>{price.price_egp.toLocaleString('ar-EG-u-nu-latn')} ج.م</strong>
                     <span>{price.duration_days} يومًا</span>
                   </div>
                 ))}
@@ -231,7 +248,11 @@ export default function RequestForm({ slots, durationPrices, businessName }: Pro
             </div>
           </div>
 
-          {error && <p className={styles.error} role="alert">{error}</p>}
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
 
           <p className={styles.hint}>
             الإرسال لا يعني الحجز أو التفعيل. الإدارة تراجع المحتوى والموعد، وتتأكد من الدفع يدويًا

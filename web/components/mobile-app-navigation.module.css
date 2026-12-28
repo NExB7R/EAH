@@ -19,12 +19,14 @@
     gap: 4px;
     min-height: var(--mobile-dock-height);
     padding: 6px;
-    border: 1px solid rgba(232, 199, 154, 0.22);
+    border: 1px solid var(--gold-line);
     border-radius: 26px;
-    background: var(--bg-surface);
+    background: rgba(14, 7, 28, 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
     box-shadow:
       0 12px 32px rgba(0, 0, 0, 0.36),
-      inset 0 1px 0 rgba(255, 255, 255, 0.055);
+      inset 0 1px 0 var(--purple-2-08);
     animation: eah-dock-enter 240ms var(--eah-motion-ease) both;
   }
 
@@ -137,7 +139,10 @@
 
   .bottomSpacer {
     display: block;
-    height: calc(var(--mobile-dock-height) + var(--mobile-dock-inset) + var(--mobile-dock-clearance) + env(safe-area-inset-bottom));
+    height: calc(
+      var(--mobile-dock-height) + var(--mobile-dock-inset) + var(--mobile-dock-clearance) +
+        env(safe-area-inset-bottom)
+    );
     pointer-events: none;
   }
 }

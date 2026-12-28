@@ -18,13 +18,19 @@
   padding: 0 14px;
   border-radius: var(--radius-full);
   background: rgba(20, 14, 34, 0.6);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   white-space: nowrap;
 }
 
@@ -68,7 +74,13 @@
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .clearBtn:hover {
@@ -83,7 +95,7 @@
   padding: 18px;
   margin-bottom: 20px;
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.9), rgba(10, 7, 20, 0.95));
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-lg);
   animation: panelIn 220ms var(--ease-out);
 }
@@ -129,13 +141,19 @@
   padding: 0 14px;
   border-radius: var(--radius-full);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   white-space: nowrap;
 }
 
@@ -181,7 +199,9 @@
 }
 
 @media (min-width: 641px) {
-  .bar::after { display: none; }
+  .bar::after {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -201,7 +221,7 @@
   padding: 0 14px;
   border-radius: var(--radius-base);
   background: rgba(20, 14, 34, 0.6);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 0.85rem;

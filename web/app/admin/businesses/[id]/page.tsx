@@ -156,7 +156,7 @@ export default async function AdminBusinessDetailPage({ params, searchParams }: 
             </Link>
           ) : (
             <p className={tabsStyles.previewHint}>
-              النشاط مش منشور — انشره عشان تفتح الصفحة العامة.
+              النشاط مش منشور، انشره عشان تفتح الصفحة العامة.
             </p>
           )}
         </div>

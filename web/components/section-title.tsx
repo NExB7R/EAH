@@ -28,7 +28,7 @@ export default function SectionTitle({ label, Icon, tone = 'gold', count, countL
 
       <h1 className={styles.title}>{label}</h1>
 
-      {count !== undefined && (
+      {count !== undefined && count > 0 && (
         <span className={styles.count}>
           {count} {countLabel ?? 'نشاط'}
         </span>

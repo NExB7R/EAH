@@ -2,7 +2,11 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Avatar from '@/components/avatar'
 import type { AppRole } from '@/lib/data/user'
-import { getAdminUserDetail, getStandingEvents, getViolationStats } from '@/lib/data/admin-user-detail'
+import {
+  getAdminUserDetail,
+  getStandingEvents,
+  getViolationStats,
+} from '@/lib/data/admin-user-detail'
 import StandingCockpit from './standing-cockpit'
 import UserDetailActions from './user-detail-actions'
 import {
@@ -50,9 +54,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
     getViolationStats(id),
   ])
   const { profile, role, auditLogs, businesses, reviews } = detail
-  const avatarRole: AppRole = role === 'super_admin' ? 'super_admin' : role === 'merchant' ? 'merchant' : 'customer'
+  const avatarRole: AppRole =
+    role === 'super_admin' ? 'super_admin' : role === 'merchant' ? 'merchant' : 'customer'
   const isBanned = isBanActive(profile.banned_until)
-  const joinedAt = new Date(profile.created_at).toLocaleDateString('ar-EG', {
+  const joinedAt = new Date(profile.created_at).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -111,7 +116,9 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         <div className={styles.metaGrid}>
           <div className={styles.metaItem}>
             <span className={styles.metaLabel}>رقم الهاتف</span>
-            <span className={styles.metaValue} dir="ltr">{profile.phone || 'غير متاح'}</span>
+            <span className={styles.metaValue} dir="ltr">
+              {profile.phone || 'غير متاح'}
+            </span>
           </div>
           <div className={styles.metaItem}>
             <span className={styles.metaLabel}>تاريخ التسجيل</span>
@@ -125,7 +132,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             <div className={styles.metaItem}>
               <span className={styles.metaLabel}>ينتهي الإيقاف</span>
               <span className={styles.metaValue}>
-                {new Date(profile.banned_until).toLocaleDateString('ar-EG')}
+                {new Date(profile.banned_until).toLocaleDateString('ar-EG-u-nu-latn')}
               </span>
             </div>
           )}
@@ -208,7 +215,11 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                   <span className={styles.listTitle}>{review.business_name || 'نشاط'}</span>
                   {review.comment && <p className={styles.reviewComment}>{review.comment}</p>}
                   <span className={styles.statusBadge}>
-                    {review.status === 'approved' ? 'معتمد' : review.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة'}
+                    {review.status === 'approved'
+                      ? 'معتمد'
+                      : review.status === 'rejected'
+                        ? 'مرفوض'
+                        : 'قيد المراجعة'}
                   </span>
                 </li>
               ))}
@@ -216,7 +227,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           )}
         </section>
 
-        <section className={`${styles.section} ${styles.fullWidth}`} aria-labelledby="user-audit-title">
+        <section
+          className={`${styles.section} ${styles.fullWidth}`}
+          aria-labelledby="user-audit-title"
+        >
           <h2 id="user-audit-title" className={styles.sectionTitle}>
             <ClockIcon size={17} />
             آخر النشاطات

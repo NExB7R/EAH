@@ -27,7 +27,7 @@ const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const
 const RESOLVED_STATES = ['all', 'unresolved', 'resolved'] as const
 
 function displayCount(count: number | null): string {
-  return count === null ? '—' : count.toLocaleString('ar-EG')
+  return count === null ? '—' : count.toLocaleString('ar-EG-u-nu-latn')
 }
 
 export default async function AdminHealthPage({
@@ -45,51 +45,8 @@ export default async function AdminHealthPage({
     <div>
       <AccountPageHeader
         title="صحة النظام والتدقيق"
-        description="مراقبة الأخطاء + سجل التدقيق + جاهزية الإطلاق."
+        description="تابع أعطال المنصة، ومين عمل إيه، وجاهزين للإطلاق ولا لأ."
       />
-
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-        <Link
-          href="https://github.com/NExB7R/EAH/blob/main/docs/LAUNCH_CHECKLIST.md"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '8px 16px',
-            borderRadius: 10,
-            background: 'rgba(157, 78, 221, 0.15)',
-            border: '1px solid rgba(168, 85, 247, 0.4)',
-            color: '#C77DFF',
-            fontSize: '0.8rem',
-            fontWeight: 800,
-            textDecoration: 'none',
-          }}
-        >
-          📋 Launch Checklist
-        </Link>
-        <Link
-          href="https://github.com/NExB7R/EAH/blob/main/docs/TESTING_GUIDE.md"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '8px 16px',
-            borderRadius: 10,
-            background: 'rgba(232, 199, 154, 0.1)',
-            border: '1px solid rgba(232, 199, 154, 0.35)',
-            color: '#f5d9a7',
-            fontSize: '0.8rem',
-            fontWeight: 800,
-            textDecoration: 'none',
-          }}
-        >
-          🧪 Testing Guide
-        </Link>
-      </div>
 
       <VerifyLaunchButton />
 
@@ -167,13 +124,21 @@ async function ErrorsTab({
           <div className={styles.cardValue}>{displayCount(summary.last7d)}</div>
         </article>
         <article
-          className={summary.unresolved !== null && summary.unresolved > 0 ? `${styles.card} ${styles.cardWarn}` : styles.card}
+          className={
+            summary.unresolved !== null && summary.unresolved > 0
+              ? `${styles.card} ${styles.cardWarn}`
+              : styles.card
+          }
         >
           <div className={styles.cardLabel}>غير محلولة</div>
           <div className={styles.cardValue}>{displayCount(summary.unresolved)}</div>
         </article>
         <article
-          className={summary.critical24h !== null && summary.critical24h > 0 ? `${styles.card} ${styles.cardDanger}` : styles.card}
+          className={
+            summary.critical24h !== null && summary.critical24h > 0
+              ? `${styles.card} ${styles.cardDanger}`
+              : styles.card
+          }
         >
           <div className={styles.cardLabel}>حرجة خلال 24 ساعة</div>
           <div className={styles.cardValue}>{displayCount(summary.critical24h)}</div>
@@ -189,7 +154,9 @@ async function ErrorsTab({
             {summary.topPaths.map((item) => (
               <li key={item.path} className={styles.pathItem}>
                 <code className={styles.pathCode}>{item.path}</code>
-                <span className={styles.pathCount}>{item.count.toLocaleString('ar-EG')}</span>
+                <span className={styles.pathCount}>
+                  {item.count.toLocaleString('ar-EG-u-nu-latn')}
+                </span>
               </li>
             ))}
           </ul>

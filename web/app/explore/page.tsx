@@ -13,10 +13,7 @@ import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-p
 import { smartSearch } from '@/lib/search'
 import { parseFilters, applyFilters, resolveResultSort } from '@/lib/search/filters'
 import { getActiveAreas } from '@/lib/data/areas'
-import {
-  getIndexableAreaDirectories,
-  PHASE_ONE_LOCAL_SEO_AREAS,
-} from '@/lib/seo/area-directory'
+import { getIndexableAreaDirectories, PHASE_ONE_LOCAL_SEO_AREAS } from '@/lib/seo/area-directory'
 import { getUserSession } from '@/lib/data/user'
 import { searchCustomerByPhoneAction } from '@/lib/actions/phone-search'
 import { PhoneResultCard } from '@/components/explore/phone-result-card'
@@ -24,6 +21,7 @@ import type { PhoneSearchResult } from '@/lib/types/phone-search'
 import styles from './explore.module.css'
 import { isExploreCatalogueUnavailable } from '@/lib/search/explore-state'
 import { SITE_URL } from '@/lib/site-config'
+import { toPublicBusiness } from '@/lib/data/public-business'
 import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 
 export const dynamic = 'force-dynamic'
@@ -102,17 +100,21 @@ export default async function ExplorePage({
     getPublishedBusinesses(500),
     getPublishedBusinessCount(),
     customType ? getPublishedBusinesses(500, customType) : Promise.resolve(null),
-    customType ? getPublishedBusinessCount({ approvedCustomType: customType }) : Promise.resolve(null),
+    customType
+      ? getPublishedBusinessCount({ approvedCustomType: customType })
+      : Promise.resolve(null),
     getActiveAreas(),
     hasCategoryContext ? getActiveAdsForSlot('category_banner') : Promise.resolve([]),
   ])
 
-  const publicBusinesses = allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
-  const allBusinesses = mergeQaPreviewById(publicBusinesses, preview.businesses)
+  const publicBusinesses =
+    allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
+  const publicPreviewBusinesses = preview.businesses.map(toPublicBusiness)
+  const allBusinesses = mergeQaPreviewById(publicBusinesses, publicPreviewBusinesses)
   const allCount = allCountResult.status === 'fulfilled' ? allCountResult.value : null
   const publicCustomTypeBusinesses =
     customBusinessesResult.status === 'fulfilled' ? customBusinessesResult.value : null
-  const customTypeQaBusinesses = preview.businesses.filter(
+  const customTypeQaBusinesses = publicPreviewBusinesses.filter(
     (business) =>
       business.business_type === 'misc' &&
       business.business_type_status === 'approved' &&
@@ -212,7 +214,12 @@ export default async function ExplorePage({
 
         <Suspense
           fallback={
-            <div className={styles.filtersFallback} role="status" aria-live="polite" aria-busy="true">
+            <div
+              className={styles.filtersFallback}
+              role="status"
+              aria-live="polite"
+              aria-busy="true"
+            >
               <span className={styles.filterFallbackPill} aria-hidden="true" />
               <span className={styles.filterFallbackPill} aria-hidden="true" />
               <span className={styles.filterFallbackPill} aria-hidden="true" />
@@ -293,7 +300,7 @@ export default async function ExplorePage({
             </div>
             <h2 className={styles.emptyTitle}>مفيش نتائج</h2>
             <p className={styles.emptyText}>
-              جرب فلتر تاني، أو شيل بعض الفلاتر — يمكن لقينا حاجة أحسن.
+              جرب فلتر تاني، أو شيل بعض الفلاتر، يمكن لقينا حاجة أحسن.
             </p>
             <Link href="/explore" className={styles.emptyBtn}>
               اكتشف كل حاجة

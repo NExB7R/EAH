@@ -43,7 +43,7 @@ export default async function QrPage() {
     <div>
       <AccountPageHeader
         title="رمز الاستجابة السريعة للنشاط"
-        description="حمّل الكود واطبعه — أي شخص يمسحه هتفتح له صفحة نشاطك فورًا"
+        description="حمّل الكود واطبعه، أي شخص يمسحه هتفتح له صفحة نشاطك فورًا"
       />
 
       <section className={styles.hero}>

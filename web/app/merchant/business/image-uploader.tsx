@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { prepareBusinessImageUpload } from '@/lib/business-image-upload'
 import { AlertIcon } from '@/components/icons'
+import { getPublicCloudinaryImageUrl } from '@/lib/cloudinary-image-url'
 import styles from './edit.module.css'
 
 type Props = {
@@ -64,7 +65,11 @@ export default function ImageUploader({ category, initialUrl, label, aspect }: P
         {url ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt={label} className={styles.imagePreview} />
+            <img
+              src={getPublicCloudinaryImageUrl(url, 560) ?? url}
+              alt={label}
+              className={styles.imagePreview}
+            />
             {pending && <div className={styles.imageOverlay}>بيتحمّل…</div>}
           </>
         ) : pending ? (

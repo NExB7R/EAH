@@ -11,9 +11,9 @@ const STATUS_ICON: Record<CheckStatus, string> = {
   error: '❌',
 }
 
-
 const FIX_DETAILS: Record<string, string> = {
-  'published-without-branch': 'سيُنشئ فرعًا أساسيًا للأنشطة المنشورة غير التجريبية التي لا تملك فرعًا أساسيًا.',
+  'published-without-branch':
+    'سيُنشئ فرعًا أساسيًا للأنشطة المنشورة غير التجريبية التي لا تملك فرعًا أساسيًا.',
   'orphan-branches': 'سيحذف سجلات الفروع التي لا ترتبط بأي نشاط. راجع البيانات قبل التأكيد.',
   'stale-orders': 'سيُنهي الطلبات المرسلة أو المشاهدة التي مر عليها أكثر من 24 ساعة.',
 }
@@ -24,7 +24,11 @@ const STATUS_LABEL: Record<CheckStatus, string> = {
   error: 'خطأ',
 }
 
-export default function HealthChecks({ initialResult }: { initialResult: HealthChecksResult | null }) {
+export default function HealthChecks({
+  initialResult,
+}: {
+  initialResult: HealthChecksResult | null
+}) {
   const [result, setResult] = useState<HealthChecksResult | null>(initialResult)
   const [isPending, startTransition] = useTransition()
   const [fixing, setFixing] = useState<string | null>(null)
@@ -81,18 +85,21 @@ export default function HealthChecks({ initialResult }: { initialResult: HealthC
             تشغيل سريع للتأكد من سلامة قاعدة البيانات والـ triggers والبيانات
           </p>
         </div>
-        <button
-          type="button"
-          onClick={runChecks}
-          disabled={isPending}
-          className={styles.runBtn}
-        >
+        <button type="button" onClick={runChecks} disabled={isPending} className={styles.runBtn}>
           {isPending ? 'جاري الفحص...' : result ? '🔄 إعادة الفحص' : '▶ تشغيل الفحوصات'}
         </button>
       </div>
 
-      {actionError && <p className={styles.actionError} role="alert">{actionError}</p>}
-      {actionMessage && <p className={styles.actionMessage} role="status">{actionMessage}</p>}
+      {actionError && (
+        <p className={styles.actionError} role="alert">
+          {actionError}
+        </p>
+      )}
+      {actionMessage && (
+        <p className={styles.actionMessage} role="status">
+          {actionMessage}
+        </p>
+      )}
       {result && (
         <>
           {/* Summary */}
@@ -118,10 +125,7 @@ export default function HealthChecks({ initialResult }: { initialResult: HealthC
           {/* Checks list */}
           <ul className={styles.list}>
             {result.checks.map((check) => (
-              <li
-                key={check.id}
-                className={`${styles.item} ${styles[`item-${check.status}`]}`}
-              >
+              <li key={check.id} className={`${styles.item} ${styles[`item-${check.status}`]}`}>
                 <span className={styles.icon}>{STATUS_ICON[check.status]}</span>
                 <div className={styles.body}>
                   <div className={styles.row}>
@@ -132,9 +136,13 @@ export default function HealthChecks({ initialResult }: { initialResult: HealthC
                   </div>
                   <p className={styles.message}>{check.message}</p>
                   {check.details && <p className={styles.details}>{check.details}</p>}
-                  {canOfferHealthRepair(check) && (
-                    confirming === check.id ? (
-                      <div className={styles.confirmBox} role="group" aria-label="تأكيد إصلاح المشكلة">
+                  {canOfferHealthRepair(check) &&
+                    (confirming === check.id ? (
+                      <div
+                        className={styles.confirmBox}
+                        role="group"
+                        aria-label="تأكيد إصلاح المشكلة"
+                      >
                         <p>{FIX_DETAILS[check.id]}</p>
                         <div className={styles.confirmActions}>
                           <button
@@ -168,15 +176,14 @@ export default function HealthChecks({ initialResult }: { initialResult: HealthC
                       >
                         مراجعة الإصلاح
                       </button>
-                    )
-                  )}
+                    ))}
                 </div>
               </li>
             ))}
           </ul>
 
           <p className={styles.timestamp}>
-            آخر فحص: {new Date(result.timestamp).toLocaleString('ar-EG')}
+            آخر فحص: {new Date(result.timestamp).toLocaleString('ar-EG-u-nu-latn')}
           </p>
         </>
       )}

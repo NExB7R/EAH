@@ -15,7 +15,7 @@ type Props = {
 function fmt(iso: string | null): string {
   if (!iso) return 'لسه مااتحفظش'
   try {
-    return new Date(iso).toLocaleString('ar-EG', {
+    return new Date(iso).toLocaleString('ar-EG-u-nu-latn', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',

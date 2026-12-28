@@ -100,7 +100,7 @@ export default function BusinessEditForm({ initial }: Props) {
         if (latInput) latInput.value = pos.coords.latitude.toFixed(6)
         if (lngInput) lngInput.value = pos.coords.longitude.toFixed(6)
       },
-      () => alert('مقدرناش نجيب موقعك — اكتبه يدوي'),
+      () => alert('مقدرناش نجيب موقعك، اكتبه يدوي'),
     )
   }
 
@@ -182,7 +182,7 @@ export default function BusinessEditForm({ initial }: Props) {
               name="address_text"
               defaultValue={initial.address}
               maxLength={200}
-              placeholder="شارع الجمهورية — أمام مسجد النور"
+              placeholder="شارع الجمهورية، أمام مسجد النور"
               dir="rtl"
             />
           </label>
@@ -197,7 +197,7 @@ export default function BusinessEditForm({ initial }: Props) {
             name="hook"
             defaultValue={initial.hook}
             maxLength={120}
-            placeholder="أحلى بيتزا في شبين — جرّبها مرة وهتعرف"
+            placeholder="أحلى بيتزا في شبين، جرّبها مرة وهتعرف"
             dir="rtl"
           />
         </label>
@@ -210,7 +210,7 @@ export default function BusinessEditForm({ initial }: Props) {
             defaultValue={initial.description}
             maxLength={500}
             rows={3}
-            placeholder="اكتب عن نشاطك — إيه اللي يميزك؟"
+            placeholder="اكتب عن نشاطك، إيه اللي يميزك؟"
             dir="rtl"
           />
         </label>

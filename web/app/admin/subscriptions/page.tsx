@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { CrownGoldIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -23,8 +23,8 @@ type Row = {
 }
 
 async function getSubscriptions(): Promise<Row[]> {
-  const supabase = await createClient()
-  const result = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const result = await adminProfiles
     .from('business_subscriptions')
     .select(
       `
@@ -36,10 +36,7 @@ async function getSubscriptions(): Promise<Row[]> {
     .order('created_at', { ascending: false })
     .limit(200)
 
-  const data = requireSuccessfulQuery(
-    result,
-    'تعذر تحميل الاشتراكات. حاول إعادة تحميل الصفحة.',
-  )
+  const data = requireSuccessfulQuery(result, 'تعذر تحميل الاشتراكات. حاول إعادة تحميل الصفحة.')
   const nowMs = Date.now()
   return (data as unknown as Omit<Row, 'is_expired' | 'is_permanent_basic'>[]).map((row) => {
     const expiryState = getSubscriptionExpiryState(

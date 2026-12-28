@@ -13,7 +13,7 @@
   padding: 18px 20px;
   border: 1px solid var(--gold-line);
   border-radius: 18px;
-  background: radial-gradient(ellipse at 0 0, var(--gold-10), transparent 58%), var(--surface-gradient-soft);
+  background: var(--surface-gradient-soft);
 }
 
 .eyebrow {
@@ -110,7 +110,9 @@
   background: var(--bg-elevated);
   text-align: start;
   cursor: pointer;
-  transition: transform 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
 }
 
 .photoButton:hover {

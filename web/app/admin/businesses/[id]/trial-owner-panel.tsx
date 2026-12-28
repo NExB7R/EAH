@@ -92,17 +92,10 @@ export default function TrialOwnerPanel({
 
   const handleStartTrial = () => {
     if (trialUsed || !ownerProfileId || !isPublished || trialDays < 1) return
-    if (
-      !confirm(
-        `تبدأ تجربة ${trialDays} يومًا على باقة مميز للنشاط "${businessName}"؟`,
-      )
-    ) {
+    if (!confirm(`تبدأ تجربة ${trialDays} يومًا على باقة مميز للنشاط "${businessName}"؟`)) {
       return
     }
-    runAction(
-      () => adminStartTrial(businessId),
-      `التجربة بدأت — ${trialDays} يومًا على باقة مميز`,
-    )
+    runAction(() => adminStartTrial(businessId), `التجربة بدأت — ${trialDays} يومًا على باقة مميز`)
   }
 
   const handleSearch = async () => {
@@ -133,7 +126,7 @@ export default function TrialOwnerPanel({
     }
     runAction(
       () => linkBusinessToUser(businessId, userFound.id),
-      'تم الربط — النشاط هيظهر في لوحة إدارة النشاط',
+      'تم الربط، النشاط هيظهر في لوحة إدارة النشاط',
     )
     setUserFound(null)
     setPhoneInput('')
@@ -180,8 +173,8 @@ export default function TrialOwnerPanel({
                 ابدأ تجربة مجانية لمدة {trialDays} يومًا
               </strong>
               <p className={styles.sectionDesc}>
-                المزايا المتاحة في التجربة: {featureLabels.join('، ')}.
-                لا تشمل مزايا غير موجودة في الباقة أو ظهورًا مضمونًا في الرئيسية.
+                المزايا المتاحة في التجربة: {featureLabels.join('، ')}. لا تشمل مزايا غير موجودة في
+                الباقة أو ظهورًا مضمونًا في الرئيسية.
               </p>
             </div>
           </div>
@@ -231,7 +224,7 @@ export default function TrialOwnerPanel({
             <div>
               <strong className={styles.sectionTitle}>اربط النشاط بحساب</strong>
               <p className={styles.sectionDesc}>
-                ادخل رقم الموبايل المسجل — هيظهر الحساب المطابق قبل التأكيد
+                ادخل رقم الموبايل المسجل، هيظهر الحساب المطابق قبل التأكيد
               </p>
             </div>
           </div>

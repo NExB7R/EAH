@@ -58,7 +58,7 @@ export default function SmartLockModal({ open, onClose, action, hint }: Props) {
 
         <h2 className={styles.title}>عايز {action}؟</h2>
 
-        <p className={styles.text}>{hint ?? 'سجّل بسرعة في 30 ثانية — هي هتفتحلك كل مميزات EAH'}</p>
+        <p className={styles.text}>{hint ?? 'سجّل بسرعة في 30 ثانية، هي هتفتحلك كل مميزات EAH'}</p>
 
         <ul className={styles.perks}>
           {PERKS.map((p) => (
@@ -71,7 +71,7 @@ export default function SmartLockModal({ open, onClose, action, hint }: Props) {
 
         <div className={styles.actions}>
           <Link href="/auth" className={styles.primary} onClick={onClose}>
-            سجّل دلوقتي — مجاناً
+            سجّل دلوقتي، مجاناً
           </Link>
           <button type="button" onClick={onClose} className={styles.ghost}>
             خليني أتفرج

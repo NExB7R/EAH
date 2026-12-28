@@ -14,13 +14,19 @@
   padding: 14px;
   border-radius: var(--radius-14);
   background: var(--purple-2-06);
-  border: 1px solid var(--purple-2-15);
-  transition: color 200ms ease, background 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease, opacity 200ms ease;
+  border: 1px solid var(--gold-line);
+  transition:
+    color 200ms ease,
+    background 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease,
+    opacity 200ms ease;
 }
 
 .item:hover {
   background: var(--purple-2-08);
-  border-color: var(--purple-2-25);
+  border-color: var(--gold-line);
 }
 
 /* ─── Primary branch (gold) ─── */
@@ -134,7 +140,7 @@
   padding: 3px 8px;
   border-radius: 8px;
   background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: #d8c7eb;
   font-size: 0.68rem;
   font-weight: 800;

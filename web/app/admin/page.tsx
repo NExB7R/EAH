@@ -43,22 +43,47 @@ const CONTROL_GROUPS = [
   {
     title: 'الأنشطة والمحتوى',
     items: [
-      { href: '/admin/businesses/new', label: 'إضافة نشاط', desc: 'أنشئ صفحة نشاط جديدة', Icon: StoreIcon },
+      {
+        href: '/admin/businesses/new',
+        label: 'إضافة نشاط',
+        desc: 'أنشئ صفحة نشاط جديدة',
+        Icon: StoreIcon,
+      },
       {
         href: '/admin/businesses?status=pending',
         label: 'مراجعة الأنشطة',
         desc: 'اعتماد أو استكمال البيانات',
         Icon: CheckCircleIcon,
       },
-      { href: '/admin/business-types', label: 'التصنيفات', desc: 'أنواع الأنشطة والطلبات', Icon: TagIcon },
-      { href: '/admin/featured', label: 'المميزون', desc: 'ترتيب وإدارة الظهور المميز', Icon: CrownGoldIcon },
+      {
+        href: '/admin/business-types',
+        label: 'التصنيفات',
+        desc: 'أنواع الأنشطة والطلبات',
+        Icon: TagIcon,
+      },
+      {
+        href: '/admin/featured',
+        label: 'المميزون',
+        desc: 'ترتيب وإدارة الظهور المميز',
+        Icon: CrownGoldIcon,
+      },
     ],
   },
   {
     title: 'التشغيل والمتابعة',
     items: [
-      { href: '/admin/orders', label: 'إدارة الطلبات', desc: 'تابع حالة الطلبات اليومية', Icon: FileTextIcon },
-      { href: '/admin/users', label: 'المستخدمون', desc: 'الحسابات والأدوار والحالة', Icon: UserIcon },
+      {
+        href: '/admin/orders',
+        label: 'إدارة الطلبات',
+        desc: 'تابع حالة الطلبات اليومية',
+        Icon: FileTextIcon,
+      },
+      {
+        href: '/admin/users',
+        label: 'المستخدمون',
+        desc: 'الحسابات والأدوار والحالة',
+        Icon: UserIcon,
+      },
       {
         href: '/admin/moderation',
         label: 'المراجعة والإشراف',
@@ -76,22 +101,47 @@ const CONTROL_GROUPS = [
         desc: 'رمضان، العيد، الكريسماس، والمزيد',
         Icon: SparklesIcon,
       },
-      { href: '/admin/announcements', label: 'الإعلانات', desc: 'البانرات ورسائل الواجهة', Icon: BroadcastIcon },
-      { href: '/admin/notifications', label: 'مركز الإشعارات', desc: 'رسائل المنصة وسجلها', Icon: BellIcon },
+      {
+        href: '/admin/announcements',
+        label: 'الإعلانات',
+        desc: 'البانرات ورسائل الواجهة',
+        Icon: BroadcastIcon,
+      },
+      {
+        href: '/admin/notifications',
+        label: 'مركز الإشعارات',
+        desc: 'رسائل المنصة وسجلها',
+        Icon: BellIcon,
+      },
     ],
   },
   {
     title: 'النظام والتحكم',
     items: [
-      { href: '/admin/settings', label: 'إعدادات المنصة', desc: 'التواصل والتشغيل والمواسم', Icon: SettingsIcon },
-      { href: '/admin/studio', label: 'استوديو الميزات', desc: 'تفعيل الأقسام والنصوص', Icon: TrendingUpIcon },
-      { href: '/admin/health', label: 'صحة النظام', desc: 'المراقبة وجاهزية التشغيل', Icon: AlertIcon },
+      {
+        href: '/admin/settings',
+        label: 'إعدادات المنصة',
+        desc: 'التواصل والتشغيل والمواسم',
+        Icon: SettingsIcon,
+      },
+      {
+        href: '/admin/studio',
+        label: 'استوديو الميزات',
+        desc: 'تفعيل الأقسام والنصوص',
+        Icon: TrendingUpIcon,
+      },
+      {
+        href: '/admin/health',
+        label: 'صحة النظام',
+        desc: 'المراقبة وجاهزية التشغيل',
+        Icon: AlertIcon,
+      },
     ],
   },
 ]
 
 function formatNumber(value: number): string {
-  return value.toLocaleString('ar-EG')
+  return value.toLocaleString('ar-EG-u-nu-latn')
 }
 
 export default async function AdminDashboard() {
@@ -148,7 +198,7 @@ export default async function AdminDashboard() {
   const alerts = allAlerts.filter((alert) => alert.count > 0)
   const alertCount = alerts.reduce((total, alert) => total + alert.count, 0)
 
-  const today = new Intl.DateTimeFormat('ar-EG', {
+  const today = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -164,9 +214,7 @@ export default async function AdminDashboard() {
           <h1 id="admin-welcome-title" className={styles.welcomeTitle}>
             أهلاً، {session?.displayName || 'مدير المنصة'}
           </h1>
-          <p className={styles.welcomeSub}>
-            {today} · نظرة واضحة على الأنشطة والمستخدمين والطلبات
-          </p>
+          <p className={styles.welcomeSub}>{today} · نظرة واضحة على الأنشطة والمستخدمين والطلبات</p>
         </div>
         <div className={styles.welcomeActions}>
           <Link href="/admin/businesses/new" className={styles.primaryAction}>
@@ -256,7 +304,11 @@ export default async function AdminDashboard() {
             icon={StoreIcon}
             label="كل الأنشطة"
             value={stats.totalBusinesses}
-            hint={recent.newBusinesses > 0 ? '+' + formatNumber(recent.newBusinesses) + ' خلال 24 ساعة' : undefined}
+            hint={
+              recent.newBusinesses > 0
+                ? '+' + formatNumber(recent.newBusinesses) + ' خلال 24 ساعة'
+                : undefined
+            }
             href="/admin/businesses"
             tone="purple"
           />
@@ -271,7 +323,11 @@ export default async function AdminDashboard() {
             icon={UserIcon}
             label="المستخدمون"
             value={stats.totalUsers}
-            hint={recent.newUsers > 0 ? '+' + formatNumber(recent.newUsers) + ' خلال 24 ساعة' : undefined}
+            hint={
+              recent.newUsers > 0
+                ? '+' + formatNumber(recent.newUsers) + ' خلال 24 ساعة'
+                : undefined
+            }
             href="/admin/users"
             tone="purple"
           />
@@ -279,7 +335,11 @@ export default async function AdminDashboard() {
             icon={FileTextIcon}
             label="كل الطلبات"
             value={stats.totalOrders}
-            hint={recent.newOrders > 0 ? '+' + formatNumber(recent.newOrders) + ' خلال 24 ساعة' : undefined}
+            hint={
+              recent.newOrders > 0
+                ? '+' + formatNumber(recent.newOrders) + ' خلال 24 ساعة'
+                : undefined
+            }
             href="/admin/orders"
             tone="gold"
           />
@@ -287,7 +347,11 @@ export default async function AdminDashboard() {
             icon={StarIcon}
             label="التقييمات"
             value={stats.totalReviews}
-            hint={recent.newReviews > 0 ? '+' + formatNumber(recent.newReviews) + ' خلال 24 ساعة' : undefined}
+            hint={
+              recent.newReviews > 0
+                ? '+' + formatNumber(recent.newReviews) + ' خلال 24 ساعة'
+                : undefined
+            }
             href="/admin/moderation"
             tone="orange"
           />
@@ -367,7 +431,11 @@ export default async function AdminDashboard() {
                             <span className={styles.quickLabel}>{label}</span>
                             <span className={styles.quickDesc}>{desc}</span>
                           </span>
-                          <ArrowLeftIcon size={13} className={styles.quickArrow} aria-hidden="true" />
+                          <ArrowLeftIcon
+                            size={13}
+                            className={styles.quickArrow}
+                            aria-hidden="true"
+                          />
                         </Link>
                       </li>
                     ))}

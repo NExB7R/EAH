@@ -11,7 +11,7 @@
 .hero {
   height: 220px;
   margin-bottom: var(--space-8);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-xl);
   background: var(--purple-soft);
 }
@@ -19,7 +19,7 @@
 .section {
   margin-bottom: var(--space-10);
   padding: var(--space-5);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-xl);
   background: var(--surface-gradient-soft);
 }
@@ -40,14 +40,14 @@
 
 .card {
   aspect-ratio: 4 / 3;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-lg);
   background: rgba(168, 85, 247, 0.05);
 }
 
 .row {
   height: 220px;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-lg);
   background: rgba(168, 85, 247, 0.05);
 }

@@ -16,10 +16,7 @@ import {
   ExternalLinkIcon,
 } from '@/components/icons'
 import ConfirmModal from '@/components/ui/confirm-modal'
-import {
-  SEASONAL_EDITION_LIST,
-  type SeasonalEditionMode,
-} from '@/lib/seasonal-edition'
+import { SEASONAL_EDITION_LIST, type SeasonalEditionMode } from '@/lib/seasonal-edition'
 import { saveSettings } from './actions'
 import styles from './settings.module.css'
 
@@ -92,7 +89,9 @@ export default function SettingsForm({ initial }: Props) {
     formData.set('seasonal_edition_mode', seasonalMode)
     startTransition(async () => {
       const res = await saveSettings(formData)
-      setMsg(res.ok ? { type: 'ok', text: 'تم حفظ الإعدادات بنجاح' } : { type: 'err', text: res.error })
+      setMsg(
+        res.ok ? { type: 'ok', text: 'تم حفظ الإعدادات بنجاح' } : { type: 'err', text: res.error },
+      )
       setTimeout(() => setMsg(null), 3500)
     })
   }
@@ -142,8 +141,8 @@ export default function SettingsForm({ initial }: Props) {
           </legend>
 
           <p className={styles.sectionNote}>
-            اختر وضع عرض المواسم (رمضان، عيد الفطر، عيد الأضحى، الكريسماس ورأس السنة، شم النسيم، المولد النبوي، وموسم المدارس).
-            تُحفظ القيمة في إعدادات المنصة وتُسجّل في سجل التدقيق.
+            اختر وضع عرض المواسم (رمضان، عيد الفطر، عيد الأضحى، الكريسماس ورأس السنة، شم النسيم،
+            المولد النبوي، وموسم المدارس). تُحفظ القيمة في إعدادات المنصة وتُسجّل في سجل التدقيق.
           </p>
 
           <div className={styles.seasonModeGrid} role="radiogroup" aria-label="وضع المواسم المصرية">
@@ -158,7 +157,11 @@ export default function SettingsForm({ initial }: Props) {
                 onChange={() => setSeasonalMode('auto')}
                 className={styles.seasonRadio}
               />
-              <span className={styles.seasonDot} style={{ background: 'var(--purple-primary)' }} aria-hidden />
+              <span
+                className={styles.seasonDot}
+                style={{ background: 'var(--purple-primary)' }}
+                aria-hidden
+              />
               <span className={styles.seasonInfo}>
                 <strong>تلقائي (تقويم القاهرة)</strong>
                 <small>يفعّل الموسم تلقائيًا حسب تاريخ مصر</small>
@@ -176,7 +179,11 @@ export default function SettingsForm({ initial }: Props) {
                 onChange={() => setSeasonalMode('off')}
                 className={styles.seasonRadio}
               />
-              <span className={styles.seasonDot} style={{ background: 'var(--text-tertiary)' }} aria-hidden />
+              <span
+                className={styles.seasonDot}
+                style={{ background: 'var(--text-tertiary)' }}
+                aria-hidden
+              />
               <span className={styles.seasonInfo}>
                 <strong>إيقاف المواسم</strong>
                 <small>إظهار التصميم القياسي طوال الوقت</small>
@@ -350,7 +357,7 @@ export default function SettingsForm({ initial }: Props) {
               <ShieldCheckIcon size={14} />
               <span>
                 <strong>وضع الصيانة</strong>
-                <small>يوقف الموقع مؤقتًا للصيانة — يحتاج تأكيد</small>
+                <small>يوقف الموقع مؤقتًا للصيانة، يحتاج تأكيد</small>
               </span>
             </span>
           </label>
@@ -419,7 +426,7 @@ export default function SettingsForm({ initial }: Props) {
       <ConfirmModal
         open={pendingToggle?.kind === 'maintenance'}
         title="تشغيل وضع الصيانة؟"
-        message="هيوقف الموقع مؤقتًا — كل الزوار هيشوفوا 'الموقع تحت الصيانة'. متأكد؟"
+        message="هيوقف الموقع مؤقتًا، كل الزوار هيشوفوا 'الموقع تحت الصيانة'. متأكد؟"
         confirmLabel="تشغيل الصيانة"
         tone="danger"
         pending={pending}

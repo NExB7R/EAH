@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Suspense } from 'react'
-import { headers } from 'next/headers'
 import { shouldRenderPublicChrome } from '@/lib/navigation/public-chrome'
 import { tajawal, cairo, greatVibes } from './_fonts'
 import FloatingCapsule from '@/components/floating-capsule'
@@ -25,8 +24,8 @@ import { getAllLiveStats } from '@/lib/data/live-stats'
 import { SITE_URL } from '@/lib/site-config'
 import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 import { getPublicContactSettings } from '@/lib/data/site-settings'
-import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
 import './globals.css'
+import './theme.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,9 +44,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: 'EAH اللى نفسك فيه ؟',
-    template: '%s | EAH',
+    template: '%s في EAH',
   },
-  description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
+  description: 'دليلك للأماكن والخدمات اللي حواليك من قلب شبين القناطر',
   manifest: '/manifest.webmanifest',
   robots: PUBLIC_INDEXING_ENABLED ? { index: true, follow: true } : { index: false, follow: false },
   ...(Object.keys(searchVerification).length > 0 ? { verification: searchVerification } : {}),
@@ -71,12 +70,12 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: 'EAH',
     title: 'EAH اللى نفسك فيه ؟',
-    description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
+    description: 'دليلك للأماكن والخدمات اللي حواليك من قلب شبين القناطر',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'EAH اللى نفسك فيه ؟',
-    description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
+    description: 'دليلك للأماكن والخدمات اللي حواليك من قلب شبين القناطر',
   },
 }
 
@@ -112,7 +111,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <BottomBar />
             </SiteChromeGate>
           </Suspense>
-          <SiteChromeGate>
+          <SiteChromeGate scope="siteFooter">
             <SiteFooter />
           </SiteChromeGate>
           <Suspense fallback={null}>
@@ -170,21 +169,9 @@ async function TopBar() {
       }
     }),
   ])
-  const requestHeaders = await headers()
-  const qaPreviewAvailable = canPreviewQaHomepage(
-    true,
-    session?.role ?? null,
-    SITE_URL,
-    requestHeaders.get('host'),
-  )
   return (
     <SiteChromeGate>
-      <FloatingCapsule
-        session={session}
-        contactLinks={contactLinks}
-        siteUrl={SITE_URL}
-        qaPreviewAvailable={qaPreviewAvailable}
-      />
+      <FloatingCapsule session={session} contactLinks={contactLinks} siteUrl={SITE_URL} />
       {flags.announcements_enabled && (
         <Suspense fallback={null}>
           <AnnouncementsSlot />

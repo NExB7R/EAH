@@ -44,7 +44,7 @@ export default async function LoyaltyPage() {
     <div>
       <AccountPageHeader
         title="مستويات الولاء"
-        description={`${stats.pointsBalance} نقطة — مستوى ${current.label}`}
+        description={`${stats.pointsBalance} نقطة، مستوى ${current.label}`}
       />
 
       <section className={styles.hero}>
@@ -55,7 +55,7 @@ export default async function LoyaltyPage() {
         </span>
         <h2 className={styles.heroTitle}>{current.label}</h2>
         <p className={styles.heroPoints}>
-          <strong>{stats.pointsBalance.toLocaleString('ar-EG')}</strong> نقطة
+          <strong>{stats.pointsBalance.toLocaleString('ar-EG-u-nu-latn')}</strong> نقطة
         </p>
 
         {next && (
@@ -64,7 +64,7 @@ export default async function LoyaltyPage() {
               <div className={styles.progressBar} style={{ width: `${progress}%` }} />
             </div>
             <p className={styles.progressText}>
-              باقي <strong>{remaining.toLocaleString('ar-EG')}</strong> نقطة للوصول لمستوى{' '}
+              باقي <strong>{remaining.toLocaleString('ar-EG-u-nu-latn')}</strong> نقطة للوصول لمستوى{' '}
               <strong>{next.label}</strong>
             </p>
           </>
@@ -90,8 +90,8 @@ export default async function LoyaltyPage() {
                 )}
                 <h4 className={styles.tierName}>{tier.label}</h4>
                 <p className={styles.tierRange}>
-                  {tier.min.toLocaleString('ar-EG')}
-                  {tier.max === Infinity ? '+' : ` - ${tier.max.toLocaleString('ar-EG')}`}
+                  {tier.min.toLocaleString('ar-EG-u-nu-latn')}
+                  {tier.max === Infinity ? '+' : ` - ${tier.max.toLocaleString('ar-EG-u-nu-latn')}`}
                 </p>
                 <ul className={styles.tierPerks}>
                   <li>

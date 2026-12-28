@@ -2,6 +2,7 @@ import 'server-only'
 import { createServiceClient } from '@/lib/supabase/service'
 import { createClient } from '@/lib/supabase/server'
 import { getWhatsAppDestinationBusinessIds } from '@/lib/data/contact-availability'
+import { getAccountPointsBalance } from '@/lib/data/account-points'
 import { isWhatsAppChannelAvailable } from '@/lib/data/contact-availability-utils'
 import type { ToolDefinition } from './providers'
 import { isQaFixtureBusinessSlug } from '@/lib/data/published-business-pool'
@@ -152,7 +153,9 @@ async function toolSearchBusinesses(args: {
 
   let q = supabase
     .from('businesses')
-    .select('name, slug, business_type, area, hook, is_open, is_verified, rating_avg, rating_count, successful_orders')
+    .select(
+      'name, slug, business_type, area, hook, is_open, is_verified, rating_avg, rating_count, successful_orders',
+    )
     .eq('is_published', true)
     .not('slug', 'ilike', 'demo-%')
     .not('slug', 'ilike', 'qa-test-%')
@@ -224,7 +227,9 @@ async function toolGetBusinessDetails(args: { slug: string }) {
 
   let acceptsWhatsApp = false
   try {
-    const configuredWhatsAppIds = await getWhatsAppDestinationBusinessIds(createServiceClient(), [data.id])
+    const configuredWhatsAppIds = await getWhatsAppDestinationBusinessIds(createServiceClient(), [
+      data.id,
+    ])
     acceptsWhatsApp = isWhatsAppChannelAvailable(
       data.accepts_whatsapp_orders,
       data.id,
@@ -257,7 +262,13 @@ async function toolGetBusinessDetails(args: { slug: string }) {
 
 async function toolGetMyStats(): Promise<{
   ok: boolean
-  stats?: { points: number; favorites: number; follows: number; orders: number; participationPoints: number }
+  stats?: {
+    points: number
+    favorites: number
+    follows: number
+    orders: number
+    participationPoints: number
+  }
   error?: string
 }> {
   const supabase = await createClient()
@@ -266,29 +277,31 @@ async function toolGetMyStats(): Promise<{
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل بحساب مسجل الأول' }
 
-  const [pointsResult, favoritesResult, followsResult, ordersResult, profileResult] =
-    await Promise.all([
-      supabase
-        .from('points_log')
-        .select('balance_after')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase.from('favorites').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
-      supabase
-        .from('business_follows')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id),
-      supabase
-        .from('order_requests')
-        .select('*', { count: 'exact', head: true })
-        .eq('customer_profile_id', user.id),
-      supabase.from('profiles').select('trust_score').eq('id', user.id).maybeSingle(),
-    ])
+  let pointsBalance: number
+  try {
+    pointsBalance = await getAccountPointsBalance(user.id, supabase)
+  } catch (error) {
+    console.error(
+      '[AI Tool] points balance lookup failed:',
+      error instanceof Error ? error.message : 'unknown error',
+    )
+    return { ok: false, error: 'تعذر تحميل إحصائيات حسابك. حاول مرة تانية.' }
+  }
+
+  const [favoritesResult, followsResult, ordersResult, profileResult] = await Promise.all([
+    supabase.from('favorites').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
+    supabase
+      .from('business_follows')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', user.id),
+    supabase
+      .from('order_requests')
+      .select('*', { count: 'exact', head: true })
+      .eq('customer_profile_id', user.id),
+    supabase.from('profiles').select('trust_score').eq('id', user.id).maybeSingle(),
+  ])
 
   const queryError = [
-    pointsResult.error,
     favoritesResult.error,
     followsResult.error,
     ordersResult.error,
@@ -303,7 +316,7 @@ async function toolGetMyStats(): Promise<{
   return {
     ok: true,
     stats: {
-      points: pointsResult.data?.balance_after ?? 0,
+      points: pointsBalance,
       favorites: favoritesResult.count ?? 0,
       follows: followsResult.count ?? 0,
       orders: ordersResult.count ?? 0,
@@ -367,7 +380,9 @@ async function toolGetTrending(args: { limit?: number }) {
 
   const { data, error } = await supabase
     .from('businesses')
-    .select('name, slug, business_type, area, rating_avg, rating_count, is_verified, successful_orders, velocity_score, engagement_score')
+    .select(
+      'name, slug, business_type, area, rating_avg, rating_count, is_verified, successful_orders, velocity_score, engagement_score',
+    )
     .eq('is_published', true)
     .not('slug', 'ilike', 'demo-%')
     .not('slug', 'ilike', 'qa-test-%')
@@ -451,7 +466,9 @@ async function toolGetBusinessesByArea(args: { area: string; limit?: number }) {
 
   const { data, error } = await supabase
     .from('businesses')
-    .select('name, slug, business_type, area, rating_avg, rating_count, is_open, is_verified, successful_orders')
+    .select(
+      'name, slug, business_type, area, rating_avg, rating_count, is_open, is_verified, successful_orders',
+    )
     .eq('is_published', true)
     .not('slug', 'ilike', 'demo-%')
     .not('slug', 'ilike', 'qa-test-%')

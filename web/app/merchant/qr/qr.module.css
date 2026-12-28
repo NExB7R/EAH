@@ -51,7 +51,13 @@
   font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
   border: 1px solid transparent;
 }
 
@@ -100,7 +106,7 @@
   padding: 8px 12px;
   border-radius: var(--radius-8);
   background: rgba(7, 2, 13, 0.5);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   color: var(--text-muted);
   font-family: var(--font-mono, monospace);
   font-size: 0.72rem;
@@ -112,7 +118,7 @@
 .shareSection {
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px solid rgba(168, 85, 247, 0.1);
+  border-top: 1px solid var(--gold-line);
 }
 
 .shareTitle {
@@ -143,10 +149,16 @@
   font-weight: 800;
   color: var(--text-secondary);
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   cursor: pointer;
   min-height: 40px;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
 }
 
 .shareBtn:hover {
