@@ -5,7 +5,7 @@
   padding: 14px 16px;
   border-radius: var(--radius-14);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   margin-bottom: 16px;
 }
 
@@ -156,7 +156,7 @@
   padding: 20px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
 }
 
 .modalTitle {
@@ -212,7 +212,7 @@
   width: 70px;
   padding: 6px 10px;
   border-radius: var(--radius-8);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.5);
   color: var(--text-primary);
   font-family: inherit;

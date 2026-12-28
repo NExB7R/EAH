@@ -27,6 +27,7 @@ import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 import { getPublicContactSettings } from '@/lib/data/site-settings'
 import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
 import './globals.css'
+import './theme.css'
 
 export const dynamic = 'force-dynamic'
 

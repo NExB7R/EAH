@@ -8,7 +8,7 @@
   color: var(--text-primary);
   text-decoration: none;
   background: var(--surface-gradient-soft);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-xl);
   box-shadow:
     var(--shadow-base),
@@ -21,7 +21,7 @@
 
 .card:hover {
   transform: translateY(-2px);
-  border-color: var(--border-purple);
+  border-color: var(--gold-line);
   box-shadow:
     var(--shadow-md),
     inset 0 1px 0 var(--purple-2-08);
@@ -38,7 +38,7 @@
 .teal,
 .pink,
 .blue {
-  border-color: var(--border-purple-soft);
+  border-color: var(--gold-line);
 }
 
 .featured {

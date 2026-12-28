@@ -1,6 +1,6 @@
 .wrap {
   background: rgba(20, 14, 34, 0.7);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-16);
   padding: 18px;
   display: flex;
@@ -93,7 +93,7 @@
 
 .textarea {
   background: rgba(7, 2, 13, 0.6);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-10);
   padding: 10px 12px;
   color: var(--text-primary);
@@ -106,7 +106,7 @@
 
 .textarea:focus {
   outline: none;
-  border-color: rgba(168, 85, 247, 0.6);
+  border-color: var(--gold-line);
   box-shadow: 0 0 0 3px var(--purple-2-12);
 }
 
@@ -176,7 +176,7 @@
 
 .closeBtn {
   background: var(--purple-2-15);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   color: var(--purple-3);
   padding: 8px 20px;
   border-radius: var(--radius-8);

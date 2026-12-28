@@ -13,14 +13,20 @@
   padding: 56px 24px;
   text-align: center;
   border-radius: var(--radius-20);
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.4), rgba(10, 7, 20, 0.6));
-  border: 1px dashed var(--purple-2-22);
+  background: transparent;
+  border: 1px dashed var(--gold-line);
   animation: emptyFadeIn 320ms var(--ease-out);
 }
 
 @keyframes emptyFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ─── Variants (border tint) ─── */
@@ -49,7 +55,7 @@
   height: 84px;
   border-radius: 50%;
   background: var(--purple-2-08);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
 }
 
@@ -141,7 +147,9 @@
   background: linear-gradient(135deg, var(--purple-light), var(--purple-primary));
   text-decoration: none;
   box-shadow: 0 4px 18px rgba(168, 85, 247, 0.35);
-  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+  transition:
+    transform 180ms var(--ease),
+    box-shadow 180ms var(--ease);
 }
 
 .cta:hover {
@@ -187,13 +195,15 @@
   font-weight: 800;
   color: var(--text-secondary);
   background: transparent;
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   text-decoration: none;
-  transition: border-color 180ms ease, color 180ms ease;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease;
 }
 
 .ctaSecondary:hover {
-  border-color: var(--purple-2-50);
+  border-color: var(--gold-line);
   color: var(--purple-light);
 }
 

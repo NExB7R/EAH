@@ -2,8 +2,8 @@
   margin: 24px 0;
   padding: 22px;
   border-radius: var(--radius-20);
-  background: linear-gradient(155deg, rgba(22, 15, 36, 0.75), rgba(16, 10, 26, 0.65));
-  border: 1px solid var(--purple-2-20);
+  background: transparent;
+  border: 1px solid var(--gold-line);
 }
 
 .header {
@@ -32,14 +32,16 @@
 .runBtn {
   padding: 10px 22px;
   border-radius: var(--radius-12);
-  background: linear-gradient(135deg, #9D4EDD, #C77DFF);
+  background: linear-gradient(135deg, #9d4edd, #c77dff);
   color: #fff;
   border: none;
   font-family: var(--font-body);
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .runBtn:hover:not(:disabled) {
@@ -106,7 +108,7 @@
   padding: 12px;
   border-radius: var(--radius-12);
   text-align: center;
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -169,12 +171,21 @@
   padding: 10px 12px;
   border-radius: var(--radius-10);
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
-.item-ready { border-color: var(--teal-30); background: var(--teal-06); }
-.item-warning { border-color: var(--gold-30); background: var(--gold-06); }
-.item-blocker { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.06); }
+.item-ready {
+  border-color: var(--teal-30);
+  background: var(--teal-06);
+}
+.item-warning {
+  border-color: var(--gold-30);
+  background: var(--gold-06);
+}
+.item-blocker {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.06);
+}
 
 .icon {
   font-size: 1rem;
@@ -207,12 +218,26 @@
 }
 
 @media (max-width: 640px) {
-  .section { padding: 16px; border-radius: var(--radius-16); }
-  .header { flex-direction: column; }
-  .runBtn { width: 100%; }
-  .gauge { width: 160px; height: 160px; }
-  .gaugePercent { font-size: 1.8rem; }
-  .stats { grid-template-columns: 1fr; }
+  .section {
+    padding: 16px;
+    border-radius: var(--radius-16);
+  }
+  .header {
+    flex-direction: column;
+  }
+  .runBtn {
+    width: 100%;
+  }
+  .gauge {
+    width: 160px;
+    height: 160px;
+  }
+  .gaugePercent {
+    font-size: 1.8rem;
+  }
+  .stats {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Launch-readiness summary is compact without shrinking labels below readable size. */

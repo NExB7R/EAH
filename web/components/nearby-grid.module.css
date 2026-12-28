@@ -15,7 +15,7 @@
   padding: 22px 20px 18px;
   border-radius: var(--radius-22);
   background: var(--surface-gradient-soft);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   box-shadow:
     var(--shadow-base),
     inset 0 1px 0 var(--purple-2-06);

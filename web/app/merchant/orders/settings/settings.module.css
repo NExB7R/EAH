@@ -28,7 +28,7 @@
   padding: 20px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.75));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 
 .cardHead {
@@ -87,7 +87,7 @@
 
 .notice {
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
 }
 
@@ -128,7 +128,7 @@
   padding: 14px;
   border-radius: var(--radius-12);
   background: rgba(7, 2, 13, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   margin-bottom: 16px;
 }
 
@@ -193,7 +193,7 @@
 .secondaryBtn {
   color: var(--text-secondary);
   background: var(--purple-2-08);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
 }
 
 .secondaryBtn:hover:not(:disabled) {
@@ -236,7 +236,7 @@
   padding: 20px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
 }
 
 .modalTitle {
@@ -268,7 +268,7 @@
   font-size: 0.8rem;
   font-weight: 800;
   background: var(--purple-2-06);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   cursor: pointer;
 }

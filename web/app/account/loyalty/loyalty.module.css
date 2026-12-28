@@ -4,7 +4,7 @@
   margin-bottom: 24px;
   border: 1px solid var(--gold-line);
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(35, 25, 20, 0.6), rgba(10, 7, 20, 0.9));
+  background: var(--surface-gradient-soft);
   text-align: center;
   overflow: hidden;
 }
@@ -12,11 +12,7 @@
 .heroGlow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 60% 80% at 50% 0%,
-    var(--gold-15),
-    transparent 70%
-  );
+  background: radial-gradient(ellipse 60% 80% at 50% 0%, var(--gold-15), transparent 70%);
   pointer-events: none;
 }
 
@@ -107,7 +103,13 @@
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-md);
   background: rgba(168, 85, 247, 0.04);
-  transition: color 200ms, background 200ms, border-color 200ms, box-shadow 200ms, transform 200ms, opacity 200ms;
+  transition:
+    color 200ms,
+    background 200ms,
+    border-color 200ms,
+    box-shadow 200ms,
+    transform 200ms,
+    opacity 200ms;
 }
 
 .tierActive {

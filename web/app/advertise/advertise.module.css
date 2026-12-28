@@ -58,7 +58,13 @@
   border-radius: var(--radius-20);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.65), rgba(10, 7, 20, 0.85));
   border: 1.5px solid rgba(253, 186, 116, 0.22);
-  transition: color 220ms var(--ease), background 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease), transform 220ms var(--ease), opacity 220ms var(--ease);
+  transition:
+    color 220ms var(--ease),
+    background 220ms var(--ease),
+    border-color 220ms var(--ease),
+    box-shadow 220ms var(--ease),
+    transform 220ms var(--ease),
+    opacity 220ms var(--ease);
 }
 
 .card:hover {
@@ -111,7 +117,7 @@
 
 .cardCode code {
   padding: 3px 7px;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-8);
   color: var(--gold-light);
   background: var(--purple-2-06);
@@ -164,7 +170,7 @@
   justify-content: center;
   align-self: flex-start;
   padding: 6px 11px;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   border-radius: 999px;
   color: var(--text-tertiary);
   background: var(--purple-2-06);
@@ -403,7 +409,6 @@
   }
 }
 
-
 .heroActions {
   display: flex;
   flex-wrap: wrap;
@@ -470,7 +475,7 @@
 .stepCard {
   min-width: 0;
   padding: 18px;
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.58), rgba(10, 7, 20, 0.76));
 }
@@ -515,7 +520,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border: 1px dashed var(--purple-2-25);
+  border: 1px dashed var(--gold-line);
   border-radius: var(--radius-20);
   background: var(--surface-gradient-soft);
   text-align: center;
@@ -595,7 +600,6 @@
     padding-inline-start: 18px;
   }
 }
-
 
 .inventoryError {
   display: flex;

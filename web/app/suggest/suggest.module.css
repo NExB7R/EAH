@@ -17,7 +17,7 @@
   margin: 20px 0 24px;
   border-radius: var(--radius-16);
   background: linear-gradient(135deg, var(--purple-2-08), rgba(232, 199, 154, 0.04));
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
 }
 
 .reasonIcon {
