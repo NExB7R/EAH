@@ -15,7 +15,7 @@
 
 | Branch | Verified head |
 |---|---|
-| `develop` | `bd754c9211ea20e3b2e78e03d009290a490c2a35` |
+| `develop` | `a2ec2896e86d7faf28677e9829706298539c8dae` |
 | `main` | `ed47039ed19b940731df2715673eb4a89469d111` |
 | `production-release` | `f92a5b50b627660ef4036adff4fec152583530bc` |
 | `integrate/1227-041731` | `a475ffa8521eacab1de2fd0e8244fb91d1dc330c` |
@@ -39,15 +39,15 @@
 | [#168](https://github.com/NExB7R/EAH/pull/168) | Account points and server-only Admin reads | Open / Draft; five source checks passed on exact head; signed-in acceptance still open |
 | [#170](https://github.com/NExB7R/EAH/pull/170) | EAH 2027 visual refresh | Open; five source checks passed; 1 commit behind current `develop`; still needs owner visual acceptance |
 | [#172](https://github.com/NExB7R/EAH/pull/172) | Validation-only PR for the existing Claude batch | Open / Draft; five source CI checks passed; 1 commit behind current `develop`; **do not merge this large PR** |
-| [#173](https://github.com/NExB7R/EAH/pull/173) | Expected guest-session logging fix | Open / Draft; five source CI checks passed; 1 commit ahead / 1 behind current `develop` |
 
 
-**Recently merged:** [#174](https://github.com/NExB7R/EAH/pull/174) — enables automatic Vercel Preview deployments from `develop` only. Exact-head Quality Gate, CodeQL, Invariants and Secret Scan all passed. Squash merge: `bd754c9211ea20e3b2e78e03d009290a490c2a35`. The original `chore/auto-preview` branch remains intact.\n\nOther historical drafts that still matter: #151 PWA/account, #156 database remediations (stale/non-mergeable), and #166 QA restore drill (not dispatched). Do not dispatch #166 without separate owner opt-in; its workflow moves an encrypted QA export through temporary plaintext files on an ephemeral runner.
+
+**Recently merged:** [#174](https://github.com/NExB7R/EAH/pull/174) — enables automatic Vercel Preview deployments from `develop` only; exact-head Quality Gate, CodeQL, Invariants and Secret Scan passed. Merge commit: `bd754c9211ea20e3b2e78e03d009290a490c2a35`. [#173](https://github.com/NExB7R/EAH/pull/173) — treats only Supabase's typed `AuthSessionMissingError` as normal guest state; all five exact-head source checks passed; merge commit: `a2ec2896e86d7faf28677e9829706298539c8dae`. The original `chore/auto-preview` and `fix/quiet-expected-guest-session-20261228` branches remain intact.\n\nOther historical drafts that still matter: #151 PWA/account, #156 database remediations (stale/non-mergeable), and #166 QA restore drill (not dispatched). Do not dispatch #166 without separate owner opt-in; its workflow moves an encrypted QA export through temporary plaintext files on an ephemeral runner.
 
 ### Exact CI evidence
 
 - PR #172, head `53cb9fa2d629e35c0bfadfe6add0f285671b2796`: Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, and Public UI Smoke all succeeded. Quality Gate reported 158 test files / 911 tests and 0 production-dependency npm audit vulnerabilities. It also reported non-blocking lint warnings. RLS/pgTAP and database-security jobs were **SKIPPED / NOT RUN**.
-- PR #173, head `7e59fcaf9b92184afda3389338c3dd82e83d7435`: all five source checks succeeded. Quality Gate reported 155 test files and 0 production-dependency npm audit vulnerabilities. RLS/pgTAP and database-security jobs were **SKIPPED / NOT RUN**.
+- PR #173, head `7e59fcaf9b92184afda3389338c3dd82e83d7435`: all five source checks succeeded. Quality Gate reported 155 test files and 0 production-dependency npm audit vulnerabilities. RLS/pgTAP and database-security jobs were **SKIPPED / NOT RUN**. Its three-file change was squash-merged to `develop`; this does not validate live auth journeys.
 - PR #170, head `49d011c60d292e43ad60a444a3fb947c089fd327`: Quality Gate, CodeQL, Invariants, Secret Scan, and Public UI Smoke all succeeded after retrying the cancelled smoke job. Its branch is one commit behind current `develop`; no visual/role acceptance has been performed in this handoff.\n- PR #174, head `39d06e00edf9b0872ab44a9227e17cf0c4048b41`: Quality Gate, CodeQL, Invariants, and Full Git History Secret Scan succeeded. It was squash-merged as `bd754c9211ea20e3b2e78e03d009290a490c2a35`.
 - Public UI Smoke is explicitly a no-database test. It does not validate live Supabase, authenticated role journeys, database RLS, uploads, real order creation, or PWA installation/update.
 - Never report a skipped database test as passed.
@@ -98,8 +98,8 @@ Counts were read-only:
 
 - Project: `eah`, team `eah-74a0`, project ID `prj_Wat1k5gK0vWXRi0n9bMhpQD20j9T`.
 - Plan: Hobby. The owner wants to defer Pro until the final commercial launch stage; no billing change made. Hobby is not suitable for EAH's planned commercial activity.
-- A READY Preview deployment exists from branch `batch/1228-035955`, commit `53cb9fa2`: `https://eah-3z2er3ylz-eah-74a0.vercel.app`. It remains available as an older branch-specific Preview. Deployment protection remains enabled.\n- After PR #174 merged, Vercel automatically built `develop` commit `bd754c9211ea20e3b2e78e03d009290a490c2a35` and reached **READY**: `https://eah-opm6yx0vc-eah-74a0.vercel.app`. The stable alias `https://eah-qa-74a0.vercel.app` has now been reassigned from the old batch deployment to this `develop` Preview. Its additional branch alias is `https://eah-git-develop-eah-74a0.vercel.app`.
-- GitHub integration is connected. PR #174 merged the existing one-file config `{ "**": false, "develop": true }` in `web/vercel.json`, so Git deployments from `develop` can now create automatic Preview builds. `main`, `production-release`, and all other branches remain disabled by this repo config. It did not change dashboard settings. Vercel docs: https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled
+- A READY Preview deployment exists from branch `batch/1228-035955`, commit `53cb9fa2`: `https://eah-3z2er3ylz-eah-74a0.vercel.app`. It remains available as an older branch-specific Preview. Deployment protection remains enabled.\n- After PR #174 merged, Vercel automatically built `develop` commit `bd754c9211ea20e3b2e78e03d009290a490c2a35` and reached **READY**. After PR #173 merged, Vercel started the next Git Preview for current `develop` commit `a2ec2896e86d7faf28677e9829706298539c8dae`; it is currently **BUILDING** at `https://eah-b601er794-eah-74a0.vercel.app`. The stable alias `https://eah-qa-74a0.vercel.app` still points to the last verified READY deploy (`bd754c…`) until the new one completes. Its automatic branch alias remains `https://eah-git-develop-eah-74a0.vercel.app`.
+- GitHub integration is connected. PR #174 merged `{ "**": false, "develop": true }` in `web/vercel.json`, so Git commits to `develop` now automatically create Preview builds. `main`, `production-release`, and all other branches remain disabled by this repo config. It did not change dashboard settings. Vercel docs: https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled
 - Keep `main` / Production deployment manual and approval-gated. No `vercel --prod`, dashboard settings, domains, secrets, or environment variables were changed. Only the existing stable Preview alias was reassigned to the verified `develop` Preview.
 - Preview has a QA-targeted service-role environment entry in earlier inspection, but the secret value was not decrypted and its QA provenance has not been certified. Never copy Production secrets into Preview.
 
@@ -112,8 +112,8 @@ Counts were read-only:
 
 ## Required next sequence
 
-1. Preserve all existing Claude/owner branches and commits. Review PRs #172, #173 and #175; do not merge #172 as a unit. PR #174 is already merged and the `develop` Preview is READY.
-2. Review PR #173 and PR #175 after checking their one-commit base divergence; PR #170 visual acceptance remains separate. Keep main/Production manual.
+1. Preserve all existing Claude/owner branches and commits. Review PR #172 and #175; do not merge #172 as a unit. PR #173 and #174 are merged. Verify the current `develop` Preview build and update the stable QA alias only after it reaches READY.
+2. Review PR #175 after checking its base divergence; PR #170 visual acceptance remains separate. Keep main/Production manual.
 3. Review and integrate the small PR #173 after its code review; use a real authorized session to check account/admin paths as needed.
 4. Independently review PR #168 and complete signed-in user, صاحب النشاط, and super-admin acceptance on QA Preview. Do not merge/deploy solely on public smoke results.
 5. Inventory the four remaining `business-media` objects and preserve the 10 audit rows, the one super-admin account, its profile/statistics, and order counters.
@@ -125,4 +125,4 @@ Counts were read-only:
 
 **Final status:** the source/CI baseline is substantial, and the Production order-request direct INSERT issue has been corrected live. EAH is still **NO-GO for commercial launch** because QA lineage/restore/RLS proof, live role acceptance, remaining DB security review, storage orphan classification, branch protection, commercial hosting, and real listings are not all verified.
 
-**Actions during this handoff:** GitHub read operations; created isolated branches/PRs #172 (validation-only), #173 (guest-session logging), #174 (develop-only auto-preview), #175 (this documentation); merged only PR #174 after all four exact-head checks passed; Vercel automatically built the develop Preview and the stable Preview alias was reassigned to it. No original Claude/owner branch was modified or deleted. No Production/QA database or Storage object was written/deleted; no Production deployment, billing, DNS, environment variable, or Vercel dashboard setting was changed.
+**Actions during this handoff:** GitHub read operations; created isolated PRs #172 (validation-only), #173 (guest-session logging), #174 (develop-only auto-preview), #175 (this documentation); merged only the minimal #173/#174 fixes after their exact-head source checks passed. Vercel automatically built a READY Preview from commit `bd754c…`, and the stable Preview alias was assigned to it. The next automatic Preview from `a2ec289…` is now BUILDING; do not point the stable alias at it before READY. No original Claude/owner branch was modified or deleted. No Production/QA database or Storage object was written/deleted; no Production deployment, billing, DNS, environment variable, or Vercel dashboard setting was changed.
