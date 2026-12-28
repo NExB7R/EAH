@@ -1,6 +1,6 @@
 {
   "git": {
-    "deploymentEnabled": { "**": false, "develop": true }
+    "deploymentEnabled": false
   },
   "crons": [
     {
