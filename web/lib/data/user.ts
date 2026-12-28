@@ -4,7 +4,6 @@ import type { FullProfile } from './account'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { normalizeAppRole, settledCount, settledData, type AppRole } from './session-core'
-import { isExpectedMissingAuthSessionError } from './session-auth-core'
 export type { AppRole } from './session-core'
 
 // ═══════════════════════════════════════════════════════════
@@ -86,9 +85,7 @@ export const getUserSession = cache(async (): Promise<UserSession | null> => {
   }
 
   if (authResult.error) {
-    if (!isExpectedMissingAuthSessionError(authResult.error)) {
-      console.error('[session] authentication lookup failed:', authResult.error.message)
-    }
+    console.error('[session] authentication lookup failed:', authResult.error.message)
     return null
   }
 
