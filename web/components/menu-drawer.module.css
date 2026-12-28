@@ -20,7 +20,7 @@
   display: flex;
   flex-direction: column;
   background: var(--surface-gradient-strong);
-  border-inline-end: 1px solid var(--purple-2-25);
+  border-inline-end: 1px solid var(--gold-line);
   box-shadow:
     8px 0 40px rgba(0, 0, 0, 0.5),
     0 0 60px var(--purple-2-08);
@@ -40,7 +40,7 @@
   position: sticky;
   top: 0;
   background: var(--bg-surface);
-  border-bottom: 1px solid var(--purple-2-12);
+  border-bottom: 1px solid var(--gold-line);
   z-index: 1;
 }
 
@@ -64,10 +64,16 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
+  transition:
+    color var(--motion-fast) var(--ease),
+    background var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease),
+    opacity var(--motion-fast) var(--ease);
 }
 
- .closeBtn:hover {
+.closeBtn:hover {
   color: var(--purple-light);
   background: var(--purple-soft);
 }
@@ -126,7 +132,6 @@
   background: var(--purple-soft);
   transform: translateX(-2px);
 }
-
 
 .item[aria-current='page'] {
   color: var(--gold-light);
@@ -241,14 +246,20 @@
   padding: 12px;
   border-radius: var(--radius-lg);
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.1), rgba(232, 199, 154, 0.05));
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   text-decoration: none;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .profileSection:hover {
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.18), var(--gold-08));
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: var(--gold-line);
   box-shadow: var(--glow-purple-sm);
   transform: translateY(-1px);
 }
@@ -365,7 +376,13 @@
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .socialItem:hover {
@@ -402,7 +419,7 @@
 .footer {
   padding: 20px 12px 28px;
   text-align: center;
-  border-top: 1px solid rgba(168, 85, 247, 0.1);
+  border-top: 1px solid var(--gold-line);
   margin-top: 16px;
 }
 
@@ -449,7 +466,6 @@
   color: var(--purple-light);
   transform: translate(2px, -2px);
 }
-
 
 .itemDisabled {
   opacity: 0.56;
@@ -508,7 +524,7 @@
 
 .menuGroup {
   min-width: 0;
-  border: 1px solid rgba(168, 85, 247, 0.12);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-12);
   background: rgba(168, 85, 247, 0.025);
   overflow: hidden;
@@ -566,7 +582,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 5px;
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   border-radius: 999px;
   color: var(--text-muted);
   background: rgba(10, 7, 20, 0.38);
@@ -578,7 +594,9 @@
 .menuGroupChevron {
   display: inline-flex;
   color: var(--text-muted);
-  transition: transform 160ms var(--ease), color 160ms var(--ease);
+  transition:
+    transform 160ms var(--ease),
+    color 160ms var(--ease);
 }
 
 .menuGroup[open] .menuGroupChevron {
@@ -593,7 +611,7 @@
   list-style: none;
   margin: 0;
   padding: 0 7px 7px;
-  border-top: 1px solid rgba(168, 85, 247, 0.08);
+  border-top: 1px solid var(--gold-line);
 }
 
 .groupItem {
@@ -609,7 +627,9 @@
   font-weight: 700;
   line-height: 1.35;
   text-decoration: none;
-  transition: background 150ms ease, color 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .groupItem:hover {
@@ -645,7 +665,6 @@
   }
 }
 
-
 .logoutError {
   margin: 0;
   padding: 10px 12px;
@@ -662,7 +681,6 @@
   cursor: wait;
   opacity: 0.7;
 }
-
 
 /* Primary destinations are presented once on mobile through the fixed dock. */
 .profileSection[aria-current='page'] {

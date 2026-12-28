@@ -34,12 +34,12 @@
   padding: 32px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: var(--text-primary);
 }
 
 .head {
-  border-bottom: 1px solid var(--purple-2-15);
+  border-bottom: 1px solid var(--gold-line);
   padding-bottom: 16px;
   margin-bottom: 20px;
 }
@@ -124,7 +124,7 @@
   justify-content: space-between;
   margin-top: 32px;
   padding-top: 12px;
-  border-top: 1px solid var(--purple-2-15);
+  border-top: 1px solid var(--gold-line);
   font-size: 0.72rem;
   color: var(--text-muted);
   font-weight: 700;
@@ -183,7 +183,7 @@
   padding: 12px 14px;
   border-radius: var(--radius-12);
   background: var(--purple-2-06);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
 }
 
 .metricLabel {

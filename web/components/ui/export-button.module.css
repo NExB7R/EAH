@@ -9,19 +9,25 @@
   padding: 9px 14px;
   border-radius: var(--radius-10);
   background: var(--purple-2-08);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 900;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   white-space: nowrap;
 }
 
 .btn:hover:not(:disabled) {
   background: var(--purple-2-15);
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
   transform: translateY(-1px);
 }
 

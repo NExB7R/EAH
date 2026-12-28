@@ -9,7 +9,7 @@
   margin-bottom: 20px;
   border: 1px solid var(--gold-line);
   border-radius: var(--radius-md);
-  background: linear-gradient(160deg, rgba(35, 25, 20, 0.5), rgba(10, 7, 20, 0.9));
+  background: var(--surface-gradient-soft);
 }
 
 .introIcon {
@@ -109,7 +109,13 @@
   border-radius: var(--radius-md);
   background: rgba(168, 85, 247, 0.03);
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .flagRow:hover {
@@ -155,7 +161,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--purple-line);
-  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
+  transition:
+    color 220ms,
+    background 220ms,
+    border-color 220ms,
+    box-shadow 220ms,
+    transform 220ms,
+    opacity 220ms;
 }
 
 .switchTrack::after {
@@ -167,7 +179,13 @@
   height: 16px;
   border-radius: 50%;
   background: var(--text-tertiary);
-  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
+  transition:
+    color 220ms,
+    background 220ms,
+    border-color 220ms,
+    box-shadow 220ms,
+    transform 220ms,
+    opacity 220ms;
 }
 
 .trackOn {
@@ -225,7 +243,13 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .saveBtn:hover:not(:disabled) {
@@ -270,7 +294,7 @@
   padding: 6px;
   border-radius: var(--radius-lg);
   background: rgba(10, 5, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 @media (max-width: 640px) {
@@ -290,7 +314,13 @@
   cursor: pointer;
   font-family: var(--font-body);
   text-align: start;
-  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
+  transition:
+    color 200ms var(--ease),
+    background 200ms var(--ease),
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    transform 200ms var(--ease),
+    opacity 200ms var(--ease);
 }
 
 .tab:hover {
@@ -383,7 +413,7 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: var(--radius-10);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.4);
   color: var(--text-primary);
   font-family: inherit;
@@ -396,7 +426,7 @@
 
 .textInput:focus {
   outline: none;
-  border-color: rgba(168, 85, 247, 0.5);
+  border-color: var(--gold-line);
   box-shadow: 0 0 0 3px var(--purple-2-12);
 }
 
@@ -415,17 +445,23 @@
   border-radius: var(--radius-10);
   background: transparent;
   color: var(--text-secondary);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .resetBtn:hover {
   color: var(--text-primary);
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
   background: var(--purple-2-06);
 }
 

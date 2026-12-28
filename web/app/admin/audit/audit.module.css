@@ -56,7 +56,7 @@
 
 .neutral {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(168, 85, 247, 0.18);
+  border-color: var(--gold-line);
   color: var(--text-tertiary);
 }
 
@@ -158,7 +158,7 @@
   padding: 16px 18px;
   border-radius: var(--radius-14);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.75));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 
 .statWarn {
@@ -257,12 +257,12 @@
   min-width: 200px;
   border-radius: var(--radius-12);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   transition: border-color 180ms var(--ease);
 }
 
 .searchWrap:focus-within {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
 }
 
 .searchIcon {
@@ -314,7 +314,7 @@
   min-width: 140px;
   border-radius: var(--radius-12);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   color: var(--text-primary);
   font-family: inherit;
   font-size: 0.8rem;
@@ -325,7 +325,7 @@
 }
 
 .select:focus {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
 }
 
 .select option {
@@ -347,7 +347,13 @@
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .clearAll:hover {

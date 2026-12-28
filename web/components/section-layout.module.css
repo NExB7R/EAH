@@ -50,13 +50,19 @@
   padding: 0 32px;
   border-radius: var(--radius-full);
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.25), var(--purple-2-15));
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
   font-family: var(--font-body);
   font-size: 0.9rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .loadMore:hover {
@@ -92,7 +98,7 @@
   height: 76px;
   border-radius: 50%;
   background: var(--purple-2-08);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
 }
 
 .emptyTitle {

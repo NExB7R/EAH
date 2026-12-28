@@ -17,7 +17,7 @@
   padding: 18px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   color: var(--text-primary);
   max-height: calc(100svh - 32px);
@@ -54,7 +54,7 @@
   height: 32px;
   border-radius: var(--radius-8);
   background: rgba(168, 85, 247, 0.1);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   cursor: pointer;
 }
@@ -66,7 +66,7 @@
   margin-bottom: 14px;
   border-radius: var(--radius-10);
   background: var(--purple-2-06);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 .tab,
@@ -110,7 +110,7 @@
   color: var(--text-primary);
   text-decoration: none;
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   cursor: pointer;
   transition: background 180ms ease;
 }
@@ -184,7 +184,7 @@
   padding: 12px;
   border-radius: var(--radius-14);
   background: rgb(255, 255, 255);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
 }
 
 .qrImg {
@@ -242,7 +242,6 @@
   }
 }
 
-
 /* The QR frame is white, so loading/error text must remain dark and readable. */
 .qrFrame .qrHint {
   max-width: 240px;
@@ -251,8 +250,38 @@
   line-height: 1.5;
 }
 
-.nativeShare { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border-radius: var(--radius-10); color: var(--gold-light); background: rgba(232, 199, 154, 0.08); border: 1px solid rgba(232, 199, 154, 0.42); font: inherit; font-weight: 800; cursor: pointer; }
-.instagram { color: #e9a1d1; border-color: rgba(233, 161, 209, 0.32); }
-.tiktok { color: #8fe9e5; border-color: rgba(143, 233, 229, 0.32); }
-.shareHint, .shareStatus { margin: 10px 0 0; color: var(--text-secondary); font-size: 0.74rem; line-height: 1.65; text-align: center; }
-.shareStatus { color: var(--gold-light); font-weight: 800; }
+.nativeShare {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-10);
+  color: var(--gold-light);
+  background: rgba(232, 199, 154, 0.08);
+  border: 1px solid rgba(232, 199, 154, 0.42);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.instagram {
+  color: #e9a1d1;
+  border-color: rgba(233, 161, 209, 0.32);
+}
+.tiktok {
+  color: #8fe9e5;
+  border-color: rgba(143, 233, 229, 0.32);
+}
+.shareHint,
+.shareStatus {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  line-height: 1.65;
+  text-align: center;
+}
+.shareStatus {
+  color: var(--gold-light);
+  font-weight: 800;
+}

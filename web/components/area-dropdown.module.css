@@ -11,7 +11,7 @@
   height: 48px;
   padding: 0 var(--space-4);
   background: rgba(10, 5, 20, 0.6);
-  border: var(--border-thin) solid rgba(168, 85, 247, 0.18);
+  border: var(--border-thin) solid var(--gold-line);
   border-radius: var(--radius-base);
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -25,7 +25,7 @@
 }
 
 .trigger:hover:not(:disabled) {
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: var(--gold-line);
 }
 
 .triggerOpen {
@@ -67,7 +67,7 @@
   overflow-y: auto;
   padding: 6px;
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
-  border: var(--border-thin) solid rgba(168, 85, 247, 0.35);
+  border: var(--border-thin) solid var(--gold-line);
   border-radius: var(--radius-base);
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.5),
@@ -93,7 +93,7 @@
   margin-bottom: 6px;
   padding: 0 var(--space-3);
   background: rgba(10, 5, 20, 0.9);
-  border: var(--border-thin) solid rgba(168, 85, 247, 0.35);
+  border: var(--border-thin) solid var(--gold-line);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   font-family: var(--font-body);

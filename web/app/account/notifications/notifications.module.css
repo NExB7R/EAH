@@ -16,13 +16,19 @@
   padding: 14px 16px;
   border-radius: var(--radius-16);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   text-decoration: none;
   color: inherit;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 .card:hover {
-  border-color: rgba(168, 85, 247, 0.35);
+  border-color: var(--gold-line);
   background: rgba(20, 14, 34, 0.7);
 }
 .unread {
@@ -135,7 +141,9 @@
   height: 8px;
   border-radius: 50%;
   background: var(--gold-light);
-  box-shadow: 0 0 0 3px var(--gold-15), 0 0 8px rgba(232, 199, 154, 0.3);
+  box-shadow:
+    0 0 0 3px var(--gold-15),
+    0 0 8px rgba(232, 199, 154, 0.3);
 }
 
 .announcementBadge {

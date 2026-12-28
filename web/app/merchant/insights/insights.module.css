@@ -76,11 +76,7 @@
   position: absolute;
   inset: -50% -10% auto -10%;
   height: 240px;
-  background: radial-gradient(
-    ellipse 60% 60% at 50% 0%,
-    var(--gold-15),
-    transparent 65%
-  );
+  background: radial-gradient(ellipse 60% 60% at 50% 0%, var(--gold-15), transparent 65%);
   pointer-events: none;
 }
 .scoreBody {
@@ -217,7 +213,7 @@
   padding: 16px;
   border-radius: var(--radius-14);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   border-inline-start: 3px solid;
 }
 .insight.critical {
@@ -301,7 +297,13 @@
   background: rgba(20, 14, 34, 0.5);
   border: 1px solid var(--gold-15);
   text-decoration: none;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 .historyItem:hover {
   border-color: rgba(232, 199, 154, 0.5);
@@ -413,7 +415,7 @@
   font-weight: 800;
   color: var(--text-secondary);
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   text-decoration: none;
   transition: background 160ms ease;
 }

@@ -74,7 +74,7 @@
   flex-wrap: wrap;
   gap: 10px;
   padding: 12px;
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-lg);
   background: var(--bg-elevated);
 }
@@ -144,7 +144,7 @@
 .violations {
   margin-top: 14px;
   padding: 14px;
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-lg);
   background: var(--bg-elevated);
 }
@@ -391,7 +391,7 @@
 .history {
   margin-top: 20px;
   padding-top: 15px;
-  border-top: 1px solid var(--purple-2-12);
+  border-top: 1px solid var(--gold-line);
 }
 
 .historyList {
@@ -406,7 +406,7 @@
 .historyItem {
   min-width: 0;
   padding: 11px 12px;
-  border: 1px solid var(--purple-2-08);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-base);
   background: var(--bg-elevated);
 }

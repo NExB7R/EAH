@@ -12,7 +12,7 @@
   padding: 18px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
 }
 .summaryIcon {
   display: inline-flex;
@@ -60,7 +60,7 @@
   align-items: stretch;
   border-radius: var(--radius-14);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.14);
+  border: 1px solid var(--gold-line);
   overflow: hidden;
   transition: border-color 160ms ease;
 }
@@ -156,7 +156,7 @@
   align-items: center;
   gap: 4px;
   padding: 8px;
-  border-left: 1px solid rgba(168, 85, 247, 0.1);
+  border-left: 1px solid var(--gold-line);
 }
 
 .printBtn {
@@ -169,7 +169,7 @@
   font-weight: 800;
   color: var(--purple-light);
   background: var(--purple-2-08);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   text-decoration: none;
   transition: background 140ms ease;
 }
@@ -187,7 +187,7 @@
 .filterSelect {
   padding: 8px 12px;
   border-radius: var(--radius-8);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.5);
   color: var(--text-primary);
   font-family: inherit;
@@ -203,7 +203,7 @@
   font-weight: 800;
   color: var(--purple-light);
   background: rgba(168, 85, 247, 0.1);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   cursor: pointer;
 }
 

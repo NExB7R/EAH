@@ -154,7 +154,7 @@
 /* ─── Level ─── */
 .levelCard {
   padding: 22px;
-  border-color: var(--purple-2-50);
+  border-color: var(--gold-line);
   background:
     radial-gradient(ellipse at 100% 0%, var(--purple-soft), transparent 58%),
     var(--surface-gradient-soft);
@@ -170,7 +170,7 @@
   height: 8px;
   overflow: hidden;
   margin-top: 16px;
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-full);
   background: var(--bg-elevated);
 }

@@ -1,8 +1,8 @@
 .wrap {
   padding: 16px;
   border-radius: var(--radius-14);
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  background: transparent;
+  border: 1px solid var(--gold-line);
 }
 
 .header {
@@ -11,7 +11,7 @@
   gap: 8px;
   margin-bottom: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--purple-2-12);
+  border-bottom: 1px solid var(--gold-line);
   color: var(--text-secondary);
 }
 

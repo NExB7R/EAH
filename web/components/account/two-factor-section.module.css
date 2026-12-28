@@ -212,7 +212,6 @@
   }
 }
 
-
 .warning {
   padding: 12px 14px;
   border: 1px solid var(--gold-line);
@@ -232,7 +231,7 @@
 .notice {
   margin: 0;
   padding: 8px 10px;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-base);
   color: var(--teal-bright);
   background: var(--purple-soft);
