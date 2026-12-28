@@ -25,6 +25,8 @@
 
 - `batch/1228-035955` is 80 commits ahead of `develop`, and 11 commits ahead of `integrate/1227-041731`. It contains 348 changed files (6,671 additions / 3,790 deletions) in PR #172. Keep the branch intact.
 - `integrate/1227-041731` is 69 commits ahead of `develop`; it is part of the batch lineage.
+- PR #168's exact head is an ancestor of the batch (the batch is 32 commits ahead); all 22 files changed in #168 are also part of the batch diff. PR #170's exact head is also an ancestor (the batch is 71 commits ahead); all 19 files changed in #170 are part of the batch diff. Avoid duplicating these changes when splitting the batch.
+- `design/1228-032537` is an ancestor of the batch. However, `design/1228-032033` is divergent: its unique commit `4e1715f94bfbb5f8b3c53959042db8d8fc46cfe3` (`feat: unified neon glass theme with gold borders`) is not in the batch and carries a broad CSS/theme change across many pages. Preserve this branch/commit and review it separately during the dedicated UI phase.
 - `main` and `develop` are divergent. The current comparison shows `main` 7 commits ahead and 43 behind `develop`. Do not merge/rebase either long-lived branch automatically.
 - GitHub Rulesets API returned an empty list. The current GitHub connection cannot read branch-protection endpoints (403); an earlier owner-side review also recorded no protection. Verify in GitHub settings before release.
 - Repository visibility remains **Public**. The owner said to make it Private near the final launch stage; do not change it without the owner's approval.
