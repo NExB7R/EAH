@@ -240,7 +240,7 @@ export default function AdsManager({ ads }: Props) {
                 >
                   <div className={styles.approvalFields}>
                     <div className={styles.approvalField}>
-                      <label htmlFor={startsId}>بداية العرض — بتوقيت القاهرة</label>
+                      <label htmlFor={startsId}>بداية العرض، بتوقيت القاهرة</label>
                       <input
                         id={startsId}
                         name="startsAt"
@@ -249,7 +249,7 @@ export default function AdsManager({ ads }: Props) {
                       />
                     </div>
                     <div className={styles.approvalField}>
-                      <label htmlFor={endsId}>نهاية العرض — اختيارية</label>
+                      <label htmlFor={endsId}>نهاية العرض، اختيارية</label>
                       <input
                         id={endsId}
                         name="endsAt"
@@ -335,7 +335,7 @@ export default function AdsManager({ ads }: Props) {
                 >
                   <div className={styles.approvalFields}>
                     <div className={styles.approvalField}>
-                      <label htmlFor={resumeStartsId}>بداية العرض — بتوقيت القاهرة</label>
+                      <label htmlFor={resumeStartsId}>بداية العرض، بتوقيت القاهرة</label>
                       <input
                         id={resumeStartsId}
                         name="startsAt"
@@ -344,7 +344,7 @@ export default function AdsManager({ ads }: Props) {
                       />
                     </div>
                     <div className={styles.approvalField}>
-                      <label htmlFor={resumeEndsId}>نهاية العرض — اختيارية</label>
+                      <label htmlFor={resumeEndsId}>نهاية العرض، اختيارية</label>
                       <input
                         id={resumeEndsId}
                         name="endsAt"

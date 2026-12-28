@@ -4,11 +4,11 @@ import LegalPage, { type LegalSection } from '@/components/legal-page'
 
 export const metadata: Metadata = {
   title: 'سياسة الخصوصية',
-  description: 'إزاي بنحمي بياناتك — شفافية كاملة',
+  description: 'إزاي بنحمي بياناتك، شفافية كاملة',
   ...buildPublicPageSocialMetadata(
     '/privacy',
     'سياسة الخصوصية',
-    'إزاي بنحمي بياناتك — شفافية كاملة',
+    'إزاي بنحمي بياناتك، شفافية كاملة',
   ),
 }
 

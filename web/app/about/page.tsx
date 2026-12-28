@@ -178,7 +178,7 @@ export default async function AboutPage() {
             <FeatureCard
               Icon={SearchIcon}
               title="بحث ذكي"
-              text="باللهجة المصرية — يفهمك من أول كلمة."
+              text="باللهجة المصرية، يفهمك من أول كلمة."
             />
             <FeatureCard Icon={MicIcon} title="بحث صوتي" text="اتكلم، والنظام يدور لك." />
             <FeatureCard
@@ -225,7 +225,7 @@ export default async function AboutPage() {
             <FeatureCard
               Icon={WhatsAppIcon}
               title="طلبات واتساب"
-              text="المستخدم يكلمك مباشرة — بدون وسيط."
+              text="المستخدم يكلمك مباشرة، بدون وسيط."
             />
             <FeatureCard
               Icon={LayoutDashboardIcon}
@@ -301,12 +301,12 @@ export default async function AboutPage() {
             <div className={styles.step}>
               <span className={styles.stepNum}>2</span>
               <h3 className={styles.stepTitle}>اتواصل</h3>
-              <p className={styles.stepText}>دوس زر الواتساب — رسالة جاهزة لنشاطك المفضل.</p>
+              <p className={styles.stepText}>دوس زر الواتساب، رسالة جاهزة لنشاطك المفضل.</p>
             </div>
             <div className={styles.step}>
               <span className={styles.stepNum}>3</span>
               <h3 className={styles.stepTitle}>قيّم</h3>
-              <p className={styles.stepText}>ساعد غيرك — تقييمك بيعلي تقييم النشاط.</p>
+              <p className={styles.stepText}>ساعد غيرك، تقييمك بيعلي تقييم النشاط.</p>
             </div>
           </div>
         </div>

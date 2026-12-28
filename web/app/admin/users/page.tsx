@@ -283,7 +283,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
       )}
 
       {users.length >= 200 && (
-        <p className={styles.limitHint}>بيظهر أول 200 فقط — استخدم البحث أو الفلتر للتضييق</p>
+        <p className={styles.limitHint}>بيظهر أول 200 فقط، استخدم البحث أو الفلتر للتضييق</p>
       )}
     </div>
   )

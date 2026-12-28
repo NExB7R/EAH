@@ -82,7 +82,9 @@ export default function CommentsList({
     setNotice(null)
     if (!text.trim()) return
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      setError('إرسال التعليق يحتاج اتصالًا بالإنترنت. النص والصور ما زالت في النموذج؛ جرّب بعد عودة الاتصال.')
+      setError(
+        'إرسال التعليق يحتاج اتصالًا بالإنترنت. النص والصور ما زالت في النموذج؛ جرّب بعد عودة الاتصال.',
+      )
       return
     }
     startTransition(async () => {
@@ -187,7 +189,7 @@ export default function CommentsList({
       {comments.length === 0 ? (
         <div className={styles.empty}>
           <MessageCircleIcon size={36} />
-          <p>لسه مفيش تعليقات — كن أول واحد</p>
+          <p>لسه مفيش تعليقات، كن أول واحد</p>
         </div>
       ) : (
         <div className={styles.list}>

@@ -81,9 +81,7 @@ export default async function BadgesPage() {
       )}
 
       {locked.length > 0 && (
-        <p className={styles.footer}>
-          🔒 عندك {locked.length} شارة مقفولة — كمّل تفاعلك عشان تفتحها
-        </p>
+        <p className={styles.footer}>🔒 عندك {locked.length} شارة مقفولة، كمّل تفاعلك عشان تفتحها</p>
       )}
     </div>
   )

@@ -22,7 +22,7 @@ export default function SubscribeButton({ planCode, planName, isFree }: Props) {
     return (
       <div className={styles.requestOk}>
         <CheckCircleIcon size={14} />
-        <span>الطلب وصل — هيتم التواصل معاك</span>
+        <span>الطلب وصل، هيتم التواصل معاك</span>
       </div>
     )
   }

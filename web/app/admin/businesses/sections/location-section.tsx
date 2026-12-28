@@ -45,9 +45,9 @@ export default function LocationSection() {
       (err) => {
         setGeoLoading(false)
         if (err.code === err.PERMISSION_DENIED) setGeoError('لازم تسمح للمتصفح بالوصول للموقع')
-        else if (err.code === err.POSITION_UNAVAILABLE) setGeoError('مش قادر أحدد موقعك — جرب تاني')
-        else if (err.code === err.TIMEOUT) setGeoError('انتهت المهلة — جرب تاني')
-        else setGeoError('حصل خطأ — جرب تاني')
+        else if (err.code === err.POSITION_UNAVAILABLE) setGeoError('مش قادر أحدد موقعك، جرب تاني')
+        else if (err.code === err.TIMEOUT) setGeoError('انتهت المهلة، جرب تاني')
+        else setGeoError('حصل خطأ، جرب تاني')
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     )
@@ -71,9 +71,7 @@ export default function LocationSection() {
             <AlertIcon size={12} /> {geoError}
           </span>
         )}
-        <span className={styles.hint}>
-          لو إنت واقف في المكان — دوس الزر، هنلتقط الموقع تلقائياً
-        </span>
+        <span className={styles.hint}>لو إنت واقف في المكان، دوس الزر، هنلتقط الموقع تلقائياً</span>
       </div>
       <div className={styles.fieldRow}>
         <div className={styles.field}>
@@ -139,7 +137,8 @@ export default function LocationSection() {
           placeholder="https://maps.google.com/..."
         />
         <span className={styles.hint}>
-          الرابط الحالي يظل متاحًا بجانب معاينة الإحداثيات عبر OpenStreetMap. قرار الاستبدال يُراجع لاحقًا دون تعطيل الميزة.
+          الرابط الحالي يظل متاحًا بجانب معاينة الإحداثيات عبر OpenStreetMap. قرار الاستبدال يُراجع
+          لاحقًا دون تعطيل الميزة.
         </span>
       </div>
       <SaveBar

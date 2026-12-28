@@ -64,7 +64,7 @@ export default async function MerchantDashboard() {
           <StoreIcon size={48} />
         </span>
         <h1 className={styles.emptyTitle}>لسه مسجلتش نشاط</h1>
-        <p className={styles.emptyText}>سجّل نشاطك مجاناً — تطبيقك الخاص على EAH</p>
+        <p className={styles.emptyText}>سجّل نشاطك مجاناً، تطبيقك الخاص على EAH</p>
         <Link href="/merchant/apply" className={styles.emptyCta}>
           <StoreIcon size={18} />
           <span>سجّل نشاطك دلوقتي</span>
@@ -209,36 +209,16 @@ export default async function MerchantDashboard() {
           <span className={styles.sectionHint}>ملخص المشاهدات والنتائج</span>
         </header>
         <div className={styles.kpiGrid}>
-          <StatCard
-            icon={EyeIcon}
-            label="مشاهدات اليوم"
-            value={stats.viewsToday}
-            tone="purple"
-          />
-          <StatCard
-            icon={EyeIcon}
-            label="مشاهدات 7 أيام"
-            value={stats.viewsWeek}
-            tone="purple"
-          />
-          <StatCard
-            icon={EyeIcon}
-            label="مشاهدات 30 يومًا"
-            value={stats.viewsMonth}
-            tone="purple"
-          />
+          <StatCard icon={EyeIcon} label="مشاهدات اليوم" value={stats.viewsToday} tone="purple" />
+          <StatCard icon={EyeIcon} label="مشاهدات 7 أيام" value={stats.viewsWeek} tone="purple" />
+          <StatCard icon={EyeIcon} label="مشاهدات 30 يومًا" value={stats.viewsMonth} tone="purple" />
           <StatCard
             icon={FileTextIcon}
             label="إجمالي الطلبات"
             value={stats.ordersTotal}
             tone="gold"
           />
-          <StatCard
-            icon={StarIcon}
-            label="عدد التقييمات"
-            value={stats.reviewsCount}
-            tone="teal"
-          />
+          <StatCard icon={StarIcon} label="عدد التقييمات" value={stats.reviewsCount} tone="teal" />
         </div>
       </section>
 

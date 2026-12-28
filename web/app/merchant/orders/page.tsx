@@ -50,7 +50,7 @@ export default async function MerchantOrdersPage() {
       {!isEnabled && (
         <Link href="/merchant/orders/settings" className={styles.disabledBanner}>
           <span className={styles.disabledDot} aria-hidden />
-          <span className={styles.disabledText}>استلام الطلبات موقوف — لن تستقبل طلبات جديدة</span>
+          <span className={styles.disabledText}>استلام الطلبات موقوف، لن تستقبل طلبات جديدة</span>
           <span className={styles.disabledArrow}>›</span>
         </Link>
       )}

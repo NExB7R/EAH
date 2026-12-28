@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'سجّل نشاطك',
-  description: 'سجّل نشاطك مجاناً — تطبيقك الخاص على EAH',
+  description: 'سجّل نشاطك مجاناً، تطبيقك الخاص على EAH',
 }
 
 export default async function MerchantApplyPage() {

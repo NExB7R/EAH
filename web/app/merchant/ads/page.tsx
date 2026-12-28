@@ -34,7 +34,7 @@ export default async function MerchantAdsPage() {
         title="الإعلانات"
         description={
           adsResult.ok
-            ? `${ads.length} إعلان — تابع طلباتك ومواعيد العرض من مكان واحد`
+            ? `${ads.length} إعلان، تابع طلباتك ومواعيد العرض من مكان واحد`
             : 'تعذر تحميل إعلاناتك حاليًا'
         }
       />
@@ -45,8 +45,8 @@ export default async function MerchantAdsPage() {
         </span>
         <div className={styles.introBody}>
           <p className={styles.introText}>
-            اختار مساحة نشطة، ابعت محتوى الإعلان، وتابع المراجعة والتفعيل هنا. الإعلان لا يظهر
-            قبل موافقة الإدارة وتأكيد استلام الدفع يدويًا.
+            اختار مساحة نشطة، ابعت محتوى الإعلان، وتابع المراجعة والتفعيل هنا. الإعلان لا يظهر قبل
+            موافقة الإدارة وتأكيد استلام الدفع يدويًا.
           </p>
           <div className={styles.introLinks}>
             <Link href="/advertise" className={styles.introLink}>
@@ -59,7 +59,9 @@ export default async function MerchantAdsPage() {
         </div>
       </section>
 
-      {adsResult.ok && slotsResult.ok && <RequestForm slots={slots} durationPrices={durationPrices} businessName={business.name} />}
+      {adsResult.ok && slotsResult.ok && (
+        <RequestForm slots={slots} durationPrices={durationPrices} businessName={business.name} />
+      )}
 
       {!slotsResult.ok && (
         <p className={styles.error} role="alert">

@@ -188,7 +188,7 @@ export default function ApplyWizard({ areas }: Props) {
                 className={styles.input}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="مثال: كشري التحرير — شبين"
+                placeholder="مثال: كشري التحرير، شبين"
                 maxLength={80}
               />
             </label>
@@ -232,7 +232,7 @@ export default function ApplyWizard({ areas }: Props) {
                 className={styles.textarea}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="اكتب عن النشاط — إيه اللي بيقدمه، وإيه اللي يميزه..."
+                placeholder="اكتب عن النشاط، إيه اللي بيقدمه، وإيه اللي يميزه..."
                 maxLength={500}
                 rows={4}
               />
@@ -314,7 +314,7 @@ export default function ApplyWizard({ areas }: Props) {
             <div className={styles.contactGroup}>
               <div className={styles.contactGroupHeader}>
                 <span className={styles.label}>أرقام واتساب</span>
-                <span className={styles.contactHint}>اختياري — لا يعني قبول طلبات واتساب</span>
+                <span className={styles.contactHint}>اختياري، لا يعني قبول طلبات واتساب</span>
               </div>
               {whatsappNumbers.map((number, index) => (
                 <div className={styles.contactRow} key={`whatsapp-${index}`}>
@@ -477,7 +477,7 @@ export default function ApplyWizard({ areas }: Props) {
               </span>
             </label>
 
-            <div className={styles.freeNote}>🎁 اشتراكك الأساسي مجاني للأبد — بدون رسوم</div>
+            <div className={styles.freeNote}>🎁 اشتراكك الأساسي مجاني للأبد، بدون رسوم</div>
           </>
         )}
 

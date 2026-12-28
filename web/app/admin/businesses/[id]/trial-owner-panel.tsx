@@ -126,7 +126,7 @@ export default function TrialOwnerPanel({
     }
     runAction(
       () => linkBusinessToUser(businessId, userFound.id),
-      'تم الربط — النشاط هيظهر في لوحة إدارة النشاط',
+      'تم الربط، النشاط هيظهر في لوحة إدارة النشاط',
     )
     setUserFound(null)
     setPhoneInput('')
@@ -224,7 +224,7 @@ export default function TrialOwnerPanel({
             <div>
               <strong className={styles.sectionTitle}>اربط النشاط بحساب</strong>
               <p className={styles.sectionDesc}>
-                ادخل رقم الموبايل المسجل — هيظهر الحساب المطابق قبل التأكيد
+                ادخل رقم الموبايل المسجل، هيظهر الحساب المطابق قبل التأكيد
               </p>
             </div>
           </div>

@@ -53,7 +53,7 @@ export default function SupportWidget() {
           setError(data.error ?? 'حصلت مشكلة')
         }
       } catch {
-        setError('الاتصال فشل — جرب تاني')
+        setError('الاتصال فشل، جرب تاني')
       }
     })
   }
@@ -84,7 +84,7 @@ export default function SupportWidget() {
         </span>
         <div className={styles.headerText}>
           <h3 className={styles.headerTitle}>مساعد الدعم الفني</h3>
-          <p className={styles.headerSub}>اسأل أي سؤال — رد فوري بدون انتظار</p>
+          <p className={styles.headerSub}>اسأل أي سؤال، رد فوري بدون انتظار</p>
         </div>
         {messages.length > 0 && (
           <button type="button" onClick={reset} className={styles.resetBtn}>

@@ -22,7 +22,7 @@ export default async function AdminSettingsPage() {
     <div>
       <AccountPageHeader
         title="الإعدادات"
-        description="تحكم في إعدادات المنصة — التعديلات بتتسجل في سجل التدقيق"
+        description="تحكم في إعدادات المنصة، التعديلات بتتسجل في سجل التدقيق"
       />
       <SettingsSystemInfo
         version={APP_VERSION}

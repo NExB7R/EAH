@@ -240,10 +240,10 @@ export default function OffersSection() {
 
   return (
     <>
-      <p className={styles.hint}>العروض تظهر في الصفحة العامة — العروض المنتهية تختفي تلقائياً</p>
+      <p className={styles.hint}>العروض تظهر في الصفحة العامة، العروض المنتهية تختفي تلقائياً</p>
 
       {offers.length === 0 ? (
-        <p className={styles.hint}>مفيش عروض — ضيف أول عرض</p>
+        <p className={styles.hint}>مفيش عروض، ضيف أول عرض</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {offers.map((o) => (

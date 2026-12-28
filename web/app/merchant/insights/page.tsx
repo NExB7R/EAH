@@ -64,8 +64,8 @@ export default async function MerchantInsightsPage() {
           </span>
           <h2 className={styles.lockedTitle}>ميزة حصرية لباقات النمو والشراكة</h2>
           <p className={styles.lockedText}>
-            مساعد EAH الذكي بيحلل كل حاجة في نشاطك — تعليقات، طلبات، زيارات — وبيطلعلك تقرير شهري
-            كامل مع توصيات مخصصة.
+            مساعد EAH الذكي بيحلل كل حاجة في نشاطك، تعليقات، طلبات، زيارات، وبيطلعلك تقرير شهري كامل
+            مع توصيات مخصصة.
           </p>
           <Link href="/pricing" className={styles.upgradeBtn}>
             <SparklesIcon size={16} />

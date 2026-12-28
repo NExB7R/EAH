@@ -239,7 +239,7 @@ export default function QaBusinessInteractions({
         name: 'مستخدم المعاينة',
         rating,
         body,
-        date: 'الآن — محلي',
+        date: 'الآن، محلي',
         reply: null,
       },
       ...current,
@@ -261,7 +261,7 @@ export default function QaBusinessInteractions({
         id: 'comment-local-' + (current.length + 1),
         name: 'مستخدم المعاينة',
         body,
-        date: 'الآن — محلي',
+        date: 'الآن، محلي',
         likes: 0,
         replies: [],
       },
@@ -292,7 +292,7 @@ export default function QaBusinessInteractions({
     event.preventDefault()
     setOrderOpen(false)
     setOrderNote('')
-    setFeedback('تم اختبار نموذج الطلب — لم يتم إنشاء طلب أو خصم أي مبلغ.')
+    setFeedback('تم اختبار نموذج الطلب، لم يتم إنشاء طلب أو خصم أي مبلغ.')
   }
 
   return (

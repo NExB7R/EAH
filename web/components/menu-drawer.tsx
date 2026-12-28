@@ -53,7 +53,6 @@ type Props = {
   session: UserSession | null
   contactLinks: PublicContactLinks
   siteUrl?: string
-  qaPreviewAvailable?: boolean
 }
 
 const MENU_FOCUSABLE_SELECTOR = [
@@ -212,16 +211,6 @@ const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin/profile', label: 'الملف الشخصي للأدمن', Icon: UserIcon },
 ]
 
-const ADMIN_QA_PREVIEW_ITEMS: MenuItem[] = [
-  { href: '/?qaPreview=1', label: 'الرئيسية — بيانات الاختبار', Icon: HomeIcon },
-  { href: '/explore?qaPreview=1', label: 'اكتشف — بيانات الاختبار', Icon: CompassIcon },
-  { href: '/offers?qaPreview=1', label: 'العروض التجريبية', Icon: TagIcon },
-  { href: '/new?qaPreview=1', label: 'الأنشطة الجديدة التجريبية', Icon: SparklesIcon },
-  { href: '/nearby?qaPreview=1', label: 'قريب منك — تجريبي', Icon: LocationIcon },
-  { href: '/trends?qaPreview=1', label: 'الترند — تجريبي', Icon: TrendingUpIcon },
-  { href: '/featured?qaPreview=1', label: 'المميز — تجريبي', Icon: CrownGoldIcon },
-]
-
 const ADMIN_SEASONAL_PREVIEW_ITEMS: MenuItem[] = [
   { href: '/?campaignPreview=ramadan-2027', label: 'رمضان 1448', Icon: SparklesIcon },
   { href: '/?campaignPreview=eid-fitr-2027', label: 'عيد الفطر 1448', Icon: GiftIcon },
@@ -248,7 +237,6 @@ const ALL_MENU_ITEMS: MenuItem[] = [
   ...SELLER_SECTION,
   ...SELLER_ONBOARDING_ITEMS,
   ...ADMIN_ITEMS,
-  ...ADMIN_QA_PREVIEW_ITEMS,
   ...ADMIN_SEASONAL_PREVIEW_ITEMS,
   ...BOTTOM_ITEMS,
   ...LEGAL_ITEMS,
@@ -486,14 +474,7 @@ function MenuGroup({
   )
 }
 
-export default function MenuDrawer({
-  open,
-  onClose,
-  session,
-  contactLinks,
-  siteUrl,
-  qaPreviewAvailable = false,
-}: Props) {
+export default function MenuDrawer({ open, onClose, session, contactLinks, siteUrl }: Props) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const activeHref = getActiveMenuHref(pathname, searchParams)
@@ -828,7 +809,7 @@ export default function MenuDrawer({
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <ShieldCheckIcon size={14} />
-                <span>إدارة المنصة — الأدمن</span>
+                <span>إدارة المنصة، الأدمن</span>
               </div>
               {ADMIN_GROUPS.map((group) => (
                 <MenuGroup
@@ -845,19 +826,6 @@ export default function MenuDrawer({
                 label="معاينة إصدارات رمضان والعيد"
                 Icon={GiftIcon}
                 items={ADMIN_SEASONAL_PREVIEW_ITEMS}
-                activeHref={activeHref}
-                onClose={onClose}
-              />
-            </>
-          )}
-
-          {(isAdmin || qaPreviewAvailable) && (
-            <>
-              <div className={styles.divider} />
-              <MenuGroup
-                label="معاينة البيانات التجريبية"
-                Icon={SparklesIcon}
-                items={ADMIN_QA_PREVIEW_ITEMS}
                 activeHref={activeHref}
                 onClose={onClose}
               />

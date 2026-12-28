@@ -63,7 +63,7 @@ export default async function MerchantArchivePage() {
         <EmptyState
           Icon={FileTextIcon}
           title="مفيش تقارير لسه"
-          description="اطلب تقرير من صفحة التحليلات الذكية — هيظهر هنا تلقائياً"
+          description="اطلب تقرير من صفحة التحليلات الذكية، هيظهر هنا تلقائياً"
         />
       ) : (
         <div className={styles.groups}>

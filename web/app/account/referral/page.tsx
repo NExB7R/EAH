@@ -33,7 +33,7 @@ export default async function ReferralPage() {
     <div>
       <AccountPageHeader
         title="دعوة أصدقاء"
-        description={`${stats.pointsBalance} نقطة — كل دعوة بتزود رصيدك`}
+        description={`${stats.pointsBalance} نقطة، كل دعوة بتزود رصيدك`}
       />
 
       <section className={styles.codeCard}>

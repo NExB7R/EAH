@@ -152,7 +152,7 @@ export default function ModerationRow({ review: r }: Props) {
       {modal === 'delete' && (
         <div className={styles.modalForm}>
           <h4 className={styles.modalTitle}>حذف نهائي</h4>
-          <p className={styles.modalWarning}>⚠️ الحذف نهائي — مش هيرجع. متأكد؟</p>
+          <p className={styles.modalWarning}>⚠️ الحذف نهائي، مش هيرجع. متأكد؟</p>
           <div className={styles.modalActions}>
             <button
               type="button"

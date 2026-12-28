@@ -44,7 +44,7 @@ export default async function LoyaltyPage() {
     <div>
       <AccountPageHeader
         title="مستويات الولاء"
-        description={`${stats.pointsBalance} نقطة — مستوى ${current.label}`}
+        description={`${stats.pointsBalance} نقطة، مستوى ${current.label}`}
       />
 
       <section className={styles.hero}>

@@ -50,7 +50,7 @@ export default function InboxList({ initialItems }: { initialItems: Notification
         )
         router.refresh()
       } catch {
-        setError('تعذر تحديث الإشعار — حاول تاني')
+        setError('تعذر تحديث الإشعار، حاول تاني')
       } finally {
         setPendingId(null)
       }

@@ -167,7 +167,7 @@ export default function UserRow({
       {u.role === 'super_admin' ? (
         <div className={styles.protectedNotice} role="note">
           <ShieldCheckIcon size={15} />
-          <span>حساب الأدمن الوحيد — حساب محمي لا يمكن حظره أو تغيير دوره من هنا.</span>
+          <span>حساب الأدمن الوحيد، حساب محمي لا يمكن حظره أو تغيير دوره من هنا.</span>
         </div>
       ) : (
         <div className={styles.actions}>

@@ -23,7 +23,7 @@ export default function BasicsStep({ data, errors, update, onNext }: Props) {
     <div>
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>الأساسيات</h2>
-        <p className={styles.cardHint}>اختر نوع النشاط واكتب اسمه — تقدر تكمل الباقي بعدين</p>
+        <p className={styles.cardHint}>اختر نوع النشاط واكتب اسمه، تقدر تكمل الباقي بعدين</p>
       </div>
 
       <div className={styles.fields}>
@@ -67,7 +67,7 @@ export default function BasicsStep({ data, errors, update, onNext }: Props) {
               value={data.custom_business_type ?? ''}
               onChange={(e) => update({ custom_business_type: e.target.value.slice(0, 50) })}
               className={`${styles.input} ${errors.custom_business_type ? styles.inputError : ''}`}
-              placeholder="اكتب النوع — مثال: ماركت، حلاق، جيم، ورشة"
+              placeholder="اكتب النوع، مثال: ماركت، حلاق، جيم، ورشة"
               maxLength={50}
               dir="rtl"
             />
@@ -124,7 +124,7 @@ export default function BasicsStep({ data, errors, update, onNext }: Props) {
               }
             }}
             className={styles.input}
-            placeholder="جملة قصيرة تجذب الزائر — مثال: أحلى كشري في شبين"
+            placeholder="جملة قصيرة تجذب الزائر، مثال: أحلى كشري في شبين"
             maxLength={120}
             dir="rtl"
             enterKeyHint="next"
@@ -134,13 +134,13 @@ export default function BasicsStep({ data, errors, update, onNext }: Props) {
 
         <label className={styles.field}>
           <span className={styles.label}>
-            الوصف <span className={styles.hint}>اختياري — تقدر تضيفه بعدين</span>
+            الوصف <span className={styles.hint}>اختياري، تقدر تضيفه بعدين</span>
           </span>
           <textarea
             value={data.description}
             onChange={(e) => update({ description: e.target.value.slice(0, 500) })}
             className={styles.textarea}
-            placeholder="اكتب عن النشاط — إيه اللي يميزه؟"
+            placeholder="اكتب عن النشاط، إيه اللي يميزه؟"
             maxLength={500}
             rows={3}
             dir="rtl"

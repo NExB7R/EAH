@@ -136,7 +136,7 @@ export default function OrderSettingsCard({ settings, status }: Props) {
             </li>
             <li>
               <AlertIcon size={13} />
-              <span>المتأخر ينقص تقييمك — اقفل مؤقتاً لو مش متاح (بدون عقوبة)</span>
+              <span>المتأخر ينقص تقييمك، اقفل مؤقتاً لو مش متاح (بدون عقوبة)</span>
             </li>
           </ul>
         </>
@@ -179,7 +179,7 @@ export default function OrderSettingsCard({ settings, status }: Props) {
             </li>
             <li>
               <CrownGoldIcon size={13} />
-              <span>مش متاح؟ اقفل الاستلام مؤقتاً — بدون عقوبة</span>
+              <span>مش متاح؟ اقفل الاستلام مؤقتاً، بدون عقوبة</span>
             </li>
           </ul>
         </div>

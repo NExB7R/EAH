@@ -55,7 +55,7 @@ export default async function AdminAnalyticsPage({
     <div>
       <AccountPageHeader
         title="التحليلات"
-        description={`نظرة شاملة على زوار المنصة — آخر ${days} يوم`}
+        description={`نظرة شاملة على زوار المنصة، آخر ${days} يوم`}
       />
 
       <AnalyticsTabs />
@@ -68,7 +68,7 @@ export default async function AdminAnalyticsPage({
               مؤشرات النمو والتفعيل
             </h2>
             <p className={styles.growthDescription}>
-              أحداث فعلية من قاعدة البيانات — وليست توقعات أو أرقامًا تسويقية
+              أحداث فعلية من قاعدة البيانات، وليست توقعات أو أرقامًا تسويقية
             </p>
           </div>
           <span className={styles.growthPeriod}>آخر {growth.periodDays} يوم</span>

@@ -335,7 +335,7 @@ export default function OrderModal({
               </span>
               <div>
                 <h2 className={styles.title}>اطلب من {businessName}</h2>
-                <p className={styles.subtitle}>اكتب · صوت · صور — احنا نوصل طلبك</p>
+                <p className={styles.subtitle}>اكتب · صوت · صور، احنا نوصل طلبك</p>
               </div>
             </div>
 

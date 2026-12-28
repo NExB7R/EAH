@@ -205,7 +205,7 @@ export default function StandingCockpit({
           <h3 className={styles.subheading}>تأكيد: {ACTION_LABELS[actionType]}</h3>
           {actionType !== 'pardon' && (
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>المدة بالأيام — صفر يعني إجراء دائم</span>
+              <span className={styles.fieldLabel}>المدة بالأيام، صفر يعني إجراء دائم</span>
               <input
                 type="number"
                 name="durationDays"

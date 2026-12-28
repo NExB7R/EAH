@@ -1,9 +1,6 @@
 import { createNotification } from '@/lib/notifications/server'
 import { createServiceClient } from '@/lib/supabase/service'
-import {
-  getFeedbackReminderProcessedIds,
-  getNewAutoDeliveryReactionIds,
-} from './orders-auto-core'
+import { getFeedbackReminderProcessedIds, getNewAutoDeliveryReactionIds } from './orders-auto-core'
 
 // ═══════════════════════════════════════════════════════════════════
 // Lazy housekeeping — no cron needed.
@@ -118,7 +115,7 @@ export async function sendFeedbackReminders(): Promise<number> {
       const notification = await createNotification({
         userId: o.customer_profile_id,
         type: 'system',
-        title: `رأيك يهمنا — طلب #${o.order_code}`,
+        title: `رأيك يهمنا، طلب #${o.order_code}`,
         body: 'كيف كانت تجربتك؟ رأيك يساعدنا نحسّن الخدمة',
         deepLink: '/account/orders',
       })

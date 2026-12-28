@@ -200,7 +200,7 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
         <p className={styles.customerName}>{order.customer_name ?? '—'}</p>
         <div className={styles.buyerSignals} aria-label="معلومات مرتبطة بالحساب في هذا الطلب">
           {!order.buyerAccountLinked ? (
-            <span className={styles.buyerSignalNeutral}>طلب ضيف — لا يوجد حساب EAH مرتبط</span>
+            <span className={styles.buyerSignalNeutral}>طلب ضيف، لا يوجد حساب EAH مرتبط</span>
           ) : (
             <>
               <span

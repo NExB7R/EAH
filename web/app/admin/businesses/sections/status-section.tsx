@@ -10,8 +10,7 @@ export default function StatusSection() {
   return (
     <>
       <p className={styles.hint}>
-        الحالة تتحدد تلقائياً من مواعيد العمل. لو عايز تقفل النشاط مؤقتاً أو تفتحه يدوي — غيّر من
-        هنا.
+        الحالة تتحدد تلقائياً من مواعيد العمل. لو عايز تقفل النشاط مؤقتاً أو تفتحه يدوي، غيّر من هنا.
       </p>
       <div className={styles.field}>
         <label className={styles.label}>حالة الفتح الآن</label>

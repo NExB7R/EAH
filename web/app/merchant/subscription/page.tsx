@@ -108,7 +108,7 @@ export default async function MerchantSubscriptionPage() {
             </span>
             <span className={styles.currentName}>
               {isExpired
-                ? 'الباقة الأساسية متاحة — يمكنك طلب باقة جديدة'
+                ? 'الباقة الأساسية متاحة، يمكنك طلب باقة جديدة'
                 : (subscription?.plan?.name_ar ?? 'بدون اشتراك')}
             </span>
             {subscription && (
@@ -121,7 +121,7 @@ export default async function MerchantSubscriptionPage() {
                 ) : isExpired ? (
                   <span className={`${styles.chip} ${styles.chipWarn}`}>
                     <AlertIcon size={11} />
-                    انتهت المدة — يمكنك طلب التجديد
+                    انتهت المدة، يمكنك طلب التجديد
                   </span>
                 ) : (
                   <>
@@ -234,13 +234,13 @@ export default async function MerchantSubscriptionPage() {
                 <div className={styles.planPrice}>
                   {isFree ? (
                     <span className={styles.freeText}>
-                      {plan.code === 'basic' ? 'مجاناً — دائم' : 'مجاناً'}
+                      {plan.code === 'basic' ? 'مجاناً، دائم' : 'مجاناً'}
                     </span>
                   ) : (
                     <>
                       <span className={styles.price}>{plan.price_egp}</span>
                       <span className={styles.currency}>
-                        ج.م — كامل مدة {getDurationLabel(plan.duration_days)}
+                        ج.م، كامل مدة {getDurationLabel(plan.duration_days)}
                       </span>
                     </>
                   )}

@@ -16,7 +16,7 @@ export default function GallerySection() {
 
   return (
     <>
-      <p className={styles.hint}>صور المكان أو المنتجات — تظهر في معرض الصور بالصفحة العامة</p>
+      <p className={styles.hint}>صور المكان أو المنتجات، تظهر في معرض الصور بالصفحة العامة</p>
       <ImageGrid
         businessId={ctx.business.id}
         category="gallery"

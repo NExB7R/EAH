@@ -99,7 +99,7 @@ export default function AuthForm({ nonce }: { nonce: string }) {
         setGpsLoading(false)
       },
       () => {
-        setGpsError('مش قادرين نجيب موقعك — تأكد من الإذن')
+        setGpsError('مش قادرين نجيب موقعك، تأكد من الإذن')
         setGpsLoading(false)
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },

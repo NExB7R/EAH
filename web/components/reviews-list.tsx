@@ -116,7 +116,7 @@ export default function ReviewsList({
       {hasReviewed && (
         <div className={styles.infoBox}>
           <MessageCircleIcon size={16} />
-          <span>قيّمت النشاط ده — شكراً لك</span>
+          <span>قيّمت النشاط ده، شكراً لك</span>
         </div>
       )}
 
@@ -140,7 +140,7 @@ export default function ReviewsList({
       {reviews.length === 0 ? (
         <div className={styles.empty}>
           <MessageCircleIcon size={40} />
-          <p>لسه مفيش تقييمات — كن أول واحد</p>
+          <p>لسه مفيش تقييمات، كن أول واحد</p>
         </div>
       ) : (
         <div className={styles.list}>

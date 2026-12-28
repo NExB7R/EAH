@@ -273,12 +273,12 @@ function SlideProblem() {
       <h2 className={styles.slideTitle}>ليه EAH موجودة؟</h2>
       <p className={styles.slideLead}>في شبين القناطر، أنشطة كتير. بس مفيش طريقة سهلة تلاقيها.</p>
       <div className={styles.trioGrid}>
-        <TrioCard num="01" title="مفيش دليل موحد" text="كل نشاط في حتة — مفيش مكان يجمعهم." />
+        <TrioCard num="01" title="مفيش دليل موحد" text="كل نشاط في حتة، مفيش مكان يجمعهم." />
         <TrioCard num="02" title="تقييمات مبعترة" text="مفيش طريقة موثوقة تعرف منها الكويس." />
         <TrioCard
           num="03"
           title="أصحاب الأنشطة محتاجين ظهور"
-          text="محتاجين يوصلوا للمستخدمين — بدون عمولات."
+          text="محتاجين يوصلوا للمستخدمين، بدون عمولات."
         />
       </div>
     </div>
@@ -318,7 +318,7 @@ function SlideIdea() {
           </span>
           <div>
             <strong className={styles.ideaStrong}>طلب مباشر</strong>
-            <p className={styles.ideaText}>واتساب — بدون وسيط</p>
+            <p className={styles.ideaText}>واتساب، بدون وسيط</p>
           </div>
         </div>
       </div>
@@ -342,7 +342,7 @@ function SlideSolution() {
         <TrioCard
           num="💬"
           title="طلب مباشر"
-          text="رسالة واتساب جاهزة — وصاحب النشاط يرد في دقايق."
+          text="رسالة واتساب جاهزة، وصاحب النشاط يرد في دقايق."
           icon={<WhatsAppIcon size={22} />}
         />
         <TrioCard
@@ -405,7 +405,7 @@ function SlideHow() {
       <div className={styles.stepsRow}>
         <StepCard num="1" title="اكتشف" text="ابحث أو اتفرج على الأقسام." />
         <StepCard num="2" title="اتواصل" text="رسالة واتساب جاهزة في ضغطة." />
-        <StepCard num="3" title="قيّم" text="ساعد غيرك — رأيك يساعد." />
+        <StepCard num="3" title="قيّم" text="ساعد غيرك، رأيك يساعد." />
       </div>
     </div>
   )

@@ -141,7 +141,7 @@ export default function ActivityFeed() {
           </h3>
         </div>
         <div className={styles.empty} role="status">
-          تعذّر تحميل النشاط — جرّب تحديث الصفحة
+          تعذّر تحميل النشاط، جرّب تحديث الصفحة
         </div>
       </section>
     )
@@ -156,7 +156,7 @@ export default function ActivityFeed() {
             النشاط الحي
           </h3>
         </div>
-        <div className={styles.empty}>لا توجد أحداث بعد — ستظهر هنا الإجراءات الإدارية</div>
+        <div className={styles.empty}>لا توجد أحداث بعد، ستظهر هنا الإجراءات الإدارية</div>
       </section>
     )
   }

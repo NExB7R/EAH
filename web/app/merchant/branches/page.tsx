@@ -22,7 +22,7 @@ export default async function MerchantBranchesPage() {
     <div>
       <AccountPageHeader
         title="الفروع"
-        description={`${branches.length} فرع — أول فرع بيبقى الأساسي تلقائياً`}
+        description={`${branches.length} فرع، أول فرع بيبقى الأساسي تلقائياً`}
       />
 
       <BranchForm />
@@ -31,7 +31,7 @@ export default async function MerchantBranchesPage() {
         <EmptyState
           Icon={MapPinIcon}
           title="مفيش فروع"
-          description="ضيف فرع الأول — لو عندك أكتر من مكان"
+          description="ضيف فرع الأول، لو عندك أكتر من مكان"
         />
       ) : (
         <BranchesList branches={branches} />

@@ -230,9 +230,9 @@ export default function OrdersList({ orders }: Props) {
                 {isCancelled && (
                   <div className={styles.cancelledNote}>
                     {order.status === 'rejected'
-                      ? 'النشاط معتذر عن الطلب — كلمه على واتساب لو محتاج'
+                      ? 'النشاط معتذر عن الطلب، كلمه على واتساب لو محتاج'
                       : order.status === 'expired'
-                        ? 'صاحب النشاط مردش في الوقت — جرّب تطلب من مكان تاني'
+                        ? 'صاحب النشاط مردش في الوقت، جرّب تطلب من مكان تاني'
                         : 'الطلب اتلغى'}
                     {order.business && (
                       <Link href="/explore" className={styles.similarLink}>

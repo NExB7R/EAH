@@ -45,13 +45,13 @@ export function isOrderAcceptanceActive(settings: MerchantOrderSettings | null):
   if (settings.offline_mode) {
     const until = settings.offline_until
     if (until && new Date(until).getTime() > Date.now()) {
-      return { active: false, reason: 'النشاط مش متاح حالياً — جرّب تاني بعدين' }
+      return { active: false, reason: 'النشاط مش متاح حالياً، جرّب تاني بعدين' }
     }
   }
   if (settings.suspended_until && new Date(settings.suspended_until).getTime() > Date.now()) {
     return {
       active: false,
-      reason: 'استلام الطلبات موقوف مؤقتاً — جرّب تاني بعدين',
+      reason: 'استلام الطلبات موقوف مؤقتاً، جرّب تاني بعدين',
     }
   }
   return { active: true, reason: null }

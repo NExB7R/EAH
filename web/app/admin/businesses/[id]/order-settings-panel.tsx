@@ -74,7 +74,7 @@ export default function OrderSettingsPanel({
               {ownerMissing
                 ? 'اربط حساب صاحب النشاط لتفعيل الطلب الداخلي'
                 : isEnabled
-                  ? `مفعّل — الرد خلال ${settings?.deadline_minutes} دقايق`
+                  ? `مفعّل، الرد خلال ${settings?.deadline_minutes} دقايق`
                   : 'مش مفعّل'}
             </p>
           </div>
