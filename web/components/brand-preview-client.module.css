@@ -187,7 +187,7 @@
 .rim,
 .base {
   fill: none;
-  stroke: url('#eah-lamp-gold');
+  stroke: #e8c79a;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 3.8;
@@ -217,14 +217,14 @@
 
 .handle {
   fill: none;
-  stroke: url('#eah-lamp-gold');
+  stroke: #e8c79a;
   stroke-linecap: round;
   stroke-width: 7;
 }
 
 .bowl {
   fill: url('#eah-lamp-purple');
-  stroke: url('#eah-lamp-gold');
+  stroke: #e8c79a;
   stroke-width: 3.3;
 }
 
