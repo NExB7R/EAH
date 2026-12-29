@@ -137,3 +137,17 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+
+## 2026-12-30 — Launch readiness recheck and controlled-runbook correction
+
+- Re-inspected the live GitHub branch heads, exact-current-develop CI, Supabase project metadata/tables/migration inventories/advisors, Vercel project/deployment metadata and non-decrypted environment-variable names.
+- Current develop SHA 4d581da75279d1f7b07e12cfe52b10e42d4216b7 passed Quality Gate, CodeQL, Public UI Smoke, Full Git History Secret Scan and Invariants on that exact SHA. These source checks do not replace QA restore, migration-lineage, RLS/pgTAP, role-flow, runtime or load testing.
+- Reconfirmed Production P0 direct public-read gap in [issue #128](https://github.com/NExB7R/EAH/issues/128), ten source/ledger migration discrepancies, current browser-role ACL/SECURITY DEFINER review, and the need to preserve every Production record.
+- Reconciled current QA state: 85 public application tables exist, but the migration ledger is empty, the baseline manifest remains NOT_READY and remote PostgreSQL 17 restore remains NOT_VERIFIED. The older “zero application tables” statement is superseded; QA remains frozen for DDL/RLS/pgTAP/fixtures until provenance and restore are verified.
+- Rechecked Vercel: Hobby team, project metadata live=false, SSO enabled, Git deployments locked; READY Preview metadata exists for a feature branch, while no production-release deployment was returned. No deployment/configuration change was performed.
+- Confirmed the Vercel Hobby non-commercial restriction and that Vercel Fair Use requires authorization for load testing. No load test was attempted. Supabase organization is Free; leaked-password protection is Pro+ per current Supabase documentation. No paid-plan or billing change was made.
+- Replaced unsafe launch-day instructions and refreshed the canonical launch/session snapshots on branch docs/launch-safety-and-current-state-20261230. Added the conflicting runbook directives to ERROR_REGISTER.md.
+- No Production/QA SQL, DDL, DML, migration, Auth/Storage mutation, secret read, Vercel setting, deployment, billing, DNS or branch-protection write occurred.
+- Remaining critical sequence: verify remote QA restore and canonical migration baseline; validate security migrations and RLS/pgTAP on restored QA; fix the public-read/ACL issues with exact review and owner approvals; establish commercial hosting eligibility and monitoring; only then perform provider-authorized isolated capacity testing and launch approval.
+
