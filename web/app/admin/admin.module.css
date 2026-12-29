@@ -51,10 +51,23 @@
 
 /* Keep admin form controls comfortable on touch screens and prevent iOS input zoom. */
 @media (max-width: 640px) {
+  /* prettier-ignore */
   .content :global(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden'])),
   .content :global(select),
   .content :global(textarea) {
     min-height: 48px;
     font-size: 16px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .mobileHeader {
+    display: none;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
   }
 }

@@ -764,3 +764,14 @@
     transform: none;
   }
 }
+
+/* على الكمبيوتر الشريط الجانبي بيغني عن مركز التحكم */
+@media (min-width: 1100px) {
+  .twoCol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .colSide {
+    display: none;
+  }
+}
