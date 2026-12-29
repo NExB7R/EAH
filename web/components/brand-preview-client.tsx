@@ -61,10 +61,7 @@ export default function BrandPreviewClient({ texts }: { texts: AppTexts }) {
   useEffect(() => {
     const node = stageRef.current
     if (!node) return
-    if (!('IntersectionObserver' in window)) {
-      setRevealed(true)
-      return
-    }
+    if (!('IntersectionObserver' in window)) return
 
     const observer = new IntersectionObserver(
       (entries) => {
