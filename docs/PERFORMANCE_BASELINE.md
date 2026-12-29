@@ -1,7 +1,25 @@
 # EAH — PERFORMANCE_BASELINE.md
 
 > قياسات Core Web Vitals لكل إصدار. المرجع لأي تحسين.
-> §26 — Single Source of Truth للـ performance.
+> §26 — مرجع تاريخي وقياسات معتمدة لكل إصدار. لا تعتمد القياسات القديمة كدليل للنسخة الحالية.
+
+## 2026-12-30 — Current release performance status (replaces stale baseline for GO decisions)
+
+**Status: NOT VERIFIED for the current release.** The measurements below dated 2026-10-02 are historical evidence for commit e2c7866 only. They are not a performance baseline for the current develop/main/production-release SHAs.
+
+- The historic Mobile and Desktop LCP result was `NO_LCP`; therefore it did not provide a valid LCP measurement. The historic mobile Performance score was 84 and desktop 95. These values must not be reused as current release evidence.
+- No new PageSpeed Insights / Core Web Vitals result for the current release SHA was verified during the 2026-12-30 review.
+- No current-release concurrency, requests-per-second, throughput, p50/p95/p99 latency, error-rate, database saturation, or recovery result is recorded.
+- Repository inspection did not identify maintained k6, Artillery, JMeter, Locust or autocannon scripts/commands. External tooling may exist outside this repository; do not assume its presence or use it without review.
+- Vercel Fair Use requires provider authorization for load testing. Do not target Production or a Vercel deployment with load traffic without written authorization and a separate isolated test plan.
+- Re-establish a baseline only on an approved, accessible release build. Measure representative public homepage/explore/business-detail flows on a low-end Android device and desktop, with throttled mobile network and cold/warm cache states. Record exact URL, deployment/SHA, tool version, device/network profile, date, percentile and artifact.
+- Acceptance targets remain: LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1 at the 75th percentile for real-user field data where available. Lab tests are diagnostic; do not present one Lighthouse score as a guarantee.
+- Capacity acceptance is separate from Core Web Vitals: define the owner-approved concurrency/RPS envelope and workload first, then capture p50/p95/p99, error rate, function and database saturation, throttling and recovery in an isolated, provider-authorized environment.
+
+**No load test was run and no hosting/database setting was changed during this review.**
+
+---
+
 
 ---
 
