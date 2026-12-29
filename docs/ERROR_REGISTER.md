@@ -2811,3 +2811,18 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Prevention:** keep the static verifier's branch expectation synchronized with the workflow's manual QA dispatch condition; retain all four confirmations, the dedicated `eah-qa-ddl` environment and the repository-level disabled-by-default gate.
 
 **Status: CLOSED — source/CI verified. Database/RLS runtime remains NOT VERIFIED.**
+
+
+## LAUNCH-RUNBOOK-SAFETY-CONFLICT-2026-12-30 — P1 — STALE/UNSAFE RELEASE INSTRUCTIONS
+
+**Scope:** docs/LAUNCH_DAY_RUNBOOK.md, release and data-safety procedure. **Observed:** 30 December 2026. **Baseline:** develop 4d581da75279d1f7b07e12cfe52b10e42d4216b7.
+
+- **Finding:** the prior runbook instructed operators to execute cleanup.sql, rotate several credentials on a fixed schedule without an exposure assessment, change DNS/domain/email settings as automatic launch steps, use “Verify Launch 16/16” and a 90% weighted readiness score as release gates, and recover by pushing a guessed git revert directly to main.
+- **Conflict:** these instructions contradict AGENTS.md, docs/RELEASE_PROCESS.md, the current QA/Production separation and owner approval rules. Production contains real-user/business data; the connected project must never be treated as disposable test data. The weighted launch-readiness route uses Service Role for some checks and explicitly warns that this cannot verify RLS. The verify-launch route returns a dynamic total; a hard-coded 16/16 is not a stable contract.
+- **Risk:** unintended deletion or mutation of live data, unnecessary secret/configuration changes, DNS or billing changes without approval, bypass of reviewed release governance, and false confidence from a percentage/check count that does not prove RLS, restore, runtime or load capacity.
+- **Correction:** branch docs/launch-safety-and-current-state-20261230 replaces the old runbook with explicit P0 gates, QA-first restore/RLS requirements, commercial-hosting eligibility, authorized load testing, real-activity consent, separate release/deployment approval, and a recovery procedure that does not push directly to a protected branch. The canonical session/checklist snapshots are refreshed from live provider/repository metadata.
+- **Safety boundary:** this task changed documentation on a review branch only. No database, production data, secret value, Vercel setting, deployment, DNS, billing or branch-protection setting was changed.
+- **Verification:** pending exact-head GitHub Quality Gate, CodeQL, Invariants, Secret Scan and relevant documentation/source checks. The documentation correction is not a production release and does not close the underlying P0 database/hosting blockers.
+
+**Status: FIXED IN REVIEW BRANCH — CI/PR REVIEW PENDING.**
+
