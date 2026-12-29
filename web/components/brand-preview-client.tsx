@@ -150,7 +150,7 @@ export default function BrandPreviewClient({ texts }: { texts: AppTexts }) {
             <div className={styles.iconLarge}><BrandIcon /></div>
             <div className={styles.iconSizes}>
               <div className={styles.iconMedium}><BrandIcon /></div>
-              <span>64 px</span>
+              <span>192 px</span>
               <div className={styles.iconSmall}><BrandIcon /></div>
               <span>32 px</span>
             </div>
