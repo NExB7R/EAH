@@ -80,7 +80,7 @@ function BrandMark({ concept }: { concept: Concept }) {
 }
 
 export default function BrandPreviewClient({ texts }: { texts: AppTexts }) {
-  const [concept, setConcept] = useState<Concept>('integrated')
+  const [concept, setConcept] = useState<Concept>('trail')
   const [isLit, setIsLit] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const stageRef = useRef<HTMLElement>(null)
@@ -140,7 +140,15 @@ export default function BrandPreviewClient({ texts }: { texts: AppTexts }) {
             {concepts.find((item) => item.id === concept)?.title}
           </h2>
 
-          <BrandMark concept={concept} />
+          <button
+            className={styles.logoTrigger}
+            type="button"
+            aria-label={isLit ? 'إطفاء إضاءة شعار EAH' : 'إضاءة شعار EAH'}
+            aria-pressed={isLit}
+            onClick={() => setIsLit((current) => !current)}
+          >
+            <BrandMark concept={concept} />
+          </button>
 
           <p className={styles.slogan}>{slogan}</p>
           <div className={styles.hook} dir="rtl">
@@ -160,7 +168,7 @@ export default function BrandPreviewClient({ texts }: { texts: AppTexts }) {
           </button>
 
           <p className={styles.hint}>
-            الكمبيوتر: مرّر المؤشر فوق الشعار · الهاتف: اضغط زر الإضاءة
+            الكمبيوتر: مرّر المؤشر فوق الشعار · الهاتف: اضغط المصباح نفسه
           </p>
         </div>
       </section>
