@@ -3,8 +3,8 @@ import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 const HIDDEN: Record<string, string[]> = {
-  footer: ['/auth'],
-  mobile: ['/auth', '/businesses'],
+  footer: ['/auth', '/brand-preview'],
+  mobile: ['/auth', '/businesses', '/brand-preview'],
 }
 
 type Props = {
