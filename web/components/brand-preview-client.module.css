@@ -127,6 +127,24 @@
   font-weight: 900;
 }
 
+.logoTrigger {
+  display: block;
+  width: min(100%, 700px);
+  margin: 18px auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.logoTrigger:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 7px;
+}
+
 .logoArt {
   position: relative;
   display: flex;
@@ -400,23 +418,23 @@
   line-height: 1.6;
 }
 
-.stage[data-active='true'] .lampWrap {
+.stage[data-active='true'] .logoTrigger .lampWrap {
   transform: translate(-50%, -50%) scale(1.09);
 }
 
-.stage[data-active='true'] .flame {
+.stage[data-active='true'] .logoTrigger .flame {
   filter: drop-shadow(0 0 8px rgba(245, 217, 167, 0.9));
 }
 
-.stage[data-active='true'] .lightTrack {
+.stage[data-active='true'] .logoTrigger .lightTrack {
   opacity: 0.82;
 }
 
-.stage[data-active='true'] .lightTrack path {
+.stage[data-active='true'] .logoTrigger .lightTrack path {
   animation: light-travel 1.15s ease-out both;
 }
 
-.stage[data-active='true'] .lightSpark {
+.stage[data-active='true'] .logoTrigger .lightSpark {
   animation: spark-pop 760ms ease-out both;
 }
 
@@ -642,23 +660,23 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .stage:hover .lampWrap {
+  .logoTrigger:hover .lampWrap {
     transform: translate(-50%, -50%) scale(1.055);
   }
 
-  .stage:hover .flame {
+  .logoTrigger:hover .flame {
     filter: drop-shadow(0 0 7px rgba(245, 217, 167, 0.75));
   }
 
-  .stage:hover .lightTrack {
+  .logoTrigger:hover .lightTrack {
     opacity: 0.66;
   }
 
-  .stage:hover .lightTrack path {
+  .logoTrigger:hover .lightTrack path {
     animation: light-travel 1.1s ease-out both;
   }
 
-  .stage:hover .lightSpark {
+  .logoTrigger:hover .lightSpark {
     animation: spark-pop 760ms ease-out both;
   }
 }
@@ -796,6 +814,7 @@
 
   .lampWrap,
   .lightTrack,
+  .logoTrigger,
   .conceptCard,
   .lightButton {
     transition: none !important;
