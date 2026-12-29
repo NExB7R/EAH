@@ -1063,3 +1063,18 @@
     opacity: 0;
   }
 }
+
+
+@keyframes eah-light-run {
+  0% {
+    stroke-dashoffset: 42;
+    opacity: 0.18;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.18;
+  }
+}
