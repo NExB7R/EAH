@@ -1,9 +1,9 @@
 import { Suspense } from 'react'
-import Logo from './logo'
+import HeroLamp from './hero-lamp'
 import HomeSearchForm from './home-search-form'
 import CategoryChips, { CategoryChipsFallback } from './category-chips'
 import MarqueeSlot from './marquee-slot'
-import { CrownIcon, LocationIcon } from './icons'
+import { LocationIcon } from './icons'
 import { getAppTexts } from '@/lib/data/app-texts'
 import styles from './home-hero.module.css'
 import type { SeasonalEdition } from '@/lib/seasonal-edition'
@@ -15,10 +15,20 @@ type Props = {
   seasonalEdition?: SeasonalEdition | null
 }
 
-export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = false, seasonalEdition = null }: Props) {
+export default async function HomeHero({
+  isLoggedIn,
+  hasBusiness,
+  qaPreview = false,
+  seasonalEdition = null,
+}: Props) {
   const texts = await getAppTexts()
   return (
-    <section className={styles.hero} data-logged={isLoggedIn} data-has-biz={hasBusiness} data-seasonal-edition={seasonalEdition ?? undefined}>
+    <section
+      className={styles.hero}
+      data-logged={isLoggedIn}
+      data-has-biz={hasBusiness}
+      data-seasonal-edition={seasonalEdition ?? undefined}
+    >
       <div className={styles.ambient} aria-hidden />
       <div className={styles.grid} aria-hidden />
 
@@ -31,20 +41,8 @@ export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = fa
         </div>
 
         <div className={styles.logoWrap}>
-          <Logo size="lg" highPriority />
+          <HeroLamp line1={texts.hero_hook_line_1} line2={texts.hero_hook_line_2} />
         </div>
-
-        <h1 className={styles.hook} elementtiming="hero-h1">
-          <span className={styles.hookAccent} data-text={texts.hero_hook_line_1}>
-            {texts.hero_hook_line_1}
-          </span>
-          <span className={styles.crownWrap} aria-hidden>
-            <CrownIcon size={32} />
-          </span>
-          <span className={styles.hookAccent} data-text={texts.hero_hook_line_2}>
-            {texts.hero_hook_line_2}
-          </span>
-        </h1>
 
         <div className={styles.searchWrap}>
           <HomeSearchForm qaPreview={qaPreview} />

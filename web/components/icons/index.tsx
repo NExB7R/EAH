@@ -19,7 +19,9 @@ const base = {
 export function CrownIcon({ size = 24, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
-      <path d="M3 8l4 4 5-7 5 7 4-4v10H3V8z" />
+      <path d="M2 9c3 .5 4 4 7 4 2-2 7-2 9-.5 2 1.3 2 4-.5 5-2 1-6 1-8 0-3-1-4-6-7.5-8.5z" />
+      <path d="M18.5 12.5c3-2 5 1 0 3.5M10 11.5c.5-2 5-2 5.5 0M11 18.5 9.5 21h7L15 18.5" />
+      <circle cx="12.8" cy="8" r="1" />
     </svg>
   )
 }
@@ -373,10 +375,9 @@ export function SparkleStarIcon({ size = 20, className }: IconProps) {
 export function CrownGoldIcon({ size = 24, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
-      <path d="M3 8l4 4 5-7 5 7 4-4v10H3V8z" />
-      <circle cx="5" cy="6" r="1.5" />
-      <circle cx="12" cy="4" r="1.5" />
-      <circle cx="19" cy="6" r="1.5" />
+      <path d="M2 9c3 .5 4 4 7 4 2-2 7-2 9-.5 2 1.3 2 4-.5 5-2 1-6 1-8 0-3-1-4-6-7.5-8.5z" />
+      <path d="M18.5 12.5c3-2 5 1 0 3.5M10 11.5c.5-2 5-2 5.5 0M11 18.5 9.5 21h7L15 18.5" />
+      <circle cx="12.8" cy="8" r="1" />
     </svg>
   )
 }

@@ -6,7 +6,7 @@ import { StoreIcon } from '@/components/icons'
 import { homeMetadata, buildOrganizationJsonLd, websiteJsonLd } from './home-metadata'
 import { getPublicContactSettings } from '@/lib/data/site-settings'
 import HomeHero from '@/components/home-hero'
-import SeasonalEditionBanner from '@/components/seasonal-edition-banner'
+import HomeWishes from '@/components/home-wishes'
 import { resolveSeasonalEdition } from '@/lib/seasonal-edition'
 import type { SeasonalEdition } from '@/lib/seasonal-edition'
 import HomeDirectoryEmpty, {
@@ -109,13 +109,6 @@ export default async function Home({ searchParams }: Props) {
       <Suspense fallback={<HomeHeroSkeleton />}>
         <PersonalizedHomeHero qaPreview={showQaPreview} seasonalEdition={seasonalEdition.edition} />
       </Suspense>
-      {seasonalEdition.edition && (
-        <SeasonalEditionBanner
-          edition={seasonalEdition.edition}
-          isPreview={seasonalEdition.isPreview}
-          qaPreview={showQaPreview}
-        />
-      )}
       <Suspense fallback={<HomeSectionsFallback />}>
         <HomeSections typeFilter={params.type} qaPreviewRequested={params.qaPreview === '1'} />
       </Suspense>
@@ -288,9 +281,8 @@ async function HomeSections({
           canManageBusinesses={session?.role === 'super_admin'}
         />
       )}
-      {allRaw.length === 0 && (
-        <HomeDirectoryEmpty status={publishedCount === 0 ? 'empty' : 'unavailable'} />
-      )}
+      {allRaw.length === 0 &&
+        (publishedCount === 0 ? <HomeWishes /> : <HomeDirectoryEmpty status="unavailable" />)}
       {allRaw.length > 0 && all.length === 0 && typeFilter && typeFilter !== 'all' && (
         <section style={{ maxWidth: 900, margin: '0 auto', padding: '24px 20px' }}>
           <EmptyState

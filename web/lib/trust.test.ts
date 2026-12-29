@@ -66,7 +66,7 @@ describe('getTrustTierMeta', () => {
     expect(getTrustTierMeta(50).label).toBe('نشط')
   })
   it('يرجع الـ emoji', () => {
-    expect(getTrustTierMeta(90).emoji).toBe('👑')
+    expect(getTrustTierMeta(90).emoji).toBe('🪔')
   })
 })
 
