@@ -36,18 +36,7 @@ const concepts: Array<{
 function LampArtwork() {
   return (
     <svg className={styles.lamp} viewBox="0 0 180 142" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="eah-lamp-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fff0c9" />
-          <stop offset="46%" stopColor="#e8c79a" />
-          <stop offset="100%" stopColor="#b77d43" />
-        </linearGradient>
-        <linearGradient id="eah-lamp-purple" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#d9a7ff" />
-          <stop offset="100%" stopColor="#8f43c9" />
-        </linearGradient>
-      </defs>
-      <path className={styles.ray} d="M90 3V15M51 18L59 28M129 18L121 28M28 49L42 54M152 49L138 54" />
+            <path className={styles.ray} d="M90 3V15M51 18L59 28M129 18L121 28M28 49L42 54M152 49L138 54" />
       <path className={styles.flame} d="M90 12C75 29 76 40 90 47C104 40 105 29 90 12Z" />
       <path className={styles.flameCore} d="M90 25C84 33 85 38 90 41C95 38 96 33 90 25Z" />
       <path className={styles.nozzle} d="M118 83C133 68 145 60 160 62C153 72 147 78 137 84C131 88 125 88 118 83Z" />
@@ -60,7 +49,7 @@ function LampArtwork() {
   )
 }
 
-function BrandMark({ concept, active = false }: { concept: Concept; active?: boolean }) {
+function BrandMark({ concept }: { concept: Concept }) {
   const conceptClass = {
     integrated: styles.integrated,
     orbit: styles.orbit,
@@ -69,7 +58,7 @@ function BrandMark({ concept, active = false }: { concept: Concept; active?: boo
 
   return (
     <div
-      className={[styles.logoArt, conceptClass, active ? styles.markActive : ''].join(' ')}
+      className={[styles.logoArt, conceptClass].join(' ')}
       role="img"
       aria-label="EAH — شعار المصباح"
       dir="ltr"
@@ -151,7 +140,7 @@ export default function BrandPreviewClient({ texts }: { texts: AppTexts }) {
             {concepts.find((item) => item.id === concept)?.title}
           </h2>
 
-          <BrandMark concept={concept} active={isLit} />
+          <BrandMark concept={concept} />
 
           <p className={styles.slogan}>{slogan}</p>
           <div className={styles.hook} dir="rtl">
