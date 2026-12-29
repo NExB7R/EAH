@@ -1,52 +1,42 @@
-# Current release status — 24 December 2026 (Cairo)
+# Current release status — 30 December 2026 (Cairo)
 
-**PUBLIC MARKETING LAUNCH: NO-GO.** Production is already used with real-user data. This checklist never authorizes cleanup, migrations, database writes, deployment, or deletion of existing records.
+**PUBLIC MARKETING LAUNCH: NO-GO.** Production already contains real-user/business data. This checklist does not authorize cleanup, migrations, database writes, deployment, or deletion of existing records.
 
-## Verified branch state
+## Verified remote branch state
 
-- `develop`: `f1addfd3d069b2875e865f22c563b56e2fceb627` (QA integration; latest docs-only PR #163 after PRs #157/#159/#161). Owner confirmed the local checkout fast-forwarded cleanly to this exact SHA and is clean.
-- `main`: `edd5a4f6f1356fb5b7703dcd1f3ec8ca7bd6f92e` (stable Preview source only).
-- `production-release`: `f92a5b50b627660ef4036adff4fec152583530bc` (intended Production source).
-- All three branches are unprotected; GitHub Rulesets inventory is empty. See [issue #102](https://github.com/NExB7R/EAH/issues/102).
-- `develop` is 42 commits ahead / 3 behind `main`; `main` is 3 commits ahead / 0 behind `production-release`. No automatic branch promotion. The source commit `efd32b1` passed Quality Gate, CodeQL, Invariants and Secret Scan; current docs-only `c5e1105` passed Full Git History Secret Scan.
+- develop: 4d581da75279d1f7b07e12cfe52b10e42d4216b7 (QA integration).
+- main: ed47039ed19b940731df2715673eb4a89469d111 (stable Preview source only).
+- production-release: f92a5b50b627660ef4036adff4fec152583530bc (intended Production source).
+- All three long-lived branches are unprotected; no repository Rulesets were found. See [issue #102](https://github.com/NExB7R/EAH/issues/102).
+- Remote compare: develop is 47 ahead / 7 behind main; main is 7 ahead / 0 behind production-release. Do not promote automatically.
+- Five source checks passed on exact current develop SHA 4d581da: Quality Gate [52212446220](https://github.com/NExB7R/EAH/actions/runs/52212446220), CodeQL [52212446122](https://github.com/NExB7R/EAH/actions/runs/52212446122), Public UI Smoke [52212446204](https://github.com/NExB7R/EAH/actions/runs/52212446204), Secret Scan [52212446086](https://github.com/NExB7R/EAH/actions/runs/52212446086), Invariants [52212446132](https://github.com/NExB7R/EAH/actions/runs/52212446132). These do not include QA restore, RLS/pgTAP or load testing.
 
-## Merged source work
+## Current P0 database and security gates
 
-- PR #153 — merged documentation-only reconciliation, including current P0 Production public-read policy evidence and the narrow private Hobby Preview exception.
-- PR #147 — backup workflow pre-check/cleanup path fixed; workflow not dispatched.
-- PR #148 — responsive transformations restricted to public Cloudinary image URLs.
-- PR #152 — transient Whisper capped at 3.75 MiB file / 4 MiB request; durable media upload is still open.
-- PR #138 — concurrent order-attachment upload lifecycle fixed.
-- PRs #117/#132/#136 — QA ACL/bootstrap guard, CodeQL publication hardening and Storage ACL regression tests merged.
-- PRs #144/#145/#146 were closed without merge; do not count them as delivered.
+- Production npmpiivmdksdirrumbmt contains live data. A read-only audit confirmed 50 published QA/demo-named business rows are readable through the direct public Data API path due to column-level grants and a policy missing slug exclusions. Do not delete, unpublish or mutate them. Source remediation exists but is not in the Production ledger; see [issue #128](https://github.com/NExB7R/EAH/issues/128).
+- Production ledger has 104 recorded migrations; ten source migrations remain unrecorded. Review and validate each on QA first; no Production SQL/migration is authorized.
+- Production advisors currently report 5 anon and 43 authenticated SECURITY DEFINER warnings, 9 RLS-enabled/no-policy informational findings, and leaked-password protection disabled; browser-role ACL findings remain tracked in [issue #162](https://github.com/NExB7R/EAH/issues/162).
+- QA qtuiklyvlboazwcgyvoz is ACTIVE_HEALTHY and contains application tables, but its migration ledger is empty; manifest is NOT_READY, remote PostgreSQL 17 restore is NOT_VERIFIED, and ACL review is incomplete. Do not run QA DDL/migrations/RLS/pgTAP or fixture setup until restore and canonical baseline are verified. See [issues #124](https://github.com/NExB7R/EAH/issues/124) and [#158](https://github.com/NExB7R/EAH/issues/158).
 
-## Current PR #151 — Draft, not ready to merge
+## Hosting and capacity gates
 
-Current head: `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, base `develop` at `f1addfd3d069b2875e865f22c563b56e2fceb627`, 20 application/test files; 8 commits ahead / 0 behind after PRs #160 and #164 synchronized the feature branch with `develop`.
+- Vercel team is on Hobby; project metadata reports live=false, SSO enabled and Git deployments locked in web/vercel.json. Latest READY deployment is a feature Preview; no production-release deployment was returned. Current serving/routing was not independently verified.
+- Vercel Terms restrict Hobby to personal/non-commercial use. EAH public/commercial operation needs written provider permission for this exact use or an owner-approved eligible plan. No upgrade, billing or deploy is authorized.
+- Supabase organization is Free; leaked-password protection is Pro+ according to [Supabase documentation](https://supabase.com/docs/guides/auth/password-security). No plan or Auth setting changed.
+- No capacity or concurrency claim is established. Vercel's [Fair Use policy](https://vercel.com/docs/limits/fair-use-guidelines) prohibits load testing without provider authorization. Never stress Production or Vercel Preview without written provider authorization and a separately approved isolated test plan.
+- Private direct media uploads remain open under [issue #129](https://github.com/NExB7R/EAH/issues/129). No secrets were decrypted; Preview credential provenance is not verified merely because an environment variable name exists.
 
-All five checks on exact head `dfa13d8` are SUCCESS: Quality Gate [51601986812](https://github.com/NExB7R/EAH/actions/runs/51601986812), CodeQL [51601986830](https://github.com/NExB7R/EAH/actions/runs/51601986830), Invariants [51601986869](https://github.com/NExB7R/EAH/actions/runs/51601986869), Secret Scan [51601986880](https://github.com/NExB7R/EAH/actions/runs/51601986880) and Public UI Smoke [51601986827](https://github.com/NExB7R/EAH/actions/runs/51601986827).
+## Current release disposition
 
-Codex previously found a P1 legacy private-cache activation issue. The source contains the install-time non-deferrable privacy migration and regression tests; the P1 review thread is resolved on the prior reviewed head. Independent Codex re-review of current head is unavailable because the review usage limit was reached. Keep Draft pending independent review, protected QA Preview, signed-in role journeys and installed desktop/mobile PWA acceptance.
-
-## Database, hosting and launch gates
-- **P0 — Production public read-policy drift:** a read-only audit found 50/50 `public.businesses` rows match QA/demo slug patterns and all 50 are published. `anon` has column-level SELECT on 41 columns; the live public RLS policy only checks `is_published = true` and omits the slug exclusions. The source fix `20261211120000_restrict_direct_business_reads_to_public_anon.sql` is not reflected in Production's migration ledger/live policy. The known search/follower RPCs filter these records, but direct table/Data API access remains open. Keep this as a P0 blocker; validate through QA first. Do not delete or modify the records.
-
-- QA `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY on PG17.12 and **does contain EAH application tables/functions**, but its migration ledger is absent, `list_migrations` is empty, `schema.sql` is absent, manifest is NOT_READY and remote restore is NOT VERIFIED. Key business/profile/order/chat/message/review/media tables and eight RLS/no-policy tables returned zero rows in aggregate-only checks. QA's current `businesses_public_select` policy matches the intended anon-only / three-prefix exclusion shape, and owner/admin policies are present; this does not prove migration lineage. Across 85 public tables, anon has MAINTAIN on 75 and TRUNCATE/TRIGGER on 8; authenticated has MAINTAIN on 77 and TRUNCATE/TRIGGER on 8. Six trigger-returning functions are executable by browser roles. The implicit global PUBLIC EXECUTE function default remains active; Storage has explicit browser-role function defaults. `pgtap` 1.3.3 and `fuzzystrmatch` 1.2 are installed in `extensions`, but the RLS/pgTAP suites remain NOT RUN. Keep QA frozen for writes; see [the read-only QA recheck](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md), [issue #124](https://github.com/NExB7R/EAH/issues/124) and [issue #158](https://github.com/NExB7R/EAH/issues/158).
-- Production `npmpiivmdksdirrumbmt` contains live user data; 104 migrations are recorded and ten source migrations are missing from its ledger. Security advisor lists 5 anon and 43 authenticated SECURITY DEFINER execution warnings plus disabled leaked-password protection. A separate read-only catalog audit also found browser roles with MAINTAIN on 75/77 public tables and TRUNCATE/TRIGGER on 8 public tables each; `customer_order_stats` has one row and must be preserved. These privileges are tracked in [issue #162](https://github.com/NExB7R/EAH); no blanket revokes or Production SQL.
-- Vercel `eah` remains Hobby, `live=false`; latest recorded deployment is ERROR on an old `main` SHA, and there is no current READY Preview. `web/vercel.json` still disables Git deployments. Preview has QA URL/publishable key/allow-list but lacks a QA-only `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`; Cloudinary, Upstash, Turnstile and OpenRouter Preview resources are present but isolation from Production is NOT VERIFIED. No values were decrypted.
-- Owner explicitly accepts a private, SSO-protected Hobby Preview for testing only, accepting possible suspension/payment request. This does not authorize public/commercial operation, Production deployment, upgrades or billing changes. Hobby is no longer a blocker for that narrow private test, but QA schema, restore, manifest, ACL/RLS/pgTAP, QA-only service-role credential, provider isolation and per-deployment approval remain required. See [issue #130](https://github.com/NExB7R/EAH).
-- Durable 5 MiB order/comment uploads need private signed direct upload ([issue #129](https://github.com/NExB7R/EAH/issues/129)). The last complete artifact inventory counted 734 unexpired `codeql-sarif-*` files; retain the other three artifacts ([issue #134](https://github.com/NExB7R/EAH/issues/134)).
-- Seasonal home integration remains open ([issue #126](https://github.com/NExB7R/EAH/issues/126)); `web/app/page.tsx` is protected by `docs/SACRED.md` and requires explicit file-specific owner approval.
-- No branch protections/rulesets, no Production deploy, no DB mutations, no secret/billing/DNS changes in this review.
-- The owner fast-forwarded local `develop` cleanly from `efd32b1a` to `f1addfd3`; `git status -sb` reports `## develop...origin/develop`, and no local modifications remain.
-
-**Release rule:** no develop→main promotion, main→production-release promotion, Production deploy, database write or data cleanup until each corresponding QA/recovery/security/review gate and separate owner approval is complete.
+- **NO-GO** until the direct-read P0, QA restore/baseline/RLS, database ACL/function review, hosting commercial eligibility, role journeys, private uploads, recovery and monitoring gates are proven closed.
+- A weighted readiness percentage and the current verify-launch API output are diagnostic aids, not a substitute for all release gates. Read the actual returned check count; do not hard-code “16/16”.
+- Do not treat the first real activity, marketing content or social announcement as a test fixture. Add genuine activities with owner consent through the approved admin flow only after GO approval.
 
 ---
 
 # EAH — قائمة اعتماد الإطلاق
 
-**آخر مراجعة:** 24-12-2026  
+**آخر مراجعة:** 30-12-2026  
 **الحالة:** `NOT READY — P0 BLOCKERS OPEN`  
 **مرجع الحالة التفصيلي:** [SESSION_STATE.md](./SESSION_STATE.md)
 
