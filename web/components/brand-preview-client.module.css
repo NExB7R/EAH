@@ -199,7 +199,7 @@
 }
 
 .flame {
-  fill: url('#eah-lamp-gold');
+  fill: #e8c79a;
   stroke: #fff0c9;
   stroke-width: 1.5;
 }
@@ -210,7 +210,7 @@
 }
 
 .nozzle {
-  fill: url('#eah-lamp-gold');
+  fill: #e8c79a;
   stroke: #b9854c;
   stroke-width: 1.8;
 }
@@ -223,7 +223,7 @@
 }
 
 .bowl {
-  fill: url('#eah-lamp-purple');
+  fill: #a85be5;
   stroke: #e8c79a;
   stroke-width: 3.3;
 }
