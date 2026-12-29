@@ -1,7 +1,7 @@
 import 'server-only'
 import { headers } from 'next/headers'
 
-const DEDICATED_WORKSPACES = ['/auth']
+const DEDICATED_WORKSPACES = ['/auth', '/brand-preview']
 
 export async function shouldRenderPublicChrome(): Promise<boolean> {
   const pathname = (await headers()).get('x-pathname') ?? '/'
