@@ -45,7 +45,7 @@ function BrandMark({ slogan }: { slogan: string }) {
   return (
     <div className={styles.logoArt} role="img" aria-label="EAH — شعار مسار الضوء" dir="ltr">
       <svg className={styles.lightTrack} viewBox="0 0 760 240" aria-hidden="true">
-        <path className={styles.trackBase} d="M204 113C246 35 282 31 322 91C360 148 392 158 441 99C495 33 561 52 738 83" />
+        <path className={styles.trackBase} d="M198 112C207 98 220 96 234 106" />
         <path className={styles.trackGlint} d="M204 113C246 35 282 31 322 91C360 148 392 158 441 99C495 33 561 52 738 83" />
       </svg>
       <span className={styles.lampWrap}>
