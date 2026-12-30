@@ -20,12 +20,12 @@ vi.mock('./order-row', () => ({
     order,
   }: {
     order: { order_code: string; status: string }
-  }) => <article aria-label={\`طلب رقم \${order.order_code}\`}>{order.status}</article>,
+  }) => <article aria-label={`طلب رقم ${order.order_code}`}>{order.status}</article>,
 }))
 
 function makeOrder(orderCode: string, status: string) {
   return {
-    id: \`order-\${orderCode}\`,
+    id: `order-${orderCode}`,
     order_code: orderCode,
     status,
     items: null,
@@ -81,9 +81,10 @@ describe('merchant order list', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: /جديد/ }))
-    fireEvent.change(screen.getByRole('textbox', {
+    const search = screen.getByRole('textbox', {
       name: 'البحث برقم الطلب أو اسم صاحب الطلب أو الهاتف',
-    }), { target: { value: 'does-not-exist' } })
+    })
+    fireEvent.change(search, { target: { value: 'does-not-exist' } })
 
     expect(screen.getByText('مفيش طلبات مطابقة للتصفية الحالية')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'عرض كل الطلبات' }))
