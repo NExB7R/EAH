@@ -7,7 +7,8 @@ describe('system log redaction', () => {
       'Authorization: Bearer my-private-access-token-123456',
       'api_key=super-secret-key',
       'refresh_token="refresh-secret"',
-      'https://example.invalid/callback?access_token=url-secret&state=public',
+      'https://example.invalid/callback?access_token=url-secret&id_token=id-secret&client_secret=client-secret&code=oauth-code&state=public',
+      'https://log-user:basic-auth-secret@example.invalid/private',
       ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'signature-value-123456'].join('.'),
       'test@example.invalid',
       '+201012345678',
@@ -19,6 +20,11 @@ describe('system log redaction', () => {
     expect(safe).not.toContain('super-secret-key')
     expect(safe).not.toContain('refresh-secret')
     expect(safe).not.toContain('url-secret')
+    expect(safe).not.toContain('id-secret')
+    expect(safe).not.toContain('client-secret')
+    expect(safe).not.toContain('oauth-code')
+    expect(safe).not.toContain('basic-auth-secret')
+    expect(safe).not.toContain('log-user')
     expect(safe).not.toContain('eyJhbGciOiJIUzI1NiJ9')
     expect(safe).not.toContain('test@example.invalid')
     expect(safe).not.toContain('+201012345678')
