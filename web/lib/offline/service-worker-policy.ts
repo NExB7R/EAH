@@ -22,8 +22,10 @@ export function shouldUseNetworkOnly(request: RuntimeCacheRequest): boolean {
 const PUBLIC_LOCAL_IMAGES = new Set([
   '/eah-crown.webp',
   '/eah-word.webp',
-  '/icon-192.png',
-  '/icon-512.png',
+  '/icon-256.png',
+  '/icon.png',
+  '/apple-icon.png',
+  '/favicon.ico',
 ])
 
 export function isCacheablePublicImageUrl(

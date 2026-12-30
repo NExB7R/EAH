@@ -62,7 +62,13 @@ describe('service worker request cache policy', () => {
 describe('public image cache allowlist', () => {
   it('allows only named local brand and application icons', () => {
     expect(isCacheablePublicImageUrl('/eah-word.webp', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
-    expect(isCacheablePublicImageUrl('/icon-192.png', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
+    expect(isCacheablePublicImageUrl('/eah-crown.webp', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
+    expect(isCacheablePublicImageUrl('/icon-256.png', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
+    expect(isCacheablePublicImageUrl('/icon.png', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
+    expect(isCacheablePublicImageUrl('/apple-icon.png', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
+    expect(isCacheablePublicImageUrl('/favicon.ico', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
+    expect(isCacheablePublicImageUrl('/icon-192.png', APP_ORIGIN, SUPABASE_HOST)).toBe(false)
+    expect(isCacheablePublicImageUrl('/icon-512.png', APP_ORIGIN, SUPABASE_HOST)).toBe(false)
     expect(
       isCacheablePublicImageUrl('/account/private-avatar.png', APP_ORIGIN, SUPABASE_HOST),
     ).toBe(false)

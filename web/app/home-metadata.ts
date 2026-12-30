@@ -39,7 +39,7 @@ export const organizationJsonLd = {
   '@type': 'Organization',
   name: 'EAH',
   url: SITE_URL,
-  logo: `${SITE_URL}/icon-512.png`,
+  logo: `${SITE_URL}/icon-256.png`,
   description: 'منصة اكتشاف محلية مصرية — من قلب شبين القناطر',
   areaServed: {
     '@type': 'City',
