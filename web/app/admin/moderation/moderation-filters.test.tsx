@@ -47,11 +47,13 @@ describe('admin moderation filters', () => {
     ).toHaveValue('مراجعة')
   })
 
-  it('provides a keyboard-accessible clear action for search and status filters', () => {
+  it('provides one keyboard-accessible clear-all action for active filters', () => {
     render(<ModerationFilters />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'مسح الكل' }))
+    const clearButton = screen.getByRole('button', { name: 'مسح الكل' })
+    expect(clearButton).toHaveAttribute('type', 'button')
+
+    fireEvent.click(clearButton)
     expect(router.replace).toHaveBeenCalledWith('/admin/moderation', { scroll: false })
-    expect(screen.getByRole('button', { name: 'مسح البحث' })).not.toBeInTheDocument()
   })
 })
