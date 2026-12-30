@@ -120,6 +120,22 @@
   min-width: 0;
 }
 
+/* Desktop editorial Bento: one lead activity, three supporting discoveries. */
+@media (min-width: 1024px) {
+  .grid:not(.gridSingle):not(.gridPair):not(.gridTrio) {
+    grid-auto-rows: minmax(168px, auto);
+  }
+
+  .grid:not(.gridSingle):not(.gridPair):not(.gridTrio) > :first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .grid:not(.gridSingle):not(.gridPair):not(.gridTrio) > :first-child :global(.imageWrap) {
+    aspect-ratio: 4 / 3;
+  }
+}
+
 @media (max-width: 1023px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
