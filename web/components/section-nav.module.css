@@ -39,14 +39,19 @@
     background-color var(--motion-fast) var(--ease),
     box-shadow var(--motion-fast) var(--ease),
     transform var(--motion-fast) var(--ease);
-}
-
+}.item:hover @media (hover: hover) and (pointer: fine) {
 .item:hover {
   border-color: var(--purple-light);
   background: var(--purple-soft);
   color: var(--purple-light);
   box-shadow: 0 0 8px var(--purple-2-12);
   transform: translateY(-1px);
+}
+}
+
+
+.item:active {
+  transform: scale(0.97);
 }
 
 .item:focus-visible {
@@ -76,8 +81,7 @@
 .disabled {
   opacity: 0.42;
   cursor: not-allowed;
-}
-
+}.disabled:hover @media (hover: hover) and (pointer: fine) {
 .disabled:hover {
   transform: none;
   border-color: var(--purple-line);
@@ -85,6 +89,8 @@
   color: var(--text-secondary);
   box-shadow: none;
 }
+}
+
 
 .tip {
   position: absolute;
@@ -107,12 +113,13 @@
   transition:
     opacity var(--motion-fast) var(--ease),
     transform var(--motion-fast) var(--ease);
-}
-
+}.item:hover .tip @media (hover: hover) and (pointer: fine) {
 .item:hover .tip {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
 }
+}
+
 
 .mobileLabel {
   display: none;
@@ -135,11 +142,12 @@
     gap: 5px;
     padding: 6px 5px;
     border-radius: var(--radius-14);
-  }
-
-  .item:hover {
+  }.item:hover @media (hover: hover) and (pointer: fine) {
+.item:hover {
     transform: none;
   }
+}
+
 
   .mobileLabel {
     display: block;
@@ -171,9 +179,10 @@
   .item,
   .tip {
     transition: none;
-  }
-
-  .item:hover {
+  }.item:hover @media (hover: hover) and (pointer: fine) {
+.item:hover {
     transform: none;
   }
+}
+
 }
