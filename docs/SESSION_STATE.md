@@ -13,6 +13,9 @@
 - All three long-lived branches are unprotected and no repository rulesets were found. Track owner configuration in [issue #102](https://github.com/NExB7R/EAH/issues/102).
 - Exact-current-develop source CI: Quality Gate [52212446220](https://github.com/NExB7R/EAH/actions/runs/52212446220), CodeQL [52212446122](https://github.com/NExB7R/EAH/actions/runs/52212446122), Public UI Smoke [52212446204](https://github.com/NExB7R/EAH/actions/runs/52212446204), Full Git History Secret Scan [52212446086](https://github.com/NExB7R/EAH/actions/runs/52212446086), and Invariants [52212446132](https://github.com/NExB7R/EAH/actions/runs/52212446132) all SUCCESS on 4d581da. These checks do not include a successful QA database restore or RLS/pgTAP execution.
 - Current open work includes Draft PRs and feature/UI branches. Review each against its exact base/head and current policy; do not bulk-merge. Normal work branches from develop and returns through a reviewed PR.
+- PR #179 (launch evidence/runbook) remains Draft; its branch now records the 30 Dec aggregate/catalog recheck and hosting-terms review. It is not merged.
+- PR #180 (QA schema-only restore drill) remains open at head `c2031d376be508eb05ee78eb8778ae71618daca2`; Quality Gate, CodeQL and Invariants pass. The manually gated restore workflow has not been dispatched and restore remains NOT VERIFIED.
+- PR #181 (2027 experience/motion) remains open at head `3860f87a46abeacd757881ce2556cdb775ba8ceb`; Quality Gate, CodeQL, Public UI Smoke, Full Git History Secret Scan and Invariants pass. Unit tests: 154 files / 891 tests passed. No Vercel Preview deployment exists for this branch, so visual/runtime review on phone is NOT VERIFIED.
 
 ## Production — public launch NO-GO
 
