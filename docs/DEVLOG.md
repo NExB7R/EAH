@@ -137,3 +137,11 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+
+## 2026-12-31 — EAH brand PWA maskable-icon safe-zone correction
+
+- Kept the approved lamp artwork unchanged and added a self-contained SVG maskable variant with a solid EAH background and an 85%-sized centered copy of the existing 512px icon, leaving the important artwork inside the W3C/MDN 80%-diameter safe zone.
+- Kept the original PNG as the normal `any` icon; only the manifest's `maskable` purpose now points to the separate SVG variant. Apple and browser-tab icons are unchanged.
+- Added an offline regression test for the separate manifest purposes, embedded source image, opaque background and safe-zone padding. No new runtime dependency or external image request was added.
+- Source-only change on the brand review branch. Browser installation, Android launcher-mask visual acceptance and installed-PWA validation remain unverified until a protected Preview and supported device are available.
