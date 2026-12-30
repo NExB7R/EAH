@@ -1,6 +1,6 @@
 # EAH — Development guide and hand-off
 
-> Last reviewed: 21 December 2026. Verify the current branch, CI runs and provider state before acting.
+> Last reviewed: 31 December 2026. Verify the current branch, CI runs and provider state before acting.
 
 ## Session continuity (mandatory)
 
@@ -16,10 +16,10 @@ EAH is a local Egyptian discovery and activity platform. Its registered roles ar
 | User-facing role | Stored key | Scope |
 |---|---|---|
 | الأدمن | `super_admin` | Platform operations, user moderation and activity management |
-| البايع | `merchant` | Management of the activity linked to the account |
-| المشتري | `customer` | Discovery, orders and permitted customer interactions |
+| صاحب النشاط | `merchant` | Management of the activity linked to the account |
+| المستخدم | `customer` | Discovery, communication, orders and permitted interactions |
 
-A visitor is not a role. Role, activity ownership, account standing, verification, subscription, publication and order eligibility must be checked independently. The authoritative rules are in `docs/PRODUCT_SPEC.md` and `docs/ROLES_MATRIX.md`.
+الزائر حالة وصول وليست دورًا مسجلًا. الدور وملكية النشاط وحالة الحساب والتحقق والاشتراك والنشر وأهلية الطلب حقائق مستقلة يجب التحقق منها كلٌّ على حدة. راجع `docs/PRODUCT_LANGUAGE.md` للمسميات الظاهرة و`docs/ROLES_MATRIX.md` للصلاحيات.
 
 Admin-created activities may be ownerless. Selecting an existing user as owner is optional and must not require that user's personal phone. Only published activities belong in public discovery and public activity detail pages.
 
