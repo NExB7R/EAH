@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import OrdersList from './orders-list'
 
@@ -63,12 +63,16 @@ describe('customer orders journey', () => {
     const activeFilter = screen.getByRole('button', { name: /النشطة/ })
     expect(activeFilter).toHaveAttribute('aria-pressed', 'false')
 
-    const timeline = screen.getByRole('list', { name: 'مراحل الطلب' })
-    expect(timeline).toBeInTheDocument()
-    expect(screen.getByRole('listitem', { name: 'وافق — المرحلة الحالية' })).toHaveAttribute(
-      'aria-current',
-      'step',
-    )
+    const timelines = screen.getAllByRole('list', { name: 'مراحل الطلب' })
+    expect(timelines.length).toBeGreaterThan(0)
+
+    const currentStep = timelines
+      .map((timeline) =>
+        within(timeline).queryByRole('listitem', { name: 'وافق — المرحلة الحالية' }),
+      )
+      .find((step) => step !== null)
+
+    expect(currentStep).toHaveAttribute('aria-current', 'step')
   })
 
   it('filters completed orders and restores the full list after an empty search', () => {
