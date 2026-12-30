@@ -232,7 +232,15 @@ function SectionTitle({
   )
 }
 
-function Swatch({ className, name, value }: { className: string; name: string; value: string }) {
+function Swatch({
+  className,
+  name,
+  value,
+}: {
+  className: string | undefined
+  name: string
+  value: string
+}) {
   return (
     <div className={styles.swatch}>
       <span className={className} />
