@@ -1,3 +1,16 @@
+## UI-CSS-HOVER-WRAPPER-2026-12-30 — P3 — CLOSED BEFORE MERGE
+
+**Scope:** Feature branch `feature/ux-cinematic-system-2027` only; CSS Modules for shared page surfaces, dashboards, and activity detail.
+
+- **Symptom:** An initial source transformation generated malformed CSS around fine-pointer `@media` wrappers by concatenating the original selector prelude with the new media rule. The feature-branch source therefore contained invalid hover-rule syntax during intermediate commits.
+- **Detection:** Direct review of the exact raw CSS source on 30 December 2026 found selector text immediately adjacent to the generated `@media` statement. No successful CI result or deployment was claimed for that intermediate state.
+- **Root cause:** A custom string-based CSS transformation preserved the selector prelude twice instead of extracting comments and selectors separately. The approach was unsuitable for CSS rule transformation.
+- **Remediation:** Regenerated every affected stylesheet from the clean `develop` source, split hover and focus-visible selector groups, gated hover effects behind `(hover: hover) and (pointer: fine)`, and verified balanced braces and absence of the malformed selector/media pattern before committing corrections. Corrective commits: `a9f2e23`, `fa33bf0`, `512358e`, `24544bd`.
+- **Impact:** No merge to `develop`, no deployment, no live user exposure, no database/API/data/authorization change.
+- **Prevention:** Do not transform CSS with string concatenation unless selectors are parsed as rules. Inspect exact generated CSS and require Stylelint/Quality Gate on the final SHA before review acceptance.
+
+**Status: CLOSED — source corrected on feature branch. CI and browser validation remain pending; this closure does not claim UI runtime acceptance.**
+
 ## PROD-PUBLIC-BUSINESS-READ-POLICY-DRIFT-2026-12-24 — P0 — CONFIRMED LIVE ACCESS-CONTROL GAP / NO MUTATION
 
 **Scope:** Production `npmpiivmdksdirrumbmt`, `public.businesses`, anon Data API and QA/demo-named published activities. This is a catalog/access-policy finding, not a claim that private user fields were retrieved.

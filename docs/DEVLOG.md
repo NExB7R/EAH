@@ -1,3 +1,12 @@
+## 2026-12-30 — Activity detail interaction pass and CSS correction
+
+- Extended the UI foundation into the public activity-detail experience: quick-action touch targets, contact links, tab controls, and owner/preview links now meet a consistent touch baseline while keeping contact, WhatsApp, and in-app ordering as separate capabilities.
+- Preserved keyboard focus styles when separating pointer hover from touch interaction. Reduced-motion settings disable the new press/transition effects.
+- **Near miss caught before merge:** an initial source-only CSS transformation incorrectly joined selector text to generated `@media` blocks. It was detected during direct source inspection on the feature branch, before any merge or deployment. The affected stylesheets were regenerated from the clean `develop` source and re-committed with valid fine-pointer wrappers.
+- Corrective commits: `a9f2e23`, `fa33bf0`, `512358e`, and `24544bd`. Earlier malformed intermediate commits remain only in the open feature-branch history and are superseded by the corrective commits.
+- No deployed code, long-lived branch, live user data, DB/API contract, role, permission, secret, or hosting setting was changed.
+- Visual behavior still requires browser review; low-end device/frame-time measurements remain NOT VERIFIED.
+
 ## 2026-12-30 — Shared role and discovery surfaces (continued UX foundation)
 
 - Extended the same feature branch across shared public page headers, activity section navigation, empty-state feedback, and dashboard statistic cards.
