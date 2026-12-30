@@ -42,7 +42,7 @@ Do not use chat history, an old AI handoff or a date-stamped session note to ove
 
 ## Product rules
 
-- Exactly three registered roles: الأدمن (`super_admin`), البايع (`merchant`) and المشتري (`customer`). Visitor is an access state, not a fourth role. Use these exact Arabic labels in user-facing text; keep stored role keys unchanged.
+- The three registered technical role keys remain `super_admin`, `merchant` and `customer`; their approved user-facing labels are **الأدمن**، **صاحب النشاط** and **المستخدم**. **الزائر** is an access state, not a fourth role. Use **الإدارة** when referring to the platform team, not as a role badge. Follow `docs/PRODUCT_LANGUAGE.md` for all product-facing wording; never rename stored role keys or infer permissions from labels.
 - Keep stored role values and existing routes stable unless a reviewed migration and authorization tests explicitly require a change.
 - Role, ownership, standing, verification, subscription, publication and order eligibility are separate facts. Never infer permissions from one another.
 - Admin may create activities without an owner. Linking an existing user is optional and does not require that user's personal phone number.
