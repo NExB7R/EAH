@@ -171,3 +171,15 @@
 - The Vercel project has zero Preview deployments for `feature/ux-cinematic-system-2027`; no visual review or physical-phone acceptance can be claimed.
 - PR #180 head `c2031d376be508eb05ee78eb8778ae71618daca2` remains green on Quality Gate, CodeQL and Invariants. No manual restore was run.
 - No PR was merged. No deployment, database mutation, load test or provider setting change occurred.
+
+## UI/brand PR integration audit — 30 December 2026
+
+- Audited all 25 repository PRs reported open. The current experience/brand batch is PR #181–#191; all eleven exact current heads passed Quality Gate, CodeQL, Public UI Smoke (no database), Full Git History Secret Scan and Invariants (5/5 each). Exact SHAs and draft states are recorded in the authoritative top section of `docs/SESSION_STATE.md`.
+- No PR in this batch was merged. GitHub returned no submitted reviews or inline review threads for these eleven PRs. Source CI does not replace independent review, authenticated role acceptance, live QA RLS/pgTAP, visual browser checks or phone acceptance.
+- Reconciled the shared `web/components/business-tabs.module.css` change between #181 and #182; both branches contain blob `212fddcb45b097df929a8656971f4dc1df3a4004`.
+- Identified `docs/DEVLOG.md` append overlap across multiple feature branches. Any integration must be sequential: accept one PR, sync the next branch to the new `develop` SHA, resolve the log append, then rerun exact-head checks.
+- PR #170 is a separate older visual-system proposal: it is 9 commits ahead / 4 behind current `develop`, overlaps #181's visual CSS, and its own description still lists responsive browser verification as pending. Its footer/card-width work must be reconciled rather than discarded or merged blindly.
+- PRs #151, #167 and #168 also use the older `f7e9ae3` base and need current-base review. PR #177 is a broad `main`-targeting batch with an unfilled PR template; the CI result alone is not release approval. PR #180's manual schema-only restore has not been dispatched. PRs #72 and #156 remain non-mergeable security/migration drafts.
+- No merge, deployment, database write, migration, Auth/Storage mutation, permission change, secret read, provider setting, billing, DNS or branch-protection change occurred in this audit.
+- Current outcome: source code checks are green for the eleven new UI/brand PRs; integration approval and visual/runtime/QA evidence remain separate open gates.
+
