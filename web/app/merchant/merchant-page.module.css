@@ -142,12 +142,13 @@
   transition:
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}
-
+}.viewBtn:hover @media (hover: hover) and (pointer: fine) {
 .viewBtn:hover {
   border-color: var(--gold-light);
   background: rgba(232, 199, 154, 0.18);
 }
+}
+
 
 .viewBtn:focus-visible,
 .alert:focus-visible,
@@ -181,11 +182,12 @@
   font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
-}
-
+}a.sectionHint:hover @media (hover: hover) and (pointer: fine) {
 a.sectionHint:hover {
   color: var(--gold-light);
 }
+}
+
 
 .alertsGrid {
   display: grid;
@@ -208,12 +210,13 @@ a.sectionHint:hover {
   transition:
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
-}
-
+}.alert:hover @media (hover: hover) and (pointer: fine) {
 .alert:hover {
   transform: translateY(-1px);
   border-color: var(--alert-accent, var(--purple-light));
 }
+}
+
 
 .alert_orange {
   --alert-accent: var(--orange);
@@ -308,13 +311,14 @@ a.sectionHint:hover {
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}
-
+}.quickCard:hover @media (hover: hover) and (pointer: fine) {
 .quickCard:hover {
   transform: translateY(-1px);
   border-color: var(--purple-light);
   background: var(--purple-soft);
 }
+}
+
 
 .quickIcon {
   display: inline-flex;
@@ -422,12 +426,13 @@ a.sectionHint:hover {
   transition:
     background-color var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
-}
-
+}.emptyCta:hover @media (hover: hover) and (pointer: fine) {
 .emptyCta:hover {
   border-color: var(--gold-light);
   background: var(--purple-neon);
 }
+}
+
 
 @media (max-width: 1080px) {
   .kpiGrid {
@@ -553,12 +558,14 @@ a.sectionHint:hover {
   .quickCard,
   .emptyCta {
     transition: none;
-  }
-
-  .alert:hover,
+  }.alert:hover,
+  .quickCard:hover @media (hover: hover) and (pointer: fine) {
+.alert:hover,
   .quickCard:hover {
     transform: none;
   }
+}
+
 }
 
 /* Keep seller dashboard status and shortcut copy legible on compact mobile screens. */
