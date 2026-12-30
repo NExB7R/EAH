@@ -145,3 +145,11 @@
 - Kept the original PNG as the normal `any` icon; only the manifest's `maskable` purpose now points to the separate SVG variant. Apple and browser-tab icons are unchanged.
 - Added an offline regression test for the separate manifest purposes, embedded source image, opaque background and safe-zone padding. No new runtime dependency or external image request was added.
 - Source-only change on the brand review branch. Browser installation, Android launcher-mask visual acceptance and installed-PWA validation remain unverified until a protected Preview and supported device are available.
+
+## 2026-12-31 — Close PWA maskable-icon test assertion regression
+
+- The first full Quality Gate run on intermediate PR #190 head `4ee5c81` found one new test failure: its regex treated the slash in `image/png` as a literal period, so the extracted Base64 string was undefined. This was a test-only parser defect; the original PNG and generated maskable SVG were intact.
+- Replaced the regex with exact data-URI prefix splitting and retained byte-for-byte equality against the original `icon-512.png`.
+- Exact corrected source head `f40892248fda8901dad498b83ba0aabc911caabf`: Quality Gate **SUCCESS**, 155 test files / 894 tests PASS; CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke (24/24) all **SUCCESS**.
+- QA database companion and RLS/pgTAP remain **SKIPPED / NOT RUN**. Public UI Smoke has no database and does not verify authenticated role journeys or installed-device launcher visuals.
+- No database/provider/deployment/secret/billing/DNS changes or synthetic QA data were created. The exact failure and correction are recorded in `docs/ERROR_REGISTER.md`.
