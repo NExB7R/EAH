@@ -137,3 +137,12 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+
+## 2026-12-30 — Customer order journey accessibility and mobile refinement
+
+- Refined the signed-in customer orders journey without changing order status calculations, search matching, feedback eligibility, or server actions.
+- Reworked the mobile progress timeline into a bounded horizontal sequence with readable labels and explicit current-step semantics; added a clear recovery action when the active search/filter returns no orders.
+- Improved accessible names and selected states for order search and filters, live result-count feedback, keyboard focus, fine-pointer-only hover, and minimum 44px targets.
+- Upgraded the order-feedback form to an accessible modal dialog with Escape dismissal, keyboard focus containment and restoration, safe-area sizing, semantic rating/issue controls, and announced server errors.
+- Added focused interaction/accessibility regression tests. No database, Auth, Storage, permissions, hosting, or deployment behavior changed.
