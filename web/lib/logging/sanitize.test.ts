@@ -42,6 +42,8 @@ describe('system log redaction', () => {
         passwordHash: 'private-hash-value',
         userAgent: 'Mozilla/5.0',
       },
+      callback: () => 'raw-function-secret',
+      symbolic: Symbol('raw-symbol-secret'),
     }
 
     const safe = sanitizeLogMetadata(metadata)
@@ -50,6 +52,8 @@ describe('system log redaction', () => {
     expect(serialized).not.toContain('raw-session-token')
     expect(serialized).not.toContain('nested-private-token')
     expect(serialized).not.toContain('private-hash-value')
+    expect(serialized).not.toContain('raw-function-secret')
+    expect(serialized).not.toContain('raw-symbol-secret')
     expect(safe).toMatchObject({
       checkId: 'database',
       OPENROUTER_API_KEY: '[محجوب]',
@@ -59,6 +63,8 @@ describe('system log redaction', () => {
         passwordHash: '[محجوب]',
         userAgent: 'Mozilla/5.0',
       },
+      callback: '[قيمة غير قابلة للتسجيل]',
+      symbolic: '[قيمة غير قابلة للتسجيل]',
     })
   })
 
