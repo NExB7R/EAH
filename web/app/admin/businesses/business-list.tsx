@@ -114,13 +114,26 @@ export default function BusinessList({ businesses, status }: Props) {
     <>
       {/* Toolbar — sticky top */}
       {someSelected && (
-        <div className={styles.bulkToolbar}>
+        <div
+          className={styles.bulkToolbar}
+          role="region"
+          aria-label="إجراءات الأنشطة المحددة"
+          aria-busy={pending}
+        >
           <div className={styles.bulkToolbarLeft}>
-            <span className={styles.bulkCount}>{selected.size} محدّد</span>
-            <button type="button" onClick={toggleAll} className={styles.bulkToggleAll}>
+            <span className={styles.bulkCount} role="status" aria-live="polite" aria-atomic="true">
+              {selected.size.toLocaleString('ar-EG')} نشاط محدد
+            </span>
+            <button
+              type="button"
+              onClick={toggleAll}
+              className={styles.bulkToggleAll}
+              aria-pressed={allSelected}
+              aria-label={allSelected ? 'إلغاء تحديد كل الأنشطة' : 'تحديد كل الأنشطة'}
+            >
               {allSelected ? 'إلغاء التحديد' : 'تحديد الكل'}
             </button>
-            <button type="button" onClick={clearSelection} className={styles.bulkClear}>
+            <button type="button" onClick={clearSelection} className={styles.bulkClear} aria-label="مسح تحديد الأنشطة">
               <CloseIcon size={12} />
               <span>مسح</span>
             </button>
@@ -132,6 +145,7 @@ export default function BusinessList({ businesses, status }: Props) {
                 type="button"
                 onClick={handleBulkApprove}
                 disabled={pending}
+                aria-busy={pending}
                 className={styles.approveBtn}
               >
                 <CheckCircleIcon size={14} />
@@ -144,6 +158,7 @@ export default function BusinessList({ businesses, status }: Props) {
                 type="button"
                 onClick={() => setShowReject(true)}
                 disabled={pending}
+                aria-busy={pending}
                 className={styles.dangerBtn}
               >
                 <CloseIcon size={14} />
@@ -156,6 +171,7 @@ export default function BusinessList({ businesses, status }: Props) {
                 type="button"
                 onClick={handleBulkArchive}
                 disabled={pending}
+                aria-busy={pending}
                 className={styles.secondaryBtn}
               >
                 <CloseIcon size={14} />
@@ -168,9 +184,9 @@ export default function BusinessList({ businesses, status }: Props) {
 
       {/* Bulk reject form */}
       {showReject && (
-        <form onSubmit={handleBulkReject} className={styles.bulkRejectForm}>
-          <p className={styles.bulkRejectLabel}>
-            رفض {selected.size} نشاط — اكتب السبب (هيوصل لكل بايع مرتبط بالنشاط):
+        <form onSubmit={handleBulkReject} className={styles.bulkRejectForm} aria-busy={pending}>
+          <p id="bulk-reject-title" className={styles.bulkRejectLabel}>
+            رفض {selected.size} نشاط — اكتب السبب (هيوصل لكل صاحب نشاط مرتبط):
           </p>
           <textarea
             name="reason"
@@ -181,6 +197,9 @@ export default function BusinessList({ businesses, status }: Props) {
             placeholder="سبب الرفض (5-300 حرف)..."
             className={styles.rejectInput}
             dir="rtl"
+            aria-label="سبب رفض الأنشطة المحددة"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? 'bulk-business-action-error' : undefined}
           />
           <div className={styles.rejectActions}>
             <button type="submit" disabled={pending} className={styles.dangerBtn}>
@@ -199,7 +218,7 @@ export default function BusinessList({ businesses, status }: Props) {
       )}
 
       {error && (
-        <div className={styles.bulkError}>
+        <div id="bulk-business-action-error" className={styles.bulkError} role="alert" aria-live="assertive" aria-atomic="true">
           <AlertIcon size={14} />
           <span>{error}</span>
         </div>
@@ -221,7 +240,7 @@ export default function BusinessList({ businesses, status }: Props) {
       )}
 
       {/* List */}
-      <div className={styles.list}>
+      <div className={styles.list} aria-busy={pending}>
         {visibleBusinesses.map((b) => (
           <BusinessRow
             key={b.id}

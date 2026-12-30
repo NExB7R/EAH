@@ -177,9 +177,11 @@
   white-space: nowrap;
 }
 
-.tab:hover {
-  color: #f4f2fa;
-  background: var(--purple-2-08);
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: #f4f2fa;
+    background: var(--purple-2-08);
+  }
 }
 
 .tabActive {
@@ -594,8 +596,10 @@
   transition: background 180ms ease;
 }
 
-.newBtn:hover {
-  background: var(--purple-2-25);
+@media (hover: hover) and (pointer: fine) {
+  .newBtn:hover {
+    background: var(--purple-2-25);
+  }
 }
 
 /* ─── Badges (Status + Source) ─── */
@@ -821,9 +825,11 @@
   transition: background 180ms var(--ease);
 }
 
-.searchClear:hover {
-  background: rgba(168, 85, 247, 0.2);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .searchClear:hover {
+    background: rgba(168, 85, 247, 0.2);
+    color: var(--text-primary);
+  }
 }
 
 .areaSelect {
@@ -993,10 +999,12 @@
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
-.bulkToggleAll:hover {
-  background: rgba(168, 85, 247, 0.1);
-  color: var(--text-primary);
-  border-color: rgba(168, 85, 247, 0.5);
+@media (hover: hover) and (pointer: fine) {
+  .bulkToggleAll:hover {
+    background: rgba(168, 85, 247, 0.1);
+    color: var(--text-primary);
+    border-color: rgba(168, 85, 247, 0.5);
+  }
 }
 
 .bulkClear {
@@ -1015,8 +1023,10 @@
   transition: color 180ms var(--ease);
 }
 
-.bulkClear:hover {
-  color: #fca5a5;
+@media (hover: hover) and (pointer: fine) {
+  .bulkClear:hover {
+    color: #fca5a5;
+  }
 }
 
 .bulkToolbarRight {
@@ -1118,9 +1128,11 @@
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
 }
 
-.cardCheckbox:hover {
-  border-color: rgba(199, 125, 255, 0.6);
-  background: rgba(20, 14, 34, 0.9);
+@media (hover: hover) and (pointer: fine) {
+  .cardCheckbox:hover {
+    border-color: rgba(199, 125, 255, 0.6);
+    background: rgba(20, 14, 34, 0.9);
+  }
 }
 
 .cardCheckbox input[type='checkbox'] {
@@ -1680,5 +1692,202 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+}
+
+
+/* Admin activity operations — keyboard, touch and Arabic content. */
+.bulkToggleAll,
+.bulkClear,
+.approveBtn,
+.viewBtn,
+.dangerBtn,
+.secondaryBtn,
+.cancelBtn,
+.newBtn,
+.tab,
+.searchClear,
+.pageLink,
+.cardCheckbox,
+.rejectActions > button {
+  min-height: 44px;
+}
+
+.bulkToggleAll,
+.bulkClear,
+.newBtn,
+.tab,
+.viewBtn,
+.approveBtn,
+.dangerBtn,
+.secondaryBtn,
+.cancelBtn,
+.pageLink {
+  justify-content: center;
+}
+
+.bulkClear {
+  min-width: 44px;
+}
+
+.cardCheckbox {
+  width: 44px;
+  height: 44px;
+}
+
+.cardCheckbox input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+
+.selectAllLabel {
+  min-height: 44px;
+}
+
+.searchInput {
+  min-height: 44px;
+}
+
+.searchClear {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+
+.rejectInput {
+  min-height: 96px;
+  line-height: 1.6;
+}
+
+.name,
+.owner,
+.meta,
+.rejectionBox,
+.error,
+.bulkError {
+  overflow-wrap: anywhere;
+}
+
+.meta,
+.owner {
+  flex-wrap: wrap;
+  line-height: 1.55;
+}
+
+.bulkError {
+  line-height: 1.6;
+}
+
+.bulkToolbar[aria-busy='true'] {
+  cursor: progress;
+}
+
+.checkbox:focus-visible,
+.cardCheckbox:focus-within,
+.bulkToggleAll:focus-visible,
+.bulkClear:focus-visible,
+.searchInput:focus-visible,
+.searchClear:focus-visible,
+.select:focus-visible,
+.tab:focus-visible,
+.newBtn:focus-visible,
+.viewBtn:focus-visible,
+.approveBtn:focus-visible,
+.dangerBtn:focus-visible,
+.secondaryBtn:focus-visible,
+.cancelBtn:focus-visible,
+.rejectInput:focus-visible,
+.pageLink:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .approveBtn:hover:not(:disabled),
+  .viewBtn:hover,
+  .secondaryBtn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+@media (max-width: 640px) {
+  .bulkToolbar {
+    top: calc(env(safe-area-inset-top) + 8px);
+    padding: 12px;
+  }
+
+  .bulkToolbarLeft {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bulkToolbarRight {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+    width: 100%;
+  }
+
+  .bulkToolbar .approveBtn,
+  .bulkToolbar .dangerBtn,
+  .bulkToolbar .secondaryBtn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .bulkRejectForm {
+    padding: 12px;
+  }
+
+  .rejectActions {
+    flex-wrap: wrap;
+  }
+
+  .rejectActions > button {
+    flex: 1 1 140px;
+    min-height: 48px;
+  }
+
+  .selectAllRow {
+    padding-inline: 12px;
+  }
+
+  .cardCheckbox {
+    top: 10px;
+    inset-inline-end: 10px;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (max-width: 360px) {
+  .bulkCount {
+    font-size: 0.74rem;
+  }
+
+  .bulkToolbarLeft {
+    gap: 6px;
+  }
+
+  .bulkToggleAll {
+    padding-inline: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulkToolbar,
+  .cardCheckbox,
+  .bulkToggleAll,
+  .bulkClear,
+  .approveBtn,
+  .viewBtn,
+  .dangerBtn,
+  .secondaryBtn,
+  .cancelBtn,
+  .newBtn,
+  .tab,
+  .searchClear,
+  .pageLink {
+    animation: none;
+    transition: none;
   }
 }

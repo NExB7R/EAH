@@ -137,3 +137,12 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+
+## 2026-12-30 — Admin business operations mobile and interaction refinement
+
+- Improved the business operations workspace without changing its query, route, status, authorization, publication, archive, reject, or bulk-action contracts.
+- Added accessible names and search/area landmarks, region semantics for selection tools, live selected-count feedback, and explicit busy/error announcements.
+- Made individual and bulk review/reject actions easier to use from mobile with 44px+ targets, visible keyboard focus and fine-pointer-only hover feedback.
+- Improved long Arabic activity/owner metadata wrapping and selected-state controls.
+- Preserved server-confirmed bulk results, optimistic rollback behavior and the existing native confirmation prompts. No database, Auth, Storage, permissions, or deployment changes.
