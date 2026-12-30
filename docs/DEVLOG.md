@@ -183,3 +183,12 @@
 - No merge, deployment, database write, migration, Auth/Storage mutation, permission change, secret read, provider setting, billing, DNS or branch-protection change occurred in this audit.
 - Current outcome: source code checks are green for the eleven new UI/brand PRs; integration approval and visual/runtime/QA evidence remain separate open gates.
 
+
+## 2026-12-31 — EAH launch-document consistency and terminology audit
+
+- Reconciled active operating guidance with the 30 December read-only project evidence: QA contains 85 public application tables and one private application relation, but has no recorded application migration lineage; the canonical baseline remains `NOT_READY` and the isolated PostgreSQL 17 restore remains `NOT VERIFIED`. QA DDL, migrations, RLS/ACL changes, pgTAP and write-based tests remain blocked.
+- Corrected the QA status in `AGENTS.md`, `docs/DEVELOPMENT_GUIDE.md`, `docs/TEST_ENVIRONMENT.md` and `docs/qa/README.md`; older empty-schema statements are explicitly historical/superseded.
+- Synced the owner-approved `docs/PRODUCT_LANGUAGE.md`, `docs/PRODUCT_SPEC.md` and `docs/ROLES_MATRIX.md` wording from the existing approved `main` source into this review branch. Updated `AGENTS.md` and the development guide so user-facing labels remain الأدمن / صاحب النشاط / المستخدم, with الزائر as an access state and الإدارة as the platform team.
+- Corrected the release workflow and Prettier evidence in `docs/QUALITY_GATES.md`: normal work starts from `develop`, and the dated 449-file repository-wide formatting debt is informational while changed-file formatting remains blocking. Fixed a duplicate checklist number.
+- Scope is documentation only. No application source, SQL, migrations, database rows, Auth/Storage, secrets, Vercel settings, deployments, billing, DNS, or branch protections were changed. No tests requiring database writes or synthetic accounts were run.
+- Documentation-only changes do not trigger the application Quality Gate because Markdown paths are excluded. The Full Git History Secret Scan must pass on the final exact PR head before merge; this does not certify application behavior or database security.
