@@ -217,6 +217,20 @@ test('requires the official Supabase platform schemas and an empty Auth users ta
   assert.equal(isSupabasePlatformBaseline({ ...baseline, roles: ['anon', 'authenticated'] }), false)
 })
 
+test('drops the private template schema for Supabase idempotent schema declarations', () => {
+  for (const schemaDeclaration of [
+    'CREATE SCHEMA private;',
+    'CREATE SCHEMA "private";',
+    'CREATE SCHEMA IF NOT EXISTS private;',
+    'CREATE SCHEMA IF NOT EXISTS "private";',
+  ]) {
+    assert.ok(
+      getTargetPreparationStatements(schemaDeclaration).includes('DROP SCHEMA IF EXISTS private CASCADE'),
+      `expected restore preparation to drop private schema for: ${schemaDeclaration}`,
+    )
+  }
+})
+
 test('clears inherited postgres API-role defaults only on the disposable target before schema restore', () => {
   const statements = getTargetPreparationStatements(
     'CREATE SCHEMA public;\\nCREATE SCHEMA private;\\nCREATE PUBLICATION supabase_realtime;',
