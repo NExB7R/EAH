@@ -958,7 +958,7 @@ export function getTargetPreparationStatements(schemaSql) {
   // existing schema. Remove only the image template's migration marker table.
   statements.push('DROP TABLE IF EXISTS public.schema_migrations')
 
-  if (/CREATE\s+SCHEMA\s+(?:"private"|private)(?:\s|;)/i.test(schemaSql)) {
+  if (/CREATE\s+SCHEMA\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"private"|private)(?:\s|;)/i.test(schemaSql)) {
     statements.push('DROP SCHEMA IF EXISTS private CASCADE')
   }
 
