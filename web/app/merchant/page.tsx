@@ -144,7 +144,7 @@ export default async function MerchantDashboard() {
           </span>
           <div className={styles.info}>
             <h1 className={styles.name}>{business.name}</h1>
-            <div className={styles.chips} aria-label="حالة النشاط وملخصه">
+            <div className={styles.chips} role="group" aria-label="حالة النشاط وملخصه">
               <span className={styles.chip + ' ' + styles[statusBadge.tone]}>
                 <span aria-hidden="true">
                   <StatusIcon size={12} />

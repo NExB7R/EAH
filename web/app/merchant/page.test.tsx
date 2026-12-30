@@ -141,6 +141,7 @@ describe('merchant dashboard priorities', () => {
     expect(sections.indexOf('merchant-orders-title')).toBeLessThan(
       sections.indexOf('merchant-performance-title'),
     )
+    expect(screen.getByRole('group', { name: 'حالة النشاط وملخصه' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /معلقة الآن: 3/ })).toHaveAttribute(
       'href',
       '/merchant/orders',
