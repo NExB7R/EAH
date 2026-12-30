@@ -526,7 +526,6 @@
 .searchWrap {
   position: relative;
   display: flex;
-  min-height: 44px;
   align-items: center;
   gap: 8px;
   padding: 0 12px;
@@ -551,7 +550,6 @@
 
 .searchInput {
   flex: 1;
-  min-width: 0;
   min-height: 44px;
   height: 100%;
   background: transparent;
