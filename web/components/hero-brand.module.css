@@ -1,0 +1,71 @@
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.stage {
+  position: relative;
+  width: min(92vw, 430px);
+  aspect-ratio: 640 / 458;
+  outline: none;
+  perspective: 900px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.smoke {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 38% 76%;
+  transition:
+    transform 0.75s cubic-bezier(0.55, -0.15, 0.7, 1),
+    opacity 0.55s 0.15s;
+}
+
+.lamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72%;
+  height: auto;
+  opacity: 0;
+  filter: drop-shadow(0 0 22px var(--purple-neon));
+  transform: translate(-62%, 6%) scale(0.55) rotateY(-180deg);
+  transition:
+    transform 0.8s cubic-bezier(0.3, 1.25, 0.5, 1) 0.2s,
+    opacity 0.3s 0.2s;
+}
+
+.stage:hover .smoke,
+.stage:focus-visible .smoke,
+.stage:focus .smoke {
+  opacity: 0;
+  transform: scale(0.08) rotate(-18deg);
+}
+
+.stage:hover .lamp,
+.stage:focus-visible .lamp,
+.stage:focus .lamp {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+}
+
+.slogan {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 6.4vw, 2rem);
+  font-weight: 800;
+  text-shadow: 0 0 18px var(--purple-neon);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smoke,
+  .lamp {
+    transition: none;
+  }
+}

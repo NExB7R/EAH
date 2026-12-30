@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import Logo from './logo'
+import HeroBrand from './hero-brand'
 import HomeSearchForm from './home-search-form'
 import CategoryChips, { CategoryChipsFallback } from './category-chips'
 import MarqueeSlot from './marquee-slot'
@@ -41,7 +41,7 @@ export default async function HomeHero({
         </div>
 
         <div className={styles.logoWrap}>
-          <Logo size="lg" highPriority />
+          <HeroBrand />
         </div>
 
         <h1 className={styles.hook} elementtiming="hero-h1">
