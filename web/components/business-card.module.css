@@ -352,7 +352,7 @@
 }
 
 .cta {
-display: inline-flex;
+  display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -371,9 +371,11 @@ display: inline-flex;
     transform 160ms var(--ease);
 }
 
-.card:hover .cta {
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .cta {
   background: var(--purple-neon);
   border-color: var(--purple-light);
+  }
 }
 
 /* CardImage media fallbacks and the small brand marker. */
