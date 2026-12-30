@@ -78,11 +78,17 @@ export function sanitizeLogMetadata(
       }
 
       const result = Object.create(null) as Record<string, unknown>
-      for (const [key, item] of Object.entries(value).slice(0, 24)) {
+      const descriptors = Object.getOwnPropertyDescriptors(value)
+      for (const [key, descriptor] of Object.entries(descriptors).slice(0, 24)) {
         const safeKey = redactLogText(key, 80)
-        result[safeKey] = isSensitiveMetadataKey(key)
-          ? REDACTED
-          : sanitizeValue(item, depth + 1)
+        if (isSensitiveMetadataKey(key)) {
+          result[safeKey] = REDACTED
+        } else if ('value' in descriptor) {
+          result[safeKey] = sanitizeValue(descriptor.value, depth + 1)
+        } else {
+          // Never execute getters while preparing an untrusted log payload.
+          result[safeKey] = '[قيمة غير قابلة للتسجيل]'
+        }
       }
       return result
     } catch {
