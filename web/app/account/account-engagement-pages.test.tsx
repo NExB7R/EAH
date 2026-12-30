@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import type { AnchorHTMLAttributes, ReactNode } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { getSession, getFavorites, getFollowing, getNotifications, featureEnabled } = vi.hoisted(
   () => ({
@@ -63,8 +64,8 @@ vi.mock('next/link', () => ({
     ...props
   }: {
     href: string
-    children: React.ReactNode
-  } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    children: ReactNode
+  } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a href={href} {...props}>
       {children}
     </a>
