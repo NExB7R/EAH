@@ -1,3 +1,13 @@
+## 2026-12-30 — Shared role and discovery surfaces (continued UX foundation)
+
+- Extended the same feature branch across shared public page headers, activity section navigation, empty-state feedback, and dashboard statistic cards.
+- Applied fine-pointer-only hover affordances to the shared public/account/admin/activity-owner stylesheet families so touch users receive no sticky hover states.
+- Updated the activity-owner, admin and user-dashboard CSS families to use the same pointer-aware interaction contract while preserving their task layouts and existing server-side data/authorization.
+- Replaced hard-coded accent values in the shared account-style page header with the existing EAH design tokens; retained the approved palette.
+- Changed the shared empty-state entrance to a shorter one-shot transition; the existing reduced-motion override remains in force.
+- No page routes, business data, orders, roles, permissions, DB/API contracts, dependencies, secrets, or deployment settings were changed.
+- Current feature-branch review remains open. Visual/browser verification and low-end device measurements remain NOT VERIFIED until a safe browser evidence path is available.
+
 ## 2026-12-30 — EAH 2027 experience and motion foundation (feature branch)
 
 - Created `feature/ux-cinematic-system-2027` from the observed `develop` head `4d581da75279d1f7b07e12cfe52b10e42d4216b7`; no long-lived branch was moved.
