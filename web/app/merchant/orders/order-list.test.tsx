@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import OrderList from './order-list'
 
-const refresh = vi.fn()
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh }),
@@ -60,7 +60,9 @@ describe('merchant order list', () => {
 
     expect(screen.getByRole('button', { name: /النشطة/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: /كل الوقت/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('status')).toHaveTextContent('2 من 3 طلب')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `${new Intl.NumberFormat('ar-EG').format(2)} من ${new Intl.NumberFormat('ar-EG').format(3)} طلب`,
+    )
     expect(screen.getByRole('article', { name: 'طلب رقم 101' })).toBeInTheDocument()
     expect(screen.getByRole('article', { name: 'طلب رقم 102' })).toBeInTheDocument()
     expect(screen.queryByRole('article', { name: 'طلب رقم 103' })).not.toBeInTheDocument()
@@ -89,6 +91,8 @@ describe('merchant order list', () => {
     expect(screen.getByRole('article', { name: 'طلب رقم 201' })).toBeInTheDocument()
     expect(screen.getByRole('article', { name: 'طلب رقم 202' })).toBeInTheDocument()
     expect(screen.getByRole('article', { name: 'طلب رقم 203' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('3 من 3 طلب')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `${new Intl.NumberFormat('ar-EG').format(3)} من ${new Intl.NumberFormat('ar-EG').format(3)} طلب`,
+    )
   })
 })
