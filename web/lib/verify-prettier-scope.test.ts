@@ -24,8 +24,12 @@ describe('CI changed-file Prettier scope', () => {
   })
 
   it('fails closed when a pull-request base SHA or repository root is missing', () => {
-    expect(workflow).toContain(': "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE is required}"')
-    expect(workflow).toContain(': "${PR_BASE_SHA:?PR_BASE_SHA is required for pull requests}"')
+    expect(workflow).toContain(
+      ': "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE is required}"',
+    )
+    expect(workflow).toContain(
+      ': "${PR_BASE_SHA:?PR_BASE_SHA is required for pull requests}"',
+    )
   })
 
   it('checks the paths returned from the repository-root diff relative to web/', () => {
