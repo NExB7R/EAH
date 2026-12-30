@@ -137,14 +137,13 @@
   border-color: rgba(232, 199, 154, 0.25);
   background: rgba(232, 199, 154, 0.07);
   color: var(--gold-light);
-}.primaryAction:hover,
-.secondaryAction:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .primaryAction:hover,
 .secondaryAction:hover {
   transform: translateY(-2px);
 }
 }
-.secondaryAction:hover @media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
 .secondaryAction:hover {
   border-color: var(--gold-line);
   background: var(--gold-soft);
@@ -235,7 +234,7 @@
   transition:
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}.sectionLink:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .sectionLink:hover {
   border-color: var(--purple-line);
   background: var(--purple-soft);
@@ -265,7 +264,7 @@
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}.alert:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .alert:hover {
   transform: translateY(-2px);
   border-color: var(--alert-accent, var(--purple-light));
@@ -761,12 +760,10 @@
   .quickLink,
   .sectionLink {
     transition: none;
-  }.primaryAction:hover,
-  .secondaryAction:hover,
-  .alert:hover @media (hover: hover) and (pointer: fine) {
+  }@media (hover: hover) and (pointer: fine) {
 .primaryAction:hover,
-  .secondaryAction:hover,
-  .alert:hover {
+.secondaryAction:hover,
+.alert:hover {
     transform: none;
   }
 }

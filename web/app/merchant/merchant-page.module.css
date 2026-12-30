@@ -142,7 +142,7 @@
   transition:
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}.viewBtn:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .viewBtn:hover {
   border-color: var(--gold-light);
   background: rgba(232, 199, 154, 0.18);
@@ -182,7 +182,7 @@
   font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
-}a.sectionHint:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 a.sectionHint:hover {
   color: var(--gold-light);
 }
@@ -210,7 +210,7 @@ a.sectionHint:hover {
   transition:
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
-}.alert:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .alert:hover {
   transform: translateY(-1px);
   border-color: var(--alert-accent, var(--purple-light));
@@ -311,7 +311,7 @@ a.sectionHint:hover {
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}.quickCard:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .quickCard:hover {
   transform: translateY(-1px);
   border-color: var(--purple-light);
@@ -426,7 +426,7 @@ a.sectionHint:hover {
   transition:
     background-color var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
-}.emptyCta:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .emptyCta:hover {
   border-color: var(--gold-light);
   background: var(--purple-neon);
@@ -558,10 +558,9 @@ a.sectionHint:hover {
   .quickCard,
   .emptyCta {
     transition: none;
-  }.alert:hover,
-  .quickCard:hover @media (hover: hover) and (pointer: fine) {
+  }@media (hover: hover) and (pointer: fine) {
 .alert:hover,
-  .quickCard:hover {
+.quickCard:hover {
     transform: none;
   }
 }
