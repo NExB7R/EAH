@@ -20,47 +20,39 @@ export default function Logo({
   href = '/',
   highPriority = false,
 }: LogoProps) {
-  const sizeCls = styles[size]
-  const variantCls = variant === 'crown' ? styles.crownOnly : ''
-  const forceHeroSize = size === 'lg' ? styles.forceMobileHero : ''
-  const cls = [styles.logo, sizeCls, variantCls, forceHeroSize, className].filter(Boolean).join(' ')
+  const isFull = variant === 'full'
+  const isCompact = variant === 'compact'
+  const variantClass = isCompact ? styles.compact : ''
+  const imageSrc = isFull ? '/eah-word.webp' : '/eah-crown.webp'
+  const imageClass = isFull ? styles.wordmark : styles.lampMark
+  const cls = [styles.logo, styles[size], variantClass, className].filter(Boolean).join(' ')
+  const image = (
+    <Image
+      className={imageClass}
+      src={imageSrc}
+      alt={isFull ? 'EAH' : ''}
+      aria-hidden={!isFull}
+      width={isFull ? 720 : 560}
+      height={isFull ? 515 : 427}
+      loading={highPriority ? 'eager' : 'lazy'}
+      fetchPriority={highPriority ? 'high' : 'auto'}
+      decoding="async"
+      sizes={
+        isFull
+          ? '(max-width: 640px) 300px, (max-width: 1024px) 340px, 360px'
+          : isCompact
+            ? '44px'
+            : '(max-width: 640px) 84px, 120px'
+      }
+    />
+  )
 
   const inner = (
     <>
-      {variant !== 'crown' && <span className={styles.glow} aria-hidden />}
-
-      {variant !== 'crown' && (
-        <Image
-          className={styles.word}
-          src="/eah-word.webp"
-          alt="EAH"
-          width={546}
-          height={231}
-          loading={highPriority ? 'eager' : 'lazy'}
-          fetchPriority={highPriority ? 'high' : 'auto'}
-          decoding="async"
-          sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 380px"
-          {...(size === 'lg' ? { elementtiming: 'hero-logo' } : {})}
-        />
-      )}
-
-      <Image
-        className={styles.crown}
-        src="/eah-crown.webp"
-        alt=""
-        aria-hidden
-        width={489}
-        height={264}
-        sizes="(max-width: 640px) 140px, (max-width: 1024px) 160px, 180px"
-        loading={highPriority ? 'eager' : 'lazy'}
-        fetchPriority="auto"
-        decoding="async"
-      />
-
-      {variant === 'full' && (
-        <span className={styles.slogan} aria-hidden>
-          <span>اللى نفسك فيه</span>
-          <span className={styles.punct}>؟</span>
+      {image}
+      {isCompact && (
+        <span className={styles.compactWord} aria-hidden="true">
+          EAH
         </span>
       )}
     </>
@@ -68,14 +60,19 @@ export default function Logo({
 
   if (href) {
     return (
-      <Link href={href} className={cls} aria-label="EAH — اللى نفسك فيه ؟">
+      <Link href={href} className={cls} data-variant={variant} aria-label="EAH — الرئيسية">
         {inner}
       </Link>
     )
   }
 
   return (
-    <span className={cls} aria-label="EAH — اللى نفسك فيه ؟">
+    <span
+      className={cls}
+      data-variant={variant}
+      role={isFull ? undefined : 'img'}
+      aria-label={isFull ? undefined : 'EAH'}
+    >
       {inner}
     </span>
   )
