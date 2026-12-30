@@ -80,7 +80,7 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
   if (orders.length === 0) {
     return (
       <div className={styles.empty} role="status">
-        <FileTextIcon size={36} aria-hidden="true" />
+        <FileTextIcon size={36} />
         <p className={styles.emptyTitle}>مفيش طلبات لسه</p>
         <small className={styles.emptySub}>كل طلب جديد من أي نشاط هيظهر هنا فوراً</small>
       </div>
@@ -90,7 +90,7 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
   return (
     <>
       <div className={styles.searchWrap} role="search" aria-label="البحث في الطلبات">
-        <SearchIcon size={16} className={styles.searchIcon} aria-hidden="true" />
+        <SearchIcon size={16} className={styles.searchIcon} />
         <input
           type="search"
           value={q}
@@ -107,7 +107,7 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
             className={styles.searchClear}
             aria-label="مسح البحث"
           >
-            <CloseIcon size={14} aria-hidden="true" />
+            <CloseIcon size={14} />
           </button>
         )}
       </div>
@@ -135,7 +135,7 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
       <section id={resultsId} className={styles.results} aria-label="نتائج الطلبات">
         {filtered.length === 0 ? (
           <div className={styles.empty} role="region" aria-label="لا توجد طلبات مطابقة">
-            <FileTextIcon size={32} aria-hidden="true" />
+            <FileTextIcon size={32} />
             <p className={styles.emptyTitle}>لا توجد طلبات مطابقة</p>
             <small className={styles.emptySub}>
               {q.trim()

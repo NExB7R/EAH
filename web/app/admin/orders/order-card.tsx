@@ -176,7 +176,7 @@ export default function AdminOrderCard({ order }: { order: Order }) {
           aria-label={'عرض النشاط ' + order.business_name}
         >
           <span>{order.business_name}</span>
-          <ExternalLinkIcon size={10} aria-hidden="true" />
+          <ExternalLinkIcon size={10} />
         </Link>
 
         <p className={styles.customerName}>{order.customer_name ?? '—'}</p>
@@ -199,7 +199,7 @@ export default function AdminOrderCard({ order }: { order: Order }) {
         <div className={styles.metaRow}>
           {etaLabel && !isFinal && (
             <span className={styles.metaChip}>
-              <ClockIcon size={11} aria-hidden="true" />
+              <ClockIcon size={11} />
               هيوصل {etaLabel}
             </span>
           )}
@@ -213,7 +213,7 @@ export default function AdminOrderCard({ order }: { order: Order }) {
 
       {msg && (
         <div className={styles.successMsg} role="status" aria-live="polite" aria-atomic="true">
-          <CheckCircleIcon size={12} aria-hidden="true" />
+          <CheckCircleIcon size={12} />
           <span>{msg}</span>
         </div>
       )}
@@ -226,7 +226,7 @@ export default function AdminOrderCard({ order }: { order: Order }) {
           aria-live="assertive"
           aria-atomic="true"
         >
-          <AlertIcon size={12} aria-hidden="true" />
+          <AlertIcon size={12} />
           <span>{error}</span>
         </div>
       )}
@@ -242,14 +242,14 @@ export default function AdminOrderCard({ order }: { order: Order }) {
                 aria-label={'فتح واتساب مع ' + (order.customer_name ?? 'المستخدم')}
                 disabled={pending}
               >
-                <WhatsAppIcon size={14} aria-hidden="true" />
+                <WhatsAppIcon size={14} />
               </button>
               <a
                 href={'tel:' + order.customer_phone}
                 className={styles.actionBtn}
                 aria-label={'اتصال بالمستخدم ' + (order.customer_name ?? '')}
               >
-                <PhoneIcon size={14} aria-hidden="true" />
+                <PhoneIcon size={14} />
               </a>
             </>
           )}
@@ -259,7 +259,7 @@ export default function AdminOrderCard({ order }: { order: Order }) {
             disabled={pending}
             className={styles.extendBtn}
           >
-            <ClockIcon size={12} aria-hidden="true" />
+            <ClockIcon size={12} />
             <span>تمديد</span>
           </button>
           <button
@@ -268,7 +268,7 @@ export default function AdminOrderCard({ order }: { order: Order }) {
             disabled={pending}
             className={styles.cancelBtn}
           >
-            <CloseIcon size={12} aria-hidden="true" />
+            <CloseIcon size={12} />
             <span>إلغاء</span>
           </button>
         </div>
