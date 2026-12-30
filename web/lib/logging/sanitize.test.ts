@@ -15,7 +15,7 @@ describe('system log redaction', () => {
       'test@example.invalid',
       '+201012345678',
       '192.168.1.25',
-    ].join('\\n')
+    ].join('\n')
 
     const safe = redactLogText(value)
     expect(safe).not.toContain('my-private-access-token-123456')
@@ -117,7 +117,17 @@ describe('system log redaction', () => {
       longText: 'x'.repeat(2000),
       values: Array.from({ length: 30 }, (_, index) => index),
       cyclic,
-      deep: { one: { two: { three: { four: { five: 'hidden' } } } },
+      deep: {
+        one: {
+          two: {
+            three: {
+              four: {
+                five: 'hidden',
+              },
+            },
+          },
+        },
+      },
     }
 
     const safe = sanitizeLogMetadata(metadata)
@@ -146,7 +156,9 @@ describe('system log redaction', () => {
 
   it('redacts private key blocks without retaining key material', () => {
     const safe = redactLogText(
-      'key=\\n-----BEGIN PRIVATE KEY-----\\nprivate-key-material\\n-----END PRIVATE KEY-----',
+      ['key=', '-----BEGIN PRIVATE KEY-----', 'private-key-material', '-----END PRIVATE KEY-----'].join(
+        '\n',
+      ),
     )
     expect(safe).not.toContain('private-key-material')
     expect(safe).toContain('[محجوب]')
