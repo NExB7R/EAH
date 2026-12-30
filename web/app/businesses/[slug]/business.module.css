@@ -111,6 +111,7 @@
 
 .ownerLink {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 5px;
   padding: 8px 14px;
@@ -122,14 +123,18 @@
   font-weight: 800;
   text-decoration: none;
   transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
-}
-
+}.ownerLink:hover @media (hover: hover) and (pointer: fine) {
 .ownerLink:hover {
   background: var(--gold-25);
   transform: translateY(-1px);
 }
+}
+
 
 .ownerLinkGhost {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   padding: 8px 14px;
   border-radius: var(--radius-10);
   background: transparent;
@@ -139,12 +144,13 @@
   font-weight: 800;
   text-decoration: none;
   transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
-}
-
+}.ownerLinkGhost:hover @media (hover: hover) and (pointer: fine) {
 .ownerLinkGhost:hover {
   border-color: rgba(232, 199, 154, 0.5);
   color: var(--text-primary);
 }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   .ownerLink {
@@ -180,7 +186,7 @@
 
 .qaPreviewNotice a {
   justify-self: start;
-  min-height: 36px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   padding: 6px 12px;
