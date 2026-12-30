@@ -11,6 +11,7 @@ type Props = {
 }
 
 type FilterKey = 'all' | 'published' | 'draft' | 'expired'
+type Feedback = { kind: 'success' | 'error'; message: string }
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'الكل' },
@@ -21,106 +22,158 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 
 export default function OfferList({ offers }: Props) {
   const [pending, startTransition] = useTransition()
-  const [msg, setMsg] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [filter, setFilter] = useState<FilterKey>('all')
   const [q, setQ] = useState('')
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set())
   const [now] = useState(() => Date.now())
 
-  const visible = offers.filter((o) => !removedIds.has(o.id))
+  const visible = useMemo(
+    () => offers.filter((offer) => !removedIds.has(offer.id)),
+    [offers, removedIds],
+  )
 
   const stats = useMemo(() => {
     let published = 0
     let draft = 0
     let expired = 0
-    for (const o of visible) {
-      const exp = o.ends_at ? new Date(o.ends_at).getTime() < now : false
-      if (exp) expired++
-      else if (o.is_published) published++
-      else draft++
+
+    for (const offer of visible) {
+      const isExpired = offer.ends_at ? new Date(offer.ends_at).getTime() < now : false
+      if (isExpired) expired += 1
+      else if (offer.is_published) published += 1
+      else draft += 1
     }
+
     return { total: visible.length, published, draft, expired }
   }, [visible, now])
 
   const filtered = useMemo(() => {
     let result = visible
-    if (filter === 'published')
-      result = result.filter(
-        (o) => o.is_published && !(o.ends_at && new Date(o.ends_at).getTime() < now),
-      )
-    else if (filter === 'draft')
-      result = result.filter(
-        (o) => !o.is_published && !(o.ends_at && new Date(o.ends_at).getTime() < now),
-      )
-    else if (filter === 'expired')
-      result = result.filter((o) => o.ends_at && new Date(o.ends_at).getTime() < now)
 
-    const query = q.trim().toLowerCase()
-    if (query) {
+    if (filter === 'published') {
       result = result.filter(
-        (o) =>
-          o.title.toLowerCase().includes(query) ||
-          (o.description ?? '').toLowerCase().includes(query),
+        (offer) =>
+          offer.is_published && !(offer.ends_at && new Date(offer.ends_at).getTime() < now),
+      )
+    } else if (filter === 'draft') {
+      result = result.filter(
+        (offer) =>
+          !offer.is_published && !(offer.ends_at && new Date(offer.ends_at).getTime() < now),
+      )
+    } else if (filter === 'expired') {
+      result = result.filter(
+        (offer) => Boolean(offer.ends_at && new Date(offer.ends_at).getTime() < now),
       )
     }
+
+    const query = q.trim().toLocaleLowerCase('ar-EG')
+    if (query) {
+      result = result.filter(
+        (offer) =>
+          offer.title.toLocaleLowerCase('ar-EG').includes(query) ||
+          (offer.description ?? '').toLocaleLowerCase('ar-EG').includes(query),
+      )
+    }
+
     return result
   }, [visible, filter, q, now])
 
+  const resetFilters = () => {
+    setFilter('all')
+    setQ('')
+  }
+
   const handleToggle = (id: string, isPublished: boolean) => {
+    const nextPublished = !isPublished
+    setFeedback(null)
+
     startTransition(async () => {
-      const res = await toggleOfferPublish(id, isPublished)
-      setMsg(res.ok ? (isPublished ? 'تم الإيقاف' : 'تم النشر') : res.error)
-      if (res.ok) setTimeout(() => setMsg(null), 2500)
+      try {
+        const result = await toggleOfferPublish(id, nextPublished)
+        if (result.ok) {
+          setFeedback({
+            kind: 'success',
+            message: nextPublished ? 'تم نشر العرض' : 'تم إيقاف نشر العرض',
+          })
+        } else {
+          setFeedback({ kind: 'error', message: result.error })
+        }
+      } catch {
+        setFeedback({
+          kind: 'error',
+          message: nextPublished
+            ? 'تعذر نشر العرض حالياً. حاول مرة تانية.'
+            : 'تعذر إيقاف نشر العرض حالياً. حاول مرة تانية.',
+        })
+      }
     })
   }
 
   const handleDelete = (id: string) => {
-    if (!confirm('متأكد من الحذف؟')) return
-    setRemovedIds((prev) => new Set([...prev, id]))
+    if (!window.confirm('متأكد من حذف العرض نهائياً؟')) return
+
+    setFeedback(null)
+    setRemovedIds((previous) => new Set([...previous, id]))
+
     startTransition(async () => {
-      const res = await deleteOffer(id)
-      if (res.ok) {
-        setMsg('تم الحذف')
-        setTimeout(() => setMsg(null), 2500)
-      } else {
-        setRemovedIds((prev) => {
-          const next = new Set(prev)
+      try {
+        const result = await deleteOffer(id)
+        if (result.ok) {
+          setFeedback({ kind: 'success', message: 'تم حذف العرض' })
+        } else {
+          setRemovedIds((previous) => {
+            const next = new Set(previous)
+            next.delete(id)
+            return next
+          })
+          setFeedback({ kind: 'error', message: result.error })
+        }
+      } catch {
+        setRemovedIds((previous) => {
+          const next = new Set(previous)
           next.delete(id)
           return next
         })
-        setMsg(res.error)
+        setFeedback({
+          kind: 'error',
+          message: 'تعذر حذف العرض حالياً. رجّعنا العرض لقائمتك؛ حاول مرة تانية.',
+        })
       }
     })
   }
 
   return (
     <>
-      <div className={styles.statsGrid}>
+      <div className={styles.statsGrid} aria-label="ملخص العروض">
         <div className={styles.statCard}>
-          <span className={styles.statValue}>{stats.total}</span>
-          <span className={styles.statLabel}>إجمالي</span>
+          <span className={styles.statValue}>{stats.total.toLocaleString('ar-EG')}</span>
+          <span className={styles.statLabel}>إجمالي العروض</span>
         </div>
-        <div className={`${styles.statCard} ${styles.statOk}`}>
-          <span className={styles.statValue}>{stats.published}</span>
+        <div className={styles.statCard + ' ' + styles.statOk}>
+          <span className={styles.statValue}>{stats.published.toLocaleString('ar-EG')}</span>
           <span className={styles.statLabel}>منشور</span>
         </div>
         <div className={styles.statCard}>
-          <span className={styles.statValue}>{stats.draft}</span>
+          <span className={styles.statValue}>{stats.draft.toLocaleString('ar-EG')}</span>
           <span className={styles.statLabel}>مسودة</span>
         </div>
-        <div className={`${styles.statCard} ${stats.expired > 0 ? styles.statWarn : ''}`}>
-          <span className={styles.statValue}>{stats.expired}</span>
+        <div className={styles.statCard + ' ' + (stats.expired > 0 ? styles.statWarn : '')}>
+          <span className={styles.statValue}>{stats.expired.toLocaleString('ar-EG')}</span>
           <span className={styles.statLabel}>منتهي</span>
         </div>
       </div>
 
-      <div className={styles.searchWrap}>
-        <SearchIcon size={16} className={styles.searchIcon} />
+      <div className={styles.searchWrap} role="search" aria-label="البحث في العروض">
+        <span className={styles.searchIcon} aria-hidden="true">
+          <SearchIcon size={16} />
+        </span>
         <input
           type="text"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="ابحث في العروض..."
+          onChange={(event) => setQ(event.target.value)}
+          placeholder="ابحث بعنوان العرض أو تفاصيله..."
+          aria-label="البحث في العروض"
           className={styles.searchInput}
           dir="rtl"
         />
@@ -130,86 +183,155 @@ export default function OfferList({ offers }: Props) {
             onClick={() => setQ('')}
             className={styles.searchClear}
             aria-label="مسح البحث"
+            disabled={pending}
           >
             <CloseIcon size={14} />
           </button>
         )}
       </div>
 
-      <div className={styles.filterTabs}>
-        {FILTERS.map((f) => {
+      <div className={styles.filterTabs} role="group" aria-label="تصفية العروض">
+        {FILTERS.map((item) => {
           const count =
-            f.key === 'all'
+            item.key === 'all'
               ? stats.total
-              : f.key === 'published'
+              : item.key === 'published'
                 ? stats.published
-                : f.key === 'draft'
+                : item.key === 'draft'
                   ? stats.draft
                   : stats.expired
+
           return (
             <button
-              key={f.key}
+              key={item.key}
               type="button"
-              onClick={() => setFilter(f.key)}
-              className={`${styles.filterTab} ${filter === f.key ? styles.filterTabActive : ''}`}
+              onClick={() => setFilter(item.key)}
+              disabled={pending}
+              aria-pressed={filter === item.key}
+              className={
+                styles.filterTab + ' ' + (filter === item.key ? styles.filterTabActive : '')
+              }
             >
-              {f.label} <span className={styles.filterCount}>{count}</span>
+              {item.label}
+              <span className={styles.filterCount}>{count.toLocaleString('ar-EG')}</span>
             </button>
           )
         })}
       </div>
 
-      {msg && <p className={styles.msg}>{msg}</p>}
+      {feedback && (
+        <p
+          className={styles.msg + ' ' + (feedback.kind === 'error' ? styles.msgError : '')}
+          role={feedback.kind === 'success' ? 'status' : 'alert'}
+          aria-label="حالة العملية"
+          aria-live={feedback.kind === 'success' ? 'polite' : 'assertive'}
+        >
+          {feedback.message}
+        </p>
+      )}
+
+      <div className={styles.resultSummary} role="status" aria-label="عدد النتائج" aria-live="polite">
+        {filtered.length.toLocaleString('ar-EG')} من {visible.length.toLocaleString('ar-EG')} عرض
+      </div>
 
       {filtered.length === 0 ? (
-        <div className={styles.emptyFiltered}>
-          <p>{visible.length === 0 ? 'مفيش عروض لسه' : 'مفيش عروض في الفئة دي'}</p>
+        <div className={styles.emptyFiltered} role="region" aria-label="لا توجد عروض مطابقة">
+          <GiftIcon size={26} />
+          <p>
+            {visible.length === 0
+              ? 'مفيش عروض لسه'
+              : 'مفيش عروض مطابقة للبحث أو الفلتر الحالي'}
+          </p>
+          {visible.length > 0 && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className={styles.emptyReset}
+              disabled={pending}
+            >
+              عرض كل العروض
+            </button>
+          )}
         </div>
       ) : (
         <div className={styles.list}>
-          {filtered.map((o) => {
-            const ends = o.ends_at
-              ? new Date(o.ends_at).toLocaleDateString('en-US', {
+          {filtered.map((offer) => {
+            const expired = offer.ends_at
+              ? new Date(offer.ends_at).getTime() < now
+              : false
+            const endLabel = offer.ends_at
+              ? new Date(offer.ends_at).toLocaleDateString('ar-EG', {
                   year: 'numeric',
                   month: 'short',
                   day: 'numeric',
                 })
               : '—'
-            const expired = o.ends_at ? new Date(o.ends_at).getTime() < now : false
+            const statusLabel = expired
+              ? 'منتهي'
+              : offer.is_published
+                ? 'منشور'
+                : 'مسودة'
+            const toggleDisabled = pending || (expired && !offer.is_published)
+
             return (
               <article
-                key={o.id}
-                className={`${styles.card} ${o.is_published ? '' : styles.cardDraft} ${expired ? styles.cardExpired : ''}`}
+                key={offer.id}
+                className={
+                  styles.card +
+                  ' ' +
+                  (!offer.is_published ? styles.cardDraft : '') +
+                  ' ' +
+                  (expired ? styles.cardExpired : '')
+                }
+                aria-busy={pending}
               >
                 <div className={styles.cardBody}>
                   <div className={styles.cardHead}>
-                    <span
-                      className={`${styles.statusDot} ${o.is_published && !expired ? styles.dotOn : styles.dotOff}`}
-                    />
-                    <h4 className={styles.cardTitle}>{o.title}</h4>
+                    <span className={styles.cardState}>
+                      <span
+                        className={
+                          styles.statusDot +
+                          ' ' +
+                          (offer.is_published && !expired ? styles.dotOn : styles.dotOff)
+                        }
+                        aria-hidden="true"
+                      />
+                      <span>{statusLabel}</span>
+                    </span>
+                    <h3 className={styles.cardTitle}>{offer.title}</h3>
                   </div>
-                  {o.description && <p className={styles.cardDesc}>{o.description}</p>}
+                  {offer.description && <p className={styles.cardDesc}>{offer.description}</p>}
                   <div className={styles.cardMeta}>
                     <span>
-                      <GiftIcon size={11} /> ينتهي: {ends}
+                      <GiftIcon size={12} />
+                      ينتهي: <time dateTime={offer.ends_at ?? undefined}>{endLabel}</time>
                     </span>
-                    {o.price != null && <span>· {o.price} ج.م</span>}
+                    {offer.price != null && (
+                      <span>
+                        السعر: {Number(offer.price).toLocaleString('ar-EG')} ج.م
+                      </span>
+                    )}
                   </div>
                 </div>
-                <div className={styles.cardActions}>
+                <div className={styles.cardActions} role="group" aria-label={'إجراءات العرض ' + offer.title}>
                   <button
                     type="button"
-                    onClick={() => handleToggle(o.id, o.is_published)}
-                    disabled={pending}
-                    className={o.is_published ? styles.btnWarn : styles.btnOk}
+                    onClick={() => handleToggle(offer.id, offer.is_published)}
+                    disabled={toggleDisabled}
+                    className={offer.is_published ? styles.btnWarn : styles.btnOk}
+                    aria-label={
+                      (offer.is_published ? 'إيقاف نشر العرض ' : 'نشر العرض ') + offer.title
+                    }
+                    title={expired && !offer.is_published ? 'العرض منتهي ولا يمكن إعادة نشره' : undefined}
                   >
-                    {o.is_published ? 'إيقاف' : 'نشر'}
+                    {offer.is_published ? 'إيقاف النشر' : 'نشر العرض'}
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(o.id)}
+                    onClick={() => handleDelete(offer.id)}
                     disabled={pending}
                     className={styles.btnDanger}
+                    aria-label={'حذف العرض ' + offer.title}
                   >
                     حذف
                   </button>
