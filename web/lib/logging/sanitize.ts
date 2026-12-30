@@ -32,10 +32,10 @@ function isSensitiveMetadataKey(key: string): boolean {
 export function redactLogText(value: string, maxLength = 4000): string {
   const safe = value
     .replace(PRIVATE_KEY_BLOCK, REDACTED)
-    .replace(URL_CREDENTIALS, \`$1\${REDACTED}@\`)
-    .replace(/\b(Bearer\s+)[A-Za-z0-9._~+/-]{8,}={0,2}/gi, \`$1\${REDACTED}\`)
-    .replace(SECRET_QUERY_PARAMETER, \`$1\${REDACTED}\`)
-    .replace(SECRET_ASSIGNMENT, \`$1\${REDACTED}\`)
+    .replace(URL_CREDENTIALS, '$1' + REDACTED + '@')
+    .replace(/\b(Bearer\s+)[A-Za-z0-9._~+/-]{8,}={0,2}/gi, '$1' + REDACTED)
+    .replace(SECRET_QUERY_PARAMETER, '$1' + REDACTED)
+    .replace(SECRET_ASSIGNMENT, '$1' + REDACTED)
     .replace(JWT, REDACTED)
     .replace(KNOWN_TOKEN, REDACTED)
     .replace(EMAIL, '[بريد محجوب]')
