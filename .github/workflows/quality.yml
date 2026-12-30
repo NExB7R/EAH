@@ -269,7 +269,19 @@ jobs:
           else
             printf 'Checking %s changed file(s):\n' "${#files[@]}"
             printf ' - %s\n' "${files[@]}"
-            npx prettier --check "${files[@]}"
+            if ! npx prettier --check "${files[@]}"; then
+              formatted_file="$(mktemp "$RUNNER_TEMP/prettier-formatted.XXXXXX")"
+              trap 'rm -f "$formatted_file"' EXIT
+
+              for file in "${files[@]}"; do
+                echo "::group::Prettier formatting diff: $file"
+                npx prettier "$file" > "$formatted_file"
+                diff -u -- "$file" "$formatted_file" || true
+                echo "::endgroup::"
+              done
+
+              exit 1
+            fi
           fi
 
       - name: Prettier (full repository baseline — informational)
