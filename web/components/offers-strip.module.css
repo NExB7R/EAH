@@ -68,14 +68,15 @@
   border: 1px solid rgba(199, 125, 255, 0.32);
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   flex-shrink: 0;
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .viewAll:hover {
   background: rgba(199, 125, 255, 0.18);
   border-color: #c77dff;
   transform: translateY(-1px);
   box-shadow: 0 0 14px rgba(199, 125, 255, 0.4);
 }
+}
+
 
 .neonLine {
   height: 1px;
@@ -113,8 +114,7 @@
   width: 100%;
   height: 100%;
   min-width: 0;
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .card:hover {
   transform: translateY(-3px);
   border-color: rgba(199, 125, 255, 0.6);
@@ -123,6 +123,8 @@
     0 10px 28px rgba(0, 0, 0, 0.5),
     0 0 40px rgba(199, 125, 255, 0.15);
 }
+}
+
 
 .imageWrap {
   position: relative;
@@ -135,11 +137,12 @@
 .image {
   object-fit: cover;
   transition: transform 240ms var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .card:hover .image {
   transform: scale(1.06);
 }
+}
+
 
 .imageOverlay {
   position: absolute;
@@ -269,13 +272,17 @@
   .card,
   .image {
     transition: none;
-  }
-  .card:hover .image {
+  }@media (hover: hover) and (pointer: fine) {
+.card:hover .image {
     transform: none;
   }
-  .card:hover {
+}
+@media (hover: hover) and (pointer: fine) {
+.card:hover {
     transform: none;
   }
+}
+
 }
 
 @media (hover: none) and (pointer: coarse) {
