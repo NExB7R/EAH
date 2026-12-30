@@ -1,24 +1,10 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import {
-  chmodSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-const QUALITY_WORKFLOW_PATH = join(
-  __dirname,
-  '..',
-  '..',
-  '.github',
-  'workflows',
-  'quality.yml',
-)
+const QUALITY_WORKFLOW_PATH = join(__dirname, '..', '..', '.github', 'workflows', 'quality.yml')
 const workflow = readFileSync(QUALITY_WORKFLOW_PATH, 'utf-8')
 const temporaryDirectories: string[] = []
 
@@ -91,7 +77,7 @@ function createGitFixture() {
   const fakeNpxScript = [
     '#!/usr/bin/env bash',
     'printf \'%s\\0\' "$@" >> "$PRETTIER_CAPTURE"',
-    'printf \'mock prettier invoked\\n\'',
+    "printf 'mock prettier invoked\\n'",
     '',
   ].join('\n')
   writeFileSync(fakeNpx, fakeNpxScript)
@@ -122,11 +108,11 @@ function runPrettierStep(
     PATH: fixture.bin + ':' + (process.env.PATH ?? ''),
   }
 
-  return spawnSync(
-    'bash',
-    ['--noprofile', '--norc', '-e', '-u', '-o', 'pipefail', '-c', script],
-    { cwd: fixture.web, env, encoding: 'utf-8' },
-  )
+  return spawnSync('bash', ['--noprofile', '--norc', '-e', '-u', '-o', 'pipefail', '-c', script], {
+    cwd: fixture.web,
+    env,
+    encoding: 'utf-8',
+  })
 }
 
 afterEach(() => {
