@@ -4,10 +4,12 @@ import { describe, expect, it } from 'vitest'
 
 const MANIFEST_PATH = join(__dirname, '..', 'app', 'manifest.ts')
 const MASKABLE_ICON_PATH = join(__dirname, '..', 'public', 'icon-512-maskable.svg')
+const STANDARD_ICON_PATH = join(__dirname, '..', 'public', 'icon-512.png')
 
 describe('EAH PWA maskable icon contract', () => {
   const manifest = readFileSync(MANIFEST_PATH, 'utf-8')
   const maskableIcon = readFileSync(MASKABLE_ICON_PATH, 'utf-8')
+  const standardIconBase64 = readFileSync(STANDARD_ICON_PATH).toString('base64')
 
   it('keeps the standard app icon separate from the maskable variant', () => {
     expect(manifest).toContain("src: '/icon-512.png'")
@@ -23,10 +25,10 @@ describe('EAH PWA maskable icon contract', () => {
     expect(maskableIcon).toContain(
       'x="38.4" y="38.4" width="435.2" height="435.2"',
     )
-    const embeddedPngDataUris = maskableIcon.match(
-      /href="data:image[.]png;base64,[A-Za-z0-9+/=]+"/g,
-    )
-    expect(embeddedPngDataUris).toHaveLength(1)
+    const embeddedPng = maskableIcon.match(
+      /href="data:image[.]png;base64,([^"]+)"/,
+    )?.[1]
+    expect(embeddedPng).toBe(standardIconBase64)
     expect(maskableIcon).not.toContain('xlink:href')
   })
 })
