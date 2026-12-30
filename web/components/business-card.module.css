@@ -373,8 +373,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .card:hover .cta {
-  background: var(--purple-neon);
-  border-color: var(--purple-light);
+    background: var(--purple-neon);
+    border-color: var(--purple-light);
   }
 }
 
