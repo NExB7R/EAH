@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import ModerationFilters from './moderation-filters'
 
@@ -25,8 +26,8 @@ vi.mock('next/link', () => ({
     ...props
   }: {
     href: string
-    children: React.ReactNode
-  } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    children: ReactNode
+  } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a href={href} {...props}>
       {children}
     </a>
