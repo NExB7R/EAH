@@ -264,7 +264,7 @@ jobs:
             files+=("${path#web/}")
           done < "$changed_paths_file"
 
-          if (("${#files[@]}" == 0)); then
+          if ((${#files[@]} == 0)); then
             echo "No changed TypeScript, CSS, JSON or MJS files require Prettier."
           else
             printf 'Checking %s changed file(s):\n' "${#files[@]}"
