@@ -61,7 +61,8 @@ export function sanitizeLogMetadata(
     if (visited > MAX_METADATA_NODES) return '[تم اختصار التفاصيل]'
     if (value === null || typeof value === 'boolean' || typeof value === 'number') return value
     if (typeof value === 'string') return redactLogText(value, MAX_METADATA_STRING)
-    if (typeof value !== 'object') return String(value).slice(0, MAX_METADATA_STRING)
+    if (typeof value === 'function' || typeof value === 'symbol') return '[قيمة غير قابلة للتسجيل]'
+    if (typeof value !== 'object') return redactLogText(String(value), MAX_METADATA_STRING)
     if (depth >= MAX_METADATA_DEPTH) return '[تم إخفاء تفاصيل متداخلة]'
     if (seen.has(value)) return '[قيمة متكررة محذوفة]'
     seen.add(value)
