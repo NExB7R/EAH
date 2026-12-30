@@ -5,6 +5,7 @@ import { getAdminOrders, computeAdminOrdersStats } from '@/lib/data/admin-orders
 import { expireStaleOrders } from '@/lib/data/orders-expire'
 import { autoDeliverDueOrders, sendFeedbackReminders } from '@/lib/data/orders-auto'
 import AdminOrdersList from './orders-list'
+import styles from './orders.module.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,14 +27,7 @@ export default async function AdminOrdersPage() {
         description={`${stats.total.toLocaleString('ar-EG')} طلب — ${stats.today.toLocaleString('ar-EG')} اليوم`}
       />
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: 12,
-          marginBottom: 20,
-        }}
-      >
+      <div className={styles.statsGrid}>
         <StatCard icon={ClockIcon} label="معلقة" value={stats.pending} tone="orange" />
         <StatCard icon={AlertIcon} label="نشطة" value={stats.in_progress} tone="purple" />
         <StatCard icon={CheckCircleIcon} label="اتسلّمت" value={stats.delivered} tone="teal" />

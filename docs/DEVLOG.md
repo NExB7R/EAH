@@ -137,3 +137,12 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+## 2026-12-30 — Refine administration order monitoring experience
+
+- Started feature/ux-admin-orders-2027 from the verified develop baseline 4d581da75279d1f7b07e12cfe52b10e42d4216b7; this remains a short-lived UI-only branch.
+- Improved admin order search/filter semantics: named search landmark, pressed-state filter controls, live result count, distinct no-orders and no-match states, and a direct reset path.
+- Improved order cards with semantic date/time, order identity labels, descriptive contact actions, 44px touch targets, visible keyboard focus, accessible cancellation/extension groups, and server-confirmed success/error announcements.
+- Added focused regression coverage for filter selection, search recovery, empty inventory, cancellation success/error, and selected ETA extension.
+- Kept web/app/admin/orders/actions.ts, web/lib/data/admin-orders.ts, authorization, status transitions, cancellation/extension validation, database operations, notifications and audit behavior unchanged. No SQL, DB, Auth, Storage, permission, secret, deployment, DNS, billing or hosting-setting changes were made.
+- Validation is pending exact-head GitHub Actions. Authenticated visual acceptance and real-device checks remain not verified.
