@@ -39,7 +39,7 @@
     background-color var(--motion-fast) var(--ease),
     box-shadow var(--motion-fast) var(--ease),
     transform var(--motion-fast) var(--ease);
-}.item:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .item:hover {
   border-color: var(--purple-light);
   background: var(--purple-soft);
@@ -81,7 +81,7 @@
 .disabled {
   opacity: 0.42;
   cursor: not-allowed;
-}.disabled:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .disabled:hover {
   transform: none;
   border-color: var(--purple-line);
@@ -113,7 +113,7 @@
   transition:
     opacity var(--motion-fast) var(--ease),
     transform var(--motion-fast) var(--ease);
-}.item:hover .tip @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .item:hover .tip {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
@@ -142,7 +142,7 @@
     gap: 5px;
     padding: 6px 5px;
     border-radius: var(--radius-14);
-  }.item:hover @media (hover: hover) and (pointer: fine) {
+  }@media (hover: hover) and (pointer: fine) {
 .item:hover {
     transform: none;
   }
@@ -179,7 +179,7 @@
   .item,
   .tip {
     transition: none;
-  }.item:hover @media (hover: hover) and (pointer: fine) {
+  }@media (hover: hover) and (pointer: fine) {
 .item:hover {
     transform: none;
   }

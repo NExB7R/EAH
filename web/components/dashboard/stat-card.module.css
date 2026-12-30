@@ -139,7 +139,7 @@
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition: none;
-  }.card:hover @media (hover: hover) and (pointer: fine) {
+  }@media (hover: hover) and (pointer: fine) {
 .card:hover {
     transform: none;
   }

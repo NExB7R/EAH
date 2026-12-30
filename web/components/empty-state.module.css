@@ -142,7 +142,7 @@
   text-decoration: none;
   box-shadow: 0 4px 18px rgba(168, 85, 247, 0.35);
   transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
-}.cta:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .cta:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 24px rgba(168, 85, 247, 0.5);
@@ -154,7 +154,7 @@
   background: linear-gradient(135deg, #f5d9a7, #e8c79a);
   color: #1a0f05;
   box-shadow: 0 4px 18px rgba(232, 199, 154, 0.35);
-}.cta-warning:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .cta-warning:hover {
   box-shadow: 0 6px 24px rgba(232, 199, 154, 0.5);
 }
@@ -165,7 +165,7 @@
   background: linear-gradient(135deg, #55e7d1, #2bb8a4);
   color: #0a1414;
   box-shadow: 0 4px 18px rgba(85, 231, 209, 0.35);
-}.cta-success:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .cta-success:hover {
   box-shadow: 0 6px 24px rgba(85, 231, 209, 0.5);
 }
@@ -193,7 +193,7 @@
   border: 1px solid var(--purple-2-25);
   text-decoration: none;
   transition: border-color 180ms ease, color 180ms ease;
-}.ctaSecondary:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .ctaSecondary:hover {
   border-color: var(--purple-2-50);
   color: var(--purple-light);
