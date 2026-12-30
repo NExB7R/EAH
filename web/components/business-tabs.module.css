@@ -38,7 +38,7 @@
     color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
-}.tab:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .tab:hover {
   color: var(--purple-light);
 }
@@ -106,7 +106,7 @@
   background: var(--surface-gradient-soft);
   border: 1px solid var(--purple-line);
   transition: border-color 200ms ease;
-}.block:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .block:hover {
   border-color: var(--purple-2-22);
 }
@@ -152,7 +152,7 @@
     border-color var(--motion-fast) var(--ease);
   font-variant-numeric: tabular-nums;
   direction: ltr;
-}.contactItem:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .contactItem:hover {
   transform: translateY(-1px);
 }
@@ -161,7 +161,7 @@
 .contactFacebook {
   color: var(--purple-light);
   border-color: var(--purple-line);
-}.contactFacebook:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .contactFacebook:hover {
   border-color: var(--purple-light);
 }
@@ -246,7 +246,7 @@
   text-decoration: none;
   box-shadow: var(--glow-purple-sm);
   transition: transform 180ms ease, box-shadow 180ms ease;
-}.mapBtn:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .mapBtn:hover {
   transform: translateY(-1px);
   box-shadow: var(--glow-purple-md);
@@ -333,7 +333,7 @@
 .galleryImg {
   object-fit: cover;
   transition: transform 240ms var(--ease);
-}.galleryItem:hover .galleryImg @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .galleryItem:hover .galleryImg {
   transform: scale(1.08);
 }
@@ -359,7 +359,7 @@
 .menuImg {
   object-fit: cover;
   transition: transform 300ms var(--ease);
-}.menuItem:hover .menuImg @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .menuItem:hover .menuImg {
   transform: scale(1.05);
 }
@@ -507,8 +507,7 @@
   .galleryImg,
   .menuImg {
     transition: none;
-  }.galleryItem:hover .galleryImg,
-  .menuItem:hover .menuImg @media (hover: hover) and (pointer: fine) {
+  }@media (hover: hover) and (pointer: fine) {
 .galleryItem:hover .galleryImg,
 .menuItem:hover .menuImg {
     transform: none;
@@ -529,7 +528,7 @@
   color: var(--gold-light);
   border-color: var(--gold-line);
   background: var(--gold-soft);
-}.wrapFeatured .tab:hover:not(.active) @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .wrapFeatured .tab:hover:not(.active) {
   color: var(--gold-light);
   border-color: var(--gold-line);
@@ -721,8 +720,7 @@
   transition: opacity 200ms ease;
   pointer-events: none;
   border-radius: inherit;
-}.galleryItem:hover .galleryZoom,
-.galleryItem:focus-visible .galleryZoom @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .galleryItem:hover .galleryZoom {
   opacity: 1;
 }
@@ -750,7 +748,10 @@
     animation: none;
   }
   .galleryZoom,
-  .tab {
+  .tab,
+  .contactItem,
+  .mapBtn,
+  .block {
     transition: none;
   }
 
@@ -759,22 +760,17 @@
   }
 }
 
-@media (hover: none) and (pointer: coarse) {.contactItem:hover,
-  .mapBtn:hover @media (hover: hover) and (pointer: fine) {
-.contactItem:hover,
-.mapBtn:hover {
+@media (hover: none) and (pointer: coarse) {
+  .contactItem:hover,
+  .mapBtn:hover {
     transform: none;
     box-shadow: none;
   }
-}
-.galleryItem:hover .galleryImg,
-  .menuItem:hover .menuImg @media (hover: hover) and (pointer: fine) {
-.galleryItem:hover .galleryImg,
-.menuItem:hover .menuImg {
+
+  .galleryItem:hover .galleryImg,
+  .menuItem:hover .menuImg {
     transform: none;
   }
-}
-
 }
 
 /* Tab counters remain readable even when the tab bar scrolls on very small phones. */
