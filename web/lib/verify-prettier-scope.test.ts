@@ -33,10 +33,13 @@ function extractChangedFilePrettierScript() {
 
   const step = workflow.slice(start, end)
   const runBlock = step.match(/\n        run: \|\n([\s\S]*)$/)
+  const script = runBlock?.[1]
 
-  expect(runBlock).not.toBeNull()
+  if (script === undefined) {
+    throw new Error('Unable to extract the changed-file Prettier run block from quality.yml')
+  }
 
-  return runBlock![1]
+  return script
     .split('\n')
     .map((line) => (line.startsWith('          ') ? line.slice(10) : line))
     .join('\n')
