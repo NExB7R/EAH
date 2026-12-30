@@ -317,9 +317,11 @@
     color 180ms ease;
 }
 
-.cancelBtn:hover {
-  background: var(--purple-2-08);
-  color: #f4f2fa;
+@media (hover: hover) and (pointer: fine) {
+  .cancelBtn:hover {
+    background: var(--purple-2-08);
+    color: #f4f2fa;
+  }
 }
 
 .secondaryBtn {
@@ -339,9 +341,11 @@
     background 180ms ease;
 }
 
-.secondaryBtn:hover {
-  transform: translateY(-1px);
-  background: rgba(122, 116, 144, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .secondaryBtn:hover {
+    transform: translateY(-1px);
+    background: rgba(122, 116, 144, 0.18);
+  }
 }
 
 .dangerBtn {
@@ -361,9 +365,11 @@
     background 180ms ease;
 }
 
-.dangerBtn:not(:disabled):hover {
-  transform: translateY(-1px);
-  background: rgba(252, 165, 165, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .dangerBtn:not(:disabled):hover {
+    transform: translateY(-1px);
+    background: rgba(252, 165, 165, 0.18);
+  }
 }
 
 .approveBtn,
@@ -417,8 +423,10 @@
   transition: color 180ms ease;
 }
 
-.backLink:hover {
-  color: var(--purple-3, #c77dff);
+@media (hover: hover) and (pointer: fine) {
+  .backLink:hover {
+    color: var(--purple-3, #c77dff);
+  }
 }
 
 .detailGrid {
@@ -1492,9 +1500,11 @@
     border-color 160ms ease;
 }
 
-.pageLink:hover {
-  border-color: var(--border-purple-strong);
-  background: var(--purple-soft);
+@media (hover: hover) and (pointer: fine) {
+  .pageLink:hover {
+    border-color: var(--border-purple-strong);
+    background: var(--purple-soft);
+  }
 }
 
 @media (max-width: 480px) {
@@ -1535,8 +1545,10 @@
   transition: background 180ms ease;
 }
 
-.emptyCtaBtn:hover {
-  background: var(--purple-2-22);
+@media (hover: hover) and (pointer: fine) {
+  .emptyCtaBtn:hover {
+    background: var(--purple-2-22);
+  }
 }
 
 /* ─── More dropdown ─── */
@@ -1566,8 +1578,10 @@
   display: none;
 }
 
-.moreBtn:hover {
-  background: var(--purple-2-12);
+@media (hover: hover) and (pointer: fine) {
+  .moreBtn:hover {
+    background: var(--purple-2-12);
+  }
 }
 
 .moreChevron {
@@ -1609,9 +1623,11 @@
   font-family: inherit;
 }
 
-.moreItem:hover {
-  background: rgba(168, 85, 247, 0.1);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .moreItem:hover {
+    background: rgba(168, 85, 247, 0.1);
+    color: var(--text-primary);
+  }
 }
 
 /* ─── Completeness (2026-11-09) ─── */
@@ -1640,8 +1656,10 @@
   cursor: pointer;
 }
 
-.completenessBadge:hover {
-  transform: scale(1.1);
+@media (hover: hover) and (pointer: fine) {
+  .completenessBadge:hover {
+    transform: scale(1.05);
+  }
 }
 
 .completeness_excellent {
