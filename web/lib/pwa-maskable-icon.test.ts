@@ -25,9 +25,9 @@ describe('EAH PWA maskable icon contract', () => {
     expect(maskableIcon).toContain(
       'x="38.4" y="38.4" width="435.2" height="435.2"',
     )
-    const embeddedPng = maskableIcon.match(
-      /href="data:image[.]png;base64,([^"]+)"/,
-    )?.[1]
+    const embeddedPng = maskableIcon
+      .split('href="data:image/png;base64,')[1]
+      ?.split('"')[0]
     expect(embeddedPng).toBe(standardIconBase64)
     expect(maskableIcon).not.toContain('xlink:href')
   })
