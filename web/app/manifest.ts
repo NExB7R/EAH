@@ -18,9 +18,9 @@ export default function manifest(): MetadataRoute.Manifest {
     prefer_related_applications: false,
     icons: [
       {
-        src: '/icon-256.png',
-        sizes: '256x256',
-        type: 'image/png',
+        src: '/eah-mark.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
         purpose: 'any',
       },
       {
@@ -36,28 +36,28 @@ export default function manifest(): MetadataRoute.Manifest {
         short_name: 'اكتشف',
         description: 'اكتشف الأنشطة حواليك',
         url: '/explore',
-        icons: [{ src: '/icon-256.png', sizes: '256x256' }],
+        icons: [{ src: '/eah-mark.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
       {
         name: 'العروض',
         short_name: 'عروض',
         description: 'أحدث العروض',
         url: '/offers',
-        icons: [{ src: '/icon-256.png', sizes: '256x256' }],
+        icons: [{ src: '/eah-mark.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
       {
         name: 'قريب منك',
         short_name: 'قريب',
         description: 'الأنشطة القريبة',
         url: '/nearby',
-        icons: [{ src: '/icon-256.png', sizes: '256x256' }],
+        icons: [{ src: '/eah-mark.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
       {
         name: 'حسابي',
         short_name: 'حسابي',
         description: 'النقاط والمفضلات',
         url: '/account',
-        icons: [{ src: '/icon-256.png', sizes: '256x256' }],
+        icons: [{ src: '/eah-mark.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
     ],
   }

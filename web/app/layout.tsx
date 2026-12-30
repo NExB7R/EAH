@@ -57,6 +57,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: '/eah-mark.svg', sizes: 'any', type: 'image/svg+xml' },
       { url: '/icon-256.png', sizes: '256x256', type: 'image/png' },
     ],
     apple: [{ url: '/apple-icon.png', sizes: '256x256', type: 'image/png' }],

@@ -115,14 +115,8 @@ const withSerwist = withSerwistInit({
   reloadOnOnline: true,
   // Prevent caching session-specific pages and route payloads on next/link navigation.
   cacheOnNavigation: false,
-  // Precache only the offline shell and the local brand assets required to render it.
-  globPublicPatterns: [
-    'offline.html',
-    'eah-crown.webp',
-    'eah-word.webp',
-    'icon-192.png',
-    'icon-512.png',
-  ],
+  // Precache the offline shell and the current vector brand mark.
+  globPublicPatterns: ['offline.html', 'eah-mark.svg', 'icon-256.png', 'apple-icon.png'],
   register: false,
 })
 

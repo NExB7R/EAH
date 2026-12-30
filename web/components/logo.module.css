@@ -1,5 +1,3 @@
-/* EAH official lamp-and-smoke identity. Artwork remains an unchanged image asset. */
-
 .logo {
   --logo-width: 220px;
   position: relative;
@@ -8,6 +6,7 @@
   justify-content: center;
   max-width: 100%;
   color: inherit;
+  direction: ltr;
   font-family: var(--font-body);
   text-decoration: none;
   user-select: none;
@@ -17,120 +16,205 @@
 .xs {
   --logo-width: 76px;
 }
+
 .sm {
   --logo-width: 148px;
 }
+
 .md {
   --logo-width: 220px;
 }
+
 .lg {
   --logo-width: min(76vw, 360px);
 }
+
 .xl {
-  --logo-width: 420px;
+  --logo-width: min(86vw, 420px);
 }
 
-.wordmark {
+.artFrame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.artwork,
+.compactArtwork {
   display: block;
   width: 100%;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 5px 12px rgba(7, 2, 13, 0.22));
-  animation: eah-logo-rise 280ms ease-out both;
+  height: 100%;
+  overflow: visible;
 }
 
 .logo[data-variant='full'] {
   width: var(--logo-width);
-  aspect-ratio: 720 / 515;
+  aspect-ratio: 720 / 300;
   isolation: isolate;
 }
 
-.logo[data-variant='full']::after {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  background: linear-gradient(
-    112deg,
-    transparent 34%,
-    rgba(245, 217, 167, 0.04) 43%,
-    rgba(255, 246, 226, 0.42) 49%,
-    rgba(199, 125, 255, 0.2) 53%,
-    transparent 62%
-  );
-  mix-blend-mode: screen;
-  mask-image: url('/eah-word.webp');
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: 100% 100%;
-  animation: eah-logo-glint 360ms 100ms ease-out both;
+.logo[data-variant='full'] .artFrame {
+  z-index: 0;
 }
 
-.compact {
-  flex-direction: row;
+.smokeGroup {
+  opacity: 0.72;
+}
+
+.smokePath {
+  fill: none;
+  stroke-dasharray: 420 90;
+  stroke-dashoffset: 0;
+  opacity: 0.48;
+  transition:
+    opacity 380ms ease,
+    stroke-dashoffset 900ms cubic-bezier(0.22, 0.75, 0.25, 1);
+}
+
+.smokeFine {
+  opacity: 0.3;
+}
+
+.lanternGroup {
+  transform-box: view-box;
+  transform-origin: 165px 165px;
+  transition:
+    transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 420ms ease;
+}
+
+.sparkles {
+  opacity: 0.42;
+  transition: opacity 350ms ease;
+}
+
+.wordmark {
+  position: absolute;
+  z-index: 1;
+  top: 34%;
+  right: 5%;
+  display: block;
+  width: 48%;
+  color: #dfb2ff;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 9vw, 4.5rem);
+  font-weight: 1000;
+  letter-spacing: 0.045em;
+  line-height: 0.95;
+  text-align: center;
+  text-shadow:
+    0 2px 0 rgba(255, 231, 192, 0.16),
+    0 0 12px rgba(177, 105, 255, 0.5),
+    0 0 26px rgba(143, 69, 221, 0.3);
+  transition:
+    transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 450ms ease;
+}
+
+.tagline {
+  position: absolute;
+  z-index: 1;
+  top: 67%;
+  right: 10%;
+  width: 39%;
+  color: #f4e2ff;
+  font-family: var(--font-display);
+  font-size: clamp(0.48rem, 1.8vw, 0.82rem);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 0 12px rgba(183, 112, 255, 0.46);
 }
 
 .logo[data-variant='compact'] {
-  width: 98px;
+  width: 108px;
   height: 46px;
+  justify-content: flex-start;
   gap: 4px;
+  overflow: visible;
 }
 
-.lampMark {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.compact .lampMark {
+.compact .artFrame {
+  position: relative;
+  inset: auto;
   width: 44px;
   height: 44px;
   flex: 0 0 44px;
-  border: 1px solid rgba(232, 199, 154, 0.28);
-  border-radius: 12px;
-  background: linear-gradient(145deg, #4b1676, #10051f);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2), 0 0 10px rgba(157, 78, 221, 0.16);
+  overflow: visible;
+  border: 1px solid rgba(232, 199, 154, 0.32);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(213, 165, 255, 0.28), transparent 57%),
+    linear-gradient(145deg, #4b1676, #10051f);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.2),
+    0 0 10px rgba(157, 78, 221, 0.2);
 }
 
 .compactWord {
+  display: flex;
+  max-width: 0;
+  flex: 0 1 auto;
+  flex-direction: column;
+  overflow: hidden;
   color: var(--purple-light);
+  opacity: 0;
+  transform: translateX(-9px);
+  white-space: nowrap;
+  transition:
+    max-width 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 300ms ease,
+    transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.compactWord b {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 950;
   letter-spacing: 0.015em;
   line-height: 1;
-  direction: ltr;
+}
+
+.compactWord small {
+  margin-top: 3px;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 0.43rem;
+  font-weight: 700;
+  line-height: 1;
+  direction: rtl;
 }
 
 .logo[data-variant='mark'] {
   width: var(--logo-width);
   aspect-ratio: 1;
   overflow: hidden;
-  padding: 2%;
-  border: 1px solid rgba(232, 199, 154, 0.26);
-  border-radius: 22%;
+  padding: 5%;
+  border: 1px solid rgba(232, 199, 154, 0.34);
+  border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 42%, rgba(199, 125, 255, 0.2), transparent 62%),
+    radial-gradient(circle at 48% 38%, rgba(199, 125, 255, 0.3), transparent 62%),
     linear-gradient(145deg, #4b1676 0%, #271044 48%, #10051f 100%);
   box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 24px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 18px rgba(157, 78, 221, 0.2);
 }
 
-.logo[data-variant='mark'] .lampMark {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 18%;
-  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.32));
+.mark .artFrame,
+.crown .artFrame {
+  inset: 0;
 }
 
 .logo[data-variant='crown'] {
   width: var(--logo-width);
-  aspect-ratio: 560 / 427;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+
+.crown .artFrame {
+  padding: 2%;
 }
 
 .logo:focus-visible {
@@ -139,83 +223,89 @@
   border-radius: 12px;
 }
 
-@keyframes eah-logo-rise {
-  from {
-    opacity: 0.55;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.logo[data-active='true'] .smokePath,
+.logo:focus-visible .smokePath,
+:global(a:hover) > .logo .smokePath,
+:global(a:focus-visible) > .logo .smokePath {
+  stroke-dashoffset: -150;
+  opacity: 0.94;
 }
 
-@keyframes eah-logo-glint {
-  0% {
-    opacity: 0;
-    transform: translateX(-112%);
-  }
-  28% {
-    opacity: 0.72;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(112%);
+.logo[data-active='true'] .smokeFine,
+.logo:focus-visible .smokeFine,
+:global(a:hover) > .logo .smokeFine,
+:global(a:focus-visible) > .logo .smokeFine {
+  opacity: 0.76;
+}
+
+.logo[data-active='true'] .lanternGroup,
+.logo:focus-visible .lanternGroup,
+:global(a:hover) > .logo .lanternGroup,
+:global(a:focus-visible) > .logo .lanternGroup {
+  transform: translateY(-3px) scale(1.018);
+  filter: drop-shadow(0 0 9px rgba(220, 173, 255, 0.3));
+}
+
+.logo[data-active='true'] .sparkles,
+.logo:focus-visible .sparkles,
+:global(a:hover) > .logo .sparkles,
+:global(a:focus-visible) > .logo .sparkles {
+  opacity: 0.95;
+}
+
+.logo[data-active='true'] .wordmark,
+.logo:focus-visible .wordmark,
+:global(a:hover) > .logo .wordmark,
+:global(a:focus-visible) > .logo .wordmark {
+  transform: translateY(-2px) scale(1.035);
+  filter: drop-shadow(0 0 10px rgba(195, 137, 255, 0.76));
+}
+
+.logo[data-active='true'] .compactWord,
+.logo:focus-visible .compactWord,
+:global(a:hover) > .logo .compactWord,
+:global(a:focus-visible) > .logo .compactWord {
+  max-width: 62px;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .logo[data-variant='compact']:hover .compactWord {
+    max-width: 62px;
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
 @media (max-width: 640px) {
   .lg {
-    --logo-width: min(78vw, 340px);
+    --logo-width: min(82vw, 360px);
   }
+
   .xl {
-    --logo-width: min(86vw, 380px);
+    --logo-width: min(88vw, 420px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .smokePath,
+  .lanternGroup,
+  .sparkles,
   .wordmark,
-  .logo[data-variant='full']::after {
+  .compactWord {
     animation: none;
+    transition: none;
+  }
+
+  .smokePath {
+    stroke-dashoffset: 0;
+    opacity: 0.76;
+  }
+
+  .compactWord {
+    max-width: 62px;
+    opacity: 1;
     transform: none;
   }
-}
-
-/* اللوجو الصغير: المصباح بس، والاسم والسلوجان يطلعوا منه عند اللمس */
-.compact .compactWord {
-  display: flex;
-  flex-direction: column;
-  max-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(-12px);
-  transition:
-    max-width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.4s,
-    transform 0.55s;
-}
-
-.compactWord small {
-  font-size: 0.58rem;
-  color: var(--text-primary);
-  direction: rtl;
-}
-
-.compact:hover .compactWord,
-.compact:focus-within .compactWord,
-:global(a:hover) > .compact .compactWord,
-:global(a:focus-visible) > .compact .compactWord,
-:global(button:focus-visible) > .compact .compactWord {
-  max-width: 110px;
-  opacity: 1;
-  transform: none;
-}
-
-.compact:hover .lampMark {
-  transform: scale(1.035);
-}
-
-.lampMark {
-  transition: transform 0.35s;
 }

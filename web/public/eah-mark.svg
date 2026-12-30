@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="background" x1="30" y1="18" x2="226" y2="242" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4B1676"/>
+      <stop offset=".52" stop-color="#271044"/>
+      <stop offset="1" stop-color="#10051F"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="82" y1="58" x2="178" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF0BC"/>
+      <stop offset=".24" stop-color="#E9C274"/>
+      <stop offset=".52" stop-color="#9D6324"/>
+      <stop offset=".76" stop-color="#F5D995"/>
+      <stop offset="1" stop-color="#8F5B25"/>
+    </linearGradient>
+    <linearGradient id="smoke" x1="110" y1="112" x2="200" y2="38" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9A4BDB" stop-opacity=".35"/>
+      <stop offset=".48" stop-color="#D7A6FF"/>
+      <stop offset="1" stop-color="#F3D8FF"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="108" y1="113" x2="163" y2="195" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B1858"/>
+      <stop offset=".6" stop-color="#13091F"/>
+      <stop offset="1" stop-color="#6C2991"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="124" fill="url(#background)"/>
+  <circle cx="128" cy="128" r="119" stroke="#E8C79A" stroke-opacity=".42" stroke-width="1.5"/>
+  <path d="M116 83C102 56 119 32 143 38C169 44 170 69 151 87C135 102 151 119 172 108C192 97 189 71 208 64" stroke="url(#smoke)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M124 78C139 47 178 47 185 72C191 94 166 100 174 117C181 133 203 129 216 113" stroke="url(#smoke)" stroke-opacity=".68" stroke-width="3" stroke-linecap="round"/>
+  <path d="M103 105L119 92H157L174 105L166 115H111L103 105Z" fill="url(#gold)" stroke="#F8DDA0" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M111 114Q139 101 166 114L160 187Q139 205 117 187L111 114Z" fill="url(#gold)" stroke="#F8DDA0" stroke-width="2.5"/>
+  <path d="M121 123Q139 116 156 123L152 178Q139 188 125 178L121 123Z" fill="url(#glass)" stroke="#F1D18A" stroke-width="2"/>
+  <path d="M139 133C127 148 130 165 139 173C150 163 151 147 139 133Z" fill="#F8D58B"/>
+  <path d="M139 143C133 153 135 161 139 165C144 158 144 151 139 143Z" fill="#FFF4C9"/>
+  <path d="M115 190Q139 204 162 190L174 204Q139 222 103 204L115 190Z" fill="url(#gold)" stroke="#F4D58F" stroke-width="2.5"/>
+  <path d="M115 201Q139 213 163 201" stroke="#FFF0BD" stroke-width="2" stroke-linecap="round"/>
+  <path d="M131 221H147L143 231H135L131 221Z" fill="url(#gold)"/>
+  <path d="M117 104L106 116M172 104L183 116" stroke="#F0D18B" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="81" cy="90" r="2.7" fill="#EAD0FF"/>
+  <circle cx="91" cy="62" r="1.8" fill="#EAD0FF"/>
+  <circle cx="199" cy="45" r="2.1" fill="#EAD0FF"/>
+</svg>

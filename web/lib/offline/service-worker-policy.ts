@@ -20,8 +20,7 @@ export function shouldUseNetworkOnly(request: RuntimeCacheRequest): boolean {
 }
 
 const PUBLIC_LOCAL_IMAGES = new Set([
-  '/eah-crown.webp',
-  '/eah-word.webp',
+  '/eah-mark.svg',
   '/icon-256.png',
   '/icon.png',
   '/apple-icon.png',

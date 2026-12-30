@@ -41,7 +41,7 @@ export default async function HomeHero({
         </div>
 
         <div className={styles.logoWrap}>
-          <HeroBrand line1={texts.hero_hook_line_1} line2={texts.hero_hook_line_2} />
+          <HeroBrand />
         </div>
 
         <h1 className={styles.hook} elementtiming="hero-h1">
