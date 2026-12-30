@@ -23,7 +23,7 @@ export const TRUST_TIERS = {
   mashey: { min: 20, max: 39, label: 'مشارك', emoji: '🌿', color: '#55E7D1' },
   fel: { min: 40, max: 59, label: 'نشط', emoji: '🌳', color: '#A855F7' },
   harif: { min: 60, max: 79, label: 'متميز', emoji: '🏆', color: '#E8C79A' },
-  ostora: { min: 80, max: 100, label: 'الأسطورة', emoji: '🪔', color: '#F5D9A7' },
+  ostora: { min: 80, max: 100, label: 'الأسطورة', emoji: '👑', color: '#F5D9A7' },
 } as const
 
 export type TrustTier = keyof typeof TRUST_TIERS

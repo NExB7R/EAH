@@ -1,5 +1,5 @@
+import Image from 'next/image'
 import Link from 'next/link'
-import LampArt from './lamp-art'
 import styles from './logo.module.css'
 
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
@@ -18,18 +18,49 @@ export default function Logo({
   variant = 'full',
   className = '',
   href = '/',
+  highPriority = false,
 }: LogoProps) {
-  const variantCls = variant === 'crown' || variant === 'mark' ? styles.crownOnly : ''
-  const cls = [styles.logo, styles[size], variantCls, className].filter(Boolean).join(' ')
-  const lampOnly = variant === 'crown' || variant === 'mark'
+  const sizeCls = styles[size]
+  const variantCls = variant === 'crown' ? styles.crownOnly : ''
+  const forceHeroSize = size === 'lg' ? styles.forceMobileHero : ''
+  const cls = [styles.logo, sizeCls, variantCls, forceHeroSize, className].filter(Boolean).join(' ')
 
   const inner = (
     <>
-      <LampArt className={styles.lamp} />
-      {!lampOnly && (
-        <span className={styles.words} aria-hidden>
-          <span className={styles.name}>EAH</span>
-          {variant === 'full' && <span className={styles.slogan}>اللى نفسك فيه؟</span>}
+      {variant !== 'crown' && <span className={styles.glow} aria-hidden />}
+
+      {variant !== 'crown' && (
+        <Image
+          className={styles.word}
+          src="/eah-word.webp"
+          alt="EAH"
+          width={546}
+          height={231}
+          loading={highPriority ? 'eager' : 'lazy'}
+          fetchPriority={highPriority ? 'high' : 'auto'}
+          decoding="async"
+          sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 380px"
+          {...(size === 'lg' ? { elementtiming: 'hero-logo' } : {})}
+        />
+      )}
+
+      <Image
+        className={styles.crown}
+        src="/eah-crown.webp"
+        alt=""
+        aria-hidden
+        width={489}
+        height={264}
+        sizes="(max-width: 640px) 140px, (max-width: 1024px) 160px, 180px"
+        loading={highPriority ? 'eager' : 'lazy'}
+        fetchPriority="auto"
+        decoding="async"
+      />
+
+      {variant === 'full' && (
+        <span className={styles.slogan} aria-hidden>
+          <span>اللى نفسك فيه</span>
+          <span className={styles.punct}>؟</span>
         </span>
       )}
     </>

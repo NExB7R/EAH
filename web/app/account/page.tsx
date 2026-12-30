@@ -26,7 +26,7 @@ export default async function AccountPage() {
     mashey: 'نشيط',
     fel: 'محترف',
     harif: 'خبير',
-    ostora: 'أسطورة EAH 🪔',
+    ostora: 'أسطورة EAH 👑',
   }
   const currentLevel = tierLabels[trustTier] || 'مبتدئ'
 

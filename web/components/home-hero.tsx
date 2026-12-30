@@ -1,9 +1,9 @@
 import { Suspense } from 'react'
-import HeroLamp from './hero-lamp'
+import Logo from './logo'
 import HomeSearchForm from './home-search-form'
 import CategoryChips, { CategoryChipsFallback } from './category-chips'
 import MarqueeSlot from './marquee-slot'
-import { LocationIcon } from './icons'
+import { CrownIcon, LocationIcon } from './icons'
 import { getAppTexts } from '@/lib/data/app-texts'
 import styles from './home-hero.module.css'
 import type { SeasonalEdition } from '@/lib/seasonal-edition'
@@ -41,8 +41,20 @@ export default async function HomeHero({
         </div>
 
         <div className={styles.logoWrap}>
-          <HeroLamp line1={texts.hero_hook_line_1} line2={texts.hero_hook_line_2} />
+          <Logo size="lg" highPriority />
         </div>
+
+        <h1 className={styles.hook} elementtiming="hero-h1">
+          <span className={styles.hookAccent} data-text={texts.hero_hook_line_1}>
+            {texts.hero_hook_line_1}
+          </span>
+          <span className={styles.crownWrap} aria-hidden>
+            <CrownIcon size={32} />
+          </span>
+          <span className={styles.hookAccent} data-text={texts.hero_hook_line_2}>
+            {texts.hero_hook_line_2}
+          </span>
+        </h1>
 
         <div className={styles.searchWrap}>
           <HomeSearchForm qaPreview={qaPreview} />
