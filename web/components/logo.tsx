@@ -22,8 +22,10 @@ export default function Logo({
 }: LogoProps) {
   const isFull = variant === 'full'
   const isCompact = variant === 'compact'
-  const variantClass = isCompact ? styles.compact : ''
-  const imageSrc = isFull ? '/eah-word.webp' : '/eah-crown.webp'
+  const isMark = variant === 'mark'
+  const isIcon = isCompact || isMark
+  const variantClass = isCompact ? styles.compact : isMark ? styles.mark : ''
+  const imageSrc = isFull ? '/eah-word.webp' : isIcon ? '/icon-256.png' : '/eah-crown.webp'
   const imageClass = isFull ? styles.wordmark : styles.lampMark
   const cls = [styles.logo, styles[size], variantClass, className].filter(Boolean).join(' ')
   const image = (
@@ -32,8 +34,8 @@ export default function Logo({
       src={imageSrc}
       alt={isFull ? 'EAH' : ''}
       aria-hidden={!isFull}
-      width={isFull ? 720 : 560}
-      height={isFull ? 515 : 427}
+      width={isFull ? 720 : isIcon ? 256 : 560}
+      height={isFull ? 515 : isIcon ? 256 : 427}
       loading={highPriority ? 'eager' : 'lazy'}
       fetchPriority={highPriority ? 'high' : 'auto'}
       decoding="async"

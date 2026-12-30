@@ -10,6 +10,15 @@ describe('a11y/perf — EAH brand image sizing', () => {
   it('uses the full logo and the standalone lamp as separate assets', () => {
     expect(src).toContain("'/eah-word.webp'")
     expect(src).toContain("'/eah-crown.webp'")
+    expect(src).toContain("'/icon-256.png'")
+    expect(src).toContain('const isIcon = isCompact || isMark')
+  })
+
+  it('provides the new app icon for standard and maskable PWA use', () => {
+    const manifest = readFileSync(join(__dirname, '..', 'app', 'manifest.ts'), 'utf-8')
+    expect(manifest).toContain("src: '/icon-256.png'")
+    expect(manifest).toContain("purpose: 'maskable'")
+    expect(manifest).toContain("purpose: 'any'")
   })
 
   it('provides responsive sizes for the shared logo image', () => {

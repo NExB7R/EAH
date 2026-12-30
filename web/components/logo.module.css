@@ -88,6 +88,10 @@
   width: 44px;
   height: 44px;
   flex: 0 0 44px;
+  border: 1px solid rgba(232, 199, 154, 0.28);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #4b1676, #10051f);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2), 0 0 10px rgba(157, 78, 221, 0.16);
 }
 
 .compactWord {
@@ -100,7 +104,30 @@
   direction: ltr;
 }
 
-.logo[data-variant='mark'],
+.logo[data-variant='mark'] {
+  width: var(--logo-width);
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 2%;
+  border: 1px solid rgba(232, 199, 154, 0.26);
+  border-radius: 22%;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(199, 125, 255, 0.2), transparent 62%),
+    linear-gradient(145deg, #4b1676 0%, #271044 48%, #10051f 100%);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 18px rgba(157, 78, 221, 0.2);
+}
+
+.logo[data-variant='mark'] .lampMark {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 18%;
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.32));
+}
+
 .logo[data-variant='crown'] {
   width: var(--logo-width);
   aspect-ratio: 560 / 427;
@@ -186,7 +213,7 @@
 }
 
 .compact:hover .lampMark {
-  transform: rotate(-10deg) scale(1.1);
+  transform: scale(1.035);
 }
 
 .lampMark {
