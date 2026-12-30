@@ -16,10 +16,8 @@
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.82));
   border: 1.5px solid rgba(232, 199, 154, 0.32);
   box-shadow:
-    0 0 0 1px var(--gold-06),
-    0 0 40px rgba(232, 199, 154, 0.12),
-    0 0 80px var(--purple-2-06),
-    inset 0 1px 0 rgba(232, 199, 154, 0.1);
+    0 16px 42px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(232, 199, 154, 0.08);
 }
 
 /* ─── Header ─── */
@@ -129,7 +127,13 @@
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .grid:not(.gridSingle) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -265,6 +269,14 @@
 @media (hover: none) {
   .arrow {
     opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arrow:hover {
+    background: var(--gold-15);
+    border-color: var(--gold-light);
+    box-shadow: 0 0 14px rgba(232, 199, 154, 0.26);
   }
 }
 

@@ -1,3 +1,12 @@
+## 2026-12-30 — EAH 2027 experience and motion foundation (feature branch)
+
+- Created `feature/ux-cinematic-system-2027` from the observed `develop` head `4d581da75279d1f7b07e12cfe52b10e42d4216b7`; no long-lived branch was moved.
+- Added the owner-approved 2027 experience contract covering public discovery, activity details, user account, activity-owner workspace, administration, and first-visit UX.
+- Added project-local design direction, motion engineering, and UI quality skills under `.agents/skills/` and routed feature delivery to them.
+- First implementation slice: one-shot reduced-motion-aware public hero entrance, lighter pointer-only activity-card feedback, responsive featured-card density, and reduced non-semantic glow. Existing content/data/permissions and the approved palette remain unchanged.
+- No dependencies, database objects/data, Auth/Storage records, secrets, hosting settings, DNS, billing, or deployments were changed.
+- Automated CI and browser-level visual review are pending on the exact feature-branch SHA; low-end device performance remains unverified until a safe browser/device measurement is available.
+
 ## 2026-12-24 — Production browser-role table ACL audit (read-only)
 
 - Read-only effective privilege counts across 85 Production public tables: anon SELECT 14, MAINTAIN 75, TRUNCATE/TRIGGER 8; authenticated SELECT 44, INSERT 32, UPDATE 28, DELETE 22, MAINTAIN 77, TRUNCATE/TRIGGER 8. The same eight explicit ACL targets as QA are affected.
