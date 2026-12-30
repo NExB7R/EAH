@@ -49,6 +49,10 @@
   }
 }
 
+.tab:active {
+  transform: scale(0.985);
+}
+
 .tab:focus-visible,
 .mapBtn:focus-visible,
 .galleryItem:focus-visible,
@@ -513,8 +517,13 @@
   .mapBtn,
   .contactItem,
   .galleryImg,
-  .menuImg {
+  .menuImg,
+  .galleryZoom {
     transition: none;
+  }
+
+  .tab:active {
+    transform: none;
   }
   .galleryItem:hover .galleryImg,
   .menuItem:hover .menuImg {
@@ -729,7 +738,12 @@
   border-radius: inherit;
 }
 
-.galleryItem:hover .galleryZoom,
+@media (hover: hover) and (pointer: fine) {
+  .galleryItem:hover .galleryZoom {
+    opacity: 1;
+  }
+}
+
 .galleryItem:focus-visible .galleryZoom {
   opacity: 1;
 }
