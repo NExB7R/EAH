@@ -16,8 +16,10 @@
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.82));
   border: 1.5px solid rgba(232, 199, 154, 0.32);
   box-shadow:
-    0 16px 42px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(232, 199, 154, 0.08);
+    0 0 0 1px var(--gold-06),
+    0 0 40px rgba(232, 199, 154, 0.12),
+    0 0 80px var(--purple-2-06),
+    inset 0 1px 0 rgba(232, 199, 154, 0.1);
 }
 
 /* ─── Header ─── */
@@ -69,14 +71,15 @@
   border: 1px solid rgba(232, 199, 154, 0.3);
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   flex-shrink: 0;
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .viewAll:hover {
   background: rgba(232, 199, 154, 0.18);
   border-color: var(--gold-light);
   transform: translateY(-1px);
   box-shadow: 0 0 14px rgba(232, 199, 154, 0.35);
 }
+}
+
 
 /* ─── Neon Line ─── */
 .neonLine {
@@ -127,13 +130,7 @@
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
-
-@media (max-width: 380px) {
-  .grid:not(.gridSingle) {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 }
 
@@ -180,14 +177,15 @@
   cursor: pointer;
   z-index: 5;
   transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .arrow:hover {
   background: var(--gold-15);
   border-color: var(--gold-light);
   box-shadow: 0 0 18px rgba(232, 199, 154, 0.45);
   transform: translateY(-50%) scale(1.08);
 }
+}
+
 
 .arrow:active {
   transform: translateY(-50%) scale(0.96);
@@ -254,10 +252,12 @@
   .arrowNext {
     inset-inline-end: calc(50% - 48px);
   }
+}/* ─── Arrows Hover (تظهر عند الهوفر فقط) ─── */
+@media (hover: hover) and (pointer: fine) {
+.carousel:hover .arrow {
+  opacity: 1;
 }
-
-/* ─── Arrows Hover (تظهر عند الهوفر فقط) ─── */
-.carousel:hover .arrow,
+}
 .carousel:focus-within .arrow {
   opacity: 1;
 }
@@ -269,14 +269,6 @@
 @media (hover: none) {
   .arrow {
     opacity: 1;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .arrow:hover {
-    background: var(--gold-15);
-    border-color: var(--gold-light);
-    box-shadow: 0 0 14px rgba(232, 199, 154, 0.26);
   }
 }
 
