@@ -3,23 +3,24 @@ const MAX_METADATA_DEPTH = 4
 const MAX_METADATA_NODES = 80
 const MAX_METADATA_STRING = 600
 
+// Supports plain assignments and quoted JSON-style keys without logging values.
 const SECRET_ASSIGNMENT =
-  /(?<![?&])(\b(?:authorization|proxy[_ -]?authorization|cookie|set[_ -]?cookie|password|passwd|secret|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|id[_ -]?token|client[_ -]?secret|private[_ -]?key|service[_ -]?role[_ -]?key|connection[_ -]?string|database[_ -]?url|dsn)\b\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi
+  /(?<![?&])(["']?)(\b(?:authorization|proxy[_ -]?authorization|cookie|set[_ -]?cookie|password|passwd|secret|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|id[_ -]?token|client[_ -]?secret|private[_ -]?key|service[_ -]?role[_ -]?key|connection[_ -]?string|database[_ -]?url|dsn)\b)(["']?)(\s*[:=]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\\s,;}\\]]+)/gi
 const SECRET_QUERY_PARAMETER =
-  /([?&](?:authorization|proxy[_-]?authorization|cookie|token|access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|client[_-]?secret|code|code_verifier|key|secret|password)=)[^&#\s]+/gi
-const URL_CREDENTIALS = /(\bhttps?:\/\/)[^\s/@:]+:[^\s/@]+@/gi
+  /([?&](?:authorization|proxy[_-]?authorization|cookie|token|access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|client[_-]?secret|code|code_verifier|key|secret|password|state|nonce|signature|sig|session|session_id|csrf|xsrf)=)[^&#\\s]+/gi
+const URL_CREDENTIALS = /(\\bhttps?:\\/\\/)[^\\s/@:]+:[^\\s/@]+@/gi
 
-const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g
-const KNOWN_TOKEN = /\b(?:sb_secret_[A-Za-z0-9_-]{12,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16})\b/g
+const JWT = /\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g
+const KNOWN_TOKEN = /\\b(?:sb_secret_[A-Za-z0-9_-]{12,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16})\\b/g
 const PRIVATE_KEY_BLOCK =
-  /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g
-const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi
-const EGYPTIAN_MOBILE = /(?<!\w)(?:(?:\+?20|0020)[\s().-]?)?0?1[0125](?:[\s().-]?\d){8}(?!\w)/g
-const IPV4 = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g
+  /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g
+const EMAIL = /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/gi
+const EGYPTIAN_MOBILE = /(?<!\\w)(?:(?:\\+?20|0020)[\\s().-]?)?0?1[0125](?:[\\s().-]?\\d){8}(?!\\w)/g
+const IPV4 = /\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/g
 
 function isSensitiveMetadataKey(key: string): boolean {
   const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, '')
-  return /(?:authorization|proxyauthorization|cookie|password|passwd|secret|apikey|accesskey|token|clientsecret|privatekey|servicerolekey|connectionstring|databaseurl|dsn|supabasekey)/.test(
+  return /(?:authorization|proxyauthorization|cookie|password|passwd|secret|apikey|accesskey|token|clientsecret|privatekey|servicerolekey|connectionstring|databaseurl|dsn|supabasekey|nonce|oauthstate|csrf|xsrf|signature|sessionid|sessiontoken|sessioncookie|onetimecode|verificationcode)/.test(
     normalized,
   )
 }
@@ -33,15 +34,18 @@ export function redactLogText(value: string, maxLength = 4000): string {
   const safe = value
     .replace(PRIVATE_KEY_BLOCK, REDACTED)
     .replace(URL_CREDENTIALS, '$1' + REDACTED + '@')
-    .replace(/\b(Bearer\s+)[A-Za-z0-9._~+/-]{8,}={0,2}/gi, '$1' + REDACTED)
+    .replace(/\\b(Bearer\\s+)[A-Za-z0-9._~+/-]{8,}={0,2}/gi, '$1' + REDACTED)
     .replace(SECRET_QUERY_PARAMETER, '$1' + REDACTED)
-    .replace(SECRET_ASSIGNMENT, '$1' + REDACTED)
+    .replace(SECRET_ASSIGNMENT, (_match, openingQuote: string, key: string, closingQuote: string, separator: string) => {
+      const replacement = separator.includes(':') ? '"[محجوب]"' : REDACTED
+      return openingQuote + key + closingQuote + separator + replacement
+    })
     .replace(JWT, REDACTED)
     .replace(KNOWN_TOKEN, REDACTED)
     .replace(EMAIL, '[بريد محجوب]')
     .replace(EGYPTIAN_MOBILE, '[رقم هاتف محجوب]')
     .replace(IPV4, '[عنوان شبكة محجوب]')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, '')
   return safe.slice(0, Math.max(0, maxLength))
 }
 
