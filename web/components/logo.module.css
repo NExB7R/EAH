@@ -1,197 +1,155 @@
-/* ═══════════════════════════════════════════════════════════
-   EAH — Logo Component Styles
-   ═══════════════════════════════════════════════════════════ */
+/* EAH official lamp-and-smoke identity. Artwork remains an unchanged image asset. */
 
 .logo {
-  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.35))
-    drop-shadow(0 0 10px rgba(157, 78, 221, 0.18));
-  --logo-w: 260px;
-  --crown-w: 36.5%;
-  --slogan-fs: 0.84rem;
-  --crown-base-top: -22%;
-  --crown-hover-top: -28%;
-  --crown-base-left: 22%;
-  --slogan-base-bottom: -12%;
-
+  --logo-width: 220px;
   position: relative;
-  display: inline-block;
-  width: var(--logo-w);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
-  aspect-ratio: 546 / 231;
-  cursor: pointer;
-  user-select: none;
-  text-decoration: none;
   color: inherit;
   font-family: var(--font-body);
+  text-decoration: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ─── Sizes ─── */
 .xs {
-  --logo-w: 100px;
-  --slogan-fs: 0.45rem;
+  --logo-width: 76px;
 }
 .sm {
-  --logo-w: 160px;
-  --slogan-fs: 0.55rem;
+  --logo-width: 148px;
 }
 .md {
-  --logo-w: 260px;
-  --slogan-fs: 0.85rem;
+  --logo-width: 220px;
 }
 .lg {
-  --logo-w: 440px;
-  --slogan-fs: 1.3rem;
+  --logo-width: min(76vw, 360px);
 }
 .xl {
-  --logo-w: 520px;
-  --slogan-fs: 1.6rem;
+  --logo-width: 420px;
 }
 
-/* ─── Glow ─── */
-.glow {
+.wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 12px rgba(7, 2, 13, 0.22));
+  animation: eah-logo-rise 280ms ease-out both;
+}
+
+.logo[data-variant='full'] {
+  width: var(--logo-width);
+  aspect-ratio: 720 / 515;
+  isolation: isolate;
+}
+
+.logo[data-variant='full']::after {
   position: absolute;
+  z-index: 1;
   inset: 0;
-  z-index: 0;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse 55% 45% at 50% 55%,
-    rgba(168, 85, 247, 0.35) 0%,
-    rgba(157, 78, 221, 0.15) 30%,
-    transparent 65%
+  content: '';
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(245, 217, 167, 0.04) 43%,
+    rgba(255, 246, 226, 0.42) 49%,
+    rgba(199, 125, 255, 0.2) 53%,
+    transparent 62%
   );
-  filter: blur(20px);
-  border-radius: 50%;
+  mix-blend-mode: screen;
+  mask-image: url('/eah-word.webp');
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  animation: eah-logo-glint 360ms 100ms ease-out both;
 }
 
-/* ─── Word ─── */
-.word {
-  position: relative;
-  z-index: 1;
+.compact {
+  flex-direction: row;
+}
+
+.logo[data-variant='compact'] {
+  width: 98px;
+  height: 46px;
+  gap: 4px;
+}
+
+.lampMark {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  display: block;
 }
 
-/* ─── Crown ─── */
-.crown {
-  position: absolute;
-  left: var(--crown-base-left);
-  top: var(--crown-base-top);
-  width: var(--crown-w);
-  height: auto;
-  transform: translate(-50%, 0) rotate(-14deg);
-  transform-origin: 50% 100%;
-  transition:
-    left var(--motion-slow) var(--ease-out),
-    top var(--motion-slow) var(--ease-out),
-    transform var(--motion-slow) var(--ease-out);
-  pointer-events: none;
-  z-index: 2;
+.compact .lampMark {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
 }
 
-/* ─── Crown variant ─── */
-.crownOnly {
-  --logo-w: 120px;
-  aspect-ratio: 489 / 264;
-  cursor: default;
-}
-.crownOnly .crown {
-  position: relative;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(0deg);
-  width: 100%;
+.compactWord {
+  color: var(--purple-light);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 950;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  direction: ltr;
 }
 
-/* ─── Slogan ─── */
-.slogan {
-  position: absolute;
-  left: 50%;
-  bottom: var(--slogan-base-bottom);
-  transform: translate(-50%, 0);
-  opacity: 0.85;
-  pointer-events: none;
-  white-space: nowrap;
-  font-weight: 900;
-  font-size: var(--slogan-fs);
-  letter-spacing: 0.01em;
-  color: var(--gold-primary);
-  text-shadow:
-    0 0 8px rgba(232, 199, 154, 0.45),
-    0 0 18px var(--purple-2-22);
-  transform-origin: 50% 100%;
-  transition: opacity var(--motion-slow) var(--ease-out);
-  z-index: 3;
+.logo[data-variant='mark'],
+.logo[data-variant='crown'] {
+  width: var(--logo-width);
+  aspect-ratio: 560 / 427;
 }
 
-.punct {
-  display: inline-block;
-  color: var(--purple-neon);
-  font-weight: 900;
-  text-shadow:
-    0 0 8px rgba(168, 85, 247, 0.85),
-    0 0 18px rgba(168, 85, 247, 0.5);
-  transform: translateY(-0.04em);
+.logo:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
-/* ─── Hover (desktop) ─── */
-@media (hover: hover) and (pointer: fine) {
-  .logo:hover .crown {
-    left: 50%;
-    top: var(--crown-hover-top);
-    transform: translate(-50%, 0) rotate(0deg);
+@keyframes eah-logo-rise {
+  from {
+    opacity: 0.55;
+    transform: translateY(8px);
   }
-  .logo:hover .slogan {
+  to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* ─── Touch devices ─── */
-@media (hover: none) {
-  .slogan {
-    opacity: 0.8;
-    transform: translate(calc(-50% - 20px), -4px) rotate(-3deg) scale(1);
+@keyframes eah-logo-glint {
+  0% {
+    opacity: 0;
+    transform: translateX(-112%);
   }
-  .logo:active .crown {
-    left: 50%;
-    top: var(--crown-hover-top);
-    transform: translate(-50%, 0) rotate(0deg);
+  28% {
+    opacity: 0.72;
   }
-  .logo:active .slogan {
-    opacity: 1;
-    transform: translate(calc(-50% - 25px), -6px) rotate(-3deg) scale(1.05);
+  100% {
+    opacity: 0;
+    transform: translateX(112%);
   }
 }
 
-/* ─── Small screens ─── */
 @media (max-width: 640px) {
-  .xl {
-    --logo-w: 320px;
-    --slogan-fs: 1rem;
-  }
   .lg {
-    --logo-w: min(68vw, 300px);
-    --slogan-fs: 1.1rem;
+    --logo-width: min(78vw, 340px);
+  }
+  .xl {
+    --logo-width: min(86vw, 380px);
   }
 }
 
-/* ─── Reduced motion ─── */
 @media (prefers-reduced-motion: reduce) {
-  .crown,
-  .slogan {
-    transition: none;
-  }
-}
-
-/* ─── Hero size override (applied via cls on size=lg) ─── */
-@media (max-width: 640px) {
-  .forceMobileHero {
-    --logo-w: min(68vw, 300px);
-    --slogan-fs: 1.1rem;
-    width: var(--logo-w) !important;
-    height: auto !important;
-    max-height: none !important;
+  .wordmark,
+  .logo[data-variant='full']::after {
+    animation: none;
+    transform: none;
   }
 }
