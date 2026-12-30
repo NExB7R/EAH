@@ -1,3 +1,118 @@
+## PRODUCTION-READ-ONLY-RECONCILIATION-2026-12-30 — 30 December 2026
+
+**Priority: P1/P2 — UPDATED LIVE EVIDENCE. No production or QA mutation. This section supersedes the 23 December migration-count statements below.**
+
+- **Migration ledger:** Production has 114 applied migration records, latest `20261227022707`. The 31 timestamped migration filenames currently on `main` were compared to the live ledger by migration name: 29 names match. `restrict_order_requests_to_validated_server_writes` is absent by source name, but its intended security boundary is already active under applied migration `20261227022707_restrict_order_request_insert_to_server`; do not replay the source migration. The live trigger `a_enforce_order_request_business_eligibility` is enabled; `anon` and `authenticated` have no table-level or column-level INSERT privilege on `order_requests`, while `service_role` retains table INSERT. Its live SECURITY DEFINER function verifies registered caller identity, published/non-QA business, merchant owner, operational order settings and derives server-side initial status/deadlines.
+- **One remaining source migration not found by name or equivalent predicate:** `20261211121000_scope_branch_and_location_reads_to_public_businesses`. Production `business_branches` and `business_locations` each currently have **0 rows**. Both have RLS enabled and no table-wide SELECT grant, but column-level SELECT is present for 13 columns and 7 columns respectively for `anon` and `authenticated`. Current `branches_public_read`/`bl_read_public` policies check active/published parent state without explicitly invoking `private.is_public_non_qa_business`. Parent `businesses` RLS now narrows anon reads to published non-synthetic rows, so no current branch/location row disclosure was found (the child tables are empty); however, the stronger parent boundary should be installed and behaviorally tested before any branch/location records are added or imported. Treat this as a pre-data hardening gate, not evidence of current leaked child rows.
+- **Production Advisor:** latest checks show zero Critical findings. Warnings: 5 anon-executable SECURITY DEFINER functions, 43 authenticated-executable SECURITY DEFINER functions, leaked-password protection disabled, and 114 multiple-permissive-policy combinations. Informational: 9 RLS-enabled/no-policy objects and 68 unused indexes. Each SECURITY DEFINER function and permissive policy requires intent/caller review; no blanket revoke/drop/index deletion is authorized.
+- **Decision:** preserve the already-live server-only order-request boundary; reconcile the source migration filename/version with the applied production migration history before any future automated migration run. Keep the branch/location policy hardening open and do not create branch/location data until the controlled migration + QA verification path is ready.
+- **Safety:** all checks used migration names, catalog metadata, ACL booleans, policy definitions, trigger metadata and zero-row counts only. No order/customer/business payloads or secrets were read. No SQL writes, migration, grant, RLS, role or application-row changes were performed.
+
+**Status: ORDER-REQUEST WRITE BOUNDARY LIVE-VERIFIED; BRANCH/LOCATION HARDENING OPEN; PRODUCTION RELEASE NO-GO.**
+
+---
+
+## RELEASE-ENGINEERING-AND-HOSTING-GATES-2026-12-30 — 30 December 2026
+
+**Priority: P1 — OPEN / PRE-LAUNCH GOVERNANCE AND COMMERCIAL-HOSTING BLOCKERS. Read-only audit; no provider or billing mutation.**
+
+- **GitHub protection:** live branch metadata reports `main`, `develop` and `production-release` with `protected=false`; required status-check enforcement is `off` and contexts are empty. Repository rulesets inventory is empty. Repository visibility is `public`. Thus reviewed PR workflow and CI exist, but the release branches themselves do not enforce required checks or prohibit direct pushes through branch protection. Configure an owner-approved ruleset/branch protection policy and required checks before accepting production changes; no policy was changed here.
+- **Vercel plan terms:** connected team `eah-74a0` is on Hobby. Vercel's current Terms of Service, section 4, limit Hobby to personal or non-commercial use; EAH's intended paid activity packages/advertising are commercial. A public commercial beta must not run on this plan. The owner must select and approve a suitable paid plan before commercial launch. This is based on Vercel's current [Terms](https://vercel.com/legal/terms) and [Hobby plan documentation](https://vercel.com/docs/plans/hobby); no plan, billing or payment setting was changed. **Data-use term:** section 3 additionally says Vercel may use `Your Content` from Hobby/trial Pro accounts to train AI/ML models and share it with third parties for product development; paid Pro disables Model Training by default unless the customer opts in. Before any real-user beta, the owner must review the exact content/data categories handled by Vercel and the current DPA/privacy obligations. This is a separate data-governance reason not to treat Hobby as launch-ready.
+- **Deployment provenance:** latest Vercel deployment with `target=production` is READY but was created 14 November 2026 from branch `main`, SHA `62e152d3a1d834416a4a307a279a9403298fb18f`. Latest READY Preview was created 29 December 2026 from `feature/brand-lamp-motion-preview-2027`, SHA `f5757b21baf013fbb34f5ff4c29d33adce753436`; a `develop` Preview from 28 December is also READY. The currently configured Vercel production branch was not included in the available readback and must be verified in Project → Git before any release; do not treat a historical deployment's branch as proof of current configuration.
+- **Deployment protection:** project SSO protection is enabled for all deployment URLs except custom domains; password protection is disabled. This does not establish the access policy of any future custom production domain. No protection settings were changed.
+- **Preview environment provenance:** a Preview-scoped `SUPABASE_SERVICE_ROLE_KEY` record now exists, alongside the Preview QA URL, publishable key and exact QA project allow-list. The key value was not decrypted or tested. Third-party integration variable names have records in both Preview and Production (Cloudinary, OpenRouter, Upstash and Turnstile); values were not decrypted or compared, so this does not prove equality or a leak. Their QA account/project provenance and necessity remain UNVERIFIED. Never copy Production credentials into Preview.
+- **Required owner decisions:** approve a paid commercial hosting plan; approve and configure branch protection for the three release branches; verify the Vercel Production Branch against the agreed `production-release` model; and validate the Preview provider accounts/keys through the secure dashboard. These are persistent external changes and are not performed by this audit.
+- **Final code validation is separate:** consolidated PR #180 source tree passed Quality Gate [52661777142](https://github.com/NExB7R/EAH/actions/runs/52661777142), CodeQL [52661777164](https://github.com/NExB7R/EAH/actions/runs/52661777164) and Invariants [52661777226](https://github.com/NExB7R/EAH/actions/runs/52661777226). The QA restore itself remains NOT RUN / NOT VERIFIED; database security companion is NOT RUN and RLS/pgTAP is SKIPPED.
+
+**Status: OPEN — NO-GO FOR COMMERCIAL PUBLIC BETA UNTIL HOSTING/RELEASE GOVERNANCE IS APPROVED AND THE DATABASE/SECURITY GATES ARE CLOSED.**
+
+---
+
+## QA-RESTORE-EXTENSION-INVENTORY-01 — 30 December 2026
+
+**Priority: P2 — FIXED IN SOURCE / QUALITY GATE + CODEQL + INVARIANTS VERIFIED on code SHA `65c2c136`; LIVE RESTORE NOT RUN. No database mutation.**
+
+- **Finding:** the schema-only restore compared every installed `pg_extension` row, but the pinned Supabase PostgreSQL image's fresh database does not automatically activate all extensions installed in QA. The current QA inventory includes `fuzzystrmatch` 1.2 and `pgtap` 1.3.3 in schema `extensions`, as well as `supabase_vault` 0.3.2 in platform-managed schema `vault`. Supabase CLI's schema dump excludes managed `extensions` and extension-owned schemas, so those extension definitions are not guaranteed to be recreated by `schema.sql`.
+- **Source evidence:** the Supabase CLI `dumpSchemaScript` explicitly runs `pg_dump --schema-only --exclude-schema` with `MANAGED_SCHEMAS`; the Supabase Postgres image initializes the baseline extensions and `pg_stat_statements`, but does not create QA's `pgtap` or `fuzzystrmatch` extensions as part of the fresh template.
+- **Correction:** the restore utility now reads source and target extension inventories, creates missing non-platform application extensions in the disposable target at the exact source version and schema, and fails closed on unsupported schemas or installed version/schema drift. Platform-managed `supabase_vault` and system `plpgsql` are excluded from application-extension parity; Vault secrets remain excluded. No extension statement runs against QA or Production.
+- **Additional safety:** the export workspace path is now constrained to a dedicated child of the OS/GitHub runner temporary directory before the cleanup routine can remove it.
+- **Regression coverage:** tests cover missing extension provisioning, version/schema mismatch refusal, platform-managed Vault exclusion, invalid extension inventory and temporary-workspace deletion boundaries. CI for the updated head is pending at the time of this entry.
+- **Remaining gate:** a successful live schema-only restore is still required after PR review/merge and separate owner dispatch. No actual restore has run; no database schema, extension, role, privilege or row was changed.
+
+**Status: OPEN — SOURCE CORRECTION STAGED; RESTORE NOT VERIFIED.**
+
+---
+
+## QA-RESTORE-CATALOG-ACL-COVERAGE-01 — 30 December 2026
+
+**Priority: P2 — FIXED IN SOURCE / QUALITY GATE + CODEQL + INVARIANTS VERIFIED on code SHA `65c2c136`; LIVE RESTORE NOT RUN. No database mutation.**
+
+- **Finding:** the first catalog parity implementation compared table/sequence, routine and schema ACLs, but omitted column-level and custom-type ACLs. PostgreSQL can grant privileges on selected columns independently of the table ACL, and custom types have their own USAGE ACL semantics.
+- **Correction:** the catalog snapshot now includes normalized `pg_attribute.attacl` column grants and `pg_type.typacl` type grants, filtered to `PUBLIC` and the three Supabase API roles. The catalog comparison and required-snapshot validation include both categories.
+- **Role dependency guard:** schema-only export excludes role definitions and passwords. A read-only QA inventory found zero non-platform roles outside the Supabase/PostgreSQL reserved-role namespace. The drill now fails closed if any custom non-platform role exists, because `schema.sql` could otherwise include grants/ownership references to a role absent from the disposable target.
+- **Related current QA feature inventory:** no inheritance edges, partitioned relations, domain/range/custom composite types, custom collations/operators/opclasses, extended statistics, foreign tables or sequence-ownership dependencies were found in `public`/`private`. These are read-only aggregate counts; no row or credential values were inspected.
+- **Regression coverage:** catalog-difference tests detect column ACL and type ACL changes; role tests allow platform-reserved roles and reject custom role names. Latest Quality Gate/CodeQL/Invariants on the resulting head must pass before review.
+- **Safety:** no QA/Production DDL, DML, grants, role changes, extension changes, migration, deployment, secret access or fixture/account creation occurred.
+
+**Status: OPEN — SOURCE-ONLY CORRECTION STAGED; RESTORE NOT VERIFIED.**
+
+---
+
+## QA-RESTORE-PUBLIC-TEMPLATE-PRESERVATION-01 — 30 December 2026
+
+**Priority: P2 — FIXED IN SOURCE / QUALITY GATE + CODEQL + INVARIANTS VERIFIED on code SHA `65c2c136`; LIVE RESTORE NOT RUN. No database mutation.**
+
+- **Finding:** restore preparation could drop the template database's entire `public` schema when the source dump contains `CREATE SCHEMA public`. That would also drop platform-managed per-schema default ACLs for `supabase_admin`, despite the corrected policy not issuing `ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin` statements. Preserving those platform defaults is required for a faithful Supabase baseline.
+- **Correction:** the temporary target now preserves the existing image-provided `public` schema and its platform defaults. It drops only the known template marker table `public.schema_migrations` before applying the dump. Supabase CLI rewrites `CREATE SCHEMA` as `CREATE SCHEMA IF NOT EXISTS`, so source schema ownership and ACL statements can apply to the preserved schema. The disposable target's `private` schema may still be replaced when the source dump explicitly recreates it.
+- **Regression coverage:** tests assert the target prep always drops only `public.schema_migrations`, never drops `public`, and still drops `private` when the source schema dump recreates it.
+- **Safety:** this change is limited to the disposable GitHub Actions PostgreSQL container. No QA/Production schema, role, ACL, row, extension, Auth/Storage setting, provider setting or deployment was changed.
+
+**Status: OPEN — SOURCE CORRECTION STAGED; LIVE RESTORE NOT VERIFIED.**
+
+---
+
+## QA-RESTORE-UNMODELED-CATALOG-FEATURES-01 — 30 December 2026
+
+**Priority: P2 — FIXED IN SOURCE / QUALITY GATE + CODEQL + INVARIANTS VERIFIED on code SHA `65c2c136`; LIVE RESTORE NOT RUN. No database mutation.**
+
+- **Finding:** the catalog parity checker did not model every PostgreSQL feature that could alter a schema restore, including inheritance/partitioning, domain/range/standalone composite types, custom collations/operators/opclasses, extended statistics, foreign tables and sequence ownership dependencies.
+- **Correction:** sequence ownership edges are now included in exact source/target catalog comparison. A read-only source preflight fails closed if any unsupported feature exists in `public`/`private`, rather than claiming parity for an object category the dump/comparator does not preserve.
+- **Read-only QA evidence:** the source has zero inheritance edges, partitioned relations, domain/range/standalone composite types, non-array custom base types, custom collations/operators/opclasses, extended statistics, foreign tables or sequence ownership edges. There are 89 automatically generated array types (`typelem <> 0`), not user-defined base types; the preflight excludes those generated arrays.
+- **Regression coverage:** tests prove zero-valued inventories pass, nonzero unsupported feature counts are rejected, malformed inventories fail, and sequence ownership changes are included in catalog-difference results.
+- **Safety:** the inventory is metadata-only. No source schema, data, role, ACL, extension, Auth/Storage object, deployment or hosting setting was changed.
+
+**Status: OPEN — SOURCE-ONLY CORRECTION STAGED; FINAL CI AND LIVE RESTORE PENDING.**
+
+---
+
+## QA-RESTORE-LIVE-CATALOG-SQL-01 — 30 December 2026
+
+**Priority: P2 — SOURCE CATALOG SQL LIVE-VALIDATED READ-ONLY; RESTORE NOT RUN. No database mutation.**
+
+- Executed the exact `CATALOG_SNAPSHOT_SQL` from `web/scripts/qa-restore-drill.mjs` (blob `821522a03cf2ca349a84040d30e1f7c644fcc9d3`) as a read-only SELECT against QA PostgreSQL 17.12 and wrapped the result to return only validity and array counts. The snapshot returned valid JSON.
+- Inventory counts: 87 relations in `public`/`private`, 910 columns, 335 indexes, 231 RLS policies, 173 routines, 58 triggers, 2 custom types, 7 enum labels, 321 constraints, 190 column ACL entries, 178 type ACL entries, 998 relation ACL entries, 183 function ACL entries, 6 schema ACL entries, 10 postgres default ACL entries, 1 publication and 6 event triggers. No catalog definitions or row data were returned by the wrapper.
+- Sequence definitions and sequence ownership edges are both inventoried; current QA has zero application sequence definitions/ownership edges. Unsupported catalog feature preflight was separately checked by aggregate-only SELECTs; no unsupported inheritance, partitioning, domain/range/standalone types, custom collations/operators/opclasses, extended statistics or foreign tables were found. The 89 base-type catalog rows are generated arrays; zero non-array custom base types exist.
+- This verifies the source-side PostgreSQL catalog SQL and QA metadata accessibility only. It does not run a target restore, compare two live databases, verify DDL execution, run pgTAP/RLS behavior, or validate application journeys. Restore remains NOT RUN / NOT VERIFIED.
+- No QA/Production schema, row, role, ACL, extension, Auth or Storage state was changed.
+
+**Status: SOURCE CATALOG QUERY VERIFIED READ-ONLY; RESTORE/BEHAVIORAL TESTS OPEN.**
+
+---
+
+## QA-RESTORE-EXTENSION-OWNER-PARITY-01 — 30 December 2026
+
+**Priority: P2 — SOURCE HARDENING + QUALITY GATE / CODEQL / INVARIANTS VERIFIED; LIVE RESTORE NOT RUN. No database mutation.**
+
+- **Finding:** extension parity compared name/version/schema but not the extension owner. The target could create a missing extension under the default `supabase_admin` connection even when QA's owner is `postgres`, causing a real ownership mismatch or a failed catalog parity result.
+- **QA evidence:** read-only `pg_extension` inventory reports `pgtap` 1.3.3 and `fuzzystrmatch` 1.2 owned by `supabase_admin`; `pgcrypto` 1.3, `uuid-ossp` 1.1 and `pg_stat_statements` 1.11 owned by `postgres`; platform-managed `supabase_vault` 0.3.2 and system `plpgsql` are excluded from the application extension restore scope.
+- **Correction:** extension snapshot rows now include the owner role. Missing app extensions are created only in `extensions` schema, at the exact version, under an explicit `SET ROLE` matching the source owner (`postgres` or `supabase_admin`) followed by `RESET ROLE`. Existing target extension version/schema/owner drift fails closed; unsupported owners are rejected.
+- **Regression coverage:** tests verify the exact `SET ROLE`/CREATE/RESET sequence, extension owner comparison, and refusal on owner/version/schema drift. The updated exact `CATALOG_SNAPSHOT_SQL` was separately run against QA as read-only SELECT and returned valid JSON.
+- **Safety:** `SET ROLE` statements exist only in the future ephemeral target-preparation command. No QA/Production role, extension owner, extension, ACL, schema or row was changed.
+
+**Status: SOURCE CORRECTION CI VERIFIED; LIVE RESTORE NOT RUN / NOT VERIFIED.**
+
+---
+
 ## LAUNCH-READINESS-AUDIT-2026-12-23 — 23 December 2026
 
 **Priority: P1 — OPEN / PRE-LAUNCH RELEASE BLOCKERS CONFIRMED BY READ-ONLY SOURCE, GITHUB, SUPABASE AND VERCEL REVIEW. NO DATABASE OR DEPLOYMENT MUTATION.**
@@ -824,6 +939,7 @@ The precise live distinction is recorded above: accept already checks pending bu
 - web/lib/actions/phone-search.ts verifies the current session with auth.getUser(), rejects missing/anonymous sessions, and supplies user.id from that verified session to the service-role RPC. No direct API-role table access was demonstrated.
 - **Decision:** no RLS SQL or policy change applied. A policy decision still requires deliberate review of the SECURITY DEFINER owner, BYPASSRLS behavior and service-only invocation. Do not grant anon/authenticated direct access to the key table.
 - **Verification:** read-only table ACL and function ACL/definition inspection only; no data values, HMAC key secret, SQL writes or migrations were accessed/performed.
+- **Latest QA recheck — 30 December 2026:** `private.phone_search_hmac_keys` still has RLS disabled and zero rows. Effective direct table privileges for `anon`, `authenticated` and `service_role` are false for SELECT/INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER. The first two roles have schema USAGE on `private`, but that alone does not grant table access; `service_role` does not have schema USAGE. `public.search_customer_by_phone(text, uuid)` is SECURITY DEFINER, owned by `postgres`, and EXECUTE is true only for `service_role` among the three API roles. The server action verifies a non-anonymous session and supplies the user ID from `auth.getUser()`. No `pgrst.db_schemas` database-role setting was found; the Supabase Dashboard Exposed Schemas setting remains inaccessible and therefore unverified. This is no direct table-access exploit demonstrated, but the RLS finding stays OPEN pending exposure review.
 
 ---
 
@@ -2761,3 +2877,48 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Safety boundary:** no PR was merged; no Netlify setting, build, secret, environment variable, database, DNS, billing or production deployment was changed.
 
 **Status: CLOSED — the three PR Deploy Previews were canceled. Keep the `[context.deploy-preview]` ignore control. The private `main` branch preview remains a separate, unverified hosting gate.**
+
+
+## QA-PRIVATE-PHONE-SEARCH-HMAC-RLS-DISABLED-2026-12-30 — P1 — OPEN / EXPOSURE NOT VERIFIED
+
+**Scope:** isolated QA project `qtuiklyvlboazwcgyvoz` only. **Observed:** 30 December 2026. **Method:** Supabase read-only table inventory across all schemas and extension/advisor inventory. No row payload was read.
+
+- **Finding:** `private.phone_search_hmac_keys` reports `rls_enabled=false` and an aggregate row count of zero. Supabase's table advisor labels the disabled-RLS condition **CRITICAL** because client roles can bypass row policies if the relation is reachable through an exposed API schema.
+- **Exposure boundary:** the `private` schema exists, but this review did not verify the project's PostgREST exposed-schema configuration or prove that this relation is reachable through the public Data API. No key material or row data was selected. Do not state that an actual HMAC key was read or leaked.
+- **Risk:** if `private` is API-exposed or a broad server/database credential is misused, a disabled-RLS table could reveal or permit modification of search-HMAC key material. The fact that the current table is empty does not prove the policy is safe for future rows.
+- **Do not auto-remediate:** enabling RLS without the intended server-only policies could break legitimate lookup behavior. Do not execute the advisor's suggested `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` automatically. First inspect PostgREST exposed schemas and every function/server callsite, then design and test the exact least-privilege policy on a verified disposable QA restore.
+- **Production boundary:** this finding is from the dedicated QA project and does not establish the same condition in Production. Production remains read-only and untouched.
+- **Status:** OPEN — review PostgREST exposure and intended server-only access; no schema/policy/grant change authorized.
+
+
+
+## QA-EPHEMERAL-RESTORE-DRILL-IMPORT-PARSE-2026-12-30 — CLOSED
+
+**Priority:** P2 — CI/source-quality defect in the new restore utility; no database operation was reached.
+
+- **Evidence:** Quality Gate run [52650232563](https://github.com/NExB7R/EAH/actions/runs/52650232563) on the initial restore-drill head failed at ESLint with a parsing error on line 2 of `web/scripts/qa-restore-drill.mjs`.
+- **Root cause:** the newly added `node:fs` import line lacked its `from 'node:fs'` clause. A follow-up checksum-verification edit also required the `node:crypto` `createHash` import; the import list was corrected and then verified by TypeScript/ESLint.
+- **Fix:** commits `32600787cb87d307b847203e40d0e1e1f66a074c` and `3ea9b5413c89438e9bacd18c92dc8b1138565358` restore the complete module imports.
+- **Final verification:** Quality Gate [52652089078](https://github.com/NExB7R/EAH/actions/runs/52652089078), CodeQL [52652088982](https://github.com/NExB7R/EAH/actions/runs/52652088982), and Invariants [52652089023](https://github.com/NExB7R/EAH/actions/runs/52652089023) all **SUCCESS** on head `14bdffb105d82d692539569224c4dc55382d6eeb`.
+- **Safety boundary:** the failed job stopped during source linting. No QA connection, export, restore, SQL, DDL, DML, Auth/Storage write, Production operation or deployment occurred.
+- **Prevention:** keep every Node built-in import explicit and ensure strict lint/parser checks run before any database-oriented job is considered ready.
+
+**Status: CLOSED — source import fixed and the final source CI suite passed.**
+
+---
+
+## QA-EPHEMERAL-RESTORE-DRILL-ACL-REGEX-TEST-2026-12-30 — CLOSED
+
+**Priority:** P2 — false-negative assertion in the newly added offline QA safety test; no database operation was reached.
+
+- **Evidence:** Quality Gate run [52651804709](https://github.com/NExB7R/EAH/actions/runs/52651804709) on head `7e731bb73dfafc79476ef80ebb8036a163f7df50` failed in `QA fixture safety tests`. The failing test asserted that the catalog snapshot SQL includes both `postgres` and `supabase_admin` in the default-ACL inventory.
+- **Root cause:** the regular expression in `web/scripts/qa-restore-drill.test.mjs` was over-escaped, so it did not match the correct SQL source text. The SQL owner-role filter itself was correct.
+- **Fix:** commit `14bdffb105d82d692539569224c4dc55382d6eeb` corrects the test expression to match the literal SQL predicate.
+- **Final verification:** QA fixture safety tests and every subsequent Quality Gate step passed in [52652089078](https://github.com/NExB7R/EAH/actions/runs/52652089078); CodeQL [52652088982](https://github.com/NExB7R/EAH/actions/runs/52652088982) and Invariants [52652089023](https://github.com/NExB7R/EAH/actions/runs/52652089023) also **SUCCESS** on the same head.
+- **Safety boundary:** this was a local Node assertion against the static catalog SQL string. The test failed before database-target guard tests, unit tests and any manual restore workflow; no Supabase connection or database write occurred.
+- **Prevention:** regression assertions over SQL source should use the minimum necessary escaping and remain independently readable; the exact SQL predicate must be checked as source text rather than inferred from a test-only mock.
+
+**Status: CLOSED — assertion corrected; final CI passed on the corrected source.**
+
+**Scope correction — 30 December 2026:** a later review of Supabase CLI's current `dumpSchemaScript` established that the CLI intentionally comments out `ALTER DEFAULT PRIVILEGES FOR ROLE "supabase_admin"` during schema export. The restore must therefore reset and compare `postgres` defaults only; Supabase-managed `supabase_admin` defaults are retained from the pinned target image and are not part of source-dump parity. The historical test's regex escaping defect was real, but its earlier assumption that both owners belong in the restorable default-ACL inventory was too broad. The current regression test now asserts the `postgres`-only contract.
+
