@@ -37,7 +37,7 @@
     background-color var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease),
     box-shadow var(--motion-fast) var(--ease);
-}.back:hover @media (hover: hover) and (pointer: fine) {
+}@media (hover: hover) and (pointer: fine) {
 .back:hover {
   border-color: var(--purple-light);
   background: var(--purple-soft);
