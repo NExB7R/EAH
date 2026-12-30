@@ -68,6 +68,27 @@ describe('system log redaction', () => {
     })
   })
 
+  it('never executes metadata getters while sanitizing log payloads', () => {
+    let getterReads = 0
+    const metadata: Record<string, unknown> = { safe: 'visible' }
+    Object.defineProperty(metadata, 'computed', {
+      enumerable: true,
+      get() {
+        getterReads += 1
+        return 'getter-secret'
+      },
+    })
+
+    const safe = sanitizeLogMetadata(metadata)
+
+    expect(getterReads).toBe(0)
+    expect(safe).toMatchObject({
+      safe: 'visible',
+      computed: '[قيمة غير قابلة للتسجيل]',
+    })
+    expect(JSON.stringify(safe)).not.toContain('getter-secret')
+  })
+
   it('bounds metadata size, depth, arrays and cyclic references', () => {
     const cyclic: Record<string, unknown> = { label: 'safe' }
     cyclic.self = cyclic
