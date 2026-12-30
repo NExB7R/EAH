@@ -36,7 +36,7 @@ vi.mock('./business-row', () => ({
         type="checkbox"
         checked={selected}
         onChange={onToggleSelect}
-        aria-label={\`تحديد \${business.name}\`}
+        aria-label={`تحديد ${business.name}`}
       />
       {business.name}
     </label>

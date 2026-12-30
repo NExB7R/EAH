@@ -219,7 +219,13 @@ export default function BusinessRow({
         )}
 
         {error && (
-          <div className={styles.error} role="alert" aria-live="assertive" aria-atomic="true">
+          <div
+            id="business-row-action-error"
+            className={styles.error}
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+          >
             {error}
           </div>
         )}
@@ -242,6 +248,7 @@ export default function BusinessRow({
               dir="rtl"
               aria-label={`سبب رفض نشاط ${b.name}`}
               aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'business-row-action-error' : undefined}
             />
             <div className={styles.rejectActions}>
               <button type="submit" disabled={pending} className={styles.dangerBtn}>

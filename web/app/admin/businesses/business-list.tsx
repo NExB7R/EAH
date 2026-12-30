@@ -184,7 +184,12 @@ export default function BusinessList({ businesses, status }: Props) {
 
       {/* Bulk reject form */}
       {showReject && (
-        <form onSubmit={handleBulkReject} className={styles.bulkRejectForm} aria-busy={pending}>
+        <form
+          onSubmit={handleBulkReject}
+          className={styles.bulkRejectForm}
+          aria-busy={pending}
+          aria-labelledby="bulk-reject-title"
+        >
           <p id="bulk-reject-title" className={styles.bulkRejectLabel}>
             رفض {selected.size} نشاط — اكتب السبب (هيوصل لكل صاحب نشاط مرتبط):
           </p>
