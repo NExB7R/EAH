@@ -7,29 +7,44 @@ describe('system log redaction', () => {
       'Authorization: Bearer my-private-access-token-123456',
       'api_key=super-secret-key',
       'refresh_token="refresh-secret"',
-      'https://example.invalid/callback?access_token=url-secret&id_token=id-secret&client_secret=client-secret&code=oauth-code&state=public',
+      '"api_key":"json-api-secret"',
+      "'client_secret': 'json-client-secret'",
+      'https://example.invalid/callback?access_token=url-secret&id_token=id-secret&client_secret=client-secret&code=oauth-code&state=oauth-state-secret&nonce=oauth-nonce-secret',
       'https://log-user:basic-auth-secret@example.invalid/private',
       ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'signature-value-123456'].join('.'),
       'test@example.invalid',
       '+201012345678',
       '192.168.1.25',
-    ].join('\n')
+    ].join('\\n')
 
     const safe = redactLogText(value)
     expect(safe).not.toContain('my-private-access-token-123456')
     expect(safe).not.toContain('super-secret-key')
     expect(safe).not.toContain('refresh-secret')
+    expect(safe).not.toContain('json-api-secret')
+    expect(safe).not.toContain('json-client-secret')
     expect(safe).not.toContain('url-secret')
     expect(safe).not.toContain('id-secret')
     expect(safe).not.toContain('client-secret')
     expect(safe).not.toContain('oauth-code')
+    expect(safe).not.toContain('oauth-state-secret')
+    expect(safe).not.toContain('oauth-nonce-secret')
     expect(safe).not.toContain('basic-auth-secret')
     expect(safe).not.toContain('log-user')
     expect(safe).not.toContain('eyJhbGciOiJIUzI1NiJ9')
     expect(safe).not.toContain('test@example.invalid')
     expect(safe).not.toContain('+201012345678')
     expect(safe).not.toContain('192.168.1.25')
-    expect(safe).toContain('state=public')
+  })
+
+  it('preserves valid JSON structure while redacting quoted secret keys', () => {
+    const safe = redactLogText('{"api_key":"very-secret","password":"another-secret","safe":"visible"}')
+    expect(() => JSON.parse(safe)).not.toThrow()
+    expect(JSON.parse(safe)).toEqual({
+      api_key: '[محجوب]',
+      password: '[محجوب]',
+      safe: 'visible',
+    })
   })
 
   it('redacts secret-looking metadata property names at every nested level', () => {
@@ -37,6 +52,8 @@ describe('system log redaction', () => {
       checkId: 'database',
       OPENROUTER_API_KEY: 'raw-provider-secret',
       sessionToken: 'raw-session-token',
+      oauthState: 'raw-oauth-state',
+      nonce: 'raw-oauth-nonce',
       nested: {
         authorization: 'Bearer nested-private-token',
         passwordHash: 'private-hash-value',
@@ -50,6 +67,8 @@ describe('system log redaction', () => {
     const serialized = JSON.stringify(safe)
     expect(serialized).not.toContain('raw-provider-secret')
     expect(serialized).not.toContain('raw-session-token')
+    expect(serialized).not.toContain('raw-oauth-state')
+    expect(serialized).not.toContain('raw-oauth-nonce')
     expect(serialized).not.toContain('nested-private-token')
     expect(serialized).not.toContain('private-hash-value')
     expect(serialized).not.toContain('raw-function-secret')
@@ -58,6 +77,8 @@ describe('system log redaction', () => {
       checkId: 'database',
       OPENROUTER_API_KEY: '[محجوب]',
       sessionToken: '[محجوب]',
+      oauthState: '[محجوب]',
+      nonce: '[محجوب]',
       nested: {
         authorization: '[محجوب]',
         passwordHash: '[محجوب]',
@@ -96,7 +117,7 @@ describe('system log redaction', () => {
       longText: 'x'.repeat(2000),
       values: Array.from({ length: 30 }, (_, index) => index),
       cyclic,
-      deep: { one: { two: { three: { four: { five: 'hidden' } } } } },
+      deep: { one: { two: { three: { four: { five: 'hidden' } } } },
     }
 
     const safe = sanitizeLogMetadata(metadata)
@@ -125,7 +146,7 @@ describe('system log redaction', () => {
 
   it('redacts private key blocks without retaining key material', () => {
     const safe = redactLogText(
-      'key=\n-----BEGIN PRIVATE KEY-----\nprivate-key-material\n-----END PRIVATE KEY-----',
+      'key=\\n-----BEGIN PRIVATE KEY-----\\nprivate-key-material\\n-----END PRIVATE KEY-----',
     )
     expect(safe).not.toContain('private-key-material')
     expect(safe).toContain('[محجوب]')
