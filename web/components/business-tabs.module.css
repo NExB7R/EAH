@@ -10,6 +10,8 @@
   top: calc(80px + env(safe-area-inset-top));
   z-index: 40;
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   gap: 6px;
   padding: 6px;
   border-radius: var(--radius-14);
@@ -19,9 +21,10 @@
 }
 
 .tab {
-  min-height: 44px;
   flex: 1;
   display: inline-flex;
+  min-width: 0;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -38,12 +41,13 @@
     color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
-}@media (hover: hover) and (pointer: fine) {
-.tab:hover {
-  color: var(--purple-light);
-}
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--purple-light);
+  }
+}
 
 .tab:active {
   transform: scale(0.985);
@@ -106,12 +110,13 @@
   background: var(--surface-gradient-soft);
   border: 1px solid var(--purple-line);
   transition: border-color 200ms ease;
-}@media (hover: hover) and (pointer: fine) {
-.block:hover {
-  border-color: var(--purple-2-22);
-}
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .block:hover {
+    border-color: var(--purple-2-22);
+  }
+}
 
 .blockTitle {
   display: flex;
@@ -136,6 +141,7 @@
 .contactItem {
   display: inline-flex;
   min-height: 44px;
+  max-width: 100%;
   align-items: center;
   gap: 7px;
   padding: 9px 14px;
@@ -152,21 +158,21 @@
     border-color var(--motion-fast) var(--ease);
   font-variant-numeric: tabular-nums;
   direction: ltr;
-}@media (hover: hover) and (pointer: fine) {
-.contactItem:hover {
-  transform: translateY(-1px);
 }
+@media (hover: hover) and (pointer: fine) {
+  .contactItem:hover {
+    transform: translateY(-1px);
+  }
 }
-
 .contactFacebook {
   color: var(--purple-light);
   border-color: var(--purple-line);
-}@media (hover: hover) and (pointer: fine) {
-.contactFacebook:hover {
-  border-color: var(--purple-light);
 }
+@media (hover: hover) and (pointer: fine) {
+  .contactFacebook:hover {
+    border-color: var(--purple-light);
+  }
 }
-
 
 /* ─── Hours ─── */
 .hoursList {
@@ -235,6 +241,9 @@
 }
 .mapBtn {
   display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 9px 16px;
@@ -246,13 +255,14 @@
   text-decoration: none;
   box-shadow: var(--glow-purple-sm);
   transition: transform 180ms ease, box-shadow 180ms ease;
-}@media (hover: hover) and (pointer: fine) {
-.mapBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--glow-purple-md);
-}
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .mapBtn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--glow-purple-md);
+  }
+}
 
 /* ─── Description ─── */
 .desc {
@@ -333,12 +343,12 @@
 .galleryImg {
   object-fit: cover;
   transition: transform 240ms var(--ease);
-}@media (hover: hover) and (pointer: fine) {
-.galleryItem:hover .galleryImg {
-  transform: scale(1.08);
 }
+@media (hover: hover) and (pointer: fine) {
+  .galleryItem:hover .galleryImg {
+    transform: scale(1.05);
+  }
 }
-
 
 /* ─── Menu ─── */
 .menuGrid {
@@ -359,12 +369,12 @@
 .menuImg {
   object-fit: cover;
   transition: transform 300ms var(--ease);
-}@media (hover: hover) and (pointer: fine) {
-.menuItem:hover .menuImg {
-  transform: scale(1.05);
 }
+@media (hover: hover) and (pointer: fine) {
+  .menuItem:hover .menuImg {
+    transform: scale(1.03);
+  }
 }
-
 
 /* ─── Empty ─── */
 .empty {
@@ -420,7 +430,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   animation: fadeIn 200ms var(--ease-out);
 }
 @keyframes fadeIn {
@@ -433,9 +443,10 @@
 }
 .lightboxClose {
   position: absolute;
-  top: 20px;
-  inset-inline-end: 20px;
+  top: calc(env(safe-area-inset-top) + 16px);
+  inset-inline-end: 16px;
   width: 44px;
+  min-width: 44px;
   height: 44px;
   border-radius: 50%;
   background: var(--gold-15);
@@ -502,18 +513,22 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tab,
+  .block,
   .mapBtn,
   .contactItem,
   .galleryImg,
-  .menuImg {
+  .menuImg,
+  .galleryZoom {
     transition: none;
-  }@media (hover: hover) and (pointer: fine) {
-.galleryItem:hover .galleryImg,
-.menuItem:hover .menuImg {
+  }
+
+  .tab:active {
     transform: none;
   }
-}
-
+  .galleryItem:hover .galleryImg,
+  .menuItem:hover .menuImg {
+    transform: none;
+  }
   .lightbox {
     animation: none;
   }
@@ -528,13 +543,14 @@
   color: var(--gold-light);
   border-color: var(--gold-line);
   background: var(--gold-soft);
-}@media (hover: hover) and (pointer: fine) {
-.wrapFeatured .tab:hover:not(.active) {
-  color: var(--gold-light);
-  border-color: var(--gold-line);
-}
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .wrapFeatured .tab:hover:not(.active) {
+    color: var(--gold-light);
+    border-color: var(--gold-line);
+  }
+}
 
 /* ═══════════════════════════════════════════════════════════
    Offers Grid
@@ -720,11 +736,14 @@
   transition: opacity 200ms ease;
   pointer-events: none;
   border-radius: inherit;
-}@media (hover: hover) and (pointer: fine) {
-.galleryItem:hover .galleryZoom {
-  opacity: 1;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .galleryItem:hover .galleryZoom {
+    opacity: 1;
+  }
 }
+
 .galleryItem:focus-visible .galleryZoom {
   opacity: 1;
 }
@@ -747,16 +766,8 @@
   .openNowBadge::before {
     animation: none;
   }
-  .galleryZoom,
-  .tab,
-  .contactItem,
-  .mapBtn,
-  .block {
+  .galleryZoom {
     transition: none;
-  }
-
-  .tab:active {
-    transform: none;
   }
 }
 
