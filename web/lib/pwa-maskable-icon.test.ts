@@ -23,7 +23,7 @@ describe('EAH PWA maskable icon contract', () => {
     expect(maskableIcon).toContain(
       'x="38.4" y="38.4" width="435.2" height="435.2"',
     )
-    expect(maskableIcon.match(/href="data:image\\/png;base64,[A-Za-z0-9+/=]+"/g)).toHaveLength(1)
+    expect(maskableIcon.match(/href="data:image[.]png;base64,[A-Za-z0-9+/=]+"/g)).toHaveLength(1)
     expect(maskableIcon).not.toContain('xlink:href')
   })
 })
