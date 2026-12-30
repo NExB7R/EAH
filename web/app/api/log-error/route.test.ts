@@ -55,6 +55,7 @@ describe('POST /api/log-error persistence acknowledgement', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     headersMock.mockResolvedValue(new Headers({ 'user-agent': 'EAH test browser' }))
+    getUserMock.mockResolvedValue({ data: { user: { id: USER_ID } } })
     createClientMock.mockResolvedValue({
       auth: { getUser: getUserMock },
     })
