@@ -41,9 +41,7 @@ function extractChangedFilePrettierScript() {
 
   return script
     .split('\n')
-    .map((line) =>
-      line.startsWith('          ') ? line.slice(10) : line,
-    )
+    .map((line) => (line.startsWith('          ') ? line.slice(10) : line))
     .join('\n')
     .trimEnd()
 }
