@@ -60,13 +60,15 @@ export default async function MerchantDashboard() {
   if (!business) {
     return (
       <div className={styles.empty}>
-        <span className={styles.emptyIcon}>
+        <span className={styles.emptyIcon} aria-hidden="true">
           <StoreIcon size={48} />
         </span>
         <h1 className={styles.emptyTitle}>لسه مسجلتش نشاط</h1>
         <p className={styles.emptyText}>سجّل نشاطك مجاناً — تطبيقك الخاص على EAH</p>
         <Link href="/merchant/apply" className={styles.emptyCta}>
-          <StoreIcon size={18} />
+          <span aria-hidden="true">
+            <StoreIcon size={18} />
+          </span>
           <span>سجّل نشاطك دلوقتي</span>
         </Link>
       </div>
@@ -98,16 +100,14 @@ export default async function MerchantDashboard() {
   )
   const daysLeft = expiryState.daysLeft ?? 0
 
-  // ═══════════════════════════════════════════════════════════════
-  // Alerts — only show what actually needs attention
-  // ═══════════════════════════════════════════════════════════════
+  // Only show current, actionable notices. Do not infer subscription or publication state.
   const alerts: Alert[] = []
 
   if (!business.is_published) {
     alerts.push({
       key: 'pending',
       title: 'نشاطك تحت المراجعة',
-      description: 'هنراجعه خلال 24 ساعة. اكمل بياناتك عشان يعدي بسرعة.',
+      description: 'تابع بيانات نشاطك واستكمل أي معلومات مطلوبة للمراجعة.',
       href: '/merchant/business',
       Icon: AlertIcon,
       tone: 'orange',
@@ -117,8 +117,8 @@ export default async function MerchantDashboard() {
   if (trial && daysLeft > 0 && daysLeft <= 15) {
     alerts.push({
       key: 'trial',
-      title: `التجربة تنتهي بعد ${daysLeft} يوم`,
-      description: 'رقّي لباقة مدفوعة عشان متفقدش الوصول.',
+      title: daysLeft === 1 ? 'التجربة تنتهي خلال يوم' : 'التجربة تنتهي خلال ' + daysLeft + ' يوم',
+      description: 'راجع حالة باقتك وخيارات الاشتراك قبل انتهاء التجربة.',
       href: '/merchant/subscription',
       Icon: GiftIcon,
       tone: 'gold',
@@ -127,7 +127,7 @@ export default async function MerchantDashboard() {
     alerts.push({
       key: 'expired',
       title: 'الاشتراك انتهى',
-      description: 'جدد اشتراكك عشان تستمر في استقبال الطلبات.',
+      description: 'راجع حالة الاشتراك والميزات المتاحة لنشاطك.',
       href: '/merchant/subscription',
       Icon: CrownGoldIcon,
       tone: 'orange',
@@ -136,128 +136,96 @@ export default async function MerchantDashboard() {
 
   return (
     <div className={styles.wrap}>
-      {/* Hero */}
-      <section className={styles.hero}>
-        <div className={styles.heroGlow} aria-hidden />
+      <section className={styles.hero} aria-label="ملخص النشاط">
+        <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroBody}>
-          <span className={styles.heroIcon}>
+          <span className={styles.heroIcon} aria-hidden="true">
             <StoreIcon size={28} />
           </span>
           <div className={styles.info}>
             <h1 className={styles.name}>{business.name}</h1>
-            <div className={styles.chips}>
-              <span className={`${styles.chip} ${styles[statusBadge.tone]}`}>
-                <StatusIcon size={12} />
+            <div className={styles.chips} aria-label="حالة النشاط وملخصه">
+              <span className={styles.chip + ' ' + styles[statusBadge.tone]}>
+                <span aria-hidden="true">
+                  <StatusIcon size={12} />
+                </span>
                 {statusBadge.label}
               </span>
               {subscription?.plan && (
-                <span className={`${styles.chip} ${styles.gold}`}>
-                  <CrownGoldIcon size={12} />
+                <span className={styles.chip + ' ' + styles.gold}>
+                  <span aria-hidden="true">
+                    <CrownGoldIcon size={12} />
+                  </span>
                   {subscription.plan.name_ar}
                 </span>
               )}
               {business.rating_count > 0 && (
                 <span className={styles.chip}>
-                  <StarIcon size={12} />
+                  <span aria-hidden="true">
+                    <StarIcon size={12} />
+                  </span>
                   {business.rating_avg.toFixed(1)} ({business.rating_count})
                 </span>
               )}
             </div>
           </div>
           {business.is_published ? (
-            <Link href={`/businesses/${business.slug}`} className={styles.viewBtn}>
+            <Link href={'/businesses/' + business.slug} className={styles.viewBtn}>
               <span>شوف صفحتي</span>
-              <ArrowLeftIcon size={14} />
+              <span aria-hidden="true">
+                <ArrowLeftIcon size={14} />
+              </span>
             </Link>
           ) : (
             <span className={styles.viewBtn} aria-label="الصفحة العامة غير متاحة حتى النشر">
-              <AlertIcon size={14} />
+              <span aria-hidden="true">
+                <AlertIcon size={14} />
+              </span>
               <span>قيد المراجعة</span>
             </span>
           )}
         </div>
       </section>
 
-      {/* Alerts */}
       {alerts.length > 0 && (
-        <section>
+        <section aria-labelledby="merchant-alerts-title">
           <header className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>يحتاج انتباهك</h2>
-            <span className={styles.sectionHint}>{alerts.length} مهمة</span>
+            <h2 id="merchant-alerts-title" className={styles.sectionTitle}>
+              يحتاج انتباهك
+            </h2>
+            <span className={styles.sectionHint}>
+              {alerts.length.toLocaleString('ar-EG')} تنبيه
+            </span>
           </header>
           <div className={styles.alertsGrid}>
             {alerts.map(({ key, title, description, href, Icon, tone }) => (
-              <Link key={key} href={href} className={`${styles.alert} ${styles[`alert_${tone}`]}`}>
-                <span className={styles.alertIcon}>
+              <Link key={key} href={href} className={styles.alert + ' ' + styles['alert_' + tone]}>
+                <span className={styles.alertIcon} aria-hidden="true">
                   <Icon size={16} />
                 </span>
-                <div className={styles.alertBody}>
+                <span className={styles.alertBody}>
                   <strong>{title}</strong>
                   <span>{description}</span>
-                </div>
-                <ArrowLeftIcon size={13} className={styles.alertArrow} />
+                </span>
+                <span className={styles.alertArrow} aria-hidden="true">
+                  <ArrowLeftIcon size={13} />
+                </span>
               </Link>
             ))}
           </div>
         </section>
       )}
 
-      {/* KPIs */}
-      <section>
+      <section aria-labelledby="merchant-orders-title">
         <header className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>أداء نشاطك</h2>
-          <span className={styles.sectionHint}>ملخص المشاهدات والنتائج</span>
-        </header>
-        <div className={styles.kpiGrid}>
-          <StatCard
-            icon={EyeIcon}
-            label="مشاهدات اليوم"
-            value={stats.viewsToday}
-            tone="purple"
-          />
-          <StatCard
-            icon={EyeIcon}
-            label="مشاهدات 7 أيام"
-            value={stats.viewsWeek}
-            tone="purple"
-          />
-          <StatCard
-            icon={EyeIcon}
-            label="مشاهدات 30 يومًا"
-            value={stats.viewsMonth}
-            tone="purple"
-          />
-          <StatCard
-            icon={FileTextIcon}
-            label="إجمالي الطلبات"
-            value={stats.ordersTotal}
-            tone="gold"
-          />
-          <StatCard
-            icon={StarIcon}
-            label="عدد التقييمات"
-            value={stats.reviewsCount}
-            tone="teal"
-          />
-        </div>
-      </section>
-
-      {/* Order Flow */}
-      <section>
-        <header className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>تدفق الطلبات</h2>
-          <Link href="/merchant/orders" className={styles.sectionHint}>
-            عرض الكل ←
+          <h2 id="merchant-orders-title" className={styles.sectionTitle}>
+            تدفق الطلبات
+          </h2>
+          <Link href="/merchant/orders" className={styles.sectionHint} aria-label="عرض كل الطلبات">
+            عرض كل الطلبات ←
           </Link>
         </header>
         <div className={styles.kpiGrid}>
-          <StatCard
-            icon={FileTextIcon}
-            label="طلبات النهاردة"
-            value={stats.ordersToday}
-            href="/merchant/orders"
-            tone="purple"
-          />
           <StatCard
             icon={AlertIcon}
             label="معلقة الآن"
@@ -273,34 +241,70 @@ export default async function MerchantDashboard() {
             tone="gold"
           />
           <StatCard
+            icon={FileTextIcon}
+            label="طلبات النهاردة"
+            value={stats.ordersToday}
+            href="/merchant/orders"
+            tone="purple"
+          />
+          <StatCard
             icon={StarIcon}
             label="متوسط التقييم"
             value={orderFlow.avg_rating ?? '—'}
-            hint={orderFlow.rated_count > 0 ? `${orderFlow.rated_count} تقييم` : undefined}
+            hint={orderFlow.rated_count > 0 ? orderFlow.rated_count.toLocaleString('ar-EG') + ' تقييم' : undefined}
             tone="teal"
           />
         </div>
       </section>
 
-      {/* Quick actions */}
-      <section>
+      <section aria-labelledby="merchant-performance-title">
         <header className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>إجراءات سريعة</h2>
+          <h2 id="merchant-performance-title" className={styles.sectionTitle}>
+            أداء نشاطك
+          </h2>
+          <span className={styles.sectionHint}>ملخص المشاهدات والنتائج</span>
         </header>
-        <div className={styles.quickGrid}>
+        <div className={styles.kpiGrid}>
+          <StatCard icon={EyeIcon} label="مشاهدات اليوم" value={stats.viewsToday} tone="purple" />
+          <StatCard icon={EyeIcon} label="مشاهدات 7 أيام" value={stats.viewsWeek} tone="purple" />
+          <StatCard icon={EyeIcon} label="مشاهدات 30 يومًا" value={stats.viewsMonth} tone="purple" />
+          <StatCard
+            icon={FileTextIcon}
+            label="إجمالي الطلبات"
+            value={stats.ordersTotal}
+            tone="gold"
+          />
+          <StatCard
+            icon={StarIcon}
+            label="عدد التقييمات"
+            value={stats.reviewsCount}
+            tone="teal"
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="merchant-shortcuts-title">
+        <header className={styles.sectionHeader}>
+          <h2 id="merchant-shortcuts-title" className={styles.sectionTitle}>
+            إجراءات سريعة
+          </h2>
+        </header>
+        <nav className={styles.quickGrid} aria-label="روابط إدارة النشاط">
           {QUICK_ACTIONS.map(({ href, label, desc, Icon }) => (
             <Link key={href} href={href} className={styles.quickCard}>
-              <span className={styles.quickIcon}>
+              <span className={styles.quickIcon} aria-hidden="true">
                 <Icon size={20} />
               </span>
-              <div className={styles.quickBody}>
+              <span className={styles.quickBody}>
                 <span className={styles.quickLabel}>{label}</span>
                 <span className={styles.quickDesc}>{desc}</span>
-              </div>
-              <ArrowLeftIcon size={13} className={styles.quickArrow} />
+              </span>
+              <span className={styles.quickArrow} aria-hidden="true">
+                <ArrowLeftIcon size={13} />
+              </span>
             </Link>
           ))}
-        </div>
+        </nav>
       </section>
     </div>
   )

@@ -137,3 +137,13 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+## 2026-12-30 — Prioritize merchant dashboard order operations
+
+- Started feature/ux-merchant-dashboard-2027 from the verified develop baseline 4d581da75279d1f7b07e12cfe52b10e42d4216b7.
+- Reordered the merchant dashboard so pending/active/today order operations appear before view and engagement analytics, aligning the operational workspace with today's work.
+- Added explicit section naming and a named navigation landmark for the existing merchant shortcuts. Decorative icons are hidden from assistive technology without changing the shared icon component contract.
+- Improved the trial-expiry copy for the one-day case and localized the visible notification count and rating count.
+- Preserved all route destinations, existing data access, publication state, subscription calculation, ownership checks, order eligibility and server actions. No schema, database, Auth, Storage, permissions, secrets, deployment, DNS, billing or provider settings changed.
+- Added focused dashboard tests for order-priority hierarchy, shortcut navigation, and the no-owned-business registration state.
+- Exact-head CI and authenticated/physical-device visual review remain pending.
