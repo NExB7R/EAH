@@ -18,19 +18,10 @@
   transition: color 200ms ease, background 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease, opacity 200ms ease;
 }
 
-.item:hover {
-  background: var(--purple-2-08);
-  border-color: var(--purple-2-25);
-}
-
 /* ─── Primary branch (gold) ─── */
 .item.primary {
   background: linear-gradient(135deg, var(--gold-08), rgba(232, 199, 154, 0.03));
   border-color: var(--gold-30);
-}
-
-.item.primary:hover {
-  border-color: var(--gold-50);
 }
 
 /* ─── Closest branch (teal) ─── */
@@ -39,8 +30,20 @@
   border-color: var(--teal-32);
 }
 
-.item.closest:hover {
-  border-color: rgba(85, 231, 209, 0.5);
+/* Hover feedback is reserved for devices that actually have a fine pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: var(--purple-2-08);
+    border-color: var(--purple-2-25);
+  }
+
+  .item.primary:hover {
+    border-color: var(--gold-50);
+  }
+
+  .item.closest:hover {
+    border-color: rgba(85, 231, 209, 0.5);
+  }
 }
 
 /* ─── Icon ─── */
@@ -79,6 +82,7 @@
 
 .head {
   display: flex;
+  min-width: 0;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
@@ -87,6 +91,8 @@
 
 .name {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;

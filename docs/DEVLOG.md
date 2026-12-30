@@ -137,3 +137,14 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+
+## 2026-12-30 — Public activity detail interaction refinement
+
+- Extended the second EAH 2027 experience slice beyond the activity identity header into tabs, map/contact actions, branch cards, review summaries and review actions.
+- Confined hover-only visual feedback to fine-pointer devices so touch users do not retain sticky hover states.
+- Set key tab, contact, map, image-close and reply controls to a 44px minimum target; retained existing routes, action handlers, review eligibility and permissions.
+- Reduced review-distribution progress motion from 400ms to 200ms and completed reduced-motion coverage for the affected feedback surfaces.
+- Improved long Arabic name/comment wrapping, safe-area placement for the image lightbox, and visible keyboard focus on reply controls.
+- Added `business-detail-interactions.test.ts` to guard responsive, touch, target-size and reduced-motion contracts.
+- No data, authorization, database, Auth, Storage, provider, deployment or hosting behavior changed. Browser runtime and physical-device acceptance remain separate verification gates.

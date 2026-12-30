@@ -10,6 +10,8 @@
   top: calc(80px + env(safe-area-inset-top));
   z-index: 40;
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   gap: 6px;
   padding: 6px;
   border-radius: var(--radius-14);
@@ -21,6 +23,8 @@
 .tab {
   flex: 1;
   display: inline-flex;
+  min-width: 0;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -39,8 +43,10 @@
     border-color var(--motion-fast) var(--ease);
 }
 
-.tab:hover {
-  color: var(--purple-light);
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--purple-light);
+  }
 }
 
 .tab:focus-visible,
@@ -102,8 +108,10 @@
   transition: border-color 200ms ease;
 }
 
-.block:hover {
-  border-color: var(--purple-2-22);
+@media (hover: hover) and (pointer: fine) {
+  .block:hover {
+    border-color: var(--purple-2-22);
+  }
 }
 
 .blockTitle {
@@ -128,6 +136,8 @@
 }
 .contactItem {
   display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
   align-items: center;
   gap: 7px;
   padding: 9px 14px;
@@ -145,15 +155,19 @@
   font-variant-numeric: tabular-nums;
   direction: ltr;
 }
-.contactItem:hover {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .contactItem:hover {
+    transform: translateY(-1px);
+  }
 }
 .contactFacebook {
   color: var(--purple-light);
   border-color: var(--purple-line);
 }
-.contactFacebook:hover {
-  border-color: var(--purple-light);
+@media (hover: hover) and (pointer: fine) {
+  .contactFacebook:hover {
+    border-color: var(--purple-light);
+  }
 }
 
 /* ─── Hours ─── */
@@ -223,6 +237,9 @@
 }
 .mapBtn {
   display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 9px 16px;
@@ -236,9 +253,11 @@
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.mapBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--glow-purple-md);
+@media (hover: hover) and (pointer: fine) {
+  .mapBtn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--glow-purple-md);
+  }
 }
 
 /* ─── Description ─── */
@@ -321,8 +340,10 @@
   object-fit: cover;
   transition: transform 240ms var(--ease);
 }
-.galleryItem:hover .galleryImg {
-  transform: scale(1.08);
+@media (hover: hover) and (pointer: fine) {
+  .galleryItem:hover .galleryImg {
+    transform: scale(1.05);
+  }
 }
 
 /* ─── Menu ─── */
@@ -345,8 +366,10 @@
   object-fit: cover;
   transition: transform 300ms var(--ease);
 }
-.menuItem:hover .menuImg {
-  transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .menuItem:hover .menuImg {
+    transform: scale(1.03);
+  }
 }
 
 /* ─── Empty ─── */
@@ -403,7 +426,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   animation: fadeIn 200ms var(--ease-out);
 }
 @keyframes fadeIn {
@@ -416,9 +439,10 @@
 }
 .lightboxClose {
   position: absolute;
-  top: 20px;
-  inset-inline-end: 20px;
+  top: calc(env(safe-area-inset-top) + 16px);
+  inset-inline-end: 16px;
   width: 44px;
+  min-width: 44px;
   height: 44px;
   border-radius: 50%;
   background: var(--gold-15);
@@ -485,6 +509,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tab,
+  .block,
   .mapBtn,
   .contactItem,
   .galleryImg,
@@ -511,9 +536,11 @@
   background: var(--gold-soft);
 }
 
-.wrapFeatured .tab:hover:not(.active) {
-  color: var(--gold-light);
-  border-color: var(--gold-line);
+@media (hover: hover) and (pointer: fine) {
+  .wrapFeatured .tab:hover:not(.active) {
+    color: var(--gold-light);
+    border-color: var(--gold-line);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
