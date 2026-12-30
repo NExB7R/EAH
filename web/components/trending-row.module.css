@@ -71,15 +71,14 @@
   border: 1px solid rgba(253, 186, 116, 0.32);
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   flex-shrink: 0;
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .viewAll:hover {
   background: rgba(253, 186, 116, 0.18);
   border-color: #fdba74;
   transform: translateY(-1px);
   box-shadow: 0 0 14px rgba(253, 186, 116, 0.4);
 }
-}
-
 
 .neonLine {
   height: 1px;
@@ -155,4 +154,8 @@
   }
 }
 
-
+@media (prefers-reduced-motion: reduce) {
+  .viewAll {
+    transition: none;
+  }
+}
