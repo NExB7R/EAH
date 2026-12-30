@@ -76,7 +76,6 @@ export default async function AdminModerationPage({
   const q = (params.q ?? '').trim().toLowerCase()
 
   const badges = await getAdminBadges()
-  const reviewsCount = tab === 'reviews' ? (await getReviews()).length : badges.flaggedReviews
 
   // ─── Tab: Reviews (default) ───
   if (tab === 'reviews') {
@@ -152,7 +151,7 @@ export default async function AdminModerationPage({
     <div>
       <AccountPageHeader title="المراجعة والأمان" description="كشف التلاعب والاحتيال" />
       <ModerationTabs
-        reviewsCount={reviewsCount}
+        reviewsCount={badges.flaggedReviews}
         reportsCount={badges.openReports}
         fraudCount={badges.flaggedReviews}
       />

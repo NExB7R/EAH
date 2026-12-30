@@ -62,13 +62,14 @@ export default function ModerationFilters() {
         })}
       </nav>
 
-      <div className={styles.searchWrap}>
+      <div className={styles.searchWrap} role="search">
         <SearchIcon size={16} className={styles.searchIcon} />
         <input
           type="text"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="ابحث بالتعليق، اسم النشاط، أو اسم المستخدم..."
+          aria-label="البحث في التقييمات بالتعليق أو اسم النشاط أو اسم المستخدم"
           className={styles.searchInput}
           dir="rtl"
         />

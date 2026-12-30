@@ -137,3 +137,12 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+
+## 2026-12-30 — Admin moderation review workflow refinement
+
+- Removed the duplicate review/profile read on the default moderation tab so the review queue is loaded once per page render.
+- Made review records semantic and accessible: named rating, announced server errors, busy state, linked rejection reason, semantic time, and clear action group labels.
+- Improved review/comment wrapping and responsive author/activity header layout.
+- Raised approval, rejection, delete, filter, search and clear controls to at least 44px; added keyboard focus and fine-pointer-only hover behavior.
+- Preserved admin review authorization, approval/rejection/delete actions, reason validation, notification, audit and cache revalidation. Reports and Fraud data paths remain unchanged. No database schema/write, roles, permissions, provider, hosting or deployment changes.
