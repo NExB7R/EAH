@@ -52,7 +52,8 @@ export default function Logo({
       {image}
       {isCompact && (
         <span className={styles.compactWord} aria-hidden="true">
-          EAH
+          <b>EAH</b>
+          <small>اللى نفسك فيه؟</small>
         </span>
       )}
     </>

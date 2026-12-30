@@ -153,3 +153,42 @@
     transform: none;
   }
 }
+
+/* اللوجو الصغير: المصباح بس، والاسم والسلوجان يطلعوا منه عند اللمس */
+.compact .compactWord {
+  display: flex;
+  flex-direction: column;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-12px);
+  transition:
+    max-width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.4s,
+    transform 0.55s;
+}
+
+.compactWord small {
+  font-size: 0.58rem;
+  color: var(--text-primary);
+  direction: rtl;
+}
+
+.compact:hover .compactWord,
+.compact:focus-within .compactWord,
+:global(a:hover) > .compact .compactWord,
+:global(a:focus-visible) > .compact .compactWord,
+:global(button:focus-visible) > .compact .compactWord {
+  max-width: 110px;
+  opacity: 1;
+  transform: none;
+}
+
+.compact:hover .lampMark {
+  transform: rotate(-10deg) scale(1.1);
+}
+
+.lampMark {
+  transition: transform 0.35s;
+}
