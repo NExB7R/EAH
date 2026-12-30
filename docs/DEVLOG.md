@@ -162,3 +162,12 @@
 - PR #181 head `3860f87` updates the stale hero motion assertion to enforce the approved single 280ms opacity/transform entrance only under `prefers-reduced-motion: no-preference`. Quality Gate, CodeQL and Public UI Smoke were still running when this note was prepared; do not mark the PR ready until exact-head checks and visual review complete.
 - Generated an external onboarding tracker with 28 public-source leads across restaurants, cafes, retail, pharmacies and delivery. These are prospects only: 0 contacted, 0 owner approvals, 0 verified contact/address records, 0 photo permissions and 0 EAH records created. No data has been imported to Production or QA.
 - No Production/QA SQL writes, DDL, DML, migrations, grants, fixture creation, secrets, provider settings, billing, DNS, deployment or branch protection changes occurred.
+
+
+## Follow-up exact-head CI verification — 30 December 2026
+
+- PR #181 head `3860f87a46abeacd757881ce2556cdb775ba8ceb`: Quality Gate SUCCESS; 154 test files / 891 tests PASS; TypeScript, ESLint, Prettier changed-file check, Stylelint, Webpack build, QA offline guards, read-only SQL/RLS scanner regressions, npm production audit, Knip and jscpd all succeeded.
+- PR #181 Public UI Smoke (public routes and responsive shell without Supabase), CodeQL, Full Git History Secret Scan and Invariants all SUCCESS. Database security tests and RLS/pgTAP remain SKIPPED because QA is not enabled for those jobs.
+- The Vercel project has zero Preview deployments for `feature/ux-cinematic-system-2027`; no visual review or physical-phone acceptance can be claimed.
+- PR #180 head `c2031d376be508eb05ee78eb8778ae71618daca2` remains green on Quality Gate, CodeQL and Invariants. No manual restore was run.
+- No PR was merged. No deployment, database mutation, load test or provider setting change occurred.
