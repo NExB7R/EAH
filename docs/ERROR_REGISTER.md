@@ -2811,3 +2811,17 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Prevention:** keep the static verifier's branch expectation synchronized with the workflow's manual QA dispatch condition; retain all four confirmations, the dedicated `eah-qa-ddl` environment and the repository-level disabled-by-default gate.
 
 **Status: CLOSED — source/CI verified. Database/RLS runtime remains NOT VERIFIED.**
+
+## PWA-MASKABLE-ICON-TEST-DATA-URI-01 — 2026-12-31 — CLOSED — TEST REGRESSION FIXED / EXACT-HEAD CI VERIFIED
+
+**Priority:** P3 — test-only assertion defect. **Affected scope:** `web/lib/pwa-maskable-icon.test.ts`, PR #190. **Source checkpoint:** `f40892248fda8901dad498b83ba0aabc911caabf`.
+
+- **Symptom:** the first complete Quality Gate run for the new maskable-icon regression test failed one Vitest assertion. The test attempted to extract the embedded PNG using `/data:image[.]png/`; the square-bracket expression matches a literal period, while the correct MIME separator is a slash. The extraction therefore returned `undefined`.
+- **Root cause:** incorrect regular-expression delimiter in the new test. The approved PNG and the generated SVG data URI were intact; the failure was in the test's parser, not in the application icon or user-facing runtime.
+- **Fix:** replaced the fragile regex extraction with deterministic string splitting at the exact `href="data:image/png;base64,` prefix, then compared the complete embedded Base64 payload with the original `icon-512.png` bytes. No artwork, manifest purpose, or runtime behavior was changed by this test-only correction.
+- **Verification:** on exact source SHA `f40892248fda8901dad498b83ba0aabc911caabf`, Quality Gate [52862079683](https://github.com/NExB7R/EAH/actions/runs/52862079683) **SUCCESS** with **155 test files / 894 tests PASS**, including the two maskable-icon contract tests; webpack build, TypeScript, ESLint, changed-file formatting, Stylelint, QA offline guards, production-only dependency audit, Knip and jscpd all passed. CodeQL [52862079554](https://github.com/NExB7R/EAH/actions/runs/52862079554), Invariants [52862079541](https://github.com/NExB7R/EAH/actions/runs/52862079541), Full Git History Secret Scan [52862079563](https://github.com/NExB7R/EAH/actions/runs/52862079563), and Public UI Smoke [52862079619](https://github.com/NExB7R/EAH/actions/runs/52862079619) all **SUCCESS**; public smoke was **24/24**.
+- **Verification boundary:** RLS/pgTAP and the database-security companion were **SKIPPED / NOT RUN** because QA restore/baseline remain unverified. Public UI Smoke is a no-database public-route check; it does not establish authenticated-role behavior, installed-PWA launcher rendering, or physical-device visual acceptance. The full-repository Prettier backlog is informational and was measured at 450 files on this run.
+- **Safety:** no database, SQL/migration, Auth/Storage, secrets, hosting/deployment, billing, DNS or branch-protection setting changed. No test account or persisted QA data was created.
+- **Prevention:** keep the regression test comparing the embedded image payload to the original asset byte-for-byte; prefer delimiter-based extraction where a regex adds no value.
+
+**Status: CLOSED — test-only correction and source CI verified. Independent review and installed-device visual acceptance remain separate PR gates.**
