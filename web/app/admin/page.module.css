@@ -775,3 +775,87 @@
     display: none;
   }
 }
+
+/* الموبايل هو التحكم الأساسي: المهم فوق، والأدوات على بعد لمسة */
+@media (max-width: 760px) {
+  .wrap {
+    gap: 16px;
+  }
+
+  .wrap > * {
+    order: 5;
+  }
+
+  .colSide .quickGroups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wrap > .welcome {
+    order: 0;
+    padding: 14px;
+  }
+
+  .wrap > .prioritySection {
+    order: 1;
+  }
+
+  .wrap > section[aria-labelledby='admin-overview-title'] {
+    order: 3;
+  }
+
+  .wrap > section[aria-labelledby='admin-orders-title'] {
+    order: 4;
+  }
+
+  .welcomeSub,
+  .sectionDesc,
+  .sectionEyebrow,
+  .quickDesc,
+  .quickArrow {
+    display: none;
+  }
+
+  .welcomeTitle {
+    font-size: 1.35rem;
+  }
+
+  .welcomeActions {
+    flex-direction: row;
+  }
+
+  .twoCol,
+  .colMain,
+  .colSide {
+    display: contents;
+  }
+
+  .colSide > * {
+    order: 2;
+  }
+
+  .colMain > * {
+    order: 6;
+  }
+
+  .kpiGrid,
+  .orderGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .quickGroups .quickList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .quickList .quickLink {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 84px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+}

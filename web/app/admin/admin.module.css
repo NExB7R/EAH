@@ -71,3 +71,10 @@
     align-items: start;
   }
 }
+
+/* على الموبايل الشريط العلوي كفاية، من غير لوجو تاني */
+@media (max-width: 760px) {
+  .mobileHeader {
+    display: none;
+  }
+}
