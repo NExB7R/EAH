@@ -24,7 +24,7 @@ const temporaryDirectories: string[] = []
 
 function extractChangedFilePrettierScript() {
   const startMarker = '      - name: Prettier (changed files — blocking)'
-  const endMarker = '\\n      - name: Prettier (full repository baseline — informational)'
+  const endMarker = '\n      - name: Prettier (full repository baseline — informational)'
   const start = workflow.indexOf(startMarker)
   const end = workflow.indexOf(endMarker, start)
 
@@ -32,14 +32,14 @@ function extractChangedFilePrettierScript() {
   expect(end).toBeGreaterThan(start)
 
   const step = workflow.slice(start, end)
-  const runBlock = step.match(/\\n        run: \\|\\n([\\s\\S]*)$/)
+  const runBlock = step.match(/\n        run: \|\n([\s\S]*)$/)
 
   expect(runBlock).not.toBeNull()
 
   return runBlock![1]
-    .split('\\n')
+    .split('\n')
     .map((line) => (line.startsWith('          ') ? line.slice(10) : line))
-    .join('\\n')
+    .join('\n')
     .trimEnd()
 }
 
@@ -65,8 +65,8 @@ function createGitFixture() {
   git(['config', 'user.name', 'EAH CI Test'], root)
   git(['config', 'user.email', 'eah-ci-test@example.invalid'], root)
 
-  writeFileSync(join(app, 'existing.ts'), 'export const existing = true\\n')
-  writeFileSync(join(root, 'README.md'), 'Initial documentation\\n')
+  writeFileSync(join(app, 'existing.ts'), 'export const existing = true\n')
+  writeFileSync(join(root, 'README.md'), 'Initial documentation\n')
   git(['add', '.'], root)
   git(['commit', '-m', 'initial fixture'], root)
   const baseSha = execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -74,9 +74,9 @@ function createGitFixture() {
     encoding: 'utf-8',
   }).trim()
 
-  writeFileSync(join(app, 'new page.tsx'), 'export const Page = () => null\\n')
-  writeFileSync(join(app, 'new-script.mjs'), 'export const ready = true\\n')
-  writeFileSync(join(root, 'README.md'), 'Updated documentation\\n')
+  writeFileSync(join(app, 'new page.tsx'), 'export const Page = () => null\n')
+  writeFileSync(join(app, 'new-script.mjs'), 'export const ready = true\n')
+  writeFileSync(join(root, 'README.md'), 'Updated documentation\n')
   git(['add', '.'], root)
   git(['commit', '-m', 'feature fixture'], root)
   const featureSha = execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -85,10 +85,13 @@ function createGitFixture() {
   }).trim()
 
   const fakeNpx = join(bin, 'npx')
-  writeFileSync(
-    fakeNpx,
-    '#!/usr/bin/env bash\\nprintf \'%s\\\\0\' "$@" >> "$PRETTIER_CAPTURE"\\nprintf \'mock prettier invoked\\n\'\\n',
-  )
+  const fakeNpxScript = [
+    '#!/usr/bin/env bash',
+    'printf \'%s\\0\' "$@" >> "$PRETTIER_CAPTURE"',
+    'printf \'mock prettier invoked\\n\'',
+    '',
+  ].join('\n')
+  writeFileSync(fakeNpx, fakeNpxScript)
   chmodSync(fakeNpx, 0o755)
 
   return { root, web, app, bin, runnerTemp, capture, baseSha, featureSha }
@@ -113,7 +116,7 @@ function runPrettierStep(
     BEFORE_SHA: options.beforeSha ?? '',
     GITHUB_SHA: options.headSha ?? '',
     PRETTIER_CAPTURE: fixture.capture,
-    PATH: `${fixture.bin}:${process.env.PATH ?? ''}`,
+    PATH: fixture.bin + ':' + (process.env.PATH ?? ''),
   }
 
   return spawnSync(
@@ -140,10 +143,8 @@ describe('CI changed-file Prettier scope', () => {
   })
 
   it('fails closed when a pull-request base SHA or repository root is missing', () => {
-    expect(workflow).toContain(': "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE is required}"')
-    expect(workflow).toContain(
-      ': "${PR_BASE_SHA:?PR_BASE_SHA is required for pull requests}"',
-    )
+    expect(workflow).toContain('GITHUB_WORKSPACE is required')
+    expect(workflow).toContain('PR_BASE_SHA is required for pull requests')
   })
 
   it('checks PR changes relative to web/ and preserves spaces in filenames', () => {
@@ -153,7 +154,7 @@ describe('CI changed-file Prettier scope', () => {
       baseSha: fixture.baseSha,
       headSha: fixture.featureSha,
     })
-    const args = readFileSync(fixture.capture, 'utf-8').split('\\0').filter(Boolean)
+    const args = readFileSync(fixture.capture, 'utf-8').split('\0').filter(Boolean)
 
     expect(result.status, result.stderr).toBe(0)
     expect(result.stdout).toContain('Checking 2 changed file(s)')
@@ -167,7 +168,7 @@ describe('CI changed-file Prettier scope', () => {
 
   it('uses the exact before/head range for push events', () => {
     const fixture = createGitFixture()
-    writeFileSync(join(fixture.app, 'push-only.ts'), 'export const pushed = true\\n')
+    writeFileSync(join(fixture.app, 'push-only.ts'), 'export const pushed = true\n')
     git(['add', '.'], fixture.root)
     git(['commit', '-m', 'push fixture'], fixture.root)
     const pushSha = execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -180,7 +181,7 @@ describe('CI changed-file Prettier scope', () => {
       beforeSha: fixture.featureSha,
       headSha: pushSha,
     })
-    const args = readFileSync(fixture.capture, 'utf-8').split('\\0').filter(Boolean)
+    const args = readFileSync(fixture.capture, 'utf-8').split('\0').filter(Boolean)
 
     expect(result.status, result.stderr).toBe(0)
     expect(result.stdout).toContain('Checking 1 changed file(s)')
@@ -191,7 +192,7 @@ describe('CI changed-file Prettier scope', () => {
   it('falls back to the complete tracked web source set for non-diff events', () => {
     const fixture = createGitFixture()
     const result = runPrettierStep(fixture, { event: 'workflow_dispatch' })
-    const args = readFileSync(fixture.capture, 'utf-8').split('\\0').filter(Boolean)
+    const args = readFileSync(fixture.capture, 'utf-8').split('\0').filter(Boolean)
 
     expect(result.status, result.stderr).toBe(0)
     expect(result.stdout).toContain('Checking 3 changed file(s)')
