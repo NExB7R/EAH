@@ -92,15 +92,15 @@ Never use Production as QA; never create synthetic persistent accounts/activitie
 
 EAH is an Egyptian local discovery and marketing platform starting from Shebin El-Qanater and nearby villages. Public marketing launch is still pending, but the owner confirms Production is already used with real users; its existing data must be preserved as live operational data. It is Arabic-first, RTL, mobile-first and covers local activities beyond restaurants.
 
-The only registered user roles and display names are:
+The authenticated role labels used in the product are:
 
 | Display name | Stored role |
 |---|---|
-| الأدمن | super_admin |
-| البايع | merchant |
-| المشتري | customer |
+| الإدارة | super_admin |
+| صاحب النشاط | merchant |
+| المستخدم | customer |
 
-A visitor is an access state, not a fourth role. Activity ownership, account standing, verification, subscription, publication and order eligibility are separate facts. Admin-created activities may be ownerless; linking an existing account is optional.
+`الزائر` is an access state, not a stored role. A person may use EAH as `المستخدم` and also be `صاحب النشاط`; business ownership, account standing, verification, subscription, publication and order eligibility remain separate facts. Admin-created activities may be ownerless, and linking an existing account is optional. Keep the stored role values and permission checks unchanged unless a separately reviewed technical change requires otherwise.
 
 ## 2. Latest verified source and CI snapshot
 
