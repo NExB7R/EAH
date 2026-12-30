@@ -43,7 +43,10 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
   }, [pending, resetAll])
 
   const closeHandlerRef = useRef(handleClose)
-  closeHandlerRef.current = handleClose
+
+  useEffect(() => {
+    closeHandlerRef.current = handleClose
+  }, [handleClose])
 
   useEffect(() => {
     if (!open) {
