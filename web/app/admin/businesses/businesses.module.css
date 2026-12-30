@@ -1909,3 +1909,37 @@
     transition: none;
   }
 }
+
+
+.backLink,
+.emptyCtaBtn,
+.moreBtn,
+.moreItem,
+.completenessBadge {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.moreItem {
+  width: 100%;
+}
+
+.backLink:focus-visible,
+.emptyCtaBtn:focus-visible,
+.moreBtn:focus-visible,
+.moreItem:focus-visible,
+.completenessBadge:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .moreMenu {
+    min-width: min(240px, calc(100vw - 32px));
+  }
+
+  .moreItem {
+    min-height: 44px;
+  }
+}

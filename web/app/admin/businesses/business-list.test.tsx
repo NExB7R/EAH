@@ -55,14 +55,18 @@ describe('admin business bulk selection', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'تحديد نشاط أول' }))
 
     expect(screen.getByRole('region', { name: 'إجراءات الأنشطة المحددة' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('نشاط محدد')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `${new Intl.NumberFormat('ar-EG').format(1)} نشاط محدد`,
+    )
     expect(screen.getByRole('button', { name: 'تحديد كل الأنشطة' })).toHaveAttribute(
       'aria-pressed',
       'false',
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'تحديد كل الأنشطة' }))
-    expect(screen.getByRole('status')).toHaveTextContent('نشاط محدد')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `${new Intl.NumberFormat('ar-EG').format(2)} نشاط محدد`,
+    )
     expect(screen.getByRole('button', { name: 'إلغاء تحديد كل الأنشطة' })).toHaveAttribute(
       'aria-pressed',
       'true',
