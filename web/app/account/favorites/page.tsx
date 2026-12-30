@@ -15,7 +15,10 @@ export default async function FavoritesPage() {
 
   return (
     <div>
-      <AccountPageHeader title="المفضلات" description={`${favorites.length} نشاط محفوظ`} />
+      <AccountPageHeader
+        title="المفضلات"
+        description={`${favorites.length.toLocaleString('ar-EG')} نشاط محفوظ`}
+      />
       {favorites.length === 0 ? (
         <EmptyState
           Icon={CrownGoldIcon}
@@ -26,11 +29,13 @@ export default async function FavoritesPage() {
           variant="warning"
         />
       ) : (
-        <div className={styles.grid}>
+        <ul className={styles.grid} aria-label="الأنشطة المحفوظة">
           {favorites.map((f) => (
-            <BusinessCard key={f.id} business={f.business as never} tone="gold" />
+            <li key={f.id} className={styles.gridItem}>
+              <BusinessCard business={f.business as never} tone="gold" />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )

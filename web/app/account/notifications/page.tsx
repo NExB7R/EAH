@@ -17,13 +17,19 @@ export default async function NotificationsPage() {
     getNotifications(session.userId),
     isFeatureEnabled('push_enabled'),
   ])
+  const unreadCount = notifications.filter((notification) => !notification.read_at).length
+  const notificationCountLabel = notifications.length.toLocaleString('ar-EG')
+  const unreadCountLabel = unreadCount.toLocaleString('ar-EG')
 
   return (
     <div>
-      <AccountPageHeader title="الإشعارات" description={`${notifications.length} إشعار`} />
+      <AccountPageHeader
+        title="الإشعارات"
+        description={`عدد الإشعارات: ${notificationCountLabel} · غير المقروء: ${unreadCountLabel}`}
+      />
 
       {pushOn && (
-        <div style={{ marginBottom: 20 }}>
+        <div className={styles.pushToggleWrap}>
           <PushToggle />
         </div>
       )}
@@ -41,7 +47,8 @@ export default async function NotificationsPage() {
       ) : (
         <ul className={styles.list}>
           {notifications.map((n) => {
-            const date = new Date(n.created_at).toLocaleDateString('en-US', {
+            const notificationDate = new Date(n.created_at)
+            const date = notificationDate.toLocaleDateString('ar-EG', {
               year: 'numeric',
               month: 'short',
               day: 'numeric',
@@ -52,31 +59,39 @@ export default async function NotificationsPage() {
 
             const inner = isAnnouncement ? (
               <>
-                {unread && <span className={styles.announcementDot} aria-hidden />}
-                <span className={styles.announcementIcon}>
+                {unread && <span className={styles.announcementDot} aria-hidden="true" />}
+                <span className={styles.announcementIcon} aria-hidden="true">
                   <CrownGoldIcon size={22} />
                 </span>
                 <div className={styles.body}>
                   <span className={styles.announcementBadge}>
-                    <CrownGoldIcon size={10} />
+                    <CrownGoldIcon size={10} aria-hidden="true" />
                     من إدارة EAH
                   </span>
                   <h3 className={styles.announcementTitle}>{n.title}</h3>
                   {n.body && <p className={styles.announcementDesc}>{n.body}</p>}
                   <div className={styles.announcementFooter}>
                     <span className={styles.announcementAuthor}>NourEldin B7R</span>
-                    <span className={styles.announcementSep}>·</span>
-                    <span className={styles.date}>{date}</span>
+                    <span className={styles.announcementSep} aria-hidden="true">·</span>
+                    <time className={styles.date} dateTime={n.created_at}>{date}</time>
+                    <span className={unread ? styles.unreadLabel : styles.readLabel}>
+                      {unread ? 'غير مقروء' : 'مقروء'}
+                    </span>
                   </div>
                 </div>
               </>
             ) : (
               <>
-                {unread && <span className={styles.dot} aria-hidden />}
+                {unread && <span className={styles.dot} aria-hidden="true" />}
                 <div className={styles.body}>
                   <h3 className={styles.title}>{n.title}</h3>
                   {n.body && <p className={styles.desc}>{n.body}</p>}
-                  <span className={styles.date}>{date}</span>
+                  <div className={styles.metaLine}>
+                    <time className={styles.date} dateTime={n.created_at}>{date}</time>
+                    <span className={unread ? styles.unreadLabel : styles.readLabel}>
+                      {unread ? 'غير مقروء' : 'مقروء'}
+                    </span>
+                  </div>
                 </div>
               </>
             )
@@ -84,11 +99,11 @@ export default async function NotificationsPage() {
             return (
               <li key={n.id} className={styles.item}>
                 {n.deep_link ? (
-                  <Link href={n.deep_link} className={cls}>
+                  <Link href={n.deep_link} className={cls} aria-label={`إشعار ${unread ? 'غير مقروء' : 'مقروء'}: ${n.title}`}>
                     {inner}
                   </Link>
                 ) : (
-                  <div className={cls}>{inner}</div>
+                  <article className={cls}>{inner}</article>
                 )}
               </li>
             )

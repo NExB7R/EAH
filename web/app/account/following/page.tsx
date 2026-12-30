@@ -15,7 +15,10 @@ export default async function FollowingPage() {
 
   return (
     <div>
-      <AccountPageHeader title="المتابعات" description={`${following.length} نشاط بتتابعه`} />
+      <AccountPageHeader
+        title="المتابعات"
+        description={`${following.length.toLocaleString('ar-EG')} نشاط بتتابعه`}
+      />
       {following.length === 0 ? (
         <EmptyState
           Icon={StoreIcon}
@@ -26,11 +29,13 @@ export default async function FollowingPage() {
           variant="info"
         />
       ) : (
-        <div className={styles.grid}>
+        <ul className={styles.grid} aria-label="الأنشطة التي تتابعها">
           {following.map((f) => (
-            <BusinessCard key={f.id} business={f.business as never} tone="purple" />
+            <li key={f.id} className={styles.gridItem}>
+              <BusinessCard business={f.business as never} tone="purple" />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )
