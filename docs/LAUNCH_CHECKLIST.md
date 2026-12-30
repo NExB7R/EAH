@@ -1,6 +1,6 @@
 # Current release status — 30 December 2026 (Cairo)
 
-**PUBLIC MARKETING LAUNCH: NO-GO.** Production already contains real-user/business data. This checklist does not authorize cleanup, migrations, database writes, deployment, or deletion of existing records.
+**PUBLIC MARKETING LAUNCH: NO-GO.** Production and QA each retain an Auth account/profile/role record. A 30 December aggregate-only recheck found 0 business, branch, location, offer, order-request, chat, message and review rows in both projects. Preserve every existing record; the checks did not identify the account or establish whether it is an owner/test account. This checklist does not authorize cleanup, migrations, database writes, deployment, or deletion.
 
 ## Verified remote branch state
 
@@ -13,22 +13,23 @@
 
 ## Current P0 database and security gates
 
-- Production npmpiivmdksdirrumbmt contains live data. A read-only audit confirmed 50 published QA/demo-named business rows are readable through the direct public Data API path due to column-level grants and a policy missing slug exclusions. Do not delete, unpublish or mutate them. Source remediation exists but is not in the Production ledger; see [issue #128](https://github.com/NExB7R/EAH/issues/128).
-- Production ledger has 104 recorded migrations; ten source migrations remain unrecorded. Review and validate each on QA first; no Production SQL/migration is authorized.
-- Production advisors currently report 5 anon and 43 authenticated SECURITY DEFINER warnings, 9 RLS-enabled/no-policy informational findings, and leaked-password protection disabled; browser-role ACL findings remain tracked in [issue #162](https://github.com/NExB7R/EAH/issues/162).
-- QA qtuiklyvlboazwcgyvoz is ACTIVE_HEALTHY and contains application tables, but its migration ledger is empty; manifest is NOT_READY, remote PostgreSQL 17 restore is NOT_VERIFIED, and ACL review is incomplete. Do not run QA DDL/migrations/RLS/pgTAP or fixture setup until restore and canonical baseline are verified. See [issues #124](https://github.com/NExB7R/EAH/issues/124) and [#158](https://github.com/NExB7R/EAH/issues/158).
+- **Fresh parent-business recheck (30 Dec, aggregate/catalog only):** `public.businesses` has 0 rows. The live `businesses_public_select` policy now matches the intended `TO anon` shape and excludes `demo-%`, `qa-test-%` and `eah-qa-test-%`; table-level SELECT is false for both browser roles, while column-level SELECT remains on 41 anon and 57 authenticated columns. The matching source migration `20261211120000` is still absent from the Production migration ledger, so this is an observed live-policy state, not proven migration lineage. Keep [issue #128](https://github.com/NExB7R/EAH/issues/128) open until source, grants and ledger are reconciled. No row values were read.
+- Production migration inventory currently returns 114 applied entries through `20261227022707`; ten relevant timestamped source migrations remain unrecorded, including `20261211120000` (businesses) and `20261211121000` (branch/location boundary). The live policy state and migration ledger therefore require reconciliation. Review every missing source migration on restored isolated QA first; no Production SQL/migration is authorized.
+- Production advisors currently report 5 anon and 43 authenticated SECURITY DEFINER execution warnings, 114 multiple-permissive-policy warnings, and leaked-password protection disabled. A fresh catalog sweep still finds anon MAINTAIN on 75 public tables and authenticated MAINTAIN on 77; both roles retain TRUNCATE and TRIGGER on 8 tables each. These are least-privilege blockers tracked in [issue #162](https://github.com/NExB7R/EAH/issues/162); do not apply blanket revokes.
+- **P1 child-resource boundary:** Production `branches_public_read` is still `TO public` and checks only active branch + published parent; `bl_read_public` checks only published parent. Neither applies `private.is_public_non_qa_business`. Browser roles have column-level SELECT on 13 branch columns and 7 location columns (no table-wide SELECT); current branch/location row counts are 0. Source migration `20261211121000` is absent from the ledger. Do not onboard/publish a real activity until this boundary is validated on restored QA and the exact Production change has a separate approval.
+- QA qtuiklyvlboazwcgyvoz is ACTIVE_HEALTHY on PostgreSQL 17.12 and contains application tables, but its migration ledger is empty; manifest is NOT_READY, remote PostgreSQL 17 restore is NOT_VERIFIED, and ACL review is incomplete. A fresh aggregate-only count found 1 Auth user/profile/role row and 0 core business/order/chat rows; no identity was read. Do not run QA DDL/migrations/RLS/pgTAP or fixture setup until restore and canonical baseline are verified. See [issues #124](https://github.com/NExB7R/EAH/issues/124) and [#158](https://github.com/NExB7R/EAH/issues/158).
 
 ## Hosting and capacity gates
 
 - Vercel team is on Hobby; project metadata reports live=false, SSO enabled and Git deployments locked in web/vercel.json. Latest READY deployment is a feature Preview; no production-release deployment was returned. Current serving/routing was not independently verified.
 - Vercel Terms restrict Hobby to personal/non-commercial use. EAH public/commercial operation needs written provider permission for this exact use or an owner-approved eligible plan. No upgrade, billing or deploy is authorized.
 - Supabase organization is Free; leaked-password protection is Pro+ according to [Supabase documentation](https://supabase.com/docs/guides/auth/password-security). No plan or Auth setting changed.
-- No capacity or concurrency claim is established. Vercel's [Fair Use policy](https://vercel.com/docs/limits/fair-use-guidelines) prohibits load testing without provider authorization. Never stress Production or Vercel Preview without written provider authorization and a separately approved isolated test plan.
+- No capacity or concurrency claim is established. Vercel's [Production Checklist](https://vercel.com/docs/production-checklist) says load testing is permitted only on Enterprise with prior authorization. Never stress Production or Preview; use a separately approved isolated plan only after provider authorization.
 - Private direct media uploads remain open under [issue #129](https://github.com/NExB7R/EAH/issues/129). No secrets were decrypted; Preview credential provenance is not verified merely because an environment variable name exists.
 
 ## Current release disposition
 
-- **NO-GO** until the direct-read P0, QA restore/baseline/RLS, database ACL/function review, hosting commercial eligibility, role journeys, private uploads, recovery and monitoring gates are proven closed.
+- **NO-GO** until the Production branch/location exposure boundary and migration drift, browser-role ACL/SECURITY DEFINER findings, QA restore/baseline/RLS, commercial hosting eligibility, private uploads, role journeys, recovery and monitoring gates are proven closed.
 - A weighted readiness percentage and the current verify-launch API output are diagnostic aids, not a substitute for all release gates. Read the actual returned check count; do not hard-code “16/16”.
 - Do not treat the first real activity, marketing content or social announcement as a test fixture. Add genuine activities with owner consent through the approved admin flow only after GO approval.
 
@@ -118,8 +119,8 @@
 
 ## تنبيهات بيانات لا تُحذف
 
-- فحص القراءة فقط بتاريخ 2026-12-02 رصد 50 نشاطًا منشورًا ببادئة `qa-test-*` و10 عروض مرتبطة بها في قاعدة EAH الأساسية.
-- هذه السجلات ليست بيانات سوق حقيقية، لكنها موجودة في قاعدة المشروع المتصلة. يجب أن تظل مخفية عن المسارات العامة ولا تُحذف تلقائيًا.
+- فحص 2026-12-02 التاريخي رصد 50 نشاطًا منشورًا ببادئة `qa-test-*` و10 عروض في القاعدة الأساسية. لا تُحذف هذه الملاحظة التاريخية.
+- إعادة الفحص التجميعية بتاريخ 2026-12-30 أعادت صفرًا في `businesses` و`business_branches` و`business_locations` و`offers` و`order_requests` و`chats` و`messages` و`business_reviews` في Production وQA. يوجد في كل مشروع صف واحد في `auth.users` و`profiles` و`user_roles`. لم تُقرأ أي قيم صفوف أو هويات، ولم يُعرف سبب اختلاف الأرقام التاريخية عن الحالية؛ يلزم reconciliation مع النسخ الاحتياطية والسجل قبل أي استنتاج.
 - ممنوع تشغيل `docs/seeds/cleanup.sql` أو أي seed/cleanup/migration على القاعدة المتصلة. أي تغيير بيانات يتطلب جردًا وبيئة معزولة ومراجعة وموافقة مستقلة.
 
 ## طريقة إغلاق البنود
