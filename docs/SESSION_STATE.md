@@ -15,7 +15,37 @@
 - Current open work includes Draft PRs and feature/UI branches. Review each against its exact base/head and current policy; do not bulk-merge. Normal work branches from develop and returns through a reviewed PR.
 - PR #179 (launch evidence/runbook) remains Draft; its branch now records the 30 Dec aggregate/catalog recheck and hosting-terms review. It is not merged.
 - PR #180 (QA schema-only restore drill) remains open at head `c2031d376be508eb05ee78eb8778ae71618daca2`; Quality Gate, CodeQL and Invariants pass. The manually gated restore workflow has not been dispatched and restore remains NOT VERIFIED.
-- PR #181 (2027 experience/motion) remains open at head `3860f87a46abeacd757881ce2556cdb775ba8ceb`; Quality Gate, CodeQL, Public UI Smoke, Full Git History Secret Scan and Invariants pass. Unit tests: 154 files / 891 tests passed. No Vercel Preview deployment exists for this branch, so visual/runtime review on phone is NOT VERIFIED.
+- PR #180 (QA schema-only restore drill) remains open at head `c2031d376be508eb05ee78eb8778ae71618daca2`; Quality Gate, CodeQL and Invariants pass. The manually gated restore workflow has not been dispatched and restore remains NOT VERIFIED.
+
+## 2027 UI and brand PR batch — exact-head audit (30 December 2026)
+
+GitHub reported **25 open PRs across the repository** at this audit. The current UI/brand batch is PRs #181–#191; all eleven target `develop` at base `4d581da75279d1f7b07e12cfe52b10e42d4216b7`, remain open, and were reported mergeable. Each exact head below passed all five source workflows: Quality Gate, CodeQL, Public UI Smoke (no database), Full Git History Secret Scan and Invariants.
+
+| PR | Exact head SHA | CI | GitHub state |
+|---|---|---:|---|
+| #181 experience/motion foundation | `191f174eb9f8efa17ae878c9aa9b6da09d087227` | 5/5 PASS | Open |
+| #182 activity detail | `029ff431abf782ed34fd0fa0bc711614f303832d` | 5/5 PASS | Open |
+| #183 customer order tracking | `bb87a9770a48698b3432b3d205af1cb04fecb56f` | 5/5 PASS | Open |
+| #184 merchant order workspace | `0c9319076301ca75b08ed71b396f93a0c2944fbd` | 5/5 PASS | Open |
+| #185 Admin moderation | `6a51ac93582c8df117deb6ad97db5ad698dea508` | 5/5 PASS | Open |
+| #186 Admin business operations | `ba8ad88ae101a079038d443a208cdb2534b33ba6` | 5/5 PASS | Open |
+| #187 account engagement | `6ce72c315bae6d01a06dba1f49aa8b71cb463ccc` | 5/5 PASS | Open |
+| #188 Admin order monitoring | `3176bd734d79064601ade040cfceb0dbfa21a9ff` | 5/5 PASS | Open / Draft |
+| #189 merchant offer management | `1008b9f186ffd55970eb5da2b1773266574d86a9` | 5/5 PASS | Open / Draft |
+| #190 official lamp-and-smoke brand identity | `66f36ae6286af4b4bd8172bbe36d702272998f69` | 5/5 PASS | Open |
+| #191 merchant dashboard prioritization | `87d01ae648285ab6996db6ae4a569aa31ccc7203` | 5/5 PASS | Open / Draft |
+
+No PR in this batch has been merged. GitHub returned zero submitted reviews and zero inline review threads for these eleven PRs at audit time; this is not a substitute for independent owner/security review. Source CI and no-database smoke tests do not establish authenticated role journeys, live RLS/pgTAP behavior, visual acceptance in a real browser, or installed-phone performance.
+
+### Integration and overlap controls
+
+- PRs #181 and #182 had a direct CSS overlap in `web/components/business-tabs.module.css`. It was reconciled, and both branches now carry the exact same file blob `212fddcb45b097df929a8656971f4dc1df3a4004`.
+- Many of the current UI branches append to `docs/DEVLOG.md`. Integrate one reviewed PR at a time; after each accepted merge, sync the next feature branch to the new `develop` head and resolve the log append before relying on its new CI.
+- Older PR #170 is a separate visual-system proposal based on `f7e9ae3abb886ff8dfbdf76f19fa8e66414b24e5`; comparison with current `develop` reports 9 commits ahead / 4 behind. It overlaps PR #181 in shared visual CSS and `docs/DEVLOG.md`, adds distinct footer/layout/card-width behavior, and still records responsive browser verification as pending. Do not merge it or #181 blindly; reconcile the intended visual behavior on a current base first.
+- PRs #151, #167 and #168 also use the older `f7e9ae3` base and are four commits behind current `develop`; their PWA, Admin and account-read paths require their own current-base review and acceptance.
+- PR #177 is a broad batch targeting `main` with a placeholder PR template; its five source checks pass, but it is not a substitute for reviewed, staged promotion. Keep it separate from the `develop` UI batch.
+- PR #179 is the current launch/runbook documentation branch. PR #180 is a manual-only schema restore drill targeting `main`; it has not been dispatched and restore remains NOT RUN / NOT VERIFIED. Security/migration drafts #72 and #156 remain non-mergeable and require their own QA-first evidence.
+- No PR merge, deployment, database write, migration, Auth/Storage mutation, permission change, secret read, hosting/billing/DNS update or branch-protection change occurred during this audit.
 
 ## Production — public launch NO-GO
 
