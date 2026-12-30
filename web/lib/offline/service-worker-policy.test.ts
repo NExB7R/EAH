@@ -60,22 +60,28 @@ describe('service worker request cache policy', () => {
 })
 
 describe('public image cache allowlist', () => {
-  it('allows only named local brand and application icons', () => {
-    expect(isCacheablePublicImageUrl('/eah-mark.svg', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
-    expect(isCacheablePublicImageUrl('/icon-256.png', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
-    expect(isCacheablePublicImageUrl('/icon.png', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
-    expect(isCacheablePublicImageUrl('/apple-icon.png', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
-    expect(isCacheablePublicImageUrl('/favicon.ico', APP_ORIGIN, SUPABASE_HOST)).toBe(true)
-    expect(isCacheablePublicImageUrl('/eah-word.webp', APP_ORIGIN, SUPABASE_HOST)).toBe(false)
-    expect(isCacheablePublicImageUrl('/eah-crown.webp', APP_ORIGIN, SUPABASE_HOST)).toBe(false)
-    expect(isCacheablePublicImageUrl('/icon-192.png', APP_ORIGIN, SUPABASE_HOST)).toBe(false)
-    expect(isCacheablePublicImageUrl('/icon-512.png', APP_ORIGIN, SUPABASE_HOST)).toBe(false)
-    expect(
-      isCacheablePublicImageUrl('/account/private-avatar.png', APP_ORIGIN, SUPABASE_HOST),
-    ).toBe(false)
-    expect(
-      isCacheablePublicImageUrl('/api/private-image.png', APP_ORIGIN, SUPABASE_HOST),
-    ).toBe(false)
+  it('allows only the transparent brand sources and source-derived app icons', () => {
+    for (const path of [
+      '/eah-word.webp',
+      '/eah-crown.webp',
+      '/icon-192.png',
+      '/icon-256.png',
+      '/icon-512.png',
+      '/icon.png',
+      '/apple-icon.png',
+      '/favicon.ico',
+    ]) {
+      expect(isCacheablePublicImageUrl(path, APP_ORIGIN, SUPABASE_HOST)).toBe(true)
+    }
+
+    for (const path of [
+      '/eah-mark.svg',
+      '/account/private-avatar.png',
+      '/api/private-image.png',
+      '/icon-1024.png',
+    ]) {
+      expect(isCacheablePublicImageUrl(path, APP_ORIGIN, SUPABASE_HOST)).toBe(false)
+    }
   })
 
   it('allows explicit public image services and public Supabase storage only', () => {
