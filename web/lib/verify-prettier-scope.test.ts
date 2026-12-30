@@ -157,7 +157,7 @@ describe('CI changed-file Prettier scope', () => {
     const result = runPrettierStep(fixture, {
       event: 'pull_request',
       baseSha: fixture.baseSha,
-      headSha: fixture.featureSha,,
+      headSha: fixture.featureSha,
     })
     const args = readFileSync(fixture.capture, 'utf-8').split('\0').filter(Boolean)
 
