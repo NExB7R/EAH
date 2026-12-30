@@ -16,18 +16,20 @@
 
 ## Production — public launch NO-GO
 
-- Production project npmpiivmdksdirrumbmt is ACTIVE_HEALTHY on PostgreSQL 17.6 and contains existing real-user/business data. Preserve every row, Auth account, Storage object and operational setting.
-- Production migration ledger records 104 migrations. Ten source migrations are absent from that ledger; see [issue #128](https://github.com/NExB7R/EAH/issues/128). Reconcile on isolated QA before any Production proposal.
-- **P0 direct public-read gap:** a read-only audit found 50 published QA/demo-named business rows. anon has column-level SELECT on 41 columns, while the live public policy checks publication status but does not exclude the QA/demo slug families. The direct table/Data API path is therefore exposed for these rows. No row values were fetched and no mutation occurred. Source remediation exists, but has not been applied to Production. Preserve the rows; do not delete/unpublish them as a workaround. See [issue #128](https://github.com/NExB7R/EAH/issues/128).
-- Current Supabase Production security advisors: 5 anon and 43 authenticated SECURITY DEFINER execution warnings, 9 RLS-enabled/no-policy informational findings, and leaked-password protection disabled. Performance advisors also report 114 multiple-permissive-policy warnings. Review each function/signature/caller/policy; no blanket revokes.
-- Separate effective browser-role table privilege findings remain open under [issue #162](https://github.com/NExB7R/EAH/issues/162). No Production SQL/DDL/DML/ACL/RLS/Auth/Storage action is authorized by these findings.
+- Production project npmpiivmdksdirrumbmt is ACTIVE_HEALTHY on PostgreSQL 17.6. A fresh aggregate-only 30 Dec read-only snapshot returned 1 row each in `auth.users`, `public.profiles` and `public.user_roles`, and 0 rows in `businesses`, `business_branches`, `business_locations`, `offers`, `order_requests`, `chats`, `messages` and `business_reviews`. Do not infer the identity or whether the account is real/test; preserve all records, Storage objects and operational settings.
+- Production migration inventory returns 114 entries through `20261227022707`; ten reviewed source migrations remain absent from the ledger. Keep [issue #128](https://github.com/NExB7R/EAH/issues/128) open for source/ledger reconciliation. No Production SQL/migration is authorized.
+- The current live `businesses_public_select` policy is now `TO anon` and excludes `demo-%`, `qa-test-%` and `eah-qa-test-%`. Table-level SELECT is false for anon/authenticated, but column-level SELECT remains on 41 anon and 57 authenticated columns. The source migration `20261211120000` is absent from the Production ledger; do not treat a matching live policy as proof of migration lineage or close issue #128 until reconciled.
+- **P1 branch/location boundary remains open:** Production `branches_public_read` is still `TO public` and checks active + published parent only; `bl_read_public` checks published parent only. Neither calls `private.is_public_non_qa_business`. Browser roles have column-level SELECT on 13 branch columns and 7 location columns (no table-level SELECT); both tables currently have 0 rows. Source migration `20261211121000` is absent from the ledger. This blocks adding/publishing real activity records until QA-first validation and separate owner-approved Production remediation.
+- Production security advisors currently report 5 anon and 43 authenticated SECURITY DEFINER execution warnings, 114 multiple-permissive-policy warnings, and leaked-password protection disabled. Effective table privilege review still finds anon MAINTAIN on 75 and authenticated MAINTAIN on 77 public tables; both have TRUNCATE and TRIGGER on 8 tables each. Track in [issue #162](https://github.com/NExB7R/EAH); never blanket-revoke.
+- No row payload, PII, owner identifiers or Auth credentials were read. No Production/QA SQL write, migration, Auth/Storage write, grant change, deployment or provider setting change was made.
 
 ## QA database — NOT READY FOR writes or test execution
 
-- Project qtuiklyvlboazwcgyvoz is ACTIVE_HEALTHY on PostgreSQL 17.12 and currently contains 85 public application tables. Supabase migration inventory returns zero applied migrations.
-- web/supabase/qa-baseline/manifest.json is NOT_READY; source inventory and schema hashes are absent, default ACL review is NOT VERIFIED, and remote disposable PostgreSQL 17 restore is NOT VERIFIED.
+- Project qtuiklyvlboazwcgyvoz is ACTIVE_HEALTHY on PostgreSQL 17.12 and contains 85 public application tables plus the current private application table. Supabase migration inventory still returns zero applied migrations. A 30 Dec aggregate-only snapshot returned 1 row in each of `auth.users`, `public.profiles` and `public.user_roles`, with 0 rows in the core business/order/chat/review tables.
+- `web/supabase/qa-baseline/manifest.json` remains NOT_READY; source inventory and schema hashes are absent, default ACL review is NOT VERIFIED, and PR #180's remote disposable PostgreSQL 17 restore drill is NOT RUN / NOT VERIFIED.
+- The read-only QA catalog reports `private.phone_search_hmac_keys` with RLS disabled, but anon/authenticated/service_role have no direct SELECT grant and no policies exist. Keep it as a security review item; do not enable RLS blindly or add policies without tracing the intended server-only access.
 - Encrypted export/checksum verification succeeded previously, but it is not a restore drill. Keep QA frozen: no DDL, migration, ACL bootstrap, RLS/pgTAP run, Auth/Storage mutation or fixture creation until the remote isolated restore and canonical baseline are independently verified.
-- Current QA advisors include 5 anon and 43 authenticated SECURITY DEFINER execution warnings, 8 RLS-enabled/no-policy informational findings and 110 multiple-permissive-policy warnings. Do not confuse advisor findings with proof of exploitability or blanket-revoke authority. See [issues #124](https://github.com/NExB7R/EAH/issues/124) and [#158](https://github.com/NExB7R/EAH/issues/158).
+- Current QA and Production share important warning classes; CI source checks and Supabase Advisor findings are not behavioral RLS/pgTAP passes. See [issues #124](https://github.com/NExB7R/EAH/issues/124) and [#158](https://github.com/NExB7R/EAH/issues/158).
 
 ## Hosting, commercial eligibility and capacity
 
@@ -39,14 +41,14 @@
 
 ## Current release decision and next safe sequence
 
-**Decision: NO-GO for public marketing launch, mass onboarding, Production changes and load testing.** The current source-CI pass is useful but does not close database, privacy, hosting eligibility, backup/restore, role-journey, monitoring or capacity gates.
+**Decision: NO-GO for public marketing launch, mass onboarding, Production changes and load testing.** There are currently no business/branch/location rows in either connected project, and Production child-resource read policies plus browser-role ACLs remain unsafe or unproven. Current source-CI success does not close QA restore, migration lineage, RLS/pgTAP, privacy, commercial hosting, private uploads, role journeys, monitoring or capacity gates.
 
-1. Correct the unsafe/stale launch-day runbook and submit it for review; the correction must not enable deployment or alter production.
-2. Complete the remote, disposable PostgreSQL 17 QA restore proof and canonical schema/migration baseline; keep existing QA frozen until verified.
-3. Reconcile the ten source/Production migration gaps and validate each security-sensitive migration plus RLS/pgTAP on restored QA.
-4. Resolve the P0 direct public-read policy gap and browser-role ACL findings through QA-first review; obtain separate approval before any exact Production operation.
-5. Verify QA credential provenance, private uploads, admin/merchant/customer journeys, mobile acceptance, backups, monitoring and commercial Vercel eligibility.
-6. Only after all P0 gates pass, plan a measured, provider-authorized load test on an isolated environment and define capacity from evidence.
+1. Review PR #180's exact-head source fix and three passing source checks; keep the manual restore workflow undispatched until the owner explicitly authorizes that separate operation.
+2. Complete the remote, disposable PostgreSQL 17 QA restore proof and canonical schema/migration baseline; keep existing QA frozen until independently verified.
+3. Reconcile the ten source/Production migration gaps, especially `20261211121000`, then validate child-resource policy boundaries, browser-role ACLs and SECURITY DEFINER grants on restored QA with approved catalog and behavioral tests.
+4. Resolve the Production branch/location boundary and browser-role ACL findings through QA-first review; obtain separate approval before any exact Production operation.
+5. Review PR #181's current exact-head CI and perform visual/mobile acceptance when a safe preview is available; verify QA credential provenance, private uploads, role journeys, recovery and commercial Vercel eligibility.
+6. Only after all P0 gates pass, consider a capacity test only if the provider authorizes the plan/environment; Vercel's current Production Checklist limits load testing to Enterprise with prior authorization.
 7. Obtain an explicit owner decision for the exact Production SHA/deployment before onboarding the first new public activity or inviting a launch cohort.
 
 ## Safety boundary
