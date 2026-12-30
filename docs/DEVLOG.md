@@ -137,3 +137,13 @@
 - PR #81 exact head `ce358fa3e7d52e2f59e3640ffe8210ffef06e79f` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan, verify and Public UI Smoke.
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
+
+
+## 2026-12-30 — Merchant order workspace mobile and interaction refinement
+
+- Refined the owner order workspace without changing server actions, status transitions, compare-and-set behavior, response deadlines, contact destinations, or notification logic.
+- Improved search/filter/date control names and selected states, live result announcements, and recovery from a no-match search/filter.
+- Confined hover feedback to fine-pointer devices, expanded high-frequency touch controls to 44px or larger, and preserved focus-visible keyboard navigation.
+- Removed the sticky filter's backdrop blur in favor of an opaque token-based surface to reduce recurring paint cost on constrained mobile devices.
+- Added explicit success/error semantics for server-confirmed status updates, plus readable countdown context that does not announce every second.
+- Added focused tests for the order-list filtering/recovery flow and the order-row action outcome states. No database, Auth, Storage, role, permission or deployment behavior changed.

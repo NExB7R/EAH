@@ -37,7 +37,7 @@ function Countdown({ createdAt }: { createdAt: string }) {
   const remaining = deadline - now
   if (remaining <= 0) {
     return (
-      <span className={styles.countdownExpired}>
+      <span className={styles.countdownExpired} aria-label="انتهت مهلة الرد">
         <ClockIcon size={12} />
         <span>فات الوقت</span>
       </span>
@@ -50,7 +50,11 @@ function Countdown({ createdAt }: { createdAt: string }) {
   const urgent = totalSec < 120
 
   return (
-    <span className={urgent ? styles.countdownUrgent : styles.countdown}>
+    <span
+      className={urgent ? styles.countdownUrgent : styles.countdown}
+      aria-live="off"
+      aria-label={`الوقت المتبقي للرد ${min} دقيقة و${sec} ثانية`}
+    >
       <ClockIcon size={12} />
       <span>
         {min}:{String(sec).padStart(2, '0')}
@@ -69,7 +73,7 @@ function Elapsed({ since }: { since: string }) {
   const min = Math.floor(sec / 60)
   const label = min < 60 ? `${min} د` : `${Math.floor(min / 60)} س`
   return (
-    <span className={styles.elapsed}>
+    <span className={styles.elapsed} aria-label={`منذ ${label}`} aria-live="off">
       <ClockIcon size={12} />
       <span>{label}</span>
     </span>
@@ -129,6 +133,7 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
   const [status, setStatus] = useState(order.status)
   const [pending, startTransition] = useTransition()
   const [msg, setMsg] = useState<string | null>(null)
+  const [msgType, setMsgType] = useState<'success' | 'error'>('success')
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -151,13 +156,16 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
 
   const handleAction = (next: string, needsConfirm: boolean, label: string) => {
     if (needsConfirm && !confirm(`${label} الطلب #${order.order_code}؟`)) return
+    setMsg(null)
     startTransition(async () => {
       const res = await updateOrderStatus(order.id, next)
       if (res.ok) {
         setStatus(next)
+        setMsgType('success')
         setMsg(`تم — ${STATUS_LABEL[next] ?? next}`)
         setTimeout(() => setMsg(null), 2500)
       } else {
+        setMsgType('error')
         setMsg(res.error)
       }
     })
@@ -191,7 +199,11 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
 
       <div className={styles.rowBody}>
         <p className={styles.customerName}>{order.customer_name ?? '—'}</p>
-        <div className={styles.buyerSignals} aria-label="معلومات مرتبطة بالحساب في هذا الطلب">
+        <div
+          className={styles.buyerSignals}
+          role="group"
+          aria-label="معلومات مرتبطة بحساب صاحب الطلب"
+        >
           {!order.buyerAccountLinked ? (
             <span className={styles.buyerSignalNeutral}>طلب ضيف — لا يوجد حساب EAH مرتبط</span>
           ) : (
@@ -213,7 +225,12 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
           )}
         </div>
         {order.customer_phone && (
-          <a href={`tel:${order.customer_phone}`} className={styles.customerPhone} dir="ltr">
+          <a
+            href={`tel:${order.customer_phone}`}
+            className={styles.customerPhone}
+            dir="ltr"
+            aria-label="الاتصال بصاحب الطلب"
+          >
             {order.customer_phone}
           </a>
         )}
@@ -229,7 +246,7 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
               type="button"
               onClick={handleWhatsapp}
               className={`${styles.actionBtn} ${styles.actionContact}`}
-              aria-label="واتساب"
+              aria-label="فتح واتساب للتواصل مع صاحب الطلب"
             >
               <WhatsAppIcon size={16} />
               <span>واتساب</span>
@@ -237,6 +254,7 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
             <a
               href={`tel:${order.customer_phone}`}
               className={`${styles.actionBtn} ${styles.actionContact}`}
+              aria-label="الاتصال بصاحب الطلب"
             >
               <PhoneIcon size={16} />
               <span>اتصال</span>
@@ -246,13 +264,14 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
       </div>
 
       {actions.length > 0 && (
-        <div className={styles.rowPrimaryActions}>
+        <div className={styles.rowPrimaryActions} aria-busy={pending}>
           {actions.map((a) => (
             <button
               key={a.status}
               type="button"
               onClick={() => handleAction(a.status, !!a.confirm, a.label)}
               disabled={pending}
+              aria-busy={pending}
               className={`${styles.primaryAction} ${styles[`action_${a.tone}`]}`}
             >
               {a.tone === 'ok' && <CheckCircleIcon size={18} />}
@@ -263,7 +282,16 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
         </div>
       )}
 
-      {msg && <p className={styles.rowMsg}>{msg}</p>}
+      {msg && (
+        <p
+          className={`${styles.rowMsg} ${msgType === 'error' ? styles.rowMsgError : ''}`}
+          role={msgType === 'error' ? 'alert' : 'status'}
+          aria-live={msgType === 'error' ? 'assertive' : 'polite'}
+          aria-atomic="true"
+        >
+          {msg}
+        </p>
+      )}
     </article>
   )
 }

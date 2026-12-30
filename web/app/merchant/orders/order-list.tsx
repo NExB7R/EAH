@@ -125,6 +125,7 @@ export default function OrderList({ orders, isEnabled }: Props) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="ابحث برقم الطلب / اسم / موبايل..."
+          aria-label="البحث برقم الطلب أو اسم صاحب الطلب أو الهاتف"
           className={styles.searchInput}
           dir="rtl"
         />
@@ -141,7 +142,7 @@ export default function OrderList({ orders, isEnabled }: Props) {
       </div>
 
       <div className={styles.stickyBar}>
-        <div className={styles.filters}>
+        <div className={styles.filters} role="group" aria-label="تصفية الطلبات حسب الحالة">
           {FILTERS.map((f) => {
             const count =
               f.key === 'all'
@@ -155,6 +156,7 @@ export default function OrderList({ orders, isEnabled }: Props) {
                 type="button"
                 onClick={() => setFilter(f.key)}
                 className={`${styles.filterBtn} ${filter === f.key ? styles.filterActive : ''}`}
+                aria-pressed={filter === f.key}
               >
                 <span>{f.label}</span>
                 <span className={styles.filterCount}>{count}</span>
@@ -163,13 +165,14 @@ export default function OrderList({ orders, isEnabled }: Props) {
           })}
         </div>
 
-        <div className={styles.dateTabs}>
+        <div className={styles.dateTabs} role="group" aria-label="تصفية الطلبات حسب التاريخ">
           {DATE_RANGES.map((d) => (
             <button
               key={d.key}
               type="button"
               onClick={() => setDateRange(d.key)}
               className={`${styles.dateTab} ${dateRange === d.key ? styles.dateTabActive : ''}`}
+              aria-pressed={dateRange === d.key}
             >
               {d.label}
             </button>
@@ -177,11 +180,27 @@ export default function OrderList({ orders, isEnabled }: Props) {
         </div>
       </div>
 
-      <div className={styles.resultCount}>{filtered.length.toLocaleString('ar-EG')} نتيجة</div>
+      <p className={styles.resultCount} role="status" aria-live="polite" aria-atomic="true">
+        {filtered.length.toLocaleString('ar-EG')} من {orders.length.toLocaleString('ar-EG')} طلب
+      </p>
 
       {filtered.length === 0 ? (
         <div className={styles.empty}>
-          <p className={styles.emptyTitle}>مفيش طلبات في الفئة دي</p>
+          <p className={styles.emptyTitle}>مفيش طلبات مطابقة للتصفية الحالية</p>
+          <small className={styles.emptySub}>
+            جرّب تغيّر الحالة أو المدة أو امسح البحث عشان تظهر بقية الطلبات.
+          </small>
+          <button
+            type="button"
+            className={styles.emptyReset}
+            onClick={() => {
+              setFilter('all')
+              setDateRange('all')
+              setQ('')
+            }}
+          >
+            عرض كل الطلبات
+          </button>
         </div>
       ) : (
         <div className={styles.list}>
