@@ -4,9 +4,11 @@ const MAX_METADATA_NODES = 80
 const MAX_METADATA_STRING = 600
 
 const SECRET_ASSIGNMENT =
-  /(\b(?:authorization|proxy[_ -]?authorization|cookie|set[_ -]?cookie|password|passwd|secret|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|id[_ -]?token|client[_ -]?secret|private[_ -]?key|service[_ -]?role[_ -]?key|connection[_ -]?string|database[_ -]?url|dsn)\b\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi
+  /(?<![?&])(\b(?:authorization|proxy[_ -]?authorization|cookie|set[_ -]?cookie|password|passwd|secret|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|id[_ -]?token|client[_ -]?secret|private[_ -]?key|service[_ -]?role[_ -]?key|connection[_ -]?string|database[_ -]?url|dsn)\b\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi
 const SECRET_QUERY_PARAMETER =
-  /([?&](?:authorization|token|access[_-]?token|refresh[_-]?token|api[_-]?key|key|secret|password|code)=)[^&#\s]+/gi
+  /([?&](?:authorization|proxy[_-]?authorization|cookie|token|access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|client[_-]?secret|code|code_verifier|key|secret|password)=)[^&#\s]+/gi
+const URL_CREDENTIALS = /(\bhttps?:\/\/)[^\s/@:]+:[^\s/@]+@/gi
+
 const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g
 const KNOWN_TOKEN = /\b(?:sb_secret_[A-Za-z0-9_-]{12,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16})\b/g
 const PRIVATE_KEY_BLOCK =
@@ -30,9 +32,10 @@ function isSensitiveMetadataKey(key: string): boolean {
 export function redactLogText(value: string, maxLength = 4000): string {
   const safe = value
     .replace(PRIVATE_KEY_BLOCK, REDACTED)
-    .replace(/\b(Bearer\s+)[A-Za-z0-9._~+/-]{8,}={0,2}/gi, `$1${REDACTED}`)
-    .replace(SECRET_ASSIGNMENT, `$1${REDACTED}`)
-    .replace(SECRET_QUERY_PARAMETER, `$1${REDACTED}`)
+    .replace(URL_CREDENTIALS, \`$1\${REDACTED}@\`)
+    .replace(/\b(Bearer\s+)[A-Za-z0-9._~+/-]{8,}={0,2}/gi, \`$1\${REDACTED}\`)
+    .replace(SECRET_QUERY_PARAMETER, \`$1\${REDACTED}\`)
+    .replace(SECRET_ASSIGNMENT, \`$1\${REDACTED}\`)
     .replace(JWT, REDACTED)
     .replace(KNOWN_TOKEN, REDACTED)
     .replace(EMAIL, '[بريد محجوب]')
