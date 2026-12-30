@@ -44,6 +44,7 @@
 
 .loadMore {
   display: inline-flex;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
   height: 48px;
@@ -57,13 +58,14 @@
   font-weight: 800;
   cursor: pointer;
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
-}
-
+}.loadMore:hover @media (hover: hover) and (pointer: fine) {
 .loadMore:hover {
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.4), var(--purple-2-25));
   box-shadow: var(--glow-purple-md);
   transform: translateY(-1px);
 }
+}
+
 
 .counter {
   font-size: 0.75rem;
@@ -128,12 +130,13 @@
   transition:
     transform 180ms var(--ease),
     box-shadow 180ms var(--ease);
-}
-
+}.emptyBtn:hover @media (hover: hover) and (pointer: fine) {
 .emptyBtn:hover {
   transform: translateY(-1px);
   box-shadow: var(--glow-purple-md);
 }
+}
+
 
 @media (max-width: 640px) {
   .content {
