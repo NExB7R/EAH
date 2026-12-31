@@ -162,7 +162,7 @@ describe('CI changed-file Prettier scope', () => {
     git(['branch', 'feature-head'], fixture.root)
     git(['checkout', '-q', '-b', 'base-updates', fixture.baseSha], fixture.root)
 
-    writeFileSync(join(fixture.app, 'base-only.ts'), 'export const baseOnly = true\\n')
+    writeFileSync(join(fixture.app, 'base-only.ts'), 'export const baseOnly = true\n')
     git(['add', '.'], fixture.root)
     git(['commit', '-m', 'base-only update'], fixture.root)
     const latestBaseSha = execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -182,7 +182,7 @@ describe('CI changed-file Prettier scope', () => {
       headSha: fixture.featureSha,
       mergeSha,
     })
-    const args = readFileSync(fixture.capture, 'utf-8').split('\\0').filter(Boolean)
+    const args = readFileSync(fixture.capture, 'utf-8').split('\0').filter(Boolean)
 
     expect(result.status, result.stderr).toBe(0)
     expect(result.stdout).toContain('Checking 2 changed file(s)')
