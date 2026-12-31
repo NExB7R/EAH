@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
 import { SEASONAL_EDITION_IDS } from '@/lib/seasonal-edition'
+import { logAuditBestEffort } from '@/lib/logging/audit'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -119,21 +120,29 @@ export async function saveSettings(formData: FormData): Promise<Result> {
 
   if (error) {
     console.error('[admin-settings] failed to save settings:', error.message)
-    await service.from('audit_logs').insert({
-      actor_user_id: ctx.userId,
-      action: 'settings.update_failed',
-      entity_type: 'app_settings',
-      metadata: { keys: Object.keys(parsed.data), error: 'storage_write_failed' },
-    })
+    await logAuditBestEffort(
+      service,
+      {
+        actorUserId: ctx.userId,
+        action: 'settings.update_failed',
+        entityType: 'app_settings',
+        metadata: { keys: Object.keys(parsed.data), error: 'storage_write_failed' },
+      },
+      'admin-settings',
+    )
     return { ok: false, error: 'تعذر حفظ الإعدادات. لم تتغير القنوات المعروضة للزوار.' }
   }
 
-  await service.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'settings.update',
-    entity_type: 'app_settings',
-    metadata: { keys: Object.keys(parsed.data) },
-  })
+  await logAuditBestEffort(
+    service,
+    {
+      actorUserId: ctx.userId,
+      action: 'settings.update',
+      entityType: 'app_settings',
+      metadata: { keys: Object.keys(parsed.data) },
+    },
+    'admin-settings',
+  )
 
   revalidateTag('site-settings', 'default')
   revalidatePath('/admin/settings')
