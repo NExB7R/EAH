@@ -6,7 +6,7 @@ import type { CheckStatus, HealthChecksResult } from './health-checks'
 
 export type HealthCheckRunSummary = {
   id: string
-  source: 'manual' | 'scheduled'
+  source: 'manual' | 'scheduled' | 'assistant'
   status: 'ok' | 'warning' | 'error'
   started_at: string
   completed_at: string
@@ -46,7 +46,7 @@ export function getScheduledHealthFreshness(
 }
 
 export type HealthCheckRunInput = {
-  source: 'manual' | 'scheduled'
+  source: 'manual' | 'scheduled' | 'assistant'
   startedAt: string
   completedAt: string
   durationMs: number
