@@ -2,33 +2,14 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import type { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/auth/admin'
+import { logAuditBestEffort } from '@/lib/logging/audit'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Featured Actions
 // ═══════════════════════════════════════════════════════════
 
 type ActionResult = { ok: true } | { ok: false; error: string }
-
-async function logAudit(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  action: string,
-  targetId: string,
-  meta: Record<string, unknown> = {},
-) {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return
-  await supabase.from('audit_logs').insert({
-    actor_user_id: user.id,
-    action,
-    entity_type: 'business',
-    entity_id: targetId,
-    metadata: meta,
-  })
-}
 
 // ─── تفعيل / إلغاء التمييز ───
 export async function toggleFeatured(
@@ -53,7 +34,16 @@ export async function toggleFeatured(
   const { error } = await supabase.from('businesses').update(patch).eq('id', businessId)
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
-  await logAudit(supabase, isFeatured ? 'featured.disable' : 'featured.enable', businessId)
+  await logAuditBestEffort(
+    supabase,
+    {
+      actorUserId: ctx.userId,
+      action: isFeatured ? 'featured.disable' : 'featured.enable',
+      entityType: 'business',
+      entityId: businessId,
+    },
+    'admin-featured',
+  )
   revalidatePath('/admin/featured')
   revalidatePath('/')
   revalidatePath('/featured')
@@ -73,7 +63,16 @@ export async function togglePin(businessId: string, pinned: boolean): Promise<Ac
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
-  await logAudit(supabase, pinned ? 'featured.unpin' : 'featured.pin', businessId)
+  await logAuditBestEffort(
+    supabase,
+    {
+      actorUserId: ctx.userId,
+      action: pinned ? 'featured.unpin' : 'featured.pin',
+      entityType: 'business',
+      entityId: businessId,
+    },
+    'admin-featured',
+  )
   revalidatePath('/admin/featured')
   revalidatePath('/')
   return { ok: true }
@@ -94,7 +93,17 @@ export async function setFeaturedOrder(businessId: string, order: number): Promi
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
-  await logAudit(supabase, 'featured.reorder', businessId, { order: safe })
+  await logAuditBestEffort(
+    supabase,
+    {
+      actorUserId: ctx.userId,
+      action: 'featured.reorder',
+      entityType: 'business',
+      entityId: businessId,
+      metadata: { order: safe },
+    },
+    'admin-featured',
+  )
   revalidatePath('/admin/featured')
   revalidatePath('/')
   return { ok: true }
@@ -116,7 +125,17 @@ export async function extendFeaturedUntil(businessId: string, days: number): Pro
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
-  await logAudit(supabase, 'featured.extend', businessId, { days: safeDays })
+  await logAuditBestEffort(
+    supabase,
+    {
+      actorUserId: ctx.userId,
+      action: 'featured.extend',
+      entityType: 'business',
+      entityId: businessId,
+      metadata: { days: safeDays },
+    },
+    'admin-featured',
+  )
   revalidatePath('/admin/featured')
   return { ok: true }
 }
@@ -149,10 +168,20 @@ export async function reorderFeatured(ids: string[]): Promise<ActionResult> {
   const failed = results.find((r) => r.error)
   if (failed?.error) return { ok: false, error: 'تعذر حفظ ترتيب الأنشطة المميزة. حاول مرة أخرى.' }
 
-  await logAudit(ctx.supabase, 'featured.reorder_bulk', '', {
-    count: parsed.data.ids.length,
-    ids: parsed.data.ids,
-  })
+  await logAuditBestEffort(
+    ctx.supabase,
+    {
+      actorUserId: ctx.userId,
+      action: 'featured.reorder_bulk',
+      entityType: 'business',
+      entityId: '',
+      metadata: {
+        count: parsed.data.ids.length,
+        ids: parsed.data.ids,
+      },
+    },
+    'admin-featured',
+  )
 
   revalidatePath('/admin/featured')
   revalidatePath('/')

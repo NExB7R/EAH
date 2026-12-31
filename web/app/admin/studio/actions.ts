@@ -5,6 +5,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { DEFAULT_FLAGS, type FeatureFlags } from '@/lib/features'
 import { DEFAULT_TEXTS, type AppTexts } from '@/lib/app-texts'
 import { requireAdmin } from '@/lib/auth/admin'
+import { logAuditBestEffort } from '@/lib/logging/audit'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -29,12 +30,16 @@ export async function saveFeatureFlags(flags: FeatureFlags): Promise<Result> {
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
-  await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'features.update',
-    entity_type: 'app_settings',
-    metadata: safe as unknown as Record<string, unknown>,
-  })
+  await logAuditBestEffort(
+    ctx.supabase,
+    {
+      actorUserId: ctx.userId,
+      action: 'features.update',
+      entityType: 'app_settings',
+      metadata: safe as unknown as Record<string, unknown>,
+    },
+    'admin-studio',
+  )
 
   updateTag('features')
   revalidatePath('/admin/studio')
@@ -64,12 +69,16 @@ export async function saveAppTexts(texts: AppTexts): Promise<Result> {
 
   if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
 
-  await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'texts.update',
-    entity_type: 'app_settings',
-    metadata: safe as unknown as Record<string, unknown>,
-  })
+  await logAuditBestEffort(
+    ctx.supabase,
+    {
+      actorUserId: ctx.userId,
+      action: 'texts.update',
+      entityType: 'app_settings',
+      metadata: safe as unknown as Record<string, unknown>,
+    },
+    'admin-studio',
+  )
 
   updateTag('app-texts')
   revalidatePath('/admin/studio')
