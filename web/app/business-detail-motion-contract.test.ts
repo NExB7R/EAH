@@ -21,8 +21,8 @@ describe('business detail cinematic motion contract', () => {
   })
 
   it('keeps every scene animation within the 400ms EAH motion ceiling', () => {
-    const durations = [...CSS.matchAll(/animation(?:-duration)?:\s*[^;]*?(\d+)ms/g)].map(
-      (match) => Number(match[1]),
+    const durations = [...CSS.matchAll(/animation(?:-duration)?:\s*[^;]*?(\d+)ms/g)].map((match) =>
+      Number(match[1]),
     )
 
     expect(durations.length).toBeGreaterThan(0)
