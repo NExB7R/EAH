@@ -171,8 +171,8 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
 
       {ownerSearchLimited && q && (
         <p className={styles.searchNotice} role="status">
-          البحث في حسابات أصحاب الأنشطة المرتبطة واسع أو غير متاح مؤقتًا. ضيّق الاسم أو رقم الهاتف لتحصل
-          على نتائج أدق.
+          البحث في حسابات أصحاب الأنشطة المرتبطة واسع أو غير متاح مؤقتًا. ضيّق الاسم أو رقم الهاتف
+          لتحصل على نتائج أدق.
         </p>
       )}
 
