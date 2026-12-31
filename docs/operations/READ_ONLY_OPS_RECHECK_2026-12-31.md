@@ -64,6 +64,33 @@
 
 لا تغيير في إعداد حماية كلمات المرور المسرّبة الآن؛ تفعيلها قرار إعداد Auth يؤثر في تجربة التسجيل وتغيير كلمة المرور ويحتاج خطة اختبار وموافقة منفصلة.
 
+## 3A. صلاحيات الجداول والامتيازات الافتراضية — إعادة فحص 31 ديسمبر
+
+أُعيد الاستعلام مباشرة من QA وProduction مع حصر `pg_default_acl` في الدور المنشئ `postgres` ومخطط `public`، لتمييزه عن صلاحيات Supabase الداخلية.
+
+| الامتياز الفعّال على جداول public الحالية | QA | Production |
+|---|---:|---:|
+| عدد الجداول | 85 | 85 |
+| جداول public مع RLS | 85 | 85 |
+| anon: MAINTAIN | 75 | 75 |
+| anon: TRUNCATE وTRIGGER | 8 | 8 |
+| authenticated: MAINTAIN | 77 | 77 |
+| authenticated: TRUNCATE وTRIGGER | 8 | 8 |
+| service_role: MAINTAIN وTRUNCATE وTRIGGER وREFERENCES | 84 | 84 |
+| تسلسلات public | 0 | 0 |
+
+قوائم الجداول الثمانية التي تحمل TRUNCATE/TRIGGER لدى أدوار المتصفح هي: `ad_slot_pricing` و`area_requests` و`audit_events` و`customer_order_stats` و`order_reactions` و`phone_search_log` و`standing_events` و`user_2fa`.
+
+### الامتيازات الافتراضية للجداول المستقبلية
+
+`postgres` يمنح في مخطط `public` افتراضيًا `MAINTAIN/TRIGGER/TRUNCATE` إلى `anon` و`authenticated`، ويمنح أيضًا إلى `service_role` امتيازات `MAINTAIN/REFERENCES/TRIGGER/TRUNCATE`. لم تُظهر القراءة أي global default ACL لدور postgres على الجداول أو التسلسلات؛ لذلك يمكن إعداد معالجة محصورة في `public` دون تغيير مخططات أخرى.
+
+هناك كذلك Default ACL داخلي لدور `supabase_admin` تديره Supabase. لا نغيّره؛ التدقيق السابق لم يجد أي public table/function مملوكًا لهذا الدور.
+
+**التفسير الأمني:** هذه صلاحيات زائدة عن الحاجة ويجب سحبها، وبالأخص TRUNCATE لأنه لا يخضع لحماية الصفوف RLS. لكنها ليست دليلًا وحدها على أن PostgREST يعرض endpoint لتنفيذ TRUNCATE أو على وجود استغلال مباشر. لا يُعلن عنها كثغرة اختراق مؤكدة.
+
+**التغيير المجهز:** PR #198 يضيف هجرة مصدرية تسحب `MAINTAIN/TRIGGER/TRUNCATE/REFERENCES` من أدوار المتصفح و`service_role` على الجداول الحالية، وتضبط defaults الخاصة بـ`postgres` في `public` بحيث يحصل `service_role` على DML المعتاد فقط، دون امتيازات صيانة. تتضمن الهجرة فحوصًا قبل/بعد وتفشل عند اختلاف global defaults. لم تُنفذ على QA أو Production.
+
 ## 4. المراقبة وسجل التشغيل
 
 ### الموجود حاليًا
