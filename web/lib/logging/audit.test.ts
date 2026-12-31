@@ -33,7 +33,7 @@ describe('admin audit persistence and redaction', () => {
     const payload = insertMock.mock.calls[0]?.[0]
     expect(payload).toMatchObject({
       metadata: { email: '[بريد محجوب]', reason: 'owner requested update' },
-      before_data: { phone: '[محجوب]', displayName: 'Old name' },
+      before_data: { phone: '[رقم هاتف محجوب]', displayName: 'Old name' },
       after_data: { access_token: '[محجوب]', displayName: 'New name' },
     })
     expect(JSON.stringify(payload)).not.toContain('owner@example.invalid')
