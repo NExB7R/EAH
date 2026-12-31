@@ -68,15 +68,7 @@ vi.mock('@/lib/data/subscription-expiry', () => ({
 }))
 
 vi.mock('@/components/dashboard/stat-card', () => ({
-  default: ({
-    label,
-    value,
-    href,
-  }: {
-    label: string
-    value: number | string
-    href?: string
-  }) =>
+  default: ({ label, value, href }: { label: string; value: number | string; href?: string }) =>
     href ? (
       <a href={href}>
         {label}: {String(value)}
@@ -132,9 +124,9 @@ describe('merchant dashboard priorities', () => {
   it('puts actionable order flow before performance analytics', async () => {
     const { container } = await renderDashboard()
 
-    const sections = Array.from(
-      container.querySelectorAll('section[aria-labelledby]'),
-    ).map((section) => section.getAttribute('aria-labelledby'))
+    const sections = Array.from(container.querySelectorAll('section[aria-labelledby]')).map(
+      (section) => section.getAttribute('aria-labelledby'),
+    )
 
     expect(sections.indexOf('merchant-orders-title')).toBeGreaterThanOrEqual(0)
     expect(sections.indexOf('merchant-performance-title')).toBeGreaterThanOrEqual(0)
@@ -153,10 +145,7 @@ describe('merchant dashboard priorities', () => {
 
     const navigation = screen.getByRole('navigation', { name: 'روابط إدارة النشاط' })
     expect(navigation.querySelectorAll('a')).toHaveLength(7)
-    expect(screen.getByRole('link', { name: /العروض/ })).toHaveAttribute(
-      'href',
-      '/merchant/offers',
-    )
+    expect(screen.getByRole('link', { name: /العروض/ })).toHaveAttribute('href', '/merchant/offers')
   })
 
   it('keeps the registration state when the account has no owned business', async () => {
