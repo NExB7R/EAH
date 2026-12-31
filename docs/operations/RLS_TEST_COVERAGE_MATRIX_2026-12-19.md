@@ -1,21 +1,21 @@
 # EAH — SQL test coverage and execution policy
 
 **Date:** 19 December 2026  
-**Total SQL files:** 35 (34 `.test.sql` files plus `rls-audit.sql`)  
+**Total SQL files:** 37 (36 `.test.sql` files plus `rls-audit.sql`)  
 **QA/production execution status:** database suite has not been run; only source/CI mutation-safety checks passed.
 
 ## Summary
 
 | Class | Count | Automatic CI | Policy |
 |---|---:|---|---|
-| Catalog/structural/read-only pgTAP | 26 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
+| Catalog/structural/read-only pgTAP | 28 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
 | Fixture/DML-writing or DML-attempting | 7 | Excluded | Legacy only; never execute under the no-test-data rule. |
 | Behavioral SECURITY DEFINER RPC calls | 1 | Deferred | Requires a separate function-body and side-effect review; do not execute yet. |
 | Standalone read-only RLS audit | 1 | Selected separately | Catalog/report query only. |
 
-The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) passed the 27-file mutation scan and the inventory guard verified the 34-file partition. This verifies source inventory only; the database job remains SKIPPED.
+The 28 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) passed the 29-file mutation scan and the inventory guard verified the 36-file partition. This verifies source inventory only; the database job remains SKIPPED.
 
-## Selected read-only pgTAP files (26)
+## Selected read-only pgTAP files (28)
 
 1. `reputation-policy.test.sql`
 2. `phone-search-privacy.test.sql`
@@ -35,7 +35,7 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 16. `standing-and-trigger-rpc-permissions.test.sql`
 17. `public-child-privacy-boundaries.test.sql`
 18. `public-discovery-rpc-boundaries.test.sql`
-19. `security-boundary-catalog.test.sql` — 111 catalog assertions (current source; +20 order-write and +4 Default ACL assertions)
+19. `security-boundary-catalog.test.sql` — 115 catalog assertions (current source; +20 order-write and +4 Default ACL assertions)
 20. `audit-phone-search-rls-initplan.test.sql`
 21. `business-owner-trial-trigger-removal.test.sql`
 22. `business-type-rejection-status.test.sql`
@@ -43,6 +43,8 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 24. `merchant-order-settings-rls.test.sql`
 25. `order-request-customer-identity.test.sql`
 26. `user-badges-rpc-lockdown.test.sql`
+27. `system-health-runs-privacy.test.sql` — asserts append-only, RLS-protected, data-minimized health run history.
+28. `public-table-acl-hardening.test.sql` — asserts least-privilege table/default ACLs for browser and service roles.
 
 The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
 
@@ -87,6 +89,14 @@ A successful CI scan proves only that the selected source files contain no detec
 
 The RLS workflow applies 46 curated schema/security patch files when enabled. That step is DDL and remains disabled until the dedicated QA project has a verified QA-only backup/restore, a canonical clean-install schema baseline, migration provenance, and explicit owner approval. Do not point it at the production EAH project.
 
+
+## QA execution policy correction — 31 December 2026
+
+The previous workflow's live `rls-tests` job and all direct DDL execution paths against the persistent hosted QA project have been removed. The quality workflow now records database security checks as **NOT RUN**. The old `verify-qa-schema-baseline.mjs` mutation helpers refuse to run and its old `--apply-default-acl`, `--apply-schema`, and `--apply-migrations` flags stop before reading any connection URL.
+
+The replacement is a separate manual-only schema export and restore drill. It exports the QA schema with both `includeRoles: false` and `includeData: false`, restores to a disposable loopback PostgreSQL 17 container, validates the source/restore catalogs, applies only three fixed reviewed migrations, and runs their three catalog-only pgTAP suites on that disposable target. It verifies public/private application tables remain empty at each stage. It does not write to persistent QA or Production. See [QA isolated security migration drill](./QA_ISOLATED_SECURITY_MIGRATION_DRILL_2026-12-31.md).
+
+This change does not make the canonical QA baseline VERIFIED: the manifest remains NOT_READY because migration lineage, clean-install schema and full recovery evidence are not yet established.
 
 ## Follow-up: stronger scanner and manual-only QA DDL gate (19 December 2026)
 
