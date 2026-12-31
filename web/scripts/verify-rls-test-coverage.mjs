@@ -177,6 +177,7 @@ try {
     'order deadlines and delivery ETA are derived from the locked server settings',
     'anon has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'authenticated has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
+    'service_role has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects',
     'service_role receives DML only on future public tables',
     'postgres public sequence defaults grant no privileges to browser roles or PUBLIC',
@@ -197,8 +198,8 @@ try {
   }
 
 
-  if (!/SELECT plan\(114\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
-    throw new Error('The 114-assertion catalog-only regression suite has an unexpected plan, order/media/ACL assertions, or transaction ending.');
+  if (!/SELECT plan\(115\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
+    throw new Error('The 115-assertion catalog-only regression suite has an unexpected plan, order/media/ACL assertions, or transaction ending.');
   }
 
   const orderMigration = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
