@@ -220,3 +220,99 @@
     );
   }
 }
+
+
+/* Activity-detail scenes: identity first, actions next, depth, then related discovery. */
+.scene {
+  width: 100%;
+  min-width: 0;
+}
+
+@keyframes activity-identity-enter {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.97;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes activity-actions-arrive {
+  from {
+    transform: translate3d(8px, 0, 0);
+    opacity: 0.98;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes activity-details-arrive {
+  from {
+    transform: translate3d(0, 10px, 0);
+    opacity: 0.97;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes activity-similar-arrive {
+  from {
+    transform: scale(0.985);
+    opacity: 0.98;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* A single identity entrance; below-fold areas remain static until scroll brings them in. */
+.identityScene {
+  animation: activity-identity-enter 280ms var(--ease-out) both;
+}
+
+@supports (animation-timeline: view()) {
+  .quickActionsScene,
+  .detailsScene,
+  .similarScene {
+    animation-duration: 320ms;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .quickActionsScene {
+    animation-name: activity-actions-arrive;
+  }
+
+  .detailsScene {
+    animation-name: activity-details-arrive;
+  }
+
+  .similarScene {
+    animation-name: activity-similar-arrive;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .identityScene,
+  .quickActionsScene,
+  .detailsScene,
+  .similarScene {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
