@@ -110,6 +110,39 @@ test('creates a checksummed private QA export without embedding credentials', as
   }
 })
 
+test('can create a schema-only QA export without roles or application row data', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'eah-qa-schema-only-'))
+  const calls = []
+
+  try {
+    const result = await createQaBackup({
+      databaseUrl: poolerUrl,
+      backupRootDirectory: join(root, 'private-backups'),
+      now: new Date('2026-12-30T00:00:00.000Z'),
+      getServerVersion: () => 170012,
+      includeRoles: false,
+      includeData: false,
+      dump: (url, args, outputPath) => {
+        calls.push({ host: url.hostname, args })
+        writeFileSync(outputPath, '-- schema-only QA export\\n', { mode: 0o600, flag: 'wx' })
+      },
+    })
+
+    assert.deepEqual(calls, [
+      { host: 'aws-0-eu-central-1.pooler.supabase.com', args: [] },
+    ])
+    assert.deepEqual(result.files.map((file) => file.name), ['schema.sql'])
+    assert.equal(result.manifest.roles_included, false)
+    assert.equal(result.manifest.data_included, false)
+    assert.equal(result.manifest.auth_schema_included, false)
+    assert.equal(result.manifest.storage_schema_included, false)
+    assert.equal(result.manifest.storage_object_bytes_included, false)
+    assert.match(result.manifest.scope, /no application row data/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('refuses a PostgreSQL major-version mismatch before creating a backup', async () => {
   const root = mkdtempSync(join(tmpdir(), 'eah-qa-backup-version-'))
   const backupRootDirectory = join(root, 'private-backups')
