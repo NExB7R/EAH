@@ -5,6 +5,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { DEFAULT_FLAGS, type FeatureFlags } from '@/lib/features'
 import { DEFAULT_TEXTS, type AppTexts } from '@/lib/app-texts'
 import { requireAdmin } from '@/lib/auth/admin'
+import { logAuditPhase } from '@/lib/logging/audit'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -17,6 +18,16 @@ export async function saveFeatureFlags(flags: FeatureFlags): Promise<Result> {
     safe[key] = !!flags[key]
   }
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'features.update',
+    entityType: 'app_settings',
+    metadata: { keys: Object.keys(DEFAULT_FLAGS) },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية التعديل. لم يتم حفظ الإعدادات.' }
+  }
+
   const service = createServiceClient()
   const { error } = await service.from('app_settings').upsert(
     {
@@ -27,14 +38,13 @@ export async function saveFeatureFlags(flags: FeatureFlags): Promise<Result> {
     { onConflict: 'key' },
   )
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
-
-  await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'features.update',
-    entity_type: 'app_settings',
-    metadata: safe as unknown as Record<string, unknown>,
-  })
+  if (error) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] features.update completed but the outcome event could not be persisted')
+  }
 
   updateTag('features')
   revalidatePath('/admin/studio')
@@ -52,6 +62,16 @@ export async function saveAppTexts(texts: AppTexts): Promise<Result> {
     if (typeof v === 'string') safe[key] = v.trim().slice(0, 200) || DEFAULT_TEXTS[key]
   }
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'texts.update',
+    entityType: 'app_settings',
+    metadata: { keys: Object.keys(DEFAULT_TEXTS) },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية التعديل. لم يتم حفظ النصوص.' }
+  }
+
   const service = createServiceClient()
   const { error } = await service.from('app_settings').upsert(
     {
@@ -62,14 +82,13 @@ export async function saveAppTexts(texts: AppTexts): Promise<Result> {
     { onConflict: 'key' },
   )
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
-
-  await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'texts.update',
-    entity_type: 'app_settings',
-    metadata: safe as unknown as Record<string, unknown>,
-  })
+  if (error) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] texts.update completed but the outcome event could not be persisted')
+  }
 
   updateTag('app-texts')
   revalidatePath('/admin/studio')
