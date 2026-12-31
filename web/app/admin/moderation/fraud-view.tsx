@@ -9,6 +9,7 @@ import {
 } from '@/lib/data/fraud'
 import Link from 'next/link'
 import styles from './fraud.module.css'
+import motionStyles from './moderation-motion.module.css'
 
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
@@ -43,7 +44,7 @@ export default async function FraudView() {
 
   return (
     <div>
-      <div className={styles.grid}>
+      <div className={styles.grid + ' ' + motionStyles.fraudMetricsScene} data-eah-scene="moderation-fraud-metrics">
         <div className={styles.card}>
           <div className={styles.cardLabel}>تقييمات معلّقة</div>
           <div className={styles.cardValue}>{stats.flagged}</div>
@@ -63,7 +64,7 @@ export default async function FraudView() {
       </div>
 
       {/* التقييمات المُعلّمة */}
-      <section className={styles.section}>
+      <section className={styles.section + ' ' + motionStyles.flaggedReviewsScene} data-eah-scene="moderation-flagged-reviews">
         <h2 className={styles.sectionTitle}>تقييمات مرصودة (سرعة التقييم والرصد التلقائي)</h2>
         {flaggedReviews.length === 0 ? (
           <EmptyState
@@ -95,7 +96,7 @@ export default async function FraudView() {
       </section>
 
       {/* الحسابات محل المراجعة */}
-      <section className={styles.section}>
+      <section className={styles.section + ' ' + motionStyles.flaggedUsersScene} data-eah-scene="moderation-flagged-users">
         <h2 className={styles.sectionTitle}>إشارات مخاطر داخلية</h2>
         {flaggedUsers.length === 0 ? (
           <EmptyState
@@ -133,7 +134,7 @@ export default async function FraudView() {
       </section>
 
       {/* الحسابات المرتبطة بعناوين إنترنت مشتركة */}
-      <section className={styles.section}>
+      <section className={styles.section + ' ' + motionStyles.sharedIpsScene} data-eah-scene="moderation-shared-ips">
         <h2 className={styles.sectionTitle}>عناوين إنترنت مرتبطة بثلاثة حسابات أو أكثر (30 يوم)</h2>
         {multiIps.length === 0 ? (
           <EmptyState
@@ -157,7 +158,7 @@ export default async function FraudView() {
       </section>
 
       {/* أحداث الثقة */}
-      <section className={styles.section}>
+      <section className={styles.section + ' ' + motionStyles.trustEventsScene} data-eah-scene="moderation-trust-events">
         <h2 className={styles.sectionTitle}>آخر أحداث الثقة</h2>
         {events.length === 0 ? (
           <EmptyState Icon={CrownGoldIcon} title="مفيش أحداث" description="مفيش أحداث ثقة مسجلة حتى الآن." />
