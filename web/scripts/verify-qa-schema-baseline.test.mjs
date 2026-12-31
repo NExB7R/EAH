@@ -147,7 +147,7 @@ test('rejects an absent manifest', () => {
 test('rejects a NOT_READY baseline', () => {
   const fixture = createFixture();
   fixture.manifest.status = 'NOT_READY';
-  assert.throws(() => validateQaSchemaBaseline(fixture), /NOT_READY/);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /Direct hosted QA ACL mutation is disabled/);
 });
 
 test('rejects any project other than the exact isolated EAH QA project', () => {
@@ -433,7 +433,7 @@ test('rejects Production as the ACL bootstrap target before any psql write', () 
       called = true;
       return { status: 0, error: null, stdout: '' };
     },
-  }), /does not match EAH_QA_ALLOWED_PROJECT_REF/);
+  }), /Direct hosted QA ACL mutation is disabled/);
   assert.equal(called, false);
 });
 
