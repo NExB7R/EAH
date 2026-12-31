@@ -27,6 +27,29 @@ BEGIN
     RAISE EXCEPTION
       'supabase_api_roles_missing: expected anon, authenticated and service_role roles.';
   END IF;
+
+  -- A schema-specific revoke cannot cancel a grant inherited from the global
+  -- default ACL. Stop rather than pretend the public-only fix is comprehensive.
+  IF EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_default_acl AS default_acl
+    CROSS JOIN LATERAL pg_catalog.aclexplode(default_acl.defaclacl)
+      AS expanded_acl(grantor, grantee, privilege_type, is_grantable)
+    WHERE default_acl.defaclrole = 'postgres'::regrole
+      AND default_acl.defaclnamespace = 0
+      AND default_acl.defaclobjtype IN ('r', 'S')
+      AND (
+        expanded_acl.grantee = 0
+        OR expanded_acl.grantee IN (
+          'anon'::regrole,
+          'authenticated'::regrole,
+          'service_role'::regrole
+        )
+      )
+  ) THEN
+    RAISE EXCEPTION
+      'global_default_acl_requires_review: found postgres-wide table/sequence defaults; public-only remediation would be incomplete.';
+  END IF;
 END;
 $preflight$;
 
@@ -95,7 +118,10 @@ BEGIN
       AS expanded_acl(grantor, grantee, privilege_type, is_grantable)
     WHERE creator.rolname = 'postgres'
       AND default_acl.defaclobjtype IN ('r', 'S')
-      AND default_schema.nspname = 'public'
+      AND (
+        default_acl.defaclnamespace = 0
+        OR default_schema.nspname = 'public'
+      )
       AND CASE
         WHEN expanded_acl.grantee = 0 THEN true
         ELSE pg_catalog.pg_has_role('anon', expanded_acl.grantee, 'USAGE')
