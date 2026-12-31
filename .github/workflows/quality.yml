@@ -352,6 +352,6 @@ jobs:
             echo
             echo "- No `rls-tests` job can apply schema, migrations, grants, extensions or data to the live QA project. The previous remote-DDL path has been removed."
             echo "- This is **NOT a pass**. Production data was not used."
-            echo "- The `eah-qa-ddl` GitHub Environment must have required reviewers configured before any approved run."
+            echo "- The `eah-qa-backup` GitHub Environment is used only by the read-only source/export step in the separate isolated drill."
             echo "- To test the three reviewed security migrations, use the separate manual `qa-isolated-security-migration-drill.yml` workflow: it reads only a schema-only QA export and runs migrations/pgTAP on a disposable loopback PostgreSQL 17 container. It does not restore user rows or Auth/Storage records."
           } >> "$GITHUB_STEP_SUMMARY"
