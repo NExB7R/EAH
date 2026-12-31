@@ -72,7 +72,7 @@ jobs:
           image="supabase/postgres:17.12.0.013@sha256:1609fec2bcbc10119c7d67684ac7f8e673c32eab4abdf04e3603bb6cfe844138"
           docker pull "$image"
           docker run --detach \
-            --name eah-qa-security-drill-db \
+            --name eah-qa-restore-drill-db \
             --env POSTGRES_USER=supabase_admin \
             --env POSTGRES_PASSWORD=restore-only-local \
             --env POSTGRES_DB=postgres \
@@ -81,7 +81,7 @@ jobs:
 
           ready=false
           for attempt in $(seq 1 36); do
-            if docker exec eah-qa-security-drill-db pg_isready -U supabase_admin -d postgres >/dev/null 2>&1; then
+            if docker exec eah-qa-restore-drill-db pg_isready -U supabase_admin -d postgres >/dev/null 2>&1; then
               ready=true
               break
             fi
@@ -112,7 +112,7 @@ jobs:
         env:
           EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
           EAH_QA_RESTORE_TARGET_URL: postgresql://supabase_admin:restore-only-local@127.0.0.1:5432/eah_restore?sslmode=disable
-          EAH_QA_RESTORE_ROOT: ${{ runner.temp }}/eah-qa-security-drill
+          EAH_QA_RESTORE_ROOT: ${{ runner.temp }}/eah-qa-restore-drill
         run: |
           set -euo pipefail
           umask 077
@@ -121,9 +121,9 @@ jobs:
       - name: Remove ephemeral database and all temporary export files
         if: always()
         env:
-          EAH_QA_RESTORE_ROOT: ${{ runner.temp }}/eah-qa-security-drill
+          EAH_QA_RESTORE_ROOT: ${{ runner.temp }}/eah-qa-restore-drill
         run: |
           set +e
-          docker rm --force eah-qa-security-drill-db >/dev/null 2>&1 || true
+          docker rm --force eah-qa-restore-drill-db >/dev/null 2>&1 || true
           rm -rf "$EAH_QA_RESTORE_ROOT"
           echo "Ephemeral PostgreSQL container and temporary schema export removed."
