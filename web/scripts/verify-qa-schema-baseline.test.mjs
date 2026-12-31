@@ -86,30 +86,26 @@ function createFixture() {
   };
 }
 
-test('workflow verifies a verified manifest, applies safe table/sequence ACLs, then performs full ACL verification before DDL', () => {
-  const workflow = readFileSync(new URL('../../.github/workflows/quality.yml', import.meta.url), 'utf8');
-  const job = workflow.slice(
-    workflow.indexOf('  rls-tests:'),
-    workflow.indexOf('  database-tests-not-configured:'),
-  );
-  const aclNameStep = job.indexOf('name: Apply pinned QA public table/sequence ACL baseline');
-  const aclCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-default-acl');
-  const baselineNameStep = job.indexOf('name: Verify live QA default ACLs, canonical schema baseline and recovery evidence (read-only)');
-  const baselineCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs', aclCommand + 1);
-  const schemaStep = job.indexOf('Apply canonical QA schema from the verified manifest');
-  const schemaCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-schema');
-  const migrationStep = job.indexOf('Apply pinned QA migrations from the verified manifest');
-  const migrationCommand = job.indexOf('node scripts/verify-qa-schema-baseline.mjs --apply-migrations');
-  const extensionStep = job.indexOf('Enable pgTAP on test database');
+test('quality workflows never apply schema, ACLs or migrations to the persistent QA database', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/quality.yml', import.meta.url), 'utf8')
+  const drill = readFileSync(new URL('../../.github/workflows/qa-isolated-security-migration-drill.yml', import.meta.url), 'utf8')
+  const runner = readFileSync(new URL('./qa-restore-drill.mjs', import.meta.url), 'utf8')
 
-  assert.ok(aclNameStep >= 0 && aclCommand > aclNameStep, 'the QA ACL bootstrap must run in its named step');
-  assert.ok(baselineNameStep > aclCommand && baselineCommand > baselineNameStep, 'full live ACL verification must follow the guarded bootstrap');
-  assert.ok(schemaStep > baselineCommand && schemaCommand > schemaStep, 'the canonical schema must follow full read-only verification');
-  assert.ok(migrationStep > schemaCommand && migrationCommand > migrationStep, 'pinned migrations must follow the canonical schema');
-  assert.ok(extensionStep > migrationCommand, 'pgTAP must be enabled after schema and migrations');
-  assert.match(job.slice(aclNameStep, baselineNameStep), /if: steps\.database_guard\.outputs\.database_available == 'true'/);
-  assert.ok(!job.includes('for migration in'), 'the workflow must not keep a second hardcoded SQL list');
-});
+  assert.doesNotMatch(workflow, /rls-tests:/)
+  assert.doesNotMatch(workflow, /SUPABASE_DB_URL/)
+  assert.doesNotMatch(workflow, /--apply-default-acl|--apply-schema|--apply-migrations/)
+  assert.match(workflow, /Database security tests NOT RUN/)
+  assert.match(drill, /workflow_dispatch:/)
+  assert.match(drill, /RUN-EAH-QA-ISOLATED-SECURITY-DRILL/)
+  assert.match(drill, /EAH_QA_DATABASE_URL/)
+  assert.doesNotMatch(drill, /SUPABASE_DB_URL/)
+  assert.match(drill, /127\\.0\\.0\\.1:5432/)
+  assert.match(runner, /includeRoles: false/)
+  assert.match(runner, /includeData: false/)
+  assert.match(runner, /assertApplicationTablesEmpty/)
+  assert.match(runner, /QA_SECURITY_DRILL_MIGRATIONS/)
+  assert.match(runner, /QA_SECURITY_DRILL_TESTS/)
+})
 
 test('accepts an exact pinned QA schema baseline with restore and ACL evidence', () => {
   const result = validateQaSchemaBaseline(createFixture());
@@ -463,86 +459,24 @@ test('fails closed when the live default ACL query cannot be read', () => {
   );
 });
 
-test('applies the fixed canonical QA schema path with psql failure-on-error', () => {
-  const calls = [];
-  applyQaSchema({
-    databaseUrl: 'postgresql://qa.example.invalid/database',
-    runPsql: (command, args, options) => {
-      calls.push({ command, args, options });
-      return { status: 0, error: null };
-    },
-  });
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].command, 'psql');
-  assert.ok(calls[0].args.includes('--no-psqlrc'));
-  assert.ok(calls[0].args.includes('--set=ON_ERROR_STOP=1'));
-  assert.equal(calls[0].args[calls[0].args.indexOf('--file') + 1].split('/').slice(-1)[0], 'schema.sql');
-  assert.ok(calls[0].options.cwd && calls[0].options.stdio === 'inherit');
-});
+test('hosted QA schema, migration and default-ACL apply helpers refuse every write', () => {
+  const unsafeUrl = 'postgresql://postgres:placeholder@db.qtuiklyvlboazwcgyvoz.supabase.co:5432/postgres'
+  let calls = 0
+  const runPsql = () => {
+    calls += 1
+    return { status: 0, error: null, stdout: '' }
+  }
 
-test('stops when the canonical QA schema application fails', () => {
-  let calls = 0;
-  assert.throws(() => applyQaSchema({
-    databaseUrl: 'postgresql://qa.example.invalid/database',
-    runPsql: () => {
-      calls += 1;
-      return { status: 1, error: null };
-    },
-  }), /Failed to apply the canonical QA schema baseline/);
-  assert.equal(calls, 1);
-});
+  assert.throws(() => applyQaDefaultAcl({ databaseUrl: unsafeUrl, runPsql }), /Direct hosted QA ACL mutation is disabled/)
+  assert.throws(() => applyQaSchema({ databaseUrl: unsafeUrl, runPsql }), /Direct hosted QA schema application is disabled/)
+  assert.throws(() => applyQaMigrations({ databaseUrl: unsafeUrl, migrations: [{ path: MIGRATION_PATH }], runPsql }), /Direct hosted QA migration application is disabled/)
+  assert.equal(calls, 0)
+})
 
-test('applies migrations in the exact pinned manifest order without shell interpolation', () => {
-  const calls = [];
-  const migrations = [
-    { path: 'docs/migrations/20261029000000_first.sql' },
-    { path: MIGRATION_PATH },
-    { path: CHAT_LOCK_MIGRATION_PATH },
-  ];
-
-  applyQaMigrations({
-    databaseUrl: 'postgresql://qa.example.invalid/database',
-    migrations,
-    runPsql: (command, args, options) => {
-      calls.push({ command, args, options });
-      return { status: 0, error: null };
-    },
-  });
-
-  assert.equal(calls.length, 3);
-  assert.deepEqual(calls.map(({ command }) => command), ['psql', 'psql', 'psql']);
-  assert.deepEqual(calls.map(({ args }) => args[args.indexOf('--file') + 1].split('/').slice(-1)[0]), [
-    '20261029000000_first.sql',
-    '20261222160000_restrict_order_requests_to_validated_server_writes.sql',
-    '20261224120000_lock_business_parent_during_chat_creation.sql',
-  ]);
-  assert.ok(calls.every(({ args }) => args.includes('--no-psqlrc')));
-  assert.ok(calls.every(({ args }) => args.includes('--set=ON_ERROR_STOP=1')));
-  assert.ok(calls.every(({ options }) => options.cwd && options.stdio === 'inherit'));
-});
-
-test('stops immediately when a pinned QA migration fails', () => {
-  let calls = 0;
-  assert.throws(() => applyQaMigrations({
-    databaseUrl: 'postgresql://qa.example.invalid/database',
-    migrations: [{ path: MIGRATION_PATH }, { path: 'docs/migrations/second.sql' }],
-    runPsql: () => {
-      calls += 1;
-      return { status: 1, error: null };
-    },
-  }), /Failed to apply the pinned QA migration/);
-  assert.equal(calls, 1);
-});
-
-test('rejects unsafe migration paths before invoking psql', () => {
-  let calls = 0;
-  assert.throws(() => applyQaMigrations({
-    databaseUrl: 'postgresql://qa.example.invalid/database',
-    migrations: [{ path: '../../production.sql' }],
-    runPsql: () => {
-      calls += 1;
-      return { status: 0, error: null };
-    },
-  }), /unsafe migration path/);
-  assert.equal(calls, 0);
-});
+test('the verifier CLI rejects all legacy write flags before reading any database URL', () => {
+  const workflow = readFileSync(new URL('../../web/scripts/verify-qa-schema-baseline.mjs', import.meta.url), 'utf8')
+  assert.match(workflow, /Direct DDL against hosted QA is disabled/)
+  assert.match(workflow, /--apply-default-acl/)
+  assert.match(workflow, /--apply-schema/)
+  assert.match(workflow, /--apply-migrations/)
+})
