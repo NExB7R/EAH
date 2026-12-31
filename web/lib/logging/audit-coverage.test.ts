@@ -21,11 +21,8 @@ function collectSourceFiles(directory: string): string[] {
 
 describe('application audit write boundary', () => {
   it('keeps direct audit_logs inserts inside the approved sanitized helpers', () => {
-    const directWriters = collectSourceFiles(join(WEB_ROOT, 'app', 'admin'))
-      .concat(collectSourceFiles(join(WEB_ROOT, 'app', 'merchant')))
-      .concat(collectSourceFiles(join(WEB_ROOT, 'app', 'api')))
-      .concat(collectSourceFiles(join(WEB_ROOT, 'lib')))
-      .filter((file) => /\\.from\\(\\s*(['"])audit_logs\\1\\s*\\)\\s*\\.insert\\s*\\(/.test(readFileSync(file, 'utf8')))
+    const directWriters = collectSourceFiles(join(WEB_ROOT, 'app')).concat(collectSourceFiles(join(WEB_ROOT, 'lib')))
+      .filter((file) => /\\.from\\(\\s*(['"])(?:audit_logs|audit_events)\\1\\s*\\)\\s*\\.insert\\s*\\(/.test(readFileSync(file, 'utf8')))
       .map((file) => relative(WEB_ROOT, file).split(sep).join('/'))
       .sort()
 
