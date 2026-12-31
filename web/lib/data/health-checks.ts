@@ -550,7 +550,7 @@ async function collectAndPersistHealthChecks(
   }
 }
 
-export async function runHealthChecks(): Promise<HealthChecksResult> {
+export async function runHealthChecks(source: 'manual' | 'assistant' = 'manual'): Promise<HealthChecksResult> {
   const access = await requireAdmin()
   if (!access.ok) {
     return {
@@ -565,7 +565,7 @@ export async function runHealthChecks(): Promise<HealthChecksResult> {
       historySaved: false,
     }
   }
-  return collectAndPersistHealthChecks('manual')
+  return collectAndPersistHealthChecks(source)
 }
 
 export async function runScheduledHealthChecks(): Promise<HealthChecksResult> {
