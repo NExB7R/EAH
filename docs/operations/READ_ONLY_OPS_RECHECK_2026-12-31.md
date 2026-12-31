@@ -181,3 +181,18 @@
 | استلام بديل | تمرين تسليم فعلي دون الاعتماد على المبرمج الأصلي | غير مثبت |
 
 **القرار الحالي:** نستطيع مواصلة تحسين الكود والتوثيق والاختبارات على فروع مراجعة، لكن لا يجوز إعلان مراقبة مؤسسية مكتملة أو استعادة كاملة أو اجتياز أمن قاعدة البيانات ما دامت البوابات أعلاه غير مثبتة.
+
+## 8. إعادة تحقق Production — سياسة public.businesses (31 ديسمبر 2026)
+
+أُعيد الفحص مباشرة من كتالوج Production باستخدام استعلامات SELECT على كتالوج PostgreSQL فقط؛ لم تُقرأ صفوف أنشطة أو بيانات مستخدمين.
+
+- سجل Supabase Production يحتوي **114 migration**، وآخر version هو `20261227022707`. يوجد سجل باسم `restrict_direct_business_reads_to_public_anon` تحت version `20261225022236`. رقم version المسجل لدى المزود مختلف عن timestamp ملف المصدر `20261211120000_restrict_direct_business_reads_to_public_anon.sql`؛ لذلك يجب الاحتفاظ بالاسم والـversion كما أعادهما المورد وعدم افتراض تطابقهما الحرفي.
+- سياسة `businesses_public_select` الحالية: الأمر `SELECT`، الدور `anon` فقط، شرط النشر، واستبعاد بادئات `demo-%` و`qa-test-%` و`eah-qa-test-%`.
+- بقيت سياستا `businesses_owner_select` و`businesses_admin_all` لأعمال المالك/الإدارة على دور `authenticated`؛ ولم تُخلط مع سياسة القراءة العامة.
+- صلاحية الجدول المباشرة `SELECT` غير ممنوحة إلى `anon` أو `authenticated` في الفحص الحالي، وRLS مفعّل على `public.businesses`.
+- بناءً على ذلك، **خلل السياسة العامة P0 الموثق في تعليق Issue #128 بتاريخ 25 ديسمبر لم يعد ظاهرًا في كتالوج Production بتاريخ 31 ديسمبر**. لا يعني ذلك أن Issue #128 أُغلقت؛ القضية ما زالت مفتوحة وتحتاج إعادة تسوية جرد الهجرات وتوثيق الفروق المتبقية.
+- جرد وظائف Production وQA أظهر اختلاف بصمة تعريف الدالة في الوظائف الخمس: `review_promo_post(uuid,boolean,text)`، `merchant_business_report(uuid,integer)`، `start_chat(uuid,text)`، `accept_partner_invitation(uuid)`، و`reject_partner_invitation(uuid)`. كلتاهما تحتوي تعريفات مملوكة لـ`postgres` و`SECURITY DEFINER`، لكن QA لا تقدم سجل هجرات يمكن ربطه بهذه التعريفات. لا نستنتج من اختلاف البصمة وحده أي تعريف هو الصحيح؛ يلزم فحص المصدر والـbody والـcaller contracts ثم اختبارات على PostgreSQL 17 مؤقتة ومعزولة.
+- QA ما زالت تعرض **85 جدولًا عامًا مع RLS على الجميع، لكن 0 migration في سجل المورد**؛ لذلك لا يجوز إعادة تشغيل migrations أو تطبيق ترحيل سجل الصحة أو ACL على QA الحالية، ولا اعتبارها baseline قابلة لإعادة البناء.
+- لم تُنفذ أي DDL/DML أو migration أو تغيير grants/RLS أو كتابة Auth/Storage في هذا الفحص. كما لم تُقرأ قيم أسرار أو بيانات الصفوف.
+
+**قرار المتابعة:** تحديث الحالة التشغيلية وتصنيف P0 المحدد على أنه غير ظاهر في Production الآن؛ إبقاء Issue #128 مفتوحة إلى أن تُراجع بقية migration lineage، وتُطابق وظائف QA وProduction، ويُثبت restore وPG17 baseline على هدف مؤقت مستقل.
