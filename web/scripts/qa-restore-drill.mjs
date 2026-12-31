@@ -1061,7 +1061,7 @@ function assertApplicationTablesEmpty(rawUrl) {
     '  END LOOP;',
     'END',
     '$eah_empty$;',
-  ].join('\\n')
+  ].join(String.fromCharCode(10))
   runPsql(rawUrl, ['--set=ON_ERROR_STOP=1', '--command', query])
 }
 
@@ -1070,17 +1070,14 @@ function runApprovedSqlFiles(rawUrl, files, expectedFiles, kind) {
       || files.some((path, index) => path !== expectedFiles[index])) {
     throw new Error('The isolated QA drill received an unapproved ' + kind + ' inventory.')
   }
-
   for (const relativePath of files) {
     const absolutePath = resolve(webDirectory, relativePath)
     const stat = lstatSync(absolutePath)
     if (!stat.isFile() || stat.isSymbolicLink()) {
       throw new Error('An approved ' + kind + ' file is missing or is not a regular file: ' + relativePath)
     }
-    process.stdout.write('Running on disposable target only: ' + relativePath + '\\n')
-    runPsql(rawUrl, ['--set=ON_ERROR_STOP=1', '--file', absolutePath], {
-      maxBuffer: 8 * 1024 * 1024,
-    })
+    process.stdout.write('Running on disposable target only: ' + relativePath + String.fromCharCode(10))
+    runPsql(rawUrl, ['--set=ON_ERROR_STOP=1', '--file', absolutePath], { maxBuffer: 8 * 1024 * 1024 })
   }
 }
 
@@ -1103,26 +1100,19 @@ function runApprovedPgTapTests(rawUrl, tests = QA_SECURITY_DRILL_TESTS) {
     '--command',
     'CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions',
   ])
-  const result = spawnSync('supabase', [
-    'test',
-    'db',
-    ...tests,
-    '--db-url',
-    rawUrl,
-  ], {
+  const result = spawnSync('supabase', ['test', 'db', ...tests, '--db-url', rawUrl], {
     cwd: webDirectory,
     encoding: 'utf8',
     maxBuffer: 8 * 1024 * 1024,
     env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
   })
-  if (result.error) {
-    throw new Error('Could not start the pinned Supabase CLI to run the isolated pgTAP suite.')
-  }
+  if (result.error) throw new Error('Could not start the pinned Supabase CLI to run the isolated pgTAP suite.')
   if (result.status !== 0) {
     throw new Error('The isolated pgTAP security suite failed: ' + redact(result.stderr || result.stdout, rawUrl))
   }
   if (result.stdout) process.stdout.write(result.stdout)
 }
+
 export async function runQaEphemeralRestoreDrill({
   sourceUrl,
   targetUrl,
@@ -1143,14 +1133,11 @@ export async function runQaEphemeralRestoreDrill({
   if (getServerMajor(targetUrl) !== EAH_QA_POSTGRES_MAJOR_VERSION) {
     throw new Error('The disposable restore target must be PostgreSQL 17.')
   }
-
   const sourceDirectory = backupRootDirectory
     ? validateRestoreWorkspacePath(backupRootDirectory)
     : mkdtempSync(resolve(tmpdir(), 'eah-qa-restore-drill-'))
   if (backupRootDirectory) mkdirSync(sourceDirectory, { recursive: true, mode: 0o700 })
-  // lstat must reject a pre-existing symlink before chmod can follow it.
   ensurePrivateDirectory(sourceDirectory)
-
   try {
     const exportResult = await createQaBackup({
       databaseUrl: sourceUrl,
@@ -1158,7 +1145,6 @@ export async function runQaEphemeralRestoreDrill({
       includeRoles: false,
       includeData: false,
     })
-
     if (exportResult.projectRef !== EAH_QA_PROJECT_REF
       || exportResult.manifest.postgres_major_version !== EAH_QA_POSTGRES_MAJOR_VERSION
       || exportResult.manifest.roles_included !== false
@@ -1168,7 +1154,6 @@ export async function runQaEphemeralRestoreDrill({
       || exportResult.manifest.storage_object_bytes_included !== false) {
       throw new Error('The QA schema-only export does not match the expected source and exclusion contract.')
     }
-
     const files = getSchemaOnlyExportFiles(exportResult.files)
     const schemaPath = resolve(exportResult.backupDirectory, 'schema.sql')
     verifySchemaExportFile(files[0], schemaPath)
@@ -1176,50 +1161,42 @@ export async function runQaEphemeralRestoreDrill({
     assertNoVaultDependencies(sourceUrl)
     assertSupportedCatalogFeatures(sourceUrl)
     const sourceSnapshot = readSnapshot(sourceUrl)
-
     assertSupabasePlatformBaseline(targetUrl)
     assertPristine(targetUrl)
     const targetBaselineSnapshot = readSnapshot(targetUrl)
     prepare(targetUrl, schemaPath, sourceSnapshot.extensions, targetBaselineSnapshot.extensions)
     restoreSchema(targetUrl, schemaPath)
-
     const restoredSnapshot = readSnapshot(targetUrl)
     const comparison = compareCatalogSnapshots(sourceSnapshot, restoredSnapshot)
     if (!comparison.equal) {
       throw new Error('The schema-only restore does not match the source catalog in: ' + comparison.differences.join(', '))
     }
-
-    // No user/application data may exist in the source export or disposable target.
+    // The disposable target must never gain application rows during the drill.
     assertEmptyTables(targetUrl)
     applyMigrations(targetUrl, securityPlan.migrations)
     assertEmptyTables(targetUrl)
     runTests(targetUrl, securityPlan.tests)
     assertEmptyTables(targetUrl)
-
     const disabledRls = comparison.disabledRlsRelations
     const summaryLines = [
       '## QA schema-only restore and security drill',
       '',
-      '- Result: **PASS** — restored catalog matches source and the approved isolated security migration/pgTAP suite passed.',
-      '- Source: dedicated QA project ' + EAH_QA_PROJECT_REF + '.',
+      '- Result: **PASS** — restored catalog matches source and the approved isolated migration/pgTAP suite passed.',
+      '- Source project: dedicated QA ' + EAH_QA_PROJECT_REF + '.',
       '- Target: disposable PostgreSQL ' + EAH_QA_POSTGRES_MAJOR_VERSION + ' container; no persistent volume.',
       '- Schema export: ' + files[0].bytes + ' bytes; SHA-256 `' + files[0].sha256 + '`.',
       '- Catalog inventories: `' + JSON.stringify(comparison.sourceCounts) + '`.',
-      '- Excluded: roles, application row data, Auth/Storage schemas and records, passwords, sessions, tokens and Storage bytes.',
+      '- Excluded: roles, application rows, Auth/Storage schemas and records, passwords, sessions, tokens and Storage bytes.',
       '- Target platform baseline: pinned Supabase image; auth.users verified empty before restore.',
       '- Disabled RLS relations preserved: ' + String(disabledRls.length) + '.',
       '- Migrations applied only to disposable target: ' + securityPlan.migrations.join(', ') + '.',
       '- pgTAP suites executed only on disposable target: ' + securityPlan.tests.join(', ') + '.',
-      '- All public/private application tables verified empty before migrations, between migrations/tests and after tests.',
-      ...(disabledRls.length > 0
-        ? ['- Separate security review required: ' + disabledRls.join(', ') + '.']
-        : []),
+      '- public/private application tables verified empty before migrations, between stages and after tests.',
+      ...(disabledRls.length > 0 ? ['- Separate security review required: ' + disabledRls.join(', ') + '.'] : []),
     ]
-    process.stdout.write(summaryLines.join('\\n') + '\\n')
-    if (process.env.GITHUB_STEP_SUMMARY) {
-      appendFileSync(process.env.GITHUB_STEP_SUMMARY, summaryLines.join('\\n') + '\\n', 'utf8')
-    }
-
+    const summary = summaryLines.join(String.fromCharCode(10)) + String.fromCharCode(10)
+    process.stdout.write(summary)
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary, 'utf8')
     return {
       projectRef: EAH_QA_PROJECT_REF,
       postgresMajorVersion: EAH_QA_POSTGRES_MAJOR_VERSION,
@@ -1232,7 +1209,6 @@ export async function runQaEphemeralRestoreDrill({
       equal: true,
     }
   } finally {
-    // sourceDirectory is a dedicated runner-temp workspace owned by this drill.
     rmSync(sourceDirectory, { recursive: true, force: true })
   }
 }
