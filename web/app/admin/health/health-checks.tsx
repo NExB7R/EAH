@@ -54,6 +54,7 @@ const RUN_STATUS_LABEL = {
 const RUN_SOURCE_LABEL = {
   manual: 'فحص يدوي',
   scheduled: 'فحص تلقائي',
+  assistant: 'فحص بطلب المساعد',
 } as const
 
 export default function HealthChecks({
