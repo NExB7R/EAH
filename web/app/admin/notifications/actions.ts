@@ -129,10 +129,18 @@ export async function sendBroadcast(formData: FormData): Promise<SendResult> {
     return { ok: false, error: 'تعذر إكمال إرسال الإشعارات. راجع سجل الإدارة قبل إعادة المحاولة.' }
   }
 
+  const fullyInserted = res.inserted === userIds.length
+  const outcome = fullyInserted ? 'succeeded' : 'failed'
   if (!(await logAuditPhase(ctx.supabase, {
     ...auditInput,
-    metadata: { ...auditInput.metadata, inserted: res.inserted, pushed: res.pushed },
-  }, 'succeeded'))) {
+    metadata: {
+      ...auditInput.metadata,
+      expected: userIds.length,
+      inserted: res.inserted,
+      pushed: res.pushed,
+      partial: !fullyInserted,
+    },
+  }, outcome))) {
     console.error('[audit] notifications.broadcast completed but the outcome event could not be persisted')
   }
 
