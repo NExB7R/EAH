@@ -457,7 +457,7 @@ function main() {
     throw new Error('The QA schema baseline verifier accepts only the approved EAH QA project ref.');
   }
 
-  const { manifest, result } = loadVerifiedQaBaseline(databaseUrl, projectRef);
+  const { result } = loadVerifiedQaBaseline(databaseUrl, projectRef);
   verifyQaDefaultAcl({ databaseUrl });
 
   process.stdout.write('Canonical EAH QA schema baseline verified.\\n');
@@ -466,8 +466,7 @@ function main() {
   process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\\n');
   process.stdout.write('Pinned migration files: ' + result.migrationCount + '\\n');
   process.stdout.write('Pinned ACL SQL SHA-256: ' + result.defaultAclSha256 + '\\n');
-
-
+  process.stdout.write('No schema, ACL, migration, extension or data writes were performed.\\n');
 }
 
 const isDirectExecution = process.argv[1]
