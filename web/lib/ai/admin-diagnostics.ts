@@ -6,11 +6,11 @@ import { redactLogText } from '@/lib/logging/sanitize'
 function sanitizeAdvisorText(value: string, maxLength: number): string {
   return redactLogText(value, maxLength)
     .replace(
-      /\\b(?:user|profile|business|owner|actor|customer|merchant|request|order)[_-]?id\\s*[:=]\\s*["']?[^,\\s;"']+/gi,
+      /\b(?:user|profile|business|owner|actor|customer|merchant|request|order)[_-]?id\s*[:=]\s*["']?[^,\s;"']+/gi,
       '[معرّف محجوب]',
     )
-    .replace(/\\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\\b/gi, '[معرّف محجوب]')
-    .replace(/https?:\\/\\/[^\\s"'<>]+/gi, '[رابط محجوب]')
+    .replace(/\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\b/gi, '[معرّف محجوب]')
+    .replace(/https?:\/\/[^\s"'<>]+/gi, '[رابط محجوب]')
 }
 
 export type AdminAdvisorSnapshot = {
