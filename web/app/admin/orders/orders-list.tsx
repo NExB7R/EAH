@@ -80,7 +80,11 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
 
   if (orders.length === 0) {
     return (
-      <div className={styles.empty + ' ' + motionStyles.emptyScene} data-eah-scene="admin-orders-no-inventory" role="status">
+      <div
+        className={styles.empty + ' ' + motionStyles.emptyScene}
+        data-eah-scene="admin-orders-no-inventory"
+        role="status"
+      >
         <FileTextIcon size={36} />
         <p className={styles.emptyTitle}>مفيش طلبات لسه</p>
         <small className={styles.emptySub}>كل طلب جديد من أي نشاط هيظهر هنا فوراً</small>
@@ -90,7 +94,12 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
 
   return (
     <>
-      <div className={styles.searchWrap + ' ' + motionStyles.searchScene} data-eah-scene="admin-orders-search" role="search" aria-label="البحث في الطلبات">
+      <div
+        className={styles.searchWrap + ' ' + motionStyles.searchScene}
+        data-eah-scene="admin-orders-search"
+        role="search"
+        aria-label="البحث في الطلبات"
+      >
         <SearchIcon size={16} className={styles.searchIcon} />
         <input
           type="search"
@@ -113,7 +122,12 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
         )}
       </div>
 
-      <div className={styles.filters + ' ' + motionStyles.filtersScene} data-eah-scene="admin-orders-filters" role="group" aria-label="تصفية الطلبات حسب الحالة">
+      <div
+        className={styles.filters + ' ' + motionStyles.filtersScene}
+        data-eah-scene="admin-orders-filters"
+        role="group"
+        aria-label="تصفية الطلبات حسب الحالة"
+      >
         {FILTERS.map((f) => (
           <button
             key={f.key}
@@ -129,7 +143,13 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
         ))}
       </div>
 
-      <div className={styles.resultCount + ' ' + motionStyles.countScene} data-eah-scene="admin-orders-count" role="status" aria-live="polite" aria-atomic="true">
+      <div
+        className={styles.resultCount + ' ' + motionStyles.countScene}
+        data-eah-scene="admin-orders-count"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {filtered.length.toLocaleString('ar-EG')} نتيجة
       </div>
 

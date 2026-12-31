@@ -156,7 +156,10 @@ export default function AdminOrderCard({ order }: { order: Order }) {
     <article className={styles.card} aria-labelledby={cardId + '-order-code'} aria-busy={pending}>
       <div className={styles.cardHead}>
         <div className={styles.headLeft}>
-          <span className={`${styles.status} ${styles[tone]}`} aria-label={'حالة الطلب: ' + statusLabel}>
+          <span
+            className={`${styles.status} ${styles[tone]}`}
+            aria-label={'حالة الطلب: ' + statusLabel}
+          >
             {statusLabel}
           </span>
           <code className={styles.code} id={cardId + '-order-code'} dir="ltr">

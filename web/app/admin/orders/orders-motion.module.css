@@ -115,7 +115,13 @@
   .statsScene::before {
     inset-block-start: 0;
     inset-inline: 0;
-    background: linear-gradient(90deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
     animation: admin-orders-stats-trace 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 22%;
@@ -156,7 +162,13 @@
     inset-inline-start: 0;
     width: 2px;
     border-radius: var(--radius-full);
-    background: linear-gradient(180deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
     content: '';
     pointer-events: none;
     transform-origin: top center;
@@ -168,7 +180,13 @@
   .emptyScene::before {
     inset-block-start: 0;
     inset-inline: 18%;
-    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
     animation: admin-orders-empty-marker 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 24%;

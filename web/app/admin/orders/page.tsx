@@ -23,10 +23,7 @@ export default async function AdminOrdersPage() {
 
   return (
     <div>
-      <div
-        className={motionStyles.identityScene}
-        data-eah-scene="admin-orders-identity"
-      >
+      <div className={motionStyles.identityScene} data-eah-scene="admin-orders-identity">
         <AccountPageHeader
           title="الطلبات"
           description={`${stats.total.toLocaleString('ar-EG')} طلب — ${stats.today.toLocaleString('ar-EG')} اليوم`}
