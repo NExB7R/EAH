@@ -6,7 +6,7 @@ BEGIN;
 
 CREATE TABLE public.system_health_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  source text NOT NULL CHECK (source IN ('manual', 'scheduled')),
+  source text NOT NULL CHECK (source IN ('manual', 'scheduled', 'assistant')),
   status text NOT NULL CHECK (status IN ('ok', 'warning', 'error')),
   started_at timestamptz NOT NULL,
   completed_at timestamptz NOT NULL,
