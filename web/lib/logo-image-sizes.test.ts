@@ -73,7 +73,7 @@ describe('EAH shared lamp-and-smoke identity', () => {
     const manifest = readFileSync(MANIFEST_PATH, 'utf-8')
     expect(layout).toContain("url: '/icon-192.png'")
     expect(layout).toContain("url: '/icon-512.png'")
-    expect(layout).toContain("url: '/apple-icon.png'")
+    expect(layout).toContain("apple: [{ url: '/icon-192.png'")
     expect(manifest).toContain("src: '/icon-192.png'")
     expect(manifest).toContain("src: '/icon-512.png'")
     expect(manifest).toContain("purpose: 'any'")
