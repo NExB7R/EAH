@@ -331,3 +331,255 @@
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Durable run history: compact, readable and touch-friendly on small screens. */
+.historySection {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--purple-2-15);
+}
+
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.historyTitle {
+  margin: 0;
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 850;
+}
+
+.historySubtitle {
+  margin: 4px 0 0;
+  color: #a0a0a0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.historyCount {
+  display: grid;
+  min-width: 34px;
+  min-height: 34px;
+  place-items: center;
+  border: 1px solid var(--purple-2-20);
+  border-radius: var(--radius-10);
+  color: #e5d5fa;
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.historyList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--purple-2-15);
+  border-radius: var(--radius-12);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.historyDot {
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #999;
+}
+
+.historyDot-ok {
+  background: #56d6b0;
+}
+
+.historyDot-warning {
+  background: #f2c46e;
+}
+
+.historyDot-error {
+  background: #f07878;
+}
+
+.historyBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.historyTopline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.historyRunTitle {
+  color: #fff;
+  font-size: 0.78rem;
+}
+
+.historyStatus {
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.historyStatus-ok {
+  color: #8be6c8;
+}
+
+.historyStatus-warning {
+  color: #ffd58a;
+}
+
+.historyStatus-error {
+  color: #faa;
+}
+
+.historyTime {
+  display: block;
+  margin-top: 3px;
+  color: #96909f;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.historyMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin-top: 7px;
+  color: #c8c0d4;
+  font-size: 0.67rem;
+}
+
+.historyEmpty,
+.historyNotice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--purple-2-15);
+  border-radius: var(--radius-10);
+  color: #c8c0d4;
+  font-size: 0.73rem;
+  line-height: 1.65;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.historyNotice {
+  margin: 10px 0;
+  border-color: var(--gold-30);
+  background: var(--gold-06);
+  color: #ffdf9b;
+}
+
+@media (max-width: 640px) {
+  .historyItem {
+    padding: 10px;
+  }
+
+  .historyMeta {
+    gap: 6px 10px;
+  }
+
+  .historyTopline {
+    align-items: flex-start;
+  }
+}
+
+
+.guidance {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--purple-2-40);
+  border-radius: var(--radius-10);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.guidance strong {
+  display: block;
+  color: #e9d7ff;
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+.guidance p {
+  margin: 5px 0 0;
+  color: #d2cbdc;
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+
+.guidance span {
+  display: block;
+  margin-top: 5px;
+  color: #a8a0b3;
+  font-size: 0.65rem;
+}
+
+
+.scheduleHealth {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--purple-2-20);
+  border-radius: var(--radius-12);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.scheduleHealth strong {
+  color: #e8def5;
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+.scheduleHealth span {
+  color: #c8c0d4;
+  font-size: 0.68rem;
+}
+
+.scheduleHealth small {
+  color: #9f97aa;
+  font-size: 0.63rem;
+  line-height: 1.5;
+}
+
+.scheduleHealth-fresh {
+  border-color: rgba(86, 214, 176, 0.22);
+}
+
+.scheduleHealth-fresh strong {
+  color: #8be6c8;
+}
+
+.scheduleHealth-stale,
+.scheduleHealth-never,
+.scheduleHealth-unavailable {
+  border-color: var(--gold-30);
+  background: var(--gold-06);
+}
+
+.scheduleHealth-stale strong,
+.scheduleHealth-never strong,
+.scheduleHealth-unavailable strong {
+  color: #ffdf9b;
+}
+
+@media (max-width: 640px) {
+  .scheduleHealth {
+    padding: 10px;
+  }
+}

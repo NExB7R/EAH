@@ -332,9 +332,9 @@
 | `data/fraud.ts` | getFlaggedReviews, getRecentTrustEvents, getFlaggedUsers, getFraudStats, getMultiAccountIps | EAH — Fraud Data |
 | `data/growth-metrics-core.ts` | hasPositivePaidPlanPrice, getPublishedShare | A subscription is counted as paid only when its persisted plan has a positive price. |
 | `data/growth-metrics.ts` | getGrowthMetrics | — |
-| `data/health-check-utils.ts` | isOperationalHealthBusinessSlug, getBusinessIdsMissingPrimaryBranch, canOfferHealthRepair | — |
-| `data/health-checks.ts` | runHealthChecks, runScheduledHealthChecks | EAH — System Health Checks (2026-11-09) |
-| `data/health-fixes.ts` | fixHealthIssue | EAH — Health Check Auto-Fixes (2026-11-09) |
+| `data/health-check-utils.ts` | isOperationalHealthBusinessSlug, getBusinessIdsMissingPrimaryBranch, getHealthCheckNextStep, canOfferHealthRepair (disabled by default) | Safe Arabic guidance; health findings are advisory |
+| `data/health-checks.ts` | runHealthChecks, runScheduledHealthChecks | EAH — System Health Checks with durable run history |
+| `data/health-check-history.ts` | persistHealthCheckRun, getRecentHealthCheckRuns | Data-minimized, append-only health run history |
 | `data/health.ts` | getHealthSummary, getRecentErrors, getErrorsWithFilters | EAH — System Health data |
 | `data/in-app-order-availability-core.ts` | toInAppOrderCandidate, isMerchantOrderOwnerRole, isInAppOrderOperational | The linked account must hold the platform's merchant role, not just own a row. |
 | `data/in-app-order-availability.ts` | getInAppOrderAvailableBusinessIds | Returns only activity IDs whose in-platform order workflow is currently usable. |

@@ -2,6 +2,7 @@ import 'server-only'
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
 import { getBusinessIdsMissingPrimaryBranch } from './health-check-utils'
+import { persistHealthCheckRun } from './health-check-history'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — System Health Checks (2026-11-09)
@@ -26,6 +27,9 @@ export type HealthChecksResult = {
   warnCount: number
   errCount: number
   checks: HealthCheck[]
+  runId?: string | null
+  durationMs?: number
+  historySaved?: boolean
 }
 
 const CRITICAL_TABLES = [
@@ -505,7 +509,48 @@ async function collectHealthChecks(): Promise<HealthChecksResult> {
   }
 }
 
-export async function runHealthChecks(): Promise<HealthChecksResult> {
+async function collectAndPersistHealthChecks(
+  source: 'manual' | 'scheduled' | 'assistant',
+): Promise<HealthChecksResult> {
+  const startedAt = new Date().toISOString()
+  const startedAtMs = Date.now()
+  let result: HealthChecksResult
+  try {
+    result = await collectHealthChecks()
+  } catch {
+    // Preserve a clear failed-run record without exposing provider or SQL details.
+    result = {
+      timestamp: new Date().toISOString(),
+      totalChecks: 1,
+      okCount: 0,
+      warnCount: 0,
+      errCount: 1,
+      checks: [{
+        id: 'health-check-runner',
+        label: 'فحص النظام',
+        status: 'error',
+        message: 'تعذر إكمال الفحص. راجع سجل الأعطال.',
+      }],
+    }
+  }
+  const durationMs = Math.max(0, Date.now() - startedAtMs)
+  const persisted = await persistHealthCheckRun({
+    source,
+    startedAt,
+    completedAt: result.timestamp,
+    durationMs,
+    result,
+  })
+
+  return {
+    ...result,
+    runId: persisted.id,
+    durationMs,
+    historySaved: persisted.saved,
+  }
+}
+
+export async function runHealthChecks(source: 'manual' | 'assistant' = 'manual'): Promise<HealthChecksResult> {
   const access = await requireAdmin()
   if (!access.ok) {
     return {
@@ -515,11 +560,14 @@ export async function runHealthChecks(): Promise<HealthChecksResult> {
       warnCount: 0,
       errCount: 1,
       checks: [{ id: 'auth', label: 'صلاحيات الأدمن', status: 'error', message: 'غير مصرح' }],
+      runId: null,
+      durationMs: 0,
+      historySaved: false,
     }
   }
-  return collectHealthChecks()
+  return collectAndPersistHealthChecks(source)
 }
 
 export async function runScheduledHealthChecks(): Promise<HealthChecksResult> {
-  return collectHealthChecks()
+  return collectAndPersistHealthChecks('scheduled')
 }

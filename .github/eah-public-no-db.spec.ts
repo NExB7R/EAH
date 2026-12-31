@@ -106,7 +106,7 @@ test('shared section navigation stays responsive and preserves touch targets', a
   const nav = page.getByRole('navigation', { name: 'التنقل بين الأقسام' })
   await expect(nav).toBeVisible()
 
-  const primaryLogo = page.locator('header img[alt="EAH"]').first()
+  const primaryLogo = page.locator('header img[alt="EAH"]').last()
   await expect(primaryLogo).toHaveAttribute('loading', 'eager')
   await expect(primaryLogo).toHaveAttribute('fetchpriority', 'high')
   const mobileDock = page.getByRole('navigation', { name: 'التنقل السريع' })

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   canOfferHealthRepair,
   getBusinessIdsMissingPrimaryBranch,
+  getHealthCheckNextStep,
   isOperationalHealthBusinessSlug,
 } from './health-check-utils'
 
@@ -27,12 +28,23 @@ describe('health-check business scope', () => {
   it('ignores null primary-branch IDs safely', () => {
     expect(getBusinessIdsMissingPrimaryBranch([{ id: 'live', slug: 'live-cafe' }], [null])).toEqual(['live'])
   })
+})
 
-  it('offers repair only when a supported check proves an actionable issue', () => {
-    expect(canOfferHealthRepair({ id: 'stale-orders', status: 'warning', fixable: true })).toBe(true)
-    expect(canOfferHealthRepair({ id: 'stale-orders', status: 'ok', fixable: true })).toBe(false)
-    expect(canOfferHealthRepair({ id: 'stale-orders', status: 'warning', fixable: false })).toBe(false)
-    expect(canOfferHealthRepair({ id: 'stale-orders', status: 'warning' })).toBe(false)
-    expect(canOfferHealthRepair({ id: 'critical-triggers', status: 'warning', fixable: true })).toBe(false)
+describe('health-check safety guidance', () => {
+  it('keeps all existing data-changing health fixes disabled', () => {
+    for (const id of ['published-without-branch', 'orphan-branches', 'stale-orders']) {
+      expect(canOfferHealthRepair({ id, status: 'warning', fixable: true })).toBe(false)
+    }
+    expect(canOfferHealthRepair({ id: 'critical-triggers', status: 'error', fixable: true })).toBe(false)
+  })
+
+  it('gives non-developers a safe, specific next step for risky findings', () => {
+    expect(getHealthCheckNextStep('stale-orders')).toContain('مرور 24 ساعة وحده لا يعني')
+    expect(getHealthCheckNextStep('orphan-branches')).toContain('لا تحذف السجل')
+    expect(getHealthCheckNextStep('published-without-branch')).toContain('لا نستخدم عنوانًا افتراضيًا')
+  })
+
+  it('does not invent an automatic fix for an unknown health check', () => {
+    expect(getHealthCheckNextStep('unmapped-check')).toContain('لم نستطع تحديد خطوة آمنة')
   })
 })
