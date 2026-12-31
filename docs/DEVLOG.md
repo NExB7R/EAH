@@ -147,3 +147,13 @@
 - Preserved all route destinations, existing data access, publication state, subscription calculation, ownership checks, order eligibility and server actions. No schema, database, Auth, Storage, permissions, secrets, deployment, DNS, billing or provider settings changed.
 - Added focused dashboard tests for order-priority hierarchy, shortcut navigation, and the no-owned-business registration state.
 - Exact-head CI and authenticated/physical-device visual review remain pending.
+
+## 2026-12-31 — Fix false-green changed-file Prettier gate
+
+- Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.
+- Fixed path discovery with `git -C "$GITHUB_WORKSPACE"`, NUL-delimited path handling, relative paths for Prettier, fail-closed PR inputs and actionable formatting diffs.
+- Added an offline integration test that extracts and executes the real workflow script against a disposable temporary Git repository. It covers PR diff, push before/head range, workflow dispatch, names with spaces, Markdown exclusion and missing base SHA.
+- Fixed the regression test formatting using the actual Prettier diff, then resolved one intermediate duplicate-comma TypeScript typo before final validation.
+- PR #193 exact head `fbb9e54f010915c794071c542a7a068d996620d3`: Quality Gate **SUCCESS** (155 test files / 897 tests passed); changed-file Prettier explicitly checked `lib/verify-prettier-scope.test.ts` and passed; webpack, npm production audit, Knip, jscpd and offline QA guards passed. CodeQL, Invariants, Full Git History Secret Scan passed. Public UI Smoke **24/24 SUCCESS**.
+- Database companion and RLS/pgTAP remain **SKIPPED / NOT RUN**. No live database, synthetic QA data, secrets, Vercel settings, deployment, billing or DNS changes were made.
+- Remaining independent review is required before PR merge; the three long-lived branches remain unprotected.
