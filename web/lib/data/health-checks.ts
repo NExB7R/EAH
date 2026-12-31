@@ -514,7 +514,25 @@ async function collectAndPersistHealthChecks(
 ): Promise<HealthChecksResult> {
   const startedAt = new Date().toISOString()
   const startedAtMs = Date.now()
-  const result = await collectHealthChecks()
+  let result: HealthChecksResult
+  try {
+    result = await collectHealthChecks()
+  } catch {
+    // Preserve a clear failed-run record without exposing provider or SQL details.
+    result = {
+      timestamp: new Date().toISOString(),
+      totalChecks: 1,
+      okCount: 0,
+      warnCount: 0,
+      errCount: 1,
+      checks: [{
+        id: 'health-check-runner',
+        label: 'فحص النظام',
+        status: 'error',
+        message: 'تعذر إكمال الفحص. راجع سجل الأعطال.',
+      }],
+    }
+  }
   const durationMs = Math.max(0, Date.now() - startedAtMs)
   const persisted = await persistHealthCheckRun({
     source,
