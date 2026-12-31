@@ -123,6 +123,8 @@ const withSerwist = withSerwistInit({
     'icon-192.png',
     'icon-256.png',
     'icon-512.png',
+    'apple-icon.png',
+    'favicon.ico',
   ],
   register: false,
 })

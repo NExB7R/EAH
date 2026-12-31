@@ -11,9 +11,11 @@ type IconProps = {
 const base = {
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 2,
+  strokeWidth: 1.9,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+  focusable: 'false' as const,
 }
 
 export function CrownIcon({ size = 24, className }: IconProps) {
@@ -508,11 +510,11 @@ export function StoreIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <path d="M3 9l1.5-6h15L21 9" />
       <path d="M3 9h18v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9z" />
@@ -532,11 +534,11 @@ export function GiftIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <rect x="3" y="8" width="18" height="4" rx="1" />
       <path d="M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8" />
@@ -558,11 +560,11 @@ export function ChevronLeftIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <polyline points="15 18 9 12 15 6" />
     </svg>
@@ -580,11 +582,11 @@ export function ChevronRightIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <polyline points="9 18 15 12 9 6" />
     </svg>
@@ -604,7 +606,7 @@ export function BroadcastIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <circle cx="12" cy="12" r="2" />
       <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
@@ -625,7 +627,7 @@ export function HelpCircleIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <circle cx="12" cy="12" r="10" />
       <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
@@ -647,7 +649,7 @@ export function PrinterIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <polyline points="6 9 6 2 18 2 18 9" />
       <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
@@ -669,7 +671,7 @@ export function TrendingDownIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" />
       <polyline points="17 18 23 18 23 12" />
@@ -690,7 +692,7 @@ export function HeartIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
     </svg>
@@ -710,7 +712,7 @@ export function MessageCircleIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
     </svg>
@@ -730,7 +732,7 @@ export function ClockIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <circle cx="12" cy="12" r="10" />
       <polyline points="12 6 12 12 16 14" />
@@ -751,7 +753,7 @@ export function GlobeIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <circle cx="12" cy="12" r="10" />
       <line x1="2" y1="12" x2="22" y2="12" />
@@ -773,7 +775,7 @@ export function ImageIcon({ size = 20, className }: IconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden
+      aria-hidden="true" focusable="false"
     >
       <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
       <circle cx="8.5" cy="8.5" r="1.5" />
@@ -790,11 +792,11 @@ export function FireIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden="true"
+      aria-hidden="true" focusable="false"
     >
       <path d="M12 2c1 4 4 5 4 9a4 4 0 0 1-8 0c0-1 .5-2 1-3-2 1-5 4-5 8a8 8 0 0 0 16 0c0-5-3-9-8-14Z" />
     </svg>
@@ -809,11 +811,11 @@ export function PinIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden="true"
+      aria-hidden="true" focusable="false"
     >
       <line x1="12" y1="17" x2="12" y2="22" />
       <path d="M5 17h14l-1.5-3V8l2-2V5H5v1l2 2v6L5 17z" />
@@ -829,11 +831,11 @@ export function QrCodeIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden="true"
+      aria-hidden="true" focusable="false"
     >
       <rect x="3" y="3" width="7" height="7" rx="1" />
       <rect x="14" y="3" width="7" height="7" rx="1" />
@@ -855,11 +857,11 @@ export function SendIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden="true"
+      aria-hidden="true" focusable="false"
     >
       <line x1="22" y1="2" x2="11" y2="13" />
       <polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -875,11 +877,11 @@ export function PlusIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden="true"
+      aria-hidden="true" focusable="false"
     >
       <line x1="12" y1="5" x2="12" y2="19" />
       <line x1="5" y1="12" x2="19" y2="12" />
@@ -895,11 +897,11 @@ export function WifiOffIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden="true"
+      aria-hidden="true" focusable="false"
     >
       <line x1="1" y1="1" x2="23" y2="23" />
       <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55" />
@@ -920,11 +922,11 @@ export function RefreshIcon({ size = 20, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
-      aria-hidden="true"
+      aria-hidden="true" focusable="false"
     >
       <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
       <path d="M3 3v5h5" />
@@ -1009,6 +1011,35 @@ export function FilterIcon({ size = 24, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
       <path d="M4 5h16M7 12h10M10 19h4" />
+    </svg>
+  )
+}
+
+
+export function InstagramIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true" focusable="false">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function TikTokIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true" focusable="false">
+      <path d="M14 3v11.2a4.2 4.2 0 1 1-3.2-4.1" />
+      <path d="M14 3c.6 2.6 2.3 4.3 5 4.8" />
+    </svg>
+  )
+}
+
+export function XIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true" focusable="false">
+      <path d="M4 4l16 16M20 4 4 20" />
+      <path d="M4 4h4.2L20 20h-4.2L4 4Z" fill="currentColor" stroke="none" />
     </svg>
   )
 }

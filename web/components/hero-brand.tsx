@@ -1,7 +1,7 @@
 import Logo from './logo'
 import styles from './hero-brand.module.css'
 
-/** Primary brand lockup: the isolated lamp reveals the original EAH smoke wordmark. */
+/** The homepage uses the same shared EAH logo composition as every other page. */
 export default function HeroBrand() {
   return (
     <div className={styles.brand}>

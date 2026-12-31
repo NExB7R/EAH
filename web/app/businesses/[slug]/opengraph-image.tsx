@@ -11,6 +11,8 @@ export const contentType = 'image/png'
 export default async function OG({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const font = await readFile(join(process.cwd(), 'public/fonts/Tajawal-Black.ttf'))
+  const brandIcon = await readFile(join(process.cwd(), 'public/icon-256.png'))
+  const brandIconSrc = `data:image/png;base64,${brandIcon.toString('base64')}`
 
   let name = 'نشاط'
   let area = ''
@@ -41,17 +43,7 @@ export default async function OG({ params }: { params: Promise<{ slug: string }>
         padding: 60,
       }}
     >
-      <div
-        style={{
-          fontSize: 32,
-          color: '#C77DFF',
-          fontWeight: 900,
-          letterSpacing: 2,
-          marginBottom: 30,
-        }}
-      >
-        EAH
-      </div>
+      <img src={brandIconSrc} width={72} height={72} style={{ objectFit: 'contain', marginBottom: 22, borderRadius: 18 }} />
       <div
         style={{
           fontSize: 90,

@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CloseIcon, ShareIcon, CheckCircleIcon, WhatsAppIcon } from './icons'
+import { CloseIcon, ShareIcon, CheckCircleIcon, WhatsAppIcon, FacebookIcon, SendIcon, InstagramIcon, TikTokIcon, XIcon, QrCodeIcon } from './icons'
+import Logo from './logo'
 import { buildSocialShareLinks } from '@/lib/social-share'
 import styles from './business-share-modal.module.css'
 
@@ -36,7 +37,7 @@ export default function BusinessShareModal({ open, onClose, url, title }: Props)
     if (!open || tab !== 'qr') return
     let cancelled = false
     void import('qrcode')
-      .then(({ default: QRCode }) => QRCode.toDataURL(url, { width: 400, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#07020D', light: '#FFFFFF' } }))
+      .then(({ default: QRCode }) => QRCode.toDataURL(url, { width: 400, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#07020D', light: '#FFFFFF' } }))
       .then((dataUrl) => { if (!cancelled) setQr({ url, dataUrl }) })
       .catch(() => { if (!cancelled) setQrErrorUrl(url) })
     return () => { cancelled = true }
@@ -126,7 +127,10 @@ export default function BusinessShareModal({ open, onClose, url, title }: Props)
     <div className={styles.backdrop} onClick={onClose}>
       <div ref={dialogRef} className={styles.modal} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={'مشاركة ' + title}>
         <header className={styles.header}>
-          <h2 className={styles.title}>شارك {title}</h2>
+          <div className={styles.headingBrand}>
+            <Logo size="xs" variant="compact" href={null} />
+            <h2 className={styles.title}>شارك {title}</h2>
+          </div>
           <button type="button" className={styles.close} onClick={onClose} aria-label="إغلاق"><CloseIcon size={18} /></button>
         </header>
         <div className={styles.tabs}>
@@ -138,13 +142,13 @@ export default function BusinessShareModal({ open, onClose, url, title }: Props)
             <div className={styles.shareGrid}>
               <button type="button" className={styles.nativeShare} onClick={() => void handleNativeShare()}><ShareIcon size={18} /><span>مشاركة عبر التطبيقات</span></button>
               {links && <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.shareBtn + ' ' + styles.whatsapp}><WhatsAppIcon size={20} /><span>واتساب</span></a>}
-              {links && <a href={links.facebook} target="_blank" rel="noopener noreferrer" className={styles.shareBtn + ' ' + styles.facebook}><span className={styles.platform}>f</span><span>فيسبوك</span></a>}
-              {links && <a href={links.telegram} target="_blank" rel="noopener noreferrer" className={styles.shareBtn + ' ' + styles.telegram}><span className={styles.platform}>t</span><span>تيليجرام</span></a>}
-              {links && <a href={links.x} target="_blank" rel="noopener noreferrer" className={styles.shareBtn + ' ' + styles.twitter}><span className={styles.platform}>𝕏</span><span>X</span></a>}
-              <button type="button" className={styles.shareBtn + ' ' + styles.instagram} onClick={() => void handleCopy('instagram')}><span className={styles.platform}>IG</span><span>إنستجرام · نسخ</span></button>
-              <button type="button" className={styles.shareBtn + ' ' + styles.tiktok} onClick={() => void handleCopy('tiktok')}><span className={styles.platform}>♪</span><span>تيك توك · نسخ</span></button>
+              {links && <a href={links.facebook} target="_blank" rel="noopener noreferrer" className={styles.shareBtn + ' ' + styles.facebook}><FacebookIcon size={20} /><span>فيسبوك</span></a>}
+              {links && <a href={links.telegram} target="_blank" rel="noopener noreferrer" className={styles.shareBtn + ' ' + styles.telegram}><SendIcon size={20} /><span>تيليجرام</span></a>}
+              {links && <a href={links.x} target="_blank" rel="noopener noreferrer" className={styles.shareBtn + ' ' + styles.twitter}><XIcon size={20} /><span>X</span></a>}
+              <button type="button" className={styles.shareBtn + ' ' + styles.instagram} onClick={() => void handleCopy('instagram')}><InstagramIcon size={20} /><span>إنستجرام · نسخ</span></button>
+              <button type="button" className={styles.shareBtn + ' ' + styles.tiktok} onClick={() => void handleCopy('tiktok')}><TikTokIcon size={20} /><span>تيك توك · نسخ</span></button>
               <button type="button" className={styles.shareBtn + ' ' + styles.copy} onClick={() => void handleCopy()}>{copied ? <CheckCircleIcon size={18} /> : <ShareIcon size={18} />}<span>{copied ? 'اتنسخ' : 'نسخ الرابط'}</span></button>
-              <button type="button" className={styles.shareBtn + ' ' + styles.qrBtn} onClick={() => setTab('qr')}><span className={styles.platform}>▦</span><span>الرمز</span></button>
+              <button type="button" className={styles.shareBtn + ' ' + styles.qrBtn} onClick={() => setTab('qr')}><QrCodeIcon size={20} /><span>الرمز</span></button>
             </div>
             <p className={styles.shareHint}>إنستجرام وتيك توك: استخدم مشاركة التطبيقات إن ظهر التطبيق في القائمة، أو الصق الرابط يدويًا. النشر المباشر يحتاج تكاملًا رسميًا مع المنصة.</p>
             {shareStatus && <p className={styles.shareStatus} role="status" aria-live="polite">{shareStatus}</p>}
@@ -153,9 +157,13 @@ export default function BusinessShareModal({ open, onClose, url, title }: Props)
         {tab === 'qr' && (
           <div className={styles.qrWrap}>
             <div className={styles.qrFrame}>
-              {qrDataUrl ? <img src={qrDataUrl} alt={'رمز الاستجابة السريعة لصفحة ' + title} className={styles.qrImg} width={280} height={280} />
-                : qrFailed ? <p className={styles.qrHint} role="alert">تعذر إنشاء الرمز. حاول مرة تانية.</p>
-                  : <p className={styles.qrHint} role="status">جارٍ تجهيز رمز الاستجابة السريعة…</p>}
+              {qrDataUrl ? (
+                <div className={styles.qrCode}>
+                  <img src={qrDataUrl} alt={'رمز الاستجابة السريعة لصفحة ' + title} className={styles.qrImg} width={280} height={280} />
+                  <img src="/icon-256.png" alt="" aria-hidden="true" className={styles.qrBrandMark} width={48} height={48} />
+                </div>
+              ) : qrFailed ? <p className={styles.qrHint} role="alert">تعذر إنشاء الرمز. حاول مرة تانية.</p>
+                : <p className={styles.qrHint} role="status">جارٍ تجهيز رمز الاستجابة السريعة…</p>}
             </div>
             <p className={styles.qrHint}>امسح الكود لفتح الصفحة مباشرة</p>
             {qrDataUrl && <a href={qrDataUrl} download="eah-qr.png" className={styles.downloadBtn}>تحميل الرمز</a>}
