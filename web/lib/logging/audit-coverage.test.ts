@@ -12,7 +12,7 @@ function collectSourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const absolute = join(directory, entry.name)
     if (entry.isDirectory()) return collectSourceFiles(absolute)
-    if (!entry.isFile() || !/\\.tsx?$/.test(entry.name) || /\\.test\\.tsx?$/.test(entry.name)) {
+    if (!entry.isFile() || !/\.tsx?$/.test(entry.name) || /\.test\.tsx?$/.test(entry.name)) {
       return []
     }
     return [absolute]
@@ -20,9 +20,14 @@ function collectSourceFiles(directory: string): string[] {
 }
 
 describe('application audit write boundary', () => {
-  it('keeps direct audit_logs inserts inside the approved sanitized helpers', () => {
-    const directWriters = collectSourceFiles(join(WEB_ROOT, 'app')).concat(collectSourceFiles(join(WEB_ROOT, 'lib')))
-      .filter((file) => /\\.from\\(\\s*(['"])(?:audit_logs|audit_events)\\1\\s*\\)\\s*\\.insert\\s*\\(/.test(readFileSync(file, 'utf8')))
+  it('keeps direct audit table inserts inside the approved sanitized helpers', () => {
+    const directWriters = collectSourceFiles(join(WEB_ROOT, 'app'))
+      .concat(collectSourceFiles(join(WEB_ROOT, 'lib')))
+      .filter((file) =>
+        /\.from\(\s*(['"])(?:audit_logs|audit_events)\1\s*\)\s*\.insert\s*\(/.test(
+          readFileSync(file, 'utf8'),
+        ),
+      )
       .map((file) => relative(WEB_ROOT, file).split(sep).join('/'))
       .sort()
 
