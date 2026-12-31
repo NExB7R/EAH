@@ -1,7 +1,76 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { scanDuplicatePolicyCatalogPredicates, scanSqlForMutations } from './verify-rls-tests-read-only.mjs';
+import { getReadOnlyTestInventory, scanDuplicatePolicyCatalogPredicates, scanSqlForMutations } from './verify-rls-tests-read-only.mjs';
+
+test('builds the static SQL scan inventory from the read-only coverage matrix', () => {
+  const matrix = `## Selected read-only pgTAP files (28)
+
+1. \`phone-search-privacy.test.sql\`
+2. \`system-health-runs-privacy.test.sql\`
+3. \`public-table-acl-hardening.test.sql\`
+4. \`admin-policy-alignment.test.sql\`
+5. \`legacy-ads-rls.test.sql\`
+6. \`registered-interaction-auth.test.sql\`
+7. \`comment-parent-integrity.test.sql\`
+8. \`business-branch-primary.test.sql\`
+9. \`business-owner-single-activity.test.sql\`
+10. \`function-search-path.test.sql\`
+11. \`can-interact-scope.test.sql\`
+12. \`atomic-subscription-approval.test.sql\`
+13. \`security-definer-rpc-boundaries.test.sql\`
+14. \`security-definer-legacy-rpc-lockdown.test.sql\`
+15. \`server-only-table-read-grants.test.sql\`
+16. \`foreign-key-indexes.test.sql\`
+17. \`standing-and-trigger-rpc-permissions.test.sql\`
+18. \`public-child-privacy-boundaries.test.sql\`
+19. \`public-discovery-rpc-boundaries.test.sql\`
+20. \`security-boundary-catalog.test.sql\`
+21. \`audit-phone-search-rls-initplan.test.sql\`
+22. \`business-owner-trial-trigger-removal.test.sql\`
+23. \`business-type-rejection-status.test.sql\`
+24. \`home-footer-ad-pricing.test.sql\`
+25. \`merchant-order-settings-rls.test.sql\`
+26. \`order-request-customer-identity.test.sql\`
+27. \`user-badges-rpc-lockdown.test.sql\`
+28. \`extra-read-only.test.sql\`
+
+## Excluded legacy tests (7)
+`
+  assert.deepEqual(getReadOnlyTestInventory(matrix), [
+    'phone-search-privacy.test.sql',
+    'system-health-runs-privacy.test.sql',
+    'public-table-acl-hardening.test.sql',
+    'admin-policy-alignment.test.sql',
+    'legacy-ads-rls.test.sql',
+    'registered-interaction-auth.test.sql',
+    'comment-parent-integrity.test.sql',
+    'business-branch-primary.test.sql',
+    'business-owner-single-activity.test.sql',
+    'function-search-path.test.sql',
+    'can-interact-scope.test.sql',
+    'atomic-subscription-approval.test.sql',
+    'security-definer-rpc-boundaries.test.sql',
+    'security-definer-legacy-rpc-lockdown.test.sql',
+    'server-only-table-read-grants.test.sql',
+    'foreign-key-indexes.test.sql',
+    'standing-and-trigger-rpc-permissions.test.sql',
+    'public-child-privacy-boundaries.test.sql',
+    'public-discovery-rpc-boundaries.test.sql',
+    'security-boundary-catalog.test.sql',
+    'audit-phone-search-rls-initplan.test.sql',
+    'business-owner-trial-trigger-removal.test.sql',
+    'business-type-rejection-status.test.sql',
+    'home-footer-ad-pricing.test.sql',
+    'merchant-order-settings-rls.test.sql',
+    'order-request-customer-identity.test.sql',
+    'user-badges-rpc-lockdown.test.sql',
+    'extra-read-only.test.sql',
+    'rls-audit.sql',
+  ])
+  assert.throws(() => getReadOnlyTestInventory('## Excluded legacy tests'), /section is missing/)
+  assert.throws(() => getReadOnlyTestInventory('## Selected read-only pgTAP files\\n1. \`only-one.test.sql\`'), /exactly 28/)
+})
 
 test('rejects repeated identical catalog policy predicates that add no independent coverage', () => {
   const sql = `SELECT ok(
