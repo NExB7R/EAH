@@ -67,10 +67,14 @@ export async function updateReportStatus(
     .maybeSingle()
 
   if (error) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
     console.error('[admin-report] update failed:', error.message)
     return { ok: false, error: 'تعذر حفظ قرار البلاغ الآن. حاول مرة أخرى.' }
   }
-  if (!updated) return { ok: false, error: 'البلاغ اتغير بواسطة مشرف آخر؛ حدّث الصفحة وراجع الحالة' }
+  if (!updated) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'البلاغ اتغير بواسطة مشرف آخر؛ حدّث الصفحة وراجع الحالة' }
+  }
 
   if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
     console.error('[audit] report.update completed but the outcome event could not be persisted')
