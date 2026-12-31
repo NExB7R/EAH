@@ -11,7 +11,7 @@ export const contentType = 'image/png'
 export default async function OG({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const font = await readFile(join(process.cwd(), 'public/fonts/Tajawal-Black.ttf'))
-  const brandIcon = await readFile(join(process.cwd(), 'public/icon-256.png'))
+  const brandIcon = await readFile(join(process.cwd(), 'public/icon-512.png'))
   const brandIconSrc = `data:image/png;base64,${brandIcon.toString('base64')}`
 
   let name = 'نشاط'

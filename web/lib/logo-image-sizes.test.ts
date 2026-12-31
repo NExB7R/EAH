@@ -9,7 +9,7 @@ const HOME_BRAND_CSS_PATH = join(__dirname, '..', 'components', 'hero-brand.modu
 const ICON_LIBRARY_PATH = join(__dirname, '..', 'components', 'icons', 'index.tsx')
 const WORDMARK_PATH = join(__dirname, '..', 'public', 'eah-word.webp')
 const LAMP_PATH = join(__dirname, '..', 'public', 'eah-crown.webp')
-const APP_ICON_PATH = join(__dirname, '..', 'public', 'icon-256.png')
+const APP_ICON_PATH = join(__dirname, '..', 'public', 'icon-512.png')
 const APP_ROUTE_ICON_PATH = join(__dirname, '..', 'app', 'icon.png')
 const APPLE_ICON_PATH = join(__dirname, '..', 'app', 'apple-icon.png')
 const FAVICON_PATH = join(__dirname, '..', 'app', 'favicon.ico')
@@ -71,9 +71,11 @@ describe('EAH shared lamp-and-smoke identity', () => {
     }
     const layout = readFileSync(LAYOUT_PATH, 'utf-8')
     const manifest = readFileSync(MANIFEST_PATH, 'utf-8')
-    expect(layout).toContain("url: '/icon-256.png'")
+    expect(layout).toContain("url: '/icon-192.png'")
+    expect(layout).toContain("url: '/icon-512.png'")
     expect(layout).toContain("url: '/apple-icon.png'")
-    expect(manifest).toContain("src: '/icon-256.png'")
+    expect(manifest).toContain("src: '/icon-192.png'")
+    expect(manifest).toContain("src: '/icon-512.png'")
     expect(manifest).toContain("purpose: 'any'")
   })
 

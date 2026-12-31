@@ -17,13 +17,14 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ['food', 'shopping', 'lifestyle', 'local'],
     prefer_related_applications: false,
     icons: [
-      { src: '/icon-256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
     ],
     shortcuts: [
-      { name: 'اكتشف', short_name: 'اكتشف', description: 'اكتشف الأنشطة حواليك', url: '/explore', icons: [{ src: '/icon-256.png', sizes: '256x256', type: 'image/png' }] },
-      { name: 'العروض', short_name: 'عروض', description: 'أحدث العروض', url: '/offers', icons: [{ src: '/icon-256.png', sizes: '256x256', type: 'image/png' }] },
-      { name: 'قريب منك', short_name: 'قريب', description: 'الأنشطة القريبة', url: '/nearby', icons: [{ src: '/icon-256.png', sizes: '256x256', type: 'image/png' }] },
-      { name: 'حسابي', short_name: 'حسابي', description: 'النقاط والمفضلات', url: '/account', icons: [{ src: '/icon-256.png', sizes: '256x256', type: 'image/png' }] },
+      { name: 'اكتشف', short_name: 'اكتشف', description: 'اكتشف الأنشطة حواليك', url: '/explore', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+      { name: 'العروض', short_name: 'عروض', description: 'أحدث العروض', url: '/offers', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+      { name: 'قريب منك', short_name: 'قريب', description: 'الأنشطة القريبة', url: '/nearby', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+      { name: 'حسابي', short_name: 'حسابي', description: 'النقاط والمفضلات', url: '/account', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
     ],
   }
 }

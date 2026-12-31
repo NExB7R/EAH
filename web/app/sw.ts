@@ -124,17 +124,17 @@ self.addEventListener('push', (event) => {
   }
 
   const safeIcon = isCacheablePublicImageUrl(
-    payload.icon || '/icon-256.png',
+    payload.icon || '/icon-192.png',
     self.location.origin,
     SUPABASE_HOST,
   )
-    ? new URL(payload.icon || '/icon-256.png', self.location.origin).href
-    : '/icon-256.png'
+    ? new URL(payload.icon || '/icon-192.png', self.location.origin).href
+    : '/icon-192.png'
 
   const options: NotificationOptions = {
     body: payload.body || '',
     icon: safeIcon,
-    badge: '/icon-256.png',
+    badge: '/icon-192.png',
     tag: payload.tag || 'eah',
     data: { url: resolveSafeNotificationUrl(payload.url, self.location.origin) },
     requireInteraction: false,

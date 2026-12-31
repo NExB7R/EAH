@@ -160,7 +160,7 @@ export default function BusinessShareModal({ open, onClose, url, title }: Props)
               {qrDataUrl ? (
                 <div className={styles.qrCode}>
                   <img src={qrDataUrl} alt={'رمز الاستجابة السريعة لصفحة ' + title} className={styles.qrImg} width={280} height={280} />
-                  <img src="/icon-256.png" alt="" aria-hidden="true" className={styles.qrBrandMark} width={48} height={48} />
+                  <img src="/icon-192.png" alt="" aria-hidden="true" className={styles.qrBrandMark} width={48} height={48} />
                 </div>
               ) : qrFailed ? <p className={styles.qrHint} role="alert">تعذر إنشاء الرمز. حاول مرة تانية.</p>
                 : <p className={styles.qrHint} role="status">جارٍ تجهيز رمز الاستجابة السريعة…</p>}
