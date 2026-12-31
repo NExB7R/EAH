@@ -137,17 +137,19 @@
   border-color: rgba(232, 199, 154, 0.25);
   background: rgba(232, 199, 154, 0.07);
   color: var(--gold-light);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .primaryAction:hover,
 .secondaryAction:hover {
   transform: translateY(-2px);
 }
-
+}
+@media (hover: hover) and (pointer: fine) {
 .secondaryAction:hover {
   border-color: var(--gold-line);
   background: var(--gold-soft);
 }
+}
+
 
 .primaryAction:focus-visible,
 .secondaryAction:focus-visible,
@@ -232,12 +234,13 @@
   transition:
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .sectionLink:hover {
   border-color: var(--purple-line);
   background: var(--purple-soft);
 }
+}
+
 
 .alertsGrid {
   display: grid;
@@ -261,13 +264,14 @@
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .alert:hover {
   transform: translateY(-2px);
   border-color: var(--alert-accent, var(--purple-light));
   background: var(--alert-hover, var(--bg-surface));
 }
+}
+
 
 .alert_orange {
   --alert-accent: var(--orange);
@@ -756,11 +760,12 @@
   .quickLink,
   .sectionLink {
     transition: none;
-  }
-
-  .primaryAction:hover,
-  .secondaryAction:hover,
-  .alert:hover {
+  }@media (hover: hover) and (pointer: fine) {
+.primaryAction:hover,
+.secondaryAction:hover,
+.alert:hover {
     transform: none;
   }
+}
+
 }
