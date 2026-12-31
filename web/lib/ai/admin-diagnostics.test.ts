@@ -73,7 +73,7 @@ describe('admin diagnostics context', () => {
     })
   })
 
-  it('locks the model to read-only advice and sends no tools or chat history', () => {
+  it('limits the model to the fixed read-only diagnostic tool contract', () => {
     const health: HealthChecksResult = {
       timestamp: '2026-12-05T12:00:00.000Z', totalChecks: 0, okCount: 0, warnCount: 0, errCount: 0, checks: [],
     }
@@ -88,7 +88,12 @@ describe('admin diagnostics context', () => {
     }
     const messages = buildAdminAdvisorMessages(buildAdminAdvisorSnapshot(health, summary), 'حلل الحالة')
     expect(messages).toHaveLength(2)
+    expect(messages[0]?.content ?? '').toContain('refresh_health_checks')
+    expect(messages[0]?.content ?? '').toContain('get_error_metrics')
+    expect(messages[0]?.content ?? '').toContain('get_recent_incidents')
+    expect(messages[0]?.content ?? '').toContain('بحد أقصى ثلاث استدعاءات')
     expect(messages[0]?.content ?? '').toContain('لا تملك صلاحية تنفيذ')
+    expect(messages[0]?.content ?? '').toContain('لا تحاول إنشاء اسم أداة جديد')
     expect(messages[1]?.content ?? '').toContain('حلل الحالة')
     expect(messages.some((message) => message.role === 'tool')).toBe(false)
   })
