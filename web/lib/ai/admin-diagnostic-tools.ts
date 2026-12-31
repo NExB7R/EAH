@@ -2,7 +2,7 @@ import 'server-only'
 
 import { z } from 'zod'
 import type { ToolDefinition } from './providers'
-import type { AdminAdvisorSnapshot } from './admin-diagnostics'
+import { sanitizeAdminIncident, type AdminAdvisorSnapshot } from './admin-diagnostics'
 import { getErrorsWithFilters } from '@/lib/data/health'
 
 const EmptyArgs = z.object({}).strict()
@@ -103,17 +103,20 @@ export async function executeAdminDiagnosticTool(
         ok: true,
         tool: name,
         available: true,
-        incidents: result.items.slice(0, parsed.limit).map((item) => ({
-          severity: ['low', 'medium', 'high', 'critical'].includes(item.severity)
-            ? item.severity
-            : 'medium',
-          source: ['server', 'api', 'cron', 'client'].includes(item.source)
-            ? item.source
-            : 'unknown',
-          message: String(item.message ?? '').slice(0, 500),
-          createdAt: safeTimestamp(item.created_at),
-          resolved: item.resolved_at !== null,
-        })),
+        incidents: result.items.slice(0, parsed.limit).map((item) => {
+          const safe = sanitizeAdminIncident(item)
+          return {
+            severity: ['low', 'medium', 'high', 'critical'].includes(safe.severity)
+              ? safe.severity
+              : 'medium',
+            source: ['server', 'api', 'cron', 'client'].includes(safe.source)
+              ? safe.source
+              : 'unknown',
+            message: String(safe.message ?? '').slice(0, 500),
+            createdAt: safeTimestamp(item.created_at),
+            resolved: item.resolved_at !== null,
+          }
+        }),
       }
     }
 
