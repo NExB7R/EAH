@@ -29,6 +29,21 @@ describe('business detail cinematic motion contract', () => {
     expect(durations.every((duration) => duration <= 400)).toBe(true)
   })
 
+  it('does not transform ancestors of fixed modals in action and detail scenes', () => {
+    expect(CSS).toMatch(/\.quickActionsScene\s*\{[^}]*animation-name:\s*activity-actions-arrive;/)
+    expect(CSS).toMatch(/\.detailsScene\s*\{[^}]*animation-name:\s*activity-details-arrive;/)
+    expect(CSS).toMatch(/@keyframes activity-actions-arrive\s*\{[^}]*opacity:/)
+    expect(CSS).toMatch(/@keyframes activity-details-arrive\s*\{[^}]*opacity:/)
+    expect(CSS).not.toMatch(/@keyframes activity-actions-arrive\s*\{[^}]*transform:/)
+    expect(CSS).not.toMatch(/@keyframes activity-details-arrive\s*\{[^}]*transform:/)
+  })
+
+  it('keeps the fixed-modal ancestors static under reduced motion', () => {
+    expect(CSS).toContain('@media (prefers-reduced-motion: reduce)')
+    expect(CSS).toContain('.quickActionsScene::before')
+    expect(CSS).toContain('.detailsScene::before')
+  })
+
   it('does not hide activity content before a scene enters view', () => {
     expect(CSS).not.toMatch(/opacity:\s*0\s*;/)
   })
