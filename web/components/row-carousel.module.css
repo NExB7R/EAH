@@ -42,9 +42,7 @@
   justify-content: center;
   padding: 0;
   border-radius: 50%;
-  background: rgba(20, 14, 34, 0.6);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background: rgba(20, 14, 34, 0.94);
   border: 1px solid var(--carousel-accent);
   color: var(--carousel-accent);
   cursor: pointer;
@@ -57,14 +55,16 @@
     background 220ms var(--ease),
     box-shadow 220ms var(--ease);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
-}
-
-.wrapper:hover .arrow,
-.wrapper:focus-within .arrow {
+}@media (hover: hover) and (pointer: fine) {
+.wrapper:hover .arrow {
   opacity: 1;
   transform: translateY(-50%) scale(1);
 }
-
+}
+.wrapper:focus-within .arrow {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}@media (hover: hover) and (pointer: fine) {
 .arrow:hover {
   background: rgba(255, 255, 255, 0.12);
   transform: translateY(-50%) scale(1.06);
@@ -72,6 +72,8 @@
     0 4px 22px rgba(0, 0, 0, 0.5),
     0 0 22px var(--carousel-accent);
 }
+}
+
 
 .arrow:active {
   transform: translateY(-50%) scale(0.97);
@@ -145,8 +147,6 @@
   }
   .arrow {
     transition: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 

@@ -240,31 +240,51 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
 
+          : "${GITHUB_WORKSPACE:?GITHUB_WORKSPACE is required}"
+          test -d "$GITHUB_WORKSPACE/web"
+
           files=()
-          read_prettier_files() {
-            while IFS= read -r -d '' path; do
-              [[ "$path" =~ \.(ts|tsx|css|json|mjs)$ ]] || continue
-              files+=("${path#web/}")
-            done
-          }
+          changed_paths_file="$RUNNER_TEMP/prettier-changed-paths.nul"
+          : > "$changed_paths_file"
 
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            read_prettier_files < <(git diff --name-only --diff-filter=ACMR -z "$PR_BASE_SHA...HEAD" -- web/)
+            : "${PR_BASE_SHA:?PR_BASE_SHA is required for pull requests}"
+            : "${PR_HEAD_SHA:?PR_HEAD_SHA is required for pull requests}"
+            # HEAD is GitHub's synthetic PR merge ref; use the contributor commit to exclude base-only changes.
+            git -C "$GITHUB_WORKSPACE" diff --name-only --diff-filter=ACMR -z "$PR_BASE_SHA...$PR_HEAD_SHA" -- web/ > "$changed_paths_file"
           elif [[ "$EVENT_NAME" == "push" && -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
-            read_prettier_files < <(git diff --name-only --diff-filter=ACMR -z "$BEFORE_SHA" "$GITHUB_SHA" -- web/)
+            git -C "$GITHUB_WORKSPACE" diff --name-only --diff-filter=ACMR -z "$BEFORE_SHA" "$GITHUB_SHA" -- web/ > "$changed_paths_file"
           else
-            read_prettier_files < <(git ls-files -z -- web/)
+            git -C "$GITHUB_WORKSPACE" ls-files -z -- web/ > "$changed_paths_file"
           fi
 
+          while IFS= read -r -d '' path; do
+            [[ "$path" =~ \.(ts|tsx|css|json|mjs)$ ]] || continue
+            files+=("${path#web/}")
+          done < "$changed_paths_file"
+
           if ((${#files[@]} == 0)); then
-            echo "No changed TypeScript, CSS or JSON files require Prettier."
+            echo "No changed TypeScript, CSS, JSON or MJS files require Prettier."
           else
             printf 'Checking %s changed file(s):\n' "${#files[@]}"
             printf ' - %s\n' "${files[@]}"
-            npx prettier --check "${files[@]}"
+            if ! npx prettier --check "${files[@]}"; then
+              formatted_file="$(mktemp "$RUNNER_TEMP/prettier-formatted.XXXXXX")"
+              trap 'rm -f "$formatted_file"' EXIT
+
+              for file in "${files[@]}"; do
+                echo "::group::Prettier formatting diff: $file"
+                npx prettier "$file" > "$formatted_file"
+                diff -u -- "$file" "$formatted_file" || true
+                echo "::endgroup::"
+              done
+
+              exit 1
+            fi
           fi
 
       - name: Prettier (full repository baseline — informational)
