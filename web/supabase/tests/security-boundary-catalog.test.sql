@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(114);
+SELECT plan(117);
 -- Public parent rows are readable only through the anon-scoped, non-QA policy;
 -- authenticated owners/admins retain their separate policy, not blanket public row access.
 SELECT ok(
@@ -70,6 +70,41 @@ SELECT ok(
 SELECT ok(
   NOT EXISTS (
     SELECT 1
+    FROM pg_catalog.pg_class AS relation
+    JOIN pg_catalog.pg_namespace AS relation_schema
+      ON relation_schema.oid = relation.relnamespace
+    WHERE relation_schema.nspname = 'public'
+      AND relation.relkind IN ('r', 'p')
+      AND (
+        has_table_privilege('service_role', relation.oid, 'MAINTAIN')
+        OR has_table_privilege('service_role', relation.oid, 'TRUNCATE')
+        OR has_table_privilege('service_role', relation.oid, 'TRIGGER')
+        OR has_table_privilege('service_role', relation.oid, 'REFERENCES')
+      )
+  ),
+  'service_role has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_class AS relation
+    JOIN pg_catalog.pg_namespace AS relation_schema
+      ON relation_schema.oid = relation.relnamespace
+    WHERE relation_schema.nspname = 'public'
+      AND relation.relkind IN ('r', 'p')
+      AND (
+        has_any_column_privilege('anon', relation.oid, 'REFERENCES')
+        OR has_any_column_privilege('authenticated', relation.oid, 'REFERENCES')
+        OR has_any_column_privilege('service_role', relation.oid, 'REFERENCES')
+      )
+  ),
+  'browser and service roles have no column-level REFERENCES on public tables'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
     FROM pg_catalog.pg_default_acl AS default_acl
     JOIN pg_catalog.pg_roles AS creator
       ON creator.oid = default_acl.defaclrole
@@ -101,15 +136,38 @@ SELECT ok(
   'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects'
 );
 
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_default_acl AS d
+    CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 0
+      AND d.defaclobjtype IN ('r', 'S')
+      AND (
+        acl.grantee = 0
+        OR (
+          acl.grantee <> 0
+          AND pg_catalog.pg_has_role('service_role', acl.grantee, 'USAGE')
+        )
+      )
+  ),
+  'postgres global table and sequence defaults grant no privileges to service_role or inherited roles'
+);
+
 SELECT is(
   coalesce((
-    SELECT array_agg(acl.privilege_type ORDER BY acl.privilege_type)
+    SELECT array_agg(DISTINCT acl.privilege_type ORDER BY acl.privilege_type)
     FROM pg_catalog.pg_default_acl AS d
     CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
     WHERE d.defaclrole = 'postgres'::regrole
       AND d.defaclnamespace = 'public'::regnamespace
       AND d.defaclobjtype = 'r'
-      AND acl.grantee = 'service_role'::regrole
+      AND acl.grantee <> 0
+      AND (
+        acl.grantee = 'service_role'::regrole
+        OR pg_catalog.pg_has_role('service_role', acl.grantee, 'USAGE')
+      )
   ), ARRAY[]::text[]),
   ARRAY['DELETE', 'INSERT', 'SELECT', 'UPDATE']::text[],
   'service_role receives DML only on future public tables'
@@ -134,13 +192,17 @@ SELECT ok(
 
 SELECT is(
   coalesce((
-    SELECT array_agg(acl.privilege_type ORDER BY acl.privilege_type)
+    SELECT array_agg(DISTINCT acl.privilege_type ORDER BY acl.privilege_type)
     FROM pg_catalog.pg_default_acl AS d
     CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS acl
     WHERE d.defaclrole = 'postgres'::regrole
       AND d.defaclnamespace = 'public'::regnamespace
       AND d.defaclobjtype = 'S'
-      AND acl.grantee = 'service_role'::regrole
+      AND acl.grantee <> 0
+      AND (
+        acl.grantee = 'service_role'::regrole
+        OR pg_catalog.pg_has_role('service_role', acl.grantee, 'USAGE')
+      )
   ), ARRAY[]::text[]),
   ARRAY['SELECT', 'UPDATE', 'USAGE']::text[],
   'service_role receives only USAGE, SELECT and UPDATE on future public sequences'
