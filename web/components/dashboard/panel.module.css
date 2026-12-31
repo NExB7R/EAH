@@ -1,8 +1,8 @@
 .panel {
   min-width: 0;
   padding: 22px;
-  border: 1px solid rgba(199, 125, 255, 0.18);
-  border-radius: 22px;
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-xl);
   background: var(--surface-gradient-soft);
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.18),
@@ -46,7 +46,7 @@
 
 .action {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 44px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
@@ -63,13 +63,14 @@
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease),
     color var(--motion-fast) var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .action:hover {
   border-color: var(--purple-light);
   background: var(--purple-soft);
   color: var(--text-primary);
 }
+}
+
 
 .action:focus-visible {
   outline: 2px solid var(--gold-light);
@@ -114,7 +115,7 @@
   }
 
   .action {
-    min-height: 34px;
+    min-height: 44px;
   }
 }
 
