@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { MapPinIcon, ClockIcon, SearchIcon, CloseIcon, StoreIcon } from '@/components/icons'
 import FeedbackForm from './feedback-form'
 import styles from './orders.module.css'
+import motionStyles from './orders-motion.module.css'
 import OrderAttachments from '@/components/order-attachments'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
@@ -112,7 +113,7 @@ export default function OrdersList({ orders }: Props) {
 
   return (
     <>
-      <div className={styles.searchWrap}>
+      <div className={styles.searchWrap + ' ' + motionStyles.searchScene} data-eah-scene="customer-orders-search">
         <SearchIcon size={16} className={styles.searchIcon} />
         <input
           type="text"
@@ -135,7 +136,7 @@ export default function OrdersList({ orders }: Props) {
         )}
       </div>
 
-      <div className={styles.filters} role="group" aria-label="تصفية الطلبات">
+      <div className={styles.filters + ' ' + motionStyles.filtersScene} data-eah-scene="customer-orders-filters" role="group" aria-label="تصفية الطلبات">
         {FILTERS.map((f) => (
           <button
             key={f.key}
@@ -155,7 +156,7 @@ export default function OrdersList({ orders }: Props) {
       </p>
 
       {filtered.length === 0 ? (
-        <div className={styles.emptyFilter}>
+        <div className={styles.emptyFilter + ' ' + motionStyles.emptyScene} data-eah-scene="customer-orders-empty">
           <p>مفيش طلبات مطابقة للبحث أو التصفية الحالية</p>
           <p className={styles.emptyHint}>غيّر الفلتر أو امسح البحث عشان تظهر بقية طلباتك.</p>
           <button
@@ -170,7 +171,7 @@ export default function OrdersList({ orders }: Props) {
           </button>
         </div>
       ) : (
-        <ul className={styles.list}>
+        <ul className={styles.list + ' ' + motionStyles.orderQueueScene} data-eah-scene="customer-orders-queue">
           {filtered.map((order) => {
             const meta: StatusMeta = STATUS_META[order.status] ??
               STATUS_META.sent ?? { label: order.status, tone: 'pending', step: 1 }
