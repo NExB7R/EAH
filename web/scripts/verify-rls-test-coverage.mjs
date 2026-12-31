@@ -178,6 +178,7 @@ try {
     'anon has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'authenticated has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
     'service_role has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables',
+    'browser and service roles have no column-level REFERENCES on public tables',
     'postgres defaults grant no table privileges to browser roles or PUBLIC for public objects',
     'service_role receives DML only on future public tables',
     'postgres public sequence defaults grant no privileges to browser roles or PUBLIC',
@@ -198,7 +199,7 @@ try {
   }
 
 
-  if (!/SELECT plan\(115\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
+  if (!/SELECT plan\(116\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
     throw new Error('The 115-assertion catalog-only regression suite has an unexpected plan, order/media/ACL assertions, or transaction ending.');
   }
 
