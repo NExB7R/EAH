@@ -16,6 +16,7 @@ import BusinessFilters from './business-filters'
 import ExportButton from '@/components/ui/export-button'
 import Link from 'next/link'
 import styles from './businesses.module.css'
+import motionStyles from './businesses-motion.module.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,17 +66,22 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
 
   return (
     <div>
-      <AccountPageHeader
+      <div className={motionStyles.identityScene} data-eah-scene="admin-business-identity">
+        <AccountPageHeader
         title="إدارة الأنشطة"
         description={
           total === counts.all
             ? `${counts.all.toLocaleString('ar-EG')} نشاط إجمالي`
             : `${counts.all.toLocaleString('ar-EG')} نشاط إجمالي — ${total.toLocaleString('ar-EG')} في الحالة الحالية`
         }
-      />
+        />
+      </div>
 
       {/* Stats */}
-      <section className={styles.statsGrid}>
+      <section
+        className={styles.statsGrid + ' ' + motionStyles.statsScene}
+        data-eah-scene="admin-business-stats"
+      >
         <div className={`${styles.statCard} ${counts.pending > 0 ? styles.statWarn : ''}`}>
           <span className={styles.statIcon}>
             <AlertIcon size={20} />
@@ -115,7 +121,10 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
       </section>
 
       {/* Action Bar */}
-      <div className={styles.topBar}>
+      <div
+        className={styles.topBar + ' ' + motionStyles.actionsScene}
+        data-eah-scene="admin-business-actions"
+      >
         <ExportButton type="businesses" />
         <Link href="/admin/businesses/new" className={styles.newBtn}>
           <PlusIcon size={14} />
@@ -124,7 +133,11 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
       </div>
 
       {/* Tabs */}
-      <nav className={styles.tabs} aria-label="تصفية الأنشطة">
+      <nav
+        className={styles.tabs + ' ' + motionStyles.tabsScene}
+        data-eah-scene="admin-business-status-tabs"
+        aria-label="تصفية الأنشطة"
+      >
         {TABS.map((tab) => {
           const active = tab.key === validStatus
           const count =
@@ -152,7 +165,9 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
       </nav>
 
       {/* Filters */}
-      <BusinessFilters areas={activeAreas.map((a) => a.area)} />
+      <div className={motionStyles.filtersScene} data-eah-scene="admin-business-filters">
+        <BusinessFilters areas={activeAreas.map((a) => a.area)} />
+      </div>
 
       {ownerSearchLimited && q && (
         <p className={styles.searchNotice} role="status">
@@ -162,7 +177,8 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
       )}
 
       {businesses.length === 0 ? (
-        <EmptyState
+        <div className={motionStyles.emptyScene} data-eah-scene="admin-business-empty">
+          <EmptyState
           Icon={validStatus === 'pending' ? CheckCircleIcon : StoreIcon}
           title={validStatus === 'pending' ? 'مفيش أنشطة معلقة' : 'مفيش نتائج'}
           description={
@@ -172,12 +188,19 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
                 ? 'جرّب بحث أو فلتر تاني'
                 : 'جرّب حالة أخرى أو أضف نشاطًا جديدًا'
           }
-        />
+          />
+        </div>
       ) : (
         <>
-          <BusinessList businesses={businesses} status={validStatus} />
+          <div className={motionStyles.queueScene} data-eah-scene="admin-business-queue">
+            <BusinessList businesses={businesses} status={validStatus} />
+          </div>
           {total > businessPage.pageSize && (
-            <nav className={styles.pagination} aria-label="صفحات الأنشطة">
+            <nav
+              className={styles.pagination + ' ' + motionStyles.paginationScene}
+              data-eah-scene="admin-business-pagination"
+              aria-label="صفحات الأنشطة"
+            >
               <span className={styles.pageSummary}>
                 صفحة {businessPage.page.toLocaleString('ar-EG')} من{' '}
                 {Math.ceil(total / businessPage.pageSize).toLocaleString('ar-EG')}

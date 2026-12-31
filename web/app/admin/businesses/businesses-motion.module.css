@@ -1,0 +1,207 @@
+/* Administration business operations: decision context, filters, then queue.
+   Queue/row ancestors never receive transforms because each row contains live actions/forms. */
+.identityScene {
+  animation: admin-business-identity 280ms var(--ease-out) both;
+}
+
+.statsScene,
+.actionsScene,
+.tabsScene,
+.filtersScene,
+.emptyScene,
+.queueScene,
+.paginationScene {
+  position: relative;
+  min-width: 0;
+}
+
+@keyframes admin-business-identity {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.97;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes admin-business-stats {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes admin-business-actions {
+  from {
+    transform: scaleX(0.16);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.75;
+  }
+}
+
+@keyframes admin-business-tabs {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes admin-business-filters {
+  from {
+    transform: scaleX(0.16);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes admin-business-empty {
+  from {
+    transform: scaleX(0.18);
+    opacity: 0.22;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes admin-business-queue {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes admin-business-pagination {
+  from {
+    transform: scaleX(0.14);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.68;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .statsScene::before,
+  .actionsScene::after,
+  .tabsScene::after,
+  .filtersScene::after,
+  .emptyScene::before,
+  .paginationScene::after {
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: var(--radius-full);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+  }
+
+  .statsScene::before {
+    inset-block-start: 0;
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--teal), transparent);
+    animation: admin-business-stats 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .actionsScene::after {
+    inset-block-end: 0;
+    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light));
+    animation: admin-business-actions 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .tabsScene::after {
+    inset-block-end: 0;
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    animation: admin-business-tabs 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .filtersScene::after {
+    inset-block-end: 0;
+    background: linear-gradient(90deg, transparent, var(--purple-light), var(--teal), transparent);
+    animation: admin-business-filters 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 26%;
+  }
+
+  .emptyScene::before {
+    inset-block-start: 0;
+    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    animation: admin-business-empty 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .queueScene::before {
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(180deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    content: '';
+    pointer-events: none;
+    transform-origin: top center;
+    animation: admin-business-queue 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+
+  .paginationScene::after {
+    inset-block-end: 0;
+    background: linear-gradient(90deg, transparent, var(--teal), var(--gold-light), transparent);
+    animation: admin-business-pagination 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identityScene,
+  .statsScene::before,
+  .actionsScene::after,
+  .tabsScene::after,
+  .filtersScene::after,
+  .emptyScene::before,
+  .queueScene::before,
+  .paginationScene::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
