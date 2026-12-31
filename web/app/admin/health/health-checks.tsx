@@ -22,12 +22,16 @@ const STATUS_LABEL: Record<CheckStatus, string> = {
 type HealthChecksPayload = HealthChecksResult & {
   recentRuns?: HealthCheckRunSummary[]
   historyAvailable?: boolean
+  latestScheduledAt?: string | null
+  scheduledFreshness?: 'fresh' | 'stale' | 'never' | 'unavailable'
 }
 
 type HealthChecksProps = {
   initialResult: HealthChecksResult | null
   initialHistory?: HealthCheckRunSummary[]
   historyAvailable?: boolean
+  latestScheduledAt?: string | null
+  scheduledFreshness?: 'fresh' | 'stale' | 'never' | 'unavailable'
 }
 
 function formatRunTimestamp(value: string): string {
@@ -56,10 +60,14 @@ export default function HealthChecks({
   initialResult,
   initialHistory = [],
   historyAvailable = false,
+  latestScheduledAt = null,
+  scheduledFreshness = 'unavailable',
 }: HealthChecksProps) {
   const [result, setResult] = useState<HealthChecksResult | null>(initialResult)
   const [history, setHistory] = useState<HealthCheckRunSummary[]>(initialHistory)
   const [historyReady, setHistoryReady] = useState(historyAvailable)
+  const [lastScheduledAt, setLastScheduledAt] = useState<string | null>(latestScheduledAt)
+  const [scheduleFreshness, setScheduleFreshness] = useState(scheduledFreshness)
   const [isPending, startTransition] = useTransition()
   const [actionError, setActionError] = useState('')
 
@@ -72,6 +80,10 @@ export default function HealthChecks({
         setResult(data)
         if (Array.isArray(data.recentRuns)) setHistory(data.recentRuns)
         if (typeof data.historyAvailable === 'boolean') setHistoryReady(data.historyAvailable)
+        if (typeof data.latestScheduledAt === 'string' || data.latestScheduledAt === null) {
+          setLastScheduledAt(data.latestScheduledAt)
+        }
+        if (data.scheduledFreshness) setScheduleFreshness(data.scheduledFreshness)
         setActionError('')
       } catch {
         setActionError('تعذر تشغيل الفحوصات. حاول مرة أخرى.')
@@ -114,6 +126,26 @@ export default function HealthChecks({
           </div>
           <span className={styles.historyCount}>{historyReady ? history.length.toLocaleString('ar-EG') : '—'}</span>
         </div>
+
+        {historyReady && (
+          <div className={`${styles.scheduleHealth} ${styles[`scheduleHealth-${scheduleFreshness}`]}`}>
+            <strong>
+              {scheduleFreshness === 'fresh'
+                ? 'الفحص التلقائي يعمل حسب آخر سجل'
+                : scheduleFreshness === 'stale'
+                  ? 'تأخر الفحص التلقائي عن موعده المتوقع'
+                  : scheduleFreshness === 'never'
+                    ? 'لم يُسجل فحص تلقائي حتى الآن'
+                    : 'تعذر التحقق من موعد الفحص التلقائي'}
+            </strong>
+            <span>
+              {lastScheduledAt
+                ? `آخر تشغيل مسجل: ${formatRunTimestamp(lastScheduledAt)}`
+                : 'لم نجد سجل تشغيل تلقائي يمكن الاعتماد عليه.'}
+            </span>
+            <small>هذا المؤشر يعتمد على سجل التشغيل داخل المنصة، ولا يمثل مراقبة خارجية مستقلة.</small>
+          </div>
+        )}
 
         {!historyReady ? (
           <p className={styles.historyEmpty}>
