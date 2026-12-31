@@ -106,7 +106,14 @@ export async function persistHealthCheckRun(input: HealthCheckRunInput): Promise
 
 export async function getRecentHealthCheckRuns(limit = 8): Promise<HealthCheckHistoryResult> {
   const access = await requireAdmin()
-  if (!access.ok) return { available: false, items: [] }
+  if (!access.ok) {
+    return {
+      available: false,
+      items: [],
+      latestScheduledAt: null,
+      scheduledFreshness: 'unavailable',
+    }
+  }
 
   const safeLimit = Math.max(1, Math.min(20, Math.trunc(limit) || 8))
   try {
