@@ -4,7 +4,12 @@ import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
 import { strictLimiter, checkRateLimit, getClientIp } from '@/lib/rate-limit'
 import { hasPromptInjection } from '@/lib/ai/prompt-guard'
-import { chatCompletion } from '@/lib/ai/providers'
+import { chatCompletion, type ChatMessage } from '@/lib/ai/providers'
+import {
+  ADMIN_DIAGNOSTIC_TOOLS,
+  executeAdminDiagnosticTool,
+  MAX_ADMIN_DIAGNOSTIC_TOOL_CALLS,
+} from '@/lib/ai/admin-diagnostic-tools'
 import { buildAdminAdvisorMessages, buildAdminAdvisorSnapshot, sanitizeAdminIncident } from '@/lib/ai/admin-diagnostics'
 import { runHealthChecks } from '@/lib/data/health-checks'
 import { getHealthSummary } from '@/lib/data/health'
@@ -18,6 +23,68 @@ const requestSchema = z.object({
 }).strict()
 
 const responseHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
+
+const allowedDiagnosticToolNames = new Set(
+  ADMIN_DIAGNOSTIC_TOOLS.map((tool) => tool.function.name),
+)
+
+async function getAdvisorReply(messages: ChatMessage[]): Promise<string | null> {
+  const first = await chatCompletion(messages, ADMIN_DIAGNOSTIC_TOOLS)
+  const firstMessage = first.choices[0]?.message
+  if (!firstMessage) return null
+
+  const calls = firstMessage.tool_calls ?? []
+  if (calls.length === 0) return firstMessage.content?.trim() || null
+  if (calls.length > MAX_ADMIN_DIAGNOSTIC_TOOL_CALLS) {
+    throw new Error('The assistant requested more diagnostic tools than the server allows.')
+  }
+
+  const seenIds = new Set<string>()
+  for (const call of calls) {
+    if (
+      call.type !== 'function'
+      || typeof call.id !== 'string'
+      || call.id.length < 1
+      || call.id.length > 128
+      || seenIds.has(call.id)
+      || !allowedDiagnosticToolNames.has(call.function.name)
+      || typeof call.function.arguments !== 'string'
+      || call.function.arguments.length > 1024
+    ) {
+      throw new Error('The assistant returned an unsupported diagnostic tool call.')
+    }
+    seenIds.add(call.id)
+  }
+
+  const toolMessages = [...messages]
+  toolMessages.push({
+    role: 'assistant',
+    content: firstMessage.content,
+    tool_calls: calls,
+  })
+
+  for (const call of calls) {
+    const result = await executeAdminDiagnosticTool(
+      call.function.name,
+      call.function.arguments,
+    )
+    toolMessages.push({
+      role: 'tool',
+      tool_call_id: call.id,
+      name: call.function.name,
+      content: JSON.stringify(result),
+    })
+  }
+
+  // No tool definitions are passed to the final completion: it can only explain
+  // the bounded read results and recommend a human-reviewed next step.
+  const final = await chatCompletion(toolMessages)
+  const finalMessage = final.choices[0]?.message
+  if (!finalMessage || finalMessage.tool_calls?.length) {
+    throw new Error('The assistant did not return a final text-only diagnostic response.')
+  }
+  return finalMessage.content?.trim() || null
+}
 
 export async function POST(request: Request) {
   const access = await requireAdmin()
@@ -90,8 +157,7 @@ export async function POST(request: Request) {
         resolved: data.resolved_at !== null,
       })
     }
-    const result = await chatCompletion(buildAdminAdvisorMessages(snapshot, question, incident))
-    const reply = result.choices[0]?.message.content?.trim()
+    const reply = await getAdvisorReply(buildAdminAdvisorMessages(snapshot, question, incident))
     if (!reply) {
       return NextResponse.json({ ok: false, error: 'لم يصل تحليل صالح من المساعد' }, { status: 502, headers: responseHeaders })
     }
