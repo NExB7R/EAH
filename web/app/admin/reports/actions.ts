@@ -24,7 +24,10 @@ export async function updateReportStatus(
   if (!parsed.success) return { ok: false, error: 'حالة أو بيانات قرار غير صحيحة' }
 
   const note = parsed.data.adminNote.trim()
-  if ((parsed.data.status === 'resolved' || parsed.data.status === 'dismissed') && note.length < 3) {
+  if (
+    (parsed.data.status === 'resolved' || parsed.data.status === 'dismissed') &&
+    note.length < 3
+  ) {
     return { ok: false, error: 'اكتب سبب قرار الأدمن قبل إغلاق البلاغ' }
   }
 
