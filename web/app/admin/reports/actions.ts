@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
+import { logAuditPhase } from '@/lib/logging/audit'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -41,6 +42,17 @@ export async function updateReportStatus(
     return { ok: false, error: 'حالة البلاغ الحالية لا تسمح بالتحديث' }
   }
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'report.update',
+    entityType: 'report',
+    entityId: reportId,
+    metadata: { previous_status: current.status, next_status: parsed.data.status, admin_note_length: note.length },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية القرار. لم يتم تغيير البلاغ.' }
+  }
+
   const { data: updated, error } = await ctx.supabase
     .from('reports')
     .update({
@@ -60,14 +72,9 @@ export async function updateReportStatus(
   }
   if (!updated) return { ok: false, error: 'البلاغ اتغير بواسطة مشرف آخر؛ حدّث الصفحة وراجع الحالة' }
 
-  const { error: auditError } = await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'report.update',
-    entity_type: 'report',
-    entity_id: reportId,
-    metadata: { status: parsed.data.status, admin_note: note || null },
-  })
-  if (auditError) console.error('[admin-report] audit log insert failed:', auditError.message)
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] report.update completed but the outcome event could not be persisted')
+  }
 
   revalidatePath('/admin/moderation')
   revalidateTag('admin-badges', 'default')
