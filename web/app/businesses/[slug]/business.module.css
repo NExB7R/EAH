@@ -224,6 +224,7 @@
 
 /* Activity-detail scenes: identity first, actions next, depth, then related discovery. */
 .scene {
+  position: relative;
   width: 100%;
   min-width: 0;
 }
