@@ -3,6 +3,7 @@ import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import { AlertIcon, CheckCircleIcon } from '@/components/icons'
 import { getErrorsWithFilters, getHealthSummary } from '@/lib/data/health'
+import { getRecentHealthCheckRuns } from '@/lib/data/health-check-history'
 import { runHealthChecks } from '@/lib/data/health-checks'
 import ErrorRow from './error-row'
 import HealthFilters from './health-filters'
@@ -39,7 +40,10 @@ export default async function AdminHealthPage({
   const tab: 'errors' | 'audit' = params.tab === 'audit' ? 'audit' : 'errors'
 
   // Fetch summary always (used in tab badge + errors tab)
-  const summary = await getHealthSummary()
+  const [summary, healthHistory] = await Promise.all([
+    getHealthSummary(),
+    getRecentHealthCheckRuns(8),
+  ])
 
   return (
     <div>
@@ -95,7 +99,11 @@ export default async function AdminHealthPage({
 
       <LaunchReadiness initialResult={null} />
 
-      <HealthChecks initialResult={null} />
+      <HealthChecks
+        initialResult={null}
+        initialHistory={healthHistory.items}
+        historyAvailable={healthHistory.available}
+      />
 
       {/* Tabs */}
       <nav className={styles.tabs} aria-label="تبويبات صحة النظام">
