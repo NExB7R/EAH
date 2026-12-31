@@ -60,7 +60,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const [health, summary] = await Promise.all([runHealthChecks(), getHealthSummary()])
+    const [health, summary] = await Promise.all([runHealthChecks('assistant'), getHealthSummary()])
     const snapshot = buildAdminAdvisorSnapshot(health, summary)
     let incident
     if (parsed.data.errorId) {
