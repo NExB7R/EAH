@@ -528,3 +528,58 @@
   color: #a8a0b3;
   font-size: 0.65rem;
 }
+
+
+.scheduleHealth {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--purple-2-20);
+  border-radius: var(--radius-12);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.scheduleHealth strong {
+  color: #e8def5;
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+.scheduleHealth span {
+  color: #c8c0d4;
+  font-size: 0.68rem;
+}
+
+.scheduleHealth small {
+  color: #9f97aa;
+  font-size: 0.63rem;
+  line-height: 1.5;
+}
+
+.scheduleHealth-fresh {
+  border-color: rgba(86, 214, 176, 0.22);
+}
+
+.scheduleHealth-fresh strong {
+  color: #8be6c8;
+}
+
+.scheduleHealth-stale,
+.scheduleHealth-never,
+.scheduleHealth-unavailable {
+  border-color: var(--gold-30);
+  background: var(--gold-06);
+}
+
+.scheduleHealth-stale strong,
+.scheduleHealth-never strong,
+.scheduleHealth-unavailable strong {
+  color: #ffdf9b;
+}
+
+@media (max-width: 640px) {
+  .scheduleHealth {
+    padding: 10px;
+  }
+}
