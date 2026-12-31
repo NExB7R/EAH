@@ -26,6 +26,7 @@ import {
 import StatCard from '@/components/dashboard/stat-card'
 import { getSubscriptionExpiryState } from '@/lib/data/subscription-expiry'
 import styles from './merchant-page.module.css'
+import motionStyles from './merchant-motion.module.css'
 
 type Alert = {
   key: string
@@ -136,7 +137,7 @@ export default async function MerchantDashboard() {
 
   return (
     <div className={styles.wrap}>
-      <section className={styles.hero} aria-label="ملخص النشاط">
+      <section className={styles.hero + ' ' + motionStyles.identityScene} data-eah-scene="merchant-identity" aria-label="ملخص النشاط">
         <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroBody}>
           <span className={styles.heroIcon} aria-hidden="true">
@@ -188,7 +189,7 @@ export default async function MerchantDashboard() {
       </section>
 
       {alerts.length > 0 && (
-        <section aria-labelledby="merchant-alerts-title">
+        <section className={motionStyles.alertsScene} data-eah-scene="merchant-alerts" aria-labelledby="merchant-alerts-title">
           <header className={styles.sectionHeader}>
             <h2 id="merchant-alerts-title" className={styles.sectionTitle}>
               يحتاج انتباهك
@@ -216,7 +217,7 @@ export default async function MerchantDashboard() {
         </section>
       )}
 
-      <section aria-labelledby="merchant-orders-title">
+      <section className={motionStyles.ordersScene} data-eah-scene="merchant-order-flow" aria-labelledby="merchant-orders-title">
         <header className={styles.sectionHeader}>
           <h2 id="merchant-orders-title" className={styles.sectionTitle}>
             تدفق الطلبات
@@ -257,7 +258,7 @@ export default async function MerchantDashboard() {
         </div>
       </section>
 
-      <section aria-labelledby="merchant-performance-title">
+      <section className={motionStyles.performanceScene} data-eah-scene="merchant-performance" aria-labelledby="merchant-performance-title">
         <header className={styles.sectionHeader}>
           <h2 id="merchant-performance-title" className={styles.sectionTitle}>
             أداء نشاطك
@@ -283,7 +284,7 @@ export default async function MerchantDashboard() {
         </div>
       </section>
 
-      <section aria-labelledby="merchant-shortcuts-title">
+      <section className={motionStyles.shortcutsScene} data-eah-scene="merchant-shortcuts" aria-labelledby="merchant-shortcuts-title">
         <header className={styles.sectionHeader}>
           <h2 id="merchant-shortcuts-title" className={styles.sectionTitle}>
             إجراءات سريعة
