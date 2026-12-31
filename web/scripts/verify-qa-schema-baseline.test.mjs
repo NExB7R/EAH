@@ -99,7 +99,7 @@ test('quality workflows never apply schema, ACLs or migrations to the persistent
   assert.match(drill, /RUN-EAH-QA-ISOLATED-SECURITY-DRILL/)
   assert.match(drill, /EAH_QA_DATABASE_URL/)
   assert.doesNotMatch(drill, /SUPABASE_DB_URL/)
-  assert.match(drill, /127\\.0\\.0\\.1:5432/)
+  assert.match(drill, /127\.0\.0\.1:5432/)
   assert.match(runner, /includeRoles: false/)
   assert.match(runner, /includeData: false/)
   assert.match(runner, /assertApplicationTablesEmpty/)
