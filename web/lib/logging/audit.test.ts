@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { logAudit, logAuditBestEffort } from './audit'
 
@@ -12,6 +12,8 @@ function createSupabase(): SupabaseClient {
 }
 
 describe('admin audit persistence and redaction', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   beforeEach(() => {
     vi.clearAllMocks()
     insertMock.mockResolvedValue({ error: null })
