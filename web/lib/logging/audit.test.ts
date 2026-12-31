@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { logAudit } from './audit'
+import { logAudit, logAuditBestEffort } from './audit'
 
 const { fromMock, insertMock } = vi.hoisted(() => ({
   fromMock: vi.fn(),
@@ -51,6 +51,30 @@ describe('admin audit persistence and redaction', () => {
     })
 
     expect(persisted).toBe(false)
+  })
+
+  it('reports best-effort audit failure with safe source and action context', async () => {
+    insertMock.mockResolvedValueOnce({ error: new Error('database unavailable') })
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const saved = await logAuditBestEffort(
+      createSupabase(),
+      {
+        actorUserId: '11111111-1111-4111-8111-111111111111',
+        action: 'admin.settings.update',
+        entityType: 'setting',
+        metadata: { api_key: 'never logged' },
+      },
+      'admin-settings',
+    )
+
+    expect(saved).toBe(false)
+    expect(errorSpy).toHaveBeenCalledWith('[audit] failed to persist event', {
+      source: 'admin-settings',
+      action: 'admin.settings.update',
+    })
+    expect(errorSpy.mock.calls.flat()).not.toContain('never logged')
+    errorSpy.mockRestore()
   })
 
   it('returns false when the database client throws', async () => {
