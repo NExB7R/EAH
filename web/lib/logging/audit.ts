@@ -37,3 +37,23 @@ export async function logAudit(supabase: SupabaseClient, input: AuditInput): Pro
     return false
   }
 }
+
+/**
+ * Records a best-effort audit event after an already-committed action.
+ * A failed audit write is observable but must not falsely report that the
+ * underlying business mutation was rolled back.
+ */
+export async function logAuditBestEffort(
+  supabase: SupabaseClient,
+  input: AuditInput,
+  source: string,
+): Promise<boolean> {
+  const saved = await logAudit(supabase, input)
+  if (!saved) {
+    console.error('[audit] failed to persist event', {
+      source: source.slice(0, 80),
+      action: input.action,
+    })
+  }
+  return saved
+}
