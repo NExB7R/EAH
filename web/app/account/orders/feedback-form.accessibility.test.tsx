@@ -29,12 +29,7 @@ describe('FeedbackForm dialog accessibility', () => {
   })
 
   it('opens as a named dialog, closes with Escape and restores trigger focus', async () => {
-    render(
-      <FeedbackForm
-        orderId="00000000-0000-4000-8000-000000000001"
-        businessName="نشاط محلي"
-      />,
-    )
+    render(<FeedbackForm orderId="00000000-0000-4000-8000-000000000001" businessName="نشاط محلي" />)
 
     const trigger = screen.getByRole('button', { name: 'قيّم الطلب' })
     fireEvent.click(trigger)
@@ -50,12 +45,7 @@ describe('FeedbackForm dialog accessibility', () => {
 
   it('contains keyboard focus and announces submission errors', async () => {
     submitAction.mockResolvedValue({ ok: false, error: 'تعذر حفظ التقييم' })
-    render(
-      <FeedbackForm
-        orderId="00000000-0000-4000-8000-000000000001"
-        businessName="نشاط محلي"
-      />,
-    )
+    render(<FeedbackForm orderId="00000000-0000-4000-8000-000000000001" businessName="نشاط محلي" />)
 
     fireEvent.click(screen.getByRole('button', { name: 'قيّم الطلب' }))
     const dialog = screen.getByRole('dialog', { name: 'قيّم طلبك من نشاط محلي' })

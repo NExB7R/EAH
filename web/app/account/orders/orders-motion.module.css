@@ -140,7 +140,13 @@
     inset-inline: 18%;
     height: 2px;
     border-radius: var(--radius-full);
-    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
     content: '';
     pointer-events: none;
     transform-origin: center;
@@ -155,7 +161,13 @@
     inset-inline-start: 0;
     width: 2px;
     border-radius: var(--radius-full);
-    background: linear-gradient(180deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
     content: '';
     pointer-events: none;
     transform-origin: top center;

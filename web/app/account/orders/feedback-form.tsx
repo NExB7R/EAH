@@ -160,15 +160,21 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
                 <span className={styles.successIcon}>
                   <CheckCircleIcon size={36} />
                 </span>
-                <h3 id="feedback-dialog-title" className={styles.successTitle}>شكراً!</h3>
-                <p className={styles.successText}>تقييمك بيساعدنا نتابع جودة تنفيذ الطلب ونحل أي مشكلة.</p>
+                <h3 id="feedback-dialog-title" className={styles.successTitle}>
+                  شكراً!
+                </h3>
+                <p className={styles.successText}>
+                  تقييمك بيساعدنا نتابع جودة تنفيذ الطلب ونحل أي مشكلة.
+                </p>
               </div>
             ) : (
               <>
                 <h3 id="feedback-dialog-title" className={styles.title}>
                   قيّم طلبك من {businessName}
                 </h3>
-                <p className={styles.subtitle}>التقييم ده خاص بتجربة الطلب، ومش بيغيّر نجوم النشاط العامة.</p>
+                <p className={styles.subtitle}>
+                  التقييم ده خاص بتجربة الطلب، ومش بيغيّر نجوم النشاط العامة.
+                </p>
 
                 {/* Stars */}
                 <div className={styles.stars} role="group" aria-label="اختار تقييم تجربتك">
