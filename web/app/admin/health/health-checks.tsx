@@ -177,6 +177,11 @@ export default function HealthChecks({
                     <span>{run.warning_count.toLocaleString('ar-EG')} تحذير</span>
                     <span>{run.error_count.toLocaleString('ar-EG')} خطأ</span>
                     <span>{formatDuration(run.duration_ms)}</span>
+                    {run.code_revision && (
+                      <span dir="ltr" title="نسخة الكود التي خضعت للفحص">
+                        {run.code_revision.slice(0, 7)}
+                      </span>
+                    )}
                   </div>
                 </div>
               </li>
