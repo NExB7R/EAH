@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
+import { logAuditBestEffort } from '@/lib/logging/audit'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -23,7 +24,10 @@ export async function updateReportStatus(
   if (!parsed.success) return { ok: false, error: 'حالة أو بيانات قرار غير صحيحة' }
 
   const note = parsed.data.adminNote.trim()
-  if ((parsed.data.status === 'resolved' || parsed.data.status === 'dismissed') && note.length < 3) {
+  if (
+    (parsed.data.status === 'resolved' || parsed.data.status === 'dismissed') &&
+    note.length < 3
+  ) {
     return { ok: false, error: 'اكتب سبب قرار الأدمن قبل إغلاق البلاغ' }
   }
 
@@ -60,14 +64,17 @@ export async function updateReportStatus(
   }
   if (!updated) return { ok: false, error: 'البلاغ اتغير بواسطة مشرف آخر؛ حدّث الصفحة وراجع الحالة' }
 
-  const { error: auditError } = await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'report.update',
-    entity_type: 'report',
-    entity_id: reportId,
-    metadata: { status: parsed.data.status, admin_note: note || null },
-  })
-  if (auditError) console.error('[admin-report] audit log insert failed:', auditError.message)
+  await logAuditBestEffort(
+    ctx.supabase,
+    {
+      actorUserId: ctx.userId,
+      action: 'report.update',
+      entityType: 'report',
+      entityId: reportId,
+      metadata: { status: parsed.data.status, admin_note: note || null },
+    },
+    'admin-report',
+  )
 
   revalidatePath('/admin/moderation')
   revalidateTag('admin-badges', 'default')
