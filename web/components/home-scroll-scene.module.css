@@ -1,0 +1,45 @@
+/* One restrained entrance language across the homepage; content stays visible from first paint. */
+.scene {
+  width: 100%;
+  min-width: 0;
+}
+
+@keyframes eah-home-scene-arrive {
+  from {
+    opacity: 0.96;
+    transform: translate3d(0, 8px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* The hero gets one short entrance; the remaining major sections follow the user's scroll. */
+.hero {
+  animation: eah-home-scene-arrive 280ms var(--ease-out) both;
+}
+
+/* Static-first: unsupported browsers show the complete page without scroll-linked motion. */
+@supports (animation-timeline: view()) {
+  .nearby,
+  .featured,
+  .trending,
+  .offers,
+  .new,
+  .suggested,
+  .worlds {
+    animation: eah-home-scene-arrive 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
