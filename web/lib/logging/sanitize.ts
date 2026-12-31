@@ -5,7 +5,7 @@ const MAX_METADATA_STRING = 600
 
 // Redact common credentials in free text and JSON-like log messages.
 const SECRET_ASSIGNMENT =
-  /(?<![?&])(["']?)(\b(?:authorization|proxy[_ -]?authorization|cookie|set[_ -]?cookie|password|passwd|secret|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|id[_ -]?token|client[_ -]?secret|private[_ -]?key|service[_ -]?role[_ -]?key|connection[_ -]?string|database[_ -]?url|dsn)\b)(["']?)(\s*[:=]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;}\]]+)/gi
+  /(?<![?&])(["']?)(\b(?:authorization|proxy[_ -]?authorization|cookie|set[_ -]?cookie|password|passwd|secret|token|session[_ -]?token|oauth[_ -]?token|api[_ -]?token|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|id[_ -]?token|client[_ -]?secret|private[_ -]?key|service[_ -]?role[_ -]?key|connection[_ -]?string|database[_ -]?url|dsn)\b)(["']?)(\s*[:=]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;}\]]+)/gi
 const SECRET_QUERY_PARAMETER =
   /([?&](?:authorization|proxy[_-]?authorization|cookie|token|access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|client[_-]?secret|code|code_verifier|key|secret|password|state|nonce|signature|sig|session|session_id|csrf|xsrf)=)[^&#\s]+/gi
 const URL_CREDENTIALS = /(\bhttps?:\/\/)[^\s/@:]+:[^\s/@]+@/gi
