@@ -133,3 +133,16 @@ For each page family:
 8. Update SESSION_STATE.md, DEVLOG.md and ERROR_REGISTER.md when project status or important risks change.
 
 A successful build is not visual QA. If no safe browser/Preview is available, mark visual behavior **NOT VERIFIED** and continue with source-level checks without asking the owner to repeat mobile-device experiments.
+
+## 11. EAH Experience System 2027
+
+The detailed product-wide experience contract is maintained in `docs/EAH_EXPERIENCE_SYSTEM_2027.md`. It is the implementation companion to this design system.
+
+- Use the EAH Design Director skill for interface direction, card composition, information hierarchy, and role-specific journeys.
+- Use the EAH Motion Engineering skill for every transition, entrance, gesture, and motion optimization.
+- Use the EAH UI Quality Review skill before accepting a page-family change.
+- The owner-approved visible language is: الزائر، المستخدم، صاحب النشاط، الإدارة. These labels do not change stored authorization keys.
+- "Cinematic" means a memorable opening, deliberate visual hierarchy, real content, and coherent transitions. It does not mean video-first, constant movement, heavy blur, fake urgency, or blocking content behind an intro.
+- Keep the existing identity and use movement only where it communicates state or orientation. CSS-first and reduced-motion-safe remain mandatory.
+- Treat public discovery, activity details, user account, activity-owner workspace, administration, and help/auth/legal as coordinated page families—not isolated redesigns.
+

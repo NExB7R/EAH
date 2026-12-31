@@ -5,6 +5,7 @@ import type { FormEvent } from 'react'
 import { PlusIcon, CloseIcon, GiftIcon } from '@/components/icons'
 import { createOffer } from './actions'
 import styles from './offers.module.css'
+import motionStyles from './offers-motion.module.css'
 
 type Feedback = { kind: 'success' | 'error'; message: string }
 
@@ -65,7 +66,8 @@ export default function OfferForm() {
         <form
           id={formId}
           onSubmit={handleSubmit}
-          className={styles.form}
+          className={styles.form + ' ' + motionStyles.composerFormScene}
+          data-eah-scene="offer-create-form"
           aria-labelledby={formId + '-title'}
         >
           <div className={styles.formHead}>

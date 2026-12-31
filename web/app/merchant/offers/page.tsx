@@ -9,6 +9,7 @@ import EmptyState from '@/components/empty-state'
 import OfferForm from './offer-form'
 import OfferList from './offer-list'
 import styles from './offers.module.css'
+import motionStyles from './offers-motion.module.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,14 +45,22 @@ export default async function MerchantOffersPage() {
 
   return (
     <div>
-      <AccountPageHeader
-        title="العروض"
-        description={`${offers.length} عرض — يمكنك إدارة النشر والإيقاف من هنا`}
-      />
+      <div className={motionStyles.identityScene} data-eah-scene="offers-identity">
+        <AccountPageHeader
+          title="العروض"
+          description={`${offers.length} عرض — يمكنك إدارة النشر والإيقاف من هنا`}
+        />
+      </div>
       {canManageOffers ? (
-        <OfferForm />
+        <div className={motionStyles.composerScene} data-eah-scene="offers-composer">
+          <OfferForm />
+        </div>
       ) : (
-        <section className={styles.locked} aria-labelledby="offers-lock-title">
+        <section
+          className={styles.locked + ' ' + motionStyles.lockedScene}
+          data-eah-scene="offers-plan-gate"
+          aria-labelledby="offers-lock-title"
+        >
           <h2 id="offers-lock-title" className={styles.lockedTitle}>
             ميزة العروض تحتاج باقة تتضمن معرض العروض
           </h2>
@@ -65,15 +74,21 @@ export default async function MerchantOffersPage() {
         </section>
       )}
       {offers.length === 0 ? (
-        <EmptyState
-          Icon={GiftIcon}
-          title="مفيش عروض لسه"
-          description={canManageOffers
-            ? 'انشر عرضك، وسنحاول إشعار المتابعين حسب تفضيلاتهم وتوفر خدمة الإشعارات.'
-            : 'لا توجد عروض بعد؛ يمكنك الاطلاع على الباقات لمعرفة متطلبات استخدام الميزة.'}
-        />
+        <div className={motionStyles.emptyScene} data-eah-scene="offers-empty">
+          <EmptyState
+            Icon={GiftIcon}
+            title="مفيش عروض لسه"
+            description={
+              canManageOffers
+                ? 'انشر عرضك، وسنحاول إشعار المتابعين حسب تفضيلاتهم وتوفر خدمة الإشعارات.'
+                : 'لا توجد عروض بعد؛ يمكنك الاطلاع على الباقات لمعرفة متطلبات استخدام الميزة.'
+            }
+          />
+        </div>
       ) : (
-        <OfferList offers={offers} />
+        <div className={motionStyles.collectionScene} data-eah-scene="offers-collection">
+          <OfferList offers={offers} />
+        </div>
       )}
     </div>
   )

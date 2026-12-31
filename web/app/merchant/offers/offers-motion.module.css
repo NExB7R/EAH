@@ -1,0 +1,291 @@
+/* Merchant offer management motion.
+   Forms and offer cards/actions remain untransformed: only section markers move. */
+.identityScene {
+  animation: offers-identity-enter 280ms var(--ease-out) both;
+}
+
+.composerScene,
+.lockedScene,
+.emptyScene,
+.collectionScene,
+.statsScene,
+.searchScene,
+.filtersScene,
+.feedbackScene,
+.countScene,
+.filteredEmptyScene,
+.offerQueueScene,
+.composerFormScene {
+  position: relative;
+  min-width: 0;
+}
+
+@keyframes offers-identity-enter {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.97;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes offers-composer-marker {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes offers-plan-gate-marker {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes offers-empty-marker {
+  from {
+    transform: scaleX(0.15);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes offers-stats-trace {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.75;
+  }
+}
+
+@keyframes offers-search-marker {
+  from {
+    transform: scaleX(0.16);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes offers-filter-trace {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes offers-feedback-marker {
+  from {
+    transform: scaleX(0.1);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes offers-count-marker {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes offers-empty-marker {
+  from {
+    transform: scaleX(0.16);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes offers-queue-rail {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.7;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .composerScene::after,
+  .lockedScene::after,
+  .emptyScene::before,
+  .statsScene::before,
+  .searchScene::after,
+  .filtersScene::after,
+  .feedbackScene::after,
+  .countScene::after,
+  .filteredEmptyScene::before {
+    position: absolute;
+    height: 2px;
+    border-radius: var(--radius-full);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+  }
+
+  .composerScene::after {
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: min(44%, 220px);
+    background: linear-gradient(90deg, var(--purple-light), var(--gold-light), transparent);
+    animation: offers-composer-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .lockedScene::after {
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    width: min(40%, 200px);
+    background: linear-gradient(90deg, transparent, var(--orange), var(--gold-light));
+    animation: offers-plan-gate-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .emptyScene::before {
+    inset-block-start: 0;
+    inset-inline: 18%;
+    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    animation: offers-empty-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .statsScene::before {
+    inset-block-start: 0;
+    inset-inline: 0;
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--teal), var(--purple-light), transparent);
+    animation: offers-stats-trace 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+
+  .searchScene::after {
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: min(30%, 140px);
+    background: linear-gradient(90deg, var(--purple-light), transparent);
+    animation: offers-search-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 26%;
+  }
+
+  .filtersScene::after {
+    inset-block-end: 0;
+    inset-inline: 0;
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--teal), transparent);
+    animation: offers-filter-trace 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .feedbackScene::after {
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: min(50%, 240px);
+    background: linear-gradient(90deg, var(--teal), transparent);
+    animation: offers-feedback-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .countScene::after {
+    inset-block-end: -3px;
+    inset-inline-start: 0;
+    width: min(24%, 100px);
+    background: linear-gradient(90deg, var(--gold-light), transparent);
+    animation: offers-count-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .filteredEmptyScene::before {
+    inset-block-start: 0;
+    inset-inline: 16%;
+    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    animation: offers-empty-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .offerQueueScene::before {
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(180deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    content: '';
+    pointer-events: none;
+    transform-origin: top center;
+    animation: offers-queue-rail 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identityScene,
+  .composerScene::after,
+  .lockedScene::after,
+  .emptyScene::before,
+  .statsScene::before,
+  .searchScene::after,
+  .filtersScene::after,
+  .feedbackScene::after,
+  .countScene::after,
+  .filteredEmptyScene::before,
+  .offerQueueScene::before {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

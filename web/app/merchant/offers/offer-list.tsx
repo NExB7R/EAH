@@ -5,6 +5,7 @@ import { CloseIcon, GiftIcon, SearchIcon } from '@/components/icons'
 import { deleteOffer, toggleOfferPublish } from './actions'
 import type { MerchantOffer } from '@/lib/data/merchant'
 import styles from './offers.module.css'
+import motionStyles from './offers-motion.module.css'
 
 type Props = {
   offers: MerchantOffer[]
@@ -145,7 +146,11 @@ export default function OfferList({ offers }: Props) {
 
   return (
     <>
-      <div className={styles.statsGrid} aria-label="ملخص العروض">
+      <div
+        className={styles.statsGrid + ' ' + motionStyles.statsScene}
+        data-eah-scene="offers-stats"
+        aria-label="ملخص العروض"
+      >
         <div className={styles.statCard}>
           <span className={styles.statValue}>{stats.total.toLocaleString('ar-EG')}</span>
           <span className={styles.statLabel}>إجمالي العروض</span>
@@ -164,7 +169,12 @@ export default function OfferList({ offers }: Props) {
         </div>
       </div>
 
-      <div className={styles.searchWrap} role="search" aria-label="البحث في العروض">
+      <div
+        className={styles.searchWrap + ' ' + motionStyles.searchScene}
+        data-eah-scene="offers-search"
+        role="search"
+        aria-label="البحث في العروض"
+      >
         <span className={styles.searchIcon} aria-hidden="true">
           <SearchIcon size={16} />
         </span>
@@ -190,7 +200,12 @@ export default function OfferList({ offers }: Props) {
         )}
       </div>
 
-      <div className={styles.filterTabs} role="group" aria-label="تصفية العروض">
+      <div
+        className={styles.filterTabs + ' ' + motionStyles.filtersScene}
+        data-eah-scene="offers-filters"
+        role="group"
+        aria-label="تصفية العروض"
+      >
         {FILTERS.map((item) => {
           const count =
             item.key === 'all'
@@ -221,7 +236,14 @@ export default function OfferList({ offers }: Props) {
 
       {feedback && (
         <p
-          className={styles.msg + ' ' + (feedback.kind === 'error' ? styles.msgError : '')}
+          className={
+            styles.msg +
+            ' ' +
+            motionStyles.feedbackScene +
+            ' ' +
+            (feedback.kind === 'error' ? styles.msgError : '')
+          }
+          data-eah-scene="offers-action-feedback"
           role={feedback.kind === 'success' ? 'status' : 'alert'}
           aria-label="حالة العملية"
           aria-live={feedback.kind === 'success' ? 'polite' : 'assertive'}
@@ -230,12 +252,23 @@ export default function OfferList({ offers }: Props) {
         </p>
       )}
 
-      <div className={styles.resultSummary} role="status" aria-label="عدد النتائج" aria-live="polite">
+      <div
+        className={styles.resultSummary + ' ' + motionStyles.countScene}
+        data-eah-scene="offers-count"
+        role="status"
+        aria-label="عدد النتائج"
+        aria-live="polite"
+      >
         {filtered.length.toLocaleString('ar-EG')} من {visible.length.toLocaleString('ar-EG')} عرض
       </div>
 
       {filtered.length === 0 ? (
-        <div className={styles.emptyFiltered} role="region" aria-label="لا توجد عروض مطابقة">
+        <div
+          className={styles.emptyFiltered + ' ' + motionStyles.filteredEmptyScene}
+          data-eah-scene="offers-filtered-empty"
+          role="region"
+          aria-label="لا توجد عروض مطابقة"
+        >
           <GiftIcon size={26} />
           <p>
             {visible.length === 0
@@ -254,7 +287,7 @@ export default function OfferList({ offers }: Props) {
           )}
         </div>
       ) : (
-        <div className={styles.list}>
+        <div className={styles.list + ' ' + motionStyles.offerQueueScene} data-eah-scene="offers-results">
           {filtered.map((offer) => {
             const expired = offer.ends_at
               ? new Date(offer.ends_at).getTime() < now
