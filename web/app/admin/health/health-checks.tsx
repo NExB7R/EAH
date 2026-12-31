@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import styles from './health-checks.module.css'
 import type { HealthChecksResult, CheckStatus } from '@/lib/data/health-checks'
 import type { HealthCheckRunSummary } from '@/lib/data/health-check-history'
-import { canOfferHealthRepair } from '@/lib/data/health-check-utils'
+import { canOfferHealthRepair, getHealthCheckNextStep } from '@/lib/data/health-check-utils'
 
 const STATUS_ICON: Record<CheckStatus, string> = {
   ok: '✅',
@@ -120,7 +120,7 @@ export default function HealthChecks({
         <div>
           <h2 className={styles.title}>🩺 فحوصات النظام</h2>
           <p className={styles.subtitle}>
-            تشغيل سريع للتأكد من سلامة قاعدة البيانات والـ triggers والبيانات
+            فحوصات آمنة للبيانات والخدمات، مع إرشادات واضحة دون تعديل تلقائي
           </p>
         </div>
         <button
@@ -226,6 +226,13 @@ export default function HealthChecks({
                   </div>
                   <p className={styles.message}>{check.message}</p>
                   {check.details && <p className={styles.details}>{check.details}</p>}
+                  {check.status !== 'ok' && (
+                    <div className={styles.guidance}>
+                      <strong>الخطوة التالية المقترحة</strong>
+                      <p>{getHealthCheckNextStep(check.id)}</p>
+                      <span>لم يتم تغيير أي بيانات بسبب هذا الفحص.</span>
+                    </div>
+                  )}
                   {canOfferHealthRepair(check) && (
                     confirming === check.id ? (
                       <div className={styles.confirmBox} role="group" aria-label="تأكيد إصلاح المشكلة">
