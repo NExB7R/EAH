@@ -339,7 +339,7 @@ jobs:
           exit "$failed"
 
   database-tests-not-configured:
-    name: Database security tests NOT RUN — QA database not enabled
+    name: Database security tests NOT RUN — isolated drill not dispatched
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
     steps:
