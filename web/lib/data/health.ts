@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
 import { getVerifiedCount } from '@/lib/launch-readiness-utils'
+import { redactLogText, sanitizeLogPayload } from '@/lib/logging/sanitize'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — System Health data
@@ -18,6 +19,24 @@ export type SystemError = {
   created_at: string
 }
 
+const SAFE_ERROR_SOURCES = new Set(['server', 'api', 'cron', 'client'])
+
+export function sanitizeSystemErrorForDisplay(error: SystemError): SystemError {
+  const safe = sanitizeLogPayload({
+    message: error.message,
+    path: error.path ?? undefined,
+    metadata: error.metadata,
+  })
+
+  return {
+    ...error,
+    source: SAFE_ERROR_SOURCES.has(error.source) ? error.source : 'unknown',
+    path: safe.path ?? null,
+    message: safe.message,
+    metadata: safe.metadata ?? {},
+  }
+}
+
 export type HealthSummary = {
   available: boolean
   topPathsAvailable: boolean
@@ -29,8 +48,7 @@ export type HealthSummary = {
 }
 
 export type HealthErrorsResult =
-  | { available: true; items: SystemError[] }
-  | { available: false; items: [] }
+  { available: true; items: SystemError[] } | { available: false; items: [] }
 
 function unavailableHealthSummary(): HealthSummary {
   return {
@@ -86,16 +104,30 @@ export async function getHealthSummary(): Promise<HealthSummary> {
     .not('path', 'is', null)
     .limit(500)
 
-  if (r24.error) console.error('[admin-health] 24h summary query failed:', r24.error.message)
-  if (r7.error) console.error('[admin-health] 7d summary query failed:', r7.error.message)
-  if (unresolved.error) console.error('[admin-health] unresolved summary query failed:', unresolved.error.message)
-  if (critical.error) console.error('[admin-health] critical summary query failed:', critical.error.message)
-  if (pathsError) console.error('[admin-health] top-paths query failed:', pathsError.message)
+  if (r24.error)
+    console.error('[admin-health] 24h summary query failed:', redactLogText(r24.error.message))
+  if (r7.error)
+    console.error('[admin-health] 7d summary query failed:', redactLogText(r7.error.message))
+  if (unresolved.error)
+    console.error(
+      '[admin-health] unresolved summary query failed:',
+      redactLogText(unresolved.error.message),
+    )
+  if (critical.error)
+    console.error(
+      '[admin-health] critical summary query failed:',
+      redactLogText(critical.error.message),
+    )
+  if (pathsError)
+    console.error('[admin-health] top-paths query failed:', redactLogText(pathsError.message))
 
   const counts = new Map<string, number>()
   for (const row of pathsRaw ?? []) {
     const p = (row as { path: string }).path
-    if (p) counts.set(p, (counts.get(p) ?? 0) + 1)
+    if (p) {
+      const safePath = sanitizeLogPayload({ message: '', path: p }).path ?? ''
+      if (safePath) counts.set(safePath, (counts.get(safePath) ?? 0) + 1)
+    }
   }
   const topPaths = Array.from(counts.entries())
     .map(([path, count]) => ({ path, count }))
@@ -137,7 +169,7 @@ export async function getRecentErrors(limit = 50, onlyUnresolved = false): Promi
     .limit(safeLimit)
   if (onlyUnresolved) q = q.is('resolved_at', null)
   const { data } = await q
-  return (data ?? []) as SystemError[]
+  return ((data ?? []) as SystemError[]).map(sanitizeSystemErrorForDisplay)
 }
 
 export type HealthFilter = {
@@ -177,10 +209,13 @@ export async function getErrorsWithFilters(filter: HealthFilter): Promise<Health
 
   const { data, error } = await query
   if (error || data === null) {
-    console.error('[admin-health] filtered error query failed:', error?.message ?? 'No data returned')
+    console.error(
+      '[admin-health] filtered error query failed:',
+      redactLogText(error?.message ?? 'No data returned'),
+    )
     return { available: false, items: [] }
   }
-  let rows = data as SystemError[]
+  let rows = (data as SystemError[]).map(sanitizeSystemErrorForDisplay)
 
   if (q) {
     rows = rows.filter(
