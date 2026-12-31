@@ -148,6 +148,15 @@
 - Added focused dashboard tests for order-priority hierarchy, shortcut navigation, and the no-owned-business registration state.
 - Exact-head CI and authenticated/physical-device visual review remain pending.
 
+## 2026-12-31 — Add scene choreography to merchant dashboard
+
+- Added distinct motion identities for the merchant dashboard's activity identity, actionable alerts, order-flow KPIs, performance metrics and management shortcuts.
+- Used CSS view timelines progressively with a static-first fallback; no JavaScript scroll listeners or animation dependencies were added.
+- Kept motion within 280–320ms and added reduced-motion handling plus regression coverage for scene order, unique choreography and no hidden initial content.
+- Preserved all data fetching, permissions, order behavior, route targets and no-owned-activity state.
+- The dashboard branch was synchronized with develop at `4c05d9b80299e5633e6ab71f2fd13386deb7c6ba`; exact-head CI is pending after the synchronization commit.
+- Authenticated visual review and real-device responsive/performance checks remain unverified. No deployment or database operation was performed.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.
