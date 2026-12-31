@@ -48,8 +48,7 @@ export type HealthSummary = {
 }
 
 export type HealthErrorsResult =
-  | { available: true; items: SystemError[] }
-  | { available: false; items: [] }
+  { available: true; items: SystemError[] } | { available: false; items: [] }
 
 function unavailableHealthSummary(): HealthSummary {
   return {
@@ -105,11 +104,22 @@ export async function getHealthSummary(): Promise<HealthSummary> {
     .not('path', 'is', null)
     .limit(500)
 
-  if (r24.error) console.error('[admin-health] 24h summary query failed:', redactLogText(r24.error.message))
-  if (r7.error) console.error('[admin-health] 7d summary query failed:', redactLogText(r7.error.message))
-  if (unresolved.error) console.error('[admin-health] unresolved summary query failed:', redactLogText(unresolved.error.message))
-  if (critical.error) console.error('[admin-health] critical summary query failed:', redactLogText(critical.error.message))
-  if (pathsError) console.error('[admin-health] top-paths query failed:', redactLogText(pathsError.message))
+  if (r24.error)
+    console.error('[admin-health] 24h summary query failed:', redactLogText(r24.error.message))
+  if (r7.error)
+    console.error('[admin-health] 7d summary query failed:', redactLogText(r7.error.message))
+  if (unresolved.error)
+    console.error(
+      '[admin-health] unresolved summary query failed:',
+      redactLogText(unresolved.error.message),
+    )
+  if (critical.error)
+    console.error(
+      '[admin-health] critical summary query failed:',
+      redactLogText(critical.error.message),
+    )
+  if (pathsError)
+    console.error('[admin-health] top-paths query failed:', redactLogText(pathsError.message))
 
   const counts = new Map<string, number>()
   for (const row of pathsRaw ?? []) {
@@ -199,7 +209,10 @@ export async function getErrorsWithFilters(filter: HealthFilter): Promise<Health
 
   const { data, error } = await query
   if (error || data === null) {
-    console.error('[admin-health] filtered error query failed:', redactLogText(error?.message ?? 'No data returned'))
+    console.error(
+      '[admin-health] filtered error query failed:',
+      redactLogText(error?.message ?? 'No data returned'),
+    )
     return { available: false, items: [] }
   }
   let rows = (data as SystemError[]).map(sanitizeSystemErrorForDisplay)
