@@ -5,7 +5,7 @@ const TIMEOUT_MS = 12_000
 
 function isPrivateIpv4(hostname) {
   const parts = hostname.split('.')
-  if (parts.length !== 4 || parts.some((part) => !/^\\d{1,3}$/.test(part))) return false
+  if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) return false
   const octets = parts.map(Number)
   if (octets.some((part) => part < 0 || part > 255)) return true
   return octets[0] === 10
@@ -108,7 +108,7 @@ async function main() {
     baseUrl: process.env.EAH_MONITOR_BASE_URL,
   })
   process.stdout.write(
-    'EAH public availability: HTTP ' + result.status + ', ' + result.latencyMs + ' ms.\\n',
+    'EAH public availability: HTTP ' + result.status + ', ' + result.latencyMs + ' ms.\n',
   )
 }
 
@@ -117,7 +117,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.stderr.write(
       '[eah-uptime-monitor] ' +
       (error instanceof Error ? error.message : 'Unknown monitoring failure.') +
-      '\\n',
+      '\n',
     )
     process.exitCode = 1
   })
