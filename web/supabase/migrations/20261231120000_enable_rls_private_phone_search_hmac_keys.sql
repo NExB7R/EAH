@@ -11,6 +11,10 @@ DECLARE
   v_table regclass := to_regclass('private.phone_search_hmac_keys');
   v_owner name;
   v_owner_bypass boolean;
+  v_function regprocedure := to_regprocedure('public.search_customer_by_phone(text, uuid)');
+  v_function_owner name;
+  v_function_security_definer boolean;
+  v_function_config text[];
   v_policy_count integer;
 BEGIN
   IF v_table IS NULL THEN
@@ -28,6 +32,35 @@ BEGIN
   IF v_owner IS DISTINCT FROM 'postgres' OR v_owner_bypass IS DISTINCT FROM TRUE THEN
     RAISE EXCEPTION
       'phone_search_hmac_key_owner_unexpected: expected postgres owner with BYPASSRLS so the reviewed SECURITY DEFINER function remains functional.';
+  END IF;
+
+  IF v_function IS NULL THEN
+    RAISE EXCEPTION
+      'phone_search_function_missing: establish the canonical server-only SECURITY DEFINER function before enabling row security.';
+  END IF;
+
+  SELECT owner_role.rolname, function_row.prosecdef, function_row.proconfig
+    INTO v_function_owner, v_function_security_definer, v_function_config
+  FROM pg_catalog.pg_proc AS function_row
+  JOIN pg_catalog.pg_roles AS owner_role
+    ON owner_role.oid = function_row.proowner
+  WHERE function_row.oid = v_function::oid;
+
+  IF v_function_owner IS DISTINCT FROM v_owner
+     OR v_function_security_definer IS DISTINCT FROM TRUE
+     OR NOT coalesce(
+       v_function_config @> ARRAY['search_path=pg_catalog, public'],
+       FALSE
+     ) THEN
+    RAISE EXCEPTION
+      'phone_search_function_contract_unexpected: expected the table owner to own a SECURITY DEFINER function with the pinned search_path.';
+  END IF;
+
+  IF has_function_privilege('anon', v_function, 'EXECUTE')
+     OR has_function_privilege('authenticated', v_function, 'EXECUTE')
+     OR NOT has_function_privilege('service_role', v_function, 'EXECUTE') THEN
+    RAISE EXCEPTION
+      'phone_search_function_grants_unexpected: expected service_role-only EXECUTE access before enabling row security.';
   END IF;
 
   SELECT count(*)::integer
