@@ -240,6 +240,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
 
@@ -252,7 +253,9 @@ jobs:
 
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             : "${PR_BASE_SHA:?PR_BASE_SHA is required for pull requests}"
-            git -C "$GITHUB_WORKSPACE" diff --name-only --diff-filter=ACMR -z "$PR_BASE_SHA...HEAD" -- web/ > "$changed_paths_file"
+            : "${PR_HEAD_SHA:?PR_HEAD_SHA is required for pull requests}"
+            # HEAD is GitHub's synthetic PR merge ref; use the contributor commit to exclude base-only changes.
+            git -C "$GITHUB_WORKSPACE" diff --name-only --diff-filter=ACMR -z "$PR_BASE_SHA...$PR_HEAD_SHA" -- web/ > "$changed_paths_file"
           elif [[ "$EVENT_NAME" == "push" && -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
             git -C "$GITHUB_WORKSPACE" diff --name-only --diff-filter=ACMR -z "$BEFORE_SHA" "$GITHUB_SHA" -- web/ > "$changed_paths_file"
           else
