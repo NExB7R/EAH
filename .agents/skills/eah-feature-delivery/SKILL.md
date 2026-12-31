@@ -19,3 +19,12 @@ description: Implement or repair an EAH feature that spans route UI, data access
 ## Stop conditions
 
 Do not edit the Sacred home page `web/app/page.tsx`, apply migrations, mutate Supabase data, change RLS/grants/auth/secrets, add paid resources, alter Git history, or deploy without the explicit approval specified in `AGENTS.md`.
+
+## UI/UX skill routing
+
+For any visual or interaction change, load and follow:
+- `.agents/skills/eah-design-director/SKILL.md`
+- `.agents/skills/eah-motion-engineering/SKILL.md`
+- `.agents/skills/eah-ui-quality-review/SKILL.md`
+
+Follow `docs/EAH_EXPERIENCE_SYSTEM_2027.md` for role-specific information architecture, the cinematic-but-fast experience direction, cards, states, and phase order. Preserve the existing feature-delivery and authorization rules.

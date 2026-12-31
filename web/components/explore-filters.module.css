@@ -26,13 +26,14 @@
   cursor: pointer;
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   white-space: nowrap;
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .trigger:hover {
   border-color: var(--purple-neon);
   color: var(--purple-light);
   transform: translateY(-1px);
 }
+}
+
 
 .triggerActive {
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.25), var(--purple-2-15));
@@ -69,11 +70,12 @@
   font-weight: 700;
   cursor: pointer;
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .clearBtn:hover {
   background: rgba(252, 165, 165, 0.1);
 }
+}
+
 
 /* ─── Panel ─── */
 .panel {
@@ -137,12 +139,13 @@
   cursor: pointer;
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
   white-space: nowrap;
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .chip:hover:not(:disabled) {
   border-color: var(--purple-neon);
   color: var(--purple-light);
 }
+}
+
 
 .chip:disabled {
   opacity: 0.4;
@@ -219,9 +222,12 @@
     6px 6px,
     6px 6px;
   background-repeat: no-repeat;
+}@media (hover: hover) and (pointer: fine) {
+.select:hover {
+  border-color: var(--purple-neon);
+  outline: none;
 }
-
-.select:hover,
+}
 .select:focus {
   border-color: var(--purple-neon);
   outline: none;

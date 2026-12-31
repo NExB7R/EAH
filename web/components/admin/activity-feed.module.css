@@ -2,7 +2,7 @@
   padding: 16px;
   border-radius: var(--radius-14);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--purple-line);
 }
 
 .header {
@@ -35,9 +35,9 @@
 .live {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #34d399;
+  background: var(--teal-06);
+  border: 1px solid var(--teal-40);
+  color: var(--teal);
   font-size: 0.6rem;
   font-weight: 900;
   letter-spacing: 0.05em;
@@ -70,11 +70,12 @@
   padding: 8px 6px;
   border-radius: 6px;
   transition: background 150ms var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .item:hover {
   background: rgba(168, 85, 247, 0.05);
 }
+}
+
 
 .dot {
   flex-shrink: 0;
