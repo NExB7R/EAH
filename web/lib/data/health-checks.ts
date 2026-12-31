@@ -2,6 +2,7 @@ import 'server-only'
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
 import { getBusinessIdsMissingPrimaryBranch } from './health-check-utils'
+import { persistHealthCheckRun } from './health-check-history'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — System Health Checks (2026-11-09)
@@ -26,6 +27,9 @@ export type HealthChecksResult = {
   warnCount: number
   errCount: number
   checks: HealthCheck[]
+  runId?: string | null
+  durationMs?: number
+  historySaved?: boolean
 }
 
 const CRITICAL_TABLES = [
@@ -505,6 +509,29 @@ async function collectHealthChecks(): Promise<HealthChecksResult> {
   }
 }
 
+async function collectAndPersistHealthChecks(
+  source: 'manual' | 'scheduled',
+): Promise<HealthChecksResult> {
+  const startedAt = new Date().toISOString()
+  const startedAtMs = Date.now()
+  const result = await collectHealthChecks()
+  const durationMs = Math.max(0, Date.now() - startedAtMs)
+  const persisted = await persistHealthCheckRun({
+    source,
+    startedAt,
+    completedAt: result.timestamp,
+    durationMs,
+    result,
+  })
+
+  return {
+    ...result,
+    runId: persisted.id,
+    durationMs,
+    historySaved: persisted.saved,
+  }
+}
+
 export async function runHealthChecks(): Promise<HealthChecksResult> {
   const access = await requireAdmin()
   if (!access.ok) {
@@ -515,11 +542,14 @@ export async function runHealthChecks(): Promise<HealthChecksResult> {
       warnCount: 0,
       errCount: 1,
       checks: [{ id: 'auth', label: 'صلاحيات الأدمن', status: 'error', message: 'غير مصرح' }],
+      runId: null,
+      durationMs: 0,
+      historySaved: false,
     }
   }
-  return collectHealthChecks()
+  return collectAndPersistHealthChecks('manual')
 }
 
 export async function runScheduledHealthChecks(): Promise<HealthChecksResult> {
-  return collectHealthChecks()
+  return collectAndPersistHealthChecks('scheduled')
 }
