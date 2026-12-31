@@ -44,7 +44,9 @@ describe('system log redaction', () => {
   })
 
   it('preserves valid JSON structure while redacting quoted secret keys', () => {
-    const safe = redactLogText('{"api_key":"very-secret","password":"another-secret","safe":"visible"}')
+    const safe = redactLogText(
+      '{"api_key":"very-secret","password":"another-secret","safe":"visible"}',
+    )
     expect(() => JSON.parse(safe)).not.toThrow()
     expect(JSON.parse(safe)).toEqual({
       api_key: '[محجوب]',
@@ -162,9 +164,12 @@ describe('system log redaction', () => {
 
   it('redacts private key blocks without retaining key material', () => {
     const safe = redactLogText(
-      ['key=', '-----BEGIN PRIVATE KEY-----', 'private-key-material', '-----END PRIVATE KEY-----'].join(
-        '\n',
-      ),
+      [
+        'key=',
+        '-----BEGIN PRIVATE KEY-----',
+        'private-key-material',
+        '-----END PRIVATE KEY-----',
+      ].join('\n'),
     )
     expect(safe).not.toContain('private-key-material')
     expect(safe).toContain('[محجوب]')
