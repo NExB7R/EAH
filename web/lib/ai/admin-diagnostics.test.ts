@@ -13,7 +13,13 @@ describe('admin diagnostics context', () => {
       errCount: 0,
       checks: [
         { id: 'ok', label: 'قاعدة البيانات', status: 'ok', message: 'متصلة', details: 'private detail' },
-        { id: 'warn', label: 'فحص آمن', status: 'warning', message: 'يحتاج مراجعة', details: 'secret detail' },
+        {
+          id: 'warn',
+          label: 'فحص آمن',
+          status: 'warning',
+          message: 'يحتاج مراجعة token=private-token +201012345678 f18a2d4c-6b90-4e12-9a34-bc56d78e9012 https://internal.example/private',
+          details: 'secret detail',
+        },
       ],
     }
     const summary: HealthSummary = {
@@ -28,6 +34,11 @@ describe('admin diagnostics context', () => {
     expect(JSON.stringify(snapshot)).not.toContain('private detail')
     expect(JSON.stringify(snapshot)).not.toContain('secret detail')
     expect(JSON.stringify(snapshot)).not.toContain('/private-path')
+    const safeFindings = JSON.stringify(snapshot.findings)
+    expect(safeFindings).not.toContain('private-token')
+    expect(safeFindings).not.toContain('+201012345678')
+    expect(safeFindings).not.toContain('f18a2d4c-6b90-4e12-9a34-bc56d78e9012')
+    expect(safeFindings).not.toContain('https://internal.example')
   })
 
 
