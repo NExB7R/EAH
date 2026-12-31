@@ -75,7 +75,7 @@ export default function HealthChecks({
   const runChecks = () => {
     startTransition(async () => {
       try {
-        const res = await fetch('/api/admin/health-checks', { cache: 'no-store' })
+        const res = await fetch('/api/admin/health-checks', { method: 'POST', cache: 'no-store' })
         if (!res.ok) throw new Error('health check failed')
         const data = (await res.json()) as HealthChecksPayload
         setResult(data)
