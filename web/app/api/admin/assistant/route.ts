@@ -168,9 +168,6 @@ export async function POST(request: Request) {
     if (!reply) {
       return NextResponse.json({ ok: false, error: 'لم يصل تحليل صالح من المساعد' }, { status: 502, headers: responseHeaders })
     }
-    if (!reply) {
-      return NextResponse.json({ ok: false, error: 'لم يصل تحليل صالح من المساعد' }, { status: 502, headers: responseHeaders })
-    }
 
     return NextResponse.json({
       ok: true,
