@@ -43,7 +43,9 @@ export function getScheduledHealthFreshness(
   if (!latestScheduledAt) return 'never'
   const timestamp = Date.parse(latestScheduledAt)
   if (!Number.isFinite(timestamp)) return 'unavailable'
-  return now - timestamp > SCHEDULED_HEALTH_STALE_AFTER_MS ? 'stale' : 'fresh'
+  const ageMs = now - timestamp
+  if (ageMs < -5 * 60 * 1000) return 'unavailable'
+  return ageMs > SCHEDULED_HEALTH_STALE_AFTER_MS ? 'stale' : 'fresh'
 }
 
 export type HealthCheckRunInput = {
