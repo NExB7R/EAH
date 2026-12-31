@@ -1,12 +1,13 @@
 import { createServiceClient } from '@/lib/supabase/service'
 import { createNotification } from '@/lib/notifications/server'
 import { buildAdminErrorAlert } from './admin-alerts'
+import { sanitizeLogPayload } from './sanitize'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — System Error Logging
 //   • server-side فقط (يستخدم service role)
-//   • fire-and-forget — مينفعش يكسر التطبيق
-//   • بيقصّ stack لـ 4000 حرف
+//   • ينقّي الرسائل والبيانات قبل التخزين
+//   • فشل التسجيل لا يكسر مسار التطبيق الأصلي
 // ═══════════════════════════════════════════════════════════
 
 export type ErrorSeverity = 'low' | 'medium' | 'high' | 'critical'
@@ -21,9 +22,6 @@ export type LogErrorInput = {
   userId?: string
   metadata?: Record<string, unknown>
 }
-
-const MAX_STACK = 4000
-const MAX_MESSAGE = 1000
 
 async function notifyAdmins(input: LogErrorInput): Promise<void> {
   const alert = buildAdminErrorAlert(input.severity)
@@ -65,21 +63,41 @@ async function notifyAdmins(input: LogErrorInput): Promise<void> {
   }
 }
 
-export async function logError(input: LogErrorInput): Promise<void> {
+/**
+ * Returns true only when the event was persisted. Callers may ignore the
+ * result when logging is best-effort, but ingestion endpoints must not claim
+ * success when the database did not accept the event.
+ */
+export async function logError(input: LogErrorInput): Promise<boolean> {
   try {
-    const supabase = createServiceClient()
-    const { error } = await supabase.from('system_errors').insert({
+    const payload = sanitizeLogPayload(input)
+    const safeInput: LogErrorInput = {
       severity: input.severity,
       source: input.source,
-      message: input.message.slice(0, MAX_MESSAGE),
-      path: input.path?.slice(0, 500) ?? null,
-      stack: input.stack?.slice(0, MAX_STACK) ?? null,
-      user_id: input.userId ?? null,
-      metadata: input.metadata ?? {},
+      message: payload.message,
+      path: payload.path,
+      stack: payload.stack,
+      userId: input.userId,
+      metadata: payload.metadata,
+    }
+
+    const supabase = createServiceClient()
+    const { error } = await supabase.from('system_errors').insert({
+      severity: safeInput.severity,
+      source: safeInput.source,
+      message: safeInput.message,
+      path: safeInput.path ?? null,
+      stack: safeInput.stack ?? null,
+      user_id: safeInput.userId ?? null,
+      metadata: safeInput.metadata ?? {},
     })
-    if (!error) await notifyAdmins(input)
+    if (error) return false
+
+    await notifyAdmins(safeInput)
+    return true
   } catch {
-    // فشل التسجيل مينفعش يكسر الطلب الأصلي
+    // Logging must not break the application request that produced the error.
+    return false
   }
 }
 
@@ -87,9 +105,9 @@ export async function logError(input: LogErrorInput): Promise<void> {
 export async function captureException(
   err: unknown,
   ctx: Omit<LogErrorInput, 'message' | 'stack'>,
-): Promise<void> {
+): Promise<boolean> {
   const e = err instanceof Error ? err : new Error(String(err))
-  await logError({
+  return logError({
     ...ctx,
     message: e.message,
     stack: e.stack,
