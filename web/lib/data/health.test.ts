@@ -22,7 +22,8 @@ describe('historical health error display redaction', () => {
       severity: 'high',
       source: 'server',
       path: '/api/profile?access_token=old-secret',
-      message: 'Authorization: Bearer old-session-token-123456 email=test@example.invalid phone=+201012345678',
+      message:
+        'Authorization: Bearer old-session-token-123456 email=test@example.invalid phone=+201012345678',
       user_id: '22222222-2222-4222-8222-222222222222',
       metadata: {
         api_key: 'old-provider-key',
