@@ -1,3 +1,14 @@
+## 2026-12-31 — EAH discovery and homepage scroll-scene implementation
+
+- Opened PR #197 from `feature/ux-discovery-world-2027` for a dedicated `/explore` opening. The search and existing URL-driven filters now sit inside an EAH local-atlas composition; the result count comes from the actual filtered catalogue and distinguishes a loaded zero from an unavailable catalogue.
+- Preserved route semantics, query parameters, search/ranking/filter logic, location behavior, ads, SEO, result cards and QA preview gating. Added focused coverage for heading, query, truthful count states and decorative SVG accessibility.
+- Opened PR #199 from `feature/ux-home-scroll-scenes-2027` to give the homepage hero, nearby, featured, trending, offers, new, suggested and Three Worlds sections distinct scroll-scene identities. The hero uses a one-shot entrance; other major scenes use progressive scroll-linked motion. The source uses CSS only, transforms/opacity, static fallback and `prefers-reduced-motion`; no new runtime dependency or scroll listener was added.
+- **CI defects caught and corrected before merge:** an intermediate discovery-component commit contained an escaped JSX interpolation that failed TypeScript; it was replaced with explicit string concatenation. The first scroll-motion duration (1000ms) violated the existing EAH motion-performance contract; both discovery and homepage scroll motion were reduced to 320ms. The homepage hero remains a one-shot 320ms entrance.
+- On the latest discovery head `558c264ec707ae563b11edeed8badfaab0814f1d`, TypeScript, ESLint, changed-file Prettier, repository Prettier baseline, Stylelint, CodeQL, Invariants and Full Git History Secret Scan were observed successful. Quality Gate was still running its webpack build and unit-test tail; Public UI Smoke was still running at the last check.
+- On the latest homepage head `3e9f05d1aad0f40f9156acfa1f6dadfccac7485f`, TypeScript was observed successful; Invariants and Full Git History Secret Scan were successful. Quality Gate, CodeQL and Public UI Smoke were still running at the last check.
+- QA database companion and RLS/pgTAP were SKIPPED because the isolated QA database is not enabled; these are not passes. Real-browser visual review at 320px through desktop, reduced-motion device review, low-end frame-time measurements, and Vercel Preview rendering remain NOT VERIFIED.
+- No Supabase/Production operation, synthetic data, migration, secret, Vercel setting, deployment, billing, DNS, branch promotion, merge or production action occurred.
+
 ## 2026-12-24 — Production browser-role table ACL audit (read-only)
 
 - Read-only effective privilege counts across 85 Production public tables: anon SELECT 14, MAINTAIN 75, TRUNCATE/TRIGGER 8; authenticated SELECT 44, INSERT 32, UPDATE 28, DELETE 22, MAINTAIN 77, TRUNCATE/TRIGGER 8. The same eight explicit ACL targets as QA are affected.
