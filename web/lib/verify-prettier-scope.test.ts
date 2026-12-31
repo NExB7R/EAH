@@ -102,8 +102,9 @@ function runPrettierStep(
     RUNNER_TEMP: fixture.runnerTemp,
     EVENT_NAME: options.event,
     PR_BASE_SHA: options.baseSha ?? '',
+    PR_HEAD_SHA: options.headSha ?? '',
     BEFORE_SHA: options.beforeSha ?? '',
-    GITHUB_SHA: options.headSha ?? '',
+    GITHUB_SHA: options.mergeSha ?? options.headSha ?? '',
     PRETTIER_CAPTURE: fixture.capture,
     PATH: fixture.bin + ':' + (process.env.PATH ?? ''),
   }
@@ -126,14 +127,15 @@ describe('CI changed-file Prettier scope', () => {
     expect(workflow).toContain('git -C "$GITHUB_WORKSPACE" diff --name-only')
     expect(workflow).toContain('git -C "$GITHUB_WORKSPACE" ls-files')
     expect(workflow).toContain('done < "$changed_paths_file"')
-    expect(workflow).not.toContain(
-      'git diff --name-only --diff-filter=ACMR -z "$PR_BASE_SHA...HEAD" -- web/',
-    )
+    expect(workflow).toContain('PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}')
+    expect(workflow).toContain('PR_BASE_SHA...$PR_HEAD_SHA')
+    expect(workflow).not.toContain('PR_BASE_SHA...HEAD')
   })
 
   it('fails closed when a pull-request base SHA or repository root is missing', () => {
     expect(workflow).toContain('GITHUB_WORKSPACE is required')
     expect(workflow).toContain('PR_BASE_SHA is required for pull requests')
+    expect(workflow).toContain('PR_HEAD_SHA is required for pull requests')
   })
 
   it('checks PR changes relative to web/ and preserves spaces in filenames', () => {
@@ -153,6 +155,40 @@ describe('CI changed-file Prettier scope', () => {
     expect(args).toContain('app/new-script.mjs')
     expect(args).not.toContain('README.md')
     expect(args).not.toContain('web/app/new page.tsx')
+  })
+
+  it('excludes base-only changes from a synthetic pull-request merge ref', () => {
+    const fixture = createGitFixture()
+    git(['branch', 'feature-head'], fixture.root)
+    git(['checkout', '-q', '-b', 'base-updates', fixture.baseSha], fixture.root)
+
+    writeFileSync(join(fixture.app, 'base-only.ts'), 'export const baseOnly = true\\n')
+    git(['add', '.'], fixture.root)
+    git(['commit', '-m', 'base-only update'], fixture.root)
+    const latestBaseSha = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: fixture.root,
+      encoding: 'utf-8',
+    }).trim()
+
+    git(['merge', '--no-ff', 'feature-head', '-m', 'synthetic pull request merge'], fixture.root)
+    const mergeSha = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: fixture.root,
+      encoding: 'utf-8',
+    }).trim()
+
+    const result = runPrettierStep(fixture, {
+      event: 'pull_request',
+      baseSha: latestBaseSha,
+      headSha: fixture.featureSha,
+      mergeSha,
+    })
+    const args = readFileSync(fixture.capture, 'utf-8').split('\\0').filter(Boolean)
+
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stdout).toContain('Checking 2 changed file(s)')
+    expect(args).toContain('app/new page.tsx')
+    expect(args).toContain('app/new-script.mjs')
+    expect(args).not.toContain('app/base-only.ts')
   })
 
   it('uses the exact before/head range for push events', () => {
