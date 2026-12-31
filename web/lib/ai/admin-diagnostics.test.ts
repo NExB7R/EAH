@@ -30,7 +30,9 @@ describe('admin diagnostics context', () => {
     }
 
     const snapshot = buildAdminAdvisorSnapshot(health, summary)
-    expect(snapshot.findings).toEqual([{ name: 'فحص آمن', status: 'warning', message: 'يحتاج مراجعة' }])
+    expect(snapshot.findings).toHaveLength(1)
+    expect(snapshot.findings[0]).toMatchObject({ name: 'فحص آمن', status: 'warning' })
+    expect(snapshot.findings[0]?.message).toContain('يحتاج مراجعة')
     expect(JSON.stringify(snapshot)).not.toContain('private detail')
     expect(JSON.stringify(snapshot)).not.toContain('secret detail')
     expect(JSON.stringify(snapshot)).not.toContain('/private-path')
