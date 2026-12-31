@@ -5,6 +5,7 @@ describe('system log redaction', () => {
   it('removes credentials and common private values from messages and stack traces', () => {
     const value = [
       'Authorization: Bearer my-private-access-token-123456',
+      'Authorization: Bearer abc.def',
       'api_key=super-secret-key',
       'refresh_token="refresh-secret"',
       'token=plain-token-secret',
@@ -21,6 +22,7 @@ describe('system log redaction', () => {
 
     const safe = redactLogText(value)
     expect(safe).not.toContain('my-private-access-token-123456')
+    expect(safe).not.toContain('abc.def')
     expect(safe).not.toContain('super-secret-key')
     expect(safe).not.toContain('refresh-secret')
     expect(safe).not.toContain('plain-token-secret')
