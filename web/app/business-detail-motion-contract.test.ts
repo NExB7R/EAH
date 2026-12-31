@@ -29,13 +29,13 @@ describe('business detail cinematic motion contract', () => {
     expect(durations.every((duration) => duration <= 400)).toBe(true)
   })
 
-  it('does not transform ancestors of fixed modals in action and detail scenes', () => {
-    expect(CSS).toMatch(/\.quickActionsScene\s*\{[^}]*animation-name:\s*activity-actions-arrive;/)
-    expect(CSS).toMatch(/\.detailsScene\s*\{[^}]*animation-name:\s*activity-details-arrive;/)
-    expect(CSS).toMatch(/@keyframes activity-actions-arrive\s*\{[^}]*opacity:/)
-    expect(CSS).toMatch(/@keyframes activity-details-arrive\s*\{[^}]*opacity:/)
-    expect(CSS).not.toMatch(/@keyframes activity-actions-arrive\s*\{[^}]*transform:/)
-    expect(CSS).not.toMatch(/@keyframes activity-details-arrive\s*\{[^}]*transform:/)
+  it('keeps fixed-modal ancestors free of animated opacity and transforms', () => {
+    expect(CSS).not.toMatch(/\.quickActionsScene\s*\{[^}]*animation(?:-name)?:/)
+    expect(CSS).not.toMatch(/\.detailsScene\s*\{[^}]*animation(?:-name)?:/)
+    expect(CSS).toMatch(/\.quickActionsScene::before\s*\{[^}]*animation:\s*activity-actions-marker/)
+    expect(CSS).toMatch(/\.detailsScene::before\s*\{[^}]*animation:\s*activity-details-marker/)
+    expect(CSS).not.toMatch(/@keyframes activity-actions-arrive/)
+    expect(CSS).not.toMatch(/@keyframes activity-details-arrive/)
   })
 
   it('keeps the fixed-modal ancestors static under reduced motion', () => {
