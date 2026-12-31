@@ -24,7 +24,10 @@ export default async function NotificationsPage() {
 
   return (
     <div>
-      <div className={motionStyles.notificationsIdentityScene} data-eah-scene="notifications-identity">
+      <div
+        className={motionStyles.notificationsIdentityScene}
+        data-eah-scene="notifications-identity"
+      >
         <AccountPageHeader
           title="الإشعارات"
           description={`عدد الإشعارات: ${notificationCountLabel} · غير المقروء: ${unreadCountLabel}`}
@@ -83,8 +86,12 @@ export default async function NotificationsPage() {
                   {n.body && <p className={styles.announcementDesc}>{n.body}</p>}
                   <div className={styles.announcementFooter}>
                     <span className={styles.announcementAuthor}>NourEldin B7R</span>
-                    <span className={styles.announcementSep} aria-hidden="true">·</span>
-                    <time className={styles.date} dateTime={n.created_at}>{date}</time>
+                    <span className={styles.announcementSep} aria-hidden="true">
+                      ·
+                    </span>
+                    <time className={styles.date} dateTime={n.created_at}>
+                      {date}
+                    </time>
                     <span className={unread ? styles.unreadLabel : styles.readLabel}>
                       {unread ? 'غير مقروء' : 'مقروء'}
                     </span>
@@ -98,7 +105,9 @@ export default async function NotificationsPage() {
                   <h3 className={styles.title}>{n.title}</h3>
                   {n.body && <p className={styles.desc}>{n.body}</p>}
                   <div className={styles.metaLine}>
-                    <time className={styles.date} dateTime={n.created_at}>{date}</time>
+                    <time className={styles.date} dateTime={n.created_at}>
+                      {date}
+                    </time>
                     <span className={unread ? styles.unreadLabel : styles.readLabel}>
                       {unread ? 'غير مقروء' : 'مقروء'}
                     </span>
@@ -110,7 +119,11 @@ export default async function NotificationsPage() {
             return (
               <li key={n.id} className={styles.item}>
                 {n.deep_link ? (
-                  <Link href={n.deep_link} className={cls} aria-label={`إشعار ${unread ? 'غير مقروء' : 'مقروء'}: ${n.title}`}>
+                  <Link
+                    href={n.deep_link}
+                    className={cls}
+                    aria-label={`إشعار ${unread ? 'غير مقروء' : 'مقروء'}: ${n.title}`}
+                  >
                     {inner}
                   </Link>
                 ) : (

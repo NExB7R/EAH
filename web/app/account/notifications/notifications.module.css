@@ -22,7 +22,13 @@
   border: 1px solid var(--purple-2-12);
   text-decoration: none;
   color: inherit;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
@@ -147,7 +153,9 @@
   height: 8px;
   border-radius: 50%;
   background: var(--gold-light);
-  box-shadow: 0 0 0 3px var(--gold-15), 0 0 8px rgba(232, 199, 154, 0.3);
+  box-shadow:
+    0 0 0 3px var(--gold-15),
+    0 0 8px rgba(232, 199, 154, 0.3);
 }
 
 .announcementBadge {
@@ -234,7 +242,6 @@
     font-size: 0.68rem;
   }
 }
-
 
 .pushToggleWrap {
   margin-bottom: 20px;

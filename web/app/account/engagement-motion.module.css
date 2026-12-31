@@ -101,7 +101,13 @@
   }
 
   .favoritesCollectionScene::before {
-    background: linear-gradient(90deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
     animation: favorites-collection-marker 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 24%;
@@ -120,7 +126,13 @@
   }
 
   .followingCollectionScene::before {
-    background: linear-gradient(180deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
     animation: following-collection-rail 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 28%;
@@ -143,14 +155,26 @@
   }
 
   .notificationQueueScene::before {
-    background: linear-gradient(180deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
     animation: notification-queue-rail 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 28%;
   }
 
   .emptyScene::before {
-    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
     animation: engagement-empty-marker 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 24%;
