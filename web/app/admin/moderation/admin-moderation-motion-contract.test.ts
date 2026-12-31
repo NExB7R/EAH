@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const PAGE = readFileSync(join(__dirname, 'moderation/page.tsx'), 'utf-8')
-const FRAUD_VIEW = readFileSync(join(__dirname, 'moderation/fraud-view.tsx'), 'utf-8')
-const CSS = readFileSync(join(__dirname, 'moderation/moderation-motion.module.css'), 'utf-8')
+const PAGE = readFileSync(join(__dirname, 'page.tsx'), 'utf-8')
+const FRAUD_VIEW = readFileSync(join(__dirname, 'fraud-view.tsx'), 'utf-8')
+const CSS = readFileSync(join(__dirname, 'moderation-motion.module.css'), 'utf-8')
 
 describe('admin moderation cinematic motion contract', () => {
   it('keeps review, report and fraud scenes attached to their existing route branches', () => {
