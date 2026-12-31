@@ -111,7 +111,7 @@
   .suggested,
   .worlds {
     animation-timing-function: linear;
-    animation-duration: 1s;
+    animation-duration: 320ms;
     animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0% cover 30%;
