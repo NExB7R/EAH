@@ -6,6 +6,7 @@ import Link from 'next/link'
 import ExploreSearch from '@/components/explore-search'
 import ExploreFilters from '@/components/explore-filters'
 import SecondaryHero from '@/components/secondary-hero'
+import ExploreOpening from '@/components/explore-opening'
 import LoadMoreGrid from '@/components/load-more'
 import { TargetIcon } from '@/components/icons'
 import { getPublishedBusinesses, getPublishedBusinessCount } from '@/lib/data/businesses'
@@ -199,37 +200,37 @@ export default async function ExplorePage({
 
   return (
     <main className={styles.page}>
-      <SecondaryHero
-        activeKey="discover"
-        title={title}
-        Icon={TargetIcon}
-        tone="purple"
-        count={totalCount}
-      />
+      <SecondaryHero activeKey="discover" showNav />
 
       <div className={styles.content}>
-        <div className={styles.searchWrap}>
-          <ExploreSearch initialQuery={q} />
-        </div>
-
-        <Suspense
-          fallback={
-            <div className={styles.filtersFallback} role="status" aria-live="polite" aria-busy="true">
-              <span className={styles.filterFallbackPill} aria-hidden="true" />
-              <span className={styles.filterFallbackPill} aria-hidden="true" />
-              <span className={styles.filterFallbackPill} aria-hidden="true" />
-              <span className={styles.filterFallbackLabel}>بنجهز أدوات الفلترة...</span>
-            </div>
-          }
+        <ExploreOpening
+          contextLabel={title}
+          resultCount={catalogueUnavailable ? null : totalCount}
+          query={q}
         >
-          <ExploreFilters
-            area={filters.area}
-            counts={counts}
-            activeAreas={activeAreas}
-            sort={resultSort}
-            hasQuery={Boolean(q)}
-          />
-        </Suspense>
+          <div className={styles.searchWrap}>
+            <ExploreSearch initialQuery={q} />
+          </div>
+
+          <Suspense
+            fallback={
+              <div className={styles.filtersFallback} role="status" aria-live="polite" aria-busy="true">
+                <span className={styles.filterFallbackPill} aria-hidden="true" />
+                <span className={styles.filterFallbackPill} aria-hidden="true" />
+                <span className={styles.filterFallbackPill} aria-hidden="true" />
+                <span className={styles.filterFallbackLabel}>بنجهز أدوات الفلترة...</span>
+              </div>
+            }
+          >
+            <ExploreFilters
+              area={filters.area}
+              counts={counts}
+              activeAreas={activeAreas}
+              sort={resultSort}
+              hasQuery={Boolean(q)}
+            />
+          </Suspense>
+        </ExploreOpening>
 
         {!hasSearchOrFilterState && !preview.enabled && indexableAreas.length > 0 && (
           <section className={styles.areaDirectory} aria-labelledby="area-directory-title">
