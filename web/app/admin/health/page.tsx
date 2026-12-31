@@ -102,6 +102,8 @@ export default async function AdminHealthPage({
         initialResult={null}
         initialHistory={healthHistory.items}
         historyAvailable={healthHistory.available}
+        latestScheduledAt={healthHistory.latestScheduledAt}
+        scheduledFreshness={healthHistory.scheduledFreshness}
       />
 
       {/* Tabs */}
