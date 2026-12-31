@@ -11,6 +11,7 @@ export type HealthCheckRunSummary = {
   started_at: string
   completed_at: string
   duration_ms: number
+  code_revision: string | null
   total_checks: number
   ok_count: number
   warning_count: number
@@ -74,6 +75,10 @@ export function buildHealthCheckRunRecord(input: HealthCheckRunInput) {
     started_at: input.startedAt,
     completed_at: input.completedAt,
     duration_ms: Math.max(0, Math.min(600000, Math.trunc(input.durationMs))),
+    code_revision: (() => {
+      const revision = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? ''
+      return /^[0-9a-f]{7,40}$/i.test(revision) ? revision.toLowerCase() : null
+    })(),
     total_checks: totalChecks,
     ok_count: okCount,
     warning_count: warningCount,
@@ -121,7 +126,7 @@ export async function getRecentHealthCheckRuns(limit = 8): Promise<HealthCheckHi
     const { data, error } = await service
       .from('system_health_runs')
       .select(
-        'id, source, status, started_at, completed_at, duration_ms, total_checks, ok_count, warning_count, error_count',
+        'id, source, status, started_at, completed_at, duration_ms, code_revision, total_checks, ok_count, warning_count, error_count',
       )
       .order('completed_at', { ascending: false })
       .limit(safeLimit)
