@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { sanitizeLogMetadata } from './sanitize'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Audit Log Helper (Admin actions)
@@ -14,18 +15,25 @@ type AuditInput = {
   afterData?: Record<string, unknown> | null
 }
 
-export async function logAudit(supabase: SupabaseClient, input: AuditInput): Promise<void> {
+/**
+ * Persists a privacy-filtered audit event.
+ * Returns false on every persistence failure so sensitive callers can fail
+ * closed when the operation's audit record is a required control.
+ */
+export async function logAudit(supabase: SupabaseClient, input: AuditInput): Promise<boolean> {
   try {
-    await supabase.from('audit_logs').insert({
+    const { error } = await supabase.from('audit_logs').insert({
       actor_user_id: input.actorUserId,
       action: input.action,
       entity_type: input.entityType,
       entity_id: input.entityId ?? null,
-      metadata: input.metadata ?? {},
-      before_data: input.beforeData ?? null,
-      after_data: input.afterData ?? null,
+      metadata: sanitizeLogMetadata(input.metadata),
+      before_data: input.beforeData ? sanitizeLogMetadata(input.beforeData) : null,
+      after_data: input.afterData ? sanitizeLogMetadata(input.afterData) : null,
     })
+    return !error
   } catch {
-    // فشل التسجيل مينفعش يكسر العملية
+    // Audit failure must be observable to callers without leaking the exception.
+    return false
   }
 }
