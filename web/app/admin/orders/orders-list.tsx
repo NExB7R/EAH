@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from 'react'
 import { SearchIcon, CloseIcon, FileTextIcon } from '@/components/icons'
 import AdminOrderCard from './order-card'
 import styles from './orders.module.css'
+import motionStyles from './orders-motion.module.css'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 type Order = {
@@ -79,7 +80,7 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
 
   if (orders.length === 0) {
     return (
-      <div className={styles.empty} role="status">
+      <div className={styles.empty + ' ' + motionStyles.emptyScene} data-eah-scene="admin-orders-no-inventory" role="status">
         <FileTextIcon size={36} />
         <p className={styles.emptyTitle}>مفيش طلبات لسه</p>
         <small className={styles.emptySub}>كل طلب جديد من أي نشاط هيظهر هنا فوراً</small>
@@ -89,7 +90,7 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
 
   return (
     <>
-      <div className={styles.searchWrap} role="search" aria-label="البحث في الطلبات">
+      <div className={styles.searchWrap + ' ' + motionStyles.searchScene} data-eah-scene="admin-orders-search" role="search" aria-label="البحث في الطلبات">
         <SearchIcon size={16} className={styles.searchIcon} />
         <input
           type="search"
@@ -112,7 +113,7 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
         )}
       </div>
 
-      <div className={styles.filters} role="group" aria-label="تصفية الطلبات حسب الحالة">
+      <div className={styles.filters + ' ' + motionStyles.filtersScene} data-eah-scene="admin-orders-filters" role="group" aria-label="تصفية الطلبات حسب الحالة">
         {FILTERS.map((f) => (
           <button
             key={f.key}
@@ -128,11 +129,16 @@ export default function AdminOrdersList({ orders }: { orders: Order[] }) {
         ))}
       </div>
 
-      <div className={styles.resultCount} role="status" aria-live="polite" aria-atomic="true">
+      <div className={styles.resultCount + ' ' + motionStyles.countScene} data-eah-scene="admin-orders-count" role="status" aria-live="polite" aria-atomic="true">
         {filtered.length.toLocaleString('ar-EG')} نتيجة
       </div>
 
-      <section id={resultsId} className={styles.results} aria-label="نتائج الطلبات">
+      <section
+        id={resultsId}
+        className={styles.results + ' ' + motionStyles.queueScene}
+        data-eah-scene="admin-orders-results"
+        aria-label="نتائج الطلبات"
+      >
         {filtered.length === 0 ? (
           <div className={styles.empty} role="region" aria-label="لا توجد طلبات مطابقة">
             <FileTextIcon size={32} />
