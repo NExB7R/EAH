@@ -32,7 +32,7 @@ vi.mock('@/lib/data/health', () => ({ getHealthSummary: getHealthSummaryMock }))
 vi.mock('@/lib/supabase/service', () => ({ createServiceClient: createServiceClientMock }))
 vi.mock('@/lib/ai/admin-diagnostic-tools', () => ({
   ADMIN_DIAGNOSTIC_TOOLS: [
-    { type: 'function', function: { name: 'refresh_health_checks', description: 'read only', parameters: { type: 'object', properties: {} } } },
+    { type: 'function', function: { name: 'get_health_snapshot', description: 'read only', parameters: { type: 'object', properties: {} } } },
     { type: 'function', function: { name: 'get_error_metrics', description: 'read only', parameters: { type: 'object', properties: {} } } },
     { type: 'function', function: { name: 'get_recent_incidents', description: 'read only', parameters: { type: 'object', properties: {} } } },
   ],
