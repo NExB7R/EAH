@@ -62,6 +62,52 @@ REVOKE MAINTAIN, TRIGGER, TRUNCATE, REFERENCES
   ON ALL TABLES IN SCHEMA public
   FROM PUBLIC, anon, authenticated, service_role;
 
+-- Column-level REFERENCES ACLs are separate from relation ACLs. Revoke only
+-- those effective for browser/API roles or PUBLIC, including inherited roles.
+DO $revoke_column_references$
+DECLARE
+  item record;
+BEGIN
+  FOR item IN
+    SELECT DISTINCT
+      namespace.nspname AS schema_name,
+      relation.relname AS table_name,
+      attribute.attname AS column_name,
+      CASE
+        WHEN acl.grantee = 0 THEN 'PUBLIC'
+        ELSE pg_catalog.quote_ident(grantee.rolname)
+      END AS grantee_sql
+    FROM pg_catalog.pg_attribute AS attribute
+    JOIN pg_catalog.pg_class AS relation
+      ON relation.oid = attribute.attrelid
+    JOIN pg_catalog.pg_namespace AS namespace
+      ON namespace.oid = relation.relnamespace
+    CROSS JOIN LATERAL pg_catalog.aclexplode(attribute.attacl) AS acl
+    LEFT JOIN pg_catalog.pg_roles AS grantee
+      ON grantee.oid = acl.grantee
+    WHERE namespace.nspname = 'public'
+      AND relation.relkind IN ('r', 'p')
+      AND attribute.attnum > 0
+      AND NOT attribute.attisdropped
+      AND acl.privilege_type = 'REFERENCES'
+      AND (
+        acl.grantee = 0
+        OR pg_catalog.pg_has_role('anon', acl.grantee, 'USAGE')
+        OR pg_catalog.pg_has_role('authenticated', acl.grantee, 'USAGE')
+        OR pg_catalog.pg_has_role('service_role', acl.grantee, 'USAGE')
+      )
+  LOOP
+    EXECUTE format(
+      'REVOKE REFERENCES (%I) ON TABLE %I.%I FROM %s',
+      item.column_name,
+      item.schema_name,
+      item.table_name,
+      item.grantee_sql
+    );
+  END LOOP;
+END;
+$revoke_column_references$;
+
 -- Correct future public tables created by postgres. Supabase-managed
 -- supabase_admin default ACLs are not changed by this migration.
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
