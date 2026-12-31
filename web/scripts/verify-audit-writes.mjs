@@ -15,6 +15,23 @@ const requiredLifecycleFiles = [
   'app/admin/subscriptions/actions.ts',
 ]
 
+const requiredIntentOrder = [
+  ['app/admin/studio/actions.ts', 'saveFeatureFlags', ".from('app_settings').upsert"],
+  ['app/admin/studio/actions.ts', 'saveAppTexts', ".from('app_settings').upsert"],
+  ['app/admin/settings/actions.ts', 'saveSettings', ".from('app_settings').upsert"],
+  ['app/admin/reports/actions.ts', 'updateReportStatus', ".from('reports')"],
+  ['app/admin/notifications/actions.ts', 'sendBroadcast', 'createBulkNotifications('],
+  ['app/admin/featured/actions.ts', 'toggleFeatured', ".from('businesses').update"],
+  ['app/admin/featured/actions.ts', 'togglePin', ".update({ featured_pin"],
+  ['app/admin/featured/actions.ts', 'setFeaturedOrder', ".update({ featured_order"],
+  ['app/admin/featured/actions.ts', 'extendFeaturedUntil', ".update({ featured_until"],
+  ['app/admin/featured/actions.ts', 'reorderFeatured', ".update({ featured_order"],
+  ['app/admin/subscriptions/actions.ts', 'approveSubscription', "rpc('admin_approve_subscription_atomically'"],
+  ['app/admin/subscriptions/actions.ts', 'rejectSubscription', ".update({ status: 'rejected'"],
+  ['app/admin/subscriptions/actions.ts', 'extendSubscription', '.update({ expires_at'],
+  ['app/admin/subscriptions/actions.ts', 'cancelSubscription', ".update({ status: 'cancelled'"],
+]
+
 function collectSourceFiles(directory) {
   const files = []
   for (const entry of readdirSync(directory)) {
@@ -75,9 +92,41 @@ export function findMissingLifecycleCoverage() {
   return missing
 }
 
+
+export function findMissingIntentOrder() {
+  const missing = []
+  for (const [relativePath, functionName, mutationAnchor] of requiredIntentOrder) {
+    const file = path.join(webDirectory, relativePath)
+    let source
+    try {
+      source = readFileSync(file, 'utf8')
+    } catch {
+      missing.push({ file: relativePath, functionName, reason: 'file_missing' })
+      continue
+    }
+
+    const functionStart = source.indexOf(`export async function ${functionName}(`)
+    if (functionStart < 0) {
+      missing.push({ file: relativePath, functionName, reason: 'function_missing' })
+      continue
+    }
+    const nextFunction = source.indexOf('\\nexport async function ', functionStart + 1)
+    const body = source.slice(functionStart, nextFunction < 0 ? undefined : nextFunction)
+    const intentCall = body.indexOf('logAuditPhase(')
+    const requestedPhase = intentCall < 0 ? -1 : body.indexOf("'requested'", intentCall)
+    const mutation = body.indexOf(mutationAnchor)
+
+    if (intentCall < 0 || requestedPhase < 0 || mutation < 0 || requestedPhase > mutation) {
+      missing.push({ file: relativePath, functionName, reason: 'audit_request_not_before_mutation' })
+    }
+  }
+  return missing
+}
+
 export function verifyAuditWriteBoundaries() {
   const directWrites = findDirectAuditWrites()
   const missingLifecycle = findMissingLifecycleCoverage()
+  const missingIntentOrder = findMissingIntentOrder()
   const writer = readFileSync(allowedAuditWriter, 'utf8')
   const requiredWriterContracts = [
     'sanitizeLogMetadata(input.metadata)',
@@ -89,9 +138,10 @@ export function verifyAuditWriteBoundaries() {
   const missingContracts = requiredWriterContracts.filter((contract) => !writer.includes(contract))
 
   return {
-    ok: directWrites.length === 0 && missingLifecycle.length === 0 && missingContracts.length === 0,
+    ok: directWrites.length === 0 && missingLifecycle.length === 0 && missingIntentOrder.length === 0 && missingContracts.length === 0,
     directWrites,
     missingLifecycle,
+    missingIntentOrder,
     missingContracts,
   }
 }
