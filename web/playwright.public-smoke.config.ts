@@ -29,7 +29,6 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     ...devices['Desktop Chrome'],
-    channel: 'chrome',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'off',
