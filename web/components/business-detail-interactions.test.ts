@@ -22,9 +22,13 @@ describe('business detail interaction and responsive contracts', () => {
 
   it('reserves hover feedback for fine pointers rather than touch screens', () => {
     expect(TABS_CSS).toMatch(/@media \(hover: hover\) and \(pointer: fine\)[\s\S]*?\.tab:hover/)
-    expect(TABS_CSS).toMatch(/@media \(hover: hover\) and \(pointer: fine\)[\s\S]*?\.galleryItem:hover \.galleryImg/)
+    expect(TABS_CSS).toMatch(
+      /@media \(hover: hover\) and \(pointer: fine\)[\s\S]*?\.galleryItem:hover \.galleryImg/,
+    )
     expect(BRANCH_CSS).toMatch(/@media \(hover: hover\) and \(pointer: fine\)[\s\S]*?\.item:hover/)
-    expect(REVIEW_CARD_CSS).toMatch(/@media \(hover: hover\) and \(pointer: fine\)[\s\S]*?\.card:hover \.reportWrap/)
+    expect(REVIEW_CARD_CSS).toMatch(
+      /@media \(hover: hover\) and \(pointer: fine\)[\s\S]*?\.card:hover \.reportWrap/,
+    )
   })
 
   it('keeps reduced-motion support and short feedback transitions', () => {
@@ -37,7 +41,9 @@ describe('business detail interaction and responsive contracts', () => {
   })
 
   it('preserves horizontal tab scrolling and prevents long Arabic content overflow', () => {
-    expect(TABS_CSS).toMatch(/@media \(max-width: 640px\)[\s\S]*?\.tabs\s*\{[^}]*overflow-x:\s*auto;/)
+    expect(TABS_CSS).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*?\.tabs\s*\{[^}]*overflow-x:\s*auto;/,
+    )
     expect(BRANCH_CSS).toContain('overflow-wrap: anywhere;')
     expect(REVIEW_CARD_CSS).toContain('overflow-wrap: anywhere;')
   })
