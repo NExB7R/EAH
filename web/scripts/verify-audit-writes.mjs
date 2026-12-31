@@ -110,7 +110,7 @@ export function findMissingIntentOrder() {
       missing.push({ file: relativePath, functionName, reason: 'function_missing' })
       continue
     }
-    const nextFunction = source.indexOf('\\nexport async function ', functionStart + 1)
+    const nextFunction = source.indexOf(String.fromCharCode(10) + 'export async function ', functionStart + 1)
     const body = source.slice(functionStart, nextFunction < 0 ? undefined : nextFunction)
     const intentCall = body.indexOf('logAuditPhase(')
     const requestedPhase = intentCall < 0 ? -1 : body.indexOf("'requested'", intentCall)
