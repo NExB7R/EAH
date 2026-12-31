@@ -17,11 +17,11 @@ describe('business detail cinematic motion contract', () => {
     expect(CSS).toContain('@supports (animation-timeline: view())')
     expect(CSS).toContain('@media (prefers-reduced-motion: reduce)')
     expect(CSS).toContain('.identityScene {')
-    expect(CSS).not.toMatch(/\\.similarGrid\\s*>/)
+    expect(CSS).not.toMatch(/\.similarGrid\s*>/)
   })
 
   it('keeps every scene animation within the 400ms EAH motion ceiling', () => {
-    const durations = [...CSS.matchAll(/animation(?:-duration)?:\\s*[^;]*?(\\d+)ms/g)].map(
+    const durations = [...CSS.matchAll(/animation(?:-duration)?:\s*[^;]*?(\d+)ms/g)].map(
       (match) => Number(match[1]),
     )
 
@@ -30,6 +30,6 @@ describe('business detail cinematic motion contract', () => {
   })
 
   it('does not hide activity content before a scene enters view', () => {
-    expect(CSS).not.toMatch(/opacity:\\s*0\\s*;/)
+    expect(CSS).not.toMatch(/opacity:\s*0\s*;/)
   })
 })

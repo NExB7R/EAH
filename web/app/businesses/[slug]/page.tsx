@@ -249,20 +249,20 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         <div className={`${styles.scene} ${styles.detailsScene}`} data-eah-scene="activity-details">
           <div className={styles.tabsWrap}>
             <BusinessTabs
-            key={`${business.id}:${flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}`}
-            initialTab={flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}
-            canReview={canReview && !isQaPreview}
-            detail={detail}
-            reviews={reviews}
-            reviewStats={reviewStats}
-            isLoggedIn={isLoggedIn}
-            hasReviewed={hasReviewed}
-            isOwner={isOwner}
-            reviewsEnabled={flags.reviews_enabled && !isQaPreview}
-            comments={isQaPreview ? [] : comments}
-            currentUserId={isQaPreview ? null : (session?.userId ?? null)}
-            followingRootIds={followingRootIds}
-            offers={offers}
+              key={`${business.id}:${flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}`}
+              initialTab={flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}
+              canReview={canReview && !isQaPreview}
+              detail={detail}
+              reviews={reviews}
+              reviewStats={reviewStats}
+              isLoggedIn={isLoggedIn}
+              hasReviewed={hasReviewed}
+              isOwner={isOwner}
+              reviewsEnabled={flags.reviews_enabled && !isQaPreview}
+              comments={isQaPreview ? [] : comments}
+              currentUserId={isQaPreview ? null : (session?.userId ?? null)}
+              followingRootIds={followingRootIds}
+              offers={offers}
               qaPreview={isQaPreview}
             />
           </div>
