@@ -109,7 +109,10 @@ export default async function Home({ searchParams }: Props) {
       <ChipScrollHandler target={params.scroll} />
       <Suspense fallback={<HomeHeroSkeleton />}>
         <HomeScrollScene variant="hero">
-          <PersonalizedHomeHero qaPreview={showQaPreview} seasonalEdition={seasonalEdition.edition} />
+          <PersonalizedHomeHero
+            qaPreview={showQaPreview}
+            seasonalEdition={seasonalEdition.edition}
+          />
         </HomeScrollScene>
       </Suspense>
       {seasonalEdition.edition && (
@@ -141,10 +144,23 @@ function isWithinPromotionWindow(until: string | null): boolean {
 }
 
 // Keep the public hero visible while optional session/business personalization resolves.
-async function PersonalizedHomeHero({ qaPreview, seasonalEdition }: { qaPreview: boolean; seasonalEdition: SeasonalEdition | null }) {
+async function PersonalizedHomeHero({
+  qaPreview,
+  seasonalEdition,
+}: {
+  qaPreview: boolean
+  seasonalEdition: SeasonalEdition | null
+}) {
   const session = await getUserSession().catch(() => null)
   const business = session ? await getMyBusiness(session.userId).catch(() => null) : null
-  return <HomeHero isLoggedIn={!!session} hasBusiness={!!business} qaPreview={qaPreview} seasonalEdition={seasonalEdition} />
+  return (
+    <HomeHero
+      isLoggedIn={!!session}
+      hasBusiness={!!business}
+      qaPreview={qaPreview}
+      seasonalEdition={seasonalEdition}
+    />
+  )
 }
 
 async function HomeSections({
@@ -201,7 +217,9 @@ async function HomeSections({
   const featuredRaw = mergeUniqueBusinesses(
     featuredPublicRaw,
     qaPreviewBusinesses
-      .filter((business) => business.is_featured && isWithinPromotionWindow(business.featured_until))
+      .filter(
+        (business) => business.is_featured && isWithinPromotionWindow(business.featured_until),
+      )
       .map(toPublicBusiness),
   )
   const newRaw = mergeUniqueBusinesses(
@@ -317,7 +335,11 @@ async function HomeSections({
       {flags.trends_enabled && trending.length >= 2 && (
         <HomeScrollScene variant="trending">
           <div id="trending">
-            <TrendingRow businesses={trending} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
+            <TrendingRow
+              businesses={trending}
+              favoriteIds={favoriteIds}
+              qaPreview={showQaPreview}
+            />
           </div>
         </HomeScrollScene>
       )}
