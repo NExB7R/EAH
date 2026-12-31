@@ -133,7 +133,12 @@ export default function BusinessList({ businesses, status }: Props) {
             >
               {allSelected ? 'إلغاء التحديد' : 'تحديد الكل'}
             </button>
-            <button type="button" onClick={clearSelection} className={styles.bulkClear} aria-label="مسح تحديد الأنشطة">
+            <button
+              type="button"
+              onClick={clearSelection}
+              className={styles.bulkClear}
+              aria-label="مسح تحديد الأنشطة"
+            >
               <CloseIcon size={12} />
               <span>مسح</span>
             </button>
@@ -223,7 +228,13 @@ export default function BusinessList({ businesses, status }: Props) {
       )}
 
       {error && (
-        <div id="bulk-business-action-error" className={styles.bulkError} role="alert" aria-live="assertive" aria-atomic="true">
+        <div
+          id="bulk-business-action-error"
+          className={styles.bulkError}
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+        >
           <AlertIcon size={14} />
           <span>{error}</span>
         </div>

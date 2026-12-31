@@ -68,12 +68,12 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
     <div>
       <div className={motionStyles.identityScene} data-eah-scene="admin-business-identity">
         <AccountPageHeader
-        title="إدارة الأنشطة"
-        description={
-          total === counts.all
-            ? `${counts.all.toLocaleString('ar-EG')} نشاط إجمالي`
-            : `${counts.all.toLocaleString('ar-EG')} نشاط إجمالي — ${total.toLocaleString('ar-EG')} في الحالة الحالية`
-        }
+          title="إدارة الأنشطة"
+          description={
+            total === counts.all
+              ? `${counts.all.toLocaleString('ar-EG')} نشاط إجمالي`
+              : `${counts.all.toLocaleString('ar-EG')} نشاط إجمالي — ${total.toLocaleString('ar-EG')} في الحالة الحالية`
+          }
         />
       </div>
 
@@ -171,23 +171,23 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
 
       {ownerSearchLimited && q && (
         <p className={styles.searchNotice} role="status">
-          البحث في حسابات البايعين المرتبطة واسع أو غير متاح مؤقتًا. ضيّق الاسم أو رقم الهاتف لتحصل على نتائج
-          أدق.
+          البحث في حسابات أصحاب الأنشطة المرتبطة واسع أو غير متاح مؤقتًا. ضيّق الاسم أو رقم الهاتف لتحصل
+          على نتائج أدق.
         </p>
       )}
 
       {businesses.length === 0 ? (
         <div className={motionStyles.emptyScene} data-eah-scene="admin-business-empty">
           <EmptyState
-          Icon={validStatus === 'pending' ? CheckCircleIcon : StoreIcon}
-          title={validStatus === 'pending' ? 'مفيش أنشطة معلقة' : 'مفيش نتائج'}
-          description={
-            validStatus === 'pending'
-              ? 'لا توجد أنشطة غير منشورة بانتظار المراجعة في النتائج الحالية.'
-              : q || areaFilter
-                ? 'جرّب بحث أو فلتر تاني'
-                : 'جرّب حالة أخرى أو أضف نشاطًا جديدًا'
-          }
+            Icon={validStatus === 'pending' ? CheckCircleIcon : StoreIcon}
+            title={validStatus === 'pending' ? 'مفيش أنشطة معلقة' : 'مفيش نتائج'}
+            description={
+              validStatus === 'pending'
+                ? 'لا توجد أنشطة غير منشورة بانتظار المراجعة في النتائج الحالية.'
+                : q || areaFilter
+                  ? 'جرّب بحث أو فلتر تاني'
+                  : 'جرّب حالة أخرى أو أضف نشاطًا جديدًا'
+            }
           />
         </div>
       ) : (

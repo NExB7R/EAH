@@ -29,9 +29,7 @@ describe('admin business filters', () => {
       }),
     ).toHaveValue('صيدلية')
 
-    expect(screen.getByRole('combobox', { name: 'فلترة بالمنطقة' })).toHaveValue(
-      'شبين القناطر',
-    )
+    expect(screen.getByRole('combobox', { name: 'فلترة بالمنطقة' })).toHaveValue('شبين القناطر')
   })
 
   it('resets pagination while preserving the status when the area changes', () => {
