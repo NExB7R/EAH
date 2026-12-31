@@ -49,7 +49,7 @@ export default function ExploreOpening({
               aria-label={
                 formattedCount === null
                   ? 'عدد النتائج غير متاح مؤقتًا'
-                  : \`\${formattedCount} نتيجة ظاهرة\`
+                  : formattedCount + ' نتيجة ظاهرة'
               }
             >
               {formattedCount === null ? (
