@@ -1227,7 +1227,26 @@ function applyApprovedSecurityMigrations(rawUrl, migrations = QA_SECURITY_DRILL_
 
 function runApprovedPgTapTests(rawUrl, tests = QA_SECURITY_DRILL_TESTS) {
   validateQaSecurityDrillPlan(QA_SECURITY_DRILL_MIGRATIONS, tests)
-  runApprovedSqlFiles(rawUrl, tests, QA_SECURITY_DRILL_TESTS, 'read-only pgTAP test')
+  const result = spawnSync('supabase', [
+    'test',
+    'db',
+    ...tests,
+    '--db-url',
+    rawUrl,
+  ], {
+    cwd: webDirectory,
+    encoding: 'utf8',
+    maxBuffer: 8 * 1024 * 1024,
+    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
+  })
+
+  if (result.error) {
+    throw new Error('Could not start the pinned Supabase CLI to run the isolated pgTAP suite.')
+  }
+  if (result.status !== 0) {
+    throw new Error('The isolated pgTAP security suite failed: ' + redact(result.stderr || result.stdout, rawUrl))
+  }
+  if (result.stdout) process.stdout.write(result.stdout)
 }
 
 export async function runQaEphemeralRestoreDrill({
