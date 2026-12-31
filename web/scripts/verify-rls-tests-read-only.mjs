@@ -183,7 +183,7 @@ export function getReadOnlyTestInventory(markdown) {
   const contentStart = markdown.indexOf(String.fromCharCode(10), start) + 1;
   const next = markdown.indexOf(String.fromCharCode(10) + '## ', contentStart);
   const section = markdown.slice(contentStart, next < 0 ? undefined : next);
-  const selected = [...section.matchAll(/`([A-Za-z0-9._-]+\\.test\\.sql)`/g)].map((match) => match[1]);
+  const selected = [...section.matchAll(/`([A-Za-z0-9._-]+\.test\.sql)`/g)].map((match) => match[1]);
   if (selected.length !== 28 || new Set(selected).size !== selected.length) {
     throw new Error('The coverage matrix must contain exactly 28 unique read-only pgTAP tests.');
   }
