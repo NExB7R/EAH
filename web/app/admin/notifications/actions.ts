@@ -6,6 +6,7 @@ import { getUserIdsForAudience, type AudienceType } from '@/lib/data/admin'
 import { createBulkNotifications } from '@/lib/notifications/server'
 import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
+import { logAuditBestEffort } from '@/lib/logging/audit'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Notifications Actions
@@ -108,20 +109,23 @@ export async function sendBroadcast(formData: FormData): Promise<SendResult> {
     pushTag: 'admin-broadcast',
   })
 
-  // audit log
-  await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
-    action: 'notifications.broadcast',
-    entity_type: 'notifications',
-    entity_id: null,
-    metadata: {
-      audience: parsed.data.audience,
-      title: parsed.data.title,
-      inserted: res.inserted,
-      pushed: res.pushed,
-      total_target: userIds.length,
+  await logAuditBestEffort(
+    ctx.supabase,
+    {
+      actorUserId: ctx.userId,
+      action: 'notifications.broadcast',
+      entityType: 'notifications',
+      entityId: null,
+      metadata: {
+        audience: parsed.data.audience,
+        title: parsed.data.title,
+        inserted: res.inserted,
+        pushed: res.pushed,
+        total_target: userIds.length,
+      },
     },
-  })
+    'admin-notifications',
+  )
 
   revalidatePath('/admin/notifications')
 
