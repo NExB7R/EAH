@@ -510,7 +510,7 @@ async function collectHealthChecks(): Promise<HealthChecksResult> {
 }
 
 async function collectAndPersistHealthChecks(
-  source: 'manual' | 'scheduled',
+  source: 'manual' | 'scheduled' | 'assistant',
 ): Promise<HealthChecksResult> {
   const startedAt = new Date().toISOString()
   const startedAtMs = Date.now()
