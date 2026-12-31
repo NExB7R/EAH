@@ -3,7 +3,7 @@
 -- Run only on the dedicated QA database after verified backup/restore and schema baseline.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(115);
+SELECT plan(116);
 -- Public parent rows are readable only through the anon-scoped, non-QA policy;
 -- authenticated owners/admins retain their separate policy, not blanket public row access.
 SELECT ok(
@@ -83,6 +83,23 @@ SELECT ok(
       )
   ),
   'service_role has no MAINTAIN, TRUNCATE, TRIGGER, or REFERENCES on existing public tables'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_class AS relation
+    JOIN pg_catalog.pg_namespace AS relation_schema
+      ON relation_schema.oid = relation.relnamespace
+    WHERE relation_schema.nspname = 'public'
+      AND relation.relkind IN ('r', 'p')
+      AND (
+        has_any_column_privilege('anon', relation.oid, 'REFERENCES')
+        OR has_any_column_privilege('authenticated', relation.oid, 'REFERENCES')
+        OR has_any_column_privilege('service_role', relation.oid, 'REFERENCES')
+      )
+  ),
+  'browser and service roles have no column-level REFERENCES on public tables'
 );
 
 SELECT ok(
