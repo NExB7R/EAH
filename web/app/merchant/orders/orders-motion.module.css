@@ -1,0 +1,238 @@
+/* Merchant order control-room choreography.
+   Keep order rows, countdown timers, attachments and primary actions untransformed. */
+.identityScene {
+  animation: merchant-orders-identity 280ms var(--ease-out) both;
+}
+
+.workspaceScene,
+.disabledScene,
+.searchScene,
+.filtersScene,
+.countScene,
+.emptyScene,
+.orderQueueScene {
+  position: relative;
+  min-width: 0;
+}
+
+@keyframes merchant-orders-identity {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.97;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes merchant-orders-workspace-marker {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes merchant-orders-disabled-marker {
+  from {
+    transform: scaleX(0.1);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.82;
+  }
+}
+
+@keyframes merchant-orders-search-marker {
+  from {
+    transform: scaleX(0.16);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes merchant-orders-filter-trace {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes merchant-orders-count-marker {
+  from {
+    transform: scaleX(0.15);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.75;
+  }
+}
+
+@keyframes merchant-orders-empty-marker {
+  from {
+    transform: scaleX(0.14);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.74;
+  }
+}
+
+@keyframes merchant-orders-queue-rail {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.72;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .workspaceScene::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: min(48%, 240px);
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--purple-light));
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: merchant-orders-workspace-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 20%;
+  }
+
+  .disabledScene::after {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: min(50%, 220px);
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--red-bright), transparent);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: merchant-orders-disabled-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .searchScene::after {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    width: min(32%, 150px);
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, transparent, var(--purple-light));
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: merchant-orders-search-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 26%;
+  }
+
+  .filtersScene::after {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--teal), transparent);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: merchant-orders-filter-trace 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .countScene::after {
+    position: absolute;
+    inset-block-end: -4px;
+    inset-inline-start: 0;
+    width: min(22%, 90px);
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--gold-light), transparent);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: merchant-orders-count-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+
+  .emptyScene::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 20%;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    content: '';
+    pointer-events: none;
+    transform-origin: center;
+    animation: merchant-orders-empty-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .orderQueueScene::before {
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(180deg, transparent, var(--teal), var(--gold-light), transparent);
+    content: '';
+    pointer-events: none;
+    transform-origin: top center;
+    animation: merchant-orders-queue-rail 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identityScene,
+  .workspaceScene::before,
+  .disabledScene::after,
+  .searchScene::after,
+  .filtersScene::after,
+  .countScene::after,
+  .emptyScene::before,
+  .orderQueueScene::before {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { FileTextIcon, SearchIcon, CloseIcon } from '@/components/icons'
 import OrderRow from './order-row'
 import styles from './orders.module.css'
+import motionStyles from './orders-motion.module.css'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 type Order = {
@@ -104,7 +105,7 @@ export default function OrderList({ orders, isEnabled }: Props) {
 
   if (orders.length === 0) {
     return (
-      <div className={styles.empty}>
+      <div className={styles.empty + ' ' + motionStyles.emptyScene} data-eah-scene="merchant-orders-empty">
         <span className={styles.emptyIcon}>
           <FileTextIcon size={36} />
         </span>
@@ -118,7 +119,7 @@ export default function OrderList({ orders, isEnabled }: Props) {
 
   return (
     <>
-      <div className={styles.searchWrap}>
+      <div className={styles.searchWrap + ' ' + motionStyles.searchScene} data-eah-scene="merchant-orders-search">
         <SearchIcon size={18} className={styles.searchIcon} />
         <input
           type="text"
@@ -141,7 +142,7 @@ export default function OrderList({ orders, isEnabled }: Props) {
         )}
       </div>
 
-      <div className={styles.stickyBar}>
+      <div className={styles.stickyBar + ' ' + motionStyles.filtersScene} data-eah-scene="merchant-orders-filters">
         <div className={styles.filters} role="group" aria-label="تصفية الطلبات حسب الحالة">
           {FILTERS.map((f) => {
             const count =
@@ -180,12 +181,12 @@ export default function OrderList({ orders, isEnabled }: Props) {
         </div>
       </div>
 
-      <p className={styles.resultCount} role="status" aria-live="polite" aria-atomic="true">
+      <p className={styles.resultCount + ' ' + motionStyles.countScene} data-eah-scene="merchant-orders-count" role="status" aria-live="polite" aria-atomic="true">
         {filtered.length.toLocaleString('ar-EG')} من {orders.length.toLocaleString('ar-EG')} طلب
       </p>
 
       {filtered.length === 0 ? (
-        <div className={styles.empty}>
+        <div className={styles.empty + ' ' + motionStyles.emptyScene} data-eah-scene="merchant-orders-empty">
           <p className={styles.emptyTitle}>مفيش طلبات مطابقة للتصفية الحالية</p>
           <small className={styles.emptySub}>
             جرّب تغيّر الحالة أو المدة أو امسح البحث عشان تظهر بقية الطلبات.
@@ -203,7 +204,7 @@ export default function OrderList({ orders, isEnabled }: Props) {
           </button>
         </div>
       ) : (
-        <div className={styles.list}>
+        <div className={styles.list + ' ' + motionStyles.orderQueueScene} data-eah-scene="merchant-orders-queue">
           {filtered.map((o) => (
             <OrderRow key={o.id} order={o} isHighlighted={highlightId === o.id} />
           ))}

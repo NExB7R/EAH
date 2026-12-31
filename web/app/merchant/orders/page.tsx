@@ -8,6 +8,7 @@ import { expireStaleOrders } from '@/lib/data/orders-expire'
 import { autoDeliverDueOrders, sendFeedbackReminders } from '@/lib/data/orders-auto'
 import OrderList from './order-list'
 import styles from './orders.module.css'
+import motionStyles from './orders-motion.module.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,8 +33,8 @@ export default async function MerchantOrdersPage() {
   const isEnabled = !!settings?.orders_enabled
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
+    <div className={styles.page + ' ' + motionStyles.workspaceScene} data-eah-scene="merchant-order-workspace">
+      <header className={styles.header + ' ' + motionStyles.identityScene} data-eah-scene="merchant-orders-identity">
         <div className={styles.headerText}>
           <h1 className={styles.title}>الطلبات</h1>
           <p className={styles.subtitle}>
@@ -48,7 +49,7 @@ export default async function MerchantOrdersPage() {
       </header>
 
       {!isEnabled && (
-        <Link href="/merchant/orders/settings" className={styles.disabledBanner}>
+        <Link href="/merchant/orders/settings" className={styles.disabledBanner + ' ' + motionStyles.disabledScene} data-eah-scene="merchant-orders-disabled">
           <span className={styles.disabledDot} aria-hidden />
           <span className={styles.disabledText}>استلام الطلبات موقوف — لن تستقبل طلبات جديدة</span>
           <span className={styles.disabledArrow}>›</span>
