@@ -498,3 +498,33 @@
     align-items: flex-start;
   }
 }
+
+
+.guidance {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--purple-2-40);
+  border-radius: var(--radius-10);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.guidance strong {
+  display: block;
+  color: #e9d7ff;
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+.guidance p {
+  margin: 5px 0 0;
+  color: #d2cbdc;
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+
+.guidance span {
+  display: block;
+  margin-top: 5px;
+  color: #a8a0b3;
+  font-size: 0.65rem;
+}
