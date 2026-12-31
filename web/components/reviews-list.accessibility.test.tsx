@@ -13,13 +13,9 @@ vi.mock('./review-form', () => ({
 }))
 
 vi.mock('./review-card', () => ({
-  default: ({
-    review,
-    onReply,
-  }: {
-    review: { id: string }
-    onReply: (id: string) => void
-  }) => <button onClick={() => onReply(review.id)}>رد على التقييم</button>,
+  default: ({ review, onReply }: { review: { id: string }; onReply: (id: string) => void }) => (
+    <button onClick={() => onReply(review.id)}>رد على التقييم</button>
+  ),
 }))
 
 vi.mock('@/app/reviews/actions', () => ({
