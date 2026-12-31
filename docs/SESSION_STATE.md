@@ -2,109 +2,80 @@
 
 > **Current verified operating state.** This top section is the only current operational snapshot. The historical record beginning at “1. Product and working contract” is retained below and must not override these verified facts.
 
-**Snapshot:** 24 December 2026 (Cairo). The owner fast-forwarded the local `develop` checkout cleanly to `f1addfd3d069b2875e865f22c563b56e2fceb627`; local `develop` now matches `origin/develop` and the working tree is clean. `main` and `production-release` are unchanged. GitHub and Supabase checks below are read-only; secrets were not decrypted. Current QA evidence is in [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md).
+**Snapshot:** 31 December 2026 (Cairo). GitHub, Supabase and Vercel checks in this snapshot were read-only except for source-only GitHub commits/PR maintenance explicitly recorded below. No Production or QA database writes, migrations, Auth/Storage mutations, secret-value reads, Vercel configuration/deployment changes, billing, DNS or branch-protection changes were made.
 
 ## Current Git and release checkpoint
 
-- `develop` — QA integration: `f1addfd3d069b2875e865f22c563b56e2fceb627` (documentation-only PR #163 merged after PRs #157/#159/#161; no database migration was run). The owner confirmed a clean local fast-forward to this exact SHA.
-- `main` — stable Preview source only: `edd5a4f6f1356fb5b7703dcd1f3ec8ca7bd6f92e`.
-- `production-release` — intended Production source: `f92a5b50b627660ef4036adff4fec152583530bc`.
-- All three long-lived branches report `protected=false`; repository Rulesets inventory is empty. Owner action: [issue #102](https://github.com/NExB7R/EAH/issues/102).
-- Current GitHub compare: `develop` is **42 commits ahead / 3 behind** `main`; `main` is **3 commits ahead / 0 behind** `production-release`. These branches are deliberately separate; do not merge/rebase them automatically.
-- Source push checks on `efd32b1`: Quality Gate, CodeQL, Invariants and Full Git History Secret Scan all **SUCCESS** (runs [51587368336](https://github.com/NExB7R/EAH/actions/runs/51587368336), [51587368442](https://github.com/NExB7R/EAH/actions/runs/51587368442), [51587368337](https://github.com/NExB7R/EAH/actions/runs/51587368337), [51587368383](https://github.com/NExB7R/EAH/actions/runs/51587368383)). Current docs-only develop `c5e1105` has Full Git History Secret Scan **SUCCESS** [51599169893](https://github.com/NExB7R/EAH/actions/runs/51599169893).
-- Release path remains reviewed feature PR → `develop`; after isolated QA acceptance, separately approved `develop → main`; after a further release decision, separately approved `main → production-release`; Production deployment is another independent owner action. Git deployments remain locked.
+- **develop** — current integration head: f8272ef816bce9167cf4c8d76da3e99e9801902d (PR #203 merged).
+- **main** — stable Preview source: ed47039ed19b940731df2715673eb4a89469d111.
+- **production-release** — intended Production source: f92a5b50b627660ef4036adff4fec152583530bc.
+- GitHub currently reports all three long-lived branches protected=false with no required status checks. Do not assume CI success is enforced by branch protection; branch/ruleset configuration remains a separate owner-governance task.
+- Keep the release path separate: reviewed feature PR → develop; after isolated QA acceptance, separately approved develop → main; after a distinct release decision, separately approved main → production-release; Production deployment remains a separate owner action. Do not auto-merge, rebase or deploy long-lived branches.
 
-## Current merged source
+## Current merged source on develop
 
-- **PR #147 — MERGED** as `08d86bf44a3966eec8831a5047fd3ef5d8f64c61`: fixed backup workflow pre-check/cleanup working-directory handling. The workflow was not dispatched by this change; no backup/export/DB operation occurred.
-- **PR #148 — MERGED** as `aff97d8f21fdc8e4bf685d13ca452b35dc8a1f5e`: bounded responsive transforms for public Cloudinary `image/upload` URLs only; private/authenticated, video/raw, local and other-provider URLs remain unchanged.
-- **PR #152 — MERGED** in source baseline `9bdcd70c838567a893b7637ae3268bec30bd95b7`: transient Whisper limit of 3.75 MiB audio / 4 MiB request with strict request-size validation and regression coverage. The SQL quoting correction landed at `efd32b1aa32c56dcc2ed5ff09bac589c4c5212d0`; current develop advanced to `c5e11055e3f04bc03bcb33a1818c33ec918b599a` through documentation-only PRs #157/#159. This does not solve durable order/comment image uploads.
-- **PR #138 — MERGED** as `6cb19cc03feceacfec08115f77d4d6041f6218ac`: waits for all concurrent order-attachment uploads before review/submit/dismissal.
-- **PRs #117, #132 and #136 — MERGED**: QA-only fail-closed ACL/bootstrap checks, CodeQL artifact-publication hardening and Storage function-default regression coverage. No live ACL/DB mutation was performed.
-- Earlier PRs **#144, #145 and #146 were closed without merge**; the merged image/Whisper work is represented by #148/#152. Do not report those closed PRs as shipped.
+- **PR #193 — MERGED**: corrected the changed-file Prettier gate's repository-root path handling, safe NUL-delimited filenames and regression coverage.
+- **PR #192 — MERGED**: added the operations-intelligence-center specification and a read-only operational recheck. The documents distinguish current evidence from historical state and describe the bounded administrator assistant, logs, monitoring, mobile operations UI, recovery and succession.
+- **PR #181 — MERGED**: established the EAH 2027 motion/performance foundation using restrained transitions, pointer-only hover behavior and reduced-motion support.
+- **PR #203 — MERGED** as f8272ef816bce9167cf4c8d76da3e99e9801902d: corrected two CI defects:
+  - Pull-request Prettier now diffs the event base against the contributor's exact pull_request.head.sha, not GitHub's synthetic merge HEAD. A regression creates a base-only commit plus a synthetic PR merge and asserts base-only files are excluded.
+  - Public UI Smoke now targets the primary PageHeader logo rather than the smaller lazy-loaded FloatingCapsule logo.
+- PR #203 exact-head verification: **Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke all SUCCESS**. This is a source/CI result; it is not database/RLS or visual UAT evidence.
 
-## Current open pull requests
+## Current open pull requests and workstreams
 
-- **PR #151 — OPEN, Draft; do not merge yet.** Current head `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, base `develop` at `f1addfd3d069b2875e865f22c563b56e2fceb627`; patch touches **20 application/test files** and is **8 commits ahead / 0 behind**. PR #160 and #164 synchronized the feature branch with `develop`; no PWA feature code flowed into `develop`.
-  - CI on exact head `dfa13d8`: **ALL FIVE SUCCESS** — Quality Gate [51601986812](https://github.com/NExB7R/EAH/actions/runs/51601986812), CodeQL [51601986830](https://github.com/NExB7R/EAH/actions/runs/51601986830), Invariants [51601986869](https://github.com/NExB7R/EAH/actions/runs/51601986869), Full Git History Secret Scan [51601986880](https://github.com/NExB7R/EAH/actions/runs/51601986880) and Public UI Smoke [51601986827](https://github.com/NExB7R/EAH/actions/runs/51601986827). These are source/CI checks, not QA database or installed-PWA acceptance.
-  - **P1 privacy review history:** Codex identified on earlier head `a8e15bf2fb921be454a516f78cb2c4a6020e3e3b` that a waiting legacy worker could continue serving cached private HTML/RSC/API responses while activation was deferred. Current source includes install-time, non-deferrable cleanup/activation when known legacy private-response caches exist; ordinary public/static-only caches retain user-approved deferral. Regression tests distinguish both cases. The P1 review thread is **RESOLVED** on the prior reviewed head; manual source inspection confirms the fix remains present.
-  - The requested Codex re-review hit the review-usage limit; there is **no independent Codex review result for current head `dfa13d8`**. Do not describe that review as running or completed. Keep Draft pending independent review when available, protected QA Preview, signed-in admin/merchant/customer acceptance and installed desktop/mobile PWA testing.
-- **PR #153 — MERGED** as `9e78f4942508f4f1369b7f67049280613857cc7b` (documentation only: `AGENTS.md`, `docs/DEVLOG.md`, `docs/ERROR_REGISTER.md`, `docs/LAUNCH_CHECKLIST.md`, `docs/SESSION_STATE.md`). It records the Production public-read policy P0 and the owner-approved private Hobby Preview exception.
-- **PR #157 — MERGED** as `0d674c9ffdd31a29c5deecad903af92059d0a1af` (documentation only: corrected the live QA schema/lineage state and refreshed branch/CI evidence).
-- **PR #159 — MERGED** as `c5e11055e3f04bc03bcb33a1818c33ec918b599a` (documentation only: expanded live QA effective table/function ACL findings).
-- **PR #161 — MERGED** as `e63324f98e076b0078e012b6ca2a1fcf96c276d2` (documentation only: current QA effective ACL inventory and PR #151 state).
-- **PR #163 — MERGED** as `f1addfd3d069b2875e865f22c563b56e2fceb627` (documentation only: live Production browser-role ACL evidence and release/session checkpoint).
-- **PR #160 — MERGED** as feature-branch sync commit `a677e4a6929161391773e93f8a2ba0af2f5072ab`; it merged current `develop` into PR #151's feature branch only.
-- **PR #80** remains stale/non-mergeable; do not apply a lockfile that downgrades `jsdom` 31 → 25 or overwrites the current QA guard. **PRs #78, #66 and #65** are separate major-version dependency reviews; do not bulk-merge. **PR #72** remains Draft pending source review and isolated QA proof.
+- **PR #204 — Draft, homepage discovery scenes**: four-file clean integration based on current develop. Motion is one short vertical opacity/transform entrance with progressive view-timeline enhancement and a reduced-motion override. Exact-head CI is still running; no Vercel preview or device visual acceptance is available.
+- **PR #205 — Draft, logging/audit sanitization**: sixteen-file clean integration based on current develop. Sanitizes error payloads/metadata before storage and the admin-advisor context, bounds nested values, redacts generic and short bearer tokens, and makes persistence results explicit. Exact-head CI is still running. Direct audit_logs inserts remain outside the shared helper in admin studio, settings, reports, notifications, featured and subscriptions; tracked in issue #207. Do not describe audit coverage as complete.
+- **PR #206 — Draft, activity-detail experience**: twelve-file clean integration based on current develop, preserving the current EAH motion foundation and adding responsive/accessibility/motion regression tests. Exact-head CI is still running. Visual UAT remains NOT VERIFIED without a real preview/device review.
+- **PR #195 — Draft, private phone-HMAC RLS**: source migration/test only. No QA or Production migration was applied.
+- **PR #196 — Draft, durable health-check history**: source migration, safe summary persistence and /admin/health history only. Its SQL privacy test is included in the read-only coverage inventory. No database migration was applied.
+- **PR #198 — Draft, public table/default ACL hardening**: source migration/test only. No table or default privileges were changed on QA or Production.
+- Older PRs #194, #199 and #202 were closed as superseded by clean integrated replacements #205, #204 and #206 respectively. Their feature changes were carried forward; no work was merged by force.
 
-## QA database — schema exists, lineage and baseline NOT VERIFIED
+## Production database — current read-only evidence
 
-- Project `eah-qa`, ref `qtuiklyvlboazwcgyvoz`, is `ACTIVE_HEALTHY` on PostgreSQL 17.12.
-- A fresh read-only catalog query found a substantial EAH application schema in `public` and `private`; therefore the older statement that QA has no application schema is superseded. However, `supabase_migrations.schema_migrations` does not exist and Supabase `list_migrations` returns an empty list. The current source tree also lacks `web/supabase/qa-baseline/schema.sql`.
-- The canonical `web/supabase/qa-baseline/manifest.json` remains `NOT_READY`: migration/source inventories and hashes are empty/null, the remote disposable PostgreSQL 17 restore is `NOT_VERIFIED`, and the default ACL review is `NOT_VERIFIED`. The existing schema's origin and exact migration lineage are therefore unknown.
-- Aggregate-only counts returned zero for `businesses`, `profiles`, `offers`, `order_requests`, `chats`, `messages`, `business_reviews` and `business_media`. The eight public tables with RLS enabled and no policies (`ad_events`, `ad_slot_pricing`, `badge_catalog`, `loyalty_tiers`, `order_counters`, `rate_limits`, `standing_events`, `user_2fa`) also returned zero rows. These counts do not claim every QA relation is empty.
-- Current QA security checks report **5** public `SECURITY DEFINER` functions executable by `anon` and **43** executable by `authenticated`. The full read-only catalog inventory found 158 public functions (144 `SECURITY DEFINER`); all 144 currently have explicit but varying function-level `search_path` settings. Fifteen public functions are executable by `anon`, and 53 by `authenticated`; six `RETURNS trigger` functions are executable by both browser roles. These are inventory findings, not a basis for blanket revokes.
-- **Function defaults:** no global `pg_default_acl` row exists for postgres-created functions, so PostgreSQL's implicit global `EXECUTE TO PUBLIC` default remains for future functions. The explicit `public` schema row does not cancel it. The `storage` schema has explicit postgres-owned function defaults for `anon`, `authenticated` and `service_role`; do not modify Supabase-managed Storage defaults.
-- **Existing table ACLs:** among 85 public tables, `anon` has effective SELECT on 14, MAINTAIN on 75, and TRUNCATE/TRIGGER on 8; `authenticated` has SELECT on 44, INSERT on 29, UPDATE on 26, DELETE on 22, MAINTAIN on 77, and TRUNCATE/TRIGGER on 8. Row-operation counts remain subject to RLS; MAINTAIN/TRUNCATE/TRIGGER are separate table privileges. The eight tables with TRUNCATE/TRIGGER are listed in [issue #158](https://github.com/NExB7R/EAH/issues/158); all eight returned zero rows in aggregate-only checks. Six trigger-returning functions are executable by both browser roles; only one non-internal trigger exists among the eight affected tables (`user_2fa_touch` on `user_2fa`). No direct HTTP/PostgREST arbitrary-DDL path was demonstrated.
-- These remain unresolved least-privilege findings tracked by [issue #124](https://github.com/NExB7R/EAH/issues/124) and [issue #158](https://github.com/NExB7R/EAH/issues/158); no blanket revokes or live ACL changes are authorized.
-- The `private` schema exists and has `USAGE` for `anon` and `authenticated`; the `private.phone_search_hmac_keys` table has no direct browser-role table grants. The actual PostgREST exposed-schema configuration was not established by this read-only session, so do **not** claim that `private` is exposed or unexposed.
-- The live QA `public.businesses` catalog has `businesses_public_select` for `anon` only, requires published rows and excludes `demo-%`, `qa-test-%`, `eah-qa-test-%`; the authenticated `businesses_owner_select` and `businesses_admin_all` policies are also present. This matches the intended source policy shape but does not prove migration lineage. Production still has the broad policy under issue #128.
-- The live QA `public.start_chat(uuid,text)` definition contains the corrected `COALESCE(p_body, '')` expression from `efd32b1`, but the absent migration ledger means this single function match does not establish complete schema lineage.
-- Existing public-table ACLs require a separate per-object review: `ad_slot_pricing`, `area_requests`, `audit_events`, `customer_order_stats`, `order_reactions`, `phone_search_log`, `standing_events` and `user_2fa` all currently grant both `anon` and `authenticated` `TRUNCATE` and `TRIGGER` (plus `MAINTAIN`). Counts were zero for all eight at review time; no mutation was attempted. See [issue #158](https://github.com/NExB7R/EAH/issues/158).
-- Encrypted backup checksum/integrity was verified previously; remote disposable PostgreSQL 17 restore remains **NOT VERIFIED**. The extension inventory confirms `pgtap` **1.3.3** and `fuzzystrmatch` **1.2** are installed in `extensions`; the RLS/pgTAP test suites remain **NOT RUN**. This corrects the stale extension statement in the earlier read-only snapshot. Do not run migrations, ACL bootstrap, RLS tests that write fixtures, Auth/Storage operations or cleanup until the current QA schema is snapshotted, compared with a clean PG17 source-migration replay, and pinned in a complete baseline manifest.
-- The current session used project metadata, migration inventory, security checks and `SELECT`/catalog-only SQL. No QA or Production DDL/DML, grants, policy changes, migration writes, Auth/Storage writes or deployment changes occurred. Full evidence: [READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md).
+- Production project npmpiivmdksdirrumbmt is ACTIVE_HEALTHY. Supabase reports **114 recorded migrations**, latest version 20261227022707.
+- The historical P0 public-business read-policy mismatch is no longer visible in the current catalog check. The provider ledger includes restrict_direct_business_reads_to_public_anon as version 20261225022236; businesses_public_select is now SELECT TO anon only, requires published rows and excludes demo-%, qa-test-% and eah-qa-test-%. The separate authenticated owner/admin policies remain. RLS is enabled and direct table SELECT is not granted to anon or authenticated.
+- The P0 policy finding is therefore **not currently observed in Production**; do not continue reporting the old Dec 24/25 snapshot as current. Issue #128 remains open for broader migration reconciliation and QA/Production drift.
+- Five sensitive SECURITY DEFINER definitions still have different catalog hashes between QA and Production: review_promo_post, merchant_business_report, start_chat, accept_partner_invitation and reject_partner_invitation. A hash difference is not enough to choose a correct body; compare source, privileges, caller contracts and behavioral/concurrency requirements before any migration.
+- Public-table effective ACLs still include excess maintenance privileges: 85 public tables were found with RLS; anon has MAINTAIN on 75 and TRUNCATE/TRIGGER on 8; authenticated has MAINTAIN on 77 and TRUNCATE/TRIGGER on 8. These are least-privilege findings, not proof of an arbitrary PostgREST TRUNCATE exploit. PR #198 is source only; no revokes/default changes were applied.
+- Supabase Advisor has warnings involving 5 public SECURITY DEFINER functions executable by anon, 43 by authenticated, multiple policies and leaked-password protection being disabled. Treat each as an item for body/role/caller review; do not revoke EXECUTE or modify Auth settings in bulk.
 
-## Production database — preserve live user data
+## QA database — schema exists, migration lineage NOT VERIFIED
 
-- Project ref `npmpiivmdksdirrumbmt` is `ACTIVE_HEALTHY` on PostgreSQL 17.6. It contains real-user/business data and must never be used as QA.
-- Read-only migration ledger contains **104 applied migrations**, latest `20261111110948`; ten timestamped source migrations remain absent from the ledger. Reconcile on isolated QA first under [issue #128](https://github.com/NExB7R/EAH/issues/128). No Production migration or SQL was applied.
-- Current Supabase security-advisor response reports **5** `SECURITY DEFINER` functions executable by `anon`, **43** executable by `authenticated`, and leaked-password protection disabled. These are object-level review findings, not justification for blanket revokes; inspect signatures, bodies, callers and intended roles under [issues #20](https://github.com/NExB7R/EAH/issues/20) and [#124](https://github.com/NExB7R/EAH/issues/124). No setting/grant was changed.
+- QA project eah-qa, ref qtuiklyvlboazwcgyvoz, is ACTIVE_HEALTHY on PostgreSQL 17.12.
+- Read-only inventory found **85 public tables; all 85 have RLS enabled**. This corrects old descriptions that QA contains no application schema.
+- Supabase list_migrations returns **0 migrations**, supabase_migrations.schema_migrations is absent, and the checked-in manifest web/supabase/qa-baseline/manifest.json remains NOT_READY. Source provenance and reproducible migration lineage are unknown.
+- The remote disposable PostgreSQL 17 restore drill and default-ACL review remain NOT_VERIFIED. QA is not a clean/replayable baseline and must not receive migrations or destructive/replacement restores until lineage, backup and an isolated restore target are proven.
+- private.phone_search_hmac_keys remains a QA RLS review item. PR #195 is source only; it has not been applied.
+- RLS/pgTAP and live database-security jobs are deliberately **SKIPPED / NOT RUN**. Static source guards and offline SQL scanners are not live RLS, ACL, role-journey or restore verification.
+- Do not use Production for DB tests. Do not create synthetic Auth users, businesses, orders, fixtures or persisted test data to make the suite green.
 
-### P0 — Live public read-policy drift: 50 published QA/demo-named activities
+## Monitoring, logs and recovery
 
-A focused **read-only** Production catalog audit on 24 December confirmed a live access-control mismatch:
+- Existing /admin/health, runHealthChecks, scheduled admin health job, system_errors, audit_logs, audit_events and AdminAdvisor are foundations, not a complete independent operations center.
+- Health checks still lack a fully accepted durable history and independent heartbeat. PR #196 proposes a minimized append-only history table but remains Draft and no table has been created.
+- PR #205 proposes sanitization before error/audit persistence and before sending incident context to AI. Direct audit inserts remain an inventory/standardization gap under issue #207.
+- Existing encrypted QA database dump workflow does **not** constitute full Supabase recovery: it excludes managed Auth and Storage schemas and does not carry Storage object bytes. No end-to-end restore of DB + Auth + Storage + provider settings has been proven.
+- The recovery gate requires a schema-only capture, exact migration/source inventory, externally pinned manifest, isolated PostgreSQL 17 restore, explicit ACL evidence, and separate Auth/Storage recovery verification.
 
-- `public.businesses` contains **50 rows**; all 50 have slugs matching `qa-test-%`, `eah-qa-test-%` or `demo-%`, and all 50 currently have `is_published = true`. No names, UUIDs, owner details or row payloads were fetched.
-- RLS is enabled. However, `anon` has **column-level SELECT on 41 columns** (table-level `has_table_privilege(..., 'SELECT')` alone returned false and therefore was an incomplete check). The live permissive `businesses_public_select` policy currently targets `{anon,authenticated}` and its predicate is only `is_published = true`; it does not exclude the three synthetic/QA slug families. This makes the 50 published rows readable through the direct public table/Data API column-grant path.
-- Known public RPC paths are narrower: live `search_businesses` and follower-count helpers explicitly exclude these slug families / use the non-QA helper. This does **not** close the separate direct-table path.
-- The intended source migration `20261211120000_restrict_direct_business_reads_to_public_anon.sql` exists in `develop`; it changes the public policy to `TO anon` and adds all three slug exclusions. Production's migration ledger remains at 104 entries through `20261111110948`; this migration is among the ten source migrations missing from the ledger. The live policy confirms the hardening is not reflected in Production.
-- **Disposition:** confirmed P0 public-read policy drift and launch blocker. Validate this exact migration and all dependent reads on isolated QA after a verified restore/schema baseline and RLS/pgTAP. Only then consider a separately approved Production migration. Do not delete, unpublish, rename or otherwise modify these rows during this audit.
-- **No mutation occurred:** all queries were SELECT/catalog reads; no SQL/DDL/DML, grant, policy, migration, Vercel or deployment change was made.
+## Hosting and preview
 
-### P1 — Production browser-role table ACL over-grants (separate from P0 direct-read gap)
+- Vercel project eah is associated with the Hobby plan. Feature-branch deployment lookup returned no preview deployments in this review. Do not claim visual acceptance for #204/#206 or other UX work without a real preview or browser/device review.
+- No Vercel project settings, deployment targets, domains, DNS, billing or secrets were changed. Production deployment remains a separate owner-approved action.
 
-A focused **read-only** PostgreSQL catalog audit on 24 December found the same explicit table privilege pattern in Production as in QA:
-- Across 85 public tables, `anon` has effective SELECT on 14, MAINTAIN on 75 and TRUNCATE/TRIGGER on 8; `authenticated` has SELECT on 44, INSERT on 32, UPDATE on 28, DELETE on 22, MAINTAIN on 77 and TRUNCATE/TRIGGER on 8. Row-operation privileges remain subject to RLS; MAINTAIN/TRUNCATE/TRIGGER are separate table privileges.
-- Eight existing tables grant both browser roles TRUNCATE, TRIGGER and MAINTAIN: `ad_slot_pricing`, `area_requests`, `audit_events`, `customer_order_stats`, `order_reactions`, `phone_search_log`, `standing_events`, `user_2fa`. RLS is enabled on all eight. Aggregate counts were zero except `customer_order_stats`, which returned one row; no row payload or identifier was read.
-- The explicit ACLs are generally `anon=Dtm` and `authenticated=Dtm`; `area_requests` has additional authenticated SELECT/INSERT. The only non-internal trigger on the eight tables is `user_2fa_touch` on `user_2fa`. Six SECURITY INVOKER trigger-returning functions are executable by both browser roles.
-- The postgres-owned `public` default table ACL also grants MAINTAIN/TRIGGER/TRUNCATE to browser roles for future tables. Supabase-managed Storage defaults must not be changed. The implicit global PUBLIC EXECUTE default remains active for new postgres-created functions.
-- No PostgREST HTTP path for arbitrary DDL/TRUNCATE/maintenance was demonstrated. This is a confirmed database-level least-privilege misconfiguration, not a demonstrated HTTP exploit.
-- **Disposition:** separate high-priority blocker tracked in [issue #162](https://github.com/NExB7R/EAH). Keep Production frozen; no blanket revokes. Reconcile and prove the per-object repair on isolated QA/disposable PG17 first, then request separate exact approval for any Production ACL change. Preserve the one row in `customer_order_stats` and all other live data. Full evidence: [READ_ONLY_PRODUCTION_ACL_RECHECK_2026-12-24.md](./operations/READ_ONLY_PRODUCTION_ACL_RECHECK_2026-12-24.md).
+## Launch disposition
 
-## Vercel Preview — owner exception recorded; runtime gates still block deployment
+**Production launch remains NO-GO.** The code/CI layer has improved, but QA schema provenance/restore, five function-body differences, remaining ACL/Advisor review, direct audit-write inventory, complete recovery, visual/UAT role journeys and hosting/preview acceptance are not closed. Green application CI must not be presented as full launch readiness.
 
-- Vercel project `eah` is linked to `NExB7R/EAH`, team `eah-74a0`, plan **Hobby**, project `live=false`. SSO protection is enabled for deployment URLs except custom domains; password protection is disabled.
-- Latest recorded deployment is an **ERROR** on old `main` SHA `63e14b5c894db7842069074ba280361871960879`; it is not a READY deployment for current `main` or `develop`.
-- Preview has QA-scoped `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `EAH_QA_ALLOWED_PROJECT_REF`, but is missing a Preview-scoped `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`; the only service-role entry is Production-targeted. Values were not decrypted. Preview also has Cloudinary API credentials, Upstash REST credentials, Turnstile credentials and `OPENROUTER_API_KEY`; whether these point to resources isolated from Production is **NOT VERIFIED**. Confirm provider/resource isolation before any writes or synthetic test activity. Never copy or reuse Production credentials.
-- **Owner decision 2026-12-24:** private, SSO-protected, non-production Preview on Hobby is explicitly allowed for testing, with the owner accepting the risk that Vercel may pause it or request payment. This does not authorize public/commercial use, Production deployment, plan upgrade, billing or auto-recharge.
-- **No deployment is ready or authorized yet:** the owner accepts the narrow use of Hobby for private, SSO-protected, non-production Preview testing and accepts possible suspension/payment request; this removes Hobby-plan eligibility as a blocker for that private test only. QA still has no EAH schema, verified restore, ready manifest or passing RLS/pgTAP, Preview-only service-role provenance is missing, and Cloudinary/Upstash/Turnstile/OpenRouter resource isolation is unverified. `web/vercel.json` still sets `git.deploymentEnabled: false`; no deployment for the current stable `main` or current `develop` exists. Keep fail-closed guards and the existing SSO protection intact; do not create a known-failing deployment. See [issue #130](https://github.com/NExB7R/EAH); commercial Production eligibility remains [issue #93](https://github.com/NExB7R/EAH/issues/93).
+## Safety and operating invariants
 
-## Remaining security, storage and product gates
-
-- Vercel Functions default request body limit is 4.5 MB. PR #152 caps transient Whisper only; durable order attachments/comment images still need provider-neutral private signed direct upload under [issue #129](https://github.com/NExB7R/EAH/issues/129).
-- The last complete GitHub Actions artifact inventory recorded **734 unexpired** `codeql-sarif-*` files out of 737 total. Preserve the other three artifacts; cleanup is owner-scoped under [issue #134](https://github.com/NExB7R/EAH/issues/134). This session did not delete artifacts.
-- Seasonal home/admin integration remains open as [issue #126](https://github.com/NExB7R/EAH/issues/126). `web/app/page.tsx` is protected by `docs/SACRED.md`; do not edit until the owner gives explicit file-specific permission.
-- Long-lived branch protection is absent; owner action remains [issue #102](https://github.com/NExB7R/EAH/issues/102).
-- **Public marketing launch: NO-GO.** `SKIPPED`, `NOT RUN` and `NOT VERIFIED` are not passes.
-
-## Immediate next actions
-
-1. Finish exact-head CI for PR #151 (`82e1784`), then obtain independent security review when available; do not merge until protected QA Preview, role journeys and installed desktop/mobile PWA acceptance are completed.
-2. Freeze QA writes. Snapshot the existing schema, replay the complete source migrations on a separate disposable PostgreSQL 17 instance, and reconcile the difference before any QA DDL. Finish the function/default-ACL inventory in #124 and per-table TRUNCATE/TRIGGER audit in #158 without blanket revokes.
-3. Have the owner add a QA-project-only `SUPABASE_SERVICE_ROLE_KEY` to Vercel Preview through the dashboard and verify QA-only values plus isolation of Cloudinary/Upstash/Turnstile/OpenRouter; never paste or reuse Production secrets.
-4. Keep the private Hobby Preview exception limited to SSO-protected tests. Do not deploy until QA restore/schema/ACL/RLS/pgTAP and per-deployment approval are satisfied; keep Git deployments locked.
-5. Close owner-side branch-protection and SARIF-artifact cleanup items; design direct media upload; obtain separate permission for `web/app/page.tsx`.
-6. Never promote branches, run Production deployments, alter secrets/billing/DNS, or write either database without the exact separate approvals and recovery evidence.
+- Read the current repository state and exact PR head before every source change; verify clean integration and changed-file scope.
+- No direct Production SQL/DDL/DML, Auth, Storage, ACL/RLS or data cleanup.
+- No QA migration or restore against the current QA project until baseline and isolated recovery evidence are independently verified.
+- No secret-value reads, prints, commits or browser exposure.
+- No automatic PR merge/deploy, DNS, billing, hosting or branch-protection changes without the specific owner decision.
+- Every high-impact change must have an exact-head CI record, source review, an explicit verification boundary and a documented rollback/recovery plan.
 
 ## 1. Product and working contract
 
