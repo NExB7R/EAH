@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const workflowPath = path.resolve(here, '../../.github/workflows/quality.yml');
+const matrixPath = path.resolve(here, '../../docs/operations/RLS_TEST_COVERAGE_MATRIX_2026-12-19.md');
 const BLOCKED_COMMAND =
   /\b(INSERT|UPDATE|DELETE|TRUNCATE|COPY|MERGE|CREATE|ALTER|DROP|GRANT|REVOKE|COMMENT|EXECUTE|CALL|DO|PREPARE|DEALLOCATE|DISCARD|COMMIT|VACUUM|REFRESH|REINDEX|CLUSTER|ANALYZE|LOAD|LOCK)\b/gi;
 const SIDE_EFFECT_FUNCTION =
@@ -176,36 +176,32 @@ export function scanSqlForMutations(source) {
   return violations;
 }
 
+export function getReadOnlyTestInventory(markdown) {
+  const heading = '## Selected read-only pgTAP files';
+  const start = markdown.indexOf(heading);
+  if (start < 0) throw new Error('The selected read-only SQL test section is missing from the coverage matrix.');
+  const contentStart = markdown.indexOf(String.fromCharCode(10), start) + 1;
+  const next = markdown.indexOf(String.fromCharCode(10) + '## ', contentStart);
+  const section = markdown.slice(contentStart, next < 0 ? undefined : next);
+  const selected = [...section.matchAll(/`([A-Za-z0-9._-]+\\.test\\.sql)`/g)].map((match) => match[1]);
+  if (selected.length !== 28 || new Set(selected).size !== selected.length) {
+    throw new Error('The coverage matrix must contain exactly 28 unique read-only pgTAP tests.');
+  }
+  return [...selected, 'rls-audit.sql'];
+}
+
 function main() {
-  const workflow = readFileSync(workflowPath, 'utf8');
-  const commandLine = workflow
-    .split(/\r?\n/)
-    .find((line) => line.includes('run: supabase test db '));
-
-  if (!commandLine) {
-    throw new Error('Could not find the RLS/pgTAP command in quality.yml');
-  }
-
-  const command = commandLine.slice(commandLine.indexOf('run: supabase test db ') + 'run: supabase test db '.length);
-  const fileNames = [...command.split('--db-url')[0].matchAll(/supabase\/tests\/([A-Za-z0-9._-]+\.sql)/g)]
-    .map((match) => match[1]);
-
-  if (workflow.includes('psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls-audit.sql')) {
-    fileNames.push('rls-audit.sql');
-  }
-
-  if (fileNames.length === 0) {
-    throw new Error('The RLS/pgTAP command contains no SQL test files');
-  }
-
+  const matrix = readFileSync(matrixPath, 'utf8');
+  const fileNames = getReadOnlyTestInventory(matrix);
   const violations = [];
+
   for (const file of fileNames) {
     const fullPath = path.resolve(here, '../supabase/tests', file);
     let source;
     try {
       source = readFileSync(fullPath, 'utf8');
     } catch {
-      violations.push({ file, line: 0, statement: 'listed test file does not exist' });
+      violations.push({ file, line: 0, statement: 'listed read-only SQL file does not exist' });
       continue;
     }
 
@@ -222,13 +218,13 @@ function main() {
   if (violations.length > 0) {
     for (const item of violations) {
       process.stderr.write(
-        `RLS test safety violation: ${item.file}:${item.line}: ${item.statement}\n`,
+        `RLS test safety violation: ${item.file}:${item.line}: ${item.statement}` + String.fromCharCode(10),
       );
     }
     process.exitCode = 1;
   } else {
     process.stdout.write(
-      `Verified ${fileNames.length} RLS/pgTAP files contain no detected SQL mutation, DDL, privilege, transaction, lock, or psql meta-commands.\n`,
+      'Verified ' + fileNames.length + ' SQL files from the read-only coverage matrix and rls-audit.sql contain no detected mutation, DDL, privilege, transaction, lock, or psql meta-commands.' + String.fromCharCode(10),
     );
   }
 }
