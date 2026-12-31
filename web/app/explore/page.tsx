@@ -258,51 +258,53 @@ export default async function ExplorePage({
           </section>
         )}
 
-        {phoneResult && phoneResult.ok && phoneResult.found && (
-          <PhoneResultCard result={phoneResult} />
-        )}
+        <div className={styles.resultsScene}>
+          {phoneResult && phoneResult.ok && phoneResult.found && (
+            <PhoneResultCard result={phoneResult} />
+          )}
 
-        {hasCategoryContext && categoryAds.length > 0 && businesses.length > 0 && (
-          <div className={styles.categoryAdWrap}>
-            <AdSlot ads={categoryAds} variant="banner" />
-          </div>
-        )}
+          {hasCategoryContext && categoryAds.length > 0 && businesses.length > 0 && (
+            <div className={styles.categoryAdWrap}>
+              <AdSlot ads={categoryAds} variant="banner" />
+            </div>
+          )}
 
-        {catalogueUnavailable ? (
-          <div className={styles.empty} role="alert">
-            <div className={styles.emptyIcon}>
-              <TargetIcon size={44} />
+          {catalogueUnavailable ? (
+            <div className={styles.empty} role="alert">
+              <div className={styles.emptyIcon}>
+                <TargetIcon size={44} />
+              </div>
+              <h2 className={styles.emptyTitle}>تعذّر تحميل الدليل</h2>
+              <p className={styles.emptyText}>
+                حصلت مشكلة مؤقتة أثناء تحميل الأنشطة. لم نعتبر الدليل فارغًا؛ جرّب إعادة التحميل أو
+                تواصل مع مركز المساعدة.
+              </p>
+              <Link href="/help" className={styles.emptyBtn}>
+                مركز المساعدة
+              </Link>
             </div>
-            <h2 className={styles.emptyTitle}>تعذّر تحميل الدليل</h2>
-            <p className={styles.emptyText}>
-              حصلت مشكلة مؤقتة أثناء تحميل الأنشطة. لم نعتبر الدليل فارغًا؛ جرّب إعادة التحميل أو
-              تواصل مع مركز المساعدة.
-            </p>
-            <Link href="/help" className={styles.emptyBtn}>
-              مركز المساعدة
-            </Link>
-          </div>
-        ) : businesses.length > 0 ? (
-          <LoadMoreGrid
-            businesses={businesses}
-            tone="purple"
-            pageSize={10}
-            qaPreview={preview.enabled}
-          />
-        ) : (
-          <div className={styles.empty}>
-            <div className={styles.emptyIcon}>
-              <TargetIcon size={44} />
+          ) : businesses.length > 0 ? (
+            <LoadMoreGrid
+              businesses={businesses}
+              tone="purple"
+              pageSize={10}
+              qaPreview={preview.enabled}
+            />
+          ) : (
+            <div className={styles.empty}>
+              <div className={styles.emptyIcon}>
+                <TargetIcon size={44} />
+              </div>
+              <h2 className={styles.emptyTitle}>مفيش نتائج</h2>
+              <p className={styles.emptyText}>
+                جرب فلتر تاني، أو شيل بعض الفلاتر — يمكن لقينا حاجة أحسن.
+              </p>
+              <Link href="/explore" className={styles.emptyBtn}>
+                اكتشف كل حاجة
+              </Link>
             </div>
-            <h2 className={styles.emptyTitle}>مفيش نتائج</h2>
-            <p className={styles.emptyText}>
-              جرب فلتر تاني، أو شيل بعض الفلاتر — يمكن لقينا حاجة أحسن.
-            </p>
-            <Link href="/explore" className={styles.emptyBtn}>
-              اكتشف كل حاجة
-            </Link>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </main>
   )

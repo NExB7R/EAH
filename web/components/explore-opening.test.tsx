@@ -37,6 +37,19 @@ describe('ExploreOpening', () => {
     expect(screen.queryByText('0')).not.toBeInTheDocument()
   })
 
+
+  it('shows a real zero when the catalogue was loaded successfully and has no matches', () => {
+    render(
+      <ExploreOpening contextLabel="اكتشف" resultCount={0}>
+        <div />
+      </ExploreOpening>,
+    )
+
+    expect(
+      screen.getByLabelText(`${new Intl.NumberFormat('ar-EG').format(0)} نتيجة ظاهرة`),
+    ).toBeInTheDocument()
+  })
+
   it('keeps its decorative route illustration out of the accessibility tree', () => {
     const { container } = render(
       <ExploreOpening contextLabel="اكتشف" resultCount={0}>

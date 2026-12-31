@@ -16,6 +16,7 @@ export default function ExploreOpening({
 }: Props) {
   const formattedCount =
     resultCount === null ? null : new Intl.NumberFormat('ar-EG').format(resultCount)
+  const hasContextLabel = contextLabel.trim().length > 0 && contextLabel !== 'اكتشف'
 
   return (
     <section className={styles.opening} aria-labelledby="explore-opening-title">
@@ -42,9 +43,7 @@ export default function ExploreOpening({
           </p>
 
           <div className={styles.meta}>
-            {contextLabel !== 'اكتشف' && (
-              <span className={styles.context}>{contextLabel}</span>
-            )}
+            {hasContextLabel && <span className={styles.context}>{contextLabel}</span>}
             <span
               className={styles.resultCount}
               aria-label={
