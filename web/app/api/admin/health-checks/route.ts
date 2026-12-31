@@ -55,6 +55,8 @@ export async function POST(request: Request) {
         ...result,
         recentRuns: history.items,
         historyAvailable: history.available,
+        latestScheduledAt: history.latestScheduledAt,
+        scheduledFreshness: history.scheduledFreshness,
       },
       { headers: responseHeaders },
     )
