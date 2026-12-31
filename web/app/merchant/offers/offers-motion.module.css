@@ -263,7 +263,13 @@
   .filteredEmptyScene::before {
     inset-block-start: 0;
     inset-inline: 16%;
-    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
     animation: offers-empty-marker 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 24%;
