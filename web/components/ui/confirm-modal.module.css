@@ -11,8 +11,6 @@
   justify-content: center;
   padding: 16px;
   background: rgba(7, 2, 13, 0.85);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   animation: fadeIn 200ms var(--ease-out);
 }
 
@@ -66,20 +64,32 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+}@media (hover: hover) and (pointer: fine) {
+.closeBtn:active {
+  transform: scale(0.96);
+}
+
+.closeBtn:focus-visible,
+.cancelBtn:focus-visible,
+.confirmBtn:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
 }
 
 .closeBtn:hover {
   background: rgba(168, 85, 247, 0.1);
   color: var(--text-primary);
 }
+}
+
 
 .closeBtn:disabled {
   opacity: 0.4;
@@ -132,7 +142,8 @@
   gap: 10px;
 }
 
-.cancelBtn {
+ .cancelBtn {
+  min-height: 44px;
   padding: 12px 16px;
   border-radius: var(--radius-12);
   background: transparent;
@@ -143,15 +154,17 @@
   font-weight: 800;
   cursor: pointer;
   transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .cancelBtn:hover:not(:disabled) {
   color: var(--text-primary);
   border-color: rgba(168, 85, 247, 0.45);
   background: var(--purple-2-06);
 }
+}
 
-.confirmBtn {
+
+ .confirmBtn {
+  min-height: 44px;
   padding: 12px 16px;
   border-radius: var(--radius-12);
   border: none;
@@ -176,10 +189,16 @@
 .confirm_default {
   background: linear-gradient(135deg, var(--purple-primary), var(--purple-neon));
   box-shadow: var(--glow-purple-sm);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .confirmBtn:hover:not(:disabled) {
   transform: translateY(-1px);
+}
+}
+
+
+.cancelBtn:active:not(:disabled),
+.confirmBtn:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .confirmBtn:disabled,
@@ -206,5 +225,11 @@
   .cancelBtn,
   .confirmBtn {
     transition: none;
+  }
+
+  .closeBtn:active,
+  .cancelBtn:active,
+  .confirmBtn:active {
+    transform: none;
   }
 }

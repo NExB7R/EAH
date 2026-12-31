@@ -167,4 +167,8 @@
   }
 }
 
-
+@media (prefers-reduced-motion: reduce) {
+  .viewAll {
+    transition: none;
+  }
+}
