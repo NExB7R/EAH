@@ -44,7 +44,6 @@ The 27 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 25. `order-request-customer-identity.test.sql`
 26. `user-badges-rpc-lockdown.test.sql`
 27. `system-health-runs-privacy.test.sql` — verifies private, append-only health history ACLs and RLS.
-27. `system-health-runs-privacy.test.sql` — يتحقق من RLS وامتيازات سجل فحوص الصحة دون إنشاء صفوف أو بيانات اختبار.
 
 The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
 
