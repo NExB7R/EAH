@@ -1,6 +1,6 @@
 import 'server-only'
 import { createServiceClient } from '@/lib/supabase/service'
-import { sanitizeLogMetadata } from '@/lib/logging/sanitize'
+import { logAudit } from '@/lib/logging/audit'
 
 const ALLOWED_ACTIONS = new Set([
   'profile.name_update',
@@ -21,14 +21,13 @@ export async function logUserEvent(input: Input): Promise<boolean> {
   if (!ALLOWED_ACTIONS.has(input.action)) return false
   try {
     const supabase = createServiceClient()
-    const { error } = await supabase.from('audit_logs').insert({
-      actor_user_id: input.userId,
+    return logAudit(supabase, {
+      actorUserId: input.userId,
       action: input.action,
-      entity_type: input.entityType ?? 'user',
-      entity_id: input.entityId ?? null,
-      metadata: sanitizeLogMetadata(input.metadata),
+      entityType: input.entityType ?? 'user',
+      entityId: input.entityId ?? null,
+      metadata: input.metadata,
     })
-    return !error
   } catch {
     // Audit failure must be observable to callers without leaking the exception.
     return false
