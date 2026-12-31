@@ -200,8 +200,8 @@ try {
   }
 
 
-  if (!/SELECT plan\\(117\\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
-    throw new Error('The 115-assertion catalog-only regression suite has an unexpected plan, order/media/ACL assertions, or transaction ending.');
+  if (!/SELECT plan\(117\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
+    throw new Error('The 117-assertion catalog-only regression suite has an unexpected plan, order/media/ACL assertions, or transaction ending.')
   }
 
   const orderMigration = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
