@@ -16,11 +16,9 @@ vi.mock('@/components/icons', () => ({
 }))
 
 vi.mock('./order-row', () => ({
-  default: ({
-    order,
-  }: {
-    order: { order_code: string; status: string }
-  }) => <article aria-label={`طلب رقم ${order.order_code}`}>{order.status}</article>,
+  default: ({ order }: { order: { order_code: string; status: string } }) => (
+    <article aria-label={`طلب رقم ${order.order_code}`}>{order.status}</article>
+  ),
 }))
 
 function makeOrder(orderCode: string, status: string) {

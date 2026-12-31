@@ -1,7 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { CheckCircleIcon, AlertIcon, PhoneIcon, WhatsAppIcon, ClockIcon, ShieldCheckIcon } from '@/components/icons'
+import {
+  CheckCircleIcon,
+  AlertIcon,
+  PhoneIcon,
+  WhatsAppIcon,
+  ClockIcon,
+  ShieldCheckIcon,
+} from '@/components/icons'
 import { updateOrderStatus } from './actions'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 import { getPreferredScrollBehavior } from '@/lib/utils/motion'
@@ -208,11 +215,19 @@ export default function OrderRow({ order, isHighlighted = false }: Props) {
             <span className={styles.buyerSignalNeutral}>طلب ضيف — لا يوجد حساب EAH مرتبط</span>
           ) : (
             <>
-              <span className={order.buyerPhoneVerified === true ? `${styles.buyerSignal} ${styles.buyerSignalVerified}` : `${styles.buyerSignal} ${styles.buyerSignalNeutral}`}>
+              <span
+                className={
+                  order.buyerPhoneVerified === true
+                    ? `${styles.buyerSignal} ${styles.buyerSignalVerified}`
+                    : `${styles.buyerSignal} ${styles.buyerSignalNeutral}`
+                }
+              >
                 {order.buyerPhoneVerified === true && <ShieldCheckIcon size={12} />}
                 {order.buyerPhoneVerified === null
                   ? 'تعذّر التحقق من حالة الهاتف مؤقتًا'
-                  : order.buyerPhoneVerified ? 'الهاتف موثّق' : 'الهاتف لم يتم توثيقه'}
+                  : order.buyerPhoneVerified
+                    ? 'الهاتف موثّق'
+                    : 'الهاتف لم يتم توثيقه'}
               </span>
               <span className={styles.buyerSignalNeutral}>
                 {order.buyerCompletedOrders === null

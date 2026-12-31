@@ -210,7 +210,13 @@
   white-space: nowrap;
   flex-shrink: 0;
   min-height: 44px;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -263,7 +269,13 @@
   white-space: nowrap;
   flex-shrink: 0;
   min-height: 44px;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -413,7 +425,6 @@
   background: rgba(85, 231, 209, 0.1);
   color: #55e7d1;
 }
-
 
 .rowDate {
   font-size: 0.7rem;
@@ -714,7 +725,6 @@
   }
 }
 
-
 /* Private, contextual buyer evidence shown only inside the seller's order list. */
 .buyerSignals {
   display: flex;
@@ -766,7 +776,6 @@
     min-height: 44px;
   }
 }
-
 
 /* Touch-safe order controls, legible status timing, and stable focus states. */
 @media (max-width: 640px) {

@@ -33,8 +33,14 @@ export default async function MerchantOrdersPage() {
   const isEnabled = !!settings?.orders_enabled
 
   return (
-    <div className={styles.page + ' ' + motionStyles.workspaceScene} data-eah-scene="merchant-order-workspace">
-      <header className={styles.header + ' ' + motionStyles.identityScene} data-eah-scene="merchant-orders-identity">
+    <div
+      className={styles.page + ' ' + motionStyles.workspaceScene}
+      data-eah-scene="merchant-order-workspace"
+    >
+      <header
+        className={styles.header + ' ' + motionStyles.identityScene}
+        data-eah-scene="merchant-orders-identity"
+      >
         <div className={styles.headerText}>
           <h1 className={styles.title}>الطلبات</h1>
           <p className={styles.subtitle}>
@@ -49,7 +55,11 @@ export default async function MerchantOrdersPage() {
       </header>
 
       {!isEnabled && (
-        <Link href="/merchant/orders/settings" className={styles.disabledBanner + ' ' + motionStyles.disabledScene} data-eah-scene="merchant-orders-disabled">
+        <Link
+          href="/merchant/orders/settings"
+          className={styles.disabledBanner + ' ' + motionStyles.disabledScene}
+          data-eah-scene="merchant-orders-disabled"
+        >
           <span className={styles.disabledDot} aria-hidden />
           <span className={styles.disabledText}>استلام الطلبات موقوف — لن تستقبل طلبات جديدة</span>
           <span className={styles.disabledArrow}>›</span>

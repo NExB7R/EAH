@@ -197,7 +197,13 @@
     inset-inline: 20%;
     height: 2px;
     border-radius: var(--radius-full);
-    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
     content: '';
     pointer-events: none;
     transform-origin: center;
