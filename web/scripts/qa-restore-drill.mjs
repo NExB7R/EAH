@@ -1091,6 +1091,13 @@ function applyApprovedSecurityMigrations(rawUrl, migrations = QA_SECURITY_DRILL_
 
 function runApprovedPgTapTests(rawUrl, tests = QA_SECURITY_DRILL_TESTS) {
   validateQaSecurityDrillPlan(QA_SECURITY_DRILL_MIGRATIONS, tests)
+  for (const relativePath of tests) {
+    const absolutePath = resolve(webDirectory, relativePath)
+    const stat = lstatSync(absolutePath)
+    if (!stat.isFile() || stat.isSymbolicLink()) {
+      throw new Error('An approved read-only pgTAP test is missing or is not a regular file: ' + relativePath)
+    }
+  }
   runPsql(rawUrl, [
     '--set=ON_ERROR_STOP=1',
     '--command',
