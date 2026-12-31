@@ -1,19 +1,19 @@
 # EAH — SQL test coverage and execution policy
 
 **Date:** 19 December 2026  
-**Total SQL files:** 35 (34 `.test.sql` files plus `rls-audit.sql`)  
+**Total SQL files:** 36 (35 `.test.sql` files plus `rls-audit.sql`)  
 **QA/production execution status:** database suite has not been run; only source/CI mutation-safety checks passed.
 
 ## Summary
 
 | Class | Count | Automatic CI | Policy |
 |---|---:|---|---|
-| Catalog/structural/read-only pgTAP | 26 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
+| Catalog/structural/read-only pgTAP | 27 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
 | Fixture/DML-writing or DML-attempting | 7 | Excluded | Legacy only; never execute under the no-test-data rule. |
 | Behavioral SECURITY DEFINER RPC calls | 1 | Deferred | Requires a separate function-body and side-effect review; do not execute yet. |
 | Standalone read-only RLS audit | 1 | Selected separately | Catalog/report query only. |
 
-The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) passed the 27-file mutation scan and the inventory guard verified the 34-file partition. This verifies source inventory only; the database job remains SKIPPED.
+The 27 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) passed the 27-file mutation scan and the inventory guard verified the 34-file partition. This verifies source inventory only; the database job remains SKIPPED.
 
 ## Selected read-only pgTAP files (27)
 
@@ -43,6 +43,7 @@ The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 24. `merchant-order-settings-rls.test.sql`
 25. `order-request-customer-identity.test.sql`
 26. `user-badges-rpc-lockdown.test.sql`
+27. `system-health-runs-privacy.test.sql` — verifies private, append-only health history ACLs and RLS.
 27. `system-health-runs-privacy.test.sql` — يتحقق من RLS وامتيازات سجل فحوص الصحة دون إنشاء صفوف أو بيانات اختبار.
 
 The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
