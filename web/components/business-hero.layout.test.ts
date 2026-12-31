@@ -25,9 +25,7 @@ describe('business detail hero layout contract', () => {
   })
 
   it('keeps the activity hook text-led and leaves motion optional', () => {
-    expect(HERO_CSS).toMatch(
-      /\.hook\s*\{[^}]*border-inline-start:\s*2px solid var\(--gold-line\);/,
-    )
+    expect(HERO_CSS).toMatch(/\.hook\s*\{[^}]*border-inline-start:\s*2px solid var\(--gold-line\);/)
     expect(HERO_CSS).toContain('@media (prefers-reduced-motion: reduce)')
     expect(HERO_CSS).not.toMatch(/animation\s*:/i)
   })
