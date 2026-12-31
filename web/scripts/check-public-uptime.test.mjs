@@ -12,6 +12,8 @@ test('builds only the fixed liveness URL from a public HTTPS origin', () => {
     'https://localhost',
     'https://127.0.0.1',
     'https://192.168.1.10',
+    'https://[::1]',
+    'https://[fc00::1]',
     'https://service.internal',
     '',
   ]) {
@@ -95,6 +97,19 @@ test('hides connection diagnostics from external monitor output', async () => {
     checkPublicAvailability({
       baseUrl: 'https://eah.example.com',
       fetchImpl: async () => { throw new Error('https://eah.example.com?token=secret') },
+    }),
+    /did not respond/,
+  )
+})
+
+test('aborts a stalled endpoint at the configured timeout without leaking the URL', async () => {
+  await assert.rejects(
+    checkPublicAvailability({
+      baseUrl: 'https://eah.example.com',
+      timeoutMs: 5,
+      fetchImpl: (_url, options) => new Promise((_resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(new Error('private request details')), { once: true })
+      }),
     }),
     /did not respond/,
   )
