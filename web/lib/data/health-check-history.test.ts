@@ -61,6 +61,23 @@ describe('health check history', () => {
     createServiceClientMock.mockReturnValue({ from: fromMock })
   })
 
+  it('stores only a validated commit revision and ignores untrusted revision strings', () => {
+    const originalVercel = process.env.VERCEL_GIT_COMMIT_SHA
+    const originalGitHub = process.env.GITHUB_SHA
+    try {
+      process.env.VERCEL_GIT_COMMIT_SHA = 'ABCDEF1234567890'
+      process.env.GITHUB_SHA = 'not-a-commit-or-secret'
+      expect(buildHealthCheckRunRecord(input).code_revision).toBe('abcdef1234567890')
+      process.env.VERCEL_GIT_COMMIT_SHA = 'token=secret-value'
+      expect(buildHealthCheckRunRecord(input).code_revision).toBeNull()
+    } finally {
+      if (originalVercel === undefined) delete process.env.VERCEL_GIT_COMMIT_SHA
+      else process.env.VERCEL_GIT_COMMIT_SHA = originalVercel
+      if (originalGitHub === undefined) delete process.env.GITHUB_SHA
+      else process.env.GITHUB_SHA = originalGitHub
+    }
+  })
+
   it('stores only allowlisted check identifiers and statuses, never messages or details', () => {
     const record = buildHealthCheckRunRecord(input)
 
