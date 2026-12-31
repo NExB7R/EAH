@@ -19,7 +19,7 @@ const requiredIntentOrder = [
   ['app/admin/studio/actions.ts', 'saveFeatureFlags', ".from('app_settings').upsert"],
   ['app/admin/studio/actions.ts', 'saveAppTexts', ".from('app_settings').upsert"],
   ['app/admin/settings/actions.ts', 'saveSettings', ".from('app_settings').upsert"],
-  ['app/admin/reports/actions.ts', 'updateReportStatus', ".from('reports')"],
+  ['app/admin/reports/actions.ts', 'updateReportStatus', '.update({'],
   ['app/admin/notifications/actions.ts', 'sendBroadcast', 'createBulkNotifications('],
   ['app/admin/featured/actions.ts', 'toggleFeatured', ".from('businesses').update"],
   ['app/admin/featured/actions.ts', 'togglePin', ".update({ featured_pin"],
