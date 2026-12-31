@@ -157,16 +157,23 @@ export default function ReviewsList({
               />
 
               {replyTo === r.id && (
-                <div className={styles.replyForm}>
+                <div className={styles.replyForm} aria-busy={replyLoading}>
                   <textarea
                     className={styles.replyTextarea}
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="اكتب ردك..."
+                    aria-label="رد على التقييم"
+                    aria-invalid={Boolean(replyError)}
+                    aria-describedby={replyError ? 'review-reply-error' : undefined}
                     rows={3}
                     maxLength={500}
                   />
-                  {replyError && <div className={styles.replyError}>{replyError}</div>}
+                  {replyError && (
+                    <div id="review-reply-error" className={styles.replyError} role="alert">
+                      {replyError}
+                    </div>
+                  )}
                   <div className={styles.replyActions}>
                     <button
                       type="button"
@@ -181,7 +188,7 @@ export default function ReviewsList({
                       onClick={() => submitReply(r.id)}
                       disabled={replyLoading || replyText.trim().length < 5}
                     >
-                      {replyLoading ? '...' : 'رد'}
+                      {replyLoading ? 'جارٍ الإرسال…' : 'رد'}
                     </button>
                   </div>
                 </div>
