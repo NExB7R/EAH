@@ -38,12 +38,14 @@ import { POST } from './route'
 
 const USER_ID = '11111111-1111-4111-8111-111111111111'
 
-function makeRequest(body: unknown = {
-  message: 'Image upload failed',
-  severity: 'critical',
-  stack: 'Error: upload failed',
-  path: '/account',
-}) {
+function makeRequest(
+  body: unknown = {
+    message: 'Image upload failed',
+    severity: 'critical',
+    stack: 'Error: upload failed',
+    path: '/account',
+  },
+) {
   return new Request('https://eah.test/api/log-error', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -102,11 +104,11 @@ describe('POST /api/log-error persistence acknowledgement', () => {
   })
 
   it('does not trust the browser-reported severity', async () => {
-    await POST(makeRequest({ message: 'Client supplied a critical severity', severity: 'critical' }))
-
-    expect(logErrorMock).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'medium' }),
+    await POST(
+      makeRequest({ message: 'Client supplied a critical severity', severity: 'critical' }),
     )
+
+    expect(logErrorMock).toHaveBeenCalledWith(expect.objectContaining({ severity: 'medium' }))
   })
 
   it('rejects an invalid payload without attempting persistence', async () => {

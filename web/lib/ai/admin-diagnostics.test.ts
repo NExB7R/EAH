@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildAdminAdvisorMessages, buildAdminAdvisorSnapshot, sanitizeAdminIncident } from './admin-diagnostics'
+import {
+  buildAdminAdvisorMessages,
+  buildAdminAdvisorSnapshot,
+  sanitizeAdminIncident,
+} from './admin-diagnostics'
 import type { HealthChecksResult } from '@/lib/data/health-checks'
 import type { HealthSummary } from '@/lib/data/health'
 
@@ -12,12 +16,19 @@ describe('admin diagnostics context', () => {
       warnCount: 1,
       errCount: 0,
       checks: [
-        { id: 'ok', label: 'قاعدة البيانات', status: 'ok', message: 'متصلة', details: 'private detail' },
+        {
+          id: 'ok',
+          label: 'قاعدة البيانات',
+          status: 'ok',
+          message: 'متصلة',
+          details: 'private detail',
+        },
         {
           id: 'warn',
           label: 'فحص آمن',
           status: 'warning',
-          message: 'يحتاج مراجعة token=private-token +201012345678 f18a2d4c-6b90-4e12-9a34-bc56d78e9012 https://internal.example/private',
+          message:
+            'يحتاج مراجعة token=private-token +201012345678 f18a2d4c-6b90-4e12-9a34-bc56d78e9012 https://internal.example/private',
           details: 'secret detail',
         },
       ],
@@ -25,7 +36,10 @@ describe('admin diagnostics context', () => {
     const summary: HealthSummary = {
       available: true,
       topPathsAvailable: true,
-      last24h: 3, last7d: 8, unresolved: 2, critical24h: 1,
+      last24h: 3,
+      last7d: 8,
+      unresolved: 2,
+      critical24h: 1,
       topPaths: [{ path: '/private-path', count: 4 }],
     }
 
@@ -43,7 +57,6 @@ describe('admin diagnostics context', () => {
     expect(safeFindings).not.toContain('https://internal.example')
   })
 
-
   it('preserves unavailable metrics instead of inventing zero counts for the advisor', () => {
     const health: HealthChecksResult = {
       timestamp: '2026-12-05T12:00:00.000Z',
@@ -51,7 +64,9 @@ describe('admin diagnostics context', () => {
       okCount: 0,
       warnCount: 1,
       errCount: 0,
-      checks: [{ id: 'database', label: 'قاعدة البيانات', status: 'warning', message: 'تعذر التحقق' }],
+      checks: [
+        { id: 'database', label: 'قاعدة البيانات', status: 'warning', message: 'تعذر التحقق' },
+      ],
     }
     const summary: HealthSummary = {
       available: false,
@@ -75,7 +90,12 @@ describe('admin diagnostics context', () => {
 
   it('limits the model to the fixed read-only diagnostic tool contract', () => {
     const health: HealthChecksResult = {
-      timestamp: '2026-12-05T12:00:00.000Z', totalChecks: 0, okCount: 0, warnCount: 0, errCount: 0, checks: [],
+      timestamp: '2026-12-05T12:00:00.000Z',
+      totalChecks: 0,
+      okCount: 0,
+      warnCount: 0,
+      errCount: 0,
+      checks: [],
     }
     const summary: HealthSummary = {
       available: true,
@@ -86,7 +106,10 @@ describe('admin diagnostics context', () => {
       critical24h: 0,
       topPaths: [],
     }
-    const messages = buildAdminAdvisorMessages(buildAdminAdvisorSnapshot(health, summary), 'حلل الحالة')
+    const messages = buildAdminAdvisorMessages(
+      buildAdminAdvisorSnapshot(health, summary),
+      'حلل الحالة',
+    )
     expect(messages).toHaveLength(2)
     expect(messages[0]?.content ?? '').toContain('refresh_health_checks')
     expect(messages[0]?.content ?? '').toContain('get_error_metrics')
@@ -104,7 +127,8 @@ describe('admin incident sanitization', () => {
     const incident = sanitizeAdminIncident({
       severity: 'critical',
       source: 'api',
-      message: 'Failed for test@example.invalid +201012345678 token=private-secret Bearer abc.def https://internal.example/path 10.0.0.8',
+      message:
+        'Failed for test@example.invalid +201012345678 token=private-secret Bearer abc.def https://internal.example/path 10.0.0.8',
       createdAt: '2026-12-05T12:00:00.000Z',
       resolved: false,
     })

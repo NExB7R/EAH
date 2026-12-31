@@ -72,10 +72,10 @@ export function sanitizeAdminIncident(input: {
   resolved: boolean
 }): SanitizedAdminIncident {
   const severity = ['low', 'medium', 'high', 'critical'].includes(input.severity)
-    ? input.severity as SanitizedAdminIncident['severity']
+    ? (input.severity as SanitizedAdminIncident['severity'])
     : 'medium'
   const source = ['server', 'api', 'cron', 'client'].includes(input.source)
-    ? input.source as SanitizedAdminIncident['source']
+    ? (input.source as SanitizedAdminIncident['source'])
     : 'unknown'
 
   const message = sanitizeAdvisorText(input.message, 500)
@@ -108,7 +108,11 @@ export function buildAdminAdvisorMessages(
     },
     {
       role: 'user',
-      content: JSON.stringify({ question: question.slice(0, 400), snapshot, incident: incident ?? null }),
+      content: JSON.stringify({
+        question: question.slice(0, 400),
+        snapshot,
+        incident: incident ?? null,
+      }),
     },
   ]
 }

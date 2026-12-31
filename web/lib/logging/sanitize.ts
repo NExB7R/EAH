@@ -83,7 +83,9 @@ export function sanitizeLogMetadata(
       if (Array.isArray(value)) {
         const lengthDescriptor = descriptors.length
         const length =
-          lengthDescriptor && 'value' in lengthDescriptor && typeof lengthDescriptor.value === 'number'
+          lengthDescriptor &&
+          'value' in lengthDescriptor &&
+          typeof lengthDescriptor.value === 'number'
             ? lengthDescriptor.value
             : 0
         const result: unknown[] = []
