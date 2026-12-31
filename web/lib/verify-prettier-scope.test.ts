@@ -93,6 +93,7 @@ function runPrettierStep(
     baseSha?: string
     beforeSha?: string
     headSha?: string
+    mergeSha?: string
   },
 ) {
   const script = extractChangedFilePrettierScript()
