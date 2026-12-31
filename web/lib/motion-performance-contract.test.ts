@@ -43,9 +43,24 @@ const MOTION_START = GLOBAL_MOTION_CSS.indexOf('EAH — Unified Motion System')
 const MOTION_CSS = GLOBAL_MOTION_CSS.slice(MOTION_START)
 
 describe('performance — motion and first paint contract', () => {
-  it('keeps the home hero first paint animation-free and preserves the approved logo spacing', () => {
-    expect(HOME_HERO_CSS).not.toMatch(/\banimation\s*:/i)
+  it('allows one short composited hero entrance and preserves reduced-motion and logo spacing', () => {
+    const declarations = [...HOME_HERO_CSS.matchAll(/animation\s*:\s*([^;]+);/gi)]
+      .map((match) => match[1]?.trim())
+
+    expect(declarations).toEqual(['eah-hero-arrive 280ms var(--ease-out) both'])
     expect(HOME_HERO_CSS).not.toContain('@keyframes eahHeroIn')
+    expect(HOME_HERO_CSS).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.content\s*\{\s*animation: eah-hero-arrive 280ms var\(--ease-out\) both;/,
+    )
+
+    const keyframesStart = HOME_HERO_CSS.indexOf('@keyframes eah-hero-arrive')
+    const keyframesEnd = HOME_HERO_CSS.indexOf('}', HOME_HERO_CSS.indexOf('to {', keyframesStart))
+    const keyframes = HOME_HERO_CSS.slice(keyframesStart, keyframesEnd + 1)
+
+    expect(keyframesStart).toBeGreaterThanOrEqual(0)
+    expect(keyframes).toMatch(/from \{\s*opacity: 0;\s*transform: translateY\(8px\);/)
+    expect(keyframes).toMatch(/to \{\s*opacity: 1;\s*transform: translateY\(0\);/)
+    expect(keyframes).not.toMatch(/\b(width|height|top|left|filter|box-shadow|backdrop-filter)\s*:/)
     expect(HOME_HERO_CSS).toContain('margin: 30px 0 30px;')
   })
 
