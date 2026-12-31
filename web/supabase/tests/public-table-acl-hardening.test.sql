@@ -2,7 +2,7 @@
 -- Every assertion is catalog-only. The enclosing transaction is rolled back.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(14);
+SELECT plan(15);
 
 SELECT ok(to_regclass('private.phone_search_hmac_keys') IS NOT NULL,
   'the private phone HMAC key table exists');
