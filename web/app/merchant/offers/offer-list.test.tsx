@@ -36,7 +36,10 @@ describe('merchant offer list', () => {
     vi.clearAllMocks()
     mocks.toggle.mockResolvedValue({ ok: true })
     mocks.remove.mockResolvedValue({ ok: true })
-    vi.stubGlobal('confirm', vi.fn(() => true))
+    vi.stubGlobal(
+      'confirm',
+      vi.fn(() => true),
+    )
   })
 
   it('exposes the selected filter and an announced result count', () => {

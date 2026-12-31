@@ -63,8 +63,8 @@ export default function OfferList({ offers }: Props) {
           !offer.is_published && !(offer.ends_at && new Date(offer.ends_at).getTime() < now),
       )
     } else if (filter === 'expired') {
-      result = result.filter(
-        (offer) => Boolean(offer.ends_at && new Date(offer.ends_at).getTime() < now),
+      result = result.filter((offer) =>
+        Boolean(offer.ends_at && new Date(offer.ends_at).getTime() < now),
       )
     }
 
@@ -271,9 +271,7 @@ export default function OfferList({ offers }: Props) {
         >
           <GiftIcon size={26} />
           <p>
-            {visible.length === 0
-              ? 'مفيش عروض لسه'
-              : 'مفيش عروض مطابقة للبحث أو الفلتر الحالي'}
+            {visible.length === 0 ? 'مفيش عروض لسه' : 'مفيش عروض مطابقة للبحث أو الفلتر الحالي'}
           </p>
           {visible.length > 0 && (
             <button
@@ -287,11 +285,12 @@ export default function OfferList({ offers }: Props) {
           )}
         </div>
       ) : (
-        <div className={styles.list + ' ' + motionStyles.offerQueueScene} data-eah-scene="offers-results">
+        <div
+          className={styles.list + ' ' + motionStyles.offerQueueScene}
+          data-eah-scene="offers-results"
+        >
           {filtered.map((offer) => {
-            const expired = offer.ends_at
-              ? new Date(offer.ends_at).getTime() < now
-              : false
+            const expired = offer.ends_at ? new Date(offer.ends_at).getTime() < now : false
             const endLabel = offer.ends_at
               ? new Date(offer.ends_at).toLocaleDateString('ar-EG', {
                   year: 'numeric',
@@ -299,11 +298,7 @@ export default function OfferList({ offers }: Props) {
                   day: 'numeric',
                 })
               : '—'
-            const statusLabel = expired
-              ? 'منتهي'
-              : offer.is_published
-                ? 'منشور'
-                : 'مسودة'
+            const statusLabel = expired ? 'منتهي' : offer.is_published ? 'منشور' : 'مسودة'
             const toggleDisabled = pending || (expired && !offer.is_published)
 
             return (
@@ -340,13 +335,15 @@ export default function OfferList({ offers }: Props) {
                       ينتهي: <time dateTime={offer.ends_at ?? undefined}>{endLabel}</time>
                     </span>
                     {offer.price != null && (
-                      <span>
-                        السعر: {Number(offer.price).toLocaleString('ar-EG')} ج.م
-                      </span>
+                      <span>السعر: {Number(offer.price).toLocaleString('ar-EG')} ج.م</span>
                     )}
                   </div>
                 </div>
-                <div className={styles.cardActions} role="group" aria-label={'إجراءات العرض ' + offer.title}>
+                <div
+                  className={styles.cardActions}
+                  role="group"
+                  aria-label={'إجراءات العرض ' + offer.title}
+                >
                   <button
                     type="button"
                     onClick={() => handleToggle(offer.id, offer.is_published)}
@@ -355,7 +352,9 @@ export default function OfferList({ offers }: Props) {
                     aria-label={
                       (offer.is_published ? 'إيقاف نشر العرض ' : 'نشر العرض ') + offer.title
                     }
-                    title={expired && !offer.is_published ? 'العرض منتهي ولا يمكن إعادة نشره' : undefined}
+                    title={
+                      expired && !offer.is_published ? 'العرض منتهي ولا يمكن إعادة نشره' : undefined
+                    }
                   >
                     {offer.is_published ? 'إيقاف النشر' : 'نشر العرض'}
                   </button>
