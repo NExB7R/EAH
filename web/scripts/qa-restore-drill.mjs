@@ -1095,11 +1095,6 @@ function runApprovedPgTapTests(rawUrl, tests = QA_SECURITY_DRILL_TESTS) {
       throw new Error('An approved read-only pgTAP test is missing or is not a regular file: ' + relativePath)
     }
   }
-  runPsql(rawUrl, [
-    '--set=ON_ERROR_STOP=1',
-    '--command',
-    'CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions',
-  ])
   const result = spawnSync('supabase', ['test', 'db', ...tests, '--db-url', rawUrl], {
     cwd: webDirectory,
     encoding: 'utf8',
