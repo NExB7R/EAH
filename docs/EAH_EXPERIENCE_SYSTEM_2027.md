@@ -110,7 +110,10 @@ Motion is functional choreography:
 - Press, select, expand, dismiss, save, filter, and navigate states respond immediately.
 - Sheets and dialogs communicate spatial continuity without trapping interaction.
 - Content reordering or updating must not cause surprise jumps.
-- Avoid section-by-section scroll reveals, endless shimmer, parallax, cursor-following effects, autoplay hero scenes, and continuous decorative movement.
+- Use purposeful, section-specific scroll choreography for selected major scenes when it strengthens the visitor's journey. Each scene may have its own restrained entrance or spatial cue; do not apply the same reveal to every card or repeat a generic fade/slide pattern everywhere.
+- Keep scroll motion CSS-first and progressive: use view/scroll timelines only behind feature detection, preserve a complete static-first fallback, and never hide content while waiting for an observer or JavaScript.
+- Limit scene motion to small `transform` and `opacity` changes. Keep motion interruptible, short (normally 220–320ms and never above the existing 400ms ceiling), and disabled or fully neutralized by `prefers-reduced-motion`.
+- Avoid endless shimmer, parallax, cursor-following effects, autoplay hero scenes, perpetual decorative movement, per-card scroll cascades, and simultaneous effects that distract from reading or consume low-end device resources.
 - Respect `prefers-reduced-motion`; provide a fully understandable static path.
 
 Detailed implementation constraints are in `.agents/skills/eah-motion-engineering/SKILL.md`.

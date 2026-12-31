@@ -18,7 +18,10 @@ Motion must make the platform feel precise and alive without spending user time,
 - Animate only `transform` and `opacity` for routine motion. Do not animate width, height, top/left, large shadows, filters, backdrop blur, or layout-heavy properties.
 - Typical response duration: 120–180ms. Surface transitions: 160–240ms. One-shot intro: 220–320ms. Do not exceed the existing 400ms brand ceiling.
 - Use a consistent easing curve from existing tokens. Motion must be interruptible and must never block input, navigation, data loading, or form submission.
-- Avoid large or cascading stagger sequences. Do not reveal every section on scroll. Never use infinite shimmer or perpetual decorative loops.
+- Avoid large or cascading stagger sequences and never animate every card or control independently on scroll.
+- Selected major page scenes may use distinct, restrained scroll-linked choreography when it communicates progression or orientation. Prefer CSS view/scroll timelines behind `@supports`; never add JS scroll listeners or an animation runtime for this.
+- Scroll scenes must remain static-first in unsupported browsers, must not start hidden, and must be completely understandable without motion. Keep each scene's movement subtle, use only `transform`/`opacity`, and stay within 220–320ms (never above the existing 400ms brand ceiling).
+- Use different movement only when it reflects the section's role; do not turn every section into the same fade/slide template. Never use infinite shimmer or perpetual decorative loops.
 - Hover styles belong only in `(hover: hover) and (pointer: fine)`. Touch devices need immediate active feedback without hover emulation.
 - Provide static, fully functional behavior under `prefers-reduced-motion: reduce`. Do not make content initially invisible while waiting for JavaScript or an observer.
 - Do not add persistent `will-change`; use it only after measured profiling demonstrates a need.
