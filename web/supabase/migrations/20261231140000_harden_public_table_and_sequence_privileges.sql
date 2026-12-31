@@ -40,10 +40,13 @@ BEGIN
       AND default_acl.defaclobjtype IN ('r', 'S')
       AND (
         expanded_acl.grantee = 0
-        OR expanded_acl.grantee IN (
-          'anon'::regrole,
-          'authenticated'::regrole,
-          'service_role'::regrole
+        OR (
+          expanded_acl.grantee <> 0
+          AND (
+            pg_catalog.pg_has_role('anon', expanded_acl.grantee, 'USAGE')
+            OR pg_catalog.pg_has_role('authenticated', expanded_acl.grantee, 'USAGE')
+            OR pg_catalog.pg_has_role('service_role', expanded_acl.grantee, 'USAGE')
+          )
         )
       )
   ) THEN
@@ -140,7 +143,7 @@ BEGIN
       'public_default_acl_verification_failed: postgres still grants future public table/sequence privileges to browser roles or PUBLIC.';
   END IF;
 
-  SELECT coalesce(array_agg(expanded_acl.privilege_type ORDER BY expanded_acl.privilege_type), ARRAY[]::text[])
+  SELECT coalesce(array_agg(DISTINCT expanded_acl.privilege_type ORDER BY expanded_acl.privilege_type), ARRAY[]::text[])
     INTO v_service_table_privileges
   FROM pg_catalog.pg_default_acl AS default_acl
   CROSS JOIN LATERAL pg_catalog.aclexplode(default_acl.defaclacl)
@@ -148,7 +151,11 @@ BEGIN
   WHERE default_acl.defaclrole = 'postgres'::regrole
     AND default_acl.defaclnamespace = 'public'::regnamespace
     AND default_acl.defaclobjtype = 'r'
-    AND expanded_acl.grantee = 'service_role'::regrole;
+    AND expanded_acl.grantee <> 0
+    AND (
+      expanded_acl.grantee = 'service_role'::regrole
+      OR pg_catalog.pg_has_role('service_role', expanded_acl.grantee, 'USAGE')
+    );
 
   IF v_service_table_privileges IS DISTINCT FROM ARRAY['DELETE', 'INSERT', 'SELECT', 'UPDATE']::text[] THEN
     RAISE EXCEPTION
@@ -156,7 +163,7 @@ BEGIN
       v_service_table_privileges;
   END IF;
 
-  SELECT coalesce(array_agg(expanded_acl.privilege_type ORDER BY expanded_acl.privilege_type), ARRAY[]::text[])
+  SELECT coalesce(array_agg(DISTINCT expanded_acl.privilege_type ORDER BY expanded_acl.privilege_type), ARRAY[]::text[])
     INTO v_service_sequence_privileges
   FROM pg_catalog.pg_default_acl AS default_acl
   CROSS JOIN LATERAL pg_catalog.aclexplode(default_acl.defaclacl)
@@ -164,7 +171,11 @@ BEGIN
   WHERE default_acl.defaclrole = 'postgres'::regrole
     AND default_acl.defaclnamespace = 'public'::regnamespace
     AND default_acl.defaclobjtype = 'S'
-    AND expanded_acl.grantee = 'service_role'::regrole;
+    AND expanded_acl.grantee <> 0
+    AND (
+      expanded_acl.grantee = 'service_role'::regrole
+      OR pg_catalog.pg_has_role('service_role', expanded_acl.grantee, 'USAGE')
+    );
 
   IF v_service_sequence_privileges IS DISTINCT FROM ARRAY['SELECT', 'UPDATE', 'USAGE']::text[] THEN
     RAISE EXCEPTION
