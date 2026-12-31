@@ -445,7 +445,7 @@ test('rejects the current NOT_READY QA manifest before any psql write', () => {
       called = true;
       return { status: 0, error: null, stdout: '' };
     },
-  }), /NOT_READY/);
+  }), /Direct hosted QA ACL mutation is disabled/);
   assert.equal(called, false);
 });
 
