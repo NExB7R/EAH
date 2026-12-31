@@ -337,7 +337,7 @@
 @supports (animation-timeline: view()) {
   .areaDirectory,
   .resultsScene {
-    animation: discovery-scene-settle 1s linear both;
+    animation: discovery-scene-settle 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 28%;
   }
