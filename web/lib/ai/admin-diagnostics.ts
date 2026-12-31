@@ -1,6 +1,17 @@
 import type { ChatMessage } from './providers'
 import type { HealthChecksResult } from '@/lib/data/health-checks'
 import type { HealthSummary } from '@/lib/data/health'
+import { redactLogText } from '@/lib/logging/sanitize'
+
+function sanitizeAdvisorText(value: string, maxLength: number): string {
+  return redactLogText(value, maxLength)
+    .replace(
+      /\\b(?:user|profile|business|owner|actor|customer|merchant|request|order)[_-]?id\\s*[:=]\\s*["']?[^,\\s;"']+/gi,
+      '[معرّف محجوب]',
+    )
+    .replace(/\\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\\b/gi, '[معرّف محجوب]')
+    .replace(/https?:\\/\\/[^\\s"'<>]+/gi, '[رابط محجوب]')
+}
 
 export type AdminAdvisorSnapshot = {
   checkedAt: string
@@ -38,9 +49,9 @@ export function buildAdminAdvisorSnapshot(
       .filter((check) => check.status === 'warning' || check.status === 'error')
       .slice(0, 12)
       .map((check) => ({
-        name: check.label.slice(0, 80),
+        name: sanitizeAdvisorText(check.label, 80),
         status: check.status === 'error' ? 'error' : 'warning',
-        message: check.message.slice(0, 180),
+        message: sanitizeAdvisorText(check.message, 180),
       })),
   }
 }
@@ -67,17 +78,7 @@ export function sanitizeAdminIncident(input: {
     ? input.source as SanitizedAdminIncident['source']
     : 'unknown'
 
-  const message = input.message
-    .replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [محجوب]')
-    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, '[رمز محجوب]')
-    .replace(/((?:api[_ -]?key|token|secret|password|authorization|cookie)\s*[:=]\s*)["']?[^\s"' ,;]+/gi, '$1[محجوب]')
-    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[بريد محجوب]')
-    .replace(/(?:\+?\d[\d\s().-]{8,}\d)/g, '[رقم محجوب]')
-    .replace(/\b(?:user|profile|business|owner|actor|customer|merchant|request|order)[_-]?id\s*[:=]\s*["']?[^,\s;"']+/gi, '[معرّف محجوب]')
-    .replace(/\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\b/gi, '[معرّف محجوب]')
-    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[عنوان شبكة محجوب]')
-    .replace(/https?:\/\/[^\s"'<>]+/gi, '[رابط محجوب]')
-    .slice(0, 500)
+  const message = sanitizeAdvisorText(input.message, 500)
 
   return {
     severity,
