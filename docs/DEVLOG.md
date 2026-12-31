@@ -1,3 +1,31 @@
+## 2026-12-30 — Activity detail interaction pass and CSS correction
+
+- Extended the UI foundation into the public activity-detail experience: quick-action touch targets, contact links, tab controls, and owner/preview links now meet a consistent touch baseline while keeping contact, WhatsApp, and in-app ordering as separate capabilities.
+- Preserved keyboard focus styles when separating pointer hover from touch interaction. Reduced-motion settings disable the new press/transition effects.
+- **Near miss caught before merge:** an initial source-only CSS transformation incorrectly joined selector text to generated `@media` blocks. It was detected during direct source inspection on the feature branch, before any merge or deployment. The affected stylesheets were regenerated from the clean `develop` source and re-committed with valid fine-pointer wrappers.
+- Corrective commits: `a9f2e23`, `fa33bf0`, `512358e`, and `24544bd`. Earlier malformed intermediate commits remain only in the open feature-branch history and are superseded by the corrective commits.
+- No deployed code, long-lived branch, live user data, DB/API contract, role, permission, secret, or hosting setting was changed.
+- Visual behavior still requires browser review; low-end device/frame-time measurements remain NOT VERIFIED.
+
+## 2026-12-30 — Shared role and discovery surfaces (continued UX foundation)
+
+- Extended the same feature branch across shared public page headers, activity section navigation, empty-state feedback, and dashboard statistic cards.
+- Applied fine-pointer-only hover affordances to the shared public/account/admin/activity-owner stylesheet families so touch users receive no sticky hover states.
+- Updated the activity-owner, admin and user-dashboard CSS families to use the same pointer-aware interaction contract while preserving their task layouts and existing server-side data/authorization.
+- Replaced hard-coded accent values in the shared account-style page header with the existing EAH design tokens; retained the approved palette.
+- Changed the shared empty-state entrance to a shorter one-shot transition; the existing reduced-motion override remains in force.
+- No page routes, business data, orders, roles, permissions, DB/API contracts, dependencies, secrets, or deployment settings were changed.
+- Current feature-branch review remains open. Visual/browser verification and low-end device measurements remain NOT VERIFIED until a safe browser evidence path is available.
+
+## 2026-12-30 — EAH 2027 experience and motion foundation (feature branch)
+
+- Created `feature/ux-cinematic-system-2027` from the observed `develop` head `4d581da75279d1f7b07e12cfe52b10e42d4216b7`; no long-lived branch was moved.
+- Added the owner-approved 2027 experience contract covering public discovery, activity details, user account, activity-owner workspace, administration, and first-visit UX.
+- Added project-local design direction, motion engineering, and UI quality skills under `.agents/skills/` and routed feature delivery to them.
+- First implementation slice: one-shot reduced-motion-aware public hero entrance, lighter pointer-only activity-card feedback, responsive featured-card density, and reduced non-semantic glow. Existing content/data/permissions and the approved palette remain unchanged.
+- No dependencies, database objects/data, Auth/Storage records, secrets, hosting settings, DNS, billing, or deployments were changed.
+- Automated CI and browser-level visual review are pending on the exact feature-branch SHA; low-end device performance remains unverified until a safe browser/device measurement is available.
+
 ## 2026-12-24 — Production browser-role table ACL audit (read-only)
 
 - Read-only effective privilege counts across 85 Production public tables: anon SELECT 14, MAINTAIN 75, TRUNCATE/TRIGGER 8; authenticated SELECT 44, INSERT 32, UPDATE 28, DELETE 22, MAINTAIN 77, TRUNCATE/TRIGGER 8. The same eight explicit ACL targets as QA are affected.
@@ -138,6 +166,15 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-31 — Fix false-green changed-file Prettier gate
+
+- Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.
+- Fixed path discovery with `git -C "$GITHUB_WORKSPACE"`, NUL-delimited path handling, relative paths for Prettier, fail-closed PR inputs and actionable formatting diffs.
+- Added an offline integration test that extracts and executes the real workflow script against a disposable temporary Git repository. It covers PR diff, push before/head range, workflow dispatch, names with spaces, Markdown exclusion and missing base SHA.
+- Fixed the regression test formatting using the actual Prettier diff, then resolved one intermediate duplicate-comma TypeScript typo before final validation.
+- PR #193 exact head `fbb9e54f010915c794071c542a7a068d996620d3`: Quality Gate **SUCCESS** (155 test files / 897 tests passed); changed-file Prettier explicitly checked `lib/verify-prettier-scope.test.ts` and passed; webpack, npm production audit, Knip, jscpd and offline QA guards passed. CodeQL, Invariants, Full Git History Secret Scan passed. Public UI Smoke **24/24 SUCCESS**.
+- Database companion and RLS/pgTAP remain **SKIPPED / NOT RUN**. No live database, synthetic QA data, secrets, Vercel settings, deployment, billing or DNS changes were made.
+- Remaining independent review is required before PR merge; the three long-lived branches remain unprotected.
 
 ## 2026-12-30 — Public activity detail interaction refinement
 
