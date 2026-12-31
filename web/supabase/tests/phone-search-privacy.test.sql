@@ -1,7 +1,7 @@
 -- Phone lookup must remain server-only and follow the approved reputation policy.
 BEGIN;
 
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT ok(
   to_regprocedure('public.search_customer_by_phone(text, uuid)') IS NOT NULL,
@@ -11,6 +11,19 @@ SELECT ok(
 SELECT ok(
   to_regprocedure('public.search_customer_by_phone(text)') IS NULL,
   'legacy authenticated phone search signature is removed'
+);
+
+SELECT ok(
+  (
+    SELECT owner_role.rolname = 'postgres'
+       AND function_row.prosecdef
+       AND function_row.proconfig @> ARRAY['search_path=pg_catalog, public']
+    FROM pg_catalog.pg_proc AS function_row
+    JOIN pg_catalog.pg_roles AS owner_role
+      ON owner_role.oid = function_row.proowner
+    WHERE function_row.oid = 'public.search_customer_by_phone(text, uuid)'::regprocedure
+  ),
+  'the phone-search SECURITY DEFINER function is owned by postgres and pins its search_path'
 );
 
 SELECT is(
