@@ -100,9 +100,13 @@
   }
 }
 
-/* Static-first: unsupported browsers show the complete page without animation. */
+/* The hero gets one short entrance; the remaining sections follow the user's scroll. */
+.hero {
+  animation: hero-scene-arrive 320ms var(--ease-out) both;
+}
+
+/* Static-first: unsupported browsers show the complete page without scroll-linked motion. */
 @supports (animation-timeline: view()) {
-  .hero,
   .nearby,
   .featured,
   .trending,
@@ -115,10 +119,6 @@
     animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0% cover 30%;
-  }
-
-  .hero {
-    animation-name: hero-scene-arrive;
   }
 
   .nearby {
