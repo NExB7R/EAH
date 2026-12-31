@@ -18,6 +18,9 @@ export async function GET(request: Request) {
 
   try {
     const health = await runScheduledHealthChecks()
+    if (!health.historySaved) {
+      throw new Error('Scheduled health run could not be persisted')
+    }
     const issues = health.checks.filter((check) => check.status !== 'ok')
 
     if (issues.length === 0) {
