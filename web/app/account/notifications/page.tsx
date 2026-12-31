@@ -8,6 +8,7 @@ import EmptyState from '@/components/empty-state'
 import PushToggle from '@/components/push-toggle'
 import { isFeatureEnabled } from '@/lib/features'
 import styles from './notifications.module.css'
+import motionStyles from '../engagement-motion.module.css'
 
 export default async function NotificationsPage() {
   const session = await getUserSession()
@@ -23,29 +24,39 @@ export default async function NotificationsPage() {
 
   return (
     <div>
-      <AccountPageHeader
-        title="الإشعارات"
-        description={`عدد الإشعارات: ${notificationCountLabel} · غير المقروء: ${unreadCountLabel}`}
-      />
+      <div className={motionStyles.notificationsIdentityScene} data-eah-scene="notifications-identity">
+        <AccountPageHeader
+          title="الإشعارات"
+          description={`عدد الإشعارات: ${notificationCountLabel} · غير المقروء: ${unreadCountLabel}`}
+        />
+      </div>
 
       {pushOn && (
-        <div className={styles.pushToggleWrap}>
+        <div
+          className={styles.pushToggleWrap + ' ' + motionStyles.pushPreferenceScene}
+          data-eah-scene="notifications-preferences"
+        >
           <PushToggle />
         </div>
       )}
 
       {notifications.length === 0 ? (
-        <EmptyState
-          Icon={BellIcon}
-          title="مفيش إشعارات لسه"
-          description={
-            session.role === 'merchant'
-              ? 'أول ما يوصلك طلب جديد من المستخدم، هتلاقي إشعار هنا'
-              : 'تابع نشاط أو تفاعل، وهتلاقي إشعاراته هنا'
-          }
-        />
+        <div className={motionStyles.emptyScene} data-eah-scene="notifications-empty">
+          <EmptyState
+            Icon={BellIcon}
+            title="مفيش إشعارات لسه"
+            description={
+              session.role === 'merchant'
+                ? 'أول ما يوصلك طلب جديد من المستخدم، هتلاقي إشعار هنا'
+                : 'تابع نشاط أو تفاعل، وهتلاقي إشعاراته هنا'
+            }
+          />
+        </div>
       ) : (
-        <ul className={styles.list}>
+        <ul
+          className={styles.list + ' ' + motionStyles.notificationQueueScene}
+          data-eah-scene="notifications-queue"
+        >
           {notifications.map((n) => {
             const notificationDate = new Date(n.created_at)
             const date = notificationDate.toLocaleDateString('ar-EG', {
