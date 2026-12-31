@@ -6,11 +6,11 @@
 - **Confirmed root cause:** the new scroll-linked effects exceeded the EAH motion-performance contract's 400ms ceiling. This was a source-contract violation caught by regression coverage, not an observed browser rendering failure.
 - **Correction:** discovery and homepage scroll-scene durations were reduced to 320ms. The homepage hero uses a separate one-shot 320ms entrance; the section choreography remains scroll-linked where supported.
 - **Additional transient source defect:** an earlier intermediate discovery commit escaped a JSX template expression literally and failed TypeScript. It was corrected to an explicit string concatenation before the latest CI run.
-- **Latest verification at the time of recording:** discovery head `558c264ec707ae563b11edeed8badfaab0814f1d` had TypeScript, ESLint, Prettier, Stylelint, CodeQL, Invariants and full-history secret scan SUCCESS; webpack build/unit-test completion and public UI smoke remained in progress. Homepage head `3e9f05d1aad0f40f9156acfa1f6dadfccac7485f` had TypeScript, Invariants and full-history secret scan SUCCESS; remaining CI was still in progress.
+- **Latest exact-head verification:** discovery head `558c264ec707ae563b11edeed8badfaab0814f1d` passed Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke. Homepage head `3e9f05d1aad0f40f9156acfa1f6dadfccac7485f` also passed all five checks. The original 1000ms animation and transient JSX syntax defects were corrected before these passes.
 - **Remaining acceptance:** require exact-head Quality Gate and Public UI Smoke completion; then review real browser layouts at 320/360/390/430/768/1024/1440px, RTL, touch/fine pointer and reduced motion. Frame-time/low-end device evidence is NOT VERIFIED. No Vercel Preview was deployed.
 - **Safety:** no database, Auth, Storage, secret, hosting, billing, DNS, merge, branch promotion or Production operation occurred.
 
-**Status: source correction committed; final exact-head CI and visual/runtime acceptance OPEN.**
+**Status: FIXED IN SOURCE / EXACT-HEAD CI VERIFIED for discovery and homepage. Visual/runtime acceptance remains OPEN.**
 
 ---
 
