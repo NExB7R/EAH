@@ -141,7 +141,9 @@ export default function ModerationRow({ review: r }: Props) {
           aria-busy={pending}
           aria-labelledby="moderation-reject-title"
         >
-          <h4 id="moderation-reject-title" className={styles.modalTitle}>رفض التقييم</h4>
+          <h4 id="moderation-reject-title" className={styles.modalTitle}>
+            رفض التقييم
+          </h4>
           <textarea
             name="reason"
             required
@@ -202,7 +204,9 @@ export default function ModerationRow({ review: r }: Props) {
       )}
 
       <div className={styles.foot}>
-        <time className={styles.date} dateTime={r.created_at}>{date}</time>
+        <time className={styles.date} dateTime={r.created_at}>
+          {date}
+        </time>
         <div className={styles.actions} role="group" aria-label="إجراءات التقييم">
           <button
             type="button"

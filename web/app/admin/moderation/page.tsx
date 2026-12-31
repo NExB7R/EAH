@@ -40,7 +40,9 @@ async function getReviews(): Promise<ModerationReview[]> {
   const { data: profiles } = reviewerIds.length
     ? await supabase.from('profiles').select('id, display_name').in('id', reviewerIds)
     : { data: [] as { id: string; display_name: string | null }[] }
-  const reviewerNames = new Map((profiles ?? []).map((profile) => [profile.id, profile.display_name]))
+  const reviewerNames = new Map(
+    (profiles ?? []).map((profile) => [profile.id, profile.display_name]),
+  )
 
   return data.map((r) => {
     const b = r.business as unknown as

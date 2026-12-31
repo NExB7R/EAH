@@ -157,7 +157,13 @@
     inset-inline: 0;
     height: 2px;
     border-radius: var(--radius-full);
-    background: linear-gradient(90deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
     content: '';
     pointer-events: none;
     transform-origin: right center;
@@ -188,7 +194,13 @@
     inset-inline-start: 0;
     width: 2px;
     border-radius: var(--radius-full);
-    background: linear-gradient(180deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
     content: '';
     pointer-events: none;
     transform-origin: top center;
@@ -225,7 +237,13 @@
     inset-inline: 0;
     height: 2px;
     border-radius: var(--radius-full);
-    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
     content: '';
     pointer-events: none;
     transform-origin: right center;
@@ -247,7 +265,13 @@
   }
 
   .flaggedReviewsScene::before {
-    background: linear-gradient(180deg, transparent, var(--red-bright), var(--gold-light), transparent);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--red-bright),
+      var(--gold-light),
+      transparent
+    );
     animation: moderation-flagged-review-rail 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 28%;
@@ -281,7 +305,13 @@
   }
 
   .trustEventsScene::before {
-    background: linear-gradient(180deg, transparent, var(--gold-light), var(--purple-light), transparent);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
     animation: moderation-trust-events-rail 320ms linear both;
     animation-timeline: view();
     animation-range: entry 0% cover 28%;

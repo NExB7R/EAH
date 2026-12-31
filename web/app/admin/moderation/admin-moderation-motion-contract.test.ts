@@ -61,8 +61,8 @@ describe('admin moderation cinematic motion contract', () => {
   })
 
   it('keeps every motion duration within the 400ms EAH ceiling', () => {
-    const durations = [...CSS.matchAll(/animation(?:-duration)?:\s*[^;]*?(\d+)ms/g)].map(
-      (match) => Number(match[1]),
+    const durations = [...CSS.matchAll(/animation(?:-duration)?:\s*[^;]*?(\d+)ms/g)].map((match) =>
+      Number(match[1]),
     )
 
     expect(durations.length).toBeGreaterThan(0)
