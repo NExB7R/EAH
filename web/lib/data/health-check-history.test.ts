@@ -81,6 +81,15 @@ describe('health check history', () => {
     expect(JSON.stringify(record)).not.toContain('تعذر التحقق')
   })
 
+  it('keeps assistant-triggered diagnostic runs separate from button and cron runs', () => {
+    const record = buildHealthCheckRunRecord({
+      ...input,
+      source: 'assistant',
+    })
+
+    expect(record.source).toBe('assistant')
+  })
+
   it('derives run status from result counts, not a caller-supplied status', () => {
     const record = buildHealthCheckRunRecord({
       ...input,
