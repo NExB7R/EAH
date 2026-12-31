@@ -45,6 +45,7 @@ describe('scheduled health freshness', () => {
     ).toBe('stale')
     expect(getScheduledHealthFreshness(null, now)).toBe('never')
     expect(getScheduledHealthFreshness('not-a-date', now)).toBe('unavailable')
+    expect(getScheduledHealthFreshness('2027-01-02T12:00:00.000Z', now)).toBe('unavailable')
   })
 })
 
