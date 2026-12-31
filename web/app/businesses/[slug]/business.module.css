@@ -227,16 +227,6 @@
   }
 }
 
-}
-
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-}@media (hover: hover) and (pointer: fine) {
-}
-
-  min-height: 44px;
-
 /* Activity-detail scenes: identity first, actions next, depth, then related discovery. */
 .scene {
   position: relative;
