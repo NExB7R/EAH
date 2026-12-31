@@ -7,10 +7,13 @@ BEGIN;
 
 DO $preflight$
 BEGIN
-  IF current_user <> 'postgres'
+  IF NOT EXISTS (
+       SELECT 1 FROM pg_catalog.pg_roles
+       WHERE rolname = current_user AND rolsuper
+     )
      AND NOT pg_catalog.pg_has_role(current_user, 'postgres', 'MEMBER') THEN
     RAISE EXCEPTION
-      'public_acl_hardening_requires_postgres: run this migration as postgres or a member of postgres.';
+      'public_acl_hardening_requires_postgres_privileges: run as a superuser or member of postgres.';
   END IF;
 
   IF NOT EXISTS (
