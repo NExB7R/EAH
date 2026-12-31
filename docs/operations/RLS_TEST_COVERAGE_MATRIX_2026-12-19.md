@@ -46,7 +46,7 @@ The 28 selected pgTAP files are passed through `web/scripts/verify-rls-tests-rea
 27. `system-health-runs-privacy.test.sql` — asserts append-only, RLS-protected, data-minimized health run history.
 28. `public-table-acl-hardening.test.sql` — asserts least-privilege table/default ACLs for browser and service roles.
 
-The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
+The selected 28 tests are source-reviewed catalog/structural checks and do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The three new drill files assert the phone HMAC table boundary, data-minimized health-run history, and public table/default ACL hardening. Their paired migrations are applied only to the disposable restore target. The persistent QA baseline remains NOT_READY; the curated drill list is not a clean-install baseline.
 
 
 
@@ -87,7 +87,7 @@ These files have leading warnings in source and are excluded from the automatic 
 
 A successful CI scan proves only that the selected source files contain no detected DML/DDL/permission mutation commands. A successful run of these pgTAP tests would prove the asserted catalog predicates only. It does **not** prove row-level visibility across real identities, browser behavior, Storage, or complete Auth/RLS integration. Those remain **NOT VERIFIED** under the current no-fixture policy.
 
-The RLS workflow applies 46 curated schema/security patch files when enabled. That step is DDL and remains disabled until the dedicated QA project has a verified QA-only backup/restore, a canonical clean-install schema baseline, migration provenance, and explicit owner approval. Do not point it at the production EAH project.
+No CI workflow may apply the 46-file historical patch list to the persistent QA project. A schema-only restore drill is allowed only as a manually dispatched, source-read-only export followed by fixed, allow-listed migrations and read-only pgTAP checks on a disposable loopback PostgreSQL 17 target. The canonical clean-install baseline and full Auth/Storage recovery remain separate NOT_READY gates.
 
 
 ## QA execution policy correction — 31 December 2026
@@ -102,7 +102,7 @@ This change does not make the canonical QA baseline VERIFIED: the manifest remai
 
 The source scanner now masks SQL comments and literals, preserves line numbers, and checks forbidden statements throughout the SQL text rather than only at line starts. It detects DML/DDL/privilege changes, same-line statements, data-modifying CTEs, `SELECT INTO`, commit/locking operations, psql meta-commands, malformed lexical constructs, and selected sequence/notification/large-object/dblink side-effect functions. Eleven Node regression cases were added. This remains a conservative static guard, not a full PostgreSQL parser or a guarantee about arbitrary called functions.
 
-The RLS/pgTAP database job can run only through a manual `workflow_dispatch` on `main`, with four required boolean confirmations (all default false), the repository gate `EAH_RLS_TESTS_ENABLED=true`, and the `eah-qa-ddl` GitHub Environment. A normal push cannot run the migration sequence. Configure required reviewers on that environment before any approved DDL execution.
+**Historical policy, superseded on 31 December 2026:** the workflow at the time used a manual `workflow_dispatch`, confirmation inputs and an `eah-qa-ddl` environment. That live-DDL capability is no longer permitted. The `rls-tests` job and all remote `--apply-*` paths were removed from `quality.yml`; the old verifier apply helpers now fail closed. The current safe route is the separate manual schema-only drill described in the correction above, where migrations and pgTAP run only against a disposable local PostgreSQL target.
 
 The strengthened scanner/workflow and updated 87-assertion catalog source passed the Quality Gate on `43b5485` (`50528658700`). The database suite itself remains SKIPPED / NOT RUN; the catalog assertions have not been executed against a database.
 
