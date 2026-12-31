@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   findDirectAuditWrites,
   findMissingLifecycleCoverage,
+  findMissingIntentOrder,
   verifyAuditWriteBoundaries,
 } from './verify-audit-writes.mjs'
 
@@ -18,4 +19,8 @@ test('the centralized audit writer sanitizes metadata and reports persistence fa
   const result = verifyAuditWriteBoundaries()
   assert.equal(result.ok, true, JSON.stringify(result))
   assert.deepEqual(result.missingContracts, [])
+})
+
+test('requires an audit request event before each covered sensitive mutation', () => {
+  assert.deepEqual(findMissingIntentOrder(), [])
 })
