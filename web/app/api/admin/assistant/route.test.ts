@@ -117,7 +117,7 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
     expect(chatCompletionMock.mock.calls[0]?.[1]).toHaveLength(3)
     expect(chatCompletionMock.mock.calls[1]).toHaveLength(1)
     const finalMessages = chatCompletionMock.mock.calls[1]?.[0]
-    expect(finalMessages.some((message: { role: string }) => message.role === 'tool')).toBe(true)
+    expect(finalMessages?.some((message: { role: string }) => message.role === 'tool')).toBe(true)
   })
 
   it('rejects more than three tool calls before executing any tool', async () => {
