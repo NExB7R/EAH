@@ -101,6 +101,11 @@ BEGIN
         OR has_table_privilege('service_role', relation.oid, 'TRIGGER')
         OR has_table_privilege('service_role', relation.oid, 'TRUNCATE')
         OR has_table_privilege('service_role', relation.oid, 'REFERENCES')
+        -- REFERENCES can be granted at column scope; table ACL checks alone
+        -- do not prove those independent grants were removed.
+        OR has_any_column_privilege('anon', relation.oid, 'REFERENCES')
+        OR has_any_column_privilege('authenticated', relation.oid, 'REFERENCES')
+        OR has_any_column_privilege('service_role', relation.oid, 'REFERENCES')
       )
   ) THEN
     RAISE EXCEPTION
