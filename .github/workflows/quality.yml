@@ -29,27 +29,6 @@ on:
       - '!.gitignore'
       - '!web/scripts/ignore-vercel-build.sh'
   workflow_dispatch:
-    inputs:
-      confirm_qa_schema_changes:
-        description: "Approve applying the curated SQL schema/security migrations to the isolated EAH QA database only."
-        required: true
-        type: boolean
-        default: false
-      confirm_qa_backup_restore:
-        description: "Confirm a QA-only backup was created and a restore drill was verified."
-        required: true
-        type: boolean
-        default: false
-      confirm_qa_schema_baseline:
-        description: "Confirm the canonical clean-install QA schema baseline and migration provenance were reviewed."
-        required: true
-        type: boolean
-        default: false
-      confirm_qa_owner_approval:
-        description: "Confirm explicit owner approval for this exact QA DDL run."
-        required: true
-        type: boolean
-        default: false
 
 jobs:
   quality:
@@ -359,109 +338,20 @@ jobs:
 
           exit "$failed"
 
-  rls-tests:
-    name: RLS and pgTAP — isolated QA database only
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    if: >-
-      ${{ github.event_name == 'workflow_dispatch'
-        && github.ref == 'refs/heads/develop'
-        && inputs.confirm_qa_schema_changes == true
-        && inputs.confirm_qa_backup_restore == true
-        && inputs.confirm_qa_schema_baseline == true
-        && inputs.confirm_qa_owner_approval == true
-        && vars.EAH_RLS_TESTS_ENABLED == 'true' }}
-    environment:
-      name: eah-qa-ddl
-    defaults:
-      run:
-        working-directory: web
-    env:
-      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      EAH_QA_ALLOWED_PROJECT_REF: ${{ vars.EAH_QA_ALLOWED_PROJECT_REF }}
-      EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256: ${{ vars.EAH_QA_SCHEMA_BASELINE_MANIFEST_SHA256 }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Require the exact isolated QA database
-        id: database_guard
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -z "${SUPABASE_DB_URL:-}" ]]; then
-            echo "::error::EAH_RLS_TESTS_ENABLED is true, but SUPABASE_DB_URL is missing."
-            exit 1
-          fi
-
-          node scripts/verify-qa-db-target.mjs
-
-          echo "database_available=true" >> "$GITHUB_OUTPUT"
-
-      - name: Setup Supabase CLI
-        if: steps.database_guard.outputs.database_available == 'true'
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
-        with:
-          version: 2.122.0
-
-      - name: Setup PostgreSQL client
-        if: steps.database_guard.outputs.database_available == 'true'
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
-
-      - name: Apply pinned QA public table/sequence ACL baseline
-        if: steps.database_guard.outputs.database_available == 'true'
-        run: node scripts/verify-qa-schema-baseline.mjs --apply-default-acl
-
-      - name: Verify live QA default ACLs, canonical schema baseline and recovery evidence (read-only)
-        if: steps.database_guard.outputs.database_available == 'true'
-        run: node scripts/verify-qa-schema-baseline.mjs
-
-      - name: Apply canonical QA schema from the verified manifest
-        if: steps.database_guard.outputs.database_available == 'true'
-        run: node scripts/verify-qa-schema-baseline.mjs --apply-schema
-
-      - name: Apply pinned QA migrations from the verified manifest
-        if: steps.database_guard.outputs.database_available == 'true'
-        run: node scripts/verify-qa-schema-baseline.mjs --apply-migrations
-
-      - name: Enable pgTAP on test database
-        if: steps.database_guard.outputs.database_available == 'true'
-        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions"
-
-      - name: Run RLS and admin policy regression tests
-        if: steps.database_guard.outputs.database_available == 'true'
-        run: supabase test db supabase/tests/reputation-policy.test.sql supabase/tests/phone-search-privacy.test.sql supabase/tests/admin-policy-alignment.test.sql supabase/tests/legacy-ads-rls.test.sql supabase/tests/registered-interaction-auth.test.sql supabase/tests/comment-parent-integrity.test.sql supabase/tests/business-branch-primary.test.sql supabase/tests/business-owner-single-activity.test.sql supabase/tests/function-search-path.test.sql supabase/tests/can-interact-scope.test.sql supabase/tests/atomic-subscription-approval.test.sql supabase/tests/security-definer-rpc-boundaries.test.sql supabase/tests/security-definer-legacy-rpc-lockdown.test.sql supabase/tests/server-only-table-read-grants.test.sql supabase/tests/foreign-key-indexes.test.sql supabase/tests/standing-and-trigger-rpc-permissions.test.sql supabase/tests/public-child-privacy-boundaries.test.sql supabase/tests/public-discovery-rpc-boundaries.test.sql supabase/tests/security-boundary-catalog.test.sql supabase/tests/audit-phone-search-rls-initplan.test.sql supabase/tests/business-owner-trial-trigger-removal.test.sql supabase/tests/business-type-rejection-status.test.sql supabase/tests/home-footer-ad-pricing.test.sql supabase/tests/merchant-order-settings-rls.test.sql supabase/tests/order-request-customer-identity.test.sql supabase/tests/user-badges-rpc-lockdown.test.sql --db-url "$SUPABASE_DB_URL"
-
-      - name: RLS Audit (comprehensive)
-        if: steps.database_guard.outputs.database_available == 'true'
-        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls-audit.sql
-
   database-tests-not-configured:
     name: Database security tests NOT RUN — QA database not enabled
     runs-on: ubuntu-latest
-    if: >-
-      ${{ ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop'))
-        && !(github.event_name == 'workflow_dispatch'
-          && github.ref == 'refs/heads/develop'
-          && inputs.confirm_qa_schema_changes == true
-          && inputs.confirm_qa_backup_restore == true
-          && inputs.confirm_qa_schema_baseline == true
-          && inputs.confirm_qa_owner_approval == true
-          && vars.EAH_RLS_TESTS_ENABLED == 'true') }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
     steps:
       - name: Record explicit unverified status
         shell: bash
         run: |
-          echo "::notice::RLS/pgTAP were NOT RUN. This job does not represent a database security pass."
+          echo "::notice::RLS/pgTAP were NOT RUN automatically. The workflow cannot write to the existing QA or Production databases."
           {
             echo "## Database security tests: NOT RUN"
             echo
-            echo "- Automatic push-triggered schema changes are disabled. Only a manual dispatch on develop with all four explicit confirmations and `EAH_RLS_TESTS_ENABLED=true` can enter the QA DDL job."
+            echo "- No `rls-tests` job can apply schema, migrations, grants, extensions or data to the live QA project. The previous remote-DDL path has been removed."
             echo "- This is **NOT a pass**. Production data was not used."
             echo "- The `eah-qa-ddl` GitHub Environment must have required reviewers configured before any approved run."
-            echo "- Required configuration: `EAH_RLS_TESTS_ENABLED=true`, `EAH_QA_ALLOWED_PROJECT_REF`, the QA-only `SUPABASE_DB_URL` secret, verified QA backup/restore, and a canonical schema baseline."
+            echo "- To test the three reviewed security migrations, use the separate manual `qa-isolated-security-migration-drill.yml` workflow: it reads only a schema-only QA export and runs migrations/pgTAP on a disposable loopback PostgreSQL 17 container. It does not restore user rows or Auth/Storage records."
           } >> "$GITHUB_STEP_SUMMARY"
