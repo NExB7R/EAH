@@ -17,9 +17,33 @@ export type HealthCheckRunSummary = {
   error_count: number
 }
 
+export type ScheduledHealthFreshness = 'fresh' | 'stale' | 'never' | 'unavailable'
+
 export type HealthCheckHistoryResult =
-  | { available: true; items: HealthCheckRunSummary[] }
-  | { available: false; items: [] }
+  | {
+      available: true
+      items: HealthCheckRunSummary[]
+      latestScheduledAt: string | null
+      scheduledFreshness: ScheduledHealthFreshness
+    }
+  | {
+      available: false
+      items: []
+      latestScheduledAt: null
+      scheduledFreshness: 'unavailable'
+    }
+
+export const SCHEDULED_HEALTH_STALE_AFTER_MS = 26 * 60 * 60 * 1000
+
+export function getScheduledHealthFreshness(
+  latestScheduledAt: string | null,
+  now = Date.now(),
+): ScheduledHealthFreshness {
+  if (!latestScheduledAt) return 'never'
+  const timestamp = Date.parse(latestScheduledAt)
+  if (!Number.isFinite(timestamp)) return 'unavailable'
+  return now - timestamp > SCHEDULED_HEALTH_STALE_AFTER_MS ? 'stale' : 'fresh'
+}
 
 export type HealthCheckRunInput = {
   source: 'manual' | 'scheduled'
@@ -95,9 +119,43 @@ export async function getRecentHealthCheckRuns(limit = 8): Promise<HealthCheckHi
       .order('completed_at', { ascending: false })
       .limit(safeLimit)
 
-    if (error || !data) return { available: false, items: [] }
-    return { available: true, items: data as HealthCheckRunSummary[] }
+    if (error || !data) {
+      return {
+        available: false,
+        items: [],
+        latestScheduledAt: null,
+        scheduledFreshness: 'unavailable',
+      }
+    }
+
+    const { data: scheduled, error: scheduledError } = await service
+      .from('system_health_runs')
+      .select('completed_at')
+      .eq('source', 'scheduled')
+      .order('completed_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    if (scheduledError) {
+      return {
+        available: true,
+        items: data as HealthCheckRunSummary[],
+        latestScheduledAt: null,
+        scheduledFreshness: 'unavailable',
+      }
+    }
+
+    const latestScheduledAt = typeof scheduled?.completed_at === 'string'
+      ? scheduled.completed_at
+      : null
+
+    return {
+      available: true,
+      items: data as HealthCheckRunSummary[],
+      latestScheduledAt,
+      scheduledFreshness: getScheduledHealthFreshness(latestScheduledAt),
+    }
   } catch {
-    return { available: false, items: [] }
+    return { available: false, items: [], latestScheduledAt: null, scheduledFreshness: 'unavailable' }
   }
 }
