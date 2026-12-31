@@ -54,8 +54,7 @@ export async function POST(req: Request) {
     }
 
     const userAgent = (h.get('user-agent') ?? '').slice(0, 500)
-
-    await logError({
+    const stored = await logError({
       // Browser-reported severity is untrusted; client events cannot page the admin.
       severity: 'medium',
       source: 'client',
@@ -66,9 +65,17 @@ export async function POST(req: Request) {
       metadata: { userAgent },
     })
 
+    if (!stored) {
+      return NextResponse.json(
+        { ok: false, error: 'تعذر حفظ تقرير المشكلة. لم نسجّل نجاحًا غير مؤكد.' },
+        { status: 503, headers: { 'Retry-After': '60' } },
+      )
+    }
+
     return NextResponse.json({ ok: true })
-  } catch (error) {
-    console.error('[log-error] failed to store client error:', (error as Error).message)
+  } catch {
+    // Never echo an untrusted error message into provider runtime logs.
+    console.error('[log-error] failed to process client error report')
     return NextResponse.json({ ok: false, error: 'تعذر تسجيل الخطأ' }, { status: 500 })
   }
 }
