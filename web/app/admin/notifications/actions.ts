@@ -6,6 +6,7 @@ import { getUserIdsForAudience, type AudienceType } from '@/lib/data/admin'
 import { createBulkNotifications } from '@/lib/notifications/server'
 import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
+import { logAuditPhase } from '@/lib/logging/audit'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Notifications Actions
@@ -98,30 +99,42 @@ export async function sendBroadcast(formData: FormData): Promise<SendResult> {
     return { ok: false, error: 'مفيش مستخدمين في الفئة دي' }
   }
 
-  const res = await createBulkNotifications({
-    userIds,
-    type: 'announcement',
-    title: parsed.data.title,
-    body: parsed.data.body,
-    deepLink: parsed.data.deepLink || undefined,
-    push: parsed.data.push,
-    pushTag: 'admin-broadcast',
-  })
-
-  // audit log
-  await ctx.supabase.from('audit_logs').insert({
-    actor_user_id: ctx.userId,
+  const auditInput = {
+    actorUserId: ctx.userId,
     action: 'notifications.broadcast',
-    entity_type: 'notifications',
-    entity_id: null,
+    entityType: 'notifications',
     metadata: {
       audience: parsed.data.audience,
-      title: parsed.data.title,
-      inserted: res.inserted,
-      pushed: res.pushed,
       total_target: userIds.length,
+      push_enabled: parsed.data.push,
     },
-  })
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية الإرسال. لم يتم إرسال الإشعارات.' }
+  }
+
+  let res: Awaited<ReturnType<typeof createBulkNotifications>>
+  try {
+    res = await createBulkNotifications({
+      userIds,
+      type: 'announcement',
+      title: parsed.data.title,
+      body: parsed.data.body,
+      deepLink: parsed.data.deepLink || undefined,
+      push: parsed.data.push,
+      pushTag: 'admin-broadcast',
+    })
+  } catch {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر إكمال إرسال الإشعارات. راجع سجل الإدارة قبل إعادة المحاولة.' }
+  }
+
+  if (!(await logAuditPhase(ctx.supabase, {
+    ...auditInput,
+    metadata: { ...auditInput.metadata, inserted: res.inserted, pushed: res.pushed },
+  }, 'succeeded'))) {
+    console.error('[audit] notifications.broadcast completed but the outcome event could not be persisted')
+  }
 
   revalidatePath('/admin/notifications')
 
