@@ -1,3 +1,16 @@
+## UI-CSS-HOVER-WRAPPER-2026-12-30 — P3 — CLOSED BEFORE MERGE
+
+**Scope:** Feature branch `feature/ux-cinematic-system-2027` only; CSS Modules for shared page surfaces, dashboards, and activity detail.
+
+- **Symptom:** An initial source transformation generated malformed CSS around fine-pointer `@media` wrappers by concatenating the original selector prelude with the new media rule. The feature-branch source therefore contained invalid hover-rule syntax during intermediate commits.
+- **Detection:** Direct review of the exact raw CSS source on 30 December 2026 found selector text immediately adjacent to the generated `@media` statement. No successful CI result or deployment was claimed for that intermediate state.
+- **Root cause:** A custom string-based CSS transformation preserved the selector prelude twice instead of extracting comments and selectors separately. The approach was unsuitable for CSS rule transformation.
+- **Remediation:** Regenerated every affected stylesheet from the clean `develop` source, split hover and focus-visible selector groups, gated hover effects behind `(hover: hover) and (pointer: fine)`, and verified balanced braces and absence of the malformed selector/media pattern before committing corrections. Corrective commits: `a9f2e23`, `fa33bf0`, `512358e`, `24544bd`.
+- **Impact:** No merge to `develop`, no deployment, no live user exposure, no database/API/data/authorization change.
+- **Prevention:** Do not transform CSS with string concatenation unless selectors are parsed as rules. Inspect exact generated CSS and require Stylelint/Quality Gate on the final SHA before review acceptance.
+
+**Status: CLOSED — source corrected on feature branch. CI and browser validation remain pending; this closure does not claim UI runtime acceptance.**
+
 ## PROD-PUBLIC-BUSINESS-READ-POLICY-DRIFT-2026-12-24 — P0 — CONFIRMED LIVE ACCESS-CONTROL GAP / NO MUTATION
 
 **Scope:** Production `npmpiivmdksdirrumbmt`, `public.businesses`, anon Data API and QA/demo-named published activities. This is a catalog/access-policy finding, not a claim that private user fields were retrieved.
@@ -2811,3 +2824,19 @@ The owner approved preparation of a GitHub-hosted, manual-only encrypted backup.
 - **Prevention:** keep the static verifier's branch expectation synchronized with the workflow's manual QA dispatch condition; retain all four confirmations, the dedicated `eah-qa-ddl` environment and the repository-level disabled-by-default gate.
 
 **Status: CLOSED — source/CI verified. Database/RLS runtime remains NOT VERIFIED.**
+
+## CI-PRETTIER-CHANGED-FILES-SCOPE-2026-12-31 — P2 — CLOSED IN SOURCE / EXACT-HEAD CI VERIFIED
+
+**Scope:** `.github/workflows/quality.yml`, changed-file formatting gate. **Observed:** 31 December 2026. **Affected prior source checkpoint:** PR #190 head `f40892248fda8901dad498b83ba0aabc911caabf`.
+
+- **Symptom:** the Quality Gate reported a successful changed-file Prettier step while printing “No changed TypeScript, CSS, JSON or MJS files require Prettier”, even though the pull request changed files under `web/`. This was a false pass: the edited application files were not being checked.
+- **Root cause:** the quality job already uses `working-directory: web`, while its Git pathspec also began with `web/`. Git therefore searched the nested `web/web/` path and returned an empty changed-file set.
+- **Fix:** the workflow now invokes Git with `git -C "$GITHUB_WORKSPACE"`, writes NUL-delimited changed paths to a temporary file, parses paths safely (including spaces), strips the repository-root `web/` prefix before calling Prettier from the web directory, and fails closed if required repository/PR context is missing. If Prettier fails, the step emits a focused diff for each changed file.
+- **Regression coverage:** `web/lib/verify-prettier-scope.test.ts` executes the actual extracted shell script against a temporary Git repository. It covers PR three-dot diff, push before/head range, manual-dispatch fallback, whitespace in file names, Markdown/out-of-scope exclusion, and missing PR base SHA. The temporary repository and mock `npx` are created under the test runner's temp directory and removed by test cleanup; no EAH database or persisted fixture is used.
+- **Exact-head verification:** PR #193 head `fbb9e54f010915c794071c542a7a068d996620d3`. Quality Gate **SUCCESS** — 155 test files / 897 tests passed. The Prettier step explicitly listed `lib/verify-prettier-scope.test.ts` and reported “All matched files use Prettier code style!”. TypeScript, ESLint, Stylelint, webpack build, QA offline guards, read-only SQL/RLS source scanners, production npm audit, Knip, jscpd and final quality report all passed. CodeQL, Invariants, Full Git History Secret Scan also **SUCCESS**. Public UI Smoke (no database) **24/24 SUCCESS**.
+- **Remaining observations:** repository-wide Prettier informational backlog measured at 449 files. The configured production dependency audit passed but reported five moderate production advisories; the full development-tree audit is informational and reported seven findings (six moderate, one high). These are separate dependency-maintenance items, not failures of the changed-file Prettier gate.
+- **Verification boundary:** QA RLS/pgTAP and database-security companion remain **SKIPPED / NOT RUN** because the QA restore and canonical schema baseline are not verified. Public UI Smoke uses a closed local Supabase port and placeholder values; it does not test authenticated roles, live RLS, or installed-device PWA behaviour.
+- **Safety:** workflow/test-only change. No application runtime feature, SQL/migration, database rows, Auth/Storage, secrets, Vercel configuration/deployment, billing, DNS or branch-protection settings changed. No test accounts or persisted EAH data were created.
+- **Prevention:** keep the temporary-Git integration test in the unit suite; changed-file Prettier must list at least the touched source/test file whenever such a file changes. Never treat a successful empty file set as a passing formatting check.
+
+**Status: CLOSED — exact-head source CI verified. PR #193 remains Draft pending independent review and owner approval.**

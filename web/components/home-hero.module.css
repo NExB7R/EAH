@@ -350,3 +350,22 @@
     flex-basis: 44px;
   }
 }
+
+/* One restrained opening beat: reveal the complete hero as a single scene. */
+@keyframes eah-hero-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .content {
+    animation: eah-hero-arrive 280ms var(--ease-out) both;
+  }
+}

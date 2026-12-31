@@ -26,12 +26,17 @@
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease),
     box-shadow var(--motion-fast) var(--ease);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .action:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: var(--purple-light);
   background: var(--purple-soft);
+}
+}
+
+
+.action:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .action:focus-visible {
@@ -55,13 +60,14 @@
   color: var(--text-primary);
   background: var(--purple-primary);
   box-shadow: var(--glow-purple-sm);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .action.primary:hover:not(:disabled) {
   border-color: var(--gold-light);
   background: var(--purple-neon);
   box-shadow: var(--glow-purple-md);
 }
+}
+
 
 .actionIcon {
   display: inline-flex;
@@ -112,8 +118,7 @@
 .share .actionIcon {
   color: var(--purple-light);
   background: var(--purple-soft);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .whatsapp:hover:not(:disabled),
 .phone:hover:not(:disabled),
 .fav:hover:not(:disabled),
@@ -122,6 +127,8 @@
 .share:hover:not(:disabled) {
   border-color: var(--purple-light);
 }
+}
+
 
 .whatsapp.primary .actionIcon,
 .order.primary .actionIcon {
@@ -143,24 +150,26 @@
 .order .actionIcon {
   color: var(--purple-light);
   background: var(--purple-soft);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .order:hover:not(:disabled) {
   border-color: var(--purple-light);
   background: var(--purple-soft);
   box-shadow: none;
 }
+}
+
 
 .order.primary {
   border-color: var(--purple-light);
   background: var(--purple-primary);
   box-shadow: var(--glow-purple-sm);
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .order.primary:hover:not(:disabled) {
   background: var(--purple-neon);
   box-shadow: var(--glow-purple-md);
 }
+}
+
 
 .active {
   border-color: var(--gold-line);
@@ -245,11 +254,14 @@
   font-weight: 750;
   text-align: start;
   cursor: pointer;
-}
-
+}@media (hover: hover) and (pointer: fine) {
 .contactChoice:hover,
+.contactChoiceClose:hover {
+  border-color: var(--purple-light);
+  background: var(--purple-soft);
+}
+}
 .contactChoice:focus-visible,
-.contactChoiceClose:hover,
 .contactChoiceClose:focus-visible {
   border-color: var(--purple-light);
   background: var(--purple-soft);
@@ -358,11 +370,12 @@
   .action,
   .actionIcon {
     transition: none;
-  }
-
-  .action:hover:not(:disabled) {
+  }@media (hover: hover) and (pointer: fine) {
+.action:hover:not(:disabled) {
     transform: none;
   }
+}
+
 }
 
 /* Activity contact and engagement actions remain legible on 320–360px phones. */
