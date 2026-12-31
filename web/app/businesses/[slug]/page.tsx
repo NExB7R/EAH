@@ -218,46 +218,54 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         {detail.notice && <BusinessNotice notice={detail.notice} />}
 
         {/* ─── Hero ─── */}
-        <BusinessHero detail={detail} isOpen={isOpen} />
+        <div className={`${styles.scene} ${styles.identityScene}`} data-eah-scene="identity">
+          <BusinessHero detail={detail} isOpen={isOpen} />
+        </div>
 
         {/* ─── Quick Actions ─── */}
-        {!isQaPreview && <div className={styles.actionsWrap}>
-          <BusinessActions
-            businessId={business.id}
-            businessSlug={business.slug}
-            businessName={business.name}
-            shareUrl={SITE_URL + '/businesses/' + encodeURIComponent(business.slug)}
-            isLoggedIn={!!session}
-            ownerUserId={session?.userId ?? null}
-            isOpen={isOpen}
-            contactOptions={detail.contactOptions}
-            ordersEnabled={ordersEnabled}
-            isFavorite={isFavorite}
-            isFollowing={isFollowing}
-            menuImages={menuImages}
-            offers={offersList}
-          />
-        </div>}
+        {!isQaPreview && (
+          <div className={`${styles.scene} ${styles.quickActionsScene}`} data-eah-scene="quick-actions">
+            <div className={styles.actionsWrap}>
+              <BusinessActions
+                businessId={business.id}
+                businessSlug={business.slug}
+                businessName={business.name}
+                shareUrl={SITE_URL + '/businesses/' + encodeURIComponent(business.slug)}
+                isLoggedIn={!!session}
+                ownerUserId={session?.userId ?? null}
+                isOpen={isOpen}
+                contactOptions={detail.contactOptions}
+                ordersEnabled={ordersEnabled}
+                isFavorite={isFavorite}
+                isFollowing={isFollowing}
+                menuImages={menuImages}
+                offers={offersList}
+              />
+            </div>
+          </div>
+        )}
 
         {/* ─── Tabs ─── */}
-        <div className={styles.tabsWrap}>
-          <BusinessTabs
-            key={`${business.id}:${flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}`}
-            initialTab={flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}
-            canReview={canReview && !isQaPreview}
-            detail={detail}
-            reviews={reviews}
-            reviewStats={reviewStats}
-            isLoggedIn={isLoggedIn}
-            hasReviewed={hasReviewed}
-            isOwner={isOwner}
-            reviewsEnabled={flags.reviews_enabled && !isQaPreview}
-            comments={isQaPreview ? [] : comments}
-            currentUserId={isQaPreview ? null : (session?.userId ?? null)}
-            followingRootIds={followingRootIds}
-            offers={offers}
-            qaPreview={isQaPreview}
-          />
+        <div className={`${styles.scene} ${styles.detailsScene}`} data-eah-scene="activity-details">
+          <div className={styles.tabsWrap}>
+            <BusinessTabs
+              key={`${business.id}:${flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}`}
+              initialTab={flags.reviews_enabled && shouldOpenReviews ? 'reviews' : 'info'}
+              canReview={canReview && !isQaPreview}
+              detail={detail}
+              reviews={reviews}
+              reviewStats={reviewStats}
+              isLoggedIn={isLoggedIn}
+              hasReviewed={hasReviewed}
+              isOwner={isOwner}
+              reviewsEnabled={flags.reviews_enabled && !isQaPreview}
+              comments={isQaPreview ? [] : comments}
+              currentUserId={isQaPreview ? null : (session?.userId ?? null)}
+              followingRootIds={followingRootIds}
+              offers={offers}
+              qaPreview={isQaPreview}
+            />
+          </div>
         </div>
 
         {isQaPreview && (
@@ -272,7 +280,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
         {/* ─── Similar ─── */}
         {seededSimilar.length > 0 && (
-          <section className={styles.similar}>
+          <section className={`${styles.similar} ${styles.similarScene}`} data-eah-scene="similar">
             <header className={styles.similarHeader}>
               <div className={styles.similarTitleWrap}>
                 <span className={styles.similarIcon}>
