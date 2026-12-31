@@ -13,7 +13,7 @@ vi.mock('@/lib/supabase/service', () => ({
   createServiceClient: createServiceClientMock,
 }))
 
-import { buildHealthCheckRunRecord, persistHealthCheckRun } from './health-check-history'
+import { buildHealthCheckRunRecord, getScheduledHealthFreshness, persistHealthCheckRun, SCHEDULED_HEALTH_STALE_AFTER_MS } from './health-check-history'
 
 const input = {
   source: 'manual' as const,
@@ -31,6 +31,22 @@ const input = {
     ],
   },
 }
+
+describe('scheduled health freshness', () => {
+  const now = Date.parse('2026-12-31T12:00:00.000Z')
+
+  it('distinguishes fresh, stale, missing and invalid scheduled timestamps', () => {
+    expect(getScheduledHealthFreshness('2026-12-31T11:00:00.000Z', now)).toBe('fresh')
+    expect(
+      getScheduledHealthFreshness(
+        new Date(now - SCHEDULED_HEALTH_STALE_AFTER_MS - 1).toISOString(),
+        now,
+      ),
+    ).toBe('stale')
+    expect(getScheduledHealthFreshness(null, now)).toBe('never')
+    expect(getScheduledHealthFreshness('not-a-date', now)).toBe('unavailable')
+  })
+})
 
 describe('health check history', () => {
   beforeEach(() => {
