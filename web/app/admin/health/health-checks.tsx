@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import styles from './health-checks.module.css'
 import type { HealthChecksResult, CheckStatus } from '@/lib/data/health-checks'
 import type { HealthCheckRunSummary } from '@/lib/data/health-check-history'
-import { canOfferHealthRepair, getHealthCheckNextStep } from '@/lib/data/health-check-utils'
+import { getHealthCheckNextStep } from '@/lib/data/health-check-utils'
 
 const STATUS_ICON: Record<CheckStatus, string> = {
   ok: '✅',
@@ -12,12 +12,6 @@ const STATUS_ICON: Record<CheckStatus, string> = {
   error: '❌',
 }
 
-
-const FIX_DETAILS: Record<string, string> = {
-  'published-without-branch': 'سيُنشئ فرعًا أساسيًا للأنشطة المنشورة غير التجريبية التي لا تملك فرعًا أساسيًا.',
-  'orphan-branches': 'سيحذف سجلات الفروع التي لا ترتبط بأي نشاط. راجع البيانات قبل التأكيد.',
-  'stale-orders': 'سيُنهي الطلبات المرسلة أو المشاهدة التي مر عليها أكثر من 24 ساعة.',
-}
 
 const STATUS_LABEL: Record<CheckStatus, string> = {
   ok: 'سليم',
@@ -67,10 +61,7 @@ export default function HealthChecks({
   const [history, setHistory] = useState<HealthCheckRunSummary[]>(initialHistory)
   const [historyReady, setHistoryReady] = useState(historyAvailable)
   const [isPending, startTransition] = useTransition()
-  const [fixing, setFixing] = useState<string | null>(null)
-  const [confirming, setConfirming] = useState<string | null>(null)
   const [actionError, setActionError] = useState('')
-  const [actionMessage, setActionMessage] = useState('')
 
   const runChecks = () => {
     startTransition(async () => {
@@ -88,31 +79,6 @@ export default function HealthChecks({
     })
   }
 
-  const handleFix = async (checkId: string) => {
-    setFixing(checkId)
-    setActionError('')
-    setActionMessage('')
-    try {
-      const res = await fetch('/api/admin/health-checks/fix', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkId, confirmation: true }),
-        cache: 'no-store',
-      })
-      const data = (await res.json()) as { ok: boolean; message?: string; error?: string }
-      if (!res.ok || !data.ok) {
-        setActionError(data.error ?? 'تعذر تنفيذ الإصلاح')
-        return
-      }
-      setActionMessage(data.message ?? 'اكتمل الإصلاح. أعدنا فحص النظام.')
-      setConfirming(null)
-      runChecks()
-    } catch {
-      setActionError('تعذر الاتصال أثناء تنفيذ الإصلاح')
-    } finally {
-      setFixing(null)
-    }
-  }
 
   return (
     <section className={styles.section}>
@@ -134,7 +100,6 @@ export default function HealthChecks({
       </div>
 
       {actionError && <p className={styles.actionError} role="alert">{actionError}</p>}
-      {actionMessage && <p className={styles.actionMessage} role="status">{actionMessage}</p>}
       {result?.historySaved === false && (
         <p className={styles.historyNotice} role="status">
           اكتمل الفحص، لكن تعذر حفظه في سجل المتابعة. النتيجة الحالية ظاهرة، ولن ندّعي أنها محفوظة.
@@ -233,44 +198,7 @@ export default function HealthChecks({
                       <span>لم يتم تغيير أي بيانات بسبب هذا الفحص.</span>
                     </div>
                   )}
-                  {canOfferHealthRepair(check) && (
-                    confirming === check.id ? (
-                      <div className={styles.confirmBox} role="group" aria-label="تأكيد إصلاح المشكلة">
-                        <p>{FIX_DETAILS[check.id]}</p>
-                        <div className={styles.confirmActions}>
-                          <button
-                            type="button"
-                            onClick={() => handleFix(check.id)}
-                            disabled={fixing !== null}
-                            className={styles.fixBtn}
-                          >
-                            {fixing === check.id ? 'جاري التنفيذ…' : 'تأكيد التنفيذ'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirming(null)}
-                            disabled={fixing !== null}
-                            className={styles.cancelBtn}
-                          >
-                            إلغاء
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActionError('')
-                          setActionMessage('')
-                          setConfirming(check.id)
-                        }}
-                        disabled={fixing !== null}
-                        className={styles.fixBtn}
-                      >
-                        مراجعة الإصلاح
-                      </button>
-                    )
-                  )}
+
                 </div>
               </li>
             ))}
