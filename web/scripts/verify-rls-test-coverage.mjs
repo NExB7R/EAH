@@ -27,7 +27,7 @@ function readSection(markdown, heading) {
 }
 
 function extractTestFiles(section) {
-  return [...section.matchAll(/`([A-Za-z0-9._-]+\\.test\\.sql)`/g)].map((match) => match[1]);
+  return [...section.matchAll(/`([A-Za-z0-9._-]+\.test\.sql)`/g)].map((match) => match[1]);
 }
 
 function assertUnique(name, files) {
@@ -188,7 +188,7 @@ try {
   for (const requirement of requiredCatalogAssertions) {
     if (!catalog.includes(requirement)) throw new Error('A required catalog regression assertion is missing: ' + requirement);
   }
-  if (!/SELECT plan\\(115\\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\\s*$/.test(catalog)) {
+  if (!/SELECT plan\(115\);/.test(catalog) || !catalog.includes('SELECT * FROM finish();') || !/ROLLBACK;\s*$/.test(catalog)) {
     throw new Error('The 115-assertion catalog-only regression suite has an unexpected plan or transaction ending.');
   }
 
@@ -200,7 +200,7 @@ try {
   process.stdout.write(
     'Verified SQL test inventory: ' + actual.length + ' tests = ' + selected.length +
     ' read-only CI + ' + excluded.length + ' blocked legacy + ' + deferred.length +
-    ' deferred behavioral. The isolated drill is separate and source-only; database tests remain NOT RUN.\\n',
+    ' deferred behavioral. The isolated drill is separate and source-only; database tests remain NOT RUN.' + String.fromCharCode(10),
   );
 } catch (error) {
   fail(error instanceof Error ? error.message : 'Unknown coverage validation error.');
