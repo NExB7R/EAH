@@ -12,7 +12,6 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
@@ -29,7 +28,7 @@ const REQUIRED_TARGET = {
 
 export function validateRestoreWorkspacePath(
   rawPath,
-  allowedRoots = [tmpdir(), process.env.RUNNER_TEMP].filter(Boolean),
+  allowedRoots = [webDirectory],
 ) {
   if (typeof rawPath !== 'string' || rawPath.trim() === '') {
     throw new Error('The restore workspace path is required.')
@@ -1297,7 +1296,7 @@ export async function runQaEphemeralRestoreDrill({
   }
   const sourceDirectory = backupRootDirectory
     ? validateRestoreWorkspacePath(backupRootDirectory)
-    : mkdtempSync(resolve(tmpdir(), 'eah-qa-restore-drill-'))
+    : mkdtempSync(join(webDirectory, 'eah-qa-restore-drill-'))
   if (backupRootDirectory) mkdirSync(sourceDirectory, { recursive: true, mode: 0o700 })
   ensurePrivateDirectory(sourceDirectory)
   try {
