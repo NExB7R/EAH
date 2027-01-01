@@ -2,7 +2,7 @@ import type { AdminBusiness } from '@/lib/data/admin-business'
 import BusinessNotice from '@/components/business-notice'
 import StatCard from '@/components/dashboard/stat-card'
 import Panel from '@/components/dashboard/panel'
-import { ShieldCheckIcon, StarIcon, CrownGoldIcon, FileTextIcon } from '@/components/icons'
+import { ShieldCheckIcon, StarIcon, CheckCircleIcon, FileTextIcon } from '@/components/icons'
 import DeleteBusinessButton from './delete-button'
 import CompletenessPanel from './completeness-panel'
 import styles from './detail-tabs.module.css'
@@ -51,7 +51,7 @@ export default function OverviewPanel({ biz }: { biz: AdminBusiness }) {
           tone="gold"
         />
         <StatCard
-          icon={CrownGoldIcon}
+          icon={CheckCircleIcon}
           label="الطلبات الناجحة"
           value={biz.successful_orders}
           tone="purple"
