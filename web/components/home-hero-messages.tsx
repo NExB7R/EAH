@@ -1,18 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import {
-  ArrowLeftIcon,
-  MapPinIcon,
-  SearchIcon,
-  SparklesIcon,
-  StoreIcon,
-  TagIcon,
-} from '@/components/icons'
+import { ArrowLeftIcon, MapPinIcon, SearchIcon, SparklesIcon, StoreIcon, TagIcon } from '@/components/icons'
 import styles from './home-hero-messages.module.css'
 
 const ROTATION_INTERVAL = 5600
 
+// Temporary copy: keep all hero messages in one place for easy owner-led editing.
 const SCENES = [
   {
     id: 'discover',
@@ -81,22 +75,25 @@ export default function HomeHeroMessages() {
     return () => query.removeEventListener?.('change', updatePreference)
   }, [])
 
+  // Run one short introduction, then stop. No endless carousel or perpetual hero motion.
   useEffect(() => {
-    if (isEngaged || isPaused || reducedMotion) return
+    if (isEngaged || isPaused || reducedMotion || activeIndex >= SCENES.length - 1) return
 
-    const interval = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % SCENES.length)
+    const timeout = window.setTimeout(() => {
+      setActiveIndex((current) => Math.min(current + 1, SCENES.length - 1))
     }, ROTATION_INTERVAL)
 
-    return () => window.clearInterval(interval)
-  }, [isEngaged, isPaused, reducedMotion])
+    return () => window.clearTimeout(timeout)
+  }, [activeIndex, isEngaged, isPaused, reducedMotion])
 
-  const showScene = (index: number) => {
-    setActiveIndex((index + SCENES.length) % SCENES.length)
+  const move = (direction: -1 | 1) => {
+    setActiveIndex((current) => Math.min(Math.max(current + direction, 0), SCENES.length - 1))
   }
 
+  const replay = activeIndex === SCENES.length - 1
   const scene = SCENES[activeIndex]
   const SceneIcon = scene.Icon
+  const progress = (activeIndex + 1) / SCENES.length
 
   return (
     <section
@@ -119,9 +116,7 @@ export default function HomeHeroMessages() {
           <span className={styles.artIcon}>
             <SceneIcon size={31} />
           </span>
-          <span className={styles.artIndex}>
-            {String(activeIndex + 1).padStart(2, '0')}
-          </span>
+          <span className={styles.artIndex}>{String(activeIndex + 1).padStart(2, '0')}</span>
         </div>
 
         <div className={styles.copy}>
@@ -138,17 +133,14 @@ export default function HomeHeroMessages() {
       </div>
 
       <div className={styles.controls}>
-        <div className={styles.progress} role="group" aria-label="اختيار ميزة">
-          {SCENES.map((item, index) => (
-            <button
-              key={item.id}
-              className={index === activeIndex ? styles.progressActive : styles.progressItem}
-              type="button"
-              aria-label={`عرض: ${item.label}`}
-              aria-current={index === activeIndex ? 'true' : undefined}
-              onClick={() => showScene(index)}
-            />
-          ))}
+        <div className={styles.progressGroup}>
+          <span className={styles.progressCount} aria-label={`الميزة ${activeIndex + 1} من ${SCENES.length}`}>
+            {String(activeIndex + 1).padStart(2, '0')}
+            <span aria-hidden="true"> / {String(SCENES.length).padStart(2, '0')}</span>
+          </span>
+          <span className={styles.progressTrack} aria-hidden="true">
+            <span className={styles.progressFill} style={{ transform: `scaleX(${progress})` }} />
+          </span>
         </div>
 
         <div className={styles.actions}>
@@ -157,35 +149,48 @@ export default function HomeHeroMessages() {
             type="button"
             aria-label="الميزة السابقة"
             title="الميزة السابقة"
-            onClick={() => showScene(activeIndex - 1)}
+            onClick={() => move(-1)}
+            disabled={activeIndex === 0}
           >
-            <ArrowLeftIcon size={15} />
+            <ArrowLeftIcon size={17} />
           </button>
-          <button
-            className={styles.pauseButton}
-            type="button"
-            aria-label={isPaused ? 'استئناف عرض المميزات' : 'إيقاف عرض المميزات'}
-            aria-pressed={isPaused}
-            title={isPaused ? 'استئناف العرض' : 'إيقاف العرض'}
-            onClick={() => setIsPaused((paused) => !paused)}
-          >
-            {isPaused ? (
-              <span className={styles.playMark} aria-hidden="true" />
-            ) : (
-              <span className={styles.pauseMark} aria-hidden="true">
-                <i />
-                <i />
-              </span>
-            )}
-          </button>
+
+          {!reducedMotion && (
+            <button
+              className={styles.pauseButton}
+              type="button"
+              aria-label={replay ? 'إعادة عرض المميزات' : isPaused ? 'استئناف عرض المميزات' : 'إيقاف عرض المميزات'}
+              aria-pressed={isPaused}
+              title={replay ? 'إعادة العرض' : isPaused ? 'استئناف العرض' : 'إيقاف العرض'}
+              onClick={() => {
+                if (replay) {
+                  setActiveIndex(0)
+                  setIsPaused(false)
+                } else {
+                  setIsPaused((paused) => !paused)
+                }
+              }}
+            >
+              {replay || isPaused ? (
+                <span className={styles.playMark} aria-hidden="true" />
+              ) : (
+                <span className={styles.pauseMark} aria-hidden="true">
+                  <i />
+                  <i />
+                </span>
+              )}
+            </button>
+          )}
+
           <button
             className={styles.controlButton}
             type="button"
             aria-label="الميزة التالية"
             title="الميزة التالية"
-            onClick={() => showScene(activeIndex + 1)}
+            onClick={() => move(1)}
+            disabled={activeIndex === SCENES.length - 1}
           >
-            <ArrowLeftIcon size={15} className={styles.nextArrow} />
+            <ArrowLeftIcon size={17} className={styles.nextArrow} />
           </button>
         </div>
       </div>
