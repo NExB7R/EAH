@@ -20,7 +20,8 @@ import {
   QA_SECURITY_DRILL_TESTS,
 } from './qa-restore-drill.mjs'
 
-const targetUrl = 'postgresql://supabase_admin:restore-only-local@127.0.0.1:5432/eah_restore?sslmode=disable'
+const targetUrl =
+  'postgresql://supabase_admin:restore-only-local@127.0.0.1:5432/eah_restore?sslmode=disable'
 
 test('allows only the three reviewed migrations and read-only pgTAP test files', () => {
   assert.deepEqual(validateQaSecurityDrillPlan(), {
