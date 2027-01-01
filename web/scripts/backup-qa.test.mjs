@@ -28,7 +28,7 @@ const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 test('defaults QA backups to a private repository workspace excluded from Git', () => {
   assert.equal(EAH_QA_DEFAULT_BACKUP_ROOT, join(webDirectory, '.eah-qa-backups'))
   const gitignore = readFileSync(resolve(webDirectory, '../.gitignore'), 'utf8')
-  assert.ok(gitignore.split(/\\r?\\n/).includes('/web/.eah-qa-backups/'))
+  assert.ok(gitignore.split(/\r?\n/).includes('/web/.eah-qa-backups/'))
 })
 
 test('accepts only the isolated QA direct endpoint and Session Pooler', () => {
