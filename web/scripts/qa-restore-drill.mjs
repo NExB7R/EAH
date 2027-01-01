@@ -1,19 +1,19 @@
 import { createHash } from 'node:crypto'
 import {
   appendFileSync,
-  chmodSync,
   closeSync,
   constants,
+  fchmodSync,
   fstatSync,
-  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
   readFileSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, relative, resolve, sep } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
@@ -917,13 +917,14 @@ function redact(raw, rawUrl) {
   return safe.slice(-1600)
 }
 
-function runPsql(rawUrl, args, { encoding = 'utf8', maxBuffer = 32 * 1024 * 1024 } = {}) {
+function runPsql(rawUrl, args, { encoding = 'utf8', input, maxBuffer = 32 * 1024 * 1024 } = {}) {
   const result = spawnSync(
     'psql',
     ['--no-psqlrc', '--set=ON_ERROR_STOP=1', '--dbname', rawUrl, ...args],
     {
       cwd: webDirectory,
       encoding,
+      input,
       maxBuffer,
       env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
     },
@@ -1087,8 +1088,27 @@ export function getTargetPreparationStatements(schemaSql) {
   return statements
 }
 
+export function readRegularFileNoFollow(absolutePath, purpose = 'approved input') {
+  let descriptor
+  try {
+    descriptor = openSync(absolutePath, constants.O_RDONLY | constants.O_NOFOLLOW)
+  } catch {
+    throw new Error('The ' + purpose + ' could not be opened safely.')
+  }
+
+  try {
+    const stat = fstatSync(descriptor)
+    if (!stat.isFile()) {
+      throw new Error('The ' + purpose + ' must be a regular file.')
+    }
+    return readFileSync(descriptor, 'utf8')
+  } finally {
+    closeSync(descriptor)
+  }
+}
+
 function prepareTarget(rawUrl, schemaPath, sourceExtensions, targetExtensions) {
-  const schemaSql = readFileSync(schemaPath, 'utf8')
+  const schemaSql = readRegularFileNoFollow(schemaPath, 'verified schema export')
   const statements = [
     ...getTargetPreparationStatements(schemaSql),
     ...getExtensionPreparationStatements(sourceExtensions, targetExtensions),
@@ -1097,31 +1117,32 @@ function prepareTarget(rawUrl, schemaPath, sourceExtensions, targetExtensions) {
 }
 
 function applySchema(rawUrl, schemaPath) {
-  const result = spawnSync(
-    'psql',
-    ['--no-psqlrc', '--set=ON_ERROR_STOP=1', '--dbname', rawUrl, '--file', schemaPath],
-    {
-      cwd: webDirectory,
-      encoding: 'utf8',
-      maxBuffer: 32 * 1024 * 1024,
-      env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
-    },
-  )
-
-  if (result.error) throw new Error('Could not start psql to restore the canonical QA schema.')
-  if (result.status !== 0) {
-    throw new Error('QA schema restore failed: ' + redact(result.stderr || result.stdout, rawUrl))
-  }
+  const schemaSql = readRegularFileNoFollow(schemaPath, 'verified schema export')
+  runPsql(rawUrl, ['--file', '-'], {
+    input: schemaSql,
+    maxBuffer: 32 * 1024 * 1024,
+  })
 }
 
-function ensurePrivateDirectory(path) {
-  const stat = lstatSync(path)
-  if (!stat.isDirectory() || stat.isSymbolicLink()) {
+export function ensurePrivateDirectory(path) {
+  let descriptor
+  try {
+    descriptor = openSync(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW)
+  } catch {
     throw new Error('The restore workspace must be a real, non-symlink directory.')
   }
-  chmodSync(path, 0o700)
-  if ((lstatSync(path).mode & 0o077) !== 0) {
-    throw new Error('The restore workspace permissions must be 0700.')
+
+  try {
+    const initialStat = fstatSync(descriptor)
+    if (!initialStat.isDirectory()) {
+      throw new Error('The restore workspace must be a real, non-symlink directory.')
+    }
+    fchmodSync(descriptor, 0o700)
+    if ((fstatSync(descriptor).mode & 0o077) !== 0) {
+      throw new Error('The restore workspace permissions must be 0700.')
+    }
+  } finally {
+    closeSync(descriptor)
   }
 }
 
@@ -1193,17 +1214,15 @@ function runApprovedSqlFiles(rawUrl, files, expectedFiles, kind) {
     throw new Error('The isolated QA drill received an unapproved ' + kind + ' inventory.')
   }
   for (const relativePath of files) {
-    const absolutePath = resolve(webDirectory, relativePath)
-    const stat = lstatSync(absolutePath)
-    if (!stat.isFile() || stat.isSymbolicLink()) {
-      throw new Error(
-        'An approved ' + kind + ' file is missing or is not a regular file: ' + relativePath,
-      )
-    }
+    const sql = readRegularFileNoFollow(
+      resolve(webDirectory, relativePath),
+      'approved ' + kind + ' file',
+    )
     process.stdout.write(
       'Running on disposable target only: ' + relativePath + String.fromCharCode(10),
     )
-    runPsql(rawUrl, ['--set=ON_ERROR_STOP=1', '--file', absolutePath], {
+    runPsql(rawUrl, ['--set=ON_ERROR_STOP=1', '--file', '-'], {
+      input: sql,
       maxBuffer: 8 * 1024 * 1024,
     })
   }
@@ -1216,29 +1235,45 @@ function applyApprovedSecurityMigrations(rawUrl, migrations = QA_SECURITY_DRILL_
 
 function runApprovedPgTapTests(rawUrl, tests = QA_SECURITY_DRILL_TESTS) {
   validateQaSecurityDrillPlan(QA_SECURITY_DRILL_MIGRATIONS, tests)
-  for (const relativePath of tests) {
-    const absolutePath = resolve(webDirectory, relativePath)
-    const stat = lstatSync(absolutePath)
-    if (!stat.isFile() || stat.isSymbolicLink()) {
+  const testDirectory = mkdtempSync(join(webDirectory, 'supabase/tests/.eah-qa-drill-'))
+  try {
+    const copiedPaths = tests.map((relativePath) => {
+      const contents = readRegularFileNoFollow(
+        resolve(webDirectory, relativePath),
+        'approved read-only pgTAP test',
+      )
+      const targetPath = join(testDirectory, relativePath.split(sep).at(-1))
+      const descriptor = openSync(
+        targetPath,
+        constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
+        0o600,
+      )
+      try {
+        writeFileSync(descriptor, contents)
+      } finally {
+        closeSync(descriptor)
+      }
+      return relative(webDirectory, targetPath).split(sep).join('/')
+    })
+
+    const result = spawnSync('supabase', ['test', 'db', ...copiedPaths, '--db-url', rawUrl], {
+      cwd: webDirectory,
+      encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
+      env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
+    })
+    if (result.error) {
+      throw new Error('Could not start the pinned Supabase CLI to run the isolated pgTAP suite.')
+    }
+    if (result.status !== 0) {
       throw new Error(
-        'An approved read-only pgTAP test is missing or is not a regular file: ' + relativePath,
+        'The isolated pgTAP security suite failed: ' + redact(result.stderr || result.stdout, rawUrl),
       )
     }
+    if (result.stdout) process.stdout.write(result.stdout)
+  } finally {
+    rmSync(testDirectory, { recursive: true, force: true })
   }
-  const result = spawnSync('supabase', ['test', 'db', ...tests, '--db-url', rawUrl], {
-    cwd: webDirectory,
-    encoding: 'utf8',
-    maxBuffer: 8 * 1024 * 1024,
-    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
-  })
-  if (result.error)
-    throw new Error('Could not start the pinned Supabase CLI to run the isolated pgTAP suite.')
-  if (result.status !== 0) {
-    throw new Error(
-      'The isolated pgTAP security suite failed: ' + redact(result.stderr || result.stdout, rawUrl),
-    )
-  }
-  if (result.stdout) process.stdout.write(result.stdout)
 }
 
 export async function runQaEphemeralRestoreDrill({
