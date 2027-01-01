@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { chmodSync, mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import test from 'node:test'
 
@@ -29,6 +30,8 @@ import {
 
 const targetUrl =
   'postgresql://supabase_admin:restore-only-local@127.0.0.1:5432/eah_restore?sslmode=disable'
+
+const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 test('allows only the two reviewed migrations and read-only pgTAP test files', () => {
   assert.deepEqual(validateQaSecurityDrillPlan(), {
@@ -58,6 +61,12 @@ test('allows cleanup only for the dedicated child of a temporary runner director
   const workspace = tempRoot + '/eah-qa-restore-drill'
 
   assert.equal(validateRestoreWorkspacePath(workspace, [tempRoot]), workspace)
+  const checkoutWorkspace = join(webDirectory, '.eah-qa-restore-drill')
+  assert.equal(validateRestoreWorkspacePath(checkoutWorkspace), checkoutWorkspace)
+  assert.throws(
+    () => validateRestoreWorkspacePath(join(tmpdir(), 'eah-qa-restore-drill')),
+    /outside the dedicated temporary drill directory/,
+  )
   assert.equal(
     validateRestoreWorkspacePath(tempRoot + '/eah-qa-restore-drill-random', [tempRoot]),
     tempRoot + '/eah-qa-restore-drill-random',
