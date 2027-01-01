@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { getAvatarImageUrl } from '@/lib/avatar-url'
 import type { AppRole } from '@/lib/data/user'
-import { BadgeCheckIcon, CrownGoldIcon } from './icons'
+import { BadgeCheckIcon, ShieldCheckIcon } from './icons'
 import styles from './avatar.module.css'
 
 type AvatarProps = {
@@ -66,7 +66,7 @@ export default function Avatar({
 
       {role === 'super_admin' && (
         <span className={styles.badge} aria-hidden>
-          <CrownGoldIcon size={12} />
+          <ShieldCheckIcon size={11} />
         </span>
       )}
 
