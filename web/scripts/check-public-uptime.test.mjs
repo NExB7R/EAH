@@ -67,7 +67,10 @@ test('fails closed on HTML, malformed JSON and wrong service responses', async (
       headers: { get: () => 'application/jsonp' },
       json: async () => ({ ok: true, service: 'eah', kind: 'liveness' }),
     }),
-  }).then(() => null, (error) => error)
+  }).then(
+    () => null,
+    (error) => error,
+  )
   assert.match(jsonp.message, /unexpected content type/)
 
   const html = await checkPublicAvailability({
@@ -77,8 +80,10 @@ test('fails closed on HTML, malformed JSON and wrong service responses', async (
       headers: { get: () => 'text/html' },
       json: async () => ({ ok: true, service: 'eah', kind: 'liveness' }),
     }),
-  })
-  .then(() => null, (error) => error)
+  }).then(
+    () => null,
+    (error) => error,
+  )
   assert.match(html.message, /unexpected content type/)
 
   const invalid = await checkPublicAvailability({
@@ -86,7 +91,9 @@ test('fails closed on HTML, malformed JSON and wrong service responses', async (
     fetchImpl: async () => ({
       status: 200,
       headers: { get: () => 'application/json' },
-      json: async () => { throw new Error('not-json') },
+      json: async () => {
+        throw new Error('not-json')
+      },
     }),
   })
   .then(() => null, (error) => error)
@@ -108,7 +115,9 @@ test('hides connection diagnostics from external monitor output', async () => {
   await assert.rejects(
     checkPublicAvailability({
       baseUrl: 'https://eah.example.com',
-      fetchImpl: async () => { throw new Error('https://eah.example.com?token=secret') },
+      fetchImpl: async () => {
+        throw new Error('https://eah.example.com?token=secret')
+      },
     }),
     /did not respond/,
   )
@@ -119,9 +128,14 @@ test('aborts a stalled endpoint at the configured timeout without leaking the UR
     checkPublicAvailability({
       baseUrl: 'https://eah.example.com',
       timeoutMs: 5,
-      fetchImpl: (_url, options) => new Promise((_resolve, reject) => {
-        options.signal.addEventListener('abort', () => reject(new Error('private request details')), { once: true })
-      }),
+      fetchImpl: (_url, options) =>
+        new Promise((_resolve, reject) => {
+          options.signal.addEventListener(
+            'abort',
+            () => reject(new Error('private request details')),
+            { once: true },
+          )
+        }),
     }),
     /did not respond/,
   )
