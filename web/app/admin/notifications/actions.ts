@@ -131,17 +131,25 @@ export async function sendBroadcast(formData: FormData): Promise<SendResult> {
 
   const fullyInserted = res.inserted === userIds.length
   const outcome = fullyInserted ? 'succeeded' : 'failed'
-  if (!(await logAuditPhase(ctx.supabase, {
-    ...auditInput,
-    metadata: {
-      ...auditInput.metadata,
-      expected: userIds.length,
-      inserted: res.inserted,
-      pushed: res.pushed,
-      partial: !fullyInserted,
-    },
-  }, outcome))) {
-    console.error('[audit] notifications.broadcast completed but the outcome event could not be persisted')
+  if (
+    !(await logAuditPhase(
+      ctx.supabase,
+      {
+        ...auditInput,
+        metadata: {
+          ...auditInput.metadata,
+          expected: userIds.length,
+          inserted: res.inserted,
+          pushed: res.pushed,
+          partial: !fullyInserted,
+        },
+      },
+      outcome,
+    ))
+  ) {
+    console.error(
+      '[audit] notifications.broadcast completed but the outcome event could not be persisted',
+    )
   }
 
   revalidatePath('/admin/notifications')
