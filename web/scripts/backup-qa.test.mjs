@@ -26,11 +26,17 @@ test('accepts only the isolated QA direct endpoint and Session Pooler', () => {
   assert.equal(getQaProjectRefFromDatabaseUrl(poolerUrl), EAH_QA_PROJECT_REF)
 
   assert.throws(
-    () => getQaProjectRefFromDatabaseUrl('postgresql://postgres:secret@db.npmpiivmdksdirrumbmt.supabase.co:5432/postgres?sslmode=require'),
+    () =>
+      getQaProjectRefFromDatabaseUrl(
+        'postgresql://postgres:secret@db.npmpiivmdksdirrumbmt.supabase.co:5432/postgres?sslmode=require',
+      ),
     /dedicated EAH QA project/,
   )
   assert.throws(
-    () => getQaProjectRefFromDatabaseUrl(poolerUrl.replace('postgres.' + EAH_QA_PROJECT_REF, 'postgres.wrongproject0000000000')),
+    () =>
+      getQaProjectRefFromDatabaseUrl(
+        poolerUrl.replace('postgres.' + EAH_QA_PROJECT_REF, 'postgres.wrongproject0000000000'),
+      ),
     /dedicated EAH QA project/,
   )
   assert.throws(
