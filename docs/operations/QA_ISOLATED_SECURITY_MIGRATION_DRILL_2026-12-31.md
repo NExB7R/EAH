@@ -57,10 +57,10 @@ The QA source connection is used only by the schema export/catalog-reading path.
 
 ## 5. How to run — only after review
 
-1. Merge the source PR into `develop` only after independent review of the shell workflow, SQL migrations, pgTAP assertions and target guard.
+1. Review the source PR independently, including the shell workflow, SQL migrations, pgTAP assertions and target guard. Do not merge it automatically.
 2. Confirm the `eah-qa-backup` Environment secret `EAH_QA_DATABASE_URL` is QA-only and the environment's reviewer gate is correctly configured. Do not reuse Production credentials.
-3. Confirm the workflow is available from the repository's default branch, then open Actions → **EAH QA isolated security migration drill**.
-4. Select the `develop` ref and enter `RUN-EAH-QA-ISOLATED-SECURITY-DRILL`.
+3. The repository default branch is `main`. A `workflow_dispatch` workflow must exist on that default branch to appear in Actions. Merging this PR into `develop` alone will not make it dispatchable while `main` remains the default. Do not promote the workflow to `main` without explicit owner approval.
+4. Only after that separate default-branch promotion is explicitly approved, select the `develop` ref and enter `RUN-EAH-QA-ISOLATED-SECURITY-DRILL`.
 5. Inspect the workflow summary and every step result. A schema/catalog mismatch, unsupported object, non-empty target, failed migration or failed pgTAP assertion must stop the run.
 6. Retain the run URL, commit SHA, schema digest, catalog counts, migration/test list and cleanup result as the verification evidence. Do not mark the QA restore drill VERIFIED until the complete run succeeds and an independent reviewer accepts the evidence.
 
