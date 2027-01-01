@@ -8,12 +8,7 @@ type Props = {
   children: ReactNode
 }
 
-export default function ExploreOpening({
-  contextLabel,
-  resultCount,
-  query = '',
-  children,
-}: Props) {
+export default function ExploreOpening({ contextLabel, resultCount, query = '', children }: Props) {
   const formattedCount =
     resultCount === null ? null : new Intl.NumberFormat('ar-EG').format(resultCount)
   const hasContextLabel = contextLabel.trim().length > 0 && contextLabel !== 'اكتشف'
@@ -85,7 +80,10 @@ export default function ExploreOpening({
             <circle className={styles.routeNode} cx="290" cy="184" r="7" />
             <circle className={styles.routeNodeActive} cx="420" cy="65" r="10" />
             <circle className={styles.routeNodePulse} cx="420" cy="65" r="18" />
-            <path className={styles.compass} d="M367 18L377 48L407 58L377 68L367 98L357 68L327 58L357 48L367 18Z" />
+            <path
+              className={styles.compass}
+              d="M367 18L377 48L407 58L377 68L367 98L357 68L327 58L357 48L367 18Z"
+            />
           </svg>
           <div className={styles.visualLabel}>
             <span className={styles.visualLabelDot} />
