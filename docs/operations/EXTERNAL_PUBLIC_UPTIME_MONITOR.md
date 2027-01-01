@@ -19,6 +19,12 @@ The liveness endpoint deliberately does **not** query Supabase, Auth, Storage, A
 
 No variable, secret, DNS record, hosting setting, or deployment is created or changed by this source PR.
 
+## Current Vercel reachability gate — 1 January 2027
+
+- The linked Vercel project has SSO protection enabled for all deployment URLs except custom domains. The current project-domain inventory contains only Vercel-managed `*.vercel.app` hostnames; no custom public domain is attached.
+- Therefore a `*.vercel.app` URL is **not an approved public monitor target** under the current protection setting. The liveness endpoint may be healthy while an unauthenticated probe receives the Vercel protection layer instead of the application JSON.
+- Do not set `EAH_MONITOR_BASE_URL` to a protected Vercel alias and do not disable SSO to make the check pass. Before configuration, either verify an owner-approved public custom domain that is outside Vercel SSO protection, or design and approve a narrowly scoped automation-bypass credential with rotation/revocation and secret-handling controls. No bypass header/secret is implemented by this PR.
+
 ## Safety properties
 
 - HTTPS is required. Credentials, path/query/hash, localhost, local/internal hostnames and all IPv4/IPv6 literals are rejected; use the approved public DNS hostname.
