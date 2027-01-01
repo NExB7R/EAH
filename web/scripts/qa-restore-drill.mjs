@@ -1265,7 +1265,8 @@ function runApprovedPgTapTests(rawUrl, tests = QA_SECURITY_DRILL_TESTS) {
     }
     if (result.status !== 0) {
       throw new Error(
-        'The isolated pgTAP security suite failed: ' + redact(result.stderr || result.stdout, rawUrl),
+        'The isolated pgTAP security suite failed: ' +
+          redact(result.stderr || result.stdout, rawUrl),
       )
     }
     if (result.stdout) process.stdout.write(result.stdout)
