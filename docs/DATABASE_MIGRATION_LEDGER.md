@@ -1,6 +1,6 @@
 # EAH — Database Migration Ledger
 
-## Current read-only reconciliation — 1 January 2027
+## Current read-only reconciliation — 2 January 2027
 
 **Source:** `develop` at `4831fec253ef276b924ae4afc0e290685f65f63a`. **No database action was performed.**
 
@@ -27,7 +27,7 @@
 
 ### Ledger absence versus live functional state
 
-**A missing migration record does not prove that its effect is absent.** Read-only Production checks on 1 January found these effects already present despite missing version entries: server-role SELECT on `badge_catalog` and `standing_events`; the three reviewed FK indexes; the anon-only published/non-synthetic parent business policy; partner invitation pending-state row locks; idempotent pending-only promo review; bounded merchant report dates; revoked browser INSERT/UPDATE on `chats` and `messages`; conflict-safe `start_chat` reuse and QA/demo parent filtering; and the order-request INSERT revokes plus an enabled `BEFORE INSERT` eligibility trigger. Production HMAC-key RLS is also enabled. Do not replay these migrations blindly or stamp history rows to make the ledger appear aligned.
+**A missing migration record does not prove that its effect is absent.** Read-only Production checks first collected on 1 January and reconfirmed 2 January found these effects already present despite missing version entries: server-role SELECT on `badge_catalog` and `standing_events`; the three reviewed FK indexes; the anon-only published/non-synthetic parent business policy; partner invitation pending-state row locks; idempotent pending-only promo review; bounded merchant report dates; revoked browser INSERT/UPDATE on `chats` and `messages`; conflict-safe `start_chat` reuse and QA/demo parent filtering; and the order-request INSERT revokes plus an enabled `BEFORE INSERT` eligibility trigger. Production HMAC-key RLS is also enabled. Do not replay these migrations blindly or stamp history rows to make the ledger appear aligned.
 
 **Verified current differences that remain release gates:**
 
