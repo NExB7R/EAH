@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto'
 import { chmodSync, mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { tmpdir } from 'node:os'
 import test from 'node:test'
 
 import {
@@ -56,7 +55,7 @@ test('allows only the two reviewed migrations and read-only pgTAP test files', (
   )
 })
 
-test('allows cleanup only for the dedicated child of a temporary runner directory', () => {
+test('allows cleanup only for a dedicated private restore workspace', () => {
   const tempRoot = '/tmp/runner-temp'
   const workspace = tempRoot + '/eah-qa-restore-drill'
 
@@ -64,7 +63,7 @@ test('allows cleanup only for the dedicated child of a temporary runner director
   const checkoutWorkspace = join(webDirectory, '.eah-qa-restore-drill')
   assert.equal(validateRestoreWorkspacePath(checkoutWorkspace), checkoutWorkspace)
   assert.throws(
-    () => validateRestoreWorkspacePath(join(tmpdir(), 'eah-qa-restore-drill')),
+    () => validateRestoreWorkspacePath('/tmp/eah-qa-restore-drill'),
     /outside the dedicated temporary drill directory/,
   )
   assert.equal(
@@ -360,7 +359,7 @@ test('accepts only one checksummed schema file and rejects role/data dumps', () 
 })
 
 test('reads approved SQL files through one no-follow descriptor', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'eah-qa-sql-read-'))
+  const directory = mkdtempSync(join(webDirectory, '.eah-qa-restore-drill-test-sql-read-'))
   const sourcePath = join(directory, 'migration.sql')
   const linkPath = join(directory, 'migration-link.sql')
   const contents = 'SELECT 1;\\n'
@@ -377,7 +376,7 @@ test('reads approved SQL files through one no-follow descriptor', () => {
 })
 
 test('secures the opened restore directory descriptor and rejects symlink directories', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'eah-qa-dir-check-'))
+  const directory = mkdtempSync(join(webDirectory, '.eah-qa-restore-drill-test-dir-check-'))
   const linkPath = join(directory, 'directory-link')
   try {
     chmodSync(directory, 0o755)
@@ -392,7 +391,7 @@ test('secures the opened restore directory descriptor and rejects symlink direct
 })
 
 test('verifies a schema export through one no-follow file descriptor', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'eah-qa-export-check-'))
+  const directory = mkdtempSync(join(webDirectory, '.eah-qa-restore-drill-test-export-check-'))
   const schemaPath = join(directory, 'schema.sql')
   const linkPath = join(directory, 'schema-link.sql')
   const content = '-- safe schema fixture\\n'
