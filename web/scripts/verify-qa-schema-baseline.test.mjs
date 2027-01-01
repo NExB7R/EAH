@@ -1,7 +1,7 @@
-import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import test from 'node:test';
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
 
 import {
   applyQaDefaultAcl,
@@ -11,33 +11,39 @@ import {
   EAH_QA_PROJECT_REF,
   validateQaSchemaBaseline,
   verifyQaDefaultAcl,
-} from './verify-qa-schema-baseline.mjs';
+} from './verify-qa-schema-baseline.mjs'
 
-const SOURCE_COMMIT = 'a'.repeat(40);
-const SCHEMA_PATH = 'web/supabase/qa-baseline/schema.sql';
-const DEFAULT_ACL_PATH = 'web/supabase/qa-baseline/public-default-acl.sql';
-const MIGRATION_PATH = 'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql';
-const CHAT_LOCK_MIGRATION_PATH = 'web/supabase/migrations/20261224120000_lock_business_parent_during_chat_creation.sql';
-const RESTORE_EVIDENCE = 'docs/operations/QA_RESTORE_DRILL_VERIFICATION.md';
-const ACL_EVIDENCE = 'docs/operations/QA_DEFAULT_ACL_VERIFICATION.md';
-const schemaBytes = Buffer.from('create schema if not exists public;\n');
-const defaultAclBytes = Buffer.from('-- fixture QA default ACL SQL\\n');
-const migrationBytes = Buffer.from('select 1;\n');
-const chatLockMigrationBytes = Buffer.from('select 2;\n');
+const SOURCE_COMMIT = 'a'.repeat(40)
+const SCHEMA_PATH = 'web/supabase/qa-baseline/schema.sql'
+const DEFAULT_ACL_PATH = 'web/supabase/qa-baseline/public-default-acl.sql'
+const MIGRATION_PATH =
+  'web/supabase/migrations/20261222160000_restrict_order_requests_to_validated_server_writes.sql'
+const CHAT_LOCK_MIGRATION_PATH =
+  'web/supabase/migrations/20261224120000_lock_business_parent_during_chat_creation.sql'
+const RESTORE_EVIDENCE = 'docs/operations/QA_RESTORE_DRILL_VERIFICATION.md'
+const ACL_EVIDENCE = 'docs/operations/QA_DEFAULT_ACL_VERIFICATION.md'
+const schemaBytes = Buffer.from('create schema if not exists public;\n')
+const defaultAclBytes = Buffer.from('-- fixture QA default ACL SQL\\n')
+const migrationBytes = Buffer.from('select 1;\n')
+const chatLockMigrationBytes = Buffer.from('select 2;\n')
 
 function sha256(value) {
-  return createHash('sha256').update(value).digest('hex');
+  return createHash('sha256').update(value).digest('hex')
 }
 
 function createFixture() {
   const migrationFiles = [
     { path: MIGRATION_PATH, sha256: sha256(migrationBytes) },
     { path: CHAT_LOCK_MIGRATION_PATH, sha256: sha256(chatLockMigrationBytes) },
-  ];
+  ]
   const sourceInventory = [
     { path: MIGRATION_PATH, sha256: sha256(migrationBytes), disposition: 'apply' },
-    { path: CHAT_LOCK_MIGRATION_PATH, sha256: sha256(chatLockMigrationBytes), disposition: 'apply' },
-  ];
+    {
+      path: CHAT_LOCK_MIGRATION_PATH,
+      sha256: sha256(chatLockMigrationBytes),
+      disposition: 'apply',
+    },
+  ]
   const manifest = {
     schema_version: 2,
     status: 'VERIFIED',
@@ -64,14 +70,14 @@ function createFixture() {
       verified_at: '2026-12-24T00:00:00.000Z',
       evidence_path: ACL_EVIDENCE,
     },
-  };
-  const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
+  }
+  const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n')
   const files = new Map([
     [SCHEMA_PATH, schemaBytes],
     [DEFAULT_ACL_PATH, defaultAclBytes],
     [MIGRATION_PATH, migrationBytes],
     [CHAT_LOCK_MIGRATION_PATH, chatLockMigrationBytes],
-  ]);
+  ])
 
   return {
     manifest,
@@ -83,12 +89,18 @@ function createFixture() {
     evidencePaths: new Set([RESTORE_EVIDENCE, ACL_EVIDENCE]),
     trackedSqlFiles: [MIGRATION_PATH, CHAT_LOCK_MIGRATION_PATH],
     migrationChangesSinceBaseline: [],
-  };
+  }
 }
 
 test('quality workflows never apply schema, ACLs or migrations to the persistent QA database', () => {
-  const workflow = readFileSync(new URL('../../.github/workflows/quality.yml', import.meta.url), 'utf8')
-  const drill = readFileSync(new URL('../../.github/workflows/qa-isolated-security-migration-drill.yml', import.meta.url), 'utf8')
+  const workflow = readFileSync(
+    new URL('../../.github/workflows/quality.yml', import.meta.url),
+    'utf8',
+  )
+  const drill = readFileSync(
+    new URL('../../.github/workflows/qa-isolated-security-migration-drill.yml', import.meta.url),
+    'utf8',
+  )
   const runner = readFileSync(new URL('./qa-restore-drill.mjs', import.meta.url), 'utf8')
 
   assert.doesNotMatch(workflow, /rls-tests:/)
