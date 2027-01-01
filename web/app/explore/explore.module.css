@@ -131,7 +131,13 @@
   font-size: 0.9rem;
   font-weight: 800;
   text-decoration: none;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .loadMore:hover {
@@ -162,7 +168,6 @@
     transition: none;
   }
 }
-
 
 /* Filter controls reserve their space while URL-aware client controls hydrate. */
 .filtersFallback {
@@ -216,7 +221,6 @@
   }
 }
 
-
 .categoryAdWrap {
   width: 100%;
   margin: 16px 0 20px;
@@ -231,7 +235,6 @@
     margin: 12px 0 16px;
   }
 }
-
 
 /* Verified local directories — rendered only on the unfiltered public catalogue. */
 .areaDirectory {
@@ -289,7 +292,10 @@
   font-size: 0.82rem;
   font-weight: 800;
   text-decoration: none;
-  transition: border-color 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
+  transition:
+    border-color 180ms var(--ease),
+    background 180ms var(--ease),
+    color 180ms var(--ease);
 }
 
 .areaDirectoryLink:hover {
@@ -313,5 +319,40 @@
 @media (prefers-reduced-motion: reduce) {
   .areaDirectoryLink {
     transition: none;
+  }
+}
+
+/* Scroll choreography is limited to major discovery scenes, never every result card. */
+.resultsScene {
+  min-width: 0;
+}
+
+@keyframes discovery-scene-settle {
+  from {
+    opacity: 0.94;
+    transform: translate3d(0, 10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .areaDirectory,
+  .resultsScene {
+    animation: discovery-scene-settle 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .areaDirectory,
+  .resultsScene {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

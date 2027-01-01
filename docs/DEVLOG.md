@@ -166,6 +166,14 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-31 — Reconcile local discovery page with current design system
+
+- Preserved the EAH discovery atlas opening, integrated search and filters, accurate result counts, and route-specific scene identity.
+- Rechecked the discovery page against the current shared foundation and branch baseline; no routes, data access, search, ranking, location, advertising, SEO or QA-preview behavior was changed.
+- Existing route and UI regression coverage remains in place. CSS motion uses feature-detected view timelines, static fallback and reduced-motion support without JavaScript scroll listeners.
+- Synced this feature branch with current develop at `d4ae6a1f3513087999cfcb51755784676c930b6f`. Exact-head CI is required for the synchronized tree.
+- Responsive authenticated visual acceptance and real-device frame-time review remain unverified. No Preview or Production deployment was made.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.
