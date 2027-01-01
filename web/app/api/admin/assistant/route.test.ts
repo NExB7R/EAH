@@ -304,16 +304,14 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
     expect(chatCompletionMock).toHaveBeenCalledTimes(1)
   })
 
-  it('rejects oversized bodies even when Content-Length is omitted', async () => {
-    const response = await POST(
-      new Request('https://eah.test/api/admin/assistant', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question: 'x'.repeat(5000) }),
-      }),
-    )
+  it('rejects oversized streamed bodies when Content-Length is missing or understated', async () => {
+    const oversized = { question: 'x'.repeat(4100) }
 
-    expect(response.status).toBe(413)
+    const missingLength = await POST(makeRequest(oversized))
+    const understatedLength = await POST(makeRequest(oversized, { 'content-length': '1' }))
+
+    expect(missingLength.status).toBe(413)
+    expect(understatedLength.status).toBe(413)
     expect(chatCompletionMock).not.toHaveBeenCalled()
     expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
   })
