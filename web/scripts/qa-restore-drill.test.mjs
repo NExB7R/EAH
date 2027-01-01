@@ -36,11 +36,13 @@ test('allows only the three reviewed migrations and read-only pgTAP test files',
     ],
   })
   assert.throws(
-    () => validateQaSecurityDrillPlan(['supabase/migrations/unreviewed.sql'], QA_SECURITY_DRILL_TESTS),
+    () =>
+      validateQaSecurityDrillPlan(['supabase/migrations/unreviewed.sql'], QA_SECURITY_DRILL_TESTS),
     /only the three reviewed/,
   )
   assert.throws(
-    () => validateQaSecurityDrillPlan(QA_SECURITY_DRILL_MIGRATIONS, ['supabase/tests/unreviewed.sql']),
+    () =>
+      validateQaSecurityDrillPlan(QA_SECURITY_DRILL_MIGRATIONS, ['supabase/tests/unreviewed.sql']),
     /only the reviewed, read-only/,
   )
 })
@@ -60,7 +62,10 @@ test('allows cleanup only for the dedicated child of a temporary runner director
     tempRoot + '/eah-qa-restore-drill/nested',
     tempRoot + '/../outside',
   ]) {
-    assert.throws(() => validateRestoreWorkspacePath(unsafe, [tempRoot]), /outside the dedicated temporary drill directory/)
+    assert.throws(
+      () => validateRestoreWorkspacePath(unsafe, [tempRoot]),
+      /outside the dedicated temporary drill directory/,
+    )
   }
 })
 
@@ -83,41 +88,62 @@ test('rejects catalog features that this schema comparison does not model', () =
     getUnsupportedCatalogFeatures({ ...empty, partitioned_relations: 1, foreign_tables: 2 }),
     ['partitioned_relations', 'foreign_tables'],
   )
-  assert.throws(() => getUnsupportedCatalogFeatures({ ...empty, custom_opclasses: -1 }), /catalog feature inventory is invalid/)
-  assert.throws(() => getUnsupportedCatalogFeatures({ inheritance_edges: 0 }), /catalog feature inventory is invalid/)
+  assert.throws(
+    () => getUnsupportedCatalogFeatures({ ...empty, custom_opclasses: -1 }),
+    /catalog feature inventory is invalid/,
+  )
+  assert.throws(
+    () => getUnsupportedCatalogFeatures({ inheritance_edges: 0 }),
+    /catalog feature inventory is invalid/,
+  )
 })
 
 test('fails closed when application objects depend on excluded Vault schemas', () => {
-  assert.equal(isVaultDependencyFree({
-    routines: 0,
-    views: 0,
-    policies: 0,
-    triggers: 0,
-  }), true)
-  assert.equal(isVaultDependencyFree({
-    routines: 1,
-    views: 0,
-    policies: 0,
-    triggers: 0,
-  }), false)
-  assert.equal(isVaultDependencyFree({
-    routines: 0,
-    views: 1,
-    policies: 0,
-    triggers: 0,
-  }), false)
-  assert.equal(isVaultDependencyFree({
-    routines: 0,
-    views: 0,
-    policies: 1,
-    triggers: 0,
-  }), false)
-  assert.equal(isVaultDependencyFree({
-    routines: 0,
-    views: 0,
-    policies: 0,
-    triggers: 1,
-  }), false)
+  assert.equal(
+    isVaultDependencyFree({
+      routines: 0,
+      views: 0,
+      policies: 0,
+      triggers: 0,
+    }),
+    true,
+  )
+  assert.equal(
+    isVaultDependencyFree({
+      routines: 1,
+      views: 0,
+      policies: 0,
+      triggers: 0,
+    }),
+    false,
+  )
+  assert.equal(
+    isVaultDependencyFree({
+      routines: 0,
+      views: 1,
+      policies: 0,
+      triggers: 0,
+    }),
+    false,
+  )
+  assert.equal(
+    isVaultDependencyFree({
+      routines: 0,
+      views: 0,
+      policies: 1,
+      triggers: 0,
+    }),
+    false,
+  )
+  assert.equal(
+    isVaultDependencyFree({
+      routines: 0,
+      views: 0,
+      policies: 0,
+      triggers: 1,
+    }),
+    false,
+  )
   assert.throws(() => isVaultDependencyFree({ routines: 0 }), /dependency inventory is invalid/)
 })
 
@@ -190,23 +216,23 @@ test('prepares missing QA application extensions with their exact owner and excl
     'CREATE EXTENSION IF NOT EXISTS "pgtap" WITH SCHEMA "extensions" VERSION \'1.3.3\'',
     'RESET ROLE',
   ])
-  assert.deepEqual(
-    getComparableExtensionSnapshot(source),
-    [
-      ['fuzzystrmatch', '1.2', 'extensions', 'supabase_admin'],
-      ['pg_stat_statements', '1.11', 'extensions', 'postgres'],
-      ['pgcrypto', '1.3', 'extensions', 'postgres'],
-      ['pgtap', '1.3.3', 'extensions', 'supabase_admin'],
-      ['uuid-ossp', '1.1', 'extensions', 'postgres'],
-    ],
-  )
+  assert.deepEqual(getComparableExtensionSnapshot(source), [
+    ['fuzzystrmatch', '1.2', 'extensions', 'supabase_admin'],
+    ['pg_stat_statements', '1.11', 'extensions', 'postgres'],
+    ['pgcrypto', '1.3', 'extensions', 'postgres'],
+    ['pgtap', '1.3.3', 'extensions', 'supabase_admin'],
+    ['uuid-ossp', '1.1', 'extensions', 'postgres'],
+  ])
 })
 
 test('fails closed on extension version, owner, schema drift, or invalid inventories', () => {
   const source = [['pgtap', '1.3.3', 'extensions', 'supabase_admin']]
 
   assert.throws(
-    () => getExtensionPreparationStatements(source, [['pgtap', '1.3.2', 'extensions', 'supabase_admin']]),
+    () =>
+      getExtensionPreparationStatements(source, [
+        ['pgtap', '1.3.2', 'extensions', 'supabase_admin'],
+      ]),
     /Refusing extension version, relocation or ownership drift/,
   )
   assert.throws(
@@ -215,16 +241,25 @@ test('fails closed on extension version, owner, schema drift, or invalid invento
   )
   for (const unsupportedSchema of ['public', 'vault', 'private']) {
     assert.throws(
-      () => getExtensionPreparationStatements([['custom_ext', '1.0', unsupportedSchema, 'supabase_admin']], []),
+      () =>
+        getExtensionPreparationStatements(
+          [['custom_ext', '1.0', unsupportedSchema, 'supabase_admin']],
+          [],
+        ),
       /unsupported schema/,
     )
   }
   assert.throws(
-    () => getExtensionPreparationStatements([['bad;drop', '1.0', 'extensions', 'supabase_admin']], []),
+    () =>
+      getExtensionPreparationStatements([['bad;drop', '1.0', 'extensions', 'supabase_admin']], []),
     /inventory row is invalid/,
   )
   assert.throws(
-    () => getExtensionPreparationStatements([['custom_ext', '1.0', 'extensions', 'eah_custom_role']], []),
+    () =>
+      getExtensionPreparationStatements(
+        [['custom_ext', '1.0', 'extensions', 'eah_custom_role']],
+        [],
+      ),
     /inventory row is invalid/,
   )
 })
@@ -251,7 +286,9 @@ test('drops the private template schema for Supabase idempotent schema declarati
     'CREATE SCHEMA IF NOT EXISTS "private";',
   ]) {
     assert.ok(
-      getTargetPreparationStatements(schemaDeclaration).includes('DROP SCHEMA IF EXISTS private CASCADE'),
+      getTargetPreparationStatements(schemaDeclaration).includes(
+        'DROP SCHEMA IF EXISTS private CASCADE',
+      ),
       `expected restore preparation to drop private schema for: ${schemaDeclaration}`,
     )
   }
@@ -267,14 +304,23 @@ test('clears inherited postgres API-role defaults only on the disposable target 
     'ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role',
     'ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role',
   ])
-  assert.equal(statements.some((statement) => statement.includes('FOR ROLE supabase_admin')), false)
+  assert.equal(
+    statements.some((statement) => statement.includes('FOR ROLE supabase_admin')),
+    false,
+  )
   assert.ok(statements.includes('DROP TABLE IF EXISTS public.schema_migrations'))
-  assert.equal(statements.some((statement) => statement === 'DROP SCHEMA IF EXISTS public CASCADE'), false)
+  assert.equal(
+    statements.some((statement) => statement === 'DROP SCHEMA IF EXISTS public CASCADE'),
+    false,
+  )
   assert.ok(statements.includes('DROP SCHEMA IF EXISTS private CASCADE'))
 
   const templatePreserved = getTargetPreparationStatements('CREATE TABLE public.example (id uuid);')
   assert.ok(templatePreserved.includes('DROP TABLE IF EXISTS public.schema_migrations'))
-  assert.equal(templatePreserved.some((statement) => statement === 'DROP SCHEMA IF EXISTS public CASCADE'), false)
+  assert.equal(
+    templatePreserved.some((statement) => statement === 'DROP SCHEMA IF EXISTS public CASCADE'),
+    false,
+  )
   assert.ok(statements.includes('DROP PUBLICATION IF EXISTS supabase_realtime'))
   assert.throws(() => getTargetPreparationStatements(''), /schema SQL is required/)
 })
@@ -283,16 +329,19 @@ test('accepts only one checksummed schema file and rejects role/data dumps', () 
   const files = [{ name: 'schema.sql', bytes: 123, sha256: 'a'.repeat(64) }]
   assert.deepEqual(getSchemaOnlyExportFiles(files), files)
 
-  assert.throws(() => getSchemaOnlyExportFiles([
-    ...files,
-    { name: 'data.sql', bytes: 1, sha256: 'b'.repeat(64) },
-  ]), /only one/)
-  assert.throws(() => getSchemaOnlyExportFiles([
-    { name: 'roles.sql', bytes: 1, sha256: 'b'.repeat(64) },
-  ]), /only one/)
-  assert.throws(() => getSchemaOnlyExportFiles([
-    { name: 'schema.sql', bytes: 0, sha256: 'a'.repeat(64) },
-  ]), /non-empty/)
+  assert.throws(
+    () =>
+      getSchemaOnlyExportFiles([...files, { name: 'data.sql', bytes: 1, sha256: 'b'.repeat(64) }]),
+    /only one/,
+  )
+  assert.throws(
+    () => getSchemaOnlyExportFiles([{ name: 'roles.sql', bytes: 1, sha256: 'b'.repeat(64) }]),
+    /only one/,
+  )
+  assert.throws(
+    () => getSchemaOnlyExportFiles([{ name: 'schema.sql', bytes: 0, sha256: 'a'.repeat(64) }]),
+    /non-empty/,
+  )
 })
 
 test('identifies relations with RLS disabled without altering them', () => {
@@ -341,5 +390,12 @@ test('compares schema catalog arrays and reports only differing categories', () 
   restored.routines = []
   const different = compareCatalogSnapshots(source, restored)
   assert.equal(different.equal, false)
-  assert.deepEqual(different.differences, ['object_owners', 'policies', 'routines', 'sequence_ownership', 'column_acls', 'type_acls'])
+  assert.deepEqual(different.differences, [
+    'object_owners',
+    'policies',
+    'routines',
+    'sequence_ownership',
+    'column_acls',
+    'type_acls',
+  ])
 })
