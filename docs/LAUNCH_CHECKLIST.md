@@ -11,21 +11,21 @@ Production يحتوي بالفعل مستخدمين وبيانات تشغيلي�
 - **قاعدة QA:** المشروع `qtuiklyvlboazwcgyvoz` نشط على PostgreSQL 17.12 ويحتوي 85 جدولًا عامًا مع RLS مفعّل عليها. لكن سجل Supabase migrations فارغ، وجدول `supabase_migrations.schema_migrations` غير موجود، و`qa-baseline/manifest.json` حالته `NOT_READY`. مصدر المخطط وسلسلة الهجرات غير مثبتين. لا تُجرِ DDL أو استعادة استبدالية على QA الحالي.
 - **قاعدة Production:** المشروع `npmpiivmdksdirrumbmt` نشط ويحتوي بيانات حقيقية و114 migration مسجلة؛ أحدث نسخة مسجلة `20261227022707`. لا تستخدمه للاختبارات أو بيانات التجربة أو التنظيف.
 - **صلاحيات المستقبل:** توجد Default ACL على جداول/Sequences ينشئها دور `postgres` في مخطط `public` تمنح امتيازات مرتفعة لـ`anon` و`authenticated` و`service_role`. هجرة #219 موجودة في المصدر فقط ولم تُطبق على أي قاعدة حية.
-- **حدّ Supabase المُدار:** توجد أيضًا Default ACL باسم `supabase_admin` على `public` تمنح `anon` و`authenticated` و`service_role` جميع صلاحيات الجداول وصلاحيات استخدام/قراءة/تحديث Sequences المستقبلية. لا توجد جداول عامة حالية مملوكة لهذا الدور، لكن `postgres` لا يستطيع تعديل إعداداته المُدارة. هجرة #219 لا تعالج هذا المسار. يجب إثبات طريقة إنشاء كائنات التطبيق ومنع ملكيتها للدور المُدار أو اعتماد تعويض موثّق من Supabase قبل اعتبار صلاحيات المستقبل مغلقة.
+- **Default privileges في نموذج Supabase:** `supabase_admin` يحمل إعدادات افتراضية واسعة على كائنات `public` المستقبلية، وهو سلوك موصوف في وثائق Supabase ولا يثبت وحده وجود استغلال أو تجاوز RLS. يجب التحقق من إعداد Data API **Automatically expose new tables**، وقابلية الوصول الفعلية للجداول الجديدة، وامتيازات `TRUNCATE`/`TRIGGER`/`MAINTAIN` المتبقية. هجرة #219 تستهدف كائنات `postgres` فقط ولا تغيّر الإعدادات الداخلية المُدارة. لا نعدّ البوابة مغلقة قبل إثبات الإعدادات واختبار كائن مؤقت معزول.
 - **مخطط private:** في QA وProduction، صلاحية `USAGE` على `private` ممنوحة لـ`anon` و`authenticated`، ولم يظهر منح مباشر على جدول مفاتيح البحث. لم تُثبت إعدادات PostgREST التي تحدد المخططات المكشوفة؛ يجب إثبات أن `private` غير مكشوف عبر API قبل تغيير grants أو إعلان اكتمال مراجعة الخصوصية.
 - **هجرة الهاتف الخاصة:** `private.phone_search_hmac_keys` ما زال يحتاج تطبيق/تحقق هجرة #214 على هدف QA معتمد. لا توجد هجرة حية مُثبتة من هذه المراجعة.
 - **اختلاف دالة محادثة:** دالة `start_chat(uuid,text)` تقفل سجل النشاط `FOR SHARE` في QA بينما Production لا يفعل؛ هجرة المصدر موجودة، لكن أي تطبيق في Production يحتاج بوابة مستقلة.
 - **استعادة البيانات:** لم يثبت Restore كامل لـDatabase + Auth + Storage objects + إعدادات الخدمات. مسار PR #225 يستهدف نسخة schema-only على PostgreSQL 17 مؤقتة، ولم يتم تشغيله. وهو ليس اختبار استعادة كاملًا.
 - **Vercel:** المشروع `eah` على Hobby و`web/vercel.json` ما زال يقفل Git deployments. أحدث READY ظهر من فرع الهوية `brand/1230-223345`، بينما Deployments قديمة من `main` تحمل `target: production` ولم يظهر Deployment من `production-release`. إعداد Production Branch في Dashboard غير مثبت من واجهة القراءة. لا تفتح النشر قبل مطابقة هذا المسار.
 - **التجربة الفعلية:** لا يوجد قبول موثق لكل رحلات الأدوار على QA ولا اختبار بصري حقيقي على الهواتف للأعمال التصميمية #204/#206. نجاح Public UI Smoke لا يغطي تسجيل الدخول أو الأدوار أو الرفع أو الدفع أو PWA المثبت.
-- **حالة CI لمسار QA #225:** أُخرجت ميزة سجل فحوص الصحة الاختيارية من الـPR لتبقى بوابة الأمان مركزة على هجرَتي مفاتيح البحث وDefault ACL فقط، مع مجموعتي pgTAP. على الرأس الحالي `a17a31036ef3206bcd3972863d2058426284e2cd` نجحت TypeScript وESLint وPrettier للملفات المتغيرة وStylelint وCodeQL وInvariants وSecret Scan؛ البناء وPublic UI Smoke كانا قيد التنفيذ عند آخر قراءة. اختبار QA fixture السابق نجح 134/134 على رأس وسيط قبل تقليل النطاق، لذلك يلزم نجاحه مجددًا على الرأس الحالي. Database security job معلن `NOT RUN`، والـmanual restore/pgTAP drill لم يُشغّل. PR ما زال Draft ولا يمثل دليل جاهزية قاعدة البيانات.
+- **حالة CI لمسار QA #225:** الرأس `add9f68de3c62de7752a2adb08a4d9056fdba5e0` صحح رسالة العدد القديمة في حارس RLS من 28 إلى 27. لم تظهر له Runs بعد في أول قراءة بعد الـcommit؛ يجب انتظار التشغيل الجديد والتحقق على SHA نفسه قبل اعتماد PR. آخر رأس قبله `a17a31036ef3206bcd3972863d2058426284e2cd` اجتاز TypeScript وESLint وPrettier وStylelint وCodeQL وInvariants وSecret Scan؛ البناء وPublic UI Smoke كانا قيد التشغيل. Database security job يعلن `NOT RUN`، والـmanual restore/pgTAP drill لم يُشغّل.
 
 ## بوابات الإطلاق المطلوبة
 
 ### P0 — الأمن وسلامة البيانات
 - [ ] تثبيت provenance لمخطط QA وسجل migrations، وبناء baseline قابل لإعادة الإنتاج مع SHA-256 inventory.
 - [ ] مراجعة وتصحيح Default ACL على هدف QA معزول، ثم إثبات الصلاحيات الفعلية ووراثتها، بما يشمل schema/table/sequence/function ACLs.
-- [ ] إثبات أن Supabase-managed `supabase_admin` لا ينشئ كائنات تطبيق في `public` ذات Default ACL واسعة، أو الحصول على حل مدعوم/تعويض موثّق؛ هجرة #219 وحدها لا تعالج Defaults هذا الدور.
+- [ ] فحص إعداد Data API **Automatically expose new tables** على QA وProduction، واختبار وصول جدول مؤقت على هدف معزول مع التحقق من أن RLS وGrants وDefault ACL تعمل كما هو مقصود. وثّق حدود Supabase-managed `supabase_admin` بدل محاولة تغيير إعداد داخلي غير متاح.
 - [ ] إثبات قائمة المخططات المكشوفة فعليًا في PostgREST، والتأكد من عدم كشف `private` بلا قصد؛ صلاحية schema `USAGE` وحدها لا تكفي للحكم على قابلية الوصول.
 - [ ] تشغيل اختبارات RLS/pgTAP المعتمدة على هدف PostgreSQL 17 مؤقت ومعزول، وتغطية `anon` و`authenticated` و`service_role` ورحلات الملكية والإدارة. أي `SKIPPED` أو `NOT RUN` ليست `PASS`.
 - [ ] مراجعة دوال SECURITY DEFINER و`search_path` وEXECUTE grants ودلالات كل RPC مع مستدعيه؛ لا تسحب صلاحيات جماعيًا بناءً على Advisor warnings.
@@ -36,6 +36,7 @@ Production يحتوي بالفعل مستخدمين وبيانات تشغيلي�
 - [ ] مقارنة وترتيب هجرات Production المفقودة أو المنحرفة، ثم إعداد خطة ترقية منفصلة لكل تغيير مع rollback وفحوص بعد التطبيق. لا تُنفّذها أثناء هذه البوابة.
 - [ ] استكمال مراجعة Auth: leaked-password protection، MFA/TOTP، rate limits، استرداد الحساب والجلسات وخصوصية أرقام الهواتف.
 - [ ] إثبات الاستعادة من نسخ مشفرة: Database ثم Auth/Storage metadata وStorage object bytes وإعدادات الخدمات، مع RTO/RPO موثقين وخطوات تراجع مجربة.
+- [ ] إصلاح قابلية تشغيل Workflow #225: Environment `eah-qa-backup` مقيّد بفرع `main` بينما شرط Job يفرض `develop`، والـURL parser يقبل مستخدم `postgres` فقط ولا يثبت دورًا read-only. صمّم تشغيلًا من فرع محمي مع SHA مصدر ثابت ومراجع بيئة مطلوبين، واستبدل الاتصال بصلاحية قراءة دنيا مختبرة أو وثّق خطره وقبوله صراحةً قبل التشغيل.
 
 ### P1 — المنتج ورحلات الأدوار
 - [ ] اختبار رحلة الزائر: اكتشاف/بحث/تصنيفات/تفاصيل/تواصل/خريطة من البداية إلى النهاية.
