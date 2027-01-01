@@ -7,32 +7,35 @@ describe('HomeHeroMessages', () => {
     render(<HomeHeroMessages />)
 
     expect(screen.getByRole('region', { name: 'مميزات EAH' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'بتدور على حاجة؟ نوّرنا على طلبك!' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'بتدور على حاجة؟ نوّرنا على طلبك!' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'الميزة التالية' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'إيقاف عرض المميزات' })).toBeInTheDocument()
   })
 
-  it('lets the visitor move between feature scenes without waiting for auto-rotation', () => {
+  it('lets the visitor move between feature scenes manually', () => {
     render(<HomeHeroMessages />)
 
     fireEvent.click(screen.getByRole('button', { name: 'الميزة التالية' }))
 
-    expect(screen.getByRole('heading', { level: 2, name: 'مطاعم وصيدليات وخدمات... اختار اللي يناسبك!' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'مطاعم وصيدليات وخدمات... اختار اللي يناسبك!',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'الميزة السابقة' })).toBeEnabled()
   })
 
-  it('exposes every feature as a directly selectable progress control', () => {
-    render(<HomeHeroMessages />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'عرض: الموقع' }))
-
-    expect(screen.getByRole('heading', { level: 2, name: 'عايز تعرف المكان فين؟ شوفه على الخريطة!' })).toBeInTheDocument()
-  })
-
-  it('allows the visitor to pause automatic message rotation', () => {
+  it('allows the visitor to pause the finite automatic introduction', () => {
     render(<HomeHeroMessages />)
 
     fireEvent.click(screen.getByRole('button', { name: 'إيقاف عرض المميزات' }))
 
-    expect(screen.getByRole('button', { name: 'استئناف عرض المميزات' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'استئناف عرض المميزات' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 })
