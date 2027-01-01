@@ -36,7 +36,7 @@ import QaBusinessInteractions from '@/components/qa-business-interactions'
 import BusinessCache from '@/components/business-cache'
 import FixedCta from '@/components/fixed-cta'
 import BusinessCard from '@/components/business-card'
-import { CrownGoldIcon, ArrowLeftIcon } from '@/components/icons'
+import { StoreIcon, ArrowLeftIcon } from '@/components/icons'
 import styles from './business.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -276,7 +276,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             <header className={styles.similarHeader}>
               <div className={styles.similarTitleWrap}>
                 <span className={styles.similarIcon}>
-                  <CrownGoldIcon size={18} />
+                  <StoreIcon size={18} />
                 </span>
                 <h2 className={styles.similarTitle}>
                   {getBusinessTypeLabel(business)} تانية قريبة
