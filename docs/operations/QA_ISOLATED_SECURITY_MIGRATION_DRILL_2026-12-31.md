@@ -24,14 +24,15 @@ The new manual workflow is `.github/workflows/qa-isolated-security-migration-dri
 4. A digest-pinned Supabase PostgreSQL 17 image starts with a loopback-only published port and no persistent volume. A fresh target database is created from the image's platform template.
 5. The restore helper rejects a target that is not the expected local disposable URL, rejects a non-pristine target, confirms the Supabase platform baseline and empty `auth.users`, restores schema-only SQL, and compares the source and restored catalog inventories.
 6. Before and after each stage, it checks every `public` and `private` application table remains empty.
-7. It applies only the two explicit reviewed migrations listed below to the disposable target.
+7. It applies only the three explicit reviewed migrations listed below to the disposable target. The child-resource migration includes five catalog assertions in a `DO` block for branch public read, branch owner write, location public read, location owner/admin read and location write policies; it creates no fixture rows.
 8. It runs the two approved pgTAP test files through `supabase test db`, so a failed assertion makes the workflow fail rather than relying on `psql`'s SQL exit status.
 9. It prints a bounded summary (catalog counts, export hash, migration/test names and RLS exceptions) and removes the ignored workspace contents and Docker container, including on failure. The workflow never uploads an artifact containing schema SQL. The workspace's `.gitignore` entry is defense against accidental commits, not a substitute for permission checks or cleanup.
 
 ## 3. Exact migration and test scope
 
-**Migrations applied to the disposable target only:**
+**Migrations applied to the disposable target only (in timestamp order):**
 
+- `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`
 - `20261231120000_enable_rls_private_phone_search_hmac_keys.sql`
 - `20261231140000_harden_public_table_and_sequence_privileges.sql`
 
@@ -67,7 +68,7 @@ The QA source connection is used only by the schema export/catalog-reading path.
 
 ## 6. What a successful drill proves — and does not prove
 
-A successful run would prove that the current QA *schema snapshot* can be restored to a fresh compatible Supabase PostgreSQL 17 container and that the two reviewed security migrations and corresponding catalog tests pass against that snapshot.
+A successful run would prove that the current QA *schema snapshot* can be restored to a fresh compatible Supabase PostgreSQL 17 container and that the three reviewed migrations (child-resource visibility, HMAC-key RLS, and public ACL hardening), their embedded catalog assertions, and the two approved catalog pgTAP suites pass against that snapshot.
 
 It would **not** establish a clean-install baseline or recoverable application backup. The historical migration lineage is still unknown, the manifest remains `NOT_READY`, and the full set of timestamped migrations plus `docs/migrations` still requires source-to-database reconciliation. Auth and Storage recovery are outside this schema-only test. Do not change the manifest to `VERIFIED` based only on this drill.
 
