@@ -32,9 +32,30 @@ vi.mock('@/lib/data/health', () => ({ getHealthSummary: getHealthSummaryMock }))
 vi.mock('@/lib/supabase/service', () => ({ createServiceClient: createServiceClientMock }))
 vi.mock('@/lib/ai/admin-diagnostic-tools', () => ({
   ADMIN_DIAGNOSTIC_TOOLS: [
-    { type: 'function', function: { name: 'refresh_health_checks', description: 'read only', parameters: { type: 'object', properties: {} } } },
-    { type: 'function', function: { name: 'get_error_metrics', description: 'read only', parameters: { type: 'object', properties: {} } } },
-    { type: 'function', function: { name: 'get_recent_incidents', description: 'read only', parameters: { type: 'object', properties: {} } } },
+    {
+      type: 'function',
+      function: {
+        name: 'refresh_health_checks',
+        description: 'read only',
+        parameters: { type: 'object', properties: {} },
+      },
+    },
+    {
+      type: 'function',
+      function: {
+        name: 'get_error_metrics',
+        description: 'read only',
+        parameters: { type: 'object', properties: {} },
+      },
+    },
+    {
+      type: 'function',
+      function: {
+        name: 'get_recent_incidents',
+        description: 'read only',
+        parameters: { type: 'object', properties: {} },
+      },
+    },
   ],
   MAX_ADMIN_DIAGNOSTIC_TOOL_CALLS: 3,
   executeAdminDiagnosticTool: executeAdminDiagnosticToolMock,
@@ -45,7 +66,10 @@ import { POST } from './route'
 
 const USER_ID = '11111111-1111-4111-8111-111111111111'
 
-function makeRequest(body: unknown = { question: 'راجع حالة قاعدة البيانات' }, headers: Record<string, string> = {}) {
+function makeRequest(
+  body: unknown = { question: 'راجع حالة قاعدة البيانات' },
+  headers: Record<string, string> = {},
+) {
   return new Request('https://eah.test/api/admin/assistant', {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers },
@@ -90,20 +114,26 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
   it('executes only the fixed tool and requests a final text-only answer', async () => {
     chatCompletionMock
       .mockResolvedValueOnce({
-        choices: [{
-          message: {
-            role: 'assistant',
-            content: null,
-            tool_calls: [{
-              id: 'call_metrics_1',
-              type: 'function',
-              function: { name: 'get_error_metrics', arguments: '{}' },
-            }],
+        choices: [
+          {
+            message: {
+              role: 'assistant',
+              content: null,
+              tool_calls: [
+                {
+                  id: 'call_metrics_1',
+                  type: 'function',
+                  function: { name: 'get_error_metrics', arguments: '{}' },
+                },
+              ],
+            },
           },
-        }],
+        ],
       })
       .mockResolvedValueOnce({
-        choices: [{ message: { role: 'assistant', content: 'الحالة مستقرة ولا توجد حوادث حرجة.' } }],
+        choices: [
+          { message: { role: 'assistant', content: 'الحالة مستقرة ولا توجد حوادث حرجة.' } },
+        ],
       })
 
     const response = await POST(makeRequest())
@@ -122,17 +152,19 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
 
   it('rejects more than three tool calls before executing any tool', async () => {
     chatCompletionMock.mockResolvedValueOnce({
-      choices: [{
-        message: {
-          role: 'assistant',
-          content: null,
-          tool_calls: [1, 2, 3, 4].map((number) => ({
-            id: `call_${number}`,
-            type: 'function',
-            function: { name: 'get_error_metrics', arguments: '{}' },
-          })),
+      choices: [
+        {
+          message: {
+            role: 'assistant',
+            content: null,
+            tool_calls: [1, 2, 3, 4].map((number) => ({
+              id: `call_${number}`,
+              type: 'function',
+              function: { name: 'get_error_metrics', arguments: '{}' },
+            })),
+          },
         },
-      }],
+      ],
     })
 
     const response = await POST(makeRequest())
@@ -144,17 +176,21 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
 
   it('rejects unknown tool names before executing any tool', async () => {
     chatCompletionMock.mockResolvedValueOnce({
-      choices: [{
-        message: {
-          role: 'assistant',
-          content: null,
-          tool_calls: [{
-            id: 'call_unknown',
-            type: 'function',
-            function: { name: 'run_sql', arguments: '{"sql":"select 1"}' },
-          }],
+      choices: [
+        {
+          message: {
+            role: 'assistant',
+            content: null,
+            tool_calls: [
+              {
+                id: 'call_unknown',
+                type: 'function',
+                function: { name: 'run_sql', arguments: '{"sql":"select 1"}' },
+              },
+            ],
+          },
         },
-      }],
+      ],
     })
 
     const response = await POST(makeRequest())
