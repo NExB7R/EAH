@@ -6,6 +6,7 @@ import MarqueeSlot from './marquee-slot'
 import { CrownIcon, LocationIcon } from './icons'
 import HomeHeroMessages from './home-hero-messages'
 import { getAppTexts } from '@/lib/data/app-texts'
+import { DEFAULT_FLAGS, getFeatureFlags } from '@/lib/features'
 import styles from './home-hero.module.css'
 import type { SeasonalEdition } from '@/lib/seasonal-edition'
 
@@ -16,10 +17,24 @@ type Props = {
   seasonalEdition?: SeasonalEdition | null
 }
 
-export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = false, seasonalEdition = null }: Props) {
-  const texts = await getAppTexts()
+export default async function HomeHero({
+  isLoggedIn,
+  hasBusiness,
+  qaPreview = false,
+  seasonalEdition = null,
+}: Props) {
+  const [texts, flags] = await Promise.all([
+    getAppTexts(),
+    getFeatureFlags().catch(() => DEFAULT_FLAGS),
+  ])
+
   return (
-    <section className={styles.hero} data-logged={isLoggedIn} data-has-biz={hasBusiness} data-seasonal-edition={seasonalEdition ?? undefined}>
+    <section
+      className={styles.hero}
+      data-logged={isLoggedIn}
+      data-has-biz={hasBusiness}
+      data-seasonal-edition={seasonalEdition ?? undefined}
+    >
       <div className={styles.ambient} aria-hidden />
       <div className={styles.grid} aria-hidden />
 
@@ -34,7 +49,7 @@ export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = fa
         <div className={styles.heroFeatureRow}>
           <div className={styles.logoWrap}>
             <Logo size="lg" variant="full" highPriority />
-            <span className={styles.logoSlogan}>اللي نفسك فيه ؟</span>
+            <span className={styles.logoSlogan}>{texts.hero_slogan}</span>
           </div>
 
           <div className={styles.storyWrap}>
@@ -49,10 +64,7 @@ export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = fa
                 {texts.hero_hook_line_2}
               </span>
             </h1>
-            <p className={styles.heroDescription}>
-              دليلك المحلي لاكتشاف الأنشطة والخدمات والعروض في منطقتك.
-            </p>
-            <HomeHeroMessages />
+            <HomeHeroMessages assistantEnabled={flags.ai_agent_enabled} />
           </div>
         </div>
 
@@ -62,15 +74,15 @@ export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = fa
 
         <div className={styles.marqueeWrap}>
           <Suspense
-          fallback={
-            <div className={styles.marqueeFallback} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-          }
-        >
-          <MarqueeSlot />
+            fallback={
+              <div className={styles.marqueeFallback} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+            }
+          >
+            <MarqueeSlot />
           </Suspense>
         </div>
 
