@@ -145,7 +145,7 @@ export default function HomeHeroMessages({ assistantEnabled = true }: Props) {
             <span className={styles.eyebrowDot} />
             {scene.label}
           </span>
-          <h2 className={styles.title}>
+          <h2 className={styles.title} aria-label={`${scene.headline} ${scene.accent}`}>
             <span>{scene.headline}</span>
             <strong>{scene.accent}</strong>
           </h2>
@@ -198,7 +198,7 @@ export default function HomeHeroMessages({ assistantEnabled = true }: Props) {
               className={styles.pauseButton}
               type="button"
               aria-label={replay ? 'إعادة الحكاية' : isPaused ? 'استكمال الحكاية' : 'إيقاف الحكاية'}
-              aria-pressed={isPaused}
+              aria-pressed={replay ? undefined : isPaused}
               title={replay ? 'إعادة الحكاية' : isPaused ? 'استكمال الحكاية' : 'إيقاف الحكاية'}
               onClick={() => {
                 if (replay) {
