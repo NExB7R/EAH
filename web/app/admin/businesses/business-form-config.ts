@@ -2,6 +2,7 @@
 
 import {
   StoreIcon,
+  GiftIcon,
   MapPinIcon,
   UtensilsIcon,
   PillIcon,
