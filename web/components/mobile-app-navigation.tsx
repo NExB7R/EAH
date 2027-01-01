@@ -90,7 +90,7 @@ export default function MobileAppNavigation({ session, aiEnabled = true }: Props
   const navigationLabel = isAdminWorkspace
     ? 'تنقل الأدمن السريع'
     : isSellerWorkspace
-      ? 'تنقل البايع السريع'
+      ? 'تنقل صاحب النشاط السريع'
       : 'التنقل السريع'
 
   return (
