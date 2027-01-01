@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { LockIcon, CloseIcon, CheckCircleIcon, CrownGoldIcon } from './icons'
+import { LockIcon, CloseIcon, CheckCircleIcon, UserIcon } from './icons'
 import styles from './smart-lock-modal.module.css'
 
 // ═══════════════════════════════════════════════════════════
@@ -52,7 +52,7 @@ export default function SmartLockModal({ open, onClose, action, hint }: Props) {
         </span>
 
         <span className={styles.badge}>
-          <CrownGoldIcon size={11} />
+          <UserIcon size={11} />
           ميزة للمسجلين
         </span>
 
