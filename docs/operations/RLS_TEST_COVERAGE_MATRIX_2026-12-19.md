@@ -1,50 +1,49 @@
 # EAH — SQL test coverage and execution policy
 
 **Date:** 1 January 2027  
-**Total SQL files:** 37 (36 `.test.sql` files plus `rls-audit.sql`)  
+**Total SQL files:** 36 (35 `.test.sql` files plus `rls-audit.sql`)  
 **QA/production execution status:** database suite has not been run; only source/CI mutation-safety checks passed.
 
 ## Summary
 
 | Class | Count | Automatic CI | Policy |
 |---|---:|---|---|
-| Catalog/structural/read-only pgTAP | 28 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
+| Catalog/structural/read-only pgTAP | 27 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
 | Fixture/DML-writing or DML-attempting | 7 | Excluded | Legacy only; never execute under the no-test-data rule. |
 | Behavioral SECURITY DEFINER RPC calls | 1 | Deferred | Requires a separate function-body and side-effect review; do not execute yet. |
 | Standalone read-only RLS audit | 1 | Selected separately | Catalog/report query only. |
 
-The 28 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. The 29-file mutation scanner and inventory guard verify source files only; the database test job remains NOT RUN until the separately reviewed disposable restore drill is approved and executed.
+The 27 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. The 28-file mutation scanner and inventory guard verify source files only; the database test job remains NOT RUN until the separately reviewed disposable restore drill is approved and executed.
 
-## Selected read-only pgTAP files (28)
+## Selected read-only pgTAP files (27)
 
 1. `phone-search-privacy.test.sql`
-2. `system-health-runs-privacy.test.sql`
-3. `public-table-acl-hardening.test.sql`
-4. `admin-policy-alignment.test.sql`
-5. `legacy-ads-rls.test.sql`
-6. `registered-interaction-auth.test.sql`
-7. `comment-parent-integrity.test.sql`
-8. `business-branch-primary.test.sql`
-9. `business-owner-single-activity.test.sql`
-10. `function-search-path.test.sql`
-11. `can-interact-scope.test.sql`
-12. `atomic-subscription-approval.test.sql`
-13. `security-definer-rpc-boundaries.test.sql`
-14. `security-definer-legacy-rpc-lockdown.test.sql`
-15. `server-only-table-read-grants.test.sql`
-16. `foreign-key-indexes.test.sql`
-17. `standing-and-trigger-rpc-permissions.test.sql`
-18. `public-child-privacy-boundaries.test.sql`
-19. `public-discovery-rpc-boundaries.test.sql`
-20. `security-boundary-catalog.test.sql` — 117 catalog assertions
-21. `audit-phone-search-rls-initplan.test.sql`
-22. `business-owner-trial-trigger-removal.test.sql`
-23. `business-type-rejection-status.test.sql`
-24. `home-footer-ad-pricing.test.sql`
-25. `merchant-order-settings-rls.test.sql`
-26. `order-request-customer-identity.test.sql`
-27. `user-badges-rpc-lockdown.test.sql`
-28. `reputation-policy.test.sql`
+2. `public-table-acl-hardening.test.sql`
+3. `admin-policy-alignment.test.sql`
+4. `legacy-ads-rls.test.sql`
+5. `registered-interaction-auth.test.sql`
+6. `comment-parent-integrity.test.sql`
+7. `business-branch-primary.test.sql`
+8. `business-owner-single-activity.test.sql`
+9. `function-search-path.test.sql`
+10. `can-interact-scope.test.sql`
+11. `atomic-subscription-approval.test.sql`
+12. `security-definer-rpc-boundaries.test.sql`
+13. `security-definer-legacy-rpc-lockdown.test.sql`
+14. `server-only-table-read-grants.test.sql`
+15. `foreign-key-indexes.test.sql`
+16. `standing-and-trigger-rpc-permissions.test.sql`
+17. `public-child-privacy-boundaries.test.sql`
+18. `public-discovery-rpc-boundaries.test.sql`
+19. `security-boundary-catalog.test.sql` — 117 catalog assertions
+20. `audit-phone-search-rls-initplan.test.sql`
+21. `business-owner-trial-trigger-removal.test.sql`
+22. `business-type-rejection-status.test.sql`
+23. `home-footer-ad-pricing.test.sql`
+24. `merchant-order-settings-rls.test.sql`
+25. `order-request-customer-identity.test.sql`
+26. `user-badges-rpc-lockdown.test.sql`
+27. `reputation-policy.test.sql`
 
 ## Excluded legacy tests — do not execute (7)
 
