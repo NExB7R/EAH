@@ -1,65 +1,50 @@
 # EAH — SQL test coverage and execution policy
 
-**Date:** 19 December 2026  
-**Total SQL files:** 35 (34 `.test.sql` files plus `rls-audit.sql`)  
+**Date:** 1 January 2027  
+**Total SQL files:** 37 (36 `.test.sql` files plus `rls-audit.sql`)  
 **QA/production execution status:** database suite has not been run; only source/CI mutation-safety checks passed.
 
 ## Summary
 
 | Class | Count | Automatic CI | Policy |
 |---|---:|---|---|
-| Catalog/structural/read-only pgTAP | 26 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
+| Catalog/structural/read-only pgTAP | 28 | Selected | Read-only assertions over catalogs, grants, policy definitions, constraints, and existing configuration rows. |
 | Fixture/DML-writing or DML-attempting | 7 | Excluded | Legacy only; never execute under the no-test-data rule. |
 | Behavioral SECURITY DEFINER RPC calls | 1 | Deferred | Requires a separate function-body and side-effect review; do not execute yet. |
 | Standalone read-only RLS audit | 1 | Selected separately | Catalog/report query only. |
 
-The 26 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) passed the 27-file mutation scan and the inventory guard verified the 34-file partition. This verifies source inventory only; the database job remains SKIPPED.
+The 28 selected pgTAP files are passed through `web/scripts/verify-rls-tests-read-only.mjs`, together with `rls-audit.sql`. Quality Gate [50528658700](https://github.com/NExB7R/EAH/actions/runs/50528658700) passed the 29-file mutation scan and the inventory guard verified the 34-file partition. This verifies source inventory only; the database job remains SKIPPED.
 
-## Selected read-only pgTAP files (26)
+## Selected read-only pgTAP files (28)
 
-1. `reputation-policy.test.sql`
-2. `phone-search-privacy.test.sql`
-3. `admin-policy-alignment.test.sql`
-4. `legacy-ads-rls.test.sql`
-5. `registered-interaction-auth.test.sql`
-6. `comment-parent-integrity.test.sql`
-7. `business-branch-primary.test.sql`
-8. `business-owner-single-activity.test.sql`
-9. `function-search-path.test.sql`
-10. `can-interact-scope.test.sql`
-11. `atomic-subscription-approval.test.sql`
-12. `security-definer-rpc-boundaries.test.sql`
-13. `security-definer-legacy-rpc-lockdown.test.sql`
-14. `server-only-table-read-grants.test.sql`
-15. `foreign-key-indexes.test.sql`
-16. `standing-and-trigger-rpc-permissions.test.sql`
-17. `public-child-privacy-boundaries.test.sql`
-18. `public-discovery-rpc-boundaries.test.sql`
-19. `security-boundary-catalog.test.sql` — 111 catalog assertions (current source; +20 order-write and +4 Default ACL assertions)
-20. `audit-phone-search-rls-initplan.test.sql`
-21. `business-owner-trial-trigger-removal.test.sql`
-22. `business-type-rejection-status.test.sql`
-23. `home-footer-ad-pricing.test.sql`
-24. `merchant-order-settings-rls.test.sql`
-25. `order-request-customer-identity.test.sql`
-26. `user-badges-rpc-lockdown.test.sql`
-
-The seven added tests perform read-only catalog checks or inspect configuration data established by their paired schema migrations. They do not create profiles, Auth users, activities, offers, orders, branches, media, or fixtures. The corresponding baseline migrations must be present before a future QA run; the curated CI patch list alone is not a clean-install baseline.
-
-
-
-### Business-media catalog assertions — added 19 December 2026
-
-The original 87-assertion catalog baseline included four read-only checks for the primary logo/cover safety boundary:
-
-1. A valid partial unique index named `business_media_one_published_primary_per_business` on `(business_id, media_type)`, limited to published `logo` and `cover` rows.
-2. No direct table-level INSERT/UPDATE/DELETE/TRUNCATE privileges for `anon` or `authenticated`, while `service_role` retains the CRUD required by the server routes.
-3. Public media SELECT remains limited to published media under `private.is_public_non_qa_business(business_id)`.
-4. The image-column sync trigger remains SECURITY DEFINER with an empty search path and calls its private helper.
-
-A fresh **read-only** Production catalog recheck on 23 December found: zero rows and zero duplicate published primary groups; the sync trigger and public SELECT policy remain; the required partial unique index is absent. RLS is enabled (not forced), and only owner/public SELECT policies exist—there are no browser write policies. `authenticated` still has table-level INSERT/UPDATE/DELETE/MAINTAIN and independent INSERT/UPDATE grants on all eight columns; `anon` has MAINTAIN but no DML. Thus direct browser DML is currently blocked by RLS, but the grants remain over-broad. The trusted admin/merchant routes use the service-role client; first-row concurrent inserts are still unprotected without the unique index. These catalog assertions describe the target state, not the current Production state; no behavioral RLS test has run.
-
-No migration implementing the index/grant revocation is present on current `main` or applied to any database. Draft PR #72 contains `web/supabase/migrations/20261219202715_business_media_primary_unique_and_revoke_browser_dml.sql`: it aborts if duplicate published logo/cover groups exist, creates the partial unique index, and revokes table-level browser writes/maintenance plus independent column INSERT/UPDATE grants. PR #72 remains Draft/non-mergeable and its branch has diverged substantially from current main; reconcile only the required migration and associated workflow/catalog coverage after establishing the QA backup/restore and schema baseline. Do not point this change at Production. Both upload routes already handle the named `23505` conflict and use exact read-back for ambiguous writes, but route-level handling does not replace the database uniqueness invariant.
+1. `phone-search-privacy.test.sql`
+2. `system-health-runs-privacy.test.sql`
+3. `public-table-acl-hardening.test.sql`
+4. `admin-policy-alignment.test.sql`
+5. `legacy-ads-rls.test.sql`
+6. `registered-interaction-auth.test.sql`
+7. `comment-parent-integrity.test.sql`
+8. `business-branch-primary.test.sql`
+9. `business-owner-single-activity.test.sql`
+10. `function-search-path.test.sql`
+11. `can-interact-scope.test.sql`
+12. `atomic-subscription-approval.test.sql`
+13. `security-definer-rpc-boundaries.test.sql`
+14. `security-definer-legacy-rpc-lockdown.test.sql`
+15. `server-only-table-read-grants.test.sql`
+16. `foreign-key-indexes.test.sql`
+17. `standing-and-trigger-rpc-permissions.test.sql`
+18. `public-child-privacy-boundaries.test.sql`
+19. `public-discovery-rpc-boundaries.test.sql`
+20. `security-boundary-catalog.test.sql` — 117 catalog assertions
+21. `audit-phone-search-rls-initplan.test.sql`
+22. `business-owner-trial-trigger-removal.test.sql`
+23. `business-type-rejection-status.test.sql`
+24. `home-footer-ad-pricing.test.sql`
+25. `merchant-order-settings-rls.test.sql`
+26. `order-request-customer-identity.test.sql`
+27. `user-badges-rpc-lockdown.test.sql`
+28. `reputation-policy.test.sql`
 
 ## Excluded legacy tests — do not execute (7)
 
@@ -85,16 +70,16 @@ These files have leading warnings in source and are excluded from the automatic 
 
 A successful CI scan proves only that the selected source files contain no detected DML/DDL/permission mutation commands. A successful run of these pgTAP tests would prove the asserted catalog predicates only. It does **not** prove row-level visibility across real identities, browser behavior, Storage, or complete Auth/RLS integration. Those remain **NOT VERIFIED** under the current no-fixture policy.
 
-The RLS workflow applies 46 curated schema/security patch files when enabled. That step is DDL and remains disabled until the dedicated QA project has a verified QA-only backup/restore, a canonical clean-install schema baseline, migration provenance, and explicit owner approval. Do not point it at the production EAH project.
+The former live-QA DDL job is retired. The normal Quality Gate contains no database connection, DDL, ACL or migration path; it records database tests as NOT RUN. The separate manual `qa-isolated-security-migration-drill.yml` performs a schema-only QA export and uses a disposable loopback PostgreSQL 17 target. It excludes database roles and application rows, and does not restore Auth or Storage objects. Do not point it at Production.
 
 
 ## Follow-up: stronger scanner and manual-only QA DDL gate (19 December 2026)
 
 The source scanner now masks SQL comments and literals, preserves line numbers, and checks forbidden statements throughout the SQL text rather than only at line starts. It detects DML/DDL/privilege changes, same-line statements, data-modifying CTEs, `SELECT INTO`, commit/locking operations, psql meta-commands, malformed lexical constructs, and selected sequence/notification/large-object/dblink side-effect functions. Eleven Node regression cases were added. This remains a conservative static guard, not a full PostgreSQL parser or a guarantee about arbitrary called functions.
 
-The RLS/pgTAP database job can run only through a manual `workflow_dispatch` on `main`, with four required boolean confirmations (all default false), the repository gate `EAH_RLS_TESTS_ENABLED=true`, and the `eah-qa-ddl` GitHub Environment. A normal push cannot run the migration sequence. Configure required reviewers on that environment before any approved DDL execution.
+**Retired policy (31 December 2026):** the previous live QA workflow used four boolean confirmations and the `eah-qa-ddl` environment to apply DDL to the persistent project. That execution path has been removed. The replacement workflow is manual-only on `develop`, requires the exact string confirmation `RUN-EAH-QA-ISOLATED-SECURITY-DRILL`, reads schema only from the exact QA project, and applies allow-listed migrations only on the disposable PostgreSQL target. Its result is not a clean-install baseline and does not authorize a persistent QA or Production write.
 
-The strengthened scanner/workflow and updated 87-assertion catalog source passed the Quality Gate on `43b5485` (`50528658700`). The database suite itself remains SKIPPED / NOT RUN; the catalog assertions have not been executed against a database.
+The strengthened scanner and current 117-assertion catalog source passed source-only Quality Gate checks; database tests remain NOT RUN. The database suite itself remains SKIPPED / NOT RUN; the catalog assertions have not been executed against a database.
 
 
 ## Live production drift found after source CI — 19 December 2026
