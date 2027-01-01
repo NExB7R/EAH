@@ -1,6 +1,6 @@
 # EAH — Release, Environments and User Updates
 
-**Owner-approved operating model:** 24 December 2026  
+**Owner-approved operating model:** 1 January 2027 (read-only state reconciliation)  
 **Applies to:** GitHub, Vercel, Supabase, release tags, in-app release notes and installed PWA updates.
 
 ## 1. One rule to understand the whole project
@@ -24,9 +24,9 @@
 | Users/data | No copied Production data or persisted fake accounts | QA data only; no production traffic | Preserve all existing real-user records |
 | Release notes | Candidate notes for reviewers | Candidate notes visible only to Preview reviewers | Published Arabic notes visible only to signed-in users after release |
 
-**Current infrastructure gap:** QA is ACTIVE_HEALTHY but has no public application tables and no applied migrations. Its encrypted backup passed integrity verification, but restore and canonical clean-install schema baseline are not verified. Do not deploy a data-backed Preview or run RLS/pgTAP until QA is bootstrapped and verified.
+**Current infrastructure gap:** QA is ACTIVE_HEALTHY on PostgreSQL 17.12 and contains 85 public application tables with RLS enabled, plus the private schema. The live Supabase migration list is empty and supabase_migrations.schema_migrations is absent; the schema's source lineage is therefore unknown. qa-baseline/manifest.json remains NOT_READY, and the isolated restore and reproducible clean-install baseline are not verified. Do not bootstrap, overwrite or migrate the persistent QA project. Use a reviewed, disposable PostgreSQL 17 restore target for catalog/migration tests; do not treat SKIPPED as PASS.
 
-Production currently has 104 recorded migrations and existing application tables. The owner confirms it is already used with real users while public marketing launch is pending. Treat every existing row, account, Storage object and audit record as live operational data. Do not infer that the entire database is synthetic or delete rows by prefix. Production is never a QA target.
+Production currently has 114 recorded migrations (latest recorded version 20261227022707 at the 1 January 2027 read-only review) and existing application tables. The owner confirms it is already used with real users while public marketing launch is pending. Treat every existing row, account, Storage object and audit record as live operational data. Do not infer that the entire database is synthetic or delete rows by prefix. Production is never a QA target.
 
 ## 3. Git branch rules
 
@@ -80,7 +80,7 @@ After all gates close, the target repository config is:
 
 Vercel documents that when a branch matches multiple rules, any matching `true` enables deployment. The wildcard blocks every branch except the explicitly enabled main Preview branch; production-release remains false for Git-triggered deployments even though it is the configured Production Branch.
 
-**Current state remains locked:** `web/vercel.json` still sets `git.deploymentEnabled=false`. Do not change the lock or enable Dashboard Git deployments until:
+**Current state remains locked:** `web/vercel.json` still sets `git.deploymentEnabled=false`. Read-only Vercel history on 1 January shows the latest READY deployment from brand/1230-223345 (target metadata null), old main deployments dated 15 November 2026 tagged target: production, and no returned deployment for production-release. This conflicts with the intended mapping but does not identify the current Dashboard setting. Do not change the lock or enable Dashboard Git deployments until:
 - a commercially eligible Vercel plan or written approval for this exact commercial use exists;
 - QA has a verified restore, schema baseline, grants/default ACLs and successful RLS/pgTAP;
 - QA-only Supabase Service Role and third-party Preview credential provenance are verified;
@@ -103,7 +103,7 @@ Merging an approved release PR into production-release updates the release sourc
 
 ### Existing Supabase release_notes table — not used by the current feature
 
-A read-only Production catalog review on 24 December found public.release_notes with an intended authenticated read and super-admin write policy, but authenticated currently has no table SELECT or INSERT privilege. QA has no release_notes table because its application schema is empty. The table has zero records.
+A read-only catalog recheck on 1 January 2027 confirms public.release_notes exists in both QA and Production and has zero rows in both. RLS policies are present, but neither anon nor authenticated has direct table SELECT, and authenticated has no direct INSERT. The current Updates feature remains source-controlled in web/lib/releases/release-notes.ts; do not wire the UI to this table or change its grants as part of launch polish. Any future database-backed authoring workflow needs a separate migration, live QA tests and owner approval.
 
 The current Updates feature does not depend on this table. Its source of truth is the version-controlled catalogue in web/lib/releases/release-notes.ts. Do not connect the app to public.release_notes or change its grants/schema as part of the UI feature. Any future database-backed authoring workflow needs a separate migration, QA/RLS tests and owner approval.
 
