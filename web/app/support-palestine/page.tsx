@@ -10,6 +10,7 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   CrownGoldIcon,
+  ClockIcon,
   CheckCircleIcon,
 } from '@/components/icons'
 import styles from './support-palestine.module.css'
@@ -24,7 +25,7 @@ export const revalidate = 86400
 
 const COMMITMENTS = [
   {
-    Icon: CrownGoldIcon,
+    Icon: ClockIcon,
     value: 'قيد الاعتماد',
     label: 'نسبة الدعم المالي',
     desc: 'لم يتم اعتماد نسبة مالية نهائية معلنة أو ربطها بإيرادات الباقات حتى الآن.',
