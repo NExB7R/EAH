@@ -8,6 +8,7 @@
 
 - **develop** — latest runtime-source integration baseline: c48a8e960794626c5edf0309474d81e9ce943dfe (PR #221 merged). Documentation-only PR #223 was subsequently merged as 05bba0e062df0d09c418a4ec9c9cf23b4c64a1d7; documentation commits do not change this runtime-source baseline.
 - **main** — stable Preview source: ed47039ed19b940731df2715673eb4a89469d111.
+- Live comparison: `main` is 7 commits ahead of and 59 commits behind `develop`; the branches have diverged. Do not merge the full histories or select a winner by branch name alone.
 - **production-release** — intended Production source: f92a5b50b627660ef4036adff4fec152583530bc.
 - Keep the release path separate: reviewed feature PR → develop; after isolated QA acceptance, separately approved develop → main; after a distinct release decision, separately approved main → production-release; Production deployment remains a separate owner action.
 - Do not auto-merge, rebase or deploy long-lived branches.
