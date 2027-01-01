@@ -370,7 +370,7 @@ jobs:
           {
             echo "## Database security tests: NOT RUN"
             echo
-            echo "- No Quality Gate job can apply schema, ACLs, migrations, extensions or data to the persistent QA or Production project."
+            echo "- The previous remote-DDL path has been removed from the normal Quality Gate; this job does not perform database security tests."
             echo "- This is **NOT a pass**. Production data was not used."
             echo "- The separate manual `qa-isolated-security-migration-drill.yml` exports QA schema only and uses a disposable loopback PostgreSQL target."
             echo "- Database security status remains NOT RUN until the isolated drill is reviewed and independently validated. This is not a pass."
