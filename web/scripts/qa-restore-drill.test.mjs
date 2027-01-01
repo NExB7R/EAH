@@ -372,22 +372,17 @@ test('reads approved SQL files through one no-follow descriptor', () => {
   }
 })
 
-function requireDirectoryMode(path) {
-  return statSync(path).mode
-}
-
 test('secures the opened restore directory descriptor and rejects symlink directories', () => {
   const directory = mkdtempSync(join(tmpdir(), 'eah-qa-dir-check-'))
-  const linkPath = join(tmpdir(), 'eah-qa-dir-link-' + String(process.pid) + '-' + String(Date.now()))
+  const linkPath = join(directory, 'directory-link')
   try {
     chmodSync(directory, 0o755)
     assert.doesNotThrow(() => ensurePrivateDirectory(directory))
-    assert.equal((requireDirectoryMode(directory) & 0o777), 0o700)
+    assert.equal((statSync(directory).mode & 0o777), 0o700)
 
     symlinkSync(directory, linkPath)
     assert.throws(() => ensurePrivateDirectory(linkPath), /non-symlink directory/)
   } finally {
-    rmSync(linkPath, { force: true })
     rmSync(directory, { recursive: true, force: true })
   }
 })
