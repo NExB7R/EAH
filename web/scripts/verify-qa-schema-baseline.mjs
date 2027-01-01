@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { lstatSync, readFileSync } from 'node:fs'
+import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
@@ -279,22 +279,29 @@ export function applyQaMigrations() {
   )
 }
 
-function readRepositoryFile(repositoryPath) {
+export function readRepositoryFile(repositoryPath) {
   const absolute = resolve(ROOT, repositoryPath)
   const relativePath = relative(ROOT, absolute)
   if (relativePath.startsWith('..') || isAbsolute(relativePath)) {
     throw new Error('The QA baseline manifest references a path outside the repository.')
   }
-  let stat
+
+  let descriptor
   try {
-    stat = lstatSync(absolute)
+    descriptor = openSync(absolute, constants.O_RDONLY | constants.O_NOFOLLOW)
   } catch {
-    throw new Error('Required QA baseline file is missing: ' + repositoryPath)
+    throw new Error('Required QA baseline file could not be opened safely: ' + repositoryPath)
   }
-  if (!stat.isFile() || stat.isSymbolicLink()) {
-    throw new Error('Required QA baseline evidence must be a regular file: ' + repositoryPath)
+
+  try {
+    const stat = fstatSync(descriptor)
+    if (!stat.isFile()) {
+      throw new Error('Required QA baseline evidence must be a regular file: ' + repositoryPath)
+    }
+    return readFileSync(descriptor)
+  } finally {
+    closeSync(descriptor)
   }
-  return readFileSync(absolute)
 }
 
 /**
