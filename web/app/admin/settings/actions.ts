@@ -25,18 +25,30 @@ const schema = z
         (v) => !v || isHttpsHost(v, ['facebook.com', 'fb.com']),
         'رابط فيسبوك لازم يكون HTTPS وعلى نطاق فيسبوك',
       ),
-    support_instagram_url: z.string().trim().max(300).refine(
-      (v) => !v || isHttpsHost(v, ['instagram.com']),
-      'رابط إنستجرام لازم يكون HTTPS وعلى نطاق إنستجرام',
-    ),
-    support_telegram_url: z.string().trim().max(300).refine(
-      (v) => !v || isHttpsHost(v, ['t.me', 'telegram.me']),
-      'رابط تيليجرام لازم يكون HTTPS وعلى نطاق تيليجرام',
-    ),
-    support_tiktok_url: z.string().trim().max(300).refine(
-      (v) => !v || isHttpsHost(v, ['tiktok.com']),
-      'رابط تيك توك لازم يكون HTTPS وعلى نطاق تيك توك',
-    ),
+    support_instagram_url: z
+      .string()
+      .trim()
+      .max(300)
+      .refine(
+        (v) => !v || isHttpsHost(v, ['instagram.com']),
+        'رابط إنستجرام لازم يكون HTTPS وعلى نطاق إنستجرام',
+      ),
+    support_telegram_url: z
+      .string()
+      .trim()
+      .max(300)
+      .refine(
+        (v) => !v || isHttpsHost(v, ['t.me', 'telegram.me']),
+        'رابط تيليجرام لازم يكون HTTPS وعلى نطاق تيليجرام',
+      ),
+    support_tiktok_url: z
+      .string()
+      .trim()
+      .max(300)
+      .refine(
+        (v) => !v || isHttpsHost(v, ['tiktok.com']),
+        'رابط تيك توك لازم يكون HTTPS وعلى نطاق تيك توك',
+      ),
     whatsapp_channel_url: z
       .string()
       .trim()
