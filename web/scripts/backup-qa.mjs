@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { chmodSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { tmpdir } from 'node:os'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+export const EAH_QA_DEFAULT_BACKUP_ROOT = resolve(webDirectory, '.eah-qa-backups')
 
 export const EAH_QA_PROJECT_REF = 'qtuiklyvlboazwcgyvoz'
 export const EAH_QA_POSTGRES_MAJOR_VERSION = 17
@@ -170,7 +170,7 @@ function describeFile(filePath, name) {
 
 export async function createQaBackup({
   databaseUrl,
-  backupRootDirectory = resolve(process.env.RUNNER_TEMP || tmpdir(), 'eah-qa-backups'),
+  backupRootDirectory = EAH_QA_DEFAULT_BACKUP_ROOT,
   now = new Date(),
   getServerVersion = readServerVersion,
   dump = runDump,
