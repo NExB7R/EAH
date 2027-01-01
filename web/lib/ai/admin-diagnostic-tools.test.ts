@@ -157,4 +157,3 @@ describe('allowlisted admin diagnostic tools', () => {
     expect(getErrorsWithFiltersMock).not.toHaveBeenCalled()
   })
 })
-
