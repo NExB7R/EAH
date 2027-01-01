@@ -11,6 +11,8 @@ test('builds only the fixed liveness URL from a public HTTPS origin', () => {
     'https://eah.example.com/?token=secret',
     'https://localhost',
     'https://127.0.0.1',
+    'https://8.8.8.8',
+    'https://0.0.0.0',
     'https://192.168.1.10',
     'https://[::1]',
     'https://[fc00::1]',
@@ -58,6 +60,16 @@ test('fails on a non-200 response without reading or logging the body', async ()
 })
 
 test('fails closed on HTML, malformed JSON and wrong service responses', async () => {
+  const jsonp = await checkPublicAvailability({
+    baseUrl: 'https://eah.example.com',
+    fetchImpl: async () => ({
+      status: 200,
+      headers: { get: () => 'application/jsonp' },
+      json: async () => ({ ok: true, service: 'eah', kind: 'liveness' }),
+    }),
+  }).then(() => null, (error) => error)
+  assert.match(jsonp.message, /unexpected content type/)
+
   const html = await checkPublicAvailability({
     baseUrl: 'https://eah.example.com',
     fetchImpl: async () => ({
