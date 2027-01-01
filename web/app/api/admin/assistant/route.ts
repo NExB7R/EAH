@@ -10,23 +10,27 @@ import {
   executeAdminDiagnosticTool,
   MAX_ADMIN_DIAGNOSTIC_TOOL_CALLS,
 } from '@/lib/ai/admin-diagnostic-tools'
-import { buildAdminAdvisorMessages, buildAdminAdvisorSnapshot, sanitizeAdminIncident } from '@/lib/ai/admin-diagnostics'
+import {
+  buildAdminAdvisorMessages,
+  buildAdminAdvisorSnapshot,
+  sanitizeAdminIncident,
+} from '@/lib/ai/admin-diagnostics'
 import { runHealthChecks } from '@/lib/data/health-checks'
 import { getHealthSummary } from '@/lib/data/health'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const requestSchema = z.object({
-  question: z.string().trim().max(400).optional(),
-  errorId: z.string().uuid().optional(),
-}).strict()
+const requestSchema = z
+  .object({
+    question: z.string().trim().max(400).optional(),
+    errorId: z.string().uuid().optional(),
+  })
+  .strict()
 
 const responseHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
-const allowedDiagnosticToolNames = new Set(
-  ADMIN_DIAGNOSTIC_TOOLS.map((tool) => tool.function.name),
-)
+const allowedDiagnosticToolNames = new Set(ADMIN_DIAGNOSTIC_TOOLS.map((tool) => tool.function.name))
 
 async function getAdvisorReply(messages: ChatMessage[]): Promise<string | null> {
   const first = await chatCompletion(messages, ADMIN_DIAGNOSTIC_TOOLS)
@@ -42,14 +46,14 @@ async function getAdvisorReply(messages: ChatMessage[]): Promise<string | null> 
   const seenIds = new Set<string>()
   for (const call of calls) {
     if (
-      call.type !== 'function'
-      || typeof call.id !== 'string'
-      || call.id.length < 1
-      || call.id.length > 128
-      || seenIds.has(call.id)
-      || !allowedDiagnosticToolNames.has(call.function.name)
-      || typeof call.function.arguments !== 'string'
-      || call.function.arguments.length > 1024
+      call.type !== 'function' ||
+      typeof call.id !== 'string' ||
+      call.id.length < 1 ||
+      call.id.length > 128 ||
+      seenIds.has(call.id) ||
+      !allowedDiagnosticToolNames.has(call.function.name) ||
+      typeof call.function.arguments !== 'string' ||
+      call.function.arguments.length > 1024
     ) {
       throw new Error('The assistant returned an unsupported diagnostic tool call.')
     }
@@ -64,10 +68,7 @@ async function getAdvisorReply(messages: ChatMessage[]): Promise<string | null> 
   })
 
   for (const call of calls) {
-    const result = await executeAdminDiagnosticTool(
-      call.function.name,
-      call.function.arguments,
-    )
+    const result = await executeAdminDiagnosticTool(call.function.name, call.function.arguments)
     toolMessages.push({
       role: 'tool',
       tool_call_id: call.id,
@@ -89,16 +90,25 @@ async function getAdvisorReply(messages: ChatMessage[]): Promise<string | null> 
 export async function POST(request: Request) {
   const access = await requireAdmin()
   if (!access.ok) {
-    return NextResponse.json({ ok: false, error: 'غير مصرح' }, { status: 403, headers: responseHeaders })
+    return NextResponse.json(
+      { ok: false, error: 'غير مصرح' },
+      { status: 403, headers: responseHeaders },
+    )
   }
 
   if (request.headers.get('sec-fetch-site') === 'cross-site') {
-    return NextResponse.json({ ok: false, error: 'طلب غير مسموح' }, { status: 403, headers: responseHeaders })
+    return NextResponse.json(
+      { ok: false, error: 'طلب غير مسموح' },
+      { status: 403, headers: responseHeaders },
+    )
   }
 
   const contentLength = Number(request.headers.get('content-length') ?? '0')
   if (Number.isFinite(contentLength) && contentLength > 4096) {
-    return NextResponse.json({ ok: false, error: 'حجم الطلب أكبر من المسموح' }, { status: 413, headers: responseHeaders })
+    return NextResponse.json(
+      { ok: false, error: 'حجم الطلب أكبر من المسموح' },
+      { status: 413, headers: responseHeaders },
+    )
   }
 
   const ip = await getClientIp()
@@ -110,7 +120,10 @@ export async function POST(request: Request) {
   if (denied && !denied.ok) {
     const unavailable = denied.error.startsWith('تعذر')
     return NextResponse.json(
-      { ok: false, error: unavailable ? 'خدمة التحقق الأمني غير متاحة مؤقتًا' : 'استخدم المساعد بعد قليل' },
+      {
+        ok: false,
+        error: unavailable ? 'خدمة التحقق الأمني غير متاحة مؤقتًا' : 'استخدم المساعد بعد قليل',
+      },
       { status: unavailable ? 503 : 429, headers: responseHeaders },
     )
   }
@@ -118,12 +131,18 @@ export async function POST(request: Request) {
   const raw = await request.json().catch(() => null)
   const parsed = requestSchema.safeParse(raw)
   if (!parsed.success) {
-    return NextResponse.json({ ok: false, error: 'السؤال غير صحيح' }, { status: 400, headers: responseHeaders })
+    return NextResponse.json(
+      { ok: false, error: 'السؤال غير صحيح' },
+      { status: 400, headers: responseHeaders },
+    )
   }
 
   const question = parsed.data.question || 'حلّل حالة المنصة وحدد أهم ما يحتاج انتباهي.'
   if (hasPromptInjection(question)) {
-    return NextResponse.json({ ok: false, error: 'لا يمكن تنفيذ طلب يغيّر تعليمات المساعد أو صلاحياته' }, { status: 400, headers: responseHeaders })
+    return NextResponse.json(
+      { ok: false, error: 'لا يمكن تنفيذ طلب يغيّر تعليمات المساعد أو صلاحياته' },
+      { status: 400, headers: responseHeaders },
+    )
   }
 
   try {
@@ -159,15 +178,21 @@ export async function POST(request: Request) {
     }
     const reply = await getAdvisorReply(buildAdminAdvisorMessages(snapshot, question, incident))
     if (!reply) {
-      return NextResponse.json({ ok: false, error: 'لم يصل تحليل صالح من المساعد' }, { status: 502, headers: responseHeaders })
+      return NextResponse.json(
+      { ok: false, error: 'لم يصل تحليل صالح من المساعد' },
+      { status: 502, headers: responseHeaders },
+    )
     }
 
-    return NextResponse.json({
-      ok: true,
-      reply: reply.slice(0, 5000),
-      checkedAt: snapshot.checkedAt,
-      summary: { ...snapshot.checks, ...snapshot.errors },
-    }, { headers: responseHeaders })
+    return NextResponse.json(
+      {
+        ok: true,
+        reply: reply.slice(0, 5000),
+        checkedAt: snapshot.checkedAt,
+        summary: { ...snapshot.checks, ...snapshot.errors },
+      },
+      { headers: responseHeaders },
+    )
   } catch {
     console.error('[admin-advisor] diagnostic analysis failed')
     return NextResponse.json(
