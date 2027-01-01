@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import test from 'node:test'
@@ -21,6 +21,8 @@ import {
   validateRestoreWorkspacePath,
   validateQaSecurityDrillPlan,
   verifySchemaExportFile,
+  readRegularFileNoFollow,
+  ensurePrivateDirectory,
   QA_SECURITY_DRILL_MIGRATIONS,
   QA_SECURITY_DRILL_TESTS,
 } from './qa-restore-drill.mjs'
@@ -348,6 +350,46 @@ test('accepts only one checksummed schema file and rejects role/data dumps', () 
     () => getSchemaOnlyExportFiles([{ name: 'schema.sql', bytes: 0, sha256: 'a'.repeat(64) }]),
     /non-empty/,
   )
+})
+
+test('reads approved SQL files through one no-follow descriptor', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'eah-qa-sql-read-'))
+  const sourcePath = join(directory, 'migration.sql')
+  const linkPath = join(directory, 'migration-link.sql')
+  const contents = 'SELECT 1;\\n'
+
+  try {
+    writeFileSync(sourcePath, contents, { mode: 0o600 })
+    assert.equal(readRegularFileNoFollow(sourcePath, 'test SQL'), contents)
+
+    symlinkSync(sourcePath, linkPath)
+    assert.throws(
+      () => readRegularFileNoFollow(linkPath, 'test SQL'),
+      /could not be opened safely/,
+    )
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+})
+
+function requireDirectoryMode(path) {
+  return statSync(path).mode
+}
+
+test('secures the opened restore directory descriptor and rejects symlink directories', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'eah-qa-dir-check-'))
+  const linkPath = join(tmpdir(), 'eah-qa-dir-link-' + String(process.pid) + '-' + String(Date.now()))
+  try {
+    chmodSync(directory, 0o755)
+    assert.doesNotThrow(() => ensurePrivateDirectory(directory))
+    assert.equal((requireDirectoryMode(directory) & 0o777), 0o700)
+
+    symlinkSync(directory, linkPath)
+    assert.throws(() => ensurePrivateDirectory(linkPath), /non-symlink directory/)
+  } finally {
+    rmSync(linkPath, { force: true })
+    rmSync(directory, { recursive: true, force: true })
+  }
 })
 
 test('verifies a schema export through one no-follow file descriptor', () => {
