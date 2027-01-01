@@ -1,6 +1,6 @@
 # EAH — Hosting and Release Policy
 
-**Snapshot:** 1 January 2027 (Cairo; read-only reconciliation)  
+**Snapshot:** 2 January 2027 (Cairo; read-only reconciliation)  
 **Provider:** Vercel only  
 **Git routing:** develop = QA integration; main = stable Preview; production-release = Production Branch  
 **Current deployment state:** all Git deployments remain locked  
@@ -8,9 +8,9 @@
 
 ## 1. Vercel account and project state
 
-- Team eah-74a0 remains on Hobby.
+- Team `eah-74a0` remains on Hobby; the linked project API reports `live=false`.
 - Project eah is linked to NExB7R/EAH; project API reports live=false.
-- SSO protection is enabled for existing deployment URLs.
+- SSO protection is enabled for every deployment URL except custom domains. The 2 January project-domain inventory contains only `eah-qa-74a0.vercel.app` (Git branch `develop`) and `eah-sq.vercel.app`; no custom domain is attached.
 - web/vercel.json currently sets git.deploymentEnabled=false; no Git push should trigger a deployment under the current source lock.
 - A previous Preview attempt failed closed because Preview lacked its own QA-only SUPABASE_SERVICE_ROLE_KEY. Never copy the Production key into Preview.
 - Read-only Vercel history on 1 January 2027: the latest READY deployment is from `brand/1230-223345` at `17107cb563154a61636b2654ad9c471388bc162b` (target metadata is null); it is not the accepted stable Preview. The latest returned `main` deployments are dated 14 November 2026 and carry `target: production`. No deployment for `production-release` was returned. This does not prove the current Dashboard Production Branch; it is a routing discrepancy that must be checked in Vercel before enabling any deployment.
@@ -60,7 +60,7 @@ No custom preview domain or DNS change is needed or authorized for this target.
 
 ## 4. Commercial-plan gate
 
-Vercel Hobby is restricted to personal/non-commercial use under the current Terms. EAH's intended operating model includes onboarding business activities and may later include ads/paid packages; the current project has not confirmed external customer or business-owner adoption. A private Preview label does not by itself remove the commercial-use restriction. Do not use Hobby for commercial EAH activity unless Vercel confirms in writing that this exact use is permitted or the owner approves a commercially eligible plan.
+Vercel's current Terms of Service §4 restrict Hobby use to personal or non-commercial use ([official terms](https://vercel.com/legal/terms)). EAH's intended operating model includes onboarding business activities and may later include ads/paid packages; the current project has not confirmed external customer or business-owner adoption. A private Preview label does not by itself remove the commercial-use restriction. Do not use Hobby for commercial EAH activity unless Vercel confirms in writing that this exact use is permitted or the owner approves a commercially eligible plan. Vercel's Git documentation says the Production Branch is configured in Project Settings → Environments → Production → Branch Tracking; that actual setting was not exposed by the read-only project API, so verify it manually before any deployment routing change ([Git deployment documentation](https://vercel.com/docs/git)).
 
 No plan upgrade, card, billing edit, credit purchase or auto-recharge is authorized by this policy.
 
