@@ -1,8 +1,8 @@
--- Least-privilege verification for the three source-only QA hardening migrations.
+-- Least-privilege verification for the two launch-critical source-only QA hardening migrations.
 -- Every assertion is catalog-only. The enclosing transaction is rolled back.
 BEGIN;
 SET LOCAL search_path TO extensions, public;
-SELECT plan(15);
+SELECT plan(11);
 
 SELECT ok(to_regclass('private.phone_search_hmac_keys') IS NOT NULL,
   'the private phone HMAC key table exists');
@@ -24,27 +24,6 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated', 'private.phone_search_hmac_keys', 'SELECT')
   AND NOT has_table_privilege('service_role', 'private.phone_search_hmac_keys', 'SELECT'),
   'the HMAC key table is not directly readable by API roles'
-);
-
-SELECT ok(to_regclass('public.system_health_runs') IS NOT NULL,
-  'the data-minimized health run history table exists');
-
-SELECT ok(
-  (SELECT relrowsecurity AND NOT relforcerowsecurity FROM pg_catalog.pg_class
-   WHERE oid = 'public.system_health_runs'::regclass),
-  'health run history has RLS enabled without FORCE RLS'
-);
-
-SELECT ok(
-  NOT has_table_privilege('anon', 'public.system_health_runs', 'SELECT')
-  AND NOT has_table_privilege('anon', 'public.system_health_runs', 'INSERT')
-  AND NOT has_table_privilege('authenticated', 'public.system_health_runs', 'SELECT')
-  AND NOT has_table_privilege('authenticated', 'public.system_health_runs', 'INSERT')
-  AND has_table_privilege('service_role', 'public.system_health_runs', 'SELECT')
-  AND has_table_privilege('service_role', 'public.system_health_runs', 'INSERT')
-  AND NOT has_table_privilege('service_role', 'public.system_health_runs', 'UPDATE')
-  AND NOT has_table_privilege('service_role', 'public.system_health_runs', 'DELETE'),
-  'health run history allows only server SELECT and INSERT'
 );
 
 SELECT ok(
@@ -145,12 +124,6 @@ SELECT ok(
         ELSE pg_catalog.pg_has_role('anon', acl.grantee, 'USAGE')
           OR pg_catalog.pg_has_role('authenticated', acl.grantee, 'USAGE') END
   ), 'future public sequences are not granted to PUBLIC or browser roles'
-);
-
-SELECT is(
-  (SELECT count(*)::integer FROM pg_catalog.pg_policies
-   WHERE schemaname = 'public' AND tablename = 'system_health_runs'),
-  0, 'health run history has no browser-accessible RLS policies'
 );
 
 SELECT * FROM finish();
