@@ -125,7 +125,7 @@ export default function MobileAppNavigation({ session, aiEnabled = true }: Props
             aria-expanded={assistantOpen}
           >
             <span className={styles.iconWrap} aria-hidden="true">
-              <CrownGoldIcon size={21} />
+              <SparklesIcon size={21} />
             </span>
             <span className={styles.label}>EAH AI</span>
           </button>
