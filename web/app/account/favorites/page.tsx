@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { CrownGoldIcon } from '@/components/icons'
+import { HeartIcon } from '@/components/icons'
 import { getUserSession } from '@/lib/data/user'
 import { getFavorites } from '@/lib/data/account'
 import AccountPageHeader from '@/components/account-page-header'
@@ -18,7 +18,7 @@ export default async function FavoritesPage() {
       <AccountPageHeader title="المفضلات" description={`${favorites.length} نشاط محفوظ`} />
       {favorites.length === 0 ? (
         <EmptyState
-          Icon={CrownGoldIcon}
+          Icon={HeartIcon}
           title="مفيش أنشطة محفوظة لسه"
           description="احفظ الأنشطة اللي بتحبها عشان ترجعلها بسرعة — اضغط قلب في أي نشاط"
           ctaHref="/explore"
