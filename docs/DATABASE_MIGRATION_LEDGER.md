@@ -1,12 +1,50 @@
 # EAH — Database Migration Ledger
 
-> **Current QA correction — 24 December 2026:** the QA database is **not empty**. Read-only catalog inspection found EAH relations in both `public` and `private`; `supabase_migrations.schema_migrations` is absent and Supabase `list_migrations` returns no migration records. The canonical manifest remains `NOT_READY`, `schema.sql` is absent, and the disposable PostgreSQL 17 restore is `NOT_VERIFIED`, so the schema's origin and migration lineage remain unknown. The current extension inventory confirms `pgtap` 1.3.3 and `fuzzystrmatch` 1.2 are installed in `extensions`; RLS/pgTAP suites remain **NOT RUN**. Older statements below describing an empty QA application schema or missing pgTAP are historical snapshots and are superseded. See [the 24 December QA schema recheck](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md).
+## Current read-only reconciliation — 1 January 2027
+
+**Source:** `develop` at `4831fec253ef276b924ae4afc0e290685f65f63a`. **No database action was performed.**
+
+- `web/supabase/migrations/`: **34 timestamped SQL files**.
+- Production project `npmpiivmdksdirrumbmt`: **114 recorded migrations**, latest `20261227022707`.
+- QA project `qtuiklyvlboazwcgyvoz`: **0 recorded migrations**; application schema exists, but the canonical manifest is still `NOT_READY`.
+- Exact comparison by 14-digit source version and recorded migration name: **21/34 match Production (zero name mismatches); 13 source IDs are absent from the Production ledger**. The other 93 ledger rows have no version counterpart in the current timestamped source directory; this is an archive/source-lineage reconciliation task, not an instruction to re-run or delete live history.
+
+### The 13 source files absent from the Production ledger
+
+1. `20261211113000_grant_server_reads_for_badges_and_standing_events.sql`
+2. `20261211114000_index_reviewed_foreign_key_columns.sql`
+3. `20261211115000_harden_start_chat_and_partner_invitation_transitions.sql`
+4. `20261211120000_restrict_direct_business_reads_to_public_anon.sql`
+5. `20261211121000_scope_branch_and_location_reads_to_public_businesses.sql`
+6. `20261216120000_make_promo_post_review_transition_idempotent.sql`
+7. `20261216121000_bound_merchant_business_report_period.sql`
+8. `20261216122000_make_chat_writes_rpc_only.sql`
+9. `20261216123000_make_start_chat_idempotent_under_concurrency.sql`
+10. `20261222160000_restrict_order_requests_to_validated_server_writes.sql`
+11. `20261224120000_lock_business_parent_during_chat_creation.sql`
+12. `20261231120000_enable_rls_private_phone_search_hmac_keys.sql`
+13. `20261231140000_harden_public_table_and_sequence_privileges.sql`
+
+### Ledger absence versus live functional state
+
+**A missing migration record does not prove that its effect is absent.** Read-only Production checks on 1 January found these effects already present despite missing version entries: server-role SELECT on `badge_catalog` and `standing_events`; the three reviewed FK indexes; the anon-only published/non-synthetic parent business policy; partner invitation pending-state row locks; idempotent pending-only promo review; bounded merchant report dates; revoked browser INSERT/UPDATE on `chats` and `messages`; conflict-safe `start_chat` reuse and QA/demo parent filtering; and the order-request INSERT revokes plus an enabled `BEFORE INSERT` eligibility trigger. Production HMAC-key RLS is also enabled. Do not replay these migrations blindly or stamp history rows to make the ledger appear aligned.
+
+**Verified current differences that remain release gates:**
+
+- `business_branches.branches_public_read` and `business_locations.bl_read_public` still check publication/active state without calling `private.is_public_non_qa_business`. The current Production counts are **0 businesses, 0 branches and 0 locations**, so no existing child rows were found to be exposed; this is a latent policy gap that must be corrected and tested before publishing or onboarding activities.
+- Production `start_chat(uuid,text)` does not take the business-parent `FOR SHARE` lock used by QA. Production does contain `ON CONFLICT`/chat-row locking logic and checks the business publication/QA prefixes; the missing guarantee is the parent-row lock across eligibility and chat creation. The source migration `20261224120000` is the separate required concurrency change and needs isolated validation.
+- Production still grants `MAINTAIN` to `anon` on 75/85 public tables and to `authenticated` on 77/85; both roles retain `TRUNCATE` and `TRIGGER` on 8/85 tables. The source ACL-hardening migration is not recorded and this live privilege inventory remains open. This is a least-privilege/configuration gate, not proof of a PostgREST exploit.
+- QA `private.phone_search_hmac_keys` still has RLS disabled (zero rows and no direct table grants to browser/service roles); Production has RLS enabled with one existing row. QA must be validated on a disposable restore before any persistent QA remediation.
+
+**Decision:** keep the release NO-GO. Do not apply the 13 files as a batch, do not edit either migration ledger, and do not perform DDL on QA or Production. First reconcile the manual/alternate application history, validate the branch/location policy and concurrency changes on an approved disposable restore, and prove the ACL remediation without changing Production.
+
+> **QA state correction first recorded 24 December 2026 and revalidated 1 January 2027:** the QA database is **not empty**. Read-only catalog inspection found EAH relations in both `public` and `private`; `supabase_migrations.schema_migrations` is absent and Supabase `list_migrations` returns no migration records. The canonical manifest remains `NOT_READY`, `schema.sql` is absent, and the disposable PostgreSQL 17 restore is `NOT_VERIFIED`, so the schema's origin and migration lineage remain unknown. The current extension inventory confirms `pgtap` 1.3.3 and `fuzzystrmatch` 1.2 are installed in `extensions`; RLS/pgTAP suites remain **NOT RUN**. Older statements below describing an empty QA application schema or missing pgTAP are historical snapshots and are superseded. See [the 24 December QA schema recheck](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md).
 
 **Reviewed:** 23 December 2026 (Production migration history, isolated QA baseline and Default ACL regression coverage recheck).  
 **Status:** migration lineage requires reconciliation before a fresh QA bootstrap or disaster-recovery restore.  
 **Method:** read-only Git-tree/workflow and database-catalog inspection. No production database was changed.
 
-### Live source-to-database migration recheck — 24 December 2026
+### Historical source-to-database migration recheck — 24 December 2026 (superseded by 1 January 2027)
 
 **Fresh read-only comparison** against the current `develop` source tree and both Supabase migration histories:
 
@@ -32,7 +70,7 @@ The 11 current source files absent from the Production migration history are:
 
 The eleventh entry was added after the prior 23 December ledger snapshot. It replaces `public.start_chat(uuid,text)` with a parent-row `FOR SHARE` eligibility lock, rejects unpublished and QA/demo-prefixed businesses, and retains conflict-safe chat reuse through the unique `(business_id, customer_id)` key before inserting the message. Existing repository SQL tests assert that the unique chat key is present and valid. The migration itself explicitly says to apply only after the full baseline is independently verified on QA. It has **not** been applied to QA or Production.
 
-**Correction to older snapshots:** the earlier ten-migration delta remains a valid historical count as of its stated snapshot, but it is superseded by this 24 December comparison. The current count is eleven source files absent from Production, while QA still has no application migration history. The 21 matching IDs do not prove a complete or reproducible clean-install baseline; the 104 Production records include older/renamed migration history, and the 32 current timestamped source files remain only one part of the repository's split historical/timestamped SQL lineage.
+**Correction to older snapshots:** the earlier ten-migration delta remains a valid historical count as of its stated snapshot, but it is superseded by this 24 December comparison. At the 24 December snapshot, eleven source files were absent from Production. This count is historical and is superseded by the 1 January 2027 comparison above, which found 13 source IDs absent from the ledger; QA still has no application migration history. The 21 matching IDs do not prove a complete or reproducible clean-install baseline; the 104 Production records include older/renamed migration history, and the 32 current timestamped source files remain only one part of the repository's split historical/timestamped SQL lineage.
 
 **Safety decision:** no SQL, DDL, migration, extension, grant, ACL, data, Auth, Storage or deployment action was performed. Do not apply any of these eleven files to Production. Do not bootstrap QA from this 32-file directory or the curated CI patch list. First establish the canonical schema lineage and verified restore path, correct QA default ACLs under a reviewed plan, then test approved migrations individually on isolated QA. Production changes require a separate exact migration/recovery plan and separate owner approval.
 
