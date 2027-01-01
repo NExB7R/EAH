@@ -110,15 +110,6 @@ export default function HomeHeroMessages() {
       }}
     >
       <div className={styles.scene} data-scene={scene.id} key={scene.id}>
-        <div className={styles.art} aria-hidden="true">
-          <span className={styles.artOrbit} />
-          <span className={styles.artSpark}>✦</span>
-          <span className={styles.artIcon}>
-            <SceneIcon size={31} />
-          </span>
-          <span className={styles.artIndex}>{String(activeIndex + 1).padStart(2, '0')}</span>
-        </div>
-
         <div className={styles.copy}>
           <span className={styles.eyebrow}>
             <span className={styles.eyebrowDot} />
@@ -129,6 +120,15 @@ export default function HomeHeroMessages() {
             <strong>{scene.accent}</strong>
           </h2>
           <p className={styles.description}>{scene.description}</p>
+        </div>
+
+        <div className={styles.art} aria-hidden="true">
+          <span className={styles.artOrbit} />
+          <span className={styles.artSpark}>✦</span>
+          <span className={styles.artIcon}>
+            <SceneIcon size={31} />
+          </span>
+          <span className={styles.artIndex}>{String(activeIndex + 1).padStart(2, '0')}</span>
         </div>
       </div>
 
