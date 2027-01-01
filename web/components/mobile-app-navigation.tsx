@@ -10,7 +10,7 @@ import {
   HomeIcon,
   LayoutDashboardIcon,
   MapPinIcon,
-  CrownGoldIcon,
+  SparklesIcon,
   StoreIcon,
   TagIcon,
   UserIcon,
