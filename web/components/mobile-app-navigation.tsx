@@ -88,7 +88,7 @@ export default function MobileAppNavigation({ session, aiEnabled = true }: Props
       .sort((a, b) => b.length - a.length)[0] ?? null
 
   const navigationLabel = isAdminWorkspace
-    ? 'تنقل الأدمن السريع'
+    ? 'التنقل السريع للإدارة'
     : isSellerWorkspace
       ? 'تنقل صاحب النشاط السريع'
       : 'التنقل السريع'
