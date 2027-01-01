@@ -1,7 +1,7 @@
 # EAH — External public availability monitor
 
 **Status:** PREPARED — NOT CONFIGURED / NOT RUN  
-**Prepared:** 31 December 2026
+**Prepared:** 1 January 2027
 
 ## What it monitors
 
@@ -15,13 +15,13 @@ The liveness endpoint deliberately does **not** query Supabase, Auth, Storage, A
 
 1. Review and merge this monitor PR.
 2. Add the approved public HTTPS origin as the repository variable `EAH_MONITOR_BASE_URL`. Use the canonical public application domain selected by the owner; do not assume a Vercel preview URL.
-3. Confirm the workflow is enabled on the default branch and inspect the first manual run before relying on the 15-minute schedule.
+3. The repository default branch is `main`. GitHub Actions schedules and manual-dispatch discovery require the workflow file to be present on that default branch. This PR does not promote it to `main`; the scheduled monitor remains inactive until the owner explicitly approves that promotion and configures the target variable.
 
 No variable, secret, DNS record, hosting setting, or deployment is created or changed by this source PR.
 
 ## Safety properties
 
-- HTTPS is required. Credentials, path/query/hash, localhost, local/internal hostnames, private IPv4 and IPv6 literals are rejected.
+- HTTPS is required. Credentials, path/query/hash, localhost, local/internal hostnames and all IPv4/IPv6 literals are rejected; use the approved public DNS hostname.
 - The checker requests only the fixed `/api/healthz` path; it does not follow redirects.
 - A 12-second abort timeout is enforced.
 - It validates HTTP 200, JSON content type and exact minimal response shape.
