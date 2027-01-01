@@ -16,7 +16,7 @@ Production يحتوي بالفعل مستخدمين وبيانات تشغيلي�
 - **استعادة البيانات:** لم يثبت Restore كامل لـDatabase + Auth + Storage objects + إعدادات الخدمات. مسار PR #225 يستهدف نسخة schema-only على PostgreSQL 17 مؤقتة، ولم يتم تشغيله. وهو ليس اختبار استعادة كاملًا.
 - **Vercel:** المشروع `eah` على Hobby و`web/vercel.json` ما زال يقفل Git deployments. أحدث READY ظهر من فرع الهوية `brand/1230-223345`، بينما Deployments قديمة من `main` تحمل `target: production` ولم يظهر Deployment من `production-release`. إعداد Production Branch في Dashboard غير مثبت من واجهة القراءة. لا تفتح النشر قبل مطابقة هذا المسار.
 - **التجربة الفعلية:** لا يوجد قبول موثق لكل رحلات الأدوار على QA ولا اختبار بصري حقيقي على الهواتف للأعمال التصميمية #204/#206. نجاح Public UI Smoke لا يغطي تسجيل الدخول أو الأدوار أو الرفع أو الدفع أو PWA المثبت.
-- **حالة CI لمسار QA #225:** CodeQL وInvariants وSecret Scan وPublic UI Smoke نجحت على الـhead الذي تمت مراجعته. Quality Gate فشل في Prettier لثلاثة ملفات `.mjs`؛ وDatabase security job موسوم صراحة `NOT RUN`. لذلك PR ما زال Draft ولا يعد دليل جاهزية قاعدة البيانات.
+- **حالة CI لمسار QA #225:** على head `34903fb` نجح TypeScript وESLint وPrettier changed-files وWebpack build، وفشل اختبار أمان واحد من 133 بسبب استيراد مفقود لواجهات file-descriptor في `verifySchemaExportFile`. أُصلح ذلك في head `480a90c` بإضافة imports فقط مع الإبقاء على `O_NOFOLLOW` وفحوص الصلاحيات والـchecksum؛ فحوص CI الجديدة قيد الإعادة ولم يصدر حكم نهائي عليها بعد. Database security job ما زال `NOT RUN`، والـmanual restore drill لم يُشغّل. لذلك PR ما زال Draft ولا يعد دليل جاهزية قاعدة البيانات.
 
 ## بوابات الإطلاق المطلوبة
 
