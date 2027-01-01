@@ -14,7 +14,8 @@ export const ADMIN_DIAGNOSTIC_TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'refresh_health_checks',
-      description: 'Run the existing read-only admin health checks and return a sanitized aggregate snapshot. This tool never changes application data.',
+      description:
+        'Run the existing read-only admin health checks and return a sanitized aggregate snapshot. This tool never changes application data.',
       parameters: { type: 'object', properties: {}, required: [] },
     },
   },
@@ -22,7 +23,8 @@ export const ADMIN_DIAGNOSTIC_TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'get_error_metrics',
-      description: 'Read aggregate counts of system errors for 24 hours, 7 days, unresolved and critical. No identifiers, paths or raw error text are returned.',
+      description:
+        'Read aggregate counts of system errors for 24 hours, 7 days, unresolved and critical. No identifiers, paths or raw error text are returned.',
       parameters: { type: 'object', properties: {}, required: [] },
     },
   },
@@ -30,7 +32,8 @@ export const ADMIN_DIAGNOSTIC_TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'get_recent_incidents',
-      description: 'Read up to five recent unresolved incidents. Returns only sanitized severity, source, message and timestamp; never returns IDs, user identifiers, paths or metadata.',
+      description:
+        'Read up to five recent unresolved incidents. Returns only sanitized severity, source, message and timestamp; never returns IDs, user identifiers, paths or metadata.',
       parameters: {
         type: 'object',
         properties: { limit: { type: 'integer', minimum: 1, maximum: 5 } },
@@ -51,7 +54,10 @@ function parseArguments(raw: string): unknown {
   }
 }
 
-export async function executeAdminDiagnosticTool(name: string, rawArguments: string): Promise<Record<string, unknown>> {
+export async function executeAdminDiagnosticTool(
+  name: string,
+  rawArguments: string,
+): Promise<Record<string, unknown>> {
   const args = parseArguments(rawArguments)
 
   switch (name) {
