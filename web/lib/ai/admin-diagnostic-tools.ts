@@ -104,17 +104,19 @@ export async function executeAdminDiagnosticTool(
         tool: name,
         available: true,
         incidents: result.items.slice(0, parsed.limit).map((item) => {
-          const safe = sanitizeAdminIncident(item)
-          return {
-            severity: ['low', 'medium', 'high', 'critical'].includes(safe.severity)
-              ? safe.severity
-              : 'medium',
-            source: ['server', 'api', 'cron', 'client'].includes(safe.source)
-              ? safe.source
-              : 'unknown',
-            message: String(safe.message ?? '').slice(0, 500),
-            createdAt: safeTimestamp(item.created_at),
+          const safe = sanitizeAdminIncident({
+            severity: item.severity,
+            source: item.source,
+            message: item.message,
+            createdAt: item.created_at,
             resolved: item.resolved_at !== null,
+          })
+          return {
+            severity: safe.severity,
+            source: safe.source,
+            message: safe.message,
+            createdAt: safeTimestamp(safe.createdAt),
+            resolved: safe.resolved,
           }
         }),
       }
