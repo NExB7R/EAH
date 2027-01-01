@@ -2,9 +2,10 @@
 
 import {
   StoreIcon,
-  CheckCircleIcon,
   MapPinIcon,
-  GiftIcon,
+  UtensilsIcon,
+  PillIcon,
+  BikeIcon,
   CrownGoldIcon,
   PhoneIcon,
   ClockIcon,
@@ -20,10 +21,10 @@ import type { AdminBusiness, BusinessOwnerOption } from '@/lib/data/admin-busine
 // ═══════════════════════════════════════════════════════════
 
 export const TYPES = [
-  { value: 'restaurant', label: 'مطعم', Icon: GiftIcon },
-  { value: 'pharmacy', label: 'صيدلية', Icon: CheckCircleIcon },
-  { value: 'delivery_office', label: 'توصيل', Icon: MapPinIcon },
-  { value: 'misc', label: 'أخرى', Icon: CrownGoldIcon },
+  { value: 'restaurant', label: 'مطعم', Icon: UtensilsIcon },
+  { value: 'pharmacy', label: 'صيدلية', Icon: PillIcon },
+  { value: 'delivery_office', label: 'توصيل', Icon: BikeIcon },
+  { value: 'misc', label: 'أخرى', Icon: StoreIcon },
 ] as const
 
 export const DAYS = [
