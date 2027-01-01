@@ -24,7 +24,10 @@ export async function updateReportStatus(
   if (!parsed.success) return { ok: false, error: 'حالة أو بيانات قرار غير صحيحة' }
 
   const note = parsed.data.adminNote.trim()
-  if ((parsed.data.status === 'resolved' || parsed.data.status === 'dismissed') && note.length < 3) {
+  if (
+    (parsed.data.status === 'resolved' || parsed.data.status === 'dismissed') &&
+    note.length < 3
+  ) {
     return { ok: false, error: 'اكتب سبب قرار الأدمن قبل إغلاق البلاغ' }
   }
 
@@ -47,7 +50,11 @@ export async function updateReportStatus(
     action: 'report.update',
     entityType: 'report',
     entityId: reportId,
-    metadata: { previous_status: current.status, next_status: parsed.data.status, admin_note_length: note.length },
+    metadata: {
+      previous_status: current.status,
+      next_status: parsed.data.status,
+      admin_note_length: note.length,
+    },
   }
   if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
     return { ok: false, error: 'تعذر تسجيل نية القرار. لم يتم تغيير البلاغ.' }
