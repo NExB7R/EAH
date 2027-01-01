@@ -73,13 +73,13 @@ try {
   }
 
   if (
-    actual.length !== 36 ||
-    selected.length !== 28 ||
+    actual.length !== 35 ||
+    selected.length !== 27 ||
     excluded.length !== 7 ||
     deferred.length !== 1
   ) {
     throw new Error(
-      'Unexpected SQL test inventory counts; expected 36 = 28 selected + 7 excluded + 1 deferred.',
+      'Unexpected SQL test inventory counts; expected 35 = 27 selected + 7 excluded + 1 deferred.',
     )
   }
 
@@ -119,12 +119,10 @@ try {
 
   const drillTests = [
     'supabase/tests/phone-search-privacy.test.sql',
-    'supabase/tests/system-health-runs-privacy.test.sql',
     'supabase/tests/public-table-acl-hardening.test.sql',
   ]
   const drillMigrations = [
     'supabase/migrations/20261231120000_enable_rls_private_phone_search_hmac_keys.sql',
-    'supabase/migrations/20261231130000_create_system_health_runs.sql',
     'supabase/migrations/20261231140000_harden_public_table_and_sequence_privileges.sql',
   ]
   for (const testFile of drillTests) {
