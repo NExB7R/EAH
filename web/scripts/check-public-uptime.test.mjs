@@ -95,8 +95,10 @@ test('fails closed on HTML, malformed JSON and wrong service responses', async (
         throw new Error('not-json')
       },
     }),
-  })
-  .then(() => null, (error) => error)
+  }).then(
+    () => null,
+    (error) => error,
+  )
   assert.match(invalid.message, /invalid JSON/)
 
   const wrong = await checkPublicAvailability({
@@ -106,8 +108,10 @@ test('fails closed on HTML, malformed JSON and wrong service responses', async (
       headers: { get: () => 'application/json' },
       json: async () => ({ ok: true, service: 'other', kind: 'liveness' }),
     }),
-  })
-  .then(() => null, (error) => error)
+  }).then(
+    () => null,
+    (error) => error,
+  )
   assert.match(wrong.message, /unexpected liveness payload/)
 })
 
