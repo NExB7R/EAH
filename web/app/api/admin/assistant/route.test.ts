@@ -214,24 +214,26 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
 
   it('rejects duplicate tool names before executing any tool', async () => {
     chatCompletionMock.mockResolvedValueOnce({
-      choices: [{
-        message: {
-          role: 'assistant',
-          content: null,
-          tool_calls: [
-            {
-              id: 'call_metrics_a',
-              type: 'function',
-              function: { name: 'get_error_metrics', arguments: '{}' },
-            },
-            {
-              id: 'call_metrics_b',
-              type: 'function',
-              function: { name: 'get_error_metrics', arguments: '{}' },
-            },
-          ],
+      choices: [
+        {
+          message: {
+            role: 'assistant',
+            content: null,
+            tool_calls: [
+              {
+                id: 'call_metrics_a',
+                type: 'function',
+                function: { name: 'get_error_metrics', arguments: '{}' },
+              },
+              {
+                id: 'call_metrics_b',
+                type: 'function',
+                function: { name: 'get_error_metrics', arguments: '{}' },
+              },
+            ],
+          },
         },
-      }],
+      ],
     })
 
     const response = await POST(makeRequest())
@@ -243,24 +245,26 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
 
   it('rejects duplicate call IDs before executing any tool', async () => {
     chatCompletionMock.mockResolvedValueOnce({
-      choices: [{
-        message: {
-          role: 'assistant',
-          content: null,
-          tool_calls: [
-            {
-              id: 'call_duplicate',
-              type: 'function',
-              function: { name: 'get_error_metrics', arguments: '{}' },
-            },
-            {
-              id: 'call_duplicate',
-              type: 'function',
-              function: { name: 'get_recent_incidents', arguments: '{"limit":2}' },
-            },
-          ],
+      choices: [
+        {
+          message: {
+            role: 'assistant',
+            content: null,
+            tool_calls: [
+              {
+                id: 'call_duplicate',
+                type: 'function',
+                function: { name: 'get_error_metrics', arguments: '{}' },
+              },
+              {
+                id: 'call_duplicate',
+                type: 'function',
+                function: { name: 'get_recent_incidents', arguments: '{"limit":2}' },
+              },
+            ],
+          },
         },
-      }],
+      ],
     })
 
     const response = await POST(makeRequest())
