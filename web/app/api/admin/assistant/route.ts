@@ -31,6 +31,56 @@ const requestSchema = z
 
 const responseHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
+const MAX_ADMIN_ASSISTANT_REQUEST_BYTES = 4096
+
+async function readBoundedRequestBody(
+  request: Request,
+): Promise<{ ok: true; text: string } | { ok: false; reason: 'too_large' | 'invalid' }> {
+  const reader = request.body?.getReader()
+  if (!reader) return { ok: true, text: '' }
+
+  const chunks: Uint8Array[] = []
+  let totalBytes = 0
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      totalBytes += value.byteLength
+      if (totalBytes > MAX_ADMIN_ASSISTANT_REQUEST_BYTES) {
+        try {
+          await reader.cancel()
+        } catch {
+          // The size limit remains enforced even if the upstream stream cannot cancel.
+        }
+        return { ok: false, reason: 'too_large' }
+      }
+      chunks.push(value)
+    }
+
+    const bytes = new Uint8Array(totalBytes)
+    let offset = 0
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+
+    try {
+      return { ok: true, text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }
+    } catch {
+      return { ok: false, reason: 'invalid' }
+    }
+  } catch {
+    return { ok: false, reason: 'invalid' }
+  } finally {
+    try {
+      reader.releaseLock()
+    } catch {
+      // The stream may already have released its lock after an upstream failure.
+    }
+  }
+}
+
 export async function POST(request: Request) {
   const access = await requireAdmin()
   if (!access.ok) {
@@ -72,26 +122,24 @@ export async function POST(request: Request) {
     )
   }
 
-  const rawBody = await request.text().catch(() => null)
-  if (rawBody === null) {
+  const body = await readBoundedRequestBody(request)
+  if (!body.ok) {
+    const tooLarge = body.reason === 'too_large'
     return NextResponse.json(
-      { ok: false, error: 'تعذر قراءة الطلب' },
-      { status: 400, headers: responseHeaders },
+      {
+        ok: false,
+        error: tooLarge ? 'حجم الطلب أكبر من المسموح' : 'تعذر قراءة الطلب',
+      },
+      { status: tooLarge ? 413 : 400, headers: responseHeaders },
     )
   }
-  if (new TextEncoder().encode(rawBody).byteLength > 4096) {
-    return NextResponse.json(
-      { ok: false, error: 'حجم الطلب أكبر من المسموح' },
-      { status: 413, headers: responseHeaders },
-    )
+
+  let raw: unknown = null
+  try {
+    raw = JSON.parse(body.text) as unknown
+  } catch {
+    // Invalid JSON is handled by the strict request schema below.
   }
-  const raw = (() => {
-    try {
-      return JSON.parse(rawBody) as unknown
-    } catch {
-      return null
-    }
-  })()
   const parsed = requestSchema.safeParse(raw)
   if (!parsed.success) {
     return NextResponse.json(
