@@ -76,7 +76,7 @@ jobs:
             exit 1
           fi
           if ! git merge-base --is-ancestor "$EAH_QA_DRILL_SOURCE_SHA" FETCH_HEAD; then
-            echo "::error::The requested source SHA is not reachable from the protected develop integration history."
+            echo "::error::The requested source SHA is not reachable from the develop integration branch history."
             exit 1
           fi
 
