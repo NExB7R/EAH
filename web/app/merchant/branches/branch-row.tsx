@@ -5,7 +5,7 @@ import {
   MapPinIcon,
   PhoneIcon,
   WhatsAppIcon,
-  CrownGoldIcon,
+  PinIcon,
   CheckIcon,
   CloseIcon,
 } from '@/components/icons'
@@ -74,7 +74,7 @@ export default function BranchRow({ branch, onDeleteStart, onDeleteFail }: Props
 
         {branch.is_primary && (
           <span className={styles.primaryBadge}>
-            <CrownGoldIcon size={12} />
+            <PinIcon size={12} />
             <span>الفرع الأساسي</span>
           </span>
         )}
@@ -127,7 +127,7 @@ export default function BranchRow({ branch, onDeleteStart, onDeleteFail }: Props
             className={styles.actionBtn}
             title="خليه الفرع الأساسي"
           >
-            <CrownGoldIcon size={14} />
+            <PinIcon size={14} />
             <span>خليه أساسي</span>
           </button>
         )}
