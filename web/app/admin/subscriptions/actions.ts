@@ -91,7 +91,8 @@ export async function approveSubscription(id: string, formData: FormData): Promi
     console.error('[subscription-approve] atomic approval failed:', atomicError.message)
     return {
       ok: false,
-      error: 'تعذر اعتماد الاشتراك بأمان. لم يتم تغيير الباقة الحالية؛ راجع سجل الإدارة وحاول تاني.',
+      error:
+        'تعذر اعتماد الاشتراك بأمان. لم يتم تغيير الباقة الحالية؛ راجع سجل الإدارة وحاول تاني.',
     }
   }
 
@@ -122,7 +123,9 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   }
 
   if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
-    console.error('[audit] subscription approval completed but the outcome event could not be persisted')
+    console.error(
+      '[audit] subscription approval completed but the outcome event could not be persisted',
+    )
   }
 
   revalidatePath('/admin/subscriptions')
@@ -209,7 +212,9 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
   }
 
   if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
-    console.error('[audit] subscription rejection completed but the outcome event could not be persisted')
+    console.error(
+      '[audit] subscription rejection completed but the outcome event could not be persisted',
+    )
   }
 
   revalidatePath('/admin/subscriptions')
@@ -239,7 +244,8 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
 
   if (lookupError) return { ok: false, error: 'تعذر قراءة الاشتراك. حاول تاني.' }
   if (!sub) return { ok: false, error: 'الاشتراك مش موجود' }
-  const planRelation = sub.plan as unknown as { price_egp: number | string | null }[] | { price_egp: number | string | null } | null
+  const planRelation = sub.plan as unknown as
+    { price_egp: number | string | null }[] | { price_egp: number | string | null } | null
   const plan = Array.isArray(planRelation) ? (planRelation[0] ?? null) : planRelation
   const price = Number(plan?.price_egp ?? 0)
   if (sub.status !== 'active' || sub.is_trial || !Number.isFinite(price) || price <= 0) {
@@ -286,7 +292,9 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
     return { ok: false, error: 'حالة الاشتراك اتغيرت. حدّث الصفحة وحاول تاني.' }
   }
   if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
-    console.error('[audit] subscription extension completed but the outcome event could not be persisted')
+    console.error(
+      '[audit] subscription extension completed but the outcome event could not be persisted',
+    )
   }
 
   revalidatePath('/admin/subscriptions')
@@ -317,8 +325,12 @@ export async function cancelSubscription(id: string): Promise<Result> {
   const price = Number(plan?.price_egp ?? 0)
   const expiry = sub.expires_at ? Date.parse(sub.expires_at) : Number.NaN
   const isValidTimedTrial = sub.status === 'trial' && sub.is_trial && Number.isFinite(expiry)
-  const isValidPaid = sub.status === 'active' && !sub.is_trial &&
-    Number.isFinite(price) && price > 0 && Number.isFinite(expiry)
+  const isValidPaid =
+    sub.status === 'active' &&
+    !sub.is_trial &&
+    Number.isFinite(price) &&
+    price > 0 &&
+    Number.isFinite(expiry)
 
   if (!isValidTimedTrial && !isValidPaid) {
     return {
@@ -355,7 +367,9 @@ export async function cancelSubscription(id: string): Promise<Result> {
     return { ok: false, error: 'حالة الاشتراك اتغيرت. حدّث الصفحة وحاول تاني.' }
   }
   if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
-    console.error('[audit] subscription cancellation completed but the outcome event could not be persisted')
+    console.error(
+      '[audit] subscription cancellation completed but the outcome event could not be persisted',
+    )
   }
 
   revalidatePath('/admin/subscriptions')
