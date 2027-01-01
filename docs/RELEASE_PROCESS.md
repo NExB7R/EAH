@@ -52,7 +52,7 @@ Production currently has 114 recorded migrations (latest recorded version 202612
 
 No direct pushes to `develop`, `main` or `production-release`. Protect all three branches against direct pushes, force-push and deletion. Keep each branch focused and delete short-lived branches after merge once GitHub access allows.
 
-**Live GitHub governance check — 2 January 2027:** the repository API reports `protected=false` for `main`, `develop` and `production-release`, with an empty Rulesets inventory. After closing five superseded/unsafe restore and docs PRs and reconciling the queue, there are **26 open PRs (18 Draft)**. PR #180 is closed as superseded; #177 remains Draft and targets `main` with a broad, unreviewable batch spanning app code, migrations, CI, docs and Vercel config. PR #225 is the current schema-only restore/security-drill candidate, remains Draft, and its database job is NOT RUN. No branch protection or repository setting was changed by this review.
+**Live GitHub governance check — 2 January 2027:** the repository API reports `protected=false` for `main`, `develop` and `production-release`, with an empty Rulesets inventory. After closing five superseded/unsafe restore and docs PRs and reconciling the queue, there are **26 open PRs (17 Draft)**. PR #180 is closed as superseded; #177 remains Draft and targets `main` with a broad, unreviewable batch spanning app code, migrations, CI, docs and Vercel config. PR #225 is the current schema-only restore/security-drill candidate, remains Draft, and its database job is NOT RUN. No branch protection or repository setting was changed by this review.
 
 ### Pull Request path
 
