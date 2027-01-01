@@ -108,8 +108,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   main().catch((error) => {
     process.stderr.write(
       '[eah-uptime-monitor] ' +
-      (error instanceof Error ? error.message : 'Unknown monitoring failure.') +
-      '\n',
+        (error instanceof Error ? error.message : 'Unknown monitoring failure.') +
+        '\n',
     )
     process.exitCode = 1
   })
