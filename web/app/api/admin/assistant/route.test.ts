@@ -337,4 +337,3 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
     expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
   })
 })
-
