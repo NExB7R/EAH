@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { BellIcon, CrownGoldIcon } from '@/components/icons'
+import { BellIcon, BroadcastIcon } from '@/components/icons'
 import { getUserSession } from '@/lib/data/user'
 import { getNotifications } from '@/lib/data/account'
 import AccountPageHeader from '@/components/account-page-header'
@@ -54,11 +54,11 @@ export default async function NotificationsPage() {
               <>
                 {unread && <span className={styles.announcementDot} aria-hidden />}
                 <span className={styles.announcementIcon}>
-                  <CrownGoldIcon size={22} />
+                  <BroadcastIcon size={22} />
                 </span>
                 <div className={styles.body}>
                   <span className={styles.announcementBadge}>
-                    <CrownGoldIcon size={10} />
+                    <BroadcastIcon size={10} />
                     من إدارة EAH
                   </span>
                   <h3 className={styles.announcementTitle}>{n.title}</h3>
