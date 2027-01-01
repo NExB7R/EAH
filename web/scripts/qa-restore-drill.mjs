@@ -26,10 +26,7 @@ const REQUIRED_TARGET = {
   database: 'eah_restore',
 }
 
-export function validateRestoreWorkspacePath(
-  rawPath,
-  allowedRoots = [webDirectory],
-) {
+export function validateRestoreWorkspacePath(rawPath, allowedRoots = [webDirectory]) {
   if (typeof rawPath !== 'string' || rawPath.trim() === '') {
     throw new Error('The restore workspace path is required.')
   }
