@@ -4,6 +4,7 @@ import HomeSearchForm from './home-search-form'
 import CategoryChips, { CategoryChipsFallback } from './category-chips'
 import MarqueeSlot from './marquee-slot'
 import { CrownIcon, LocationIcon } from './icons'
+import HomeHeroMessages from './home-hero-messages'
 import { getAppTexts } from '@/lib/data/app-texts'
 import styles from './home-hero.module.css'
 import type { SeasonalEdition } from '@/lib/seasonal-edition'
@@ -30,27 +31,37 @@ export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = fa
           <span className={styles.signText}>{texts.hero_sign}</span>
         </div>
 
-        <div className={styles.logoWrap}>
-          <Logo size="lg" highPriority />
-        </div>
+        <div className={styles.heroFeatureRow}>
+          <div className={styles.logoWrap}>
+            <Logo size="lg" variant="full" highPriority />
+            <span className={styles.logoSlogan}>اللي نفسك فيه؟</span>
+          </div>
 
-        <h1 className={styles.hook} elementtiming="hero-h1">
-          <span className={styles.hookAccent} data-text={texts.hero_hook_line_1}>
-            {texts.hero_hook_line_1}
-          </span>
-          <span className={styles.crownWrap} aria-hidden>
-            <CrownIcon size={32} />
-          </span>
-          <span className={styles.hookAccent} data-text={texts.hero_hook_line_2}>
-            {texts.hero_hook_line_2}
-          </span>
-        </h1>
+          <div className={styles.storyWrap}>
+            <h1 className={styles.hook} elementtiming="hero-h1">
+              <span className={styles.hookAccent} data-text={texts.hero_hook_line_1}>
+                {texts.hero_hook_line_1}
+              </span>
+              <span className={styles.crownWrap} aria-hidden>
+                <CrownIcon size={32} />
+              </span>
+              <span className={styles.hookAccent} data-text={texts.hero_hook_line_2}>
+                {texts.hero_hook_line_2}
+              </span>
+            </h1>
+            <p className={styles.heroDescription}>
+              دليلك المحلي لاكتشاف الأنشطة والخدمات والعروض في منطقتك.
+            </p>
+            <HomeHeroMessages />
+          </div>
+        </div>
 
         <div className={styles.searchWrap}>
           <HomeSearchForm qaPreview={qaPreview} />
         </div>
 
-        <Suspense
+        <div className={styles.marqueeWrap}>
+          <Suspense
           fallback={
             <div className={styles.marqueeFallback} aria-hidden="true">
               <span />
@@ -60,7 +71,8 @@ export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = fa
           }
         >
           <MarqueeSlot />
-        </Suspense>
+          </Suspense>
+        </div>
 
         <div className={styles.categoryWrap}>
           <Suspense fallback={<CategoryChipsFallback qaPreview={qaPreview} />}>
