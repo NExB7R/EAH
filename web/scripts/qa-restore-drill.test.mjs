@@ -32,9 +32,10 @@ const targetUrl =
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-test('allows only the two reviewed migrations and read-only pgTAP test files', () => {
+test('allows only the three reviewed migrations and read-only pgTAP test files', () => {
   assert.deepEqual(validateQaSecurityDrillPlan(), {
     migrations: [
+      'supabase/migrations/20261211121000_scope_branch_and_location_reads_to_public_businesses.sql',
       'supabase/migrations/20261231120000_enable_rls_private_phone_search_hmac_keys.sql',
       'supabase/migrations/20261231140000_harden_public_table_and_sequence_privileges.sql',
     ],
@@ -46,7 +47,7 @@ test('allows only the two reviewed migrations and read-only pgTAP test files', (
   assert.throws(
     () =>
       validateQaSecurityDrillPlan(['supabase/migrations/unreviewed.sql'], QA_SECURITY_DRILL_TESTS),
-    /only the two reviewed/,
+    /only the three reviewed/,
   )
   assert.throws(
     () =>
