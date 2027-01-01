@@ -1,81 +1,85 @@
 # EAH — Canonical Session State
 
-> **Current verified operating state.** This top section is the only current operational snapshot. The historical record beginning at “1. Product and working contract” is retained below and must not override these verified facts.
+> **Current verified operating state.** This top section is the active operational snapshot. The historical record beginning at “1. Product and working contract” is preserved verbatim below and must not override these verified facts.
 
-**Snapshot:** 31 December 2026 (Cairo). GitHub, Supabase and Vercel checks in this snapshot were read-only except for source-only GitHub commits/PR maintenance explicitly recorded below. No Production or QA database writes, migrations, Auth/Storage mutations, secret-value reads, Vercel configuration/deployment changes, billing, DNS or branch-protection changes were made.
+**Snapshot:** 1 January 2027 (Cairo). GitHub source changes and PR maintenance are recorded below. No QA or Production database writes, migrations, restores, Auth/Storage mutations, secret-value reads, Vercel configuration/deployment changes, billing, DNS or branch-protection changes were made in this work.
 
 ## Current Git and release checkpoint
 
-- **develop** — current integration head: f8272ef816bce9167cf4c8d76da3e99e9801902d (PR #203 merged).
+- **develop** — latest runtime-source integration baseline: c48a8e960794626c5edf0309474d81e9ce943dfe (PR #221 merged). Documentation-only PR #223 was subsequently merged as 05bba0e062df0d09c418a4ec9c9cf23b4c64a1d7; documentation commits do not change this runtime-source baseline.
 - **main** — stable Preview source: ed47039ed19b940731df2715673eb4a89469d111.
 - **production-release** — intended Production source: f92a5b50b627660ef4036adff4fec152583530bc.
-- GitHub currently reports all three long-lived branches protected=false with no required status checks. Do not assume CI success is enforced by branch protection; branch/ruleset configuration remains a separate owner-governance task.
-- Keep the release path separate: reviewed feature PR → develop; after isolated QA acceptance, separately approved develop → main; after a distinct release decision, separately approved main → production-release; Production deployment remains a separate owner action. Do not auto-merge, rebase or deploy long-lived branches.
+- Keep the release path separate: reviewed feature PR → develop; after isolated QA acceptance, separately approved develop → main; after a distinct release decision, separately approved main → production-release; Production deployment remains a separate owner action.
+- Do not auto-merge, rebase or deploy long-lived branches.
+- Last read-only GitHub branch-protection observation (31 December 2026) reported all three long-lived branches as unprotected with no required status checks. Reconfirm through an owner-authorized repository settings review before relying on branch protection.
 
 ## Current merged source on develop
 
-- **PR #193 — MERGED**: corrected the changed-file Prettier gate's repository-root path handling, safe NUL-delimited filenames and regression coverage.
-- **PR #192 — MERGED**: added the operations-intelligence-center specification and a read-only operational recheck. The documents distinguish current evidence from historical state and describe the bounded administrator assistant, logs, monitoring, mobile operations UI, recovery and succession.
-- **PR #181 — MERGED**: established the EAH 2027 motion/performance foundation using restrained transitions, pointer-only hover behavior and reduced-motion support.
-- **PR #203 — MERGED** as f8272ef816bce9167cf4c8d76da3e99e9801902d: corrected two CI defects:
-  - Pull-request Prettier now diffs the event base against the contributor's exact pull_request.head.sha, not GitHub's synthetic merge HEAD. A regression creates a base-only commit plus a synthetic PR merge and asserts base-only files are excluded.
-  - Public UI Smoke now targets the primary PageHeader logo rather than the smaller lazy-loaded FloatingCapsule logo.
-- PR #203 exact-head verification: **Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke all SUCCESS**. This is a source/CI result; it is not database/RLS or visual UAT evidence.
+- **PR #181 — MERGED**: established the EAH 2027 motion/performance foundation with restrained transitions, pointer-only hover behavior and reduced-motion support.
+- **PR #192 — MERGED**: documented the operations-intelligence-center specification and read-only operational recheck, including monitoring, logs, bounded administrator assistance, mobile operations UI, recovery and succession.
+- **PR #193 — MERGED**: corrected changed-file Prettier path handling, safe NUL-delimited filenames and regression coverage.
+- **PR #203 — MERGED** as f8272ef816bce9167cf4c8d76da3e99e9801902d: made PR formatting compare the true base against the contributor's exact head SHA, and targeted Public UI Smoke at the primary PageHeader logo rather than a lazy-loaded secondary logo.
+- **PR #205 — MERGED** as c079fc9a0c1e38b5a048c93ebd007b06227e2e25: centralized error-payload sanitization before persistence and admin-advisor context, bounded nested values, redacted token/bearer patterns and made persistence outcomes explicit.
+- **PR #214 — MERGED** as d4ae6a1f3513087999cfcb51755784676c930b6f: added source migration and catalog test to enable RLS on private.phone_search_hmac_keys without policies or FORCE RLS. This was a source-only merge; no live database migration was applied.
+- **PR #216 — MERGED** as 5812050f6fb368ea29231048a19aea3a424ed800: routed the remaining six admin audit-writing modules (15 direct insert call sites) through the shared sanitized audit helper. logAuditBestEffort is after-commit best effort, not an atomic guarantee with the business mutation.
+- **PR #219 — MERGED** as 4a4b0f8e31abe56f6338fcacece16d1766d1441c: added public-table and future default-ACL hardening migration source, catalog coverage and inventory guard. This did **not** apply REVOKE or ALTER DEFAULT PRIVILEGES to QA or Production.
+- **PR #221 — MERGED** as c48a8e960794626c5edf0309474d81e9ce943dfe: added three bounded read-only admin diagnostic tools:
+- **PR #223 — MERGED** as 05bba0e062df0d09c418a4ec9c9cf23b4c64a1d7: refreshed this canonical snapshot and preserved the historical section byte-for-byte; documentation only.
+  - get_health_snapshot reuses the health snapshot already collected for the request.
+  - get_error_metrics returns aggregate counts from that same snapshot.
+  - get_recent_incidents reads at most five unresolved incidents and sanitizes message text before it enters model context.
+  - Exact tool allowlist, strict arguments, maximum three unique calls, complete-batch validation before execution, 8 KB output cap and explicit untrusted-evidence framing.
+  - Admin assistant request bodies are streamed with a 4 KB byte cap; oversized streams are cancelled instead of being fully materialized first.
+  - Exact-head checks: Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke all **SUCCESS**. Quality Gate: 164 test files / 937 tests passed. Database security and live RLS/pgTAP jobs remained **SKIPPED / NOT RUN**; this is not live database evidence.
 
-## Current open pull requests and workstreams
+## Current open workstreams and PR queue
 
-- **PR #204 — Draft, homepage discovery scenes**: four-file clean integration based on current develop. Motion is one short vertical opacity/transform entrance with progressive view-timeline enhancement and a reduced-motion override. Exact-head CI is still running; no Vercel preview or device visual acceptance is available.
-- **PR #205 — Draft, logging/audit sanitization**: sixteen-file clean integration based on current develop. Sanitizes error payloads/metadata before storage and the admin-advisor context, bounds nested values, redacts generic and short bearer tokens, and makes persistence results explicit. Exact-head CI is still running. Direct audit_logs inserts remain outside the shared helper in admin studio, settings, reports, notifications, featured and subscriptions; tracked in issue #207. Do not describe audit coverage as complete.
-- **PR #206 — Draft, activity-detail experience**: twelve-file clean integration based on current develop, preserving the current EAH motion foundation and adding responsive/accessibility/motion regression tests. Exact-head CI is still running. Visual UAT remains NOT VERIFIED without a real preview/device review.
-- **PR #195 — Draft, private phone-HMAC RLS**: source migration/test only. No QA or Production migration was applied.
-- **PR #196 — Draft, durable health-check history**: source migration, safe summary persistence and /admin/health history only. Its SQL privacy test is included in the read-only coverage inventory. No database migration was applied.
-- **PR #198 — Draft, public table/default ACL hardening**: source migration/test only. No table or default privileges were changed on QA or Production.
-- Older PRs #194, #199 and #202 were closed as superseded by clean integrated replacements #205, #204 and #206 respectively. Their feature changes were carried forward; no work was merged by force.
+- GitHub showed **31 open pull requests, 16 Draft** at this snapshot. This is a queue inventory, not a claim that every open PR blocks launch. Each item must be classified as a launch blocker, core pilot scope, post-pilot improvement or superseded work before it receives more parallel effort.
+- **PR #204 — Draft, homepage discovery scenes**: automated checks passed in the earlier exact-head run, but no verified Vercel preview or phone/device visual UAT is recorded. Keep Draft pending visual acceptance.
+- **PR #206 — Draft, activity-detail experience**: automated checks passed in the earlier exact-head run, but no verified Vercel preview or phone/device visual UAT is recorded. Keep Draft pending visual acceptance.
+- **PR #222 — Draft, audit lifecycle changes**: still overlaps the six diagnostic files now merged in #221 and changes six admin action modules plus audit helpers/guards. Do not merge the duplicated assistant implementation. The proposed requested/succeeded/failed audit rows are separate writes, not a transactionally correlated outbox. Keep Draft and split/review the audit-only work against issue #220.
+- **Issue #220 — OPEN**: design a transactional audit/outbox contract for high-impact actions, including stable event IDs, idempotency, the actual database transaction boundary, retry/dead-letter behavior, failure injection and truthful user-facing outcomes. No outbox migration is authorized while QA lineage and restore remain unverified.
+- **PR #217 — CLOSED, not merged**: superseded by the refreshed #222 proposal and the independently merged diagnostics in #221.
+- **PR #195 — CLOSED, not merged**: its migration and privacy test were byte-identical to the files merged by #214.
+- **PR #198 — CLOSED, not merged**: its ACL migration and catalog test were byte-identical to the files merged by #219; the coverage guard on develop had already advanced.
+- Other open customer, business-owner, admin, PWA, QA and release workstreams require separate overlap, acceptance and visual-UAT review. Do not infer that an automated pass makes a UI change ready for launch.
 
-## Production database — current read-only evidence
+## Production database — last verified read-only evidence (31 December 2026)
 
-- Production project npmpiivmdksdirrumbmt is ACTIVE_HEALTHY. Supabase reports **114 recorded migrations**, latest version 20261227022707.
-- The historical P0 public-business read-policy mismatch is no longer visible in the current catalog check. The provider ledger includes restrict_direct_business_reads_to_public_anon as version 20261225022236; businesses_public_select is now SELECT TO anon only, requires published rows and excludes demo-%, qa-test-% and eah-qa-test-%. The separate authenticated owner/admin policies remain. RLS is enabled and direct table SELECT is not granted to anon or authenticated.
-- The P0 policy finding is therefore **not currently observed in Production**; do not continue reporting the old Dec 24/25 snapshot as current. Issue #128 remains open for broader migration reconciliation and QA/Production drift.
-- Five sensitive SECURITY DEFINER definitions still have different catalog hashes between QA and Production: review_promo_post, merchant_business_report, start_chat, accept_partner_invitation and reject_partner_invitation. A hash difference is not enough to choose a correct body; compare source, privileges, caller contracts and behavioral/concurrency requirements before any migration.
-- Public-table effective ACLs still include excess maintenance privileges: 85 public tables were found with RLS; anon has MAINTAIN on 75 and TRUNCATE/TRIGGER on 8; authenticated has MAINTAIN on 77 and TRUNCATE/TRIGGER on 8. These are least-privilege findings, not proof of an arbitrary PostgREST TRUNCATE exploit. PR #198 is source only; no revokes/default changes were applied.
-- Supabase Advisor has warnings involving 5 public SECURITY DEFINER functions executable by anon, 43 by authenticated, multiple policies and leaked-password protection being disabled. Treat each as an item for body/role/caller review; do not revoke EXECUTE or modify Auth settings in bulk.
+- Production project npmpiivmdksdirrumbmt was ACTIVE_HEALTHY. Supabase reported 114 recorded migrations; latest version 20261227022707.
+- The historical P0 public-business read-policy mismatch was no longer observed in the live catalog. Provider migration version 20261225022236 restricts businesses_public_select to SELECT TO anon, requires published rows and excludes demo-%, qa-test-% and eah-qa-test-%. Existing owner/admin policies remain. RLS is enabled; anon/authenticated do not have direct table SELECT.
+- The earlier P0 business-policy issue is **not currently observed** in Production. Issue #128 remains open for broader migration reconciliation and QA/Production drift.
+- Five sensitive SECURITY DEFINER definitions still have different QA/Production hashes: review_promo_post, merchant_business_report, start_chat, accept_partner_invitation and reject_partner_invitation. Hash differences alone do not establish which definition is correct; compare source, privileges, callers and concurrency contracts before proposing a migration.
+- Effective public-schema ACLs still show least-privilege findings across 85 public relations: anon has MAINTAIN on 75 and TRUNCATE/TRIGGER on 8; authenticated has MAINTAIN on 77 and TRUNCATE/TRIGGER on 8; service_role has elevated MAINTAIN/TRUNCATE/TRIGGER/REFERENCES on 84. These findings are not proof of a direct PostgREST TRUNCATE exploit.
+- PR #219 is source only. Until a separately reviewed/approved migration is applied, the live Production ACL/default-privilege state must be treated as unchanged.
+- Supabase Advisor warnings include 5 public SECURITY DEFINER functions executable by anon, 43 by authenticated, multiple policies and leaked-password protection being disabled. Review function bodies, grants and caller contracts individually; do not revoke EXECUTE or change Auth settings in bulk.
 
 ## QA database — schema exists, migration lineage NOT VERIFIED
 
-- QA project eah-qa, ref qtuiklyvlboazwcgyvoz, is ACTIVE_HEALTHY on PostgreSQL 17.12.
-- Read-only inventory found **85 public tables; all 85 have RLS enabled**. This corrects old descriptions that QA contains no application schema.
-- Supabase list_migrations returns **0 migrations**, supabase_migrations.schema_migrations is absent, and the checked-in manifest web/supabase/qa-baseline/manifest.json remains NOT_READY. Source provenance and reproducible migration lineage are unknown.
-- The remote disposable PostgreSQL 17 restore drill and default-ACL review remain NOT_VERIFIED. QA is not a clean/replayable baseline and must not receive migrations or destructive/replacement restores until lineage, backup and an isolated restore target are proven.
-- private.phone_search_hmac_keys remains a QA RLS review item. PR #195 is source only; it has not been applied.
-- RLS/pgTAP and live database-security jobs are deliberately **SKIPPED / NOT RUN**. Static source guards and offline SQL scanners are not live RLS, ACL, role-journey or restore verification.
-- Do not use Production for DB tests. Do not create synthetic Auth users, businesses, orders, fixtures or persisted test data to make the suite green.
+- QA project eah-qa, ref qtuiklyvlboazwcgyvoz, was ACTIVE_HEALTHY on PostgreSQL 17.12 at the last read-only review.
+- The last catalog inventory found 85 public tables and RLS enabled on all 85. This corrects older descriptions that QA contains no application schema.
+- Supabase list_migrations returned 0; supabase_migrations.schema_migrations was absent; checked-in web/supabase/qa-baseline/manifest.json remained NOT_READY. Source provenance and reproducible migration lineage are unknown.
+- A verified isolated PostgreSQL 17 restore and reproducible schema baseline are still missing. Do not apply migrations or perform destructive/replacement restores against current QA until provenance, backup and an isolated restore target are independently proven.
+- PR #214 is source only; the QA RLS change on private.phone_search_hmac_keys has not been applied.
+- PR #219 is source only; QA table/default privileges have not been changed.
+- RLS/pgTAP and live database-security jobs are **SKIPPED / NOT RUN**. Static source guards and offline SQL scanners are not live RLS, ACL, role-journey or restore evidence.
+- Do not use Production for DB tests. Do not create synthetic Auth users, businesses, subscriptions, orders or persisted QA fixtures to make test suites green.
 
-## Monitoring, logs and recovery
+## Audit, error handling and operations
 
-- Existing /admin/health, runHealthChecks, scheduled admin health job, system_errors, audit_logs, audit_events and AdminAdvisor are foundations, not a complete independent operations center.
-- Health checks still lack a fully accepted durable history and independent heartbeat. PR #196 proposes a minimized append-only history table but remains Draft and no table has been created.
-- PR #205 proposes sanitization before error/audit persistence and before sending incident context to AI. Direct audit inserts remain an inventory/standardization gap under issue #207.
-- Existing encrypted QA database dump workflow does **not** constitute full Supabase recovery: it excludes managed Auth and Storage schemas and does not carry Storage object bytes. No end-to-end restore of DB + Auth + Storage + provider settings has been proven.
-- The recovery gate requires a schema-only capture, exact migration/source inventory, externally pinned manifest, isolated PostgreSQL 17 restore, explicit ACL evidence, and separate Auth/Storage recovery verification.
+- PR #205 provides centralized privacy filtering before error/audit persistence and before admin-advisor context.
+- PR #216 centralizes all six remaining admin direct audit-writing modules. Current audit persistence is observable, sanitized and best effort after commit; it is not guaranteed atomic with the business mutation.
+- Issue #220 owns the design for mandatory transactional audit/outbox behavior on high-impact actions.
+- PR #222's requested/succeeded/failed rows are a proposal only. Separate audit writes cannot guarantee an outcome event after a committed mutation and do not replace an outbox, stable event identity or idempotent delivery.
+- PR #221 adds read-only assistance only. It does not add SQL, shell, repair, arbitrary URL, database mutation or production action capabilities. Diagnostic outputs are untrusted evidence, not instructions.
 
-## Hosting and preview
+## Recovery and launch decision
 
-- Vercel project eah is associated with the Hobby plan. Feature-branch deployment lookup returned no preview deployments in this review. Do not claim visual acceptance for #204/#206 or other UX work without a real preview or browser/device review.
-- No Vercel project settings, deployment targets, domains, DNS, billing or secrets were changed. Production deployment remains a separate owner-approved action.
-
-## Launch disposition
-
-**Production launch remains NO-GO.** The code/CI layer has improved, but QA schema provenance/restore, five function-body differences, remaining ACL/Advisor review, direct audit-write inventory, complete recovery, visual/UAT role journeys and hosting/preview acceptance are not closed. Green application CI must not be presented as full launch readiness.
-
-## Safety and operating invariants
-
-- Read the current repository state and exact PR head before every source change; verify clean integration and changed-file scope.
-- No direct Production SQL/DDL/DML, Auth, Storage, ACL/RLS or data cleanup.
-- No QA migration or restore against the current QA project until baseline and isolated recovery evidence are independently verified.
-- No secret-value reads, prints, commits or browser exposure.
-- No automatic PR merge/deploy, DNS, billing, hosting or branch-protection changes without the specific owner decision.
-- Every high-impact change must have an exact-head CI record, source review, an explicit verification boundary and a documented rollback/recovery plan.
+- The encrypted QA database dump workflow does not prove full Supabase recovery: it excludes managed Auth and Storage schemas and does not include Storage object bytes. No end-to-end restore of DB + Auth + Storage + provider settings has been proven.
+- The recovery gate still requires a canonical schema/source inventory, externally pinned migration manifest, isolated PostgreSQL 17 restore, and explicit recovery evidence for database, Auth, Storage objects and provider settings.
+- Vercel remained on the Hobby plan at the latest recorded review. No real preview/device visual UAT was recorded for #204/#206; do not claim their UX has been accepted.
+- **Launch status: NO-GO.** Do not onboard real activities or expose Production workflows until core role journeys, QA migration provenance/isolated restore, live RLS/pgTAP and permission evidence, full recovery, phone/device acceptance, release governance and the agreed launch gate are satisfied.
+- No real users or business-owner data should be synthesized to simulate launch readiness. After the gate passes, start with a controlled limited pilot and real onboarding, then monitor actual usage and incidents.
 
 ## 1. Product and working contract
 
