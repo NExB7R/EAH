@@ -49,7 +49,7 @@ describe('HomeHeroMessages', () => {
   it('lets the visitor move back and replay the complete story', () => {
     render(<HomeHeroMessages />)
 
-    for (let index = 0; index < 7; index += 1) {
+    for (let index = 0; index < 6; index += 1) {
       fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
     }
 
@@ -58,6 +58,7 @@ describe('HomeHeroMessages', () => {
     expect(
       screen.getByRole('heading', { name: 'التسجيل مجاني... ومفيش عمولة على الطلبات.' }),
     ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
     fireEvent.click(screen.getByRole('button', { name: 'إعادة الحكاية' }))
     expect(
       screen.getByRole('heading', { level: 2, name: 'من قلب شبين القناطر... بدأت الحكاية.' }),
