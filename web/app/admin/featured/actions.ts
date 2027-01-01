@@ -81,7 +81,9 @@ export async function togglePin(businessId: string, pinned: boolean): Promise<Ac
     return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
   }
   if (!(await logAuditPhase(supabase, auditInput, 'succeeded'))) {
-    console.error('[audit] featured pin change completed but the outcome event could not be persisted')
+    console.error(
+      '[audit] featured pin change completed but the outcome event could not be persisted',
+    )
   }
   revalidatePath('/admin/featured')
   revalidatePath('/')
@@ -154,7 +156,9 @@ export async function extendFeaturedUntil(businessId: string, days: number): Pro
     return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
   }
   if (!(await logAuditPhase(supabase, auditInput, 'succeeded'))) {
-    console.error('[audit] featured extension completed but the outcome event could not be persisted')
+    console.error(
+      '[audit] featured extension completed but the outcome event could not be persisted',
+    )
   }
   revalidatePath('/admin/featured')
   return { ok: true }
@@ -198,10 +202,15 @@ export async function reorderFeatured(ids: string[]): Promise<ActionResult> {
   const failed = results.find((r) => r.error)
   if (failed?.error) {
     await logAuditPhase(ctx.supabase, auditInput, 'failed')
-    return { ok: false, error: 'تعذر حفظ ترتيب الأنشطة المميزة. راجع بعض التحديثات قبل إعادة المحاولة.' }
+    return {
+      ok: false,
+      error: 'تعذر حفظ ترتيب الأنشطة المميزة. راجع بعض التحديثات قبل إعادة المحاولة.',
+    }
   }
   if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
-    console.error('[audit] featured bulk reorder completed but the outcome event could not be persisted')
+    console.error(
+      '[audit] featured bulk reorder completed but the outcome event could not be persisted',
+    )
   }
 
   revalidatePath('/admin/featured')
