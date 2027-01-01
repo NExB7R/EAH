@@ -265,10 +265,9 @@ The owner's explicit prohibition on fake/disposable accounts and generated test 
 The following changes exist in the source migration tree and are permitted for testing only on a disposable PostgreSQL target:
 
 - `20261231120000_enable_rls_private_phone_search_hmac_keys.sql`: enables RLS on the private phone HMAC key table without FORCE RLS or browser policies.
-- `20261231130000_create_system_health_runs.sql`: introduces data-minimized health-run history restricted to server-side access.
 - `20261231140000_harden_public_table_and_sequence_privileges.sql`: removes elevated table privileges and hardens future public table/sequence defaults. The current source version contains the approved role/default-ACL preflight.
 
-The phone-key and public ACL migrations are already present in the current source branch. The health-history migration is added to complete the isolated drill inventory. Git presence is not evidence that any of them has been applied to a database.
+The phone-key and public ACL migrations are the only migrations in the isolated launch-security drill. The proposed durable health-history feature remains separate in Draft PR #196 and is not part of this launch gate. Git presence is not evidence that either migration has been applied to a database.
 
 **Execution status:** none of these migrations was applied to the persistent QA or Production projects as part of this work. The normal Quality Gate has no live database DDL job and records database security tests as NOT RUN. The separate manual restore drill exports schema only and applies the allow-listed migrations solely to a disposable PostgreSQL 17 target.
 
