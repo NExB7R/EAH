@@ -204,71 +204,16 @@ export function validateQaSchemaBaseline({
   };
 }
 
-export function applyQaSchema({ databaseUrl, runPsql = spawnSync } = {}) {
-  if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
-    throw new Error('A verified QA database URL is required to apply the canonical schema.');
-  }
-
-  const schemaPath = resolve(ROOT, 'web/supabase/qa-baseline/schema.sql');
-  process.stdout.write('Applying the verified canonical QA schema baseline.\\n');
-  const result = runPsql('psql', [
-    '--no-psqlrc',
-    '--set=ON_ERROR_STOP=1',
-    '--dbname',
-    databaseUrl,
-    '--file',
-    schemaPath,
-  ], {
-    cwd: ROOT,
-    stdio: 'inherit',
-    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
-  });
-
-  if (result?.error || result?.status !== 0) {
-    throw new Error('Failed to apply the canonical QA schema baseline.');
-  }
+export function applyQaSchema() {
+  throw new Error(
+    'Direct hosted QA schema application is disabled. Use the manually approved schema-only restore drill on a disposable PostgreSQL target.',
+  )
 }
 
-export function applyQaMigrations({ databaseUrl, migrations, runPsql = spawnSync } = {}) {
-  if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
-    throw new Error('A verified QA database URL is required to apply migrations.');
-  }
-  if (!Array.isArray(migrations) || migrations.length === 0) {
-    throw new Error('The verified QA manifest contains no migrations to apply.');
-  }
-
-  for (const [index, migration] of migrations.entries()) {
-    if (!migration || typeof migration !== 'object'
-      || !safePath(migration.path, SOURCE_PREFIXES, '.sql')) {
-      throw new Error('The verified QA manifest contains an unsafe migration path.');
-    }
-
-    process.stdout.write(
-      'Applying pinned QA migration '
-        + (index + 1)
-        + '/'
-        + migrations.length
-        + ': '
-        + migration.path
-        + '\n',
-    );
-    const result = runPsql('psql', [
-      '--no-psqlrc',
-      '--set=ON_ERROR_STOP=1',
-      '--dbname',
-      databaseUrl,
-      '--file',
-      resolve(ROOT, migration.path),
-    ], {
-      cwd: ROOT,
-      stdio: 'inherit',
-      env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
-    });
-
-    if (result?.error || result?.status !== 0) {
-      throw new Error('Failed to apply the pinned QA migration: ' + migration.path);
-    }
-  }
+export function applyQaMigrations() {
+  throw new Error(
+    'Direct hosted QA migration application is disabled. Use the manually approved schema-only restore drill on a disposable PostgreSQL target.',
+  )
 }
 
 function readRepositoryFile(repositoryPath) {
@@ -487,75 +432,41 @@ function loadVerifiedQaBaseline(databaseUrl, projectRef) {
   return { manifest, result };
 }
 
-export function applyQaDefaultAcl({ databaseUrl, runPsql = spawnSync } = {}) {
-  if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
-    throw new Error('A verified QA database URL is required to apply default ACLs.');
-  }
-  const projectRef = validateQaDatabaseTarget(databaseUrl, EAH_QA_PROJECT_REF);
-  if (projectRef !== EAH_QA_PROJECT_REF) {
-    throw new Error('The QA ACL bootstrap accepts only the exact isolated EAH QA project.');
-  }
-
-  // Recovery, canonical schema, migration inventory, external manifest hash and
-  // ACL review evidence must all be VERIFIED before any write.
-  loadVerifiedQaBaseline(databaseUrl, projectRef);
-
-  // The bootstrap changes only table/sequence defaults. Reject unsafe function
-  // defaults first; global PUBLIC EXECUTE is not changed by this file.
-  verifyQaDefaultAcl({ databaseUrl, runPsql, objectTypes: ['f'] });
-
-  const aclPath = resolve(ROOT, DEFAULT_ACL_FILE);
-  process.stdout.write('Applying the pinned QA public table/sequence default ACL baseline.\\n');
-  const result = runPsql('psql', [
-    '--no-psqlrc',
-    '--set=ON_ERROR_STOP=1',
-    '--dbname',
-    databaseUrl,
-    '--file',
-    aclPath,
-  ], {
-    cwd: ROOT,
-    stdio: 'inherit',
-    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
-  });
-  if (result?.error || result?.status !== 0) {
-    throw new Error('Failed to apply the pinned QA public table/sequence default ACL baseline.');
-  }
-
-  verifyQaDefaultAcl({ databaseUrl, runPsql });
-  return { applied: true, projectRef };
+export function applyQaDefaultAcl() {
+  throw new Error(
+    'Direct hosted QA ACL mutation is disabled. Use the manually approved schema-only restore drill on a disposable PostgreSQL target.',
+  )
 }
 
 function main() {
-  const databaseUrl = process.env.SUPABASE_DB_URL;
-  const allowedRef = process.env.EAH_QA_ALLOWED_PROJECT_REF;
-  const projectRef = validateQaDatabaseTarget(databaseUrl, allowedRef);
+  const writeFlags = [
+    ['--apply-default-acl', 'Direct hosted QA ACL mutation is disabled.'],
+    ['--apply-schema', 'Direct hosted QA schema application is disabled.'],
+    ['--apply-migrations', 'Direct hosted QA migration application is disabled.'],
+  ]
+  const requestedWrite = writeFlags.find(([flag]) => process.argv.includes(flag))
+  if (requestedWrite) {
+    throw new Error(
+      requestedWrite[1] + ' Use the manually approved schema-only restore drill on a disposable PostgreSQL target.',
+    )
+  }
+
+  const databaseUrl = process.env.EAH_QA_DATABASE_URL
+  const allowedRef = process.env.EAH_QA_ALLOWED_PROJECT_REF
+  const projectRef = validateQaDatabaseTarget(databaseUrl, allowedRef)
   if (projectRef !== EAH_QA_PROJECT_REF || allowedRef !== EAH_QA_PROJECT_REF) {
-    throw new Error('The QA schema baseline verifier accepts only the approved EAH QA project ref.');
+    throw new Error('The QA schema baseline verifier accepts only the approved EAH QA project ref.')
   }
 
-  if (process.argv.includes('--apply-default-acl')) {
-    const aclResult = applyQaDefaultAcl({ databaseUrl });
-    process.stdout.write('Pinned QA public table/sequence default ACL baseline applied and verified.\\n');
-    process.stdout.write('QA project: ' + aclResult.projectRef + '\\n');
-    return;
-  }
+  const { result } = loadVerifiedQaBaseline(databaseUrl, projectRef)
+  verifyQaDefaultAcl({ databaseUrl })
 
-  const { manifest, result } = loadVerifiedQaBaseline(databaseUrl, projectRef);
-  verifyQaDefaultAcl({ databaseUrl });
-
-  process.stdout.write('Canonical EAH QA schema baseline verified.\\n');
-  process.stdout.write('QA project: ' + result.projectRef + '\\n');
-  process.stdout.write('PostgreSQL major version: ' + result.postgresMajorVersion + '\\n');
-  process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\\n');
-  process.stdout.write('Pinned migration files: ' + result.migrationCount + '\\n');
-  process.stdout.write('Pinned ACL SQL SHA-256: ' + result.defaultAclSha256 + '\\n');
-  if (process.argv.includes('--apply-schema')) {
-    applyQaSchema({ databaseUrl });
-  }
-  if (process.argv.includes('--apply-migrations')) {
-    applyQaMigrations({ databaseUrl, migrations: manifest.migration_files });
-  }
+  process.stdout.write('Canonical EAH QA schema baseline verified (read-only).\\n')
+  process.stdout.write('QA project: ' + result.projectRef + '\\n')
+  process.stdout.write('PostgreSQL major version: ' + result.postgresMajorVersion + '\\n')
+  process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\\n')
+  process.stdout.write('Pinned migration files: ' + result.migrationCount + '\\n')
+  process.stdout.write('Pinned ACL SQL SHA-256: ' + result.defaultAclSha256 + '\\n')
 }
 
 const isDirectExecution = process.argv[1]
