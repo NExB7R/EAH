@@ -1,26 +1,19 @@
-// ═══════════════════════════════════════════════════════════
-// EAH — Logo Image Sizes Guard
-// يمنع رجوع مشكلة Lighthouse "image larger than displayed"
-// المراجع: SESSION_LOG 2026-10-08 · PageSpeed 2026-10-08
-// القاعدة: أي next/image من /eah-crown.webp → لازم sizes
-// ═══════════════════════════════════════════════════════════
-
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 const LOGO_PATH = join(__dirname, '..', 'components', 'logo.tsx')
 
-describe('a11y/perf — logo crown image sizes', () => {
+describe('a11y/perf — EAH brand image sizing', () => {
   const src = readFileSync(LOGO_PATH, 'utf-8')
 
-  it('crown image (eah-crown.webp) له sizes prop', () => {
-    // ابحث عن كل <Image ... src="/eah-crown.webp" ...>
-    const re = /<Image[\s\S]*?src="\/eah-crown\.webp"[\s\S]*?\/>/g
-    const matches = src.match(re) ?? []
-    expect(matches.length, 'لازم يكون فيه Image للتاج').toBeGreaterThan(0)
-    for (const block of matches) {
-      expect(block, 'crown Image لازم يكون فيه sizes').toMatch(/sizes="[^"]+"/)
-    }
+  it('uses the full logo and the standalone lamp as separate assets', () => {
+    expect(src).toContain("'/eah-word.webp'")
+    expect(src).toContain("'/eah-crown.webp'")
+  })
+
+  it('provides responsive sizes for the shared logo image', () => {
+    expect(src).toMatch(/sizes=\{/)
+    expect(src).toContain('max-width: 640px')
   })
 })
