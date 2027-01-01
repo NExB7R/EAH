@@ -3,10 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import {
-  createQaBackup,
-  EAH_QA_PROJECT_REF,
-} from './backup-qa.mjs'
+import { createQaBackup, EAH_QA_PROJECT_REF } from './backup-qa.mjs'
 
 const qaUrl = `postgresql://postgres.${EAH_QA_PROJECT_REF}:qa-only@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require`
 
@@ -28,7 +25,10 @@ test('schema-only export reads QA schema without roles or application row data',
     })
 
     assert.deepEqual(calls, [[]])
-    assert.deepEqual(result.files.map((file) => file.name), ['schema.sql'])
+    assert.deepEqual(
+      result.files.map((file) => file.name),
+      ['schema.sql'],
+    )
     assert.equal(result.manifest.roles_included, false)
     assert.equal(result.manifest.data_included, false)
     assert.equal(result.manifest.auth_schema_included, false)
@@ -48,7 +48,10 @@ test('schema-only export rejects non-boolean inclusion flags before connecting',
       databaseUrl: qaUrl,
       includeRoles: 'false',
       includeData: false,
-      getServerVersion: () => { connected = true; return 170012 },
+      getServerVersion: () => {
+        connected = true
+        return 170012
+      },
       dump: () => assert.fail('No dump must run'),
     }),
     /must be explicit booleans/,
