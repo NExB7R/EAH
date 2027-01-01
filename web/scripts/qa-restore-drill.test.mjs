@@ -363,10 +363,7 @@ test('reads approved SQL files through one no-follow descriptor', () => {
     assert.equal(readRegularFileNoFollow(sourcePath, 'test SQL'), contents)
 
     symlinkSync(sourcePath, linkPath)
-    assert.throws(
-      () => readRegularFileNoFollow(linkPath, 'test SQL'),
-      /could not be opened safely/,
-    )
+    assert.throws(() => readRegularFileNoFollow(linkPath, 'test SQL'), /could not be opened safely/)
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }
@@ -378,7 +375,7 @@ test('secures the opened restore directory descriptor and rejects symlink direct
   try {
     chmodSync(directory, 0o755)
     assert.doesNotThrow(() => ensurePrivateDirectory(directory))
-    assert.equal((statSync(directory).mode & 0o777), 0o700)
+    assert.equal(statSync(directory).mode & 0o777, 0o700)
 
     symlinkSync(directory, linkPath)
     assert.throws(() => ensurePrivateDirectory(linkPath), /non-symlink directory/)
