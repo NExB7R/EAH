@@ -10,10 +10,7 @@ const headers = {
 
 export function GET() {
   // Public liveness only: no database, Auth, Storage, provider or secret checks.
-  return NextResponse.json(
-    { ok: true, service: 'eah', kind: 'liveness' },
-    { headers },
-  )
+  return NextResponse.json({ ok: true, service: 'eah', kind: 'liveness' }, { headers })
 }
 
 export function HEAD() {
