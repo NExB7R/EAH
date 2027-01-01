@@ -441,19 +441,26 @@ export function getExtensionPreparationStatements(sourceExtensions, targetExtens
   return statements
 }
 
-function verifySchemaExportFile(file, schemaPath) {
-  const stat = lstatSync(schemaPath)
-  if (
-    !stat.isFile() ||
-    stat.isSymbolicLink() ||
-    stat.size !== file.bytes ||
-    (stat.mode & 0o077) !== 0
-  ) {
-    throw new Error('The schema export file changed or is not private; refusing to restore it.')
+export function verifySchemaExportFile(file, schemaPath) {
+  let descriptor
+  try {
+    descriptor = openSync(schemaPath, constants.O_RDONLY | constants.O_NOFOLLOW)
+  } catch {
+    throw new Error('The schema export file could not be opened safely; refusing to restore it.')
   }
-  const digest = createHash('sha256').update(readFileSync(schemaPath)).digest('hex')
-  if (digest !== file.sha256) {
-    throw new Error('The schema export checksum does not match the verified manifest.')
+
+  try {
+    const stat = fstatSync(descriptor)
+    if (!stat.isFile() || stat.size !== file.bytes || (stat.mode & 0o077) !== 0) {
+      throw new Error('The schema export file changed or is not private; refusing to restore it.')
+    }
+
+    const digest = createHash('sha256').update(readFileSync(descriptor)).digest('hex')
+    if (digest !== file.sha256) {
+      throw new Error('The schema export checksum does not match the verified manifest.')
+    }
+  } finally {
+    closeSync(descriptor)
   }
 }
 
