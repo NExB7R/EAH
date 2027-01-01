@@ -223,7 +223,7 @@
     background-color 160ms var(--ease-out);
 }
 
-.controlButton:hover,
+.controlButton:hover:not(:disabled),
 .pauseButton:hover {
   border-color: var(--gold-30);
   color: var(--gold-light);
@@ -372,8 +372,7 @@
     animation: none;
   }
 
-  .progressItem,
-  .progressActive,
+  .progressFill,
   .controlButton,
   .pauseButton {
     transition: none;
