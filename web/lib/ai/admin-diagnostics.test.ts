@@ -111,6 +111,11 @@ describe('admin diagnostics context', () => {
       'حلل الحالة',
     )
     expect(messages).toHaveLength(2)
+    expect(messages[0]?.content ?? '').toContain('get_health_snapshot')
+    expect(messages[0]?.content ?? '').toContain('get_error_metrics')
+    expect(messages[0]?.content ?? '').toContain('get_recent_incidents')
+    expect(messages[0]?.content ?? '').toContain('بحد أقصى ثلاثة استدعاءات')
+    expect(messages[0]?.content ?? '').toContain('لا تنشئ أسماء أدوات جديدة')
     expect(messages[0]?.content ?? '').toContain('لا تملك صلاحية تنفيذ')
     expect(messages[1]?.content ?? '').toContain('حلل الحالة')
     expect(messages.some((message) => message.role === 'tool')).toBe(false)
