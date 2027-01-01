@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import test from 'node:test'
 
 import {
@@ -16,6 +20,7 @@ import {
   validateEphemeralTargetUrl,
   validateRestoreWorkspacePath,
   validateQaSecurityDrillPlan,
+  verifySchemaExportFile,
   QA_SECURITY_DRILL_MIGRATIONS,
   QA_SECURITY_DRILL_TESTS,
 } from './qa-restore-drill.mjs'
@@ -343,6 +348,31 @@ test('accepts only one checksummed schema file and rejects role/data dumps', () 
     () => getSchemaOnlyExportFiles([{ name: 'schema.sql', bytes: 0, sha256: 'a'.repeat(64) }]),
     /non-empty/,
   )
+})
+
+test('verifies a schema export through one no-follow file descriptor', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'eah-qa-export-check-'))
+  const schemaPath = join(directory, 'schema.sql')
+  const linkPath = join(directory, 'schema-link.sql')
+  const content = '-- safe schema fixture\\n'
+  const bytes = Buffer.from(content)
+  const file = {
+    bytes: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  }
+
+  try {
+    writeFileSync(schemaPath, bytes, { mode: 0o600 })
+    assert.doesNotThrow(() => verifySchemaExportFile(file, schemaPath))
+
+    symlinkSync(schemaPath, linkPath)
+    assert.throws(
+      () => verifySchemaExportFile(file, linkPath),
+      /could not be opened safely/,
+    )
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
 })
 
 test('identifies relations with RLS disabled without altering them', () => {
