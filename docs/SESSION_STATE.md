@@ -12,7 +12,7 @@
 - **production-release** — intended Production source: f92a5b50b627660ef4036adff4fec152583530bc.
 - Keep the release path separate: reviewed feature PR → develop; after isolated QA acceptance, separately approved develop → main; after a distinct release decision, separately approved main → production-release; Production deployment remains a separate owner action.
 - Do not auto-merge, rebase or deploy long-lived branches.
-- Last read-only GitHub branch-protection observation (31 December 2026) reported all three long-lived branches as unprotected with no required status checks. Reconfirm through an owner-authorized repository settings review before relying on branch protection.
+- GitHub API branch inventory rechecked 2 January 2027: `main`, `develop` and `production-release` all return `protected=false`; repository Rulesets is empty. No required CI checks or review rules are enforced by GitHub branch protection. The connected integration cannot change these settings; owner action is required before any release PR or manual Production path is considered safe.
 
 ## Current merged source on develop
 
