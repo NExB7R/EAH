@@ -1,13 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import {
-  chmodSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { chmodSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { tmpdir } from 'node:os'
@@ -33,7 +26,9 @@ function parseDatabaseUrl(rawUrl) {
     throw new Error('EAH_QA_DATABASE_URL must use the postgres or postgresql protocol.')
   }
   if (databaseUrl.port !== '5432' || databaseUrl.pathname !== '/postgres') {
-    throw new Error('The QA backup requires the PostgreSQL Session Pooler or direct endpoint on port 5432.')
+    throw new Error(
+      'The QA backup requires the PostgreSQL Session Pooler or direct endpoint on port 5432.',
+    )
   }
   if (!['require', 'verify-full'].includes(databaseUrl.searchParams.get('sslmode'))) {
     throw new Error('EAH_QA_DATABASE_URL must require TLS with sslmode=require or verify-full.')
@@ -50,10 +45,10 @@ function parseDatabaseUrl(rawUrl) {
   }
 
   const hostname = databaseUrl.hostname.toLowerCase()
-  const isDirectQa = hostname === `db.${EAH_QA_PROJECT_REF}.supabase.co`
-    && username === 'postgres'
-  const isSessionPoolerQa = /^aws-\d+-eu-central-1\.pooler\.supabase\.com$/.test(hostname)
-    && username === `postgres.${EAH_QA_PROJECT_REF}`
+  const isDirectQa = hostname === `db.${EAH_QA_PROJECT_REF}.supabase.co` && username === 'postgres'
+  const isSessionPoolerQa =
+    /^aws-\d+-eu-central-1\.pooler\.supabase\.com$/.test(hostname) &&
+    username === `postgres.${EAH_QA_PROJECT_REF}`
 
   if (!isDirectQa && !isSessionPoolerQa) {
     throw new Error('Refusing backup: connection URL must identify the dedicated EAH QA project.')
@@ -100,10 +95,15 @@ function readServerVersion(databaseUrl) {
   )
 
   if (result.error) {
-    throw new Error('Could not start PostgreSQL client. Install postgresql-client and verify psql is available.')
+    throw new Error(
+      'Could not start PostgreSQL client. Install postgresql-client and verify psql is available.',
+    )
   }
   if (result.status !== 0) {
-    throw new Error('Could not verify the QA PostgreSQL version: ' + redactDiagnostic(result.stderr || result.stdout, databaseUrl))
+    throw new Error(
+      'Could not verify the QA PostgreSQL version: ' +
+        redactDiagnostic(result.stderr || result.stdout, databaseUrl),
+    )
   }
 
   const versionNumber = Number.parseInt(String(result.stdout || '').trim(), 10)
@@ -125,10 +125,15 @@ function runDump(databaseUrl, args, outputPath) {
   )
 
   if (result.error) {
-    throw new Error('Could not start Supabase CLI. Install the pinned CLI and verify supabase --version.')
+    throw new Error(
+      'Could not start Supabase CLI. Install the pinned CLI and verify supabase --version.',
+    )
   }
   if (result.status !== 0) {
-    throw new Error('Supabase QA database dump failed: ' + redactDiagnostic(result.stderr || result.stdout, databaseUrl))
+    throw new Error(
+      'Supabase QA database dump failed: ' +
+        redactDiagnostic(result.stderr || result.stdout, databaseUrl),
+    )
   }
 
   chmodSync(outputPath, 0o600)
@@ -150,7 +155,9 @@ function ensurePrivateDirectory(directoryPath) {
 function describeFile(filePath, name) {
   const stat = lstatSync(filePath)
   if (!stat.isFile() || stat.isSymbolicLink() || stat.size < 1 || (stat.mode & 0o077) !== 0) {
-    throw new Error('QA backup output is missing, empty, not a regular file or not private: ' + name)
+    throw new Error(
+      'QA backup output is missing, empty, not a regular file or not private: ' + name,
+    )
   }
 
   const bytes = readFileSync(filePath)
@@ -202,7 +209,16 @@ export async function createQaBackup({
     if (includeData) {
       dump(
         parsedUrl,
-        ['--use-copy', '--data-only', '-x', 'storage.buckets_vectors', '-x', 'storage.vector_indexes', '-x', 'storage.buckets_analytics'],
+        [
+          '--use-copy',
+          '--data-only',
+          '-x',
+          'storage.buckets_vectors',
+          '-x',
+          'storage.vector_indexes',
+          '-x',
+          'storage.buckets_analytics',
+        ],
         dataPath,
       )
     }
@@ -238,11 +254,11 @@ export async function createQaBackup({
     }
 
     const manifestPath = resolve(backupDirectory, 'manifest.json')
-    writeFileSync(
-      manifestPath,
-      JSON.stringify(manifest, null, 2) + '\n',
-      { encoding: 'utf8', mode: 0o600, flag: 'wx' },
-    )
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', {
+      encoding: 'utf8',
+      mode: 0o600,
+      flag: 'wx',
+    })
     chmodSync(manifestPath, 0o600)
 
     return { projectRef, backupDirectory, manifestPath, files, manifest }
@@ -265,16 +281,20 @@ async function main() {
   for (const file of result.files) {
     process.stdout.write(`  ${file.name}: ${file.bytes} bytes; SHA-256 ${file.sha256}\n`)
   }
-  process.stdout.write('Encryption and artifact upload are handled by the manual QA backup workflow.\n')
-  process.stdout.write('Restore drill: NOT VERIFIED. Auth/Storage and Storage object bytes are excluded.\n')
+  process.stdout.write(
+    'Encryption and artifact upload are handled by the manual QA backup workflow.\n',
+  )
+  process.stdout.write(
+    'Restore drill: NOT VERIFIED. Auth/Storage and Storage object bytes are excluded.\n',
+  )
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     process.stderr.write(
       '[qa:backup:isolated] Stopped safely: ' +
-      (error instanceof Error ? error.message : 'Unknown error') +
-      '\n',
+        (error instanceof Error ? error.message : 'Unknown error') +
+        '\n',
     )
     process.exitCode = 1
   })
