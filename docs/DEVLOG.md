@@ -175,3 +175,15 @@
 - PR #193 exact head `fbb9e54f010915c794071c542a7a068d996620d3`: Quality Gate **SUCCESS** (155 test files / 897 tests passed); changed-file Prettier explicitly checked `lib/verify-prettier-scope.test.ts` and passed; webpack, npm production audit, Knip, jscpd and offline QA guards passed. CodeQL, Invariants, Full Git History Secret Scan passed. Public UI Smoke **24/24 SUCCESS**.
 - Database companion and RLS/pgTAP remain **SKIPPED / NOT RUN**. No live database, synthetic QA data, secrets, Vercel settings, deployment, billing or DNS changes were made.
 - Remaining independent review is required before PR merge; the three long-lived branches remain unprotected.
+
+
+## 2027-01-02 — Story-led EAH homepage hero and official lamp identity
+
+- Expanded the brand review work into a focused public-hero experience: the approved EAH lamp-and-smoke wordmark stays unchanged, the owner-configured hook remains fixed, and the supporting copy becomes a short seven-chapter story.
+- The editable draft script covers local discovery, smart text/voice search, EAH AI, activity details, value for activity owners, free registration/basic plan and zero order commission, then a discovery-oriented close. The AI chapter is omitted when `ai_agent_enabled` is false.
+- Kept the existing search form, voice-search callback, eligible activity marquee, category navigation and their routes/data contracts intact. Rebalanced desktop into a two-column brand/story composition; mobile stacks the brand and narrative before the existing search and category controls.
+- Story progression is one-shot (5.2 seconds per chapter), pauses while the visitor interacts, supports manual previous/next and pause/resume/replay, and disables autoplay under `prefers-reduced-motion`. Touch controls retain 44px targets.
+- Added focused tests for the story's opening, smart/voice search chapter, conditional AI chapter, pause/resume, completion and replay.
+- Exact-head Quality Gate on intermediate SHA `831c222989990e89ad0ed2d6c6b5b0eb3eae3925` exposed a strict TypeScript error: indexed story-scene selection was not narrowed as non-empty. Added an explicit first-scene fallback on `4c03c12f1d2ea11d1efe887dffe2ccc6f978fdc7`. The corrected exact-head CI is pending; do not attribute older checks to this SHA.
+- Browser visual UAT, 320–1440px screenshot review and real-device acceptance remain **NOT VERIFIED**. Keep PR #190 Draft until the script is agreed and visual acceptance is recorded.
+- No Supabase SQL/DDL/DML, Auth/Storage writes, secrets, production data, Vercel settings/deployment, billing, DNS or branch-protection changes were made.
