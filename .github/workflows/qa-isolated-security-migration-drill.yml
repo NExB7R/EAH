@@ -111,7 +111,7 @@ jobs:
         env:
           EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
           EAH_QA_RESTORE_TARGET_URL: postgresql://supabase_admin:restore-only-local@127.0.0.1:5432/eah_restore?sslmode=disable
-          EAH_QA_RESTORE_ROOT: ${{ runner.temp }}/eah-qa-restore-drill
+          EAH_QA_RESTORE_ROOT: ${{ github.workspace }}/web/.eah-qa-restore-drill
         run: |
           set -euo pipefail
           umask 077
@@ -120,7 +120,7 @@ jobs:
       - name: Remove ephemeral database and all temporary export files
         if: always()
         env:
-          EAH_QA_RESTORE_ROOT: ${{ runner.temp }}/eah-qa-restore-drill
+          EAH_QA_RESTORE_ROOT: ${{ github.workspace }}/web/.eah-qa-restore-drill
         run: |
           set +e
           docker rm --force eah-qa-restore-drill-db >/dev/null 2>&1 || true
