@@ -5,6 +5,7 @@
 }
 .card {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 10px;
   padding: 16px 18px;
@@ -14,17 +15,24 @@
 }
 .head {
   display: flex;
-  align-items: center;
+  min-width: 0;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 .from {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
   font-size: 0.78rem;
+  line-height: 1.5;
 }
 .user {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 900;
   color: var(--text-primary);
   font-family: var(--font-display);
@@ -37,9 +45,12 @@
   color: var(--text-muted);
 }
 .badge {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 900;
 }
 .pending {
@@ -70,28 +81,37 @@
   padding: 10px 12px;
   border-radius: var(--radius-10);
   background: rgba(10, 7, 20, 0.5);
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: var(--text-secondary);
-  line-height: 1.7;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 .foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 .date {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-muted);
 }
 .actions {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
 }
 .approve,
 .reject {
-  padding: 6px 14px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 14px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 900;
@@ -126,13 +146,20 @@
 }
 
 .business {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  overflow-wrap: anywhere;
   color: #c77dff;
   font-weight: 800;
   text-decoration: none;
 }
 
-.business:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .business:hover {
+    text-decoration: underline;
+  }
 }
 
 .rating {
@@ -182,11 +209,13 @@
 
 .deleteBtn {
   display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding: 8px;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 9px;
   background: rgba(252, 165, 165, 0.06);
   color: #fca5a5;
@@ -195,8 +224,10 @@
   transition: background 180ms ease;
 }
 
-.deleteBtn:hover {
-  background: rgba(252, 165, 165, 0.14);
+@media (hover: hover) and (pointer: fine) {
+  .deleteBtn:hover {
+    background: rgba(252, 165, 165, 0.14);
+  }
 }
 
 .approve:disabled,
@@ -237,6 +268,7 @@
 
 .textarea {
   width: 100%;
+  min-height: 88px;
   padding: 9px 12px;
   border-radius: var(--radius-10);
   border: 1px solid rgba(252, 165, 165, 0.3);
@@ -254,6 +286,21 @@
   box-shadow: 0 0 0 3px rgba(252, 165, 165, 0.12);
 }
 
+.textarea:focus-visible,
+.deleteBtn:focus-visible,
+.approve:focus-visible,
+.reject:focus-visible,
+.rejectBtn:focus-visible,
+.cancelBtn:focus-visible,
+.tab:focus-visible,
+.filterTab:focus-visible,
+.searchInput:focus-visible,
+.searchClear:focus-visible,
+.clearAll:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
 .modalActions {
   display: flex;
   gap: 8px;
@@ -262,7 +309,9 @@
 
 .rejectBtn {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 8px 14px;
   border-radius: 9px;
@@ -278,14 +327,18 @@
   font-family: inherit;
 }
 
-.rejectBtn:not(:disabled):hover {
-  transform: translateY(-1px);
-  background: rgba(252, 165, 165, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .rejectBtn:not(:disabled):hover {
+    transform: translateY(-1px);
+    background: rgba(252, 165, 165, 0.18);
+  }
 }
 
 .cancelBtn {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 8px 14px;
   border-radius: 9px;
@@ -301,9 +354,11 @@
   font-family: inherit;
 }
 
-.cancelBtn:not(:disabled):hover {
-  background: var(--purple-2-08);
-  color: #f4f2fa;
+@media (hover: hover) and (pointer: fine) {
+  .cancelBtn:not(:disabled):hover {
+    background: var(--purple-2-08);
+    color: #f4f2fa;
+  }
 }
 
 @keyframes fade-in {
@@ -344,6 +399,7 @@
 
 .tab {
   display: flex;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -357,12 +413,20 @@
   font-weight: 900;
   cursor: pointer;
   text-decoration: none;
-  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
+  transition:
+    color 200ms var(--ease),
+    background 200ms var(--ease),
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    transform 200ms var(--ease),
+    opacity 200ms var(--ease);
 }
 
-.tab:hover {
-  background: var(--purple-2-06);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    background: var(--purple-2-06);
+    color: var(--text-primary);
+  }
 }
 
 .tabActive {
@@ -434,6 +498,9 @@
 }
 
 .filterTab {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   padding: 8px 14px;
   border-radius: var(--radius-8);
   background: transparent;
@@ -445,12 +512,20 @@
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
-.filterTab:hover {
-  background: var(--purple-2-08);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .filterTab:hover {
+    background: var(--purple-2-08);
+    color: var(--text-primary);
+  }
 }
 
 .filterTabActive {
@@ -466,7 +541,7 @@
   align-items: center;
   gap: 8px;
   padding: 0 12px;
-  height: 40px;
+  min-height: 44px;
   min-width: 220px;
   flex: 1;
   max-width: 400px;
@@ -487,6 +562,7 @@
 
 .searchInput {
   flex: 1;
+  min-height: 44px;
   height: 100%;
   background: transparent;
   border: none;
@@ -505,10 +581,12 @@
 
 .searchClear {
   display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(168, 85, 247, 0.1);
   color: var(--text-secondary);
@@ -517,12 +595,18 @@
   flex-shrink: 0;
 }
 
-.searchClear:hover {
-  background: rgba(168, 85, 247, 0.2);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .searchClear:hover {
+    background: rgba(168, 85, 247, 0.2);
+    color: var(--text-primary);
+  }
 }
 
 .clearAll {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
   padding: 8px 14px;
   border-radius: var(--radius-8);
   background: transparent;
@@ -532,12 +616,20 @@
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
-.clearAll:hover {
-  color: #fca5a5;
-  border-color: rgba(252, 165, 165, 0.4);
+@media (hover: hover) and (pointer: fine) {
+  .clearAll:hover {
+    color: #fca5a5;
+    border-color: rgba(252, 165, 165, 0.4);
+  }
 }
 
 @media (max-width: 640px) {
@@ -609,5 +701,54 @@
   .tabIcon {
     width: 28px;
     height: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 14px;
+  }
+
+  .head {
+    align-items: flex-start;
+  }
+
+  .foot {
+    align-items: flex-start;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .approve,
+  .reject {
+    flex: 1 1 120px;
+    min-height: 48px;
+  }
+
+  .deleteBtn {
+    flex: 0 0 48px;
+    min-width: 48px;
+    min-height: 48px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .modalActions > button {
+    flex: 1 1 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .business,
+  .approve,
+  .reject,
+  .tab,
+  .filterTab,
+  .searchWrap,
+  .searchClear,
+  .clearAll {
+    transition: none;
   }
 }

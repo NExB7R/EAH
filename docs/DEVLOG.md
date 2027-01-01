@@ -166,6 +166,24 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-30 — Admin moderation review workflow refinement
+
+- Removed the duplicate review/profile read on the default moderation tab so the review queue is loaded once per page render.
+- Made review records semantic and accessible: named rating, announced server errors, busy state, linked rejection reason, semantic time, and clear action group labels.
+- Improved review/comment wrapping and responsive author/activity header layout.
+- Raised approval, rejection, delete, filter, search and clear controls to at least 44px; added keyboard focus and fine-pointer-only hover behavior.
+- Preserved admin review authorization, approval/rejection/delete actions, reason validation, notification, audit and cache revalidation. Reports and Fraud data paths remain unchanged. No database schema/write, roles, permissions, provider, hosting or deployment changes.
+
+## 2026-12-31 — Add cinematic scene choreography to admin moderation
+
+- Added distinct scene identities for moderation header, review/report/fraud tabs, filters, review queue, report queue, fraud overview, fraud metrics, flagged reviews, flagged users, shared-IP signals and trust events.
+- Used CSS-only, progressive view timelines with separate 280–320ms scene choreography and a static-first fallback.
+- Kept review cards, approve/reject/delete actions and confirmation forms free of scene transforms/opacity animation so moderation interaction and dialog behavior remain unaffected.
+- Added reduced-motion support and regression tests for route-scene identity, unique motion, action/card non-animation and the 400ms duration ceiling.
+- Preserved moderation filters, report/fraud data paths, admin actions, authorization and audit behavior. No database schema or live records changed.
+- Synchronized this branch with current develop at `0c26acc16dbed74fdf2c39ec1a4a0ba386d41c40`; exact-head CI is pending after synchronization.
+- Authenticated admin visual acceptance and physical-device checks remain unverified. No Preview or Production deployment was made.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.

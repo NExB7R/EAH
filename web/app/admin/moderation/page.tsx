@@ -10,6 +10,7 @@ import FraudView from './fraud-view'
 import ReportList from '../reports/report-list'
 import type { ModerationReview } from './types'
 import styles from './moderation.module.css'
+import motionStyles from './moderation-motion.module.css'
 import { requireSuccessfulQuery } from '@/lib/data/query-result'
 
 export const dynamic = 'force-dynamic'
@@ -39,7 +40,9 @@ async function getReviews(): Promise<ModerationReview[]> {
   const { data: profiles } = reviewerIds.length
     ? await supabase.from('profiles').select('id, display_name').in('id', reviewerIds)
     : { data: [] as { id: string; display_name: string | null }[] }
-  const reviewerNames = new Map((profiles ?? []).map((profile) => [profile.id, profile.display_name]))
+  const reviewerNames = new Map(
+    (profiles ?? []).map((profile) => [profile.id, profile.display_name]),
+  )
 
   return data.map((r) => {
     const b = r.business as unknown as
@@ -76,7 +79,6 @@ export default async function AdminModerationPage({
   const q = (params.q ?? '').trim().toLowerCase()
 
   const badges = await getAdminBadges()
-  const reviewsCount = tab === 'reviews' ? (await getReviews()).length : badges.flaggedReviews
 
   // ─── Tab: Reviews (default) ───
   if (tab === 'reviews') {
@@ -98,26 +100,37 @@ export default async function AdminModerationPage({
 
     return (
       <div>
-        <AccountPageHeader
-          title="المراجعة والأمان"
-          description={`${allReviews.length} تقييم بحاجة مراجعة — ${reviews.length} معروض`}
-        />
-        <ModerationTabs
-          reviewsCount={allReviews.length}
-          reportsCount={badges.openReports}
-          fraudCount={badges.flaggedReviews}
-        />
+        <div className={motionStyles.identityScene} data-eah-scene="moderation-identity">
+          <AccountPageHeader
+            title="المراجعة والأمان"
+            description={`${allReviews.length} تقييم بحاجة مراجعة — ${reviews.length} معروض`}
+          />
+        </div>
+        <div className={motionStyles.tabsScene} data-eah-scene="moderation-tabs">
+          <ModerationTabs
+            reviewsCount={allReviews.length}
+            reportsCount={badges.openReports}
+            fraudCount={badges.flaggedReviews}
+          />
+        </div>
 
-        <ModerationFilters />
+        <div className={motionStyles.filtersScene} data-eah-scene="moderation-filters">
+          <ModerationFilters />
+        </div>
 
         {reviews.length === 0 ? (
-          <EmptyState
-            Icon={CheckCircleIcon}
-            title={allReviews.length === 0 ? 'مفيش حاجة بحاجة مراجعة' : 'مفيش نتائج للفلتر'}
-            description={q ? 'جرّب بحث تاني' : 'كل التقييمات تمام!'}
-          />
+          <div className={motionStyles.reviewQueueScene} data-eah-scene="moderation-review-queue">
+            <EmptyState
+              Icon={CheckCircleIcon}
+              title={allReviews.length === 0 ? 'مفيش حاجة بحاجة مراجعة' : 'مفيش نتائج للفلتر'}
+              description={q ? 'جرّب بحث تاني' : 'كل التقييمات تمام!'}
+            />
+          </div>
         ) : (
-          <div className={styles.list}>
+          <div
+            className={styles.list + ' ' + motionStyles.reviewQueueScene}
+            data-eah-scene="moderation-review-queue"
+          >
             {reviews.map((r) => (
               <ModerationRow key={r.id} review={r} />
             ))}
@@ -133,16 +146,22 @@ export default async function AdminModerationPage({
     const open = reports.filter((r) => r.status === 'pending' || r.status === 'reviewing').length
     return (
       <div>
-        <AccountPageHeader
-          title="المراجعة والأمان"
-          description={`${open} إبلاغ بحاجة مراجعة من ${reports.length}`}
-        />
-        <ModerationTabs
-          reviewsCount={badges.flaggedReviews}
-          reportsCount={open}
-          fraudCount={badges.flaggedReviews}
-        />
-        <ReportList reports={reports} />
+        <div className={motionStyles.identityScene} data-eah-scene="moderation-identity">
+          <AccountPageHeader
+            title="المراجعة والأمان"
+            description={`${open} إبلاغ بحاجة مراجعة من ${reports.length}`}
+          />
+        </div>
+        <div className={motionStyles.tabsScene} data-eah-scene="moderation-tabs">
+          <ModerationTabs
+            reviewsCount={badges.flaggedReviews}
+            reportsCount={open}
+            fraudCount={badges.flaggedReviews}
+          />
+        </div>
+        <div className={motionStyles.reportsScene} data-eah-scene="moderation-report-queue">
+          <ReportList reports={reports} />
+        </div>
       </div>
     )
   }
@@ -150,13 +169,19 @@ export default async function AdminModerationPage({
   // ─── Tab: Fraud ───
   return (
     <div>
-      <AccountPageHeader title="المراجعة والأمان" description="كشف التلاعب والاحتيال" />
-      <ModerationTabs
-        reviewsCount={reviewsCount}
-        reportsCount={badges.openReports}
-        fraudCount={badges.flaggedReviews}
-      />
-      <FraudView />
+      <div className={motionStyles.identityScene} data-eah-scene="moderation-identity">
+        <AccountPageHeader title="المراجعة والأمان" description="كشف التلاعب والاحتيال" />
+      </div>
+      <div className={motionStyles.tabsScene} data-eah-scene="moderation-tabs">
+        <ModerationTabs
+          reviewsCount={badges.flaggedReviews}
+          reportsCount={badges.openReports}
+          fraudCount={badges.flaggedReviews}
+        />
+      </div>
+      <div className={motionStyles.fraudOverviewScene} data-eah-scene="moderation-fraud-overview">
+        <FraudView />
+      </div>
     </div>
   )
 }

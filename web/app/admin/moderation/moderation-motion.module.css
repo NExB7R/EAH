@@ -1,0 +1,337 @@
+/* Page-level motion for moderation and trust operations.
+   Review actions and inline confirmation forms remain untransformed. */
+.identityScene {
+  animation: moderation-identity-enter 280ms var(--ease-out) both;
+}
+
+.tabsScene,
+.filtersScene,
+.reviewQueueScene,
+.reportsScene,
+.fraudOverviewScene,
+.fraudMetricsScene,
+.flaggedReviewsScene,
+.flaggedUsersScene,
+.sharedIpsScene,
+.trustEventsScene {
+  position: relative;
+  min-width: 0;
+}
+
+@keyframes moderation-identity-enter {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.97;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes moderation-tabs-trace {
+  from {
+    transform: scaleX(0.14);
+    opacity: 0.3;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes moderation-filters-mark {
+  from {
+    transform: scaleX(0.2);
+    opacity: 0.25;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.75;
+  }
+}
+
+@keyframes moderation-review-rail {
+  from {
+    transform: scaleY(0.16);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes moderation-reports-draw {
+  from {
+    transform: scaleX(0.16);
+    opacity: 0.25;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes moderation-fraud-overview {
+  from {
+    transform: translate3d(6px, 0, 0);
+    opacity: 0.98;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes moderation-metrics-line {
+  from {
+    transform: scaleX(0.1);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes moderation-flagged-review-rail {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes moderation-flagged-user-line {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes moderation-shared-ip-line {
+  from {
+    transform: scaleX(0.18);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes moderation-trust-events-rail {
+  from {
+    transform: scaleY(0.18);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.72;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .tabsScene::after {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: moderation-tabs-trace 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .filtersScene::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: min(36%, 180px);
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold-light));
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: moderation-filters-mark 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .reviewQueueScene::before {
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
+    content: '';
+    pointer-events: none;
+    transform-origin: top center;
+    animation: moderation-review-rail 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+
+  .reportsScene::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: min(48%, 240px);
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--red-bright));
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: moderation-reports-draw 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+
+  .fraudOverviewScene {
+    animation: moderation-fraud-overview 320ms var(--ease-out) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+
+  .fraudMetricsScene::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: moderation-metrics-line 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .flaggedReviewsScene::before,
+  .trustEventsScene::before {
+    position: absolute;
+    inset-block: 12px;
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    content: '';
+    pointer-events: none;
+    transform-origin: top center;
+  }
+
+  .flaggedReviewsScene::before {
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--red-bright),
+      var(--gold-light),
+      transparent
+    );
+    animation: moderation-flagged-review-rail 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .flaggedUsersScene::before,
+  .sharedIpsScene::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: min(42%, 220px);
+    height: 2px;
+    border-radius: var(--radius-full);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+  }
+
+  .flaggedUsersScene::before {
+    background: linear-gradient(90deg, transparent, var(--orange), var(--gold-light));
+    animation: moderation-flagged-user-line 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+
+  .sharedIpsScene::before {
+    background: linear-gradient(90deg, transparent, var(--purple-light), var(--teal));
+    animation: moderation-shared-ip-line 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+
+  .trustEventsScene::before {
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
+    animation: moderation-trust-events-rail 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identityScene,
+  .tabsScene::after,
+  .filtersScene::before,
+  .reviewQueueScene::before,
+  .reportsScene::before,
+  .fraudOverviewScene,
+  .fraudMetricsScene::before,
+  .flaggedReviewsScene::before,
+  .flaggedUsersScene::before,
+  .sharedIpsScene::before,
+  .trustEventsScene::before {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
