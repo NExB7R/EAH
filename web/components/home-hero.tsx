@@ -34,7 +34,7 @@ export default async function HomeHero({ isLoggedIn, hasBusiness, qaPreview = fa
         <div className={styles.heroFeatureRow}>
           <div className={styles.logoWrap}>
             <Logo size="lg" variant="full" highPriority />
-            <span className={styles.logoSlogan}>اللي نفسك فيه؟</span>
+            <span className={styles.logoSlogan}>اللي نفسك فيه ؟</span>
           </div>
 
           <div className={styles.storyWrap}>
