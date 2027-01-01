@@ -159,9 +159,7 @@
 [data-scene='beginning'] .artIcon,
 [data-scene='assistant'] .artIcon,
 [data-scene='free'] .artIcon,
-[data-scene='finale'] .artIcon,
-[data-scene='location'] .artIcon,
-[data-scene='offers'] .artIcon {
+[data-scene='finale'] .artIcon {
   border-color: var(--gold-40);
   color: var(--gold-light);
   background: linear-gradient(145deg, var(--gold-15), var(--gold-06));
