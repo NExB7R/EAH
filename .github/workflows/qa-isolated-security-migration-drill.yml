@@ -14,11 +14,15 @@ on:
         description: Type RUN-EAH-QA-ISOLATED-SECURITY-DRILL to read QA schema and test on a disposable PostgreSQL copy
         required: true
         type: string
+      source_sha:
+        description: Exact lowercase 40-character commit SHA to inspect from this repository
+        required: true
+        type: string
 
 jobs:
   isolated-security-drill:
     name: Restore schema-only QA snapshot and test reviewed security migrations
-    if: github.ref == 'refs/heads/develop' && inputs.confirmation == 'RUN-EAH-QA-ISOLATED-SECURITY-DRILL'
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'RUN-EAH-QA-ISOLATED-SECURITY-DRILL'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: eah-qa-backup
@@ -31,23 +35,41 @@ jobs:
         env:
           EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
           EAH_QA_DRILL_CONFIRMATION: ${{ inputs.confirmation }}
+          EAH_QA_DRILL_SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           set -euo pipefail
           if [[ "${EAH_QA_DRILL_CONFIRMATION:-}" != "RUN-EAH-QA-ISOLATED-SECURITY-DRILL" ]]; then
             echo "::error::The isolated QA drill confirmation did not match."
             exit 1
           fi
+          if [[ ! "${EAH_QA_DRILL_SOURCE_SHA:-}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::source_sha must be a full lowercase 40-character commit SHA."
+            exit 1
+          fi
           if [[ -z "${EAH_QA_DATABASE_URL:-}" ]]; then
             echo "::error::The QA-only read connection secret is missing from eah-qa-backup."
             exit 1
           fi
-          echo "Manual confirmation and QA-only source secret are present; values were not printed."
+          echo "Manual confirmation, immutable source SHA and QA-only source secret are present; values were not printed."
 
-      - name: Checkout the selected develop source
+      - name: Checkout the immutable reviewed source SHA
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: develop
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Verify the checkout is the exact requested commit
+        env:
+          EAH_QA_DRILL_SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          actual_sha="$(git rev-parse HEAD)"
+          if [[ "$actual_sha" != "$EAH_QA_DRILL_SOURCE_SHA" ]]; then
+            echo "::error::The checked-out commit does not match the reviewed source SHA."
+            exit 1
+          fi
+          echo "Verified immutable source SHA: $actual_sha"
 
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
