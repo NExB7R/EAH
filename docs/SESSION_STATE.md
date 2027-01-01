@@ -2,7 +2,7 @@
 
 > **Current verified operating state.** This top section is the active operational snapshot. The historical record beginning at “1. Product and working contract” is preserved verbatim below and must not override these verified facts.
 
-**Snapshot:** 1 January 2027 (Cairo). GitHub source changes and PR maintenance are recorded below. No QA or Production database writes, migrations, restores, Auth/Storage mutations, secret-value reads, Vercel configuration/deployment changes, billing, DNS or branch-protection changes were made in this work.
+**Snapshot:** 1 January 2027 (Cairo), reconciled against live GitHub, Vercel and Supabase reads. GitHub source changes and PR maintenance are recorded below. No QA or Production database writes, migrations, restores, Auth/Storage mutations, secret-value reads, Vercel configuration/deployment changes, billing, DNS or branch-protection changes were made in this work.
 
 ## Current Git and release checkpoint
 
@@ -25,6 +25,10 @@
 - **PR #219 — MERGED** as 4a4b0f8e31abe56f6338fcacece16d1766d1441c: added public-table and future default-ACL hardening migration source, catalog coverage and inventory guard. This did **not** apply REVOKE or ALTER DEFAULT PRIVILEGES to QA or Production.
 - **PR #221 — MERGED** as c48a8e960794626c5edf0309474d81e9ce943dfe: added three bounded read-only admin diagnostic tools:
 - **PR #223 — MERGED** as 05bba0e062df0d09c418a4ec9c9cf23b4c64a1d7: refreshed this canonical snapshot and preserved the historical section byte-for-byte; documentation only.
+- **PR #224 — MERGED**: distinguished the current runtime-source checkpoint from later documentation-only commits; no runtime changes.
+- **PR #225 — OPEN / DRAFT**: the current QA isolated schema-restore/security-drill proposal. Its source is restricted to a schema-only QA export and a disposable loopback PostgreSQL 17 target; no live database mutation or manual drill has occurred. Exact-head CodeQL, Invariants, Secret Scan and Public UI Smoke passed; Quality Gate failed only its changed-file Prettier check on three `.mjs` files. The database companion job says **NOT RUN**, not PASS. The manual drill remains unexecuted.
+- **PR #226 — OPEN / DRAFT**: documentation-only reconciliation of hosting and release policy against the 1 January read-only checks; this update adds the current snapshot and labels the old checklist as historical.
+- **PR #227 — OPEN / DRAFT**: external liveness monitoring proposal; overlaps the older PR #210 and must be reconciled before either is accepted.
   - get_health_snapshot reuses the health snapshot already collected for the request.
   - get_error_metrics returns aggregate counts from that same snapshot.
   - get_recent_incidents reads at most five unresolved incidents and sanitizes message text before it enters model context.
@@ -34,7 +38,7 @@
 
 ## Current open workstreams and PR queue
 
-- GitHub showed **31 open pull requests, 16 Draft** at this snapshot. This is a queue inventory, not a claim that every open PR blocks launch. Each item must be classified as a launch blocker, core pilot scope, post-pilot improvement or superseded work before it receives more parallel effort.
+- GitHub showed **34 open pull requests, 19 Draft** at the 1 January 2027 recheck. This is a queue inventory, not a claim that every PR blocks launch. The queue contains overlapping QA-restore proposals (#225/#209/#180/#166), overlapping liveness-monitor proposals (#227/#210), UI work awaiting device acceptance, and older dependency/feature proposals. Classify or supersede overlapping work before parallel execution. This is a queue inventory, not a claim that every open PR blocks launch. Each item must be classified as a launch blocker, core pilot scope, post-pilot improvement or superseded work before it receives more parallel effort.
 - **PR #204 — Draft, homepage discovery scenes**: automated checks passed in the earlier exact-head run, but no verified Vercel preview or phone/device visual UAT is recorded. Keep Draft pending visual acceptance.
 - **PR #206 — Draft, activity-detail experience**: automated checks passed in the earlier exact-head run, but no verified Vercel preview or phone/device visual UAT is recorded. Keep Draft pending visual acceptance.
 - **PR #222 — Draft, audit lifecycle changes**: still overlaps the six diagnostic files now merged in #221 and changes six admin action modules plus audit helpers/guards. Do not merge the duplicated assistant implementation. The proposed requested/succeeded/failed audit rows are separate writes, not a transactionally correlated outbox. Keep Draft and split/review the audit-only work against issue #220.
@@ -44,17 +48,17 @@
 - **PR #198 — CLOSED, not merged**: its ACL migration and catalog test were byte-identical to the files merged by #219; the coverage guard on develop had already advanced.
 - Other open customer, business-owner, admin, PWA, QA and release workstreams require separate overlap, acceptance and visual-UAT review. Do not infer that an automated pass makes a UI change ready for launch.
 
-## Production database — last verified read-only evidence (31 December 2026)
+## Production database — read-only recheck (1 January 2027)
 
 - Production project npmpiivmdksdirrumbmt was ACTIVE_HEALTHY. Supabase reported 114 recorded migrations; latest version 20261227022707.
 - The historical P0 public-business read-policy mismatch was no longer observed in the live catalog. Provider migration version 20261225022236 restricts businesses_public_select to SELECT TO anon, requires published rows and excludes demo-%, qa-test-% and eah-qa-test-%. Existing owner/admin policies remain. RLS is enabled; anon/authenticated do not have direct table SELECT.
 - The earlier P0 business-policy issue is **not currently observed** in Production. Issue #128 remains open for broader migration reconciliation and QA/Production drift.
-- Five sensitive SECURITY DEFINER definitions still have different QA/Production hashes: review_promo_post, merchant_business_report, start_chat, accept_partner_invitation and reject_partner_invitation. Hash differences alone do not establish which definition is correct; compare source, privileges, callers and concurrency contracts before proposing a migration.
+- Five sensitive SECURITY DEFINER definitions still have different QA/Production hashes: review_promo_post, merchant_business_report, start_chat, accept_partner_invitation and reject_partner_invitation. Hash differences alone do not establish which definition is correct. The 1 January comparison found formatting-only drift in four; `start_chat(uuid,text)` has a behavioral difference: QA locks the parent business row `FOR SHARE`, while Production does not. The source migration `20261224120000_lock_business_parent_during_chat_creation.sql` exists on develop but is not recorded as applied in Production. Do not apply it to Production without separate QA validation, migration review and owner approval.
 - Effective public-schema ACLs still show least-privilege findings across 85 public relations: anon has MAINTAIN on 75 and TRUNCATE/TRIGGER on 8; authenticated has MAINTAIN on 77 and TRUNCATE/TRIGGER on 8; service_role has elevated MAINTAIN/TRUNCATE/TRIGGER/REFERENCES on 84. These findings are not proof of a direct PostgREST TRUNCATE exploit.
 - PR #219 is source only. Until a separately reviewed/approved migration is applied, the live Production ACL/default-privilege state must be treated as unchanged.
 - Supabase Advisor warnings include 5 public SECURITY DEFINER functions executable by anon, 43 by authenticated, multiple policies and leaked-password protection being disabled. Review function bodies, grants and caller contracts individually; do not revoke EXECUTE or change Auth settings in bulk.
 
-## QA database — schema exists, migration lineage NOT VERIFIED
+## QA database — schema exists, migration lineage NOT VERIFIED (rechecked 1 January 2027)
 
 - QA project eah-qa, ref qtuiklyvlboazwcgyvoz, was ACTIVE_HEALTHY on PostgreSQL 17.12 at the last read-only review.
 - The last catalog inventory found 85 public tables and RLS enabled on all 85. This corrects older descriptions that QA contains no application schema.
@@ -75,9 +79,9 @@
 
 ## Recovery and launch decision
 
-- The encrypted QA database dump workflow does not prove full Supabase recovery: it excludes managed Auth and Storage schemas and does not include Storage object bytes. No end-to-end restore of DB + Auth + Storage + provider settings has been proven.
+- The encrypted QA database dump workflow does not prove full Supabase recovery: it excludes managed Auth and Storage schemas and does not include Storage object bytes. No end-to-end restore of DB + Auth + Storage + provider settings has been proven. PR #225 proposes a schema-only isolated PostgreSQL 17 drill; it is not a full recovery test and has not been dispatched. The `EAH_QA_DATABASE_URL` connection secret was not inspected or confirmed to be a technically read-only database role.
 - The recovery gate still requires a canonical schema/source inventory, externally pinned migration manifest, isolated PostgreSQL 17 restore, and explicit recovery evidence for database, Auth, Storage objects and provider settings.
-- Vercel remained on the Hobby plan at the latest recorded review. No real preview/device visual UAT was recorded for #204/#206; do not claim their UX has been accepted.
+- Vercel project `eah` remains on Hobby with SSO protection enabled for non-custom domains. The 1 January read-only deployment history showed the latest READY deployment from `brand/1230-223345` at `17107cb563154a61636b2654ad9c471388bc162b` (target metadata null), older `main` deployments dated 15 November 2026 with `target: production`, and no returned deployment for `production-release`. The exact Dashboard Production Branch was not exposed by the read API; this is a routing discrepancy, not proof of the Dashboard setting. `web/vercel.json` still disables Git deployments. No accepted stable Preview or real device/role UAT is recorded for #204/#206.
 - **Launch status: NO-GO.** Do not onboard real activities or expose Production workflows until core role journeys, QA migration provenance/isolated restore, live RLS/pgTAP and permission evidence, full recovery, phone/device acceptance, release governance and the agreed launch gate are satisfied.
 - No real users or business-owner data should be synthesized to simulate launch readiness. After the gate passes, start with a controlled limited pilot and real onboarding, then monitor actual usage and incidents.
 
