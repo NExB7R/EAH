@@ -30,23 +30,21 @@ import {
 const targetUrl =
   'postgresql://supabase_admin:restore-only-local@127.0.0.1:5432/eah_restore?sslmode=disable'
 
-test('allows only the three reviewed migrations and read-only pgTAP test files', () => {
+test('allows only the two reviewed migrations and read-only pgTAP test files', () => {
   assert.deepEqual(validateQaSecurityDrillPlan(), {
     migrations: [
       'supabase/migrations/20261231120000_enable_rls_private_phone_search_hmac_keys.sql',
-      'supabase/migrations/20261231130000_create_system_health_runs.sql',
       'supabase/migrations/20261231140000_harden_public_table_and_sequence_privileges.sql',
     ],
     tests: [
       'supabase/tests/phone-search-privacy.test.sql',
-      'supabase/tests/system-health-runs-privacy.test.sql',
       'supabase/tests/public-table-acl-hardening.test.sql',
     ],
   })
   assert.throws(
     () =>
       validateQaSecurityDrillPlan(['supabase/migrations/unreviewed.sql'], QA_SECURITY_DRILL_TESTS),
-    /only the three reviewed/,
+    /only the two reviewed/,
   )
   assert.throws(
     () =>
