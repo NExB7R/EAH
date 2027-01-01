@@ -2,7 +2,7 @@
 
 > **Current verified operating state.** This top section is the active operational snapshot. The historical record beginning at “1. Product and working contract” is preserved verbatim below and must not override these verified facts.
 
-**Snapshot:** 1 January 2027 (Cairo), reconciled against live GitHub, Vercel and Supabase reads. GitHub source changes and PR maintenance are recorded below. No QA or Production database writes, migrations, restores, Auth/Storage mutations, secret-value reads, Vercel configuration/deployment changes, billing, DNS or branch-protection changes were made in this work.
+**Snapshot:** 2 January 2027 (Cairo), refreshed against current GitHub, Vercel and Supabase read-only inventories. All code/PR changes described below are source-only unless explicitly identified as merged; no QA or Production database writes, migrations, restores, Auth/Storage mutations, secret-value reads, Vercel configuration/deployment changes, billing, DNS or branch-protection changes were made.
 
 ## Current Git and release checkpoint
 
