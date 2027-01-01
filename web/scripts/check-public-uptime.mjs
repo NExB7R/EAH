@@ -18,20 +18,22 @@ export function getPublicHealthUrl(baseUrl) {
 
   const hostname = parsed.hostname.toLowerCase()
   if (
-    parsed.protocol !== 'https:'
-    || parsed.username
-    || parsed.password
-    || parsed.pathname !== '/'
-    || parsed.search
-    || parsed.hash
-    || hostname === 'localhost'
-    || hostname.endsWith('.localhost')
-    || hostname.endsWith('.local')
-    || hostname.endsWith('.internal')
-    || hostname.startsWith('[')
-    || isIP(hostname) !== 0
+    parsed.protocol !== 'https:' ||
+    parsed.username ||
+    parsed.password ||
+    parsed.pathname !== '/' ||
+    parsed.search ||
+    parsed.hash ||
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname.endsWith('.local') ||
+    hostname.endsWith('.internal') ||
+    hostname.startsWith('[') ||
+    isIP(hostname) !== 0
   ) {
-    throw new Error('EAH_MONITOR_BASE_URL must be a public HTTPS hostname origin without IP literals, credentials or path/query data.')
+    throw new Error(
+      'EAH_MONITOR_BASE_URL must be a public HTTPS hostname origin without IP literals, credentials or path/query data.',
+    )
   }
 
   return new URL('/api/healthz', parsed.origin).toString()
@@ -58,7 +60,9 @@ export async function checkPublicAvailability({
         signal: controller.signal,
       })
     } catch {
-      throw new Error('EAH public health endpoint did not respond before the timeout or rejected the connection.')
+      throw new Error(
+        'EAH public health endpoint did not respond before the timeout or rejected the connection.',
+      )
     }
 
     if (response.status !== 200) {
