@@ -106,10 +106,6 @@ export default function HomeHeroMessages({ assistantEnabled = true }: Props) {
     return () => query.removeEventListener?.('change', updatePreference)
   }, [])
 
-  useEffect(() => {
-    if (safeIndex !== activeIndex) setActiveIndex(safeIndex)
-  }, [activeIndex, safeIndex])
-
   // Tell the story once, then stop. Never loop indefinitely or compete with reading.
   useEffect(() => {
     if (isEngaged || isPaused || reducedMotion || replay) return
