@@ -29,10 +29,8 @@ export default function Avatar({
 }: AvatarProps) {
   // Fallback آمن: لو الاسم فاضي أو مش نص، يرجع '؟' بدل ما يعرض رموز غريبة
   const safeName = (displayName ?? '').toString().trim()
-  const initial = safeName.length > 0 && /[\p{L}\p{N}]/u.test(safeName) 
-    ? safeName.charAt(0) 
-    : '؟'
-  
+  const initial = safeName.length > 0 && /[\p{L}\p{N}]/u.test(safeName) ? safeName.charAt(0) : '؟'
+
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
   const sizeCls = styles[size]
@@ -42,7 +40,9 @@ export default function Avatar({
   const imageSrc = getAvatarImageUrl(avatarUrl, targetWidth)
 
   // تأكد إن URL صالح فعلاً (يبدأ بـ http)
-  const isValidUrl = !!imageSrc && (imageSrc.startsWith('http://') || imageSrc.startsWith('https://') || imageSrc.startsWith('/'))
+  const isValidUrl =
+    !!imageSrc &&
+    (imageSrc.startsWith('http://') || imageSrc.startsWith('https://') || imageSrc.startsWith('/'))
   const showImage = isValidUrl && failedSrc !== imageSrc
 
   return (
