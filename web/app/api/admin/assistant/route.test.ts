@@ -120,7 +120,7 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
     expect(finalMessages?.some((message: { role: string }) => message.role === 'tool')).toBe(true)
     const toolMessage = finalMessages?.find((message: { role: string; content: string }) => message.role === 'tool')
     expect(toolMessage?.content).toContain('تنبيه أمان')
-    expect(toolMessage?.content).toContain('\\n')
+    expect(toolMessage?.content).toContain('\n')
   })
 
   it('rejects more than three tool calls before executing any tool', async () => {
