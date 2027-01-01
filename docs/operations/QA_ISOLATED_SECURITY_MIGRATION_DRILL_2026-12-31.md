@@ -24,8 +24,8 @@ The new manual workflow is `.github/workflows/qa-isolated-security-migration-dri
 4. A digest-pinned Supabase PostgreSQL 17 image starts with a loopback-only published port and no persistent volume. A fresh target database is created from the image's platform template.
 5. The restore helper rejects a target that is not the expected local disposable URL, rejects a non-pristine target, confirms the Supabase platform baseline and empty `auth.users`, restores schema-only SQL, and compares the source and restored catalog inventories.
 6. Before and after each stage, it checks every `public` and `private` application table remains empty.
-7. It applies only the three explicit reviewed migrations listed below to the disposable target.
-8. It runs the three approved pgTAP test files through `supabase test db`, so a failed assertion makes the workflow fail rather than relying on `psql`'s SQL exit status.
+7. It applies only the two explicit reviewed migrations listed below to the disposable target.
+8. It runs the two approved pgTAP test files through `supabase test db`, so a failed assertion makes the workflow fail rather than relying on `psql`'s SQL exit status.
 9. It prints a bounded summary (catalog counts, export hash, migration/test names and RLS exceptions) and removes the temporary schema export and Docker container. No artifact containing schema SQL is uploaded.
 
 ## 3. Exact migration and test scope
@@ -33,13 +33,11 @@ The new manual workflow is `.github/workflows/qa-isolated-security-migration-dri
 **Migrations applied to the disposable target only:**
 
 - `20261231120000_enable_rls_private_phone_search_hmac_keys.sql`
-- `20261231130000_create_system_health_runs.sql`
 - `20261231140000_harden_public_table_and_sequence_privileges.sql`
 
 **Catalog-only pgTAP suites:**
 
 - `phone-search-privacy.test.sql`
-- `system-health-runs-privacy.test.sql`
 - `public-table-acl-hardening.test.sql`
 
 The restore script hard-codes this ordered allowlist and rejects any extra or reordered migration/test path. Tests use explicit transactions and `ROLLBACK`; the runner additionally checks public/private application tables remain empty after the suite.
@@ -68,7 +66,7 @@ The QA source connection is used only by the schema export/catalog-reading path.
 
 ## 6. What a successful drill proves — and does not prove
 
-A successful run would prove that the current QA *schema snapshot* can be restored to a fresh compatible Supabase PostgreSQL 17 container and that the three reviewed security migrations and corresponding catalog tests pass against that snapshot.
+A successful run would prove that the current QA *schema snapshot* can be restored to a fresh compatible Supabase PostgreSQL 17 container and that the two reviewed security migrations and corresponding catalog tests pass against that snapshot.
 
 It would **not** establish a clean-install baseline or recoverable application backup. The historical migration lineage is still unknown, the manifest remains `NOT_READY`, and the full set of timestamped migrations plus `docs/migrations` still requires source-to-database reconciliation. Auth and Storage recovery are outside this schema-only test. Do not change the manifest to `VERIFIED` based only on this drill.
 
