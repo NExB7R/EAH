@@ -30,8 +30,11 @@ Production يحتوي سجلات وحساب Auth واحدًا وبيانات إ�
 
 ## بوابات الإطلاق المطلوبة
 
+- [ ] **قبول رحلات الأدوار والواجهات:** لا يوجد قبول موثق على Preview/QA موثّق للأدوار الحقيقية. تتطلب PRs #183–#187 جلسات اختبار منفصلة للمستخدم، وصاحب النشاط، والإدارة مع حالة محفوظة فعلية، ثم مراجعة بصرية على أصغر هاتف ولقطات قبل/بعد. Public UI Smoke لا يغطي المصادقة أو قواعد البيانات.
+- [ ] **هوية PWA والتصميم العام:** راجع PR #170 و#190 على Preview قبل الترقية: الهيدر/الفوتر/القوائم، التباعد، ملفات favicon/manifest/maskable، Android/iOS install/share previews، وحالات prefers-reduced-motion.
+
 ### P0 — الأمن وسلامة البيانات
-- [ ] **حوكمة Git (P0):** GitHub recheck في 2 يناير وجد `main`, `develop` و`production-release` كلها `protected=false`، وRulesets فارغة. PR #180 أُغلق لأنه مسار restore أقدم؛ لكن #177 ما زال Draft ويستهدف `main` بدفعة ضخمة غير قابلة للمراجعة، و#72 Draft أمني يستهدف `main`. لا يُدمج أي منهما. يلزم أن يفعّل المالك حماية الفروع، مراجعة PR مطلوبة، CI checks، ومنع force-push والحذف. لم تتغير إعدادات الحماية.
+- [ ] **حوكمة Git (P0):** GitHub recheck وجد `main`, `develop` و`production-release` كلها `protected=false` وRulesets فارغة. جميع طلبات الدمج المفتوحة (26/26) حاليًا Draft، لكن بعض الفروع لا تزال تستهدف `main` (#72 و#177) أو Preview متشعب (#229). لا تُدمج هذه الطلبات ولا تُرقَّ الفروع يدويًا. يلزم أن يفعّل المالك حماية الفروع، مراجعة PR مطلوبة، CI checks، ومنع force-push والحذف. لم تتغير إعدادات الحماية.
 
 - [ ] مراجعة تحذيرات Supabase الحية لكل من Production وQA: 5 دوال `SECURITY DEFINER` قابلة لـ`anon` و43 قابلة لـ`authenticated`، وتعطيل Leaked Password Protection؛ لا تسحب EXECUTE جماعيًا. عدد تعدد السياسات المتساهلة (114 في Production و110 في QA) تحذير أداء يحتاج تبسيطًا موجهًا بعد قياس، وليس دليل اختراق بمفرده. فحص Security Issues أعاد صفر Critical في Production، بينما `list_tables` في QA ما زال يعرض RLS-disabled advisory لجدول HMAC الخاص.
 - [ ] تثبيت provenance لمخطط QA وسجل migrations، وبناء baseline قابل لإعادة الإنتاج مع SHA-256 inventory.
