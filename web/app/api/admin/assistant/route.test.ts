@@ -112,12 +112,15 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
     expect(response.status).toBe(200)
     expect(body.ok).toBe(true)
     expect(body.reply).toContain('الحالة مستقرة')
-    expect(executeAdminDiagnosticToolMock).toHaveBeenCalledWith('get_error_metrics', '{}')
+    expect(executeAdminDiagnosticToolMock).toHaveBeenCalledWith('get_error_metrics', '{}', { snapshot: expect.any(Object) })
     expect(chatCompletionMock).toHaveBeenCalledTimes(2)
     expect(chatCompletionMock.mock.calls[0]?.[1]).toHaveLength(3)
     expect(chatCompletionMock.mock.calls[1]).toHaveLength(1)
     const finalMessages = chatCompletionMock.mock.calls[1]?.[0]
     expect(finalMessages?.some((message: { role: string }) => message.role === 'tool')).toBe(true)
+    const toolMessage = finalMessages?.find((message: { role: string; content: string }) => message.role === 'tool')
+    expect(toolMessage?.content).toContain('تنبيه أمان')
+    expect(toolMessage?.content).toContain('\\n')
   })
 
   it('rejects more than three tool calls before executing any tool', async () => {
@@ -137,7 +140,7 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
 
     const response = await POST(makeRequest())
 
-    expect(response.status).toBe(503)
+    expect(response.status).toBe(502)
     expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
     expect(chatCompletionMock).toHaveBeenCalledTimes(1)
   })
@@ -159,7 +162,7 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
 
     const response = await POST(makeRequest())
 
-    expect(response.status).toBe(503)
+    expect(response.status).toBe(502)
     expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
   })
 
