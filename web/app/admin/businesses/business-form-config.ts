@@ -6,7 +6,7 @@ import {
   UtensilsIcon,
   PillIcon,
   BikeIcon,
-  CrownGoldIcon,
+  SettingsIcon,
   PhoneIcon,
   ClockIcon,
   ImageIcon,
@@ -88,7 +88,7 @@ export const SECTION_META: Record<SectionKey, { title: string; Icon: typeof Stor
   location: { title: 'الموقع', Icon: MapPinIcon },
   hours: { title: 'أوقات العمل', Icon: ClockIcon },
   branches: { title: 'الفروع', Icon: MapPinIcon },
-  settings: { title: 'الإعدادات والمميزات', Icon: CrownGoldIcon },
+  settings: { title: 'الإعدادات والمميزات', Icon: SettingsIcon },
   notice: { title: 'ملحوظة هامة', Icon: AlertIcon },
   status: { title: 'حالة الفتح الآن', Icon: ClockIcon },
 }
