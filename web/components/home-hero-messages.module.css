@@ -9,7 +9,7 @@
 .scene {
   display: grid;
   min-height: 142px;
-  grid-template-columns: 82px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 82px;
   align-items: center;
   gap: clamp(14px, 2vw, 22px);
   animation: eah-message-arrive 260ms ease-out both;
@@ -299,7 +299,7 @@
 
   .scene {
     min-height: 112px;
-    grid-template-columns: 62px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 62px;
     gap: 12px;
   }
 
@@ -350,7 +350,7 @@
 @media (max-width: 360px) {
   .scene {
     min-height: 120px;
-    grid-template-columns: 54px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 54px;
     gap: 9px;
   }
 
