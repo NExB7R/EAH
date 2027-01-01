@@ -131,7 +131,13 @@
   font-size: 0.9rem;
   font-weight: 800;
   text-decoration: none;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .loadMore:hover {
@@ -162,7 +168,6 @@
     transition: none;
   }
 }
-
 
 /* Filter controls reserve their space while URL-aware client controls hydrate. */
 .filtersFallback {
@@ -216,7 +221,6 @@
   }
 }
 
-
 .categoryAdWrap {
   width: 100%;
   margin: 16px 0 20px;
@@ -231,7 +235,6 @@
     margin: 12px 0 16px;
   }
 }
-
 
 /* Verified local directories — rendered only on the unfiltered public catalogue. */
 .areaDirectory {
@@ -289,7 +292,10 @@
   font-size: 0.82rem;
   font-weight: 800;
   text-decoration: none;
-  transition: border-color 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
+  transition:
+    border-color 180ms var(--ease),
+    background 180ms var(--ease),
+    color 180ms var(--ease);
 }
 
 .areaDirectoryLink:hover {
@@ -315,7 +321,6 @@
     transition: none;
   }
 }
-
 
 /* Scroll choreography is limited to major discovery scenes, never every result card. */
 .resultsScene {
