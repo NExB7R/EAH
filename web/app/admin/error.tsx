@@ -9,12 +9,5 @@ export default function Error({
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  return (
-    <WorkspaceError
-      error={error}
-      reset={reset}
-      homeHref="/admin"
-      homeLabel="لوحة الإدارة"
-    />
-  )
+  return <WorkspaceError error={error} reset={reset} homeHref="/admin" homeLabel="لوحة الإدارة" />
 }
