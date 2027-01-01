@@ -3,7 +3,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
-import { logAuditBestEffort } from '@/lib/logging/audit'
+import { logAuditPhase } from '@/lib/logging/audit'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -45,6 +45,21 @@ export async function updateReportStatus(
     return { ok: false, error: 'حالة البلاغ الحالية لا تسمح بالتحديث' }
   }
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'report.update',
+    entityType: 'report',
+    entityId: reportId,
+    metadata: {
+      previous_status: current.status,
+      next_status: parsed.data.status,
+      admin_note_length: note.length,
+    },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية القرار. لم يتم تغيير البلاغ.' }
+  }
+
   const { data: updated, error } = await ctx.supabase
     .from('reports')
     .update({
@@ -59,22 +74,18 @@ export async function updateReportStatus(
     .maybeSingle()
 
   if (error) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
     console.error('[admin-report] update failed:', error.message)
     return { ok: false, error: 'تعذر حفظ قرار البلاغ الآن. حاول مرة أخرى.' }
   }
-  if (!updated) return { ok: false, error: 'البلاغ اتغير بواسطة مشرف آخر؛ حدّث الصفحة وراجع الحالة' }
+  if (!updated) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'البلاغ اتغير بواسطة مشرف آخر؛ حدّث الصفحة وراجع الحالة' }
+  }
 
-  await logAuditBestEffort(
-    ctx.supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'report.update',
-      entityType: 'report',
-      entityId: reportId,
-      metadata: { status: parsed.data.status, admin_note: note || null },
-    },
-    'admin-report',
-  )
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] report decision completed but outcome logging failed')
+  }
 
   revalidatePath('/admin/moderation')
   revalidateTag('admin-badges', 'default')

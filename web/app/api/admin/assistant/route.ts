@@ -30,6 +30,7 @@ const requestSchema = z
   .strict()
 
 const responseHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
+
 const MAX_ADMIN_ASSISTANT_REQUEST_BYTES = 4096
 
 async function readBoundedRequestBody(
@@ -45,7 +46,6 @@ async function readBoundedRequestBody(
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
-
       totalBytes += value.byteLength
       if (totalBytes > MAX_ADMIN_ASSISTANT_REQUEST_BYTES) {
         try {
@@ -55,7 +55,6 @@ async function readBoundedRequestBody(
         }
         return { ok: false, reason: 'too_large' }
       }
-
       chunks.push(value)
     }
 
@@ -67,10 +66,7 @@ async function readBoundedRequestBody(
     }
 
     try {
-      return {
-        ok: true,
-        text: new TextDecoder('utf-8', { fatal: true }).decode(bytes),
-      }
+      return { ok: true, text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }
     } catch {
       return { ok: false, reason: 'invalid' }
     }
@@ -102,7 +98,7 @@ export async function POST(request: Request) {
   }
 
   const contentLength = Number(request.headers.get('content-length') ?? '0')
-  if (Number.isFinite(contentLength) && contentLength > MAX_ADMIN_ASSISTANT_REQUEST_BYTES) {
+  if (Number.isFinite(contentLength) && contentLength > 4096) {
     return NextResponse.json(
       { ok: false, error: 'حجم الطلب أكبر من المسموح' },
       { status: 413, headers: responseHeaders },

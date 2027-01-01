@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/auth/admin'
 import { createNotification } from '@/lib/notifications/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
-import { logAuditBestEffort } from '@/lib/logging/audit'
+import { logAuditPhase } from '@/lib/logging/audit'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Subscriptions Actions
@@ -68,6 +68,17 @@ export async function approveSubscription(id: string, formData: FormData): Promi
     return { ok: false, error: 'خدمة اعتماد الاشتراكات غير متاحة مؤقتًا' }
   }
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'subscription.approve',
+    entityType: 'business_subscription',
+    entityId: parsedId.data,
+    metadata: { is_trial: false, days: parsed.data.days, approval_mode: 'atomic' },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية اعتماد الاشتراك. لم يتم تغيير الباقة.' }
+  }
+
   const { error: atomicError } = await service.rpc('admin_approve_subscription_atomically', {
     p_subscription_id: parsedId.data,
     p_is_trial: false,
@@ -76,6 +87,7 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   })
 
   if (atomicError) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
     console.error('[subscription-approve] atomic approval failed:', atomicError.message)
     return {
       ok: false,
@@ -110,21 +122,9 @@ export async function approveSubscription(id: string, formData: FormData): Promi
     }
   }
 
-  await logAuditBestEffort(
-    ctx.supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'subscription.approve',
-      entityType: 'business_subscription',
-      entityId: parsedId.data,
-      metadata: {
-        is_trial: false,
-        days: parsed.data.days,
-        approval_mode: 'atomic',
-      },
-    },
-    'admin-subscriptions',
-  )
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] subscription approval completed but outcome logging failed')
+  }
 
   revalidatePath('/admin/subscriptions')
   revalidatePath('/merchant/subscription')
@@ -163,6 +163,17 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
     return { ok: false, error: 'لا يمكن رفض طلب لم يعد معلقًا.' }
   }
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'subscription.reject',
+    entityType: 'business_subscription',
+    entityId: parsedId.data,
+    metadata: { reason_length: parsed.data.reason.length },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية رفض الاشتراك. لم يتم تغيير حالته.' }
+  }
+
   const { data: updated, error } = await ctx.supabase
     .from('business_subscriptions')
     .update({ status: 'rejected', rejected_reason: parsed.data.reason })
@@ -171,8 +182,17 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
     .select('id')
     .maybeSingle()
 
-  if (error) return { ok: false, error: 'تعذر حفظ الرفض. حاول تاني.' }
-  if (!updated) return { ok: false, error: 'الطلب اتعالج في جلسة أخرى. حدّث الصفحة.' }
+  if (error) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر حفظ الرفض. حاول تاني.' }
+  }
+  if (!updated) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'الطلب اتعالج في جلسة أخرى. حدّث الصفحة.' }
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] subscription rejection completed but outcome logging failed')
+  }
 
   const biz = sub.business as unknown as { name: string; owner_profile_id: string | null } | null
   if (biz?.owner_profile_id) {
@@ -191,18 +211,6 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
       )
     }
   }
-
-  await logAuditBestEffort(
-    ctx.supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'subscription.reject',
-      entityType: 'business_subscription',
-      entityId: parsedId.data,
-      metadata: { reason: parsed.data.reason },
-    },
-    'admin-subscriptions',
-  )
 
   revalidatePath('/admin/subscriptions')
   revalidatePath('/merchant/subscription')
@@ -250,6 +258,17 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
   const base = expiresAt > now ? expiresAt : now
   const next = new Date(base.getTime() + days * 24 * 60 * 60 * 1000)
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'subscription.extend',
+    entityType: 'business_subscription',
+    entityId: parsedId.data,
+    metadata: { days, prior_status: sub.status },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية تمديد الاشتراك. لم يتم تغيير مدته.' }
+  }
+
   const { data: updated, error } = await ctx.supabase
     .from('business_subscriptions')
     .update({ expires_at: next.toISOString(), updated_at: now.toISOString() })
@@ -259,20 +278,17 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
     .select('id')
     .maybeSingle()
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
-  if (!updated) return { ok: false, error: 'حالة الاشتراك اتغيرت. حدّث الصفحة وحاول تاني.' }
-
-  await logAuditBestEffort(
-    ctx.supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'subscription.extend',
-      entityType: 'business_subscription',
-      entityId: parsedId.data,
-      metadata: { days },
-    },
-    'admin-subscriptions',
-  )
+  if (error) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
+  if (!updated) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'حالة الاشتراك اتغيرت. حدّث الصفحة وحاول تاني.' }
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] subscription extension completed but outcome logging failed')
+  }
 
   revalidatePath('/admin/subscriptions')
   revalidatePath('/merchant/subscription')
@@ -317,6 +333,17 @@ export async function cancelSubscription(id: string): Promise<Result> {
     }
   }
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'subscription.cancel',
+    entityType: 'business_subscription',
+    entityId: parsedId.data,
+    metadata: { prior_status: sub.status, is_trial: sub.is_trial },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية إلغاء الاشتراك. لم يتم تغيير حالته.' }
+  }
+
   const { data: updated, error } = await ctx.supabase
     .from('business_subscriptions')
     .update({ status: 'cancelled', updated_at: new Date().toISOString() })
@@ -325,19 +352,17 @@ export async function cancelSubscription(id: string): Promise<Result> {
     .select('id')
     .maybeSingle()
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
-  if (!updated) return { ok: false, error: 'حالة الاشتراك اتغيرت. حدّث الصفحة وحاول تاني.' }
-
-  await logAuditBestEffort(
-    ctx.supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'subscription.cancel',
-      entityType: 'business_subscription',
-      entityId: parsedId.data,
-    },
-    'admin-subscriptions',
-  )
+  if (error) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
+  if (!updated) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'حالة الاشتراك اتغيرت. حدّث الصفحة وحاول تاني.' }
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] subscription cancellation completed but outcome logging failed')
+  }
 
   revalidatePath('/admin/subscriptions')
   revalidatePath('/merchant/subscription')

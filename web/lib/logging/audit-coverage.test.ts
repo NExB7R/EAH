@@ -3,7 +3,7 @@ import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const WEB_ROOT = join(__dirname, '../..')
-const APPROVED_AUDIT_WRITERS = ['lib/audit/user-event.ts', 'lib/logging/audit.ts']
+const APPROVED_AUDIT_WRITERS = ['lib/logging/audit.ts']
 
 function collectSourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

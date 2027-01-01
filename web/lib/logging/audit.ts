@@ -5,7 +5,7 @@ import { sanitizeLogMetadata } from './sanitize'
 // EAH — Audit Log Helper (Admin actions)
 // ═══════════════════════════════════════════════════════════
 
-type AuditInput = {
+export type AuditInput = {
   actorUserId: string
   action: string
   entityType: string
@@ -56,4 +56,22 @@ export async function logAuditBestEffort(
     })
   }
   return saved
+}
+
+export type AuditPhase = 'requested' | 'succeeded' | 'failed'
+
+/**
+ * Records the lifecycle of a privileged action. Call requested before the
+ * mutation and stop if it cannot be persisted. Record the outcome afterward.
+ */
+export async function logAuditPhase(
+  supabase: SupabaseClient,
+  input: AuditInput,
+  phase: AuditPhase,
+): Promise<boolean> {
+  return logAudit(supabase, {
+    ...input,
+    action: `${input.action}.${phase}`,
+    metadata: { ...(input.metadata ?? {}), audit_phase: phase },
+  })
 }

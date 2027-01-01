@@ -304,7 +304,7 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
     expect(chatCompletionMock).toHaveBeenCalledTimes(1)
   })
 
-  it('rejects an oversized streamed body when Content-Length is missing or understated', async () => {
+  it('rejects oversized streamed bodies when Content-Length is missing or understated', async () => {
     const oversized = { question: 'x'.repeat(4100) }
 
     const missingLength = await POST(makeRequest(oversized))

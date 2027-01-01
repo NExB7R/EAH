@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { logAudit, logAuditBestEffort } from './audit'
+import { logAudit, logAuditBestEffort, logAuditPhase } from './audit'
 
 const { fromMock, insertMock } = vi.hoisted(() => ({
   fromMock: vi.fn(),
@@ -41,6 +41,27 @@ describe('admin audit persistence and redaction', () => {
     expect(JSON.stringify(payload)).not.toContain('owner@example.invalid')
     expect(JSON.stringify(payload)).not.toContain('+201012345678')
     expect(JSON.stringify(payload)).not.toContain('private-access-token')
+  })
+
+  it('records requested and outcome phases through the sanitized writer', async () => {
+    const input = {
+      actorUserId: '11111111-1111-4111-8111-111111111111',
+      action: 'settings.update',
+      entityType: 'app_settings',
+      metadata: { password: 'private-secret', changedKeys: ['site_name'] },
+    }
+
+    expect(await logAuditPhase(createSupabase(), input, 'requested')).toBe(true)
+    expect(insertMock.mock.calls[0]?.[0]).toMatchObject({
+      action: 'settings.update.requested',
+      metadata: { password: '[محجوب]', changedKeys: ['site_name'], audit_phase: 'requested' },
+    })
+
+    expect(await logAuditPhase(createSupabase(), input, 'succeeded')).toBe(true)
+    expect(insertMock.mock.calls[1]?.[0]).toMatchObject({
+      action: 'settings.update.succeeded',
+      metadata: { audit_phase: 'succeeded' },
+    })
   })
 
   it('returns false when the database reports an insert error', async () => {
