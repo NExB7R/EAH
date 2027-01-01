@@ -42,7 +42,7 @@ export function validateRestoreWorkspacePath(
       !relativePath.startsWith('..' + sep) &&
       relativePath !== '..' &&
       !relativePath.includes(sep) &&
-      /^eah-qa-restore-drill(?:-[A-Za-z0-9_-]+)?$/.test(relativePath)
+      /^\.?eah-qa-restore-drill(?:-[A-Za-z0-9_-]+)?$/.test(relativePath)
     )
   })
 
