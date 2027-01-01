@@ -1,5 +1,5 @@
 import EmptyState from '@/components/empty-state'
-import { ShieldCheckIcon, AlertIcon, UserIcon, CrownGoldIcon } from '@/components/icons'
+import { ShieldCheckIcon, AlertIcon, UserIcon } from '@/components/icons'
 import {
   getFraudStats,
   getFlaggedReviews,
@@ -160,7 +160,7 @@ export default async function FraudView() {
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>آخر أحداث الثقة</h2>
         {events.length === 0 ? (
-          <EmptyState Icon={CrownGoldIcon} title="مفيش أحداث" description="مفيش أحداث ثقة مسجلة حتى الآن." />
+          <EmptyState Icon={ShieldCheckIcon} title="مفيش أحداث" description="مفيش أحداث ثقة مسجلة حتى الآن." />
         ) : (
           <ul className={styles.eventList}>
             {events.map((e) => {
