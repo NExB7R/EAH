@@ -62,7 +62,8 @@ test('schema-only export rejects non-boolean inclusion flags before connecting',
 test('schema-only export still rejects a Production database URL', async () => {
   await assert.rejects(
     createQaBackup({
-      databaseUrl: 'postgresql://postgres:secret@db.npmpiivmdksdirrumbmt.supabase.co:5432/postgres?sslmode=require',
+      databaseUrl:
+        'postgresql://postgres:secret@db.npmpiivmdksdirrumbmt.supabase.co:5432/postgres?sslmode=require',
       includeRoles: false,
       includeData: false,
       getServerVersion: () => assert.fail('Project guard must run before server version check'),
