@@ -50,7 +50,6 @@ export async function toggleFeatured(
     console.error('[audit] featured toggle completed but outcome logging failed')
   }
 
-
   revalidatePath('/admin/featured')
   revalidatePath('/')
   revalidatePath('/featured')
@@ -85,7 +84,6 @@ export async function togglePin(businessId: string, pinned: boolean): Promise<Ac
   if (!(await logAuditPhase(supabase, auditInput, 'succeeded'))) {
     console.error('[audit] featured pin change completed but outcome logging failed')
   }
-
 
   revalidatePath('/admin/featured')
   revalidatePath('/')
@@ -123,7 +121,6 @@ export async function setFeaturedOrder(businessId: string, order: number): Promi
   if (!(await logAuditPhase(supabase, auditInput, 'succeeded'))) {
     console.error('[audit] featured order update completed but outcome logging failed')
   }
-
 
   revalidatePath('/admin/featured')
   revalidatePath('/')
@@ -163,7 +160,6 @@ export async function extendFeaturedUntil(businessId: string, days: number): Pro
     console.error('[audit] featured extension completed but outcome logging failed')
   }
 
-
   revalidatePath('/admin/featured')
   return { ok: true }
 }
@@ -192,7 +188,6 @@ export async function reorderFeatured(ids: string[]): Promise<ActionResult> {
   if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
     return { ok: false, error: 'تعذر تسجيل نية إعادة الترتيب. لم يتم تغيير الترتيب.' }
   }
-
 
   // تحديث featured_order لكل نشاط حسب ترتيبه في المصفوفة
   // نستخدم Promise.all بدل bulk update (أسرع من loop مع await)
