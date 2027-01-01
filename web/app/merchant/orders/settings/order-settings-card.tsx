@@ -2,13 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  AlertIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  InfoIcon,
-  SettingsIcon,
-} from '@/components/icons'
+import { AlertIcon, CheckCircleIcon, ClockIcon, InfoIcon, SettingsIcon } from '@/components/icons'
 import { setOfflineMode, setDeliveryEta, setOrdersEnabled } from './actions'
 import styles from './settings.module.css'
 
