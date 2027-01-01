@@ -1,19 +1,9 @@
+import { isIP } from 'node:net'
 import { performance } from 'node:perf_hooks'
 import { pathToFileURL } from 'node:url'
 
 const TIMEOUT_MS = 12_000
 
-function isPrivateIpv4(hostname) {
-  const parts = hostname.split('.')
-  if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) return false
-  const octets = parts.map(Number)
-  if (octets.some((part) => part < 0 || part > 255)) return true
-  return octets[0] === 10
-    || octets[0] === 127
-    || (octets[0] === 169 && octets[1] === 254)
-    || (octets[0] === 192 && octets[1] === 168)
-    || (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31)
-}
 
 export function getPublicHealthUrl(baseUrl) {
   if (typeof baseUrl !== 'string' || baseUrl.trim() === '') {
@@ -39,11 +29,9 @@ export function getPublicHealthUrl(baseUrl) {
     || hostname.endsWith('.localhost')
     || hostname.endsWith('.local')
     || hostname.endsWith('.internal')
-    || hostname.startsWith('[')
-    || hostname.includes(':')
-    || isPrivateIpv4(hostname)
+    || isIP(hostname) !== 0
   ) {
-    throw new Error('EAH_MONITOR_BASE_URL must be a public HTTPS origin without credentials or path/query data.')
+    throw new Error('EAH_MONITOR_BASE_URL must be a public HTTPS hostname origin without IP literals, credentials or path/query data.')
   }
 
   return new URL('/api/healthz', parsed.origin).toString()
@@ -78,7 +66,7 @@ export async function checkPublicAvailability({
     }
 
     const contentType = response.headers?.get?.('content-type') ?? ''
-    if (!contentType.toLowerCase().includes('application/json')) {
+    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType.trim())) {
       throw new Error('EAH public health endpoint returned an unexpected content type.')
     }
 
