@@ -71,12 +71,24 @@ test('creates a checksummed private QA export without embedding credentials', as
       { host: 'aws-0-eu-central-1.pooler.supabase.com', args: [] },
       {
         host: 'aws-0-eu-central-1.pooler.supabase.com',
-        args: ['--use-copy', '--data-only', '-x', 'storage.buckets_vectors', '-x', 'storage.vector_indexes', '-x', 'storage.buckets_analytics'],
+        args: [
+          '--use-copy',
+          '--data-only',
+          '-x',
+          'storage.buckets_vectors',
+          '-x',
+          'storage.vector_indexes',
+          '-x',
+          'storage.buckets_analytics',
+        ],
       },
     ])
     assert.equal(statSync(backupRootDirectory).mode & 0o777, 0o700)
     assert.equal(statSync(result.backupDirectory).mode & 0o777, 0o700)
-    assert.deepEqual(result.files.map((file) => file.name), ['roles.sql', 'schema.sql', 'data.sql'])
+    assert.deepEqual(
+      result.files.map((file) => file.name),
+      ['roles.sql', 'schema.sql', 'data.sql'],
+    )
 
     for (const file of result.files) {
       assert.ok(file.bytes > 0)
@@ -128,10 +140,11 @@ test('can create a schema-only QA export without roles or application row data',
       },
     })
 
-    assert.deepEqual(calls, [
-      { host: 'aws-0-eu-central-1.pooler.supabase.com', args: [] },
-    ])
-    assert.deepEqual(result.files.map((file) => file.name), ['schema.sql'])
+    assert.deepEqual(calls, [{ host: 'aws-0-eu-central-1.pooler.supabase.com', args: [] }])
+    assert.deepEqual(
+      result.files.map((file) => file.name),
+      ['schema.sql'],
+    )
     assert.equal(result.manifest.roles_included, false)
     assert.equal(result.manifest.data_included, false)
     assert.equal(result.manifest.auth_schema_included, false)
@@ -154,7 +167,9 @@ test('refuses a PostgreSQL major-version mismatch before creating a backup', asy
         databaseUrl: directUrl,
         backupRootDirectory,
         getServerVersion: () => 160000,
-        dump: () => { dumpCalled = true },
+        dump: () => {
+          dumpCalled = true
+        },
       }),
       /expected PostgreSQL 17, received major version 16/,
     )
