@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { StarIcon, StoreIcon, FileTextIcon } from '@/components/icons'
+import { StarIcon, StoreIcon, FileTextIcon
+  import { StarIcon, StoreIcon, FileTextIcon, SparklesIcon }, } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import { getAllInsightsForAdmin } from '@/lib/data/insights'
