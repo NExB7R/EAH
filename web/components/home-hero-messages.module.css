@@ -1,7 +1,7 @@
 .showcase {
   width: min(100%, 620px);
   min-width: 0;
-  margin-top: clamp(18px, 2.4vw, 26px);
+  margin-top: clamp(16px, 2vw, 22px);
   direction: rtl;
   text-align: right;
 }
@@ -156,7 +156,7 @@
 
 .controls {
   display: flex;
-  min-height: 28px;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -164,52 +164,55 @@
   padding-inline-start: 2px;
 }
 
-.progress {
+.progressGroup {
   display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
 }
 
-.progressItem,
-.progressActive {
+.progressCount {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  direction: ltr;
+  font-size: 0.68rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.progressTrack {
   display: block;
-  width: 14px;
+  width: min(100%, 180px);
   height: 3px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
   background: var(--purple-2-22);
-  cursor: pointer;
-  transition:
-    width 180ms var(--ease-out),
-    background-color 180ms var(--ease-out);
 }
 
-.progressActive {
-  width: 30px;
+.progressFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   background: var(--gold-primary);
-}
-
-.progressItem:focus-visible,
-.progressActive:focus-visible,
-.controlButton:focus-visible,
-.pauseButton:focus-visible {
-  outline: 2px solid var(--gold-light);
-  outline-offset: 4px;
+  transform-origin: right center;
+  transition: transform 180ms var(--ease-out);
 }
 
 .actions {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .controlButton,
 .pauseButton {
   display: grid;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   place-items: center;
   padding: 0;
   border: 1px solid var(--border-purple-soft);
@@ -223,11 +226,15 @@
     background-color 160ms var(--ease-out);
 }
 
-.controlButton:hover:not(:disabled),
-.pauseButton:hover {
-  border-color: var(--gold-30);
-  color: var(--gold-light);
-  background: var(--gold-06);
+.controlButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.controlButton:focus-visible,
+.pauseButton:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
 }
 
 .nextArrow {
@@ -256,6 +263,22 @@
   border-inline-start: 8px solid currentcolor;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .controlButton:hover:not(:disabled),
+  .pauseButton:hover {
+    border-color: var(--gold-30);
+    color: var(--gold-light);
+    background: var(--gold-06);
+  }
+}
+
+.controlButton:active:not(:disabled),
+.pauseButton:active {
+  border-color: var(--gold-30);
+  color: var(--gold-light);
+  background: var(--gold-06);
+}
+
 @keyframes eah-message-arrive {
   from {
     opacity: 0.7;
@@ -271,7 +294,7 @@
 @media (max-width: 640px) {
   .showcase {
     width: min(100%, 540px);
-    margin-top: 10px;
+    margin-top: 9px;
   }
 
   .scene {
@@ -308,25 +331,19 @@
 
   .controls {
     margin-top: 2px;
+    gap: 8px;
   }
 
-  .controlButton,
-  .pauseButton {
-    width: 30px;
-    height: 30px;
-    flex-basis: 30px;
+  .progressGroup {
+    gap: 8px;
   }
 
-  .progress {
-    gap: 5px;
+  .progressTrack {
+    width: min(100%, 110px);
   }
 
-  .progressItem {
-    width: 11px;
-  }
-
-  .progressActive {
-    width: 25px;
+  .actions {
+    gap: 3px;
   }
 }
 
@@ -354,16 +371,19 @@
     font-size: 0.73rem;
   }
 
-  .progress {
-    gap: 4px;
+  .progressTrack {
+    width: min(100%, 76px);
   }
 
-  .progressItem {
-    width: 8px;
+  .actions {
+    gap: 2px;
   }
 
-  .progressActive {
-    width: 20px;
+  .controlButton,
+  .pauseButton {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
   }
 }
 
