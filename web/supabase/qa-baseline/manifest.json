@@ -12,7 +12,7 @@
   "schema_sha256": null,
   "restore_drill": {
     "status": "NOT_VERIFIED",
-    "target_type": "REMOTE_DISPOSABLE_POSTGRESQL_17",
+    "target_type": "RUNNER_LOCAL_DISPOSABLE_POSTGRESQL_17",
     "postgres_major_version": 17,
     "verified_at": null,
     "evidence_path": null
