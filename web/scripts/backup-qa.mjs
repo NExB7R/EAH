@@ -167,7 +167,12 @@ export async function createQaBackup({
   now = new Date(),
   getServerVersion = readServerVersion,
   dump = runDump,
+  includeRoles = true,
+  includeData = true,
 } = {}) {
+  if (typeof includeRoles !== 'boolean' || typeof includeData !== 'boolean') {
+    throw new Error('includeRoles and includeData must be explicit booleans.')
+  }
   const parsedUrl = parseDatabaseUrl(databaseUrl)
   const projectRef = getQaProjectRefFromDatabaseUrl(parsedUrl.href)
   const versionNumber = getServerVersion(parsedUrl)
@@ -192,18 +197,29 @@ export async function createQaBackup({
     const schemaPath = resolve(backupDirectory, 'schema.sql')
     const dataPath = resolve(backupDirectory, 'data.sql')
 
-    dump(parsedUrl, ['--role-only'], rolesPath)
+    if (includeRoles) dump(parsedUrl, ['--role-only'], rolesPath)
     dump(parsedUrl, [], schemaPath)
-    dump(
-      parsedUrl,
-      ['--use-copy', '--data-only', '-x', 'storage.buckets_vectors', '-x', 'storage.vector_indexes', '-x', 'storage.buckets_analytics'],
-      dataPath,
-    )
+    if (includeData) {
+      dump(
+        parsedUrl,
+        [
+          '--use-copy',
+          '--data-only',
+          '-x',
+          'storage.buckets_vectors',
+          '-x',
+          'storage.vector_indexes',
+          '-x',
+          'storage.buckets_analytics',
+        ],
+        dataPath,
+      )
+    }
 
     const files = [
-      describeFile(rolesPath, 'roles.sql'),
+      ...(includeRoles ? [describeFile(rolesPath, 'roles.sql')] : []),
       describeFile(schemaPath, 'schema.sql'),
-      describeFile(dataPath, 'data.sql'),
+      ...(includeData ? [describeFile(dataPath, 'data.sql')] : []),
     ]
 
     const manifest = {
@@ -212,7 +228,11 @@ export async function createQaBackup({
       postgres_version_num: versionNumber,
       postgres_major_version: majorVersion,
       created_at: now.toISOString(),
-      scope: 'user-managed database roles, schemas, schema objects and data',
+      scope: includeData
+        ? 'user-managed database roles, schemas, schema objects and data'
+        : 'user-managed schema and schema objects only; no application row data',
+      roles_included: includeRoles,
+      data_included: includeData,
       auth_schema_included: false,
       storage_schema_included: false,
       storage_object_bytes_included: false,
