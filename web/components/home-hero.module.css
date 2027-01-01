@@ -369,3 +369,216 @@
     animation: eah-hero-arrive 280ms var(--ease-out) both;
   }
 }
+
+
+/* EAH hero storytelling layout: official lamp identity on the left, product value on the right. */
+.hero {
+  min-height: clamp(540px, 72svh, 720px);
+}
+
+.content {
+  display: grid;
+  width: min(100%, 1160px);
+  max-width: 1160px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "sign"
+    "feature"
+    "search"
+    "marquee"
+    "categories";
+  align-items: center;
+  justify-items: stretch;
+  gap: clamp(12px, 1.7vw, 18px);
+  text-align: center;
+}
+
+.shibinSign {
+  grid-area: sign;
+  justify-self: center;
+}
+
+.heroFeatureRow {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-area: feature;
+  grid-template-columns: minmax(270px, 0.88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 68px);
+  direction: ltr;
+}
+
+.logoWrap {
+  display: flex;
+  width: 100%;
+  max-width: 390px;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  gap: 0;
+  margin: 0;
+  direction: rtl;
+}
+
+.logoSlogan {
+  display: block;
+  margin-top: -5px;
+  color: var(--gold-light);
+  font-family: var(--font-body);
+  font-size: clamp(0.76rem, 1.1vw, 0.94rem);
+  font-weight: 900;
+  line-height: 1.6;
+  text-shadow: 0 0 16px var(--gold-15);
+}
+
+.storyWrap {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  direction: rtl;
+  text-align: right;
+}
+
+.hook {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: right;
+  font-size: clamp(2rem, 4.25vw, 3.35rem);
+  line-height: 1.22;
+}
+
+.heroDescription {
+  max-width: 560px;
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: clamp(0.88rem, 1.2vw, 1rem);
+  font-weight: 650;
+  line-height: 1.8;
+}
+
+.searchWrap {
+  grid-area: search;
+  width: min(100%, 780px);
+  justify-self: center;
+}
+
+.marqueeWrap {
+  grid-area: marquee;
+  width: min(100%, 940px);
+  justify-self: center;
+}
+
+.categoryWrap {
+  grid-area: categories;
+  width: min(100%, 900px);
+  max-width: 900px;
+  justify-self: center;
+  margin-top: 0;
+}
+
+@media (max-width: 849px) {
+  .hero {
+    min-height: auto;
+    padding: calc(76px + env(safe-area-inset-top)) 16px 22px;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 620px;
+    gap: 11px;
+  }
+
+  .heroFeatureRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    direction: rtl;
+  }
+
+  .logoWrap {
+    width: 100%;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  .logoSlogan {
+    margin-top: -9px;
+    font-size: 0.78rem;
+  }
+
+  .storyWrap {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hook {
+    justify-content: center;
+    gap: 6px;
+    font-size: clamp(1.45rem, 4.4vw, 2.15rem);
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .crownWrap {
+    width: 36px;
+    height: 36px;
+  }
+
+  .heroDescription {
+    max-width: 500px;
+    margin: 6px auto 0;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  .searchWrap {
+    width: 100%;
+  }
+
+  .marqueeWrap {
+    width: 100%;
+  }
+
+  .categoryWrap {
+    width: 100%;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-top: calc(68px + env(safe-area-inset-top));
+    padding-bottom: 16px;
+  }
+
+  .content {
+    gap: 10px;
+  }
+
+  .heroFeatureRow {
+    gap: 5px;
+  }
+
+  .logoWrap {
+    max-width: 250px;
+  }
+
+  .logoSlogan {
+    font-size: 0.74rem;
+  }
+
+  .hook {
+    font-size: clamp(1.34rem, 5.2vw, 1.85rem);
+    gap: 5px;
+  }
+
+  .heroDescription {
+    margin-top: 4px;
+    font-size: 0.77rem;
+  }
+}
