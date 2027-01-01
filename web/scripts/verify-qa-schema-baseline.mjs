@@ -461,12 +461,17 @@ function main() {
   const { result } = loadVerifiedQaBaseline(databaseUrl, projectRef)
   verifyQaDefaultAcl({ databaseUrl })
 
-  process.stdout.write('Canonical EAH QA schema baseline verified (read-only).\\n')
-  process.stdout.write('QA project: ' + result.projectRef + '\\n')
-  process.stdout.write('PostgreSQL major version: ' + result.postgresMajorVersion + '\\n')
-  process.stdout.write('Baseline schema SHA-256: ' + result.schemaSha256 + '\\n')
-  process.stdout.write('Pinned migration files: ' + result.migrationCount + '\\n')
-  process.stdout.write('Pinned ACL SQL SHA-256: ' + result.defaultAclSha256 + '\\n')
+  const outputLines = [
+    'Canonical EAH QA schema baseline verified (read-only).',
+    'QA project: ' + result.projectRef,
+    'PostgreSQL major version: ' + result.postgresMajorVersion,
+    'Baseline schema SHA-256: ' + result.schemaSha256,
+    'Pinned migration files: ' + result.migrationCount,
+    'Pinned ACL SQL SHA-256: ' + result.defaultAclSha256,
+  ]
+  for (const line of outputLines) {
+    process.stdout.write(line + String.fromCharCode(10))
+  }
 }
 
 const isDirectExecution = process.argv[1]
