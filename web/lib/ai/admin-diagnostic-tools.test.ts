@@ -43,7 +43,9 @@ describe('allowlisted admin diagnostic tools', () => {
     ])
     expect(MAX_ADMIN_DIAGNOSTIC_TOOL_CALLS).toBe(3)
     expect(MAX_ADMIN_DIAGNOSTIC_TOOL_RESULT_CHARS).toBe(8000)
-    expect(JSON.stringify(ADMIN_DIAGNOSTIC_TOOLS)).not.toMatch(/sql|delete|update|insert|execute query/i)
+    expect(JSON.stringify(ADMIN_DIAGNOSTIC_TOOLS)).not.toMatch(
+      /sql|delete|update|insert|execute query/i,
+    )
   })
 
   it('returns the current request snapshot without rerunning health checks', async () => {
@@ -63,20 +65,24 @@ describe('allowlisted admin diagnostic tools', () => {
   it('returns recent incident content without IDs, paths, user data or metadata', async () => {
     getErrorsWithFiltersMock.mockResolvedValueOnce({
       available: true,
-      items: [{
-        id: '11111111-1111-4111-8111-111111111111',
-        severity: 'critical',
-        source: 'api',
-        path: '/admin/private',
-        message: 'token=private-token phone=+201012345678 email=admin@example.invalid',
-        user_id: '22222222-2222-4222-8222-222222222222',
-        metadata: { api_key: 'secret' },
-        resolved_at: null,
-        created_at: '2026-12-31T09:00:00.000Z',
-      }],
+      items: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          severity: 'critical',
+          source: 'api',
+          path: '/admin/private',
+          message: 'token=private-token phone=+201012345678 email=admin@example.invalid',
+          user_id: '22222222-2222-4222-8222-222222222222',
+          metadata: { api_key: 'secret' },
+          resolved_at: null,
+          created_at: '2026-12-31T09:00:00.000Z',
+        },
+      ],
     })
 
-    const result = await executeAdminDiagnosticTool('get_recent_incidents', '{"limit":2}', { snapshot })
+    const result = await executeAdminDiagnosticTool('get_recent_incidents', '{"limit":2}', {
+      snapshot,
+    })
 
     expect(getErrorsWithFiltersMock).toHaveBeenCalledWith({
       severity: 'all',
@@ -86,11 +92,13 @@ describe('allowlisted admin diagnostic tools', () => {
     expect(result).toMatchObject({
       ok: true,
       tool: 'get_recent_incidents',
-      incidents: [{
-        severity: 'critical',
-        source: 'api',
-        resolved: false,
-      }],
+      incidents: [
+        {
+          severity: 'critical',
+          source: 'api',
+          resolved: false,
+        },
+      ],
     })
     const json = JSON.stringify(result)
     expect(json).not.toContain('11111111-1111-4111-8111-111111111111')
@@ -114,24 +122,38 @@ describe('allowlisted admin diagnostic tools', () => {
       })),
     })
 
-    const result = await executeAdminDiagnosticTool('get_recent_incidents', '{"limit":5}', { snapshot })
+    const result = await executeAdminDiagnosticTool('get_recent_incidents', '{"limit":5}', {
+      snapshot,
+    })
 
     expect((result.incidents as unknown[]).length).toBe(5)
-    expect(result.incidents).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        severity: 'medium',
-        source: 'unknown',
-        createdAt: 'وقت غير متاح',
-      }),
-    ]))
+    expect(result.incidents).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          severity: 'medium',
+          source: 'unknown',
+          createdAt: 'وقت غير متاح',
+        }),
+      ]),
+    )
   })
 
   it('rejects unknown tools, malformed JSON, extra arguments, oversize input and excessive limits', async () => {
-    await expect(executeAdminDiagnosticTool('run_sql', '{"sql":"select 1"}', { snapshot })).rejects.toThrow(/Unsupported/)
-    await expect(executeAdminDiagnosticTool('get_error_metrics', '{', { snapshot })).rejects.toThrow(/valid JSON/)
-    await expect(executeAdminDiagnosticTool('get_error_metrics', '{"table":"profiles"}', { snapshot })).rejects.toThrow()
-    await expect(executeAdminDiagnosticTool('get_recent_incidents', '{"limit":50}', { snapshot })).rejects.toThrow()
-    await expect(executeAdminDiagnosticTool('get_error_metrics', ' '.repeat(1025), { snapshot })).rejects.toThrow(/size/)
+    await expect(
+      executeAdminDiagnosticTool('run_sql', '{"sql":"select 1"}', { snapshot }),
+    ).rejects.toThrow(/Unsupported/)
+    await expect(
+      executeAdminDiagnosticTool('get_error_metrics', '{', { snapshot }),
+    ).rejects.toThrow(/valid JSON/)
+    await expect(
+      executeAdminDiagnosticTool('get_error_metrics', '{"table":"profiles"}', { snapshot }),
+    ).rejects.toThrow()
+    await expect(
+      executeAdminDiagnosticTool('get_recent_incidents', '{"limit":50}', { snapshot }),
+    ).rejects.toThrow()
+    await expect(
+      executeAdminDiagnosticTool('get_error_metrics', ' '.repeat(1025), { snapshot }),
+    ).rejects.toThrow(/size/)
     expect(getErrorsWithFiltersMock).not.toHaveBeenCalled()
   })
 })
