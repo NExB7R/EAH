@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 import {
@@ -9,6 +11,7 @@ import {
   applyQaSchema,
   EAH_QA_POSTGRES_MAJOR_VERSION,
   EAH_QA_PROJECT_REF,
+  readRepositoryFile,
   validateQaSchemaBaseline,
   verifyQaDefaultAcl,
 } from './verify-qa-schema-baseline.mjs'
@@ -91,6 +94,28 @@ function createFixture() {
     migrationChangesSinceBaseline: [],
   }
 }
+
+test('opens baseline evidence once without following a symlink', () => {
+  const scriptDirectory = dirname(fileURLToPath(import.meta.url))
+  const tempDirectory = mkdtempSync(join(scriptDirectory, '.qa-no-follow-'))
+  const realFile = join(tempDirectory, 'real.txt')
+  const symlinkFile = join(tempDirectory, 'linked.txt')
+  const bytes = Buffer.from('read-only baseline evidence\\n')
+  const relativeDirectory = 'web/scripts/' + basename(tempDirectory)
+
+  try {
+    writeFileSync(realFile, bytes, { mode: 0o600 })
+    assert.deepEqual(readRepositoryFile(relativeDirectory + '/real.txt'), bytes)
+
+    symlinkSync(realFile, symlinkFile)
+    assert.throws(
+      () => readRepositoryFile(relativeDirectory + '/linked.txt'),
+      /could not be opened safely/,
+    )
+  } finally {
+    rmSync(tempDirectory, { recursive: true, force: true })
+  }
+})
 
 test('normal Quality Gate never writes to hosted QA and the restore drill is isolated/manual', () => {
   const workflow = readFileSync(
