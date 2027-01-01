@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { SparklesIcon, StoreIcon, FileTextIcon, CrownGoldIcon } from '@/components/icons'
+import { StarIcon, StoreIcon, FileTextIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
 import { getAllInsightsForAdmin } from '@/lib/data/insights'
@@ -96,14 +96,14 @@ export default async function AdminInsightsPage({
         </div>
         <div className={styles.summaryCard}>
           <span className={styles.summaryIcon}>
-            <SparklesIcon size={20} />
+            <StarIcon size={20} />
           </span>
           <span className={styles.summaryValue}>{avgScore.toLocaleString('ar-EG')}</span>
           <span className={styles.summaryLabel}>متوسط التقييم</span>
         </div>
         <div className={styles.summaryCard}>
           <span className={styles.summaryIcon}>
-            <CrownGoldIcon size={20} />
+            <StoreIcon size={20} />
           </span>
           <span className={styles.summaryValue}>{businesses.length.toLocaleString('ar-EG')}</span>
           <span className={styles.summaryLabel}>نشاط متاح</span>
