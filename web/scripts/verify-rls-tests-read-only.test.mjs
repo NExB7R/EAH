@@ -8,10 +8,9 @@ import {
 } from './verify-rls-tests-read-only.mjs'
 
 test('builds the static SQL scan inventory from the read-only coverage matrix', () => {
-  const matrix = `## Selected read-only pgTAP files (28)
+  const matrix = `## Selected read-only pgTAP files (27)
 
 1. \`phone-search-privacy.test.sql\`
-2. \`system-health-runs-privacy.test.sql\`
 3. \`public-table-acl-hardening.test.sql\`
 4. \`admin-policy-alignment.test.sql\`
 5. \`legacy-ads-rls.test.sql\`
@@ -43,7 +42,6 @@ test('builds the static SQL scan inventory from the read-only coverage matrix', 
 `
   assert.deepEqual(getReadOnlyTestInventory(matrix), [
     'phone-search-privacy.test.sql',
-    'system-health-runs-privacy.test.sql',
     'public-table-acl-hardening.test.sql',
     'admin-policy-alignment.test.sql',
     'legacy-ads-rls.test.sql',
@@ -75,7 +73,7 @@ test('builds the static SQL scan inventory from the read-only coverage matrix', 
   assert.throws(() => getReadOnlyTestInventory('## Excluded legacy tests'), /section is missing/)
   assert.throws(
     () => getReadOnlyTestInventory('## Selected read-only pgTAP files\\n1. \`only-one.test.sql\`'),
-    /exactly 28/,
+    /exactly 27/,
   )
 })
 
