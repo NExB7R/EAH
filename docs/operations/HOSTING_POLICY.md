@@ -59,7 +59,7 @@ No custom preview domain or DNS change is needed or authorized for this target.
 
 ## 4. Commercial-plan gate
 
-Vercel Hobby is restricted to personal/non-commercial use under the current Terms. EAH has real-user Production operations and planned ads/paid packages; a private Preview label does not by itself remove the commercial-use restriction. Do not deploy EAH on Hobby unless Vercel confirms in writing that this exact use is permitted or the owner approves a commercially eligible plan.
+Vercel Hobby is restricted to personal/non-commercial use under the current Terms. EAH's intended operating model includes onboarding business activities and may later include ads/paid packages; the current project has not confirmed external customer or business-owner adoption. A private Preview label does not by itself remove the commercial-use restriction. Do not use Hobby for commercial EAH activity unless Vercel confirms in writing that this exact use is permitted or the owner approves a commercially eligible plan.
 
 No plan upgrade, card, billing edit, credit purchase or auto-recharge is authorized by this policy.
 
