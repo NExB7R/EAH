@@ -1143,6 +1143,7 @@ export function ensurePrivateDirectory(path) {
 }
 
 export const QA_SECURITY_DRILL_MIGRATIONS = [
+  'supabase/migrations/20261211121000_scope_branch_and_location_reads_to_public_businesses.sql',
   'supabase/migrations/20261231120000_enable_rls_private_phone_search_hmac_keys.sql',
   'supabase/migrations/20261231140000_harden_public_table_and_sequence_privileges.sql',
 ]
@@ -1163,7 +1164,7 @@ export function validateQaSecurityDrillPlan(
 
   if (!matches(migrations, QA_SECURITY_DRILL_MIGRATIONS)) {
     throw new Error(
-      'The isolated QA drill accepts only the two reviewed, ordered security migrations.',
+      'The isolated QA drill accepts only the three reviewed, ordered security migrations.',
     )
   }
   if (!matches(tests, QA_SECURITY_DRILL_TESTS)) {
