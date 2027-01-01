@@ -6,7 +6,7 @@
 
 ## Current Git and release checkpoint
 
-- **develop** — integration head: c48a8e960794626c5edf0309474d81e9ce943dfe (PR #221 merged).
+- **develop** — latest runtime-source integration baseline: c48a8e960794626c5edf0309474d81e9ce943dfe (PR #221 merged). Documentation-only PR #223 was subsequently merged as 05bba0e062df0d09c418a4ec9c9cf23b4c64a1d7; documentation commits do not change this runtime-source baseline.
 - **main** — stable Preview source: ed47039ed19b940731df2715673eb4a89469d111.
 - **production-release** — intended Production source: f92a5b50b627660ef4036adff4fec152583530bc.
 - Keep the release path separate: reviewed feature PR → develop; after isolated QA acceptance, separately approved develop → main; after a distinct release decision, separately approved main → production-release; Production deployment remains a separate owner action.
@@ -24,6 +24,7 @@
 - **PR #216 — MERGED** as 5812050f6fb368ea29231048a19aea3a424ed800: routed the remaining six admin audit-writing modules (15 direct insert call sites) through the shared sanitized audit helper. logAuditBestEffort is after-commit best effort, not an atomic guarantee with the business mutation.
 - **PR #219 — MERGED** as 4a4b0f8e31abe56f6338fcacece16d1766d1441c: added public-table and future default-ACL hardening migration source, catalog coverage and inventory guard. This did **not** apply REVOKE or ALTER DEFAULT PRIVILEGES to QA or Production.
 - **PR #221 — MERGED** as c48a8e960794626c5edf0309474d81e9ce943dfe: added three bounded read-only admin diagnostic tools:
+- **PR #223 — MERGED** as 05bba0e062df0d09c418a4ec9c9cf23b4c64a1d7: refreshed this canonical snapshot and preserved the historical section byte-for-byte; documentation only.
   - get_health_snapshot reuses the health snapshot already collected for the request.
   - get_error_metrics returns aggregate counts from that same snapshot.
   - get_recent_incidents reads at most five unresolved incidents and sanitizes message text before it enters model context.
