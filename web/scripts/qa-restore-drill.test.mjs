@@ -366,10 +366,7 @@ test('verifies a schema export through one no-follow file descriptor', () => {
     assert.doesNotThrow(() => verifySchemaExportFile(file, schemaPath))
 
     symlinkSync(schemaPath, linkPath)
-    assert.throws(
-      () => verifySchemaExportFile(file, linkPath),
-      /could not be opened safely/,
-    )
+    assert.throws(() => verifySchemaExportFile(file, linkPath), /could not be opened safely/)
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }
