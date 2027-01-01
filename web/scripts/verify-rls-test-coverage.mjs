@@ -174,7 +174,7 @@ try {
   }
 
   const readOnlyScanner = readFileSync(scannerPath, 'utf8')
-  if (!readOnlyScanner.includes("fileNames.push('rls-audit.sql')")) {
+  if (!readOnlyScanner.includes("return [...selected, 'rls-audit.sql']")) {
     throw new Error('The mutation scanner must include the standalone rls-audit.sql file.')
   }
 
