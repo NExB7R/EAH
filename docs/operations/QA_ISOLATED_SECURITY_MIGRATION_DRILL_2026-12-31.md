@@ -16,9 +16,9 @@ The previous `quality.yml` DDL job could apply a schema snapshot, ACL changes an
 
 ## 2. What the new drill does
 
-The new manual workflow is `.github/workflows/qa-isolated-security-migration-drill.yml`. It uses the existing `eah-qa-backup` GitHub Environment and the QA-only `EAH_QA_DATABASE_URL` connection value.
+The new manual workflow is `.github/workflows/qa-isolated-security-migration-drill.yml`. It uses the existing `eah-qa-backup` GitHub Environment and the QA `EAH_QA_DATABASE_URL` database credential. The current URL validator accepts only the `postgres` database login (direct or session-pooler form); this is not a technically read-only database role, even though the intended export commands are read-only. Treat the credential as privileged and do not dispatch until a least-privilege connection is implemented and verified, or the owner explicitly accepts the risk after independent review.
 
-1. An operator manually dispatches from `develop` and enters the exact confirmation phrase `RUN-EAH-QA-ISOLATED-SECURITY-DRILL`.
+1. An operator must dispatch only after the default-branch, Environment and source-SHA gates in section 5 are resolved. The current branch restrictions make the workflow non-runnable as configured.
 2. The runner checks the QA project ref and PostgreSQL 17 version.
 3. The backup helper runs with `includeRoles: false` and `includeData: false`; it exports only the user-managed schema definition to a private temporary runner directory.
 4. A digest-pinned Supabase PostgreSQL 17 image starts with a loopback-only published port and no persistent volume. A fresh target database is created from the image's platform template.
@@ -56,11 +56,12 @@ The QA source connection is used only by the schema export/catalog-reading path.
 ## 5. How to run — only after review
 
 1. Review the source PR independently, including the shell workflow, SQL migrations, pgTAP assertions and target guard. Do not merge it automatically.
-2. Confirm the `eah-qa-backup` Environment secret `EAH_QA_DATABASE_URL` is QA-only and the environment's reviewer gate is correctly configured. Do not reuse Production credentials.
-3. The repository default branch is `main`. A `workflow_dispatch` workflow must exist on that default branch to appear in Actions. Merging this PR into `develop` alone will not make it dispatchable while `main` remains the default. Do not promote the workflow to `main` without explicit owner approval.
-4. Only after that separate default-branch promotion is explicitly approved, select the `develop` ref and enter `RUN-EAH-QA-ISOLATED-SECURITY-DRILL`.
-5. Inspect the workflow summary and every step result. A schema/catalog mismatch, unsupported object, non-empty target, failed migration or failed pgTAP assertion must stop the run.
-6. Retain the run URL, commit SHA, schema digest, catalog counts, migration/test list and cleanup result as the verification evidence. Do not mark the QA restore drill VERIFIED until the complete run succeeds and an independent reviewer accepts the evidence.
+2. Confirm the `eah-qa-backup` Environment reviewer gate and `EAH_QA_DATABASE_URL` credential scope. Do not reuse Production credentials. The current credential parser accepts the QA `postgres` login and therefore does not establish least privilege.
+3. The repository default branch is `main`, and a `workflow_dispatch` workflow must exist there to appear in Actions. This PR targets `develop`, so it is not currently dispatchable.
+4. There is a second configuration conflict: the existing `eah-qa-backup` Environment is restricted to `main`, but this workflow's job condition requires `github.ref == refs/heads/develop`. Selecting `main` skips the job; selecting `develop` fails the Environment branch allowlist. Do not change Environment restrictions as a workaround. Redesign execution so the workflow runs from the protected/default branch and checks out an immutable, independently reviewed source SHA; retain required reviewer approval.
+5. Replace the privileged `postgres` credential with a least-privilege role that supports only the required catalog/schema reads, and verify its effective grants. If technically impossible, document and obtain explicit owner acceptance of the credential risk before dispatch; no current run is authorized by this document.
+6. After those gates are independently reviewed and approved, inspect the workflow summary and every step result. A schema/catalog mismatch, unsupported object, non-empty target, failed migration or failed pgTAP assertion must stop the run.
+7. Retain the run URL, immutable source SHA, schema digest, catalog counts, migration/test list and cleanup result as verification evidence. Do not mark the QA restore drill VERIFIED until the complete run succeeds and an independent reviewer accepts the evidence.
 
 **No drill has been dispatched as part of preparing this PR.** Its current state is source-prepared only.
 
