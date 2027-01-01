@@ -101,7 +101,10 @@ describe('MobileAppNavigation', () => {
 
     expect(screen.getByRole('navigation', { name: 'تنقل صاحب النشاط السريع' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'مساحتي' })).toHaveAttribute('href', '/merchant')
-    expect(screen.getByRole('link', { name: 'النشاط' })).toHaveAttribute('href', '/merchant/business')
+    expect(screen.getByRole('link', { name: 'النشاط' })).toHaveAttribute(
+      'href',
+      '/merchant/business',
+    )
     expect(screen.getByRole('link', { name: 'الطلبات' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'الإعلانات' })).toHaveAttribute('href', '/merchant/ads')
   })
@@ -112,9 +115,18 @@ describe('MobileAppNavigation', () => {
     render(<MobileAppNavigation session={session('super_admin')} />)
 
     expect(screen.getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/?qaPreview=1')
-    expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute('href', '/explore?qaPreview=1')
-    expect(screen.getByRole('link', { name: 'قريب' })).toHaveAttribute('href', '/nearby?qaPreview=1')
-    expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute('href', '/offers?qaPreview=1')
+    expect(screen.getByRole('link', { name: 'اكتشف' })).toHaveAttribute(
+      'href',
+      '/explore?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'قريب' })).toHaveAttribute(
+      'href',
+      '/nearby?qaPreview=1',
+    )
+    expect(screen.getByRole('link', { name: 'العروض' })).toHaveAttribute(
+      'href',
+      '/offers?qaPreview=1',
+    )
   })
 
   it('does not propagate QA preview queries to non-admin users', () => {
