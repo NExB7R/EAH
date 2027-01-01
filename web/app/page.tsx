@@ -6,7 +6,6 @@ import { StoreIcon } from '@/components/icons'
 import { homeMetadata, buildOrganizationJsonLd, websiteJsonLd } from './home-metadata'
 import { getPublicContactSettings } from '@/lib/data/site-settings'
 import HomeHero from '@/components/home-hero'
-import HomeWishes from '@/components/home-wishes'
 import { resolveSeasonalEdition } from '@/lib/seasonal-edition'
 import type { SeasonalEdition } from '@/lib/seasonal-edition'
 import HomeDirectoryEmpty, {
@@ -281,8 +280,9 @@ async function HomeSections({
           canManageBusinesses={session?.role === 'super_admin'}
         />
       )}
-      {allRaw.length === 0 &&
-        (publishedCount === 0 ? <HomeWishes /> : <HomeDirectoryEmpty status="unavailable" />)}
+      {allRaw.length === 0 && (
+        <HomeDirectoryEmpty status={publishedCount === 0 ? 'empty' : 'unavailable'} />
+      )}
       {allRaw.length > 0 && all.length === 0 && typeFilter && typeFilter !== 'all' && (
         <section style={{ maxWidth: 900, margin: '0 auto', padding: '24px 20px' }}>
           <EmptyState
