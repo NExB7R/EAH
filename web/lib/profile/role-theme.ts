@@ -7,19 +7,19 @@ export const ROLE_THEME: Record<
   { label: string; gradient: string; soft: string; onSoft: string }
 > = {
   super_admin: {
-    label: 'الأدمن',
+    label: 'الإدارة',
     gradient: 'linear-gradient(135deg, var(--gold-primary), var(--purple-primary))',
     soft: 'var(--gold-soft)',
     onSoft: 'var(--gold-light)',
   },
   merchant: {
-    label: 'البايع',
+    label: 'صاحب النشاط',
     gradient: 'linear-gradient(135deg, var(--purple-primary), var(--purple-neon))',
     soft: 'var(--purple-soft)',
     onSoft: 'var(--purple-light)',
   },
   customer: {
-    label: 'المشتري',
+    label: 'المستخدم',
     gradient: 'linear-gradient(135deg, var(--bg-surface), var(--bg-elevated))',
     soft: 'var(--bg-surface)',
     onSoft: 'var(--text-secondary)',
@@ -31,5 +31,5 @@ export const BADGE_META: Record<BadgeKind, { label: string; bg: string; fg: stri
   premium: { label: 'مميز', bg: 'var(--gold-soft)', fg: 'var(--gold-light)' },
   new: { label: 'جديد', bg: 'var(--purple-soft)', fg: 'var(--purple-light)' },
   advertiser: { label: 'معلن', bg: 'var(--gold-soft)', fg: 'var(--gold-light)' },
-  merchant: { label: 'البايع', bg: 'var(--purple-soft)', fg: 'var(--purple-light)' },
+  merchant: { label: 'صاحب النشاط', bg: 'var(--purple-soft)', fg: 'var(--purple-light)' },
 }
