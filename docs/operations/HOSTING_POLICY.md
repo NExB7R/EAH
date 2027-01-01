@@ -1,6 +1,6 @@
 # EAH — Hosting and Release Policy
 
-**Snapshot:** 24 December 2026  
+**Snapshot:** 1 January 2027 (Cairo; read-only reconciliation)  
 **Provider:** Vercel only  
 **Git routing:** develop = QA integration; main = stable Preview; production-release = Production Branch  
 **Current deployment state:** all Git deployments remain locked  
@@ -12,8 +12,8 @@
 - Project eah is linked to NExB7R/EAH; project API reports live=false.
 - SSO protection is enabled for existing deployment URLs.
 - web/vercel.json currently sets git.deploymentEnabled=false; no Git push should trigger a deployment under the current source lock.
-- The latest Preview attempt failed closed because Preview lacked its own QA-only SUPABASE_SERVICE_ROLE_KEY. Never copy the Production key into Preview.
-- No successful Preview from current source has been verified.
+- A previous Preview attempt failed closed because Preview lacked its own QA-only SUPABASE_SERVICE_ROLE_KEY. Never copy the Production key into Preview.
+- Read-only Vercel history on 1 January 2027: the latest READY deployment is from brand/1230-223345 at 17107cb563154a61636b2654ad9c471388bc162b (target metadata is null); it is not the accepted stable Preview. The latest returned main deployments are dated 15 November 2026 and carry target: production. No deployment for production-release was returned. This does not prove the current Dashboard Production Branch; it is a routing discrepancy that must be checked in Vercel before enabling any deployment.
 - Git branch production-release was created from stable main SHA f92a5b50b627660ef4036adff4fec152583530bc. It has not been deployed and its branch protection is not yet verified.
 
 ## 2. Branch-to-environment routing
@@ -65,12 +65,12 @@ No plan upgrade, card, billing edit, credit purchase or auto-recharge is authori
 
 ## 5. QA and secret separation
 
-- QA project eah-qa, ref qtuiklyvlboazwcgyvoz, is ACTIVE_HEALTHY but currently has zero EAH application tables and zero recorded migrations.
+- QA project eah-qa, ref qtuiklyvlboazwcgyvoz, is ACTIVE_HEALTHY on PostgreSQL 17.12. The latest read-only catalog check found 85 public application tables with RLS enabled, plus the private schema. The Supabase migration list is empty and supabase_migrations.schema_migrations is absent. public.release_notes exists but is empty; RLS policies exist and browser roles have no direct SELECT/INSERT. The canonical qa-baseline/manifest.json remains NOT_READY; its source inventory, schema hash, isolated restore evidence and default-ACL review are not verified. The private HMAC-key table still needs its source migration (#214) applied and verified on a properly restored disposable QA target.
 - The encrypted QA backup passed checksum/integrity verification, but remote restore and a canonical clean-install baseline are NOT VERIFIED.
 - RLS/pgTAP and database security companion checks remain SKIPPED/BLOCKED until QA restore, schema, default grants and tests pass.
 - Preview has QA-scoped Supabase URL, publishable key and EAH_QA_ALLOWED_PROJECT_REF; the QA Service Role is absent. This is fail-closed behavior, not permission to copy the Production key.
 - Preview third-party secrets for Cloudinary, OpenRouter, Upstash and Turnstile exist in Vercel metadata, but their ownership/value provenance has not been compared. Treat them as UNVERIFIED until the owner confirms they belong to QA-only provider accounts/keys.
-- Production Supabase has 104 recorded migrations and real operational data. Never use it for tests, seeds, fixtures, QA migrations or cleanup.
+- Production Supabase has 114 recorded migrations (latest recorded version 20261227022707 at this review) and real operational data. Its 85 public tables remain live. Never use Production for tests, seeds, fixtures, QA migrations or cleanup.
 
 ## 6. Owner-approved Production release
 
