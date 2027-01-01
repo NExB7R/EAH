@@ -6,7 +6,7 @@ import { getUserIdsForAudience, type AudienceType } from '@/lib/data/admin'
 import { createBulkNotifications } from '@/lib/notifications/server'
 import { requireAdmin } from '@/lib/auth/admin'
 import { createServiceClient } from '@/lib/supabase/service'
-import { logAuditBestEffort } from '@/lib/logging/audit'
+import { logAuditPhase } from '@/lib/logging/audit'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Notifications Actions
@@ -99,33 +99,56 @@ export async function sendBroadcast(formData: FormData): Promise<SendResult> {
     return { ok: false, error: 'مفيش مستخدمين في الفئة دي' }
   }
 
-  const res = await createBulkNotifications({
-    userIds,
-    type: 'announcement',
-    title: parsed.data.title,
-    body: parsed.data.body,
-    deepLink: parsed.data.deepLink || undefined,
-    push: parsed.data.push,
-    pushTag: 'admin-broadcast',
-  })
-
-  await logAuditBestEffort(
-    ctx.supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'notifications.broadcast',
-      entityType: 'notifications',
-      entityId: null,
-      metadata: {
-        audience: parsed.data.audience,
-        title: parsed.data.title,
-        inserted: res.inserted,
-        pushed: res.pushed,
-        total_target: userIds.length,
-      },
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'notifications.broadcast',
+    entityType: 'notifications',
+    metadata: {
+      audience: parsed.data.audience,
+      total_target: userIds.length,
+      push_enabled: parsed.data.push,
     },
-    'admin-notifications',
-  )
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية الإرسال. لم يتم إرسال الإشعارات.' }
+  }
+
+  let res: Awaited<ReturnType<typeof createBulkNotifications>>
+  try {
+    res = await createBulkNotifications({
+      userIds,
+      type: 'announcement',
+      title: parsed.data.title,
+      body: parsed.data.body,
+      deepLink: parsed.data.deepLink || undefined,
+      push: parsed.data.push,
+      pushTag: 'admin-broadcast',
+    })
+  } catch {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر إكمال إرسال الإشعارات. راجع سجل الإدارة قبل إعادة المحاولة.' }
+  }
+
+  const fullyInserted = res.inserted === userIds.length
+  const outcome = fullyInserted ? 'succeeded' : 'failed'
+  if (
+    !(await logAuditPhase(
+      ctx.supabase,
+      {
+        ...auditInput,
+        metadata: {
+          ...auditInput.metadata,
+          expected: userIds.length,
+          inserted: res.inserted,
+          pushed: res.pushed,
+          partial: !fullyInserted,
+        },
+      },
+      outcome,
+    ))
+  ) {
+    console.error('[audit] notifications.broadcast completed but outcome logging failed')
+  }
 
   revalidatePath('/admin/notifications')
 
