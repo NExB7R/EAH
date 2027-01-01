@@ -24,6 +24,7 @@ v2
 # Private EAH pre-launch backups — never commit
 /web/.eah-qa-restore-drill/
 /web/.eah-qa-restore-drill-test-*/
+/web/supabase/tests/.eah-qa-drill-*/
 /web/.eah-qa-backups/
 /web/eah-qa-restore-drill-*/
 /web/.eah-prelaunch-backups/
