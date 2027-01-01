@@ -13,7 +13,9 @@
     radial-gradient(ellipse 62% 95% at 100% 0%, var(--purple-2-15), transparent 72%),
     radial-gradient(ellipse 42% 70% at 0% 100%, var(--gold-06), transparent 74%),
     var(--surface-gradient-soft);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--purple-2-06);
 }
 
 .opening::before {
@@ -23,7 +25,13 @@
   inset-inline-start: 0;
   width: 2px;
   border-radius: var(--radius-full);
-  background: linear-gradient(180deg, transparent, var(--gold-primary), var(--purple-neon), transparent);
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--gold-primary),
+    var(--purple-neon),
+    transparent
+  );
   content: '';
   opacity: 0.72;
 }
