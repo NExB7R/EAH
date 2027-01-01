@@ -103,7 +103,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       url: canonical,
       title: business.name,
       description,
-      images: [{ url: `${canonical}/opengraph-image`, width: 1200, height: 630, alt: business.name }],
+      images: [
+        { url: `${canonical}/opengraph-image`, width: 1200, height: 630, alt: business.name },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
@@ -132,7 +134,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
   const [reviews, similar, flags, offers, comments] = await Promise.all([
     isQaPreview ? Promise.resolve([]) : getBusinessReviews(business.id, 50),
-    isQaPreview ? Promise.resolve([]) : getSimilarBusinesses(business.id, business.business_type, 8),
+    isQaPreview
+      ? Promise.resolve([])
+      : getSimilarBusinesses(business.id, business.business_type, 8),
     getFeatureFlags(),
     isQaPreview ? Promise.resolve([]) : getBusinessOffers(business.id, 6),
     isQaPreview ? Promise.resolve([]) : getComments(business.id),
@@ -145,19 +149,19 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     avg: business.rating_avg,
   }
   const isLoggedIn = Boolean(session) && !isQaPreview
-  const [isOwner, isFavorite, isFollowing] = session && !isQaPreview
-    ? await Promise.all([
-        isBusinessOwner(business.id, session.userId),
-        getUserActivity(business.id, session.userId, 'favorite'),
-        getUserActivity(business.id, session.userId, 'follow'),
-      ])
-    : [false, false, false]
+  const [isOwner, isFavorite, isFollowing] =
+    session && !isQaPreview
+      ? await Promise.all([
+          isBusinessOwner(business.id, session.userId),
+          getUserActivity(business.id, session.userId, 'favorite'),
+          getUserActivity(business.id, session.userId, 'follow'),
+        ])
+      : [false, false, false]
 
   const followingRootIds =
     session && comments.length > 0 ? await getMyFollowingRootIds(business.id, session.userId) : []
-  const userReview = session && isLoggedIn && !isQaPreview
-    ? await getUserReview(business.id, session.userId)
-    : null
+  const userReview =
+    session && isLoggedIn && !isQaPreview ? await getUserReview(business.id, session.userId) : null
   const hasReviewed = !!userReview
   const canReview =
     session && !isOwner && !isQaPreview
@@ -180,13 +184,16 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
   return (
     <main className={`${styles.page} ${hasFixedCta ? styles.withFixedCta : ''}`}>
-            {!isQaPreview && <BusinessCache slug={business.slug} detail={detail} />}
+      {!isQaPreview && <BusinessCache slug={business.slug} detail={detail} />}
       {!isQaPreview && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             // escape < → \u003c يمنع XSS لو اسم النشاط فيه </script>
-            __html: JSON.stringify(buildBusinessJsonLd(business, contacts)).replace(/</g, '\\u003c'),
+            __html: JSON.stringify(buildBusinessJsonLd(business, contacts)).replace(
+              /</g,
+              '\\u003c',
+            ),
           }}
         />
       )}
@@ -195,7 +202,8 @@ export default async function BusinessPage({ params, searchParams }: Props) {
           <aside className={styles.qaPreviewNotice} role="status">
             <strong>معاينة نشاط تجريبي — للعرض فقط</strong>
             <span>
-              بيانات وصور وتقييمات وأرقام تجريبية. التفاعلات محاكاة داخل المتصفح فقط؛ لا يتم اتصال أو إرسال رسائل أو حفظ بيانات.
+              بيانات وصور وتقييمات وأرقام تجريبية. التفاعلات محاكاة داخل المتصفح فقط؛ لا يتم اتصال
+              أو إرسال رسائل أو حفظ بيانات.
             </span>
             <Link href="/?qaPreview=1">العودة إلى معاينة الأنشطة</Link>
           </aside>
@@ -221,23 +229,25 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         <BusinessHero detail={detail} isOpen={isOpen} />
 
         {/* ─── Quick Actions ─── */}
-        {!isQaPreview && <div className={styles.actionsWrap}>
-          <BusinessActions
-            businessId={business.id}
-            businessSlug={business.slug}
-            businessName={business.name}
-            shareUrl={SITE_URL + '/businesses/' + encodeURIComponent(business.slug)}
-            isLoggedIn={!!session}
-            ownerUserId={session?.userId ?? null}
-            isOpen={isOpen}
-            contactOptions={detail.contactOptions}
-            ordersEnabled={ordersEnabled}
-            isFavorite={isFavorite}
-            isFollowing={isFollowing}
-            menuImages={menuImages}
-            offers={offersList}
-          />
-        </div>}
+        {!isQaPreview && (
+          <div className={styles.actionsWrap}>
+            <BusinessActions
+              businessId={business.id}
+              businessSlug={business.slug}
+              businessName={business.name}
+              shareUrl={SITE_URL + '/businesses/' + encodeURIComponent(business.slug)}
+              isLoggedIn={!!session}
+              ownerUserId={session?.userId ?? null}
+              isOpen={isOpen}
+              contactOptions={detail.contactOptions}
+              ordersEnabled={ordersEnabled}
+              isFavorite={isFavorite}
+              isFollowing={isFollowing}
+              menuImages={menuImages}
+              offers={offersList}
+            />
+          </div>
+        )}
 
         {/* ─── Tabs ─── */}
         <div className={styles.tabsWrap}>
@@ -294,19 +304,21 @@ export default async function BusinessPage({ params, searchParams }: Props) {
       </div>
 
       {/* ─── Fixed CTA (Mobile) ─── */}
-      {!isQaPreview && <FixedCta
-        businessId={business.id}
-        businessSlug={business.slug}
-        businessName={business.name}
-        contactOptions={detail.contactOptions}
-        isLoggedIn={!!session}
-        isOpen={isOpen}
-        ordersEnabled={ordersEnabled}
-        defaultName={session?.displayName ?? ''}
-        menuImages={menuImages}
-        offers={offersList}
-        isOwner={isOwner}
-      />}
+      {!isQaPreview && (
+        <FixedCta
+          businessId={business.id}
+          businessSlug={business.slug}
+          businessName={business.name}
+          contactOptions={detail.contactOptions}
+          isLoggedIn={!!session}
+          isOpen={isOpen}
+          ordersEnabled={ordersEnabled}
+          defaultName={session?.displayName ?? ''}
+          menuImages={menuImages}
+          offers={offersList}
+          isOwner={isOwner}
+        />
+      )}
     </main>
   )
 }
