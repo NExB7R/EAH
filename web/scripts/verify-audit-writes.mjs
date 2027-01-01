@@ -52,7 +52,7 @@ function collectSourceFiles(directory) {
 }
 
 export function findDirectAuditWrites() {
-  const expression = /\.from\(\s*(['"`])audit_logs\1\s*\)\s*\.insert\s*\(/g
+  const expression = /\.from\(\s*(['"`])(?:audit_logs|audit_events)\1\s*\)\s*\.insert\s*\(/g
   const roots = ['app', 'lib'].map((part) => path.join(webDirectory, part))
   const violations = []
 
