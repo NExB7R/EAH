@@ -188,7 +188,7 @@ export default function AiWidget() {
         aria-label="فتح EAH AI"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls={open ? "eah-ai-dialog" : undefined}
+        aria-controls={open ? 'eah-ai-dialog' : undefined}
         aria-hidden={menuOpen || undefined}
         tabIndex={open || menuOpen ? -1 : 0}
       >
@@ -215,7 +215,9 @@ export default function AiWidget() {
                 <SparklesIcon size={18} />
               </span>
               <div className={styles.headerText}>
-                <h3 id="eah-ai-title" className={styles.headerTitle}>EAH AI</h3>
+                <h3 id="eah-ai-title" className={styles.headerTitle}>
+                  EAH AI
+                </h3>
                 <p id="eah-ai-description" className={styles.headerSub}>
                   مساعدك الذكي لاكتشاف الأنشطة والخدمات
                 </p>
@@ -252,7 +254,8 @@ export default function AiWidget() {
                     <SparklesIcon size={28} />
                   </span>
                   <p className={styles.emptyText}>
-                    أنا EAH AI. أساعدك تلاقي المكان المناسب، تعرف العروض والترند، وتتابع نشاطك داخل المنصة.
+                    أنا EAH AI. أساعدك تلاقي المكان المناسب، تعرف العروض والترند، وتتابع نشاطك داخل
+                    المنصة.
                   </p>
                   <p className={styles.suggestionLabel}>ابدأ بسؤال جاهز</p>
                   <div className={styles.suggestions}>
