@@ -52,6 +52,8 @@ Production currently has 114 recorded migrations (latest recorded version 202612
 
 No direct pushes to `develop`, `main` or `production-release`. Protect all three branches against direct pushes, force-push and deletion. Keep each branch focused and delete short-lived branches after merge once GitHub access allows.
 
+**Live GitHub governance check — 2 January 2027:** the repository API reports `protected=false` for `main`, `develop` and `production-release`, with an empty Rulesets inventory. There are 33 open PRs (18 Draft). PR #180 is still open, non-Draft, mergeable and targets `main`; it must not be merged until the owner establishes required review and CI protections. PR #225 is the newer restore/security-drill candidate, but remains Draft and its database job is NOT RUN. No branch protection or repository setting was changed by this review.
+
 ### Pull Request path
 
 1. Branch from `develop`; open a feature/bugfix PR back to `develop`.
