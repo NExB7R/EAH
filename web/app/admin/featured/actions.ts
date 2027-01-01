@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
-import { logAuditBestEffort } from '@/lib/logging/audit'
+import { logAuditPhase } from '@/lib/logging/audit'
 
 // ═══════════════════════════════════════════════════════════
 // EAH — Admin Featured Actions
@@ -31,19 +31,26 @@ export async function toggleFeatured(
         featured_until: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       }
 
-  const { error } = await supabase.from('businesses').update(patch).eq('id', businessId)
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: isFeatured ? 'featured.disable' : 'featured.enable',
+    entityType: 'business',
+    entityId: businessId,
+  }
+  if (!(await logAuditPhase(supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية التعديل. لم يتغير التمييز.' }
+  }
 
-  await logAuditBestEffort(
-    supabase,
-    {
-      actorUserId: ctx.userId,
-      action: isFeatured ? 'featured.disable' : 'featured.enable',
-      entityType: 'business',
-      entityId: businessId,
-    },
-    'admin-featured',
-  )
+  const { error } = await supabase.from('businesses').update(patch).eq('id', businessId)
+  if (error) {
+    await logAuditPhase(supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
+  if (!(await logAuditPhase(supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] featured toggle completed but outcome logging failed')
+  }
+
+
   revalidatePath('/admin/featured')
   revalidatePath('/')
   revalidatePath('/featured')
@@ -56,23 +63,30 @@ export async function togglePin(businessId: string, pinned: boolean): Promise<Ac
   if (!ctx.ok) return { ok: false, error: ctx.error }
   const { supabase } = ctx
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: pinned ? 'featured.unpin' : 'featured.pin',
+    entityType: 'business',
+    entityId: businessId,
+  }
+  if (!(await logAuditPhase(supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية التعديل. لم تتغير حالة التثبيت.' }
+  }
+
   const { error } = await supabase
     .from('businesses')
     .update({ featured_pin: !pinned })
     .eq('id', businessId)
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error) {
+    await logAuditPhase(supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
+  if (!(await logAuditPhase(supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] featured pin change completed but outcome logging failed')
+  }
 
-  await logAuditBestEffort(
-    supabase,
-    {
-      actorUserId: ctx.userId,
-      action: pinned ? 'featured.unpin' : 'featured.pin',
-      entityType: 'business',
-      entityId: businessId,
-    },
-    'admin-featured',
-  )
+
   revalidatePath('/admin/featured')
   revalidatePath('/')
   return { ok: true }
@@ -86,24 +100,31 @@ export async function setFeaturedOrder(businessId: string, order: number): Promi
 
   const safe = Math.max(1, Math.min(10, Math.floor(order)))
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'featured.reorder',
+    entityType: 'business',
+    entityId: businessId,
+    metadata: { order: safe },
+  }
+  if (!(await logAuditPhase(supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية تغيير الترتيب. لم يتغير ترتيب النشاط.' }
+  }
+
   const { error } = await supabase
     .from('businesses')
     .update({ featured_order: safe })
     .eq('id', businessId)
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error) {
+    await logAuditPhase(supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
+  if (!(await logAuditPhase(supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] featured order update completed but outcome logging failed')
+  }
 
-  await logAuditBestEffort(
-    supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'featured.reorder',
-      entityType: 'business',
-      entityId: businessId,
-      metadata: { order: safe },
-    },
-    'admin-featured',
-  )
+
   revalidatePath('/admin/featured')
   revalidatePath('/')
   return { ok: true }
@@ -118,24 +139,31 @@ export async function extendFeaturedUntil(businessId: string, days: number): Pro
   const safeDays = Math.max(1, Math.min(365, Math.floor(days)))
   const until = new Date(Date.now() + safeDays * 24 * 60 * 60 * 1000).toISOString()
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'featured.extend',
+    entityType: 'business',
+    entityId: businessId,
+    metadata: { days: safeDays },
+  }
+  if (!(await logAuditPhase(supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية التمديد. لم تتغير المدة.' }
+  }
+
   const { error } = await supabase
     .from('businesses')
     .update({ featured_until: until })
     .eq('id', businessId)
 
-  if (error) return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  if (error) {
+    await logAuditPhase(supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر تنفيذ العملية. حاول مرة أخرى.' }
+  }
+  if (!(await logAuditPhase(supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] featured extension completed but outcome logging failed')
+  }
 
-  await logAuditBestEffort(
-    supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'featured.extend',
-      entityType: 'business',
-      entityId: businessId,
-      metadata: { days: safeDays },
-    },
-    'admin-featured',
-  )
+
   revalidatePath('/admin/featured')
   return { ok: true }
 }
@@ -155,6 +183,17 @@ export async function reorderFeatured(ids: string[]): Promise<ActionResult> {
   const parsed = reorderSchema.safeParse({ ids })
   if (!parsed.success) return { ok: false, error: 'قائمة غير صالحة' }
 
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'featured.reorder_bulk',
+    entityType: 'business',
+    metadata: { count: parsed.data.ids.length },
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية إعادة الترتيب. لم يتم تغيير الترتيب.' }
+  }
+
+
   // تحديث featured_order لكل نشاط حسب ترتيبه في المصفوفة
   // نستخدم Promise.all بدل bulk update (أسرع من loop مع await)
   const updates = parsed.data.ids.map((id, index) =>
@@ -166,22 +205,13 @@ export async function reorderFeatured(ids: string[]): Promise<ActionResult> {
 
   const results = await Promise.all(updates)
   const failed = results.find((r) => r.error)
-  if (failed?.error) return { ok: false, error: 'تعذر حفظ ترتيب الأنشطة المميزة. حاول مرة أخرى.' }
-
-  await logAuditBestEffort(
-    ctx.supabase,
-    {
-      actorUserId: ctx.userId,
-      action: 'featured.reorder_bulk',
-      entityType: 'business',
-      entityId: '',
-      metadata: {
-        count: parsed.data.ids.length,
-        ids: parsed.data.ids,
-      },
-    },
-    'admin-featured',
-  )
+  if (failed?.error) {
+    await logAuditPhase(ctx.supabase, auditInput, 'failed')
+    return { ok: false, error: 'تعذر حفظ ترتيب الأنشطة المميزة. حاول مرة أخرى.' }
+  }
+  if (!(await logAuditPhase(ctx.supabase, auditInput, 'succeeded'))) {
+    console.error('[audit] featured bulk reorder completed but outcome logging failed')
+  }
 
   revalidatePath('/admin/featured')
   revalidatePath('/')
