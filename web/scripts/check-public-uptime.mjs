@@ -4,7 +4,6 @@ import { pathToFileURL } from 'node:url'
 
 const TIMEOUT_MS = 12_000
 
-
 export function getPublicHealthUrl(baseUrl) {
   if (typeof baseUrl !== 'string' || baseUrl.trim() === '') {
     throw new Error('EAH_MONITOR_BASE_URL is not configured.')
@@ -29,6 +28,7 @@ export function getPublicHealthUrl(baseUrl) {
     || hostname.endsWith('.localhost')
     || hostname.endsWith('.local')
     || hostname.endsWith('.internal')
+    || hostname.startsWith('[')
     || isIP(hostname) !== 0
   ) {
     throw new Error('EAH_MONITOR_BASE_URL must be a public HTTPS hostname origin without IP literals, credentials or path/query data.')
@@ -66,7 +66,7 @@ export async function checkPublicAvailability({
     }
 
     const contentType = response.headers?.get?.('content-type') ?? ''
-    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType.trim())) {
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType.trim())) {
       throw new Error('EAH public health endpoint returned an unexpected content type.')
     }
 
