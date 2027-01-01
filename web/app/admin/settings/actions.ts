@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createServiceClient } from '@/lib/supabase/service'
 import { requireAdmin } from '@/lib/auth/admin'
 import { SEASONAL_EDITION_IDS } from '@/lib/seasonal-edition'
-import { logAuditBestEffort } from '@/lib/logging/audit'
+import { logAuditPhase } from '@/lib/logging/audit'
 
 type Result = { ok: true } | { ok: false; error: string }
 
@@ -120,6 +120,15 @@ export async function saveSettings(formData: FormData): Promise<Result> {
 
   // نستخدم service role لحفظ الإعدادات في جدول app_settings
   const service = createServiceClient()
+  const auditInput = {
+    actorUserId: ctx.userId,
+    action: 'settings.update',
+    entityType: 'app_settings',
+    metadata: { keys: Object.keys(parsed.data) },
+  }
+  if (!(await logAuditPhase(service, auditInput, 'requested'))) {
+    return { ok: false, error: 'تعذر تسجيل نية التعديل. لم يتم حفظ الإعدادات.' }
+  }
 
   const { error } = await service.from('app_settings').upsert(
     {
@@ -132,29 +141,13 @@ export async function saveSettings(formData: FormData): Promise<Result> {
 
   if (error) {
     console.error('[admin-settings] failed to save settings:', error.message)
-    await logAuditBestEffort(
-      service,
-      {
-        actorUserId: ctx.userId,
-        action: 'settings.update_failed',
-        entityType: 'app_settings',
-        metadata: { keys: Object.keys(parsed.data), error: 'storage_write_failed' },
-      },
-      'admin-settings',
-    )
+    await logAuditPhase(service, auditInput, 'failed')
     return { ok: false, error: 'تعذر حفظ الإعدادات. لم تتغير القنوات المعروضة للزوار.' }
   }
 
-  await logAuditBestEffort(
-    service,
-    {
-      actorUserId: ctx.userId,
-      action: 'settings.update',
-      entityType: 'app_settings',
-      metadata: { keys: Object.keys(parsed.data) },
-    },
-    'admin-settings',
-  )
+  if (!(await logAuditPhase(service, auditInput, 'succeeded'))) {
+    console.error('[audit] site settings updated but outcome logging failed')
+  }
 
   revalidateTag('site-settings', 'default')
   revalidatePath('/admin/settings')
