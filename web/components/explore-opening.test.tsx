@@ -37,7 +37,6 @@ describe('ExploreOpening', () => {
     expect(screen.queryByText('0')).not.toBeInTheDocument()
   })
 
-
   it('shows a real zero when the catalogue was loaded successfully and has no matches', () => {
     render(
       <ExploreOpening contextLabel="اكتشف" resultCount={0}>
