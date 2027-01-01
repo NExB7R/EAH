@@ -185,3 +185,10 @@
 - The supplied QA URL maps to a Vercel READY deployment from `brand/1230-223345` at SHA `17107cb563154a61636b2654ad9c471388bc162b`. That branch is 98 commits ahead and 16 behind `develop`, so it was not merged or rewritten.
 - PR [#229](https://github.com/NExB7R/EAH/pull/229) is a narrow three-path correction targeting only `brand/1230-223345`: it removes the "نفسك في إيه دلوقتي؟" `HomeWishes` component/styles and routes an empty directory through the existing `HomeDirectoryEmpty` state. The canonical `develop` branch already lacks `HomeWishes`.
 - No PR was merged; no Preview/Production deployment, database/Auth/Storage operation, secret, provider setting, billing, domain or DNS change was made. Visual QA on a newly built Preview remains pending; the deployed QA alias still points to the previously recorded SHA until a separately approved deployment/update.
+
+
+### 2027-01-02 — Follow-up: restore the offers icon import after exact-head CI
+
+- Rechecked Quality Gate run [53214059708](https://github.com/NExB7R/EAH/actions/runs/53214059708) on the then-current branch head. TypeScript found that `GiftIcon` remained referenced by the `offers` section in `business-form-config.ts` but was no longer imported after the settings-icon mapping was changed.
+- Restored the explicit `GiftIcon` import on commit `3ed1e1f5a3e2ac27ef17690108bc825cb0d4f5ac`. Category selectors continue using Utensils/Pill/Bike/Store, while the offers section retains Gift.
+- The corrected commit has no returned CI result yet. Keep PR #228 in Draft until a Quality Gate, CodeQL and Public UI Smoke result is available for its exact current head.
