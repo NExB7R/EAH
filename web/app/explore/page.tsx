@@ -14,10 +14,7 @@ import { getAdminQaPreviewData, mergeQaPreviewById } from '@/lib/data/admin-qa-p
 import { smartSearch } from '@/lib/search'
 import { parseFilters, applyFilters, resolveResultSort } from '@/lib/search/filters'
 import { getActiveAreas } from '@/lib/data/areas'
-import {
-  getIndexableAreaDirectories,
-  PHASE_ONE_LOCAL_SEO_AREAS,
-} from '@/lib/seo/area-directory'
+import { getIndexableAreaDirectories, PHASE_ONE_LOCAL_SEO_AREAS } from '@/lib/seo/area-directory'
 import { getUserSession } from '@/lib/data/user'
 import { searchCustomerByPhoneAction } from '@/lib/actions/phone-search'
 import { PhoneResultCard } from '@/components/explore/phone-result-card'
@@ -104,12 +101,15 @@ export default async function ExplorePage({
     getPublishedBusinesses(500),
     getPublishedBusinessCount(),
     customType ? getPublishedBusinesses(500, customType) : Promise.resolve(null),
-    customType ? getPublishedBusinessCount({ approvedCustomType: customType }) : Promise.resolve(null),
+    customType
+      ? getPublishedBusinessCount({ approvedCustomType: customType })
+      : Promise.resolve(null),
     getActiveAreas(),
     hasCategoryContext ? getActiveAdsForSlot('category_banner') : Promise.resolve([]),
   ])
 
-  const publicBusinesses = allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
+  const publicBusinesses =
+    allBusinessesResult.status === 'fulfilled' ? allBusinessesResult.value : []
   const publicPreviewBusinesses = preview.businesses.map(toPublicBusiness)
   const allBusinesses = mergeQaPreviewById(publicBusinesses, publicPreviewBusinesses)
   const allCount = allCountResult.status === 'fulfilled' ? allCountResult.value : null
@@ -214,7 +214,12 @@ export default async function ExplorePage({
 
           <Suspense
             fallback={
-              <div className={styles.filtersFallback} role="status" aria-live="polite" aria-busy="true">
+              <div
+                className={styles.filtersFallback}
+                role="status"
+                aria-live="polite"
+                aria-busy="true"
+              >
                 <span className={styles.filterFallbackPill} aria-hidden="true" />
                 <span className={styles.filterFallbackPill} aria-hidden="true" />
                 <span className={styles.filterFallbackPill} aria-hidden="true" />
