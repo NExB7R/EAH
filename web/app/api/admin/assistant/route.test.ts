@@ -258,6 +258,20 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
     expect(chatCompletionMock).toHaveBeenCalledTimes(1)
   })
 
+  it('rejects oversized bodies even when Content-Length is omitted', async () => {
+    const response = await POST(
+      new Request('https://eah.test/api/admin/assistant', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question: 'x'.repeat(5000) }),
+      }),
+    )
+
+    expect(response.status).toBe(413)
+    expect(chatCompletionMock).not.toHaveBeenCalled()
+    expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
+  })
+
   it('does not call the assistant or diagnostic tools for cross-site requests', async () => {
     const response = await POST(makeRequest({}, { 'sec-fetch-site': 'cross-site' }))
 
