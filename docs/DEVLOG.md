@@ -175,3 +175,13 @@
 - PR #193 exact head `fbb9e54f010915c794071c542a7a068d996620d3`: Quality Gate **SUCCESS** (155 test files / 897 tests passed); changed-file Prettier explicitly checked `lib/verify-prettier-scope.test.ts` and passed; webpack, npm production audit, Knip, jscpd and offline QA guards passed. CodeQL, Invariants, Full Git History Secret Scan passed. Public UI Smoke **24/24 SUCCESS**.
 - Database companion and RLS/pgTAP remain **SKIPPED / NOT RUN**. No live database, synthetic QA data, secrets, Vercel settings, deployment, billing or DNS changes were made.
 - Remaining independent review is required before PR merge; the three long-lived branches remain unprotected.
+
+
+## 2027-01-02 — Semantic icon audit and QA-homepage removal PRs
+
+- Audited EAH icon usage by context. PR [#228](https://github.com/NExB7R/EAH/pull/228) adds the admin shield badge, restores coherent semantic icons for AI, categories, account states, announcements, primary branches, business settings, trust, order metrics and similar activities, and records the iconography contract in `docs/DESIGN_SYSTEM.md`.
+- Retained `CrownGoldIcon` only for featured/paid/subscription/loyalty meanings within the touched surfaces. The EAH AI launcher in both the floating widget and mobile navigation now uses `SparklesIcon`.
+- Exact-head CI exposed missing imports and a malformed follow-up import; both defects were corrected. Latest icon branch head: `cc1e74b0207f36f45e2578c04d5c102672d577cc`. No workflow result was returned for that latest SHA at the final check; do not treat earlier checks as final verification.
+- The supplied QA URL maps to a Vercel READY deployment from `brand/1230-223345` at SHA `17107cb563154a61636b2654ad9c471388bc162b`. That branch is 98 commits ahead and 16 behind `develop`, so it was not merged or rewritten.
+- PR [#229](https://github.com/NExB7R/EAH/pull/229) is a narrow three-path correction targeting only `brand/1230-223345`: it removes the "نفسك في إيه دلوقتي؟" `HomeWishes` component/styles and routes an empty directory through the existing `HomeDirectoryEmpty` state. The canonical `develop` branch already lacks `HomeWishes`.
+- No PR was merged; no Preview/Production deployment, database/Auth/Storage operation, secret, provider setting, billing, domain or DNS change was made. Visual QA on a newly built Preview remains pending; the deployed QA alias still points to the previously recorded SHA until a separately approved deployment/update.
