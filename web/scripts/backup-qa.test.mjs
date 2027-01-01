@@ -9,10 +9,12 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import {
   createQaBackup,
+  EAH_QA_DEFAULT_BACKUP_ROOT,
   EAH_QA_POSTGRES_MAJOR_VERSION,
   EAH_QA_PROJECT_REF,
   getQaProjectRefFromDatabaseUrl,
@@ -20,6 +22,14 @@ import {
 
 const directUrl = `postgresql://postgres:qa-password@db.${EAH_QA_PROJECT_REF}.supabase.co:5432/postgres?sslmode=require`
 const poolerUrl = `postgresql://postgres.${EAH_QA_PROJECT_REF}:qa-password@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require`
+
+const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+test('defaults QA backups to a private repository workspace excluded from Git', () => {
+  assert.equal(EAH_QA_DEFAULT_BACKUP_ROOT, join(webDirectory, '.eah-qa-backups'))
+  const gitignore = readFileSync(resolve(webDirectory, '../.gitignore'), 'utf8')
+  assert.ok(gitignore.split(/\\r?\\n/).includes('/web/.eah-qa-backups/'))
+})
 
 test('accepts only the isolated QA direct endpoint and Session Pooler', () => {
   assert.equal(getQaProjectRefFromDatabaseUrl(directUrl), EAH_QA_PROJECT_REF)
