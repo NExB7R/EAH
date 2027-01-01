@@ -72,7 +72,26 @@ export async function POST(request: Request) {
     )
   }
 
-  const raw = await request.json().catch(() => null)
+  const rawBody = await request.text().catch(() => null)
+  if (rawBody === null) {
+    return NextResponse.json(
+      { ok: false, error: 'تعذر قراءة الطلب' },
+      { status: 400, headers: responseHeaders },
+    )
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > 4096) {
+    return NextResponse.json(
+      { ok: false, error: 'حجم الطلب أكبر من المسموح' },
+      { status: 413, headers: responseHeaders },
+    )
+  }
+  const raw = (() => {
+    try {
+      return JSON.parse(rawBody) as unknown
+    } catch {
+      return null
+    }
+  })()
   const parsed = requestSchema.safeParse(raw)
   if (!parsed.success) {
     return NextResponse.json(
