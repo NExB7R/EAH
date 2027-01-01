@@ -1,68 +1,99 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowLeftIcon, MapPinIcon, SearchIcon, SparklesIcon, StoreIcon, TagIcon } from '@/components/icons'
+import {
+  ArrowLeftIcon,
+  CheckCircleIcon,
+  CrownGoldIcon,
+  MapPinIcon,
+  MicIcon,
+  SearchIcon,
+  StoreIcon,
+  TagIcon,
+} from '@/components/icons'
 import styles from './home-hero-messages.module.css'
 
-const ROTATION_INTERVAL = 5600
+const ROTATION_INTERVAL = 5200
 
-// Temporary copy: keep all hero messages in one place for easy owner-led editing.
+// Story copy is intentionally centralized so the owner can refine the script without redesigning the component.
 const SCENES = [
   {
-    id: 'discover',
-    label: 'اكتشاف',
-    headline: 'بتدور على حاجة؟',
-    accent: 'نوّرنا على طلبك!',
-    description: 'اكتشف الأنشطة والخدمات اللي حواليك وابدأ من مكان واحد.',
-    Icon: SearchIcon,
-  },
-  {
-    id: 'categories',
-    label: 'اختياراتك',
-    headline: 'مطاعم وصيدليات وخدمات...',
-    accent: 'اختار اللي يناسبك!',
-    description: 'ابدأ من التصنيف اللي يهمك واستكشف الأنشطة الموجودة فيه.',
-    Icon: SparklesIcon,
-  },
-  {
-    id: 'details',
-    label: 'تفاصيل أكتر',
-    headline: 'قبل ما تتحرك...',
-    accent: 'خد فكرة الأول!',
-    description: 'شوف صور النشاط وتفاصيله واعرف بيقدم إيه قبل ما تختار.',
-    Icon: StoreIcon,
-  },
-  {
-    id: 'location',
-    label: 'الموقع',
-    headline: 'عايز تعرف المكان فين؟',
-    accent: 'شوفه على الخريطة!',
-    description: 'اتعرّف على عنوان النشاط وموقعه قبل ما تروح.',
+    id: 'beginning',
+    label: 'الفصل الأول · البداية',
+    headline: 'من قلب شبين القناطر...',
+    accent: 'بدأت الحكاية.',
+    description: 'EAH دليل محلي بيقرّب لك الأنشطة والخدمات اللي حواليك، ويجمعها في مكان واحد.',
     Icon: MapPinIcon,
   },
   {
-    id: 'offers',
-    label: 'الجديد والعروض',
-    headline: 'بتحب اللقطة الحلوة؟',
-    accent: 'تابع الجديد!',
-    description: 'اكتشف العروض والأنشطة الجديدة اللي بتظهر في منطقتك.',
-    Icon: TagIcon,
+    id: 'search',
+    label: 'اكتشف بطريقتك',
+    headline: 'اكتب اللي في بالك...',
+    accent: 'أو قوله بصوتك.',
+    description: 'بحث ذكي وبحث صوتي يساعدوك توصل للأنشطة والخدمات اللي بتدور عليها من غير لفّ كتير.',
+    Icon: SearchIcon,
+    SecondaryIcon: MicIcon,
+  },
+  {
+    id: 'assistant',
+    label: 'مش لازم تدور لوحدك',
+    headline: 'محتار تبدأ منين؟',
+    accent: 'اسأل EAH AI.',
+    description: 'مساعدك الذكي يساعدك تكتشف الأنشطة والعروض والترند، وتسأل عن اللي يهمك.',
+    Icon: CrownGoldIcon,
+  },
+  {
+    id: 'details',
+    label: 'اختار على بيّنة',
+    headline: 'لقيت حاجة عجبتك؟',
+    accent: 'اعرفها من كل ناحية.',
+    description: 'شوف تفاصيل النشاط وصوره وموقعه ووسائل التواصل المتاحة قبل ما تختار.',
+    Icon: StoreIcon,
   },
   {
     id: 'owners',
-    label: 'لأصحاب الأنشطة',
-    headline: 'صاحب نشاط؟',
-    accent: 'نوّر للناس على شغلك!',
-    description: 'عرّف أهل منطقتك بنشاطك والخدمات اللي بتقدمها.',
+    label: 'وصاحب النشاط؟',
+    headline: 'مكانك في الحكاية...',
+    accent: 'خلّي الناس تعرفك.',
+    description: 'اعرض نشاطك وخدماتك وعروضك، وتابع شغلك من مساحة مخصصة لصاحب النشاط.',
     Icon: StoreIcon,
+  },
+  {
+    id: 'free',
+    label: 'البداية من غير تكلفة',
+    headline: 'التسجيل مجاني...',
+    accent: 'ومفيش عمولة على الطلبات.',
+    description: 'الباقة الأساسية مجانية، والباقات الإضافية اختيارية حسب احتياج نشاطك.',
+    Icon: CheckCircleIcon,
+  },
+  {
+    id: 'finale',
+    label: 'الفصل الأخير · البداية الجديدة',
+    headline: 'من أول ما تدور...',
+    accent: 'لحد ما تلاقي اللي يناسبك.',
+    description: 'ابدأ من البحث اللي تحت، واكتشف منطقتك بشكل جديد. حكاية EAH لسه بتبدأ.',
+    Icon: TagIcon,
   },
 ] as const
 
-export default function HomeHeroMessages() {
+const SCENES_WITHOUT_ASSISTANT = SCENES.filter((scene) => scene.id !== 'assistant')
+
+type Props = {
+  assistantEnabled?: boolean
+}
+
+export default function HomeHeroMessages({ assistantEnabled = true }: Props) {
+  const scenes = assistantEnabled ? SCENES : SCENES_WITHOUT_ASSISTANT
   const [activeIndex, setActiveIndex] = useState(0)
   const [isEngaged, setIsEngaged] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const safeIndex = Math.min(activeIndex, scenes.length - 1)
+  const scene = scenes[safeIndex]
+  const SceneIcon = scene.Icon
+  const SecondarySceneIcon = 'SecondaryIcon' in scene ? scene.SecondaryIcon : undefined
+  const progress = (safeIndex + 1) / scenes.length
+  const replay = safeIndex === scenes.length - 1
 
   useEffect(() => {
     const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')
@@ -75,30 +106,29 @@ export default function HomeHeroMessages() {
     return () => query.removeEventListener?.('change', updatePreference)
   }, [])
 
-  // Run one short introduction, then stop. No endless carousel or perpetual hero motion.
   useEffect(() => {
-    if (isEngaged || isPaused || reducedMotion || activeIndex >= SCENES.length - 1) return
+    if (safeIndex !== activeIndex) setActiveIndex(safeIndex)
+  }, [activeIndex, safeIndex])
+
+  // Tell the story once, then stop. Never loop indefinitely or compete with reading.
+  useEffect(() => {
+    if (isEngaged || isPaused || reducedMotion || replay) return
 
     const timeout = window.setTimeout(() => {
-      setActiveIndex((current) => Math.min(current + 1, SCENES.length - 1))
+      setActiveIndex((current) => Math.min(current + 1, scenes.length - 1))
     }, ROTATION_INTERVAL)
 
     return () => window.clearTimeout(timeout)
-  }, [activeIndex, isEngaged, isPaused, reducedMotion])
+  }, [isEngaged, isPaused, reducedMotion, replay, safeIndex, scenes.length])
 
   const move = (direction: -1 | 1) => {
-    setActiveIndex((current) => Math.min(Math.max(current + direction, 0), SCENES.length - 1))
+    setActiveIndex((current) => Math.min(Math.max(current + direction, 0), scenes.length - 1))
   }
-
-  const replay = activeIndex === SCENES.length - 1
-  const scene = SCENES[activeIndex]
-  const SceneIcon = scene.Icon
-  const progress = (activeIndex + 1) / SCENES.length
 
   return (
     <section
       className={styles.showcase}
-      aria-label="مميزات EAH"
+      aria-label="حكاية EAH"
       onPointerEnter={() => setIsEngaged(true)}
       onPointerLeave={() => setIsEngaged(false)}
       onFocusCapture={() => setIsEngaged(true)}
@@ -128,15 +158,23 @@ export default function HomeHeroMessages() {
           <span className={styles.artIcon}>
             <SceneIcon size={31} />
           </span>
-          <span className={styles.artIndex}>{String(activeIndex + 1).padStart(2, '0')}</span>
+          {SecondarySceneIcon && (
+            <span className={styles.artSecondaryIcon}>
+              <SecondarySceneIcon size={15} />
+            </span>
+          )}
+          <span className={styles.artIndex}>{String(safeIndex + 1).padStart(2, '0')}</span>
         </div>
       </div>
 
       <div className={styles.controls}>
         <div className={styles.progressGroup}>
-          <span className={styles.progressCount} aria-label={`الميزة ${activeIndex + 1} من ${SCENES.length}`}>
-            {String(activeIndex + 1).padStart(2, '0')}
-            <span aria-hidden="true"> / {String(SCENES.length).padStart(2, '0')}</span>
+          <span
+            className={styles.progressCount}
+            aria-label={`الفصل ${safeIndex + 1} من ${scenes.length}`}
+          >
+            {String(safeIndex + 1).padStart(2, '0')}
+            <span aria-hidden="true"> / {String(scenes.length).padStart(2, '0')}</span>
           </span>
           <span className={styles.progressTrack} aria-hidden="true">
             <span className={styles.progressFill} style={{ transform: `scaleX(${progress})` }} />
@@ -147,10 +185,10 @@ export default function HomeHeroMessages() {
           <button
             className={styles.controlButton}
             type="button"
-            aria-label="الميزة السابقة"
-            title="الميزة السابقة"
+            aria-label="المشهد السابق"
+            title="المشهد السابق"
             onClick={() => move(-1)}
-            disabled={activeIndex === 0}
+            disabled={safeIndex === 0}
           >
             <ArrowLeftIcon size={17} />
           </button>
@@ -159,9 +197,9 @@ export default function HomeHeroMessages() {
             <button
               className={styles.pauseButton}
               type="button"
-              aria-label={replay ? 'إعادة عرض المميزات' : isPaused ? 'استئناف عرض المميزات' : 'إيقاف عرض المميزات'}
+              aria-label={replay ? 'إعادة الحكاية' : isPaused ? 'استكمال الحكاية' : 'إيقاف الحكاية'}
               aria-pressed={isPaused}
-              title={replay ? 'إعادة العرض' : isPaused ? 'استئناف العرض' : 'إيقاف العرض'}
+              title={replay ? 'إعادة الحكاية' : isPaused ? 'استكمال الحكاية' : 'إيقاف الحكاية'}
               onClick={() => {
                 if (replay) {
                   setActiveIndex(0)
@@ -185,10 +223,10 @@ export default function HomeHeroMessages() {
           <button
             className={styles.controlButton}
             type="button"
-            aria-label="الميزة التالية"
-            title="الميزة التالية"
+            aria-label="المشهد التالي"
+            title="المشهد التالي"
             onClick={() => move(1)}
-            disabled={activeIndex === SCENES.length - 1}
+            disabled={safeIndex === scenes.length - 1}
           >
             <ArrowLeftIcon size={17} className={styles.nextArrow} />
           </button>
