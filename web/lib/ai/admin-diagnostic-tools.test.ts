@@ -41,7 +41,13 @@ describe('allowlisted admin diagnostic tools', () => {
       warnCount: 1,
       errCount: 0,
       checks: [
-        { id: 'db', label: 'اتصال قاعدة البيانات', status: 'ok', message: 'متصل', details: 'private detail' },
+        {
+          id: 'db',
+          label: 'اتصال قاعدة البيانات',
+          status: 'ok',
+          message: 'متصل',
+          details: 'private detail',
+        },
         {
           id: 'storage',
           label: 'فحص التخزين',
@@ -60,7 +66,9 @@ describe('allowlisted admin diagnostic tools', () => {
       'get_recent_incidents',
     ])
     expect(MAX_ADMIN_DIAGNOSTIC_TOOL_CALLS).toBe(3)
-    expect(JSON.stringify(ADMIN_DIAGNOSTIC_TOOLS)).not.toMatch(/sql|delete|update|insert|execute query/i)
+    expect(JSON.stringify(ADMIN_DIAGNOSTIC_TOOLS)).not.toMatch(
+      /sql|delete|update|insert|execute query/i,
+    )
   })
 
   it('returns a bounded, sanitized health snapshot', async () => {
@@ -112,17 +120,19 @@ describe('allowlisted admin diagnostic tools', () => {
   it('returns recent incidents without IDs, paths, users or raw metadata', async () => {
     getErrorsWithFiltersMock.mockResolvedValueOnce({
       available: true,
-      items: [{
-        id: '11111111-1111-4111-8111-111111111111',
-        severity: 'high',
-        source: 'api',
-        path: '/admin/private',
-        message: 'token=private-token phone=+201012345678 email=admin@example.invalid',
-        user_id: '22222222-2222-4222-8222-222222222222',
-        metadata: { api_key: 'secret' },
-        resolved_at: null,
-        created_at: '2026-12-31T09:00:00.000Z',
-      }],
+      items: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          severity: 'high',
+          source: 'api',
+          path: '/admin/private',
+          message: 'token=private-token phone=+201012345678 email=admin@example.invalid',
+          user_id: '22222222-2222-4222-8222-222222222222',
+          metadata: { api_key: 'secret' },
+          resolved_at: null,
+          created_at: '2026-12-31T09:00:00.000Z',
+        },
+      ],
     })
 
     const result = await executeAdminDiagnosticTool('get_recent_incidents', '{"limit":2}')
@@ -148,10 +158,16 @@ describe('allowlisted admin diagnostic tools', () => {
   })
 
   it('rejects unknown tools, malformed JSON, extra arguments and excessive limits', async () => {
-    await expect(executeAdminDiagnosticTool('run_sql', '{"sql":"select 1"}')).rejects.toThrow(/Unsupported/)
+    await expect(executeAdminDiagnosticTool('run_sql', '{"sql":"select 1"}')).rejects.toThrow(
+      /Unsupported/,
+    )
     await expect(executeAdminDiagnosticTool('get_error_metrics', '{')).rejects.toThrow(/valid JSON/)
-    await expect(executeAdminDiagnosticTool('get_error_metrics', '{"table":"profiles"}')).rejects.toThrow()
-    await expect(executeAdminDiagnosticTool('get_recent_incidents', '{"limit":50}')).rejects.toThrow()
+    await expect(
+      executeAdminDiagnosticTool('get_error_metrics', '{"table":"profiles"}'),
+    ).rejects.toThrow()
+    await expect(
+      executeAdminDiagnosticTool('get_recent_incidents', '{"limit":50}'),
+    ).rejects.toThrow()
     expect(getHealthSummaryMock).not.toHaveBeenCalled()
     expect(getErrorsWithFiltersMock).not.toHaveBeenCalled()
   })
