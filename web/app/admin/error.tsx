@@ -14,7 +14,7 @@ export default function Error({
       error={error}
       reset={reset}
       homeHref="/admin"
-      homeLabel="لوحة الأدمن"
+      homeLabel="لوحة الإدارة"
     />
   )
 }
