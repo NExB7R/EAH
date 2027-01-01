@@ -25,6 +25,10 @@ Production يحتوي بالفعل مستخدمين وبيانات تشغيلي�
 - [ ] مراجعة وتصحيح Default ACL على هدف QA معزول، ثم إثبات الصلاحيات الفعلية ووراثتها، بما يشمل schema/table/sequence/function ACLs.
 - [ ] تشغيل اختبارات RLS/pgTAP المعتمدة على هدف PostgreSQL 17 مؤقت ومعزول، وتغطية `anon` و`authenticated` و`service_role` ورحلات الملكية والإدارة. أي `SKIPPED` أو `NOT RUN` ليست `PASS`.
 - [ ] مراجعة دوال SECURITY DEFINER و`search_path` وEXECUTE grants ودلالات كل RPC مع مستدعيه؛ لا تسحب صلاحيات جماعيًا بناءً على Advisor warnings.
+- [ ] إنشاء مصفوفة تحقق قابلة للتتبع تربط ضوابط التطبيق المناسبة بـOWASP ASVS v5.0.0، وتوثّق ما ينطبق وما لا ينطبق على EAH؛ هذا معيار تحقق هندسي وليس ادعاء شهادة امتثال.
+- [ ] ربط الحوكمة وإدارة الأصول والحماية والكشف والاستجابة والتعافي بدورة NIST CSF 2.0 المناسبة لحجم التشغيل، دون تحويل الإطار إلى بيروقراطية أو الادعاء بوجود اعتماد رسمي.
+
+**مراجع المعايير:** [OWASP ASVS 5.0.0](https://asvs.owasp.org/)، [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/)، [Google Core Web Vitals](https://web.dev/articles/vitals)، [NIST CSF 2.0](https://www.nist.gov/cyberframework).
 - [ ] مقارنة وترتيب هجرات Production المفقودة أو المنحرفة، ثم إعداد خطة ترقية منفصلة لكل تغيير مع rollback وفحوص بعد التطبيق. لا تُنفّذها أثناء هذه البوابة.
 - [ ] استكمال مراجعة Auth: leaked-password protection، MFA/TOTP، rate limits، استرداد الحساب والجلسات وخصوصية أرقام الهواتف.
 - [ ] إثبات الاستعادة من نسخ مشفرة: Database ثم Auth/Storage metadata وStorage object bytes وإعدادات الخدمات، مع RTO/RPO موثقين وخطوات تراجع مجربة.
