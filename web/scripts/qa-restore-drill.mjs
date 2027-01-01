@@ -1,15 +1,19 @@
 import { createHash } from 'node:crypto'
-import { appendFileSync, chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import {
+  appendFileSync,
+  chmodSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
-import {
-  createQaBackup,
-  EAH_QA_POSTGRES_MAJOR_VERSION,
-  EAH_QA_PROJECT_REF,
-} from './backup-qa.mjs'
+import { createQaBackup, EAH_QA_POSTGRES_MAJOR_VERSION, EAH_QA_PROJECT_REF } from './backup-qa.mjs'
 
 const webDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REQUIRED_TARGET = {
@@ -19,7 +23,10 @@ const REQUIRED_TARGET = {
   database: 'eah_restore',
 }
 
-export function validateRestoreWorkspacePath(rawPath, allowedRoots = [tmpdir(), process.env.RUNNER_TEMP].filter(Boolean)) {
+export function validateRestoreWorkspacePath(
+  rawPath,
+  allowedRoots = [tmpdir(), process.env.RUNNER_TEMP].filter(Boolean),
+) {
   if (typeof rawPath !== 'string' || rawPath.trim() === '') {
     throw new Error('The restore workspace path is required.')
   }
@@ -27,15 +34,19 @@ export function validateRestoreWorkspacePath(rawPath, allowedRoots = [tmpdir(), 
   const workspace = resolve(rawPath)
   const isOwnedTempChild = allowedRoots.some((rootPath) => {
     const relativePath = relative(resolve(rootPath), workspace)
-    return relativePath !== ''
-      && !relativePath.startsWith('..' + sep)
-      && relativePath !== '..'
-      && !relativePath.includes(sep)
-      && /^eah-qa-restore-drill(?:-[A-Za-z0-9_-]+)?$/.test(relativePath)
+    return (
+      relativePath !== '' &&
+      !relativePath.startsWith('..' + sep) &&
+      relativePath !== '..' &&
+      !relativePath.includes(sep) &&
+      /^eah-qa-restore-drill(?:-[A-Za-z0-9_-]+)?$/.test(relativePath)
+    )
   })
 
   if (!isOwnedTempChild) {
-    throw new Error('Refusing to own or delete a restore workspace outside the dedicated temporary drill directory.')
+    throw new Error(
+      'Refusing to own or delete a restore workspace outside the dedicated temporary drill directory.',
+    )
   }
 
   return workspace
@@ -53,29 +64,39 @@ export function validateEphemeralTargetUrl(rawUrl) {
     throw new Error('The ephemeral PostgreSQL target URL is invalid.')
   }
 
-  if (!['postgres:', 'postgresql:'].includes(parsed.protocol)
-    || parsed.hostname !== REQUIRED_TARGET.hostname
-    || parsed.port !== REQUIRED_TARGET.port
-    || decodeURIComponent(parsed.username) !== REQUIRED_TARGET.username
-    || parsed.pathname !== '/' + REQUIRED_TARGET.database
-    || parsed.searchParams.get('sslmode') !== 'disable'
-    || [...parsed.searchParams.keys()].length !== 1
-    || parsed.hash) {
-    throw new Error('Refusing restore: target must be the fixed loopback-only eah_restore database on port 5432.')
+  if (
+    !['postgres:', 'postgresql:'].includes(parsed.protocol) ||
+    parsed.hostname !== REQUIRED_TARGET.hostname ||
+    parsed.port !== REQUIRED_TARGET.port ||
+    decodeURIComponent(parsed.username) !== REQUIRED_TARGET.username ||
+    parsed.pathname !== '/' + REQUIRED_TARGET.database ||
+    parsed.searchParams.get('sslmode') !== 'disable' ||
+    [...parsed.searchParams.keys()].length !== 1 ||
+    parsed.hash
+  ) {
+    throw new Error(
+      'Refusing restore: target must be the fixed loopback-only eah_restore database on port 5432.',
+    )
   }
 
   if (parsed.password !== 'restore-only-local') {
-    throw new Error('Refusing restore: the ephemeral target password does not match the fixed disposable container.')
+    throw new Error(
+      'Refusing restore: the ephemeral target password does not match the fixed disposable container.',
+    )
   }
 
   return parsed
 }
 
 export function getSchemaOnlyExportFiles(files) {
-  if (!Array.isArray(files) || files.length !== 1
-    || files[0]?.name !== 'schema.sql'
-    || !Number.isInteger(files[0]?.bytes) || files[0].bytes < 1
-    || !/^[a-f0-9]{64}$/.test(files[0]?.sha256 ?? '')) {
+  if (
+    !Array.isArray(files) ||
+    files.length !== 1 ||
+    files[0]?.name !== 'schema.sql' ||
+    !Number.isInteger(files[0]?.bytes) ||
+    files[0].bytes < 1 ||
+    !/^[a-f0-9]{64}$/.test(files[0]?.sha256 ?? '')
+  ) {
     throw new Error('The QA export must contain only one non-empty, checksummed schema.sql file.')
   }
   return files
@@ -97,12 +118,20 @@ function normalizeExtensionRows(extensions) {
   }
 
   return extensions.map((extension) => {
-    if (!Array.isArray(extension) || extension.length !== 4
-      || typeof extension[0] !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(extension[0])
-      || typeof extension[1] !== 'string' || extension[1].trim() === ''
-      || typeof extension[2] !== 'string' || extension[2].trim() === ''
-      || !['postgres', 'supabase_admin'].includes(extension[3])) {
-      throw new Error('An extension inventory row is invalid; refusing to prepare the restore target.')
+    if (
+      !Array.isArray(extension) ||
+      extension.length !== 4 ||
+      typeof extension[0] !== 'string' ||
+      !/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(extension[0]) ||
+      typeof extension[1] !== 'string' ||
+      extension[1].trim() === '' ||
+      typeof extension[2] !== 'string' ||
+      extension[2].trim() === '' ||
+      !['postgres', 'supabase_admin'].includes(extension[3])
+    ) {
+      throw new Error(
+        'An extension inventory row is invalid; refusing to prepare the restore target.',
+      )
     }
     return [extension[0], extension[1], extension[2], extension[3]]
   })
@@ -126,15 +155,21 @@ const PLATFORM_RESERVED_ROLES = new Set([
 ])
 
 export function getUnsupportedDatabaseRoles(roleNames) {
-  if (!Array.isArray(roleNames) || roleNames.some((name) => typeof name !== 'string' || name.trim() === '')) {
+  if (
+    !Array.isArray(roleNames) ||
+    roleNames.some((name) => typeof name !== 'string' || name.trim() === '')
+  ) {
     throw new Error('The source database role inventory is invalid.')
   }
 
   return [...new Set(roleNames)]
-    .filter((name) => !PLATFORM_RESERVED_ROLES.has(name)
-      && !name.startsWith('pg_')
-      && !name.startsWith('supabase_')
-      && !name.startsWith('pgsodium_'))
+    .filter(
+      (name) =>
+        !PLATFORM_RESERVED_ROLES.has(name) &&
+        !name.startsWith('pg_') &&
+        !name.startsWith('supabase_') &&
+        !name.startsWith('pgsodium_'),
+    )
     .sort()
 }
 
@@ -156,26 +191,27 @@ function assertNoUnsupportedDatabaseRoles(rawUrl) {
   try {
     roles = JSON.parse(String(result.stdout || '').trim())
   } catch {
-    throw new Error('The source database role inventory is invalid; refusing a schema-only restore without role definitions.')
+    throw new Error(
+      'The source database role inventory is invalid; refusing a schema-only restore without role definitions.',
+    )
   }
   const unsupported = getUnsupportedDatabaseRoles(roles)
   if (unsupported.length > 0) {
     throw new Error(
       'The source schema references non-platform database roles that are not exported by this drill: ' +
-      unsupported.join(', ') + '. Refusing to restore ACLs without their role definitions.',
+        unsupported.join(', ') +
+        '. Refusing to restore ACLs without their role definitions.',
     )
   }
 }
 
 export function isVaultDependencyFree(counts) {
-  const keys = [
-    'routines',
-    'views',
-    'policies',
-    'triggers',
-  ]
-  if (!counts || typeof counts !== 'object'
-    || keys.some((key) => !Number.isInteger(counts[key]) || counts[key] < 0)) {
+  const keys = ['routines', 'views', 'policies', 'triggers']
+  if (
+    !counts ||
+    typeof counts !== 'object' ||
+    keys.some((key) => !Number.isInteger(counts[key]) || counts[key] < 0)
+  ) {
     throw new Error('The Vault dependency inventory is invalid.')
   }
   return keys.every((key) => counts[key] === 0)
@@ -196,8 +232,11 @@ const UNSUPPORTED_CATALOG_FEATURES = [
 ]
 
 export function getUnsupportedCatalogFeatures(counts) {
-  if (!counts || typeof counts !== 'object'
-    || UNSUPPORTED_CATALOG_FEATURES.some((key) => !Number.isInteger(counts[key]) || counts[key] < 0)) {
+  if (
+    !counts ||
+    typeof counts !== 'object' ||
+    UNSUPPORTED_CATALOG_FEATURES.some((key) => !Number.isInteger(counts[key]) || counts[key] < 0)
+  ) {
     throw new Error('The catalog feature inventory is invalid.')
   }
   return UNSUPPORTED_CATALOG_FEATURES.filter((key) => counts[key] > 0)
@@ -274,13 +313,16 @@ function assertSupportedCatalogFeatures(rawUrl) {
   try {
     counts = JSON.parse(String(result.stdout || '').trim())
   } catch {
-    throw new Error('The unsupported catalog feature inventory is invalid; refusing schema-only restore.')
+    throw new Error(
+      'The unsupported catalog feature inventory is invalid; refusing schema-only restore.',
+    )
   }
   const unsupported = getUnsupportedCatalogFeatures(counts)
   if (unsupported.length > 0) {
     throw new Error(
       'The QA application schema contains catalog features not represented by this restore comparison: ' +
-      unsupported.join(', ') + '. Refusing an incomplete schema parity result.',
+        unsupported.join(', ') +
+        '. Refusing an incomplete schema parity result.',
     )
   }
 }
@@ -325,12 +367,14 @@ function assertNoVaultDependencies(rawUrl) {
   try {
     counts = JSON.parse(String(result.stdout || '').trim())
   } catch {
-    throw new Error('The excluded Vault dependency inventory is invalid; refusing schema-only restore.')
+    throw new Error(
+      'The excluded Vault dependency inventory is invalid; refusing schema-only restore.',
+    )
   }
   if (!isVaultDependencyFree(counts)) {
     throw new Error(
       'The QA application schema references the excluded Vault platform schema. ' +
-      'This schema-only drill does not provision Vault or copy Vault secrets; refusing an incomplete restore.',
+        'This schema-only drill does not provision Vault or copy Vault secrets; refusing an incomplete restore.',
     )
   }
 }
@@ -338,25 +382,45 @@ function assertNoVaultDependencies(rawUrl) {
 export function getExtensionPreparationStatements(sourceExtensions, targetExtensions) {
   const source = getComparableExtensionSnapshot(sourceExtensions)
   const target = getComparableExtensionSnapshot(targetExtensions)
-  const targetByName = new Map(target.map(([name, version, schema, owner]) => [name, { version, schema, owner }]))
+  const targetByName = new Map(
+    target.map(([name, version, schema, owner]) => [name, { version, schema, owner }]),
+  )
   const statements = []
 
   for (const [name, version, schema, owner] of source) {
     if (schema !== 'extensions') {
       throw new Error(
-        'The QA schema uses extension "' + name + '" in the unsupported schema "' + schema + '"; refusing to guess its platform setup.',
+        'The QA schema uses extension "' +
+          name +
+          '" in the unsupported schema "' +
+          schema +
+          '"; refusing to guess its platform setup.',
       )
     }
 
     const installed = targetByName.get(name)
     if (installed) {
-      if (installed.version !== version || installed.schema !== schema || installed.owner !== owner) {
+      if (
+        installed.version !== version ||
+        installed.schema !== schema ||
+        installed.owner !== owner
+      ) {
         throw new Error(
-          'The disposable image has extension "' + name + '" at ' +
-          installed.version + ' in schema "' + installed.schema +
-          ' owned by "' + installed.owner + '" but QA requires ' + version +
-          ' in schema "' + schema + '" owned by "' + owner +
-          '". Refusing extension version, relocation or ownership drift.',
+          'The disposable image has extension "' +
+            name +
+            '" at ' +
+            installed.version +
+            ' in schema "' +
+            installed.schema +
+            ' owned by "' +
+            installed.owner +
+            '" but QA requires ' +
+            version +
+            ' in schema "' +
+            schema +
+            '" owned by "' +
+            owner +
+            '". Refusing extension version, relocation or ownership drift.',
         )
       }
       continue
@@ -364,9 +428,12 @@ export function getExtensionPreparationStatements(sourceExtensions, targetExtens
 
     statements.push('SET ROLE ' + quoteSqlIdentifier(owner))
     statements.push(
-      'CREATE EXTENSION IF NOT EXISTS ' + quoteSqlIdentifier(name) +
-      ' WITH SCHEMA ' + quoteSqlIdentifier(schema) +
-      ' VERSION ' + quoteSqlLiteral(version),
+      'CREATE EXTENSION IF NOT EXISTS ' +
+        quoteSqlIdentifier(name) +
+        ' WITH SCHEMA ' +
+        quoteSqlIdentifier(schema) +
+        ' VERSION ' +
+        quoteSqlLiteral(version),
     )
     statements.push('RESET ROLE')
   }
@@ -376,7 +443,12 @@ export function getExtensionPreparationStatements(sourceExtensions, targetExtens
 
 function verifySchemaExportFile(file, schemaPath) {
   const stat = lstatSync(schemaPath)
-  if (!stat.isFile() || stat.isSymbolicLink() || stat.size !== file.bytes || (stat.mode & 0o077) !== 0) {
+  if (
+    !stat.isFile() ||
+    stat.isSymbolicLink() ||
+    stat.size !== file.bytes ||
+    (stat.mode & 0o077) !== 0
+  ) {
     throw new Error('The schema export file changed or is not private; refusing to restore it.')
   }
   const digest = createHash('sha256').update(readFileSync(schemaPath)).digest('hex')
@@ -421,7 +493,9 @@ export function compareCatalogSnapshots(source, restored) {
     'publications',
     'event_triggers',
   ]
-  const differences = keys.filter((key) => JSON.stringify(source[key] ?? []) !== JSON.stringify(restored[key] ?? []))
+  const differences = keys.filter(
+    (key) => JSON.stringify(source[key] ?? []) !== JSON.stringify(restored[key] ?? []),
+  )
   if (
     JSON.stringify(getComparableExtensionSnapshot(source.extensions ?? [])) !==
     JSON.stringify(getComparableExtensionSnapshot(restored.extensions ?? []))
@@ -833,18 +907,16 @@ function redact(raw, rawUrl) {
 }
 
 function runPsql(rawUrl, args, { encoding = 'utf8', maxBuffer = 32 * 1024 * 1024 } = {}) {
-  const result = spawnSync('psql', [
-    '--no-psqlrc',
-    '--set=ON_ERROR_STOP=1',
-    '--dbname',
-    rawUrl,
-    ...args,
-  ], {
-    cwd: webDirectory,
-    encoding,
-    maxBuffer,
-    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
-  })
+  const result = spawnSync(
+    'psql',
+    ['--no-psqlrc', '--set=ON_ERROR_STOP=1', '--dbname', rawUrl, ...args],
+    {
+      cwd: webDirectory,
+      encoding,
+      maxBuffer,
+      env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
+    },
+  )
 
   if (result.error) {
     throw new Error('Could not start the PostgreSQL client. Install the PostgreSQL client package.')
@@ -856,7 +928,12 @@ function runPsql(rawUrl, args, { encoding = 'utf8', maxBuffer = 32 * 1024 * 1024
 }
 
 function readServerMajor(rawUrl) {
-  const result = runPsql(rawUrl, ['--tuples-only', '--no-align', '--command', 'SHOW server_version_num;'])
+  const result = runPsql(rawUrl, [
+    '--tuples-only',
+    '--no-align',
+    '--command',
+    'SHOW server_version_num;',
+  ])
   const version = Number.parseInt(String(result.stdout || '').trim(), 10)
   if (!Number.isInteger(version) || version < 10000) {
     throw new Error('PostgreSQL returned an invalid server_version_num.')
@@ -869,12 +946,35 @@ function readCatalogSnapshot(rawUrl) {
   try {
     const parsed = JSON.parse(String(result.stdout || '').trim())
     const required = [
-      'object_owners', 'relations', 'columns', 'types', 'enum_labels', 'constraints', 'indexes',
-      'views', 'policies', 'routines', 'aggregates', 'triggers', 'sequences', 'extensions',
-      'sequence_ownership', 'relation_acls', 'column_acls', 'type_acls', 'function_acls', 'schema_acls', 'default_acls', 'publications', 'event_triggers',
+      'object_owners',
+      'relations',
+      'columns',
+      'types',
+      'enum_labels',
+      'constraints',
+      'indexes',
+      'views',
+      'policies',
+      'routines',
+      'aggregates',
+      'triggers',
+      'sequences',
+      'extensions',
+      'sequence_ownership',
+      'relation_acls',
+      'column_acls',
+      'type_acls',
+      'function_acls',
+      'schema_acls',
+      'default_acls',
+      'publications',
+      'event_triggers',
     ]
-    if (!parsed || typeof parsed !== 'object'
-      || required.some((key) => !Array.isArray(parsed[key]))) {
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      required.some((key) => !Array.isArray(parsed[key]))
+    ) {
       throw new Error('The catalog snapshot is missing required catalog inventories.')
     }
     return parsed
@@ -884,12 +984,14 @@ function readCatalogSnapshot(rawUrl) {
 }
 
 export function isSupabasePlatformBaseline(snapshot) {
-  return snapshot?.authUsersTable === true
-    && snapshot.authUidFunction === true
-    && snapshot.storageSchema === true
-    && snapshot.authUsersEmpty === true
-    && Array.isArray(snapshot.roles)
-    && ['anon', 'authenticated', 'service_role'].every((role) => snapshot.roles.includes(role))
+  return (
+    snapshot?.authUsersTable === true &&
+    snapshot.authUidFunction === true &&
+    snapshot.storageSchema === true &&
+    snapshot.authUsersEmpty === true &&
+    Array.isArray(snapshot.roles) &&
+    ['anon', 'authenticated', 'service_role'].every((role) => snapshot.roles.includes(role))
+  )
 }
 
 function assertSupabasePlatformBaseline(rawUrl) {
@@ -917,7 +1019,9 @@ function assertSupabasePlatformBaseline(rawUrl) {
     throw new Error('The disposable Supabase platform baseline returned an invalid catalog check.')
   }
   if (!isSupabasePlatformBaseline(snapshot)) {
-    throw new Error('The disposable target is missing the Supabase platform baseline or contains an Auth user; refusing schema restore.')
+    throw new Error(
+      'The disposable target is missing the Supabase platform baseline or contains an Auth user; refusing schema restore.',
+    )
   }
 }
 function assertPristineTarget(rawUrl) {
@@ -934,7 +1038,9 @@ function assertPristineTarget(rawUrl) {
   ])
   const count = Number.parseInt(String(result.stdout || '').trim(), 10)
   if (count !== 0) {
-    throw new Error('The ephemeral target is not pristine; refusing to restore over existing application relations.')
+    throw new Error(
+      'The ephemeral target is not pristine; refusing to restore over existing application relations.',
+    )
   }
 }
 
@@ -980,19 +1086,16 @@ function prepareTarget(rawUrl, schemaPath, sourceExtensions, targetExtensions) {
 }
 
 function applySchema(rawUrl, schemaPath) {
-  const result = spawnSync('psql', [
-    '--no-psqlrc',
-    '--set=ON_ERROR_STOP=1',
-    '--dbname',
-    rawUrl,
-    '--file',
-    schemaPath,
-  ], {
-    cwd: webDirectory,
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-    env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
-  })
+  const result = spawnSync(
+    'psql',
+    ['--no-psqlrc', '--set=ON_ERROR_STOP=1', '--dbname', rawUrl, '--file', schemaPath],
+    {
+      cwd: webDirectory,
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
+    },
+  )
 
   if (result.error) throw new Error('Could not start psql to restore the canonical QA schema.')
   if (result.status !== 0) {
@@ -1023,14 +1126,19 @@ export const QA_SECURITY_DRILL_TESTS = [
   'supabase/tests/public-table-acl-hardening.test.sql',
 ]
 
-export function validateQaSecurityDrillPlan(migrations = QA_SECURITY_DRILL_MIGRATIONS, tests = QA_SECURITY_DRILL_TESTS) {
+export function validateQaSecurityDrillPlan(
+  migrations = QA_SECURITY_DRILL_MIGRATIONS,
+  tests = QA_SECURITY_DRILL_TESTS,
+) {
   const matches = (actual, expected) =>
-    Array.isArray(actual)
-    && actual.length === expected.length
-    && actual.every((path, index) => path === expected[index])
+    Array.isArray(actual) &&
+    actual.length === expected.length &&
+    actual.every((path, index) => path === expected[index])
 
   if (!matches(migrations, QA_SECURITY_DRILL_MIGRATIONS)) {
-    throw new Error('The isolated QA drill accepts only the three reviewed, ordered security migrations.')
+    throw new Error(
+      'The isolated QA drill accepts only the three reviewed, ordered security migrations.',
+    )
   }
   if (!matches(tests, QA_SECURITY_DRILL_TESTS)) {
     throw new Error('The isolated QA drill accepts only the reviewed, read-only pgTAP test files.')
@@ -1066,18 +1174,27 @@ function assertApplicationTablesEmpty(rawUrl) {
 }
 
 function runApprovedSqlFiles(rawUrl, files, expectedFiles, kind) {
-  if (!Array.isArray(files) || files.length !== expectedFiles.length
-      || files.some((path, index) => path !== expectedFiles[index])) {
+  if (
+    !Array.isArray(files) ||
+    files.length !== expectedFiles.length ||
+    files.some((path, index) => path !== expectedFiles[index])
+  ) {
     throw new Error('The isolated QA drill received an unapproved ' + kind + ' inventory.')
   }
   for (const relativePath of files) {
     const absolutePath = resolve(webDirectory, relativePath)
     const stat = lstatSync(absolutePath)
     if (!stat.isFile() || stat.isSymbolicLink()) {
-      throw new Error('An approved ' + kind + ' file is missing or is not a regular file: ' + relativePath)
+      throw new Error(
+        'An approved ' + kind + ' file is missing or is not a regular file: ' + relativePath,
+      )
     }
-    process.stdout.write('Running on disposable target only: ' + relativePath + String.fromCharCode(10))
-    runPsql(rawUrl, ['--set=ON_ERROR_STOP=1', '--file', absolutePath], { maxBuffer: 8 * 1024 * 1024 })
+    process.stdout.write(
+      'Running on disposable target only: ' + relativePath + String.fromCharCode(10),
+    )
+    runPsql(rawUrl, ['--set=ON_ERROR_STOP=1', '--file', absolutePath], {
+      maxBuffer: 8 * 1024 * 1024,
+    })
   }
 }
 
@@ -1092,7 +1209,9 @@ function runApprovedPgTapTests(rawUrl, tests = QA_SECURITY_DRILL_TESTS) {
     const absolutePath = resolve(webDirectory, relativePath)
     const stat = lstatSync(absolutePath)
     if (!stat.isFile() || stat.isSymbolicLink()) {
-      throw new Error('An approved read-only pgTAP test is missing or is not a regular file: ' + relativePath)
+      throw new Error(
+        'An approved read-only pgTAP test is missing or is not a regular file: ' + relativePath,
+      )
     }
   }
   const result = spawnSync('supabase', ['test', 'db', ...tests, '--db-url', rawUrl], {
@@ -1101,9 +1220,12 @@ function runApprovedPgTapTests(rawUrl, tests = QA_SECURITY_DRILL_TESTS) {
     maxBuffer: 8 * 1024 * 1024,
     env: { ...process.env, PGCONNECT_TIMEOUT: '15' },
   })
-  if (result.error) throw new Error('Could not start the pinned Supabase CLI to run the isolated pgTAP suite.')
+  if (result.error)
+    throw new Error('Could not start the pinned Supabase CLI to run the isolated pgTAP suite.')
   if (result.status !== 0) {
-    throw new Error('The isolated pgTAP security suite failed: ' + redact(result.stderr || result.stdout, rawUrl))
+    throw new Error(
+      'The isolated pgTAP security suite failed: ' + redact(result.stderr || result.stdout, rawUrl),
+    )
   }
   if (result.stdout) process.stdout.write(result.stdout)
 }
@@ -1140,14 +1262,18 @@ export async function runQaEphemeralRestoreDrill({
       includeRoles: false,
       includeData: false,
     })
-    if (exportResult.projectRef !== EAH_QA_PROJECT_REF
-      || exportResult.manifest.postgres_major_version !== EAH_QA_POSTGRES_MAJOR_VERSION
-      || exportResult.manifest.roles_included !== false
-      || exportResult.manifest.data_included !== false
-      || exportResult.manifest.auth_schema_included !== false
-      || exportResult.manifest.storage_schema_included !== false
-      || exportResult.manifest.storage_object_bytes_included !== false) {
-      throw new Error('The QA schema-only export does not match the expected source and exclusion contract.')
+    if (
+      exportResult.projectRef !== EAH_QA_PROJECT_REF ||
+      exportResult.manifest.postgres_major_version !== EAH_QA_POSTGRES_MAJOR_VERSION ||
+      exportResult.manifest.roles_included !== false ||
+      exportResult.manifest.data_included !== false ||
+      exportResult.manifest.auth_schema_included !== false ||
+      exportResult.manifest.storage_schema_included !== false ||
+      exportResult.manifest.storage_object_bytes_included !== false
+    ) {
+      throw new Error(
+        'The QA schema-only export does not match the expected source and exclusion contract.',
+      )
     }
     const files = getSchemaOnlyExportFiles(exportResult.files)
     const schemaPath = resolve(exportResult.backupDirectory, 'schema.sql')
@@ -1164,7 +1290,10 @@ export async function runQaEphemeralRestoreDrill({
     const restoredSnapshot = readSnapshot(targetUrl)
     const comparison = compareCatalogSnapshots(sourceSnapshot, restoredSnapshot)
     if (!comparison.equal) {
-      throw new Error('The schema-only restore does not match the source catalog in: ' + comparison.differences.join(', '))
+      throw new Error(
+        'The schema-only restore does not match the source catalog in: ' +
+          comparison.differences.join(', '),
+      )
     }
     // The disposable target must never gain application rows during the drill.
     assertEmptyTables(targetUrl)
@@ -1178,7 +1307,9 @@ export async function runQaEphemeralRestoreDrill({
       '',
       '- Result: **PASS** — restored catalog matches source and the approved isolated migration/pgTAP suite passed.',
       '- Source project: dedicated QA ' + EAH_QA_PROJECT_REF + '.',
-      '- Target: disposable PostgreSQL ' + EAH_QA_POSTGRES_MAJOR_VERSION + ' container; no persistent volume.',
+      '- Target: disposable PostgreSQL ' +
+        EAH_QA_POSTGRES_MAJOR_VERSION +
+        ' container; no persistent volume.',
       '- Schema export: ' + files[0].bytes + ' bytes; SHA-256 `' + files[0].sha256 + '`.',
       '- Catalog inventories: `' + JSON.stringify(comparison.sourceCounts) + '`.',
       '- Excluded: roles, application rows, Auth/Storage schemas and records, passwords, sessions, tokens and Storage bytes.',
@@ -1187,11 +1318,14 @@ export async function runQaEphemeralRestoreDrill({
       '- Migrations applied only to disposable target: ' + securityPlan.migrations.join(', ') + '.',
       '- pgTAP suites executed only on disposable target: ' + securityPlan.tests.join(', ') + '.',
       '- public/private application tables verified empty before migrations, between stages and after tests.',
-      ...(disabledRls.length > 0 ? ['- Separate security review required: ' + disabledRls.join(', ') + '.'] : []),
+      ...(disabledRls.length > 0
+        ? ['- Separate security review required: ' + disabledRls.join(', ') + '.']
+        : []),
     ]
     const summary = summaryLines.join(String.fromCharCode(10)) + String.fromCharCode(10)
     process.stdout.write(summary)
-    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary, 'utf8')
+    if (process.env.GITHUB_STEP_SUMMARY)
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary, 'utf8')
     return {
       projectRef: EAH_QA_PROJECT_REF,
       postgresMajorVersion: EAH_QA_POSTGRES_MAJOR_VERSION,
@@ -1219,8 +1353,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   main().catch((error) => {
     process.stderr.write(
       '[qa:ephemeral-restore] Stopped safely: ' +
-      (error instanceof Error ? error.message : 'Unknown error') +
-      '\n',
+        (error instanceof Error ? error.message : 'Unknown error') +
+        '\n',
     )
     process.exitCode = 1
   })
