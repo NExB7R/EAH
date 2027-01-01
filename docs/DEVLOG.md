@@ -166,6 +166,24 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-30 — Customer saved activities and notification reading refinement
+
+- Made favorites and following collections semantic, named lists with explicit list items and Arabic-localized activity counts; retained the existing server reads and published-business filtering.
+- Added a textual read/unread state beside notification dates so unread status is not communicated by color/dot alone.
+- Localized notification dates to Arabic-Egyptian and exposed machine-readable timestamps; announcement and ordinary notification content remain unchanged.
+- Improved mobile spacing, long Arabic title/body wrapping, keyboard focus, safe touch targets and fine-pointer-only hover; replaced the inline push-toggle margin with a CSS class.
+- Kept the existing push toggle, notification deep links, account-session redirects, visibility and read-state data contracts unchanged. No database, Auth, Storage, role or deployment changes.
+
+## 2026-12-31 — Add cinematic scenes to account engagement pages
+
+- Added page-specific scenes to Favorites, Following and Notifications: separate identity entrances for each page, distinct saved/followed collection markers, push-preference trace, notification queue rail and contextual empty states.
+- Motion remains CSS-first and progressive through supported view timelines with a static-first fallback. Animations use 280–320ms timing and respect `prefers-reduced-motion`.
+- Business cards and notification items are not transformed or opacity-animated; collection/notification lists receive only decorative pseudo-element markers.
+- Added regression checks for each route's scene identities, absence of card/list transforms, static-first behavior, reduced motion and the 400ms duration ceiling.
+- Preserved account session redirects, favorites/following reads, notification content/deep links, push toggle behavior and read/unread state. No database or permission changes.
+- Synchronized this branch with current develop at `0c26acc16dbed74fdf2c39ec1a4a0ba386d41c40`; exact-head CI pending.
+- Authenticated visual review and real-device checks remain unverified. No Preview or Production deployment was made.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.

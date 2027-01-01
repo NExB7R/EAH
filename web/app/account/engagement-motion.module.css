@@ -1,0 +1,197 @@
+/* Account engagement scenes: saved places, followed places and incoming updates.
+   Cards stay static; scene markers live on their containing list pseudo-elements only. */
+.favoritesIdentityScene,
+.followingIdentityScene,
+.notificationsIdentityScene {
+  animation: engagement-identity-enter 280ms var(--ease-out) both;
+}
+
+.favoritesCollectionScene,
+.followingCollectionScene,
+.pushPreferenceScene,
+.notificationQueueScene,
+.emptyScene {
+  position: relative;
+  min-width: 0;
+}
+
+@keyframes engagement-identity-enter {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.97;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes favorites-collection-marker {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes following-collection-rail {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes notification-preference-trace {
+  from {
+    transform: scaleX(0.14);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes notification-queue-rail {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes engagement-empty-marker {
+  from {
+    transform: scaleX(0.14);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.68;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .favoritesCollectionScene::before,
+  .emptyScene::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: var(--radius-full);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+  }
+
+  .favoritesCollectionScene::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
+    animation: favorites-collection-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .followingCollectionScene::before,
+  .notificationQueueScene::before {
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    content: '';
+    pointer-events: none;
+    transform-origin: top center;
+  }
+
+  .followingCollectionScene::before {
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
+    animation: following-collection-rail 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .pushPreferenceScene::after {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: min(44%, 220px);
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--teal), var(--gold-light), transparent);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+    animation: notification-preference-trace 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .notificationQueueScene::before {
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
+    animation: notification-queue-rail 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .emptyScene::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
+    animation: engagement-empty-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favoritesIdentityScene,
+  .followingIdentityScene,
+  .notificationsIdentityScene,
+  .favoritesCollectionScene::before,
+  .followingCollectionScene::before,
+  .pushPreferenceScene::after,
+  .notificationQueueScene::before,
+  .emptyScene::before {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
