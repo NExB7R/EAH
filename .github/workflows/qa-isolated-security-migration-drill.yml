@@ -42,7 +42,6 @@ jobs:
             exit 1
           fi
           echo "Manual confirmation and QA-only source secret are present; values were not printed."
-          echo "No SUPABASE_DB_URL or Production connection is configured in this job."
 
       - name: Checkout the selected develop source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
