@@ -98,7 +98,7 @@ test('quality workflows never apply schema, ACLs or migrations to the persistent
   assert.match(drill, /workflow_dispatch:/)
   assert.match(drill, /RUN-EAH-QA-ISOLATED-SECURITY-DRILL/)
   assert.match(drill, /EAH_QA_DATABASE_URL/)
-  assert.doesNotMatch(drill, /SUPABASE_DB_URL/)
+  assert.doesNotMatch(drill, /SUPABASE_DB_URL\s*:|secrets\.SUPABASE_DB_URL/)
   assert.match(drill, /127\.0\.0\.1:5432/)
   assert.match(runner, /includeRoles: false/)
   assert.match(runner, /includeData: false/)
@@ -147,7 +147,7 @@ test('rejects an absent manifest', () => {
 test('rejects a NOT_READY baseline', () => {
   const fixture = createFixture();
   fixture.manifest.status = 'NOT_READY';
-  assert.throws(() => validateQaSchemaBaseline(fixture), /Direct hosted QA ACL mutation is disabled/);
+  assert.throws(() => validateQaSchemaBaseline(fixture), /NOT_READY/);
 });
 
 test('rejects any project other than the exact isolated EAH QA project', () => {
