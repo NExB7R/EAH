@@ -91,7 +91,7 @@
 
 ## 1. Product and working contract
 
-EAH is an Egyptian local discovery and marketing platform starting from Shebin El-Qanater and nearby villages. Public marketing launch is still pending, but the owner confirms Production is already used with real users; its existing data must be preserved as live operational data. It is Arabic-first, RTL, mobile-first and covers local activities beyond restaurants.
+EAH is an Egyptian local discovery and marketing platform starting from Shebin El-Qanater and nearby villages. Public marketing launch and external user/business-owner onboarding are still pending; current Production contains pre-existing Auth, account, configuration and audit records that must be preserved as operational data. The 1 January catalog inventory showed one Auth user/identity and two sessions, but this is not evidence of external customer or activity adoption. It is Arabic-first, RTL, mobile-first and covers local activities beyond restaurants.
 
 The only registered user roles and display names are:
 
