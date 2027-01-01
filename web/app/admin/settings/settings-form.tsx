@@ -334,7 +334,7 @@ export default function SettingsForm({ initial }: Props) {
         {/* Feature Flags */}
         <fieldset className={styles.section}>
           <legend className={styles.legend}>
-            <CrownGoldIcon size={14} />
+            <SettingsIcon size={14} />
             <span>التحكم السريع في التشغيل</span>
           </legend>
 
