@@ -37,6 +37,7 @@ vi.mock('@/lib/ai/admin-diagnostic-tools', () => ({
     { type: 'function', function: { name: 'get_recent_incidents', description: 'read only', parameters: { type: 'object', properties: {} } } },
   ],
   MAX_ADMIN_DIAGNOSTIC_TOOL_CALLS: 3,
+  MAX_ADMIN_DIAGNOSTIC_TOOL_RESULT_CHARS: 8000,
   executeAdminDiagnosticTool: executeAdminDiagnosticToolMock,
 }))
 vi.mock('@/lib/ai/prompt-guard', () => ({ hasPromptInjection: vi.fn(() => false) }))
@@ -151,11 +152,18 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
         message: {
           role: 'assistant',
           content: null,
-          tool_calls: [{
-            id: 'call_unknown',
-            type: 'function',
-            function: { name: 'run_sql', arguments: '{"sql":"select 1"}' },
-          }],
+          tool_calls: [
+            {
+              id: 'call_valid_first',
+              type: 'function',
+              function: { name: 'get_error_metrics', arguments: '{}' },
+            },
+            {
+              id: 'call_unknown',
+              type: 'function',
+              function: { name: 'run_sql', arguments: '{"sql":"select 1"}' },
+            },
+          ],
         },
       }],
     })
@@ -164,6 +172,90 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
 
     expect(response.status).toBe(502)
     expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects duplicate tool names before executing any tool', async () => {
+    chatCompletionMock.mockResolvedValueOnce({
+      choices: [{
+        message: {
+          role: 'assistant',
+          content: null,
+          tool_calls: [
+            {
+              id: 'call_metrics_a',
+              type: 'function',
+              function: { name: 'get_error_metrics', arguments: '{}' },
+            },
+            {
+              id: 'call_metrics_b',
+              type: 'function',
+              function: { name: 'get_error_metrics', arguments: '{}' },
+            },
+          ],
+        },
+      }],
+    })
+
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(502)
+    expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
+    expect(chatCompletionMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects duplicate call IDs before executing any tool', async () => {
+    chatCompletionMock.mockResolvedValueOnce({
+      choices: [{
+        message: {
+          role: 'assistant',
+          content: null,
+          tool_calls: [
+            {
+              id: 'call_duplicate',
+              type: 'function',
+              function: { name: 'get_error_metrics', arguments: '{}' },
+            },
+            {
+              id: 'call_duplicate',
+              type: 'function',
+              function: { name: 'get_recent_incidents', arguments: '{"limit":2}' },
+            },
+          ],
+        },
+      }],
+    })
+
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(502)
+    expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects a diagnostic result larger than the server limit', async () => {
+    executeAdminDiagnosticToolMock.mockResolvedValueOnce({
+      ok: true,
+      tool: 'get_error_metrics',
+      detail: 'x'.repeat(8100),
+    })
+    chatCompletionMock.mockResolvedValueOnce({
+      choices: [{
+        message: {
+          role: 'assistant',
+          content: null,
+          tool_calls: [{
+            id: 'call_large_result',
+            type: 'function',
+            function: { name: 'get_error_metrics', arguments: '{}' },
+          }],
+        },
+      }],
+    })
+
+    const response = await POST(makeRequest())
+
+    expect(response.status).toBe(502)
+    expect(executeAdminDiagnosticToolMock).toHaveBeenCalledTimes(1)
+    expect(chatCompletionMock).toHaveBeenCalledTimes(1)
   })
 
   it('does not call the assistant or diagnostic tools for cross-site requests', async () => {
