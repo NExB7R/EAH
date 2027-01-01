@@ -20,13 +20,13 @@ The new manual workflow is `.github/workflows/qa-isolated-security-migration-dri
 
 1. An operator must dispatch only after the default-branch, Environment and source-SHA gates in section 5 are resolved. The current branch restrictions make the workflow non-runnable as configured.
 2. The runner checks the QA project ref and PostgreSQL 17 version.
-3. The backup helper runs with `includeRoles: false` and `includeData: false`; it exports only the user-managed schema definition to a private temporary runner directory.
+3. The backup helper runs with `includeRoles: false` and `includeData: false`; it exports only the user-managed schema definition to the ignored `web/.eah-qa-restore-drill/` workspace. The directory is confined to the checked-out repository workspace, rejected if it resolves outside that workspace or through a symlink, and enforced as mode `0700`; export files are mode `0600`. The default QA backup workspace is likewise `web/.eah-qa-backups/` and is Git-ignored. The workflow sets `umask 077` before export.
 4. A digest-pinned Supabase PostgreSQL 17 image starts with a loopback-only published port and no persistent volume. A fresh target database is created from the image's platform template.
 5. The restore helper rejects a target that is not the expected local disposable URL, rejects a non-pristine target, confirms the Supabase platform baseline and empty `auth.users`, restores schema-only SQL, and compares the source and restored catalog inventories.
 6. Before and after each stage, it checks every `public` and `private` application table remains empty.
 7. It applies only the two explicit reviewed migrations listed below to the disposable target.
 8. It runs the two approved pgTAP test files through `supabase test db`, so a failed assertion makes the workflow fail rather than relying on `psql`'s SQL exit status.
-9. It prints a bounded summary (catalog counts, export hash, migration/test names and RLS exceptions) and removes the temporary schema export and Docker container. No artifact containing schema SQL is uploaded.
+9. It prints a bounded summary (catalog counts, export hash, migration/test names and RLS exceptions) and removes the ignored workspace contents and Docker container, including on failure. The workflow never uploads an artifact containing schema SQL. The workspace's `.gitignore` entry is defense against accidental commits, not a substitute for permission checks or cleanup.
 
 ## 3. Exact migration and test scope
 
