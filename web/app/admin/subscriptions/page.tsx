@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { CrownGoldIcon } from '@/components/icons'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
@@ -23,8 +23,8 @@ type Row = {
 }
 
 async function getSubscriptions(): Promise<Row[]> {
-  const supabase = await createClient()
-  const result = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const result = await adminProfiles
     .from('business_subscriptions')
     .select(
       `

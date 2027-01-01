@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/admin'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { createNotification } from '@/lib/notifications/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { isAtomicSubscriptionRuntimeReady } from '@/lib/data/subscription-runtime'
@@ -24,10 +25,12 @@ export async function approveSubscription(id: string, formData: FormData): Promi
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
+  const adminDb = await createAdminServiceClient()
+
   const parsedId = z.string().uuid().safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الاشتراك غير صحيح' }
 
-  const { data: sub, error: lookupError } = await ctx.supabase
+  const { data: sub, error: lookupError } = await adminDb
     .from('business_subscriptions')
     .select(
       'id, business_id, status, plan:subscription_plans(duration_days), business:businesses(name, owner_profile_id)',
@@ -140,6 +143,8 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
+  const adminDb = await createAdminServiceClient()
+
   const parsedId = z.string().uuid().safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الاشتراك غير صحيح' }
 
@@ -151,7 +156,7 @@ export async function rejectSubscription(id: string, formData: FormData): Promis
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'السبب قصير' }
   }
 
-  const { data: sub, error: lookupError } = await ctx.supabase
+  const { data: sub, error: lookupError } = await adminDb
     .from('business_subscriptions')
     .select('id, status, business:businesses(name, owner_profile_id)')
     .eq('id', parsedId.data)
@@ -216,6 +221,8 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
+  const adminDb = await createAdminServiceClient()
+
   const parsedId = z.string().uuid().safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الاشتراك غير صحيح' }
 
@@ -223,7 +230,7 @@ export async function extendSubscription(id: string, days: number): Promise<Resu
     return { ok: false, error: 'عدد أيام غير صالح' }
   }
 
-  const { data: sub, error: lookupError } = await ctx.supabase
+  const { data: sub, error: lookupError } = await adminDb
     .from('business_subscriptions')
     .select('id, status, is_trial, expires_at, plan:subscription_plans(price_egp)')
     .eq('id', parsedId.data)
@@ -285,10 +292,12 @@ export async function cancelSubscription(id: string): Promise<Result> {
   const ctx = await requireAdmin()
   if (!ctx.ok) return ctx
 
+  const adminDb = await createAdminServiceClient()
+
   const parsedId = z.string().uuid().safeParse(id)
   if (!parsedId.success) return { ok: false, error: 'معرّف الاشتراك غير صحيح' }
 
-  const { data: sub, error: lookupError } = await ctx.supabase
+  const { data: sub, error: lookupError } = await adminDb
     .from('business_subscriptions')
     .select('id, status, is_trial, expires_at, plan:subscription_plans(price_egp)')
     .eq('id', parsedId.data)

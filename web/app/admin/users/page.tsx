@@ -36,8 +36,10 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
   )
   if (profiles.length === 0) return []
 
-  // 2) الأدوار
-  const rolesResult = await supabase
+  const adminProfiles = await createAdminServiceClient()
+
+  // 2) الأدوار — RLS on user_roles intentionally exposes only the caller's row.
+  const rolesResult = await adminProfiles
     .from('user_roles')
     .select('user_id, role')
     .in(
@@ -99,7 +101,6 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
   const userIds = visibleUsers.map((user) => user.id)
   if (userIds.length === 0) return []
 
-  const adminProfiles = await createAdminServiceClient()
   const [badgeProfilesResult, activeAdsResult, ownedBusinessesResult] = await Promise.all([
     adminProfiles.from('profiles').select('id, verified_at, premium_until').in('id', userIds),
     adminProfiles
@@ -108,7 +109,7 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
       .in('owner_profile_id', userIds)
       .eq('status', 'active')
       .limit(1000),
-    supabase
+    adminProfiles
       .from('businesses')
       .select('id, owner_profile_id')
       .in('owner_profile_id', userIds)
@@ -142,7 +143,7 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
   const businessIds = Array.from(businessOwners.keys())
   const activeSubscriptions = businessIds.length
     ? requireSuccessfulQuery(
-        await supabase
+        await adminProfiles
           .from('business_subscriptions')
           .select('business_id, starts_at, expires_at, plan:subscription_plans(price_egp)')
           .in('business_id', businessIds)

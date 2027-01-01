@@ -54,7 +54,6 @@ export type PendingBusiness = {
 export type BusinessStatus = 'pending' | 'published' | 'rejected' | 'admin_owned' | 'all'
 
 export async function getAdminStats(): Promise<AdminStats> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
 
   const [
@@ -65,19 +64,19 @@ export async function getAdminStats(): Promise<AdminStats> {
     totalOrdersResult,
     totalReviewsResult,
   ] = await Promise.all([
-    supabase.from('businesses').select('id', { count: 'exact', head: true }),
-    supabase
+    adminProfiles.from('businesses').select('id', { count: 'exact', head: true }),
+    adminProfiles
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .eq('is_published', false)
       .is('rejected_at', null),
-    supabase
+    adminProfiles
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .eq('is_published', true),
     adminProfiles.from('profiles').select('id', { count: 'exact', head: true }),
-    supabase.from('order_requests').select('id', { count: 'exact', head: true }),
-    supabase.from('business_reviews').select('id', { count: 'exact', head: true }),
+    adminProfiles.from('order_requests').select('id', { count: 'exact', head: true }),
+    adminProfiles.from('business_reviews').select('id', { count: 'exact', head: true }),
   ])
 
   const message = 'تعذر تحميل مؤشرات لوحة الإدارة. حاول إعادة تحميل الصفحة.'
@@ -107,8 +106,9 @@ export async function getBusinessesByStatus(
   limit = 100,
 ): Promise<PendingBusiness[]> {
   const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
 
-  let query = supabase
+  let query = adminProfiles
     .from('businesses')
     .select(
       'id, name, slug, business_type, custom_business_type, area, cover_image_url, description, created_at, is_published, rejection_reason, rejected_at, business_type_status, source, trial_used',
@@ -167,7 +167,6 @@ export type AdminRecent = {
 }
 
 export async function getAdminRecent(): Promise<AdminRecent> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
 
@@ -177,16 +176,16 @@ export async function getAdminRecent(): Promise<AdminRecent> {
     newOrdersResult,
     newReviewsResult,
   ] = await Promise.all([
-    supabase
+    adminProfiles
       .from('businesses')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
     adminProfiles.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', since),
-    supabase
+    adminProfiles
       .from('order_requests')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
-    supabase
+    adminProfiles
       .from('business_reviews')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since),
@@ -249,8 +248,8 @@ export async function getFeaturedBusinesses(): Promise<FeaturedBusiness[]> {
 }
 
 export async function getAdminFeaturedBusinesses(): Promise<FeaturedBusiness[]> {
-  const supabase = await createClient()
-  const result = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const result = await adminProfiles
     .from('businesses')
     .select(
       'id, name, slug, business_type, area, cover_image_url, is_published, is_featured, featured_pin, featured_order, featured_until, created_at',
@@ -282,19 +281,18 @@ export type AudienceCount = {
 }
 
 export async function getAudienceCounts(): Promise<AudienceCount[]> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
 
   const [allResult, customersResult, merchantsResult, verifiedResult, premiumResult] =
     await Promise.all([
       adminProfiles.from('profiles').select('id', { count: 'exact', head: true }),
-      supabase
+      adminProfiles
         .from('user_roles')
-        .select('id', { count: 'exact', head: true })
+        .select('user_id', { count: 'exact', head: true })
         .eq('role', 'customer'),
-      supabase
+      adminProfiles
         .from('user_roles')
-        .select('id', { count: 'exact', head: true })
+        .select('user_id', { count: 'exact', head: true })
         .eq('role', 'merchant'),
       adminProfiles
         .from('profiles')
@@ -307,8 +305,10 @@ export async function getAudienceCounts(): Promise<AudienceCount[]> {
     ])
 
   const message = 'تعذر تحميل أعداد فئات المستخدمين. حاول إعادة تحميل الصفحة.'
-  for (const result of [allResult, customersResult, merchantsResult, verifiedResult, premiumResult]) {
-    requireSuccessfulQuery(result, message)
+  if ([allResult, customersResult, merchantsResult, verifiedResult, premiumResult].some(
+    (result) => result.error,
+  )) {
+    throw new Error(message)
   }
 
   return [
@@ -321,29 +321,58 @@ export async function getAudienceCounts(): Promise<AudienceCount[]> {
 }
 
 export async function getUserIdsForAudience(type: AudienceType): Promise<string[]> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
+  const pageSize = 500
+  const userIds: string[] = []
 
   if (type === 'customers' || type === 'merchants') {
     const role = type === 'customers' ? 'customer' : 'merchant'
-    const result = await supabase.from('user_roles').select('user_id').eq('role', role)
-    const data = requireSuccessfulQuery(
-      result,
-      'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
-    )
-    return (data ?? []).map((r) => r.user_id as string)
+    let afterUserId: string | null = null
+
+    while (true) {
+      let query = adminProfiles
+        .from('user_roles')
+        .select('user_id')
+        .eq('role', role)
+        .order('user_id', { ascending: true })
+        .limit(pageSize)
+      if (afterUserId) query = query.gt('user_id', afterUserId)
+
+      const { data, error } = await query
+      if (error) throw new Error('تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.')
+
+      const page = data ?? []
+      userIds.push(...page.map((row) => row.user_id))
+      if (page.length < pageSize) break
+      afterUserId = page[page.length - 1]?.user_id ?? null
+      if (!afterUserId) break
+    }
+
+    return userIds
   }
 
-  let q = adminProfiles.from('profiles').select('id')
-  if (type === 'verified') q = q.not('phone_verified_at', 'is', null)
-  if (type === 'premium') q = q.eq('is_premium', true)
+  let afterUserId: string | null = null
+  while (true) {
+    let query = adminProfiles
+      .from('profiles')
+      .select('id')
+      .order('id', { ascending: true })
+      .limit(pageSize)
+    if (type === 'verified') query = query.not('phone_verified_at', 'is', null)
+    if (type === 'premium') query = query.eq('is_premium', true)
+    if (afterUserId) query = query.gt('id', afterUserId)
 
-  const result = await q
-  const data = requireSuccessfulQuery(
-    result,
-    'تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.',
-  )
-  return (data ?? []).map((r) => r.id)
+    const { data, error } = await query
+    if (error) throw new Error('تعذر تجهيز قائمة مستلمي الإشعار. حاول مرة أخرى.')
+
+    const page = data ?? []
+    userIds.push(...page.map((row) => row.id))
+    if (page.length < pageSize) break
+    afterUserId = page[page.length - 1]?.id ?? null
+    if (!afterUserId) break
+  }
+
+  return userIds
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -362,9 +391,8 @@ export type AuditLog = {
 }
 
 export async function getAuditLogs(limit = 100, action?: string): Promise<AuditLog[]> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
-  let q = supabase
+  let q = adminProfiles
     .from('audit_logs')
     .select('id, actor_user_id, action, entity_type, entity_id, metadata, created_at')
     .order('created_at', { ascending: false })
@@ -434,7 +462,7 @@ export type DeviceStat = {
 }
 
 export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
-  const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   const now = new Date()
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()
   const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString()
@@ -448,12 +476,12 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
     weekRawResult,
     monthRawResult,
   ] = await Promise.all([
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', todayStart),
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', weekStart),
-    supabase.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', monthStart),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', todayStart).limit(5000),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', weekStart).limit(10000),
-    supabase.from('page_view_events').select('visitor_id').gte('occurred_at', monthStart).limit(20000),
+    adminProfiles.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', todayStart),
+    adminProfiles.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', weekStart),
+    adminProfiles.from('page_view_events').select('id', { count: 'exact', head: true }).gte('occurred_at', monthStart),
+    adminProfiles.from('page_view_events').select('visitor_id').gte('occurred_at', todayStart).limit(5000),
+    adminProfiles.from('page_view_events').select('visitor_id').gte('occurred_at', weekStart).limit(10000),
+    adminProfiles.from('page_view_events').select('visitor_id').gte('occurred_at', monthStart).limit(20000),
   ])
 
   const message = 'تعذر تحميل التحليلات. حاول إعادة تحميل الصفحة.'
@@ -501,10 +529,10 @@ export async function getTopPages(days = 7, limit = 10): Promise<TopPage[]> {
 
 
 export async function getTopBusinesses(days = 7, limit = 10): Promise<TopBusiness[]> {
-  const supabase = await createClient()
+  const adminProfiles = await createAdminServiceClient()
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
 
-  const eventsResult = await supabase
+  const eventsResult = await adminProfiles
     .from('page_view_events')
     .select('business_id')
     .gte('occurred_at', since)
@@ -521,10 +549,13 @@ export async function getTopBusinesses(days = 7, limit = 10): Promise<TopBusines
   const topIds = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit)
   if (topIds.length === 0) return []
 
-  const businessResult = await supabase
+  const businessResult = await adminProfiles
     .from('businesses')
     .select('id, name, slug')
     .in('id', topIds.map(([id]) => id))
+    .not('slug', 'ilike', 'demo-%')
+    .not('slug', 'ilike', 'qa-test-%')
+    .not('slug', 'ilike', 'eah-qa-test-%')
   const businesses = requireSuccessfulQuery(
     businessResult,
     'تعذر تحميل بيانات الأنشطة الأكثر زيارة. حاول إعادة تحميل الصفحة.',
@@ -617,9 +648,8 @@ export type ReportRow = {
 }
 
 export async function getReports(status: string = 'open'): Promise<ReportRow[]> {
-  const supabase = await createClient()
   const adminProfiles = await createAdminServiceClient()
-  let q = supabase
+  let q = adminProfiles
     .from('reports')
     .select('id, reporter_id, entity_type, entity_id, reason, note, status, admin_note, reviewed_by, reviewed_at, created_at')
     .order('created_at', { ascending: false })

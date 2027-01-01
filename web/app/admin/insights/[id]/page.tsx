@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminServiceClient } from '@/lib/auth/admin-service'
 import { ArrowLeftIcon } from '@/components/icons'
 import PrintButton from './print-button'
 import SendToMerchant from './send-to-merchant'
@@ -27,8 +27,8 @@ function asStringArray(val: unknown): string[] {
 
 export default async function InsightDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const supabase = await createClient()
-  const { data } = await supabase
+  const adminProfiles = await createAdminServiceClient()
+  const { data } = await adminProfiles
     .from('business_insights')
     .select(
       'id, period_start, period_end, score, summary, top_points, recommendations, ai_narrative, created_at, data, business:businesses(name)',
