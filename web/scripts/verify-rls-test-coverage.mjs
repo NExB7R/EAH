@@ -241,7 +241,7 @@ try {
     !/ROLLBACK;\s*$/.test(catalog)
   ) {
     throw new Error(
-      'The 115-assertion catalog-only regression suite has an unexpected plan or transaction ending.',
+      'The 117-assertion catalog-only regression suite has an unexpected plan or transaction ending.',
     )
   }
 
