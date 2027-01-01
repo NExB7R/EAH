@@ -304,6 +304,18 @@ describe('POST /api/admin/assistant safe diagnostic tools', () => {
     expect(chatCompletionMock).toHaveBeenCalledTimes(1)
   })
 
+  it('rejects an oversized streamed body when Content-Length is missing or understated', async () => {
+    const oversized = { question: 'x'.repeat(4100) }
+
+    const missingLength = await POST(makeRequest(oversized))
+    const understatedLength = await POST(makeRequest(oversized, { 'content-length': '1' }))
+
+    expect(missingLength.status).toBe(413)
+    expect(understatedLength.status).toBe(413)
+    expect(chatCompletionMock).not.toHaveBeenCalled()
+    expect(executeAdminDiagnosticToolMock).not.toHaveBeenCalled()
+  })
+
   it('does not call the assistant or diagnostic tools for cross-site requests', async () => {
     const response = await POST(makeRequest({}, { 'sec-fetch-site': 'cross-site' }))
 
