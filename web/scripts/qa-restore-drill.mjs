@@ -447,7 +447,7 @@ export function getExtensionPreparationStatements(sourceExtensions, targetExtens
 export function verifySchemaExportFile(file, schemaPath) {
   let descriptor
   try {
-    descriptor = openSync(schemaPath, constants.O_RDONLY | constants.O_NOFOLLOW)
+    descriptor = openSync(schemaPath, constants.O_RDONLY | constants.O_NOFOLLOW, 0o600)
   } catch {
     throw new Error('The schema export file could not be opened safely; refusing to restore it.')
   }
@@ -1090,7 +1090,7 @@ export function getTargetPreparationStatements(schemaSql) {
 export function readRegularFileNoFollow(absolutePath, purpose = 'approved input') {
   let descriptor
   try {
-    descriptor = openSync(absolutePath, constants.O_RDONLY | constants.O_NOFOLLOW)
+    descriptor = openSync(absolutePath, constants.O_RDONLY | constants.O_NOFOLLOW, 0o600)
   } catch {
     throw new Error('The ' + purpose + ' could not be opened safely.')
   }
