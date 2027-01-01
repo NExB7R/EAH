@@ -495,15 +495,19 @@ test('CLI rejects every legacy write flag before reading a connection URL', () =
   }
 })
 
-test('rejects unsafe migration paths before invoking psql', () => {
-  let calls = 0;
-  assert.throws(() => applyQaMigrations({
-    databaseUrl: 'postgresql://qa.example.invalid/database',
-    migrations: [{ path: '../../production.sql' }],
-    runPsql: () => {
-      calls += 1;
-      return { status: 0, error: null };
-    },
-  }), /unsafe migration path/);
-  assert.equal(calls, 0);
-});
+test('hosted migration helper refuses unsafe migration input before any psql call', () => {
+  let called = false
+  assert.throws(
+    () =>
+      applyQaMigrations({
+        databaseUrl: 'postgresql://qa.example.invalid/database',
+        migrations: [{ path: '../../production.sql' }],
+        runPsql: () => {
+          called = true
+          return { status: 0, error: null, stdout: '' }
+        },
+      }),
+    /Direct hosted QA migration application is disabled/,
+  )
+  assert.equal(called, false)
+})
