@@ -792,7 +792,7 @@ export async function adminStartTrial(businessId: string): Promise<Result> {
   if (!(await isAtomicSubscriptionRuntimeReady())) {
     return {
       ok: false,
-      error: 'تفعيل ربط حسابات أصحاب الأنشطة متوقف حتى تثبيت مسار الاشتراكات الآمن.',
+      error: 'تفعيل التجارب متوقف حتى تثبيت مسار الاشتراكات الذري الآمن.',
     }
   }
 
