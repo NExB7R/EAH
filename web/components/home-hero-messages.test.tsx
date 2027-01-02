@@ -40,7 +40,7 @@ describe('HomeHeroMessages', () => {
   it('skips the QR chapter when the feature is disabled', () => {
     render(<HomeHeroMessages qrEnabled={false} />)
 
-    for (let index = 0; index < 10; index += 1) {
+    for (let index = 0; index < 11; index += 1) {
       fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
     }
 
