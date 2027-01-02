@@ -137,10 +137,7 @@
   }
 }
 
-@media (max-width: 400px) {
-  .cardWrap { width: 200px; flex-basis: 200px; }
-  .singleCard .cardWrap { width: 200px; max-width: 200px; flex-basis: 200px; }
-}
+
 
 /* ─── Single card — wider when alone in section ─── */
 .singleCard .cardWrap {
@@ -167,4 +164,9 @@
   .viewAll {
     transition: none;
   }
+}
+
+@media (max-width: 400px) {
+  .cardWrap { width: 200px; flex-basis: 200px; }
+  .singleCard .cardWrap { width: 200px; max-width: 200px; flex-basis: 200px; }
 }
