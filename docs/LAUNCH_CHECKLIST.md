@@ -1,50 +1,99 @@
-# Current release status — 24 December 2026 (Cairo)
+# EAH — بوابة الجاهزية الحالية للإطلاق
+**Snapshot:** 2 January 2027 (Cairo); read-only recheck of GitHub, Vercel and Supabase. This checklist is a launch gate, not release authorization.
+**آخر تحقق:** 1 يناير 2027 — القاهرة  
+**الحالة:** `NOT READY — NO-GO`  
+**الحكم:** لا نضيف أنشطة حقيقية جديدة ولا نفتح التسويق العام ولا نطلق Production حتى إغلاق بوابات البيانات والأمان والاستعادة والنشر والقبول التشغيلي أدناه.
 
-**PUBLIC MARKETING LAUNCH: NO-GO.** Production is already used with real-user data. This checklist never authorizes cleanup, migrations, database writes, deployment, or deletion of existing records.
+Production يحتوي سجلات وحساب Auth واحدًا وبيانات إعدادات وتشغيل سابقة؛ يجب الحفاظ عليها. هذا لا يثبت استقبال مستخدمين أو أصحاب أنشطة خارجيين، ولا يبرر اعتبار السجلات بيانات تجريبية أو حذفها. هذه القائمة لا تمنح إذنًا بتعديل قاعدة إنتاج أو تغيير إعدادات استضافة أو نشر.
 
-## Verified branch state
+## الحالة المعتمدة حاليًا
 
-- `develop`: `f1addfd3d069b2875e865f22c563b56e2fceb627` (QA integration; latest docs-only PR #163 after PRs #157/#159/#161). Owner confirmed the local checkout fast-forwarded cleanly to this exact SHA and is clean.
-- `main`: `edd5a4f6f1356fb5b7703dcd1f3ec8ca7bd6f92e` (stable Preview source only).
-- `production-release`: `f92a5b50b627660ef4036adff4fec152583530bc` (intended Production source).
-- All three branches are unprotected; GitHub Rulesets inventory is empty. See [issue #102](https://github.com/NExB7R/EAH/issues/102).
-- `develop` is 42 commits ahead / 3 behind `main`; `main` is 3 commits ahead / 0 behind `production-release`. No automatic branch promotion. The source commit `efd32b1` passed Quality Gate, CodeQL, Invariants and Secret Scan; current docs-only `c5e1105` passed Full Git History Secret Scan.
+- **GitHub:** `develop` is `1a9d8e24f4066f359e71d0bf909ed708574f88ff` after the icon/role-label PR #228 merged into the internal QA/integration branch. `main` is `ed47039ed19b940731df2715673eb4a89469d111`; `production-release` is `f92a5b50b627660ef4036adff4fec152583530bc`. Live comparison: `develop` is 60 commits ahead / 7 behind `main` (diverged); `main` is 7 commits ahead / 0 behind `production-release`. Do not merge the divergent develop history wholesale. The main→production-release difference is a separate source-only promotion decision; no Vercel deployment is authorized by a Git merge.
+- **قاعدة QA:** المشروع `qtuiklyvlboazwcgyvoz` نشط على PostgreSQL 17.12 ويحتوي 85 جدولًا عامًا مع RLS مفعّل عليها. لكن سجل Supabase migrations فارغ، وجدول `supabase_migrations.schema_migrations` غير موجود، و`qa-baseline/manifest.json` حالته `NOT_READY`. مصدر المخطط وسلسلة الهجرات غير مثبتين. لا تُجرِ DDL أو استعادة استبدالية على QA الحالي.
+- **قاعدة Production:** المشروع `npmpiivmdksdirrumbmt` نشط ويحتوي 114 migration مسجلة؛ أحدث نسخة مسجلة `20261227022707`. مقارنة `develop` عند `4831fec253ef276b924ae4afc0e290685f65f63a` وجدت 34 ملف SQL مؤرخًا: 21 نسخة/اسمًا مطابقًا في ledger و13 غير مسجلة. هذا لا يعني أن آثار الـ13 غائبة كلها؛ تمت مطابقة آثار عدة منها حيًا كما هو موضح أدناه. جرد 1 يناير وجد حساب Auth واحدًا وسجلات إعدادات/تشغيل، لكنه لا يثبت وجود مستخدمين خارجيين أو نشاط تجاري فعلي. تعامل مع كل السجلات الحالية كبيانات تشغيلية يجب الحفاظ عليها. لا تستخدم Production للاختبارات أو بيانات التجربة أو التنظيف.
+- **صلاحيات الجداول الحالية والمستقبلية:** فحص حي لـ85 جدولًا عامًا في Production وجد `MAINTAIN` لـ`anon` على 75 جدولًا ولـ`authenticated` على 77، كما يملكان `TRUNCATE` و`TRIGGER` على 8 جداول لكل منهما. Default ACL الخاصة بدور `postgres` في `public` تمنح امتيازات مماثلة لكائنات مستقبلية. هجرة ACL المصدرية غير مسجلة في Production؛ لا يُعد ذلك استغلالًا مباشرًا عبر PostgREST، لكنه بوابة least-privilege مفتوحة.
+- **Default privileges في نموذج Supabase:** `supabase_admin` يحمل إعدادات افتراضية واسعة على كائنات `public` المستقبلية، وهو سلوك موصوف في وثائق Supabase ولا يثبت وحده وجود استغلال أو تجاوز RLS. يجب التحقق من إعداد Data API **Automatically expose new tables**، وقابلية الوصول الفعلية للجداول الجديدة، وامتيازات `TRUNCATE`/`TRIGGER`/`MAINTAIN` المتبقية. هجرة #219 تستهدف كائنات `postgres` فقط ولا تغيّر الإعدادات الداخلية المُدارة. لا نعدّ البوابة مغلقة قبل إثبات الإعدادات واختبار كائن مؤقت معزول.
+- **مخطط private:** في QA وProduction، صلاحية `USAGE` على `private` ممنوحة لـ`anon` و`authenticated`، ولم يظهر منح مباشر على `private.phone_search_hmac_keys`. فحص الكتالوج والصلاحيات في 1 يناير أثبت أن RLS مفعّل على الجدول في Production (`FORCE RLS` معطّل، صف واحد موجود)، لكنه معطّل في QA (`FORCE RLS` معطّل، الجدول فارغ). لا يملك `anon` أو `authenticated` أو `service_role` صلاحيات مباشرة على الجدول في أي من المشروعين. إعداد PostgREST للمخططات المكشوفة ما زال غير مثبت؛ `USAGE` وحده لا يثبت الوصول عبر API.
+- **هجرة الهاتف الخاصة:** QA ما زال لديه RLS معطّلًا على جدول HMAC، ويظهر تحذير RLS-disabled من Supabase، مع غياب منح مباشر للمتصفح والجدول فارغ. Production لديه RLS مفعّل بالفعل وصف واحد؛ لا تفترض أن تطبيق #214 مطلوب هناك. اختبر اختلاف QA ضمن نسخة PostgreSQL مؤقتة قبل أي تغيير دائم.
+- **اختلاف قفل سجل النشاط في المحادثات:** `start_chat(uuid,text)` في QA يقفل سجل النشاط الأب `FOR SHARE` قبل إنشاء المحادثة؛ Production لا يطبق هذا القفل، رغم أن الدالة تحتوي `ON CONFLICT`/قفلًا لسجل المحادثة وتفحص النشر وبادئات QA. بصمة QA `95f31574cceae3dd21205810f5acfbdd30b9fbe752d6cb0f7e363086e352470b` وProduction `6089302a3ac10dd40dfe3168ae4b4b6d6b50d4f812b0f7ce6cdb495d1dcc55d3`. هجرة `20261224120000_lock_business_parent_during_chat_creation.sql` موجودة في `develop` وغير مسجلة في Production؛ اختبر تزامن تغيير النشر/slug مع أول محادثة على Restore مؤقت قبل أي ترقية.
+- **الآثار الحية للهجرات غير المسجلة:** ثبت وجود عدة آثار منها في Production رغم غياب أرقامها عن ledger: صلاحيات service_role للقراءة من badge/standing، الفهارس الثلاثة، حدود دعوات الشراكة ومراجعة promo والتقارير، سحب كتابة المتصفح على chats/messages وorder_requests مع trigger تحقق نشط، وحدود `start_chat` للأنشطة المنشورة/غير التجريبية. لا يُعاد تطبيق أي منها بناءً على ledger وحده.
+- **سياسات child resources:** `branches_public_read` (roles public) و`bl_read_public` (anon) لا تستعملان `private.is_public_non_qa_business`. كذلك `bl_read_owner_admin` لـ`authenticated` يسمح بقراءة مواقع أي نشاط منشور، لا المالك/الإدارة فقط؛ لذلك قد يرى المستخدم المسجّل مواقع نشاط QA/demo إذا نُشر بالخطأ. دالة الاستبعاد موجودة في Production وتستبعد `qa-test-%` و`demo-%` و`eah-qa-test-%`. Production حاليًا لديه 0 businesses/branches/locations، لذا لم تظهر صفوف مكشوفة، لكن يجب توحيد السياسات حول الدالة مع إبقاء وصول المالك/الإدارة واختبارها على هدف معزول قبل أول onboarding أو نشر نشاط.
+- **استعادة البيانات:** لم يثبت Restore كامل لـDatabase + Auth + Storage objects + إعدادات الخدمات. مسار PR #225 يستهدف نسخة schema-only على PostgreSQL 17 مؤقتة، ولم يتم تشغيله. وهو ليس اختبار استعادة كاملًا.
+- **Vercel:** الفريق على Hobby، وواجهة المشروع تعيد `live=false`، و`web/vercel.json` ما زال يقفل Git deployments. أحدث READY ظهر من `brand/1230-223345` وهدفه غير محدد؛ Deployments قديمة من `main` تحمل `target: production` ولم يظهر Deployment من `production-release`. إعداد Production Branch في Dashboard غير مثبت من واجهة القراءة. لا تفتح النشر قبل مطابقة هذا المسار.
+- **مراقبة التوفر:** PR #227 يضيف فحص Liveness مجدولًا عبر GitHub Actions، وليس مزود مراقبة مستقلًا أو جاهزية Supabase. SSO في Vercel يحمي عناوين `*.vercel.app` الحالية، ولم يظهر نطاق مخصص؛ لذلك لا يوجد هدف عام غير محمي مثبت، ولم يُضبط `EAH_MONITOR_BASE_URL` ولم يبدأ الفحص.
+- **التجربة الفعلية:** لا يوجد قبول موثق لكل رحلات الأدوار على QA ولا اختبار بصري حقيقي على الهواتف للأعمال التصميمية #204/#206. نجاح Public UI Smoke لا يغطي تسجيل الدخول أو الأدوار أو الرفع أو الدفع أو PWA المثبت.
+- كما أن اتصال QA ما زال يقبل `postgres` المميز ولم تثبت أقل صلاحيات. فحص الأدوار أثبت أن `supabase_read_only_user` يمتلك `BYPASSRLS` وعضوية `pg_read_all_data` وصلاحية قراءة profiles وaudit_logs وجدول HMAC الخاص؛ لا تستخدمه بدل postgres لهذا الغرض. `authenticator` عضو في `service_role` وليس حساب قراءة معزولًا، و`pgbouncer` لا يملك grants كافية. يلزم دور قراءة كتالوج/مخطط مستقل، موثّق الصلاحيات، وبموافقة مالك QA قبل التشغيل. لا دمج ولا dispatch ولا GO.
 
-## Merged source work
 
-- PR #153 — merged documentation-only reconciliation, including current P0 Production public-read policy evidence and the narrow private Hobby Preview exception.
-- PR #147 — backup workflow pre-check/cleanup path fixed; workflow not dispatched.
-- PR #148 — responsive transformations restricted to public Cloudinary image URLs.
-- PR #152 — transient Whisper capped at 3.75 MiB file / 4 MiB request; durable media upload is still open.
-- PR #138 — concurrent order-attachment upload lifecycle fixed.
-- PRs #117/#132/#136 — QA ACL/bootstrap guard, CodeQL publication hardening and Storage ACL regression tests merged.
-- PRs #144/#145/#146 were closed without merge; do not count them as delivered.
+**قرار توحيد مسار استعادة QA:** المقترحات القديمة #166 و#180 و#209 أُغلقت مع توضيح سبب الاستبدال، دون حذف فروعها أو تشغيل Workflows. #166 كان ينقل roles/schema/data من QA إلى runner؛ #180 كان مسار schema-only أقدم وموجّهًا إلى `main`؛ #209 كان نسخة وسيطة. #225 هو المسار الوحيد الحالي: ثلاثة ترحيلات مرتبة (سياسات child resources، HMAC RLS، public ACL) واختبارا pgTAP catalog-only. كل فحوص CI الخمسة نجحت على الرأس `0dd7e840737d5e9072e1f943cb55a16a555f5343` (164 ملف اختبار / 937 اختبارًا)، لكن DB companion = `NOT RUN` ولم يحدث restore أو pgTAP أو migration. الـWorkflow يطابق Environment عبر `main`، ويثبت `source_sha` ويتحقق من وجوده في تاريخ `develop`؛ لكنه ما زال داخل PR يستهدف `develop` ولا يظهر من Actions الافتراضي قبل ترقية مستقلة معتمدة إلى `main`. لا يوجد حساب دخول حالي مناسب لتصدير المخطط فقط؛ `postgres` مميز، و`supabase_read_only_user` يقرأ بيانات التطبيق ويتجاوز RLS، و`authenticator` يمكنه تبديل الدور إلى `service_role`. لذلك لا dispatch ولا تغيير credentials حتى اعتماد دور catalog-only من المالك. لا يوجد Restore مثبت حتى الآن.
+- **تحديث نطاق #225:** أصبح الـdrill يختبر ثلاثة ترحيلات على النسخة المؤقتة فقط وبالترتيب: سياسات الفروع/المواقع واستبعاد QA/demo، ثم HMAC RLS، ثم public ACL. أول ترحيل يحتوي خمس assertions كتالوجية داخل `DO` ولا ينشئ fixtures؛ ما زالت مجموعتا pgTAP catalog-only كما هما. لا يشغّل هذا التعديل الـWorkflow ولا يكتب إلى QA أو Production.
 
-## Current PR #151 — Draft, not ready to merge
+## بوابات الإطلاق المطلوبة
 
-Current head: `dfa13d86117e4b3df3d9e4a1229cf73cabdfdb13`, base `develop` at `f1addfd3d069b2875e865f22c563b56e2fceb627`, 20 application/test files; 8 commits ahead / 0 behind after PRs #160 and #164 synchronized the feature branch with `develop`.
+- [ ] **قبول رحلات الأدوار والواجهات:** لا يوجد قبول موثق على Preview/QA موثّق للأدوار الحقيقية. تتطلب PRs #183–#187 جلسات اختبار منفصلة للمستخدم، وصاحب النشاط، والإدارة مع حالة محفوظة فعلية، ثم مراجعة بصرية على أصغر هاتف ولقطات قبل/بعد. Public UI Smoke لا يغطي المصادقة أو قواعد البيانات.
+- [ ] **هوية PWA والتصميم العام:** راجع PR #170 و#190 على Preview قبل الترقية: الهيدر/الفوتر/القوائم، التباعد، ملفات favicon/manifest/maskable، Android/iOS install/share previews، وحالات prefers-reduced-motion.
 
-All five checks on exact head `dfa13d8` are SUCCESS: Quality Gate [51601986812](https://github.com/NExB7R/EAH/actions/runs/51601986812), CodeQL [51601986830](https://github.com/NExB7R/EAH/actions/runs/51601986830), Invariants [51601986869](https://github.com/NExB7R/EAH/actions/runs/51601986869), Secret Scan [51601986880](https://github.com/NExB7R/EAH/actions/runs/51601986880) and Public UI Smoke [51601986827](https://github.com/NExB7R/EAH/actions/runs/51601986827).
+### P0 — الأمن وسلامة البيانات
+- [ ] **حوكمة Git (P0):** GitHub API recheck: `main`, `develop` and `production-release` remain `protected=false`; repository Rulesets are empty. There are 29 open PRs: 25 Draft feature/operational items and four non-Draft Dependabot updates (#171, #78, #66, #65). The queue is not 29 launch blockers; classify each by target and risk. PR #229 remains scoped to a heavily diverged Preview branch, while #177 is a broad batch targeting `main`; neither is eligible for wholesale merge. Require owner-enabled branch protections, mandatory reviews/CI, and no force-push/deletion before routine release operations.
 
-Codex previously found a P1 legacy private-cache activation issue. The source contains the install-time non-deferrable privacy migration and regression tests; the P1 review thread is resolved on the prior reviewed head. Independent Codex re-review of current head is unavailable because the review usage limit was reached. Keep Draft pending independent review, protected QA Preview, signed-in role journeys and installed desktop/mobile PWA acceptance.
+- [ ] مراجعة تحذيرات Supabase الحية لكل من Production وQA: 5 دوال `SECURITY DEFINER` قابلة لـ`anon` و43 قابلة لـ`authenticated`، وتعطيل Leaked Password Protection؛ لا تسحب EXECUTE جماعيًا. عدد تعدد السياسات المتساهلة (114 في Production و110 في QA) تحذير أداء يحتاج تبسيطًا موجهًا بعد قياس، وليس دليل اختراق بمفرده. فحص Security Issues أعاد صفر Critical في Production، بينما `list_tables` في QA ما زال يعرض RLS-disabled advisory لجدول HMAC الخاص.
+- [ ] تثبيت provenance لمخطط QA وسجل migrations، وبناء baseline قابل لإعادة الإنتاج مع SHA-256 inventory.
+- [ ] مراجعة وتصحيح Default ACL على هدف QA معزول، ثم إثبات الصلاحيات الفعلية ووراثتها، بما يشمل schema/table/sequence/function ACLs.
+- [ ] فحص إعداد Data API **Automatically expose new tables** على QA وProduction، واختبار وصول جدول مؤقت على هدف معزول مع التحقق من أن RLS وGrants وDefault ACL تعمل كما هو مقصود. وثّق حدود Supabase-managed `supabase_admin` بدل محاولة تغيير إعداد داخلي غير متاح.
+- [ ] إثبات قائمة المخططات المكشوفة فعليًا في PostgREST، والتأكد من عدم كشف `private` بلا قصد؛ صلاحية schema `USAGE` وحدها لا تكفي للحكم على قابلية الوصول.
+- [ ] تشغيل اختبارات RLS/pgTAP المعتمدة على هدف PostgreSQL 17 مؤقت ومعزول، وتغطية `anon` و`authenticated` و`service_role` ورحلات الملكية والإدارة. أي `SKIPPED` أو `NOT RUN` ليست `PASS`.
+- [ ] مراجعة دوال SECURITY DEFINER و`search_path` وEXECUTE grants ودلالات كل RPC مع مستدعيه؛ لا تسحب صلاحيات جماعيًا بناءً على Advisor warnings.
+- [ ] إنشاء مصفوفة تحقق قابلة للتتبع تربط ضوابط التطبيق المناسبة بـOWASP ASVS v5.0.0، وتوثّق ما ينطبق وما لا ينطبق على EAH؛ هذا معيار تحقق هندسي وليس ادعاء شهادة امتثال.
+- [ ] ربط الحوكمة وإدارة الأصول والحماية والكشف والاستجابة والتعافي بدورة NIST CSF 2.0 المناسبة لحجم التشغيل، دون تحويل الإطار إلى بيروقراطية أو الادعاء بوجود اعتماد رسمي.
 
-## Database, hosting and launch gates
-- **P0 — Production public read-policy drift:** a read-only audit found 50/50 `public.businesses` rows match QA/demo slug patterns and all 50 are published. `anon` has column-level SELECT on 41 columns; the live public RLS policy only checks `is_published = true` and omits the slug exclusions. The source fix `20261211120000_restrict_direct_business_reads_to_public_anon.sql` is not reflected in Production's migration ledger/live policy. The known search/follower RPCs filter these records, but direct table/Data API access remains open. Keep this as a P0 blocker; validate through QA first. Do not delete or modify the records.
+**مراجع المعايير:** [OWASP ASVS 5.0.0](https://asvs.owasp.org/)، [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/)، [Google Core Web Vitals](https://web.dev/articles/vitals)، [NIST CSF 2.0](https://www.nist.gov/cyberframework).
+- [ ] مقارنة وترتيب هجرات Production المفقودة أو المنحرفة، ثم إعداد خطة ترقية منفصلة لكل تغيير مع rollback وفحوص بعد التطبيق. لا تُنفّذها أثناء هذه البوابة.
+- [ ] استكمال مراجعة Auth: leaked-password protection، MFA/TOTP، rate limits، استرداد الحساب والجلسات وخصوصية أرقام الهواتف.
+- [ ] إثبات الاستعادة من نسخ مشفرة: Database ثم Auth/Storage metadata وStorage object bytes وإعدادات الخدمات، مع RTO/RPO موثقين وخطوات تراجع مجربة.
+- [ ] ترقية Workflow #225 إلى default branch `main` عبر PR مستقل معتمد، ثم إعداد اتصال QA بدور catalog/schema-only مخصص ومثبت فعليًا أنه لا يستطيع قراءة صفوف التطبيق؛ لا تستخدم `postgres` أو `supabase_read_only_user` أو `authenticator` لهذا الغرض. الـWorkflow المصدر الآن يشترط `main`، وSHA ثابتًا من 40 حرفًا، ويتحقق من `HEAD` وكون SHA ضمن تاريخ `develop`. لا dispatch قبل مراجعة المالك وموافقة Environment.
 
-- QA `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY on PG17.12 and **does contain EAH application tables/functions**, but its migration ledger is absent, `list_migrations` is empty, `schema.sql` is absent, manifest is NOT_READY and remote restore is NOT VERIFIED. Key business/profile/order/chat/message/review/media tables and eight RLS/no-policy tables returned zero rows in aggregate-only checks. QA's current `businesses_public_select` policy matches the intended anon-only / three-prefix exclusion shape, and owner/admin policies are present; this does not prove migration lineage. Across 85 public tables, anon has MAINTAIN on 75 and TRUNCATE/TRIGGER on 8; authenticated has MAINTAIN on 77 and TRUNCATE/TRIGGER on 8. Six trigger-returning functions are executable by browser roles. The implicit global PUBLIC EXECUTE function default remains active; Storage has explicit browser-role function defaults. `pgtap` 1.3.3 and `fuzzystrmatch` 1.2 are installed in `extensions`, but the RLS/pgTAP suites remain NOT RUN. Keep QA frozen for writes; see [the read-only QA recheck](./operations/READ_ONLY_QA_SCHEMA_RECHECK_2026-12-24.md), [issue #124](https://github.com/NExB7R/EAH/issues/124) and [issue #158](https://github.com/NExB7R/EAH/issues/158).
-- Production `npmpiivmdksdirrumbmt` contains live user data; 104 migrations are recorded and ten source migrations are missing from its ledger. Security advisor lists 5 anon and 43 authenticated SECURITY DEFINER execution warnings plus disabled leaked-password protection. A separate read-only catalog audit also found browser roles with MAINTAIN on 75/77 public tables and TRUNCATE/TRIGGER on 8 public tables each; `customer_order_stats` has one row and must be preserved. These privileges are tracked in [issue #162](https://github.com/NExB7R/EAH); no blanket revokes or Production SQL.
-- Vercel `eah` remains Hobby, `live=false`; latest recorded deployment is ERROR on an old `main` SHA, and there is no current READY Preview. `web/vercel.json` still disables Git deployments. Preview has QA URL/publishable key/allow-list but lacks a QA-only `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`; Cloudinary, Upstash, Turnstile and OpenRouter Preview resources are present but isolation from Production is NOT VERIFIED. No values were decrypted.
-- Owner explicitly accepts a private, SSO-protected Hobby Preview for testing only, accepting possible suspension/payment request. This does not authorize public/commercial operation, Production deployment, upgrades or billing changes. Hobby is no longer a blocker for that narrow private test, but QA schema, restore, manifest, ACL/RLS/pgTAP, QA-only service-role credential, provider isolation and per-deployment approval remain required. See [issue #130](https://github.com/NExB7R/EAH).
-- Durable 5 MiB order/comment uploads need private signed direct upload ([issue #129](https://github.com/NExB7R/EAH/issues/129)). The last complete artifact inventory counted 734 unexpired `codeql-sarif-*` files; retain the other three artifacts ([issue #134](https://github.com/NExB7R/EAH/issues/134)).
-- Seasonal home integration remains open ([issue #126](https://github.com/NExB7R/EAH/issues/126)); `web/app/page.tsx` is protected by `docs/SACRED.md` and requires explicit file-specific owner approval.
-- No branch protections/rulesets, no Production deploy, no DB mutations, no secret/billing/DNS changes in this review.
-- The owner fast-forwarded local `develop` cleanly from `efd32b1a` to `f1addfd3`; `git status -sb` reports `## develop...origin/develop`, and no local modifications remain.
+### P1 — المنتج ورحلات الأدوار
+- [ ] اختبار انحراف `start_chat` في نسخة PostgreSQL مؤقتة: تزامن إنشاء أول محادثة مع إلغاء نشر النشاط أو تغيير الـslug، ومنع إنشاء محادثة بعد فقدان الأهلية، ومنع المحادثات المكررة، والتحقق من rollback. يجب استخدام بيانات اختبار مؤقتة داخل الهدف المعزول فقط؛ لا تكتب إلى QA أو Production. نجاح #225 لا يغلق هذا البند لأنه لا يطبق/يختبر هذه الهجرة.
+- [ ] اختبار رحلة الزائر: اكتشاف/بحث/تصنيفات/تفاصيل/تواصل/خريطة من البداية إلى النهاية.
+- [ ] اختبار المستخدم: التسجيل والدخول والتحقق واسترداد الحساب والمفضلة والمتابعة والتواصل والإشعارات والخصوصية.
+- [ ] اختبار صاحب النشاط: تقديم النشاط، إنشاء/تعديل البيانات والفروع والموقع، رفع الصور، الطلبات والعروض والإعلانات والإحصاءات والصلاحيات.
+- [ ] اختبار الإدارة: إنشاء نشاط بلا مالك، ربط مالك موجود اختياريًا، مراجعة/نشر/تعليق، إدارة الحسابات والبلاغات والإعدادات، وسجل التدقيق.
+- [ ] اختبار حالات فشل كل خطوة والـrollback والتكرار والتزامن، دون إنشاء بيانات دائمة أو حسابات وهمية.
+- [ ] تحقق بصري على شاشات هاتف صغيرة ومتوسطة وكبيرة، RTL، keyboard/screen-reader، 320px، reduced motion، ورفع الصور عبر شبكة بطيئة.
+- [ ] اعتماد الأداء وفق Core Web Vitals الميدانية عند توافر عينة كافية: LCP ≤ 2.5s، INP ≤ 200ms، CLS ≤ 0.1 عند الشريحة المئوية 75.
+- [ ] اعتماد WCAG 2.2 AA واختبار يدوي للتنقل بلوحة المفاتيح والتباين والتسميات وإدارة التركيز؛ لا ندّعي شهادة امتثال آلية.
+- [ ] قبول PWA: التثبيت والتحديث المصرح به والعمل دون اتصال حيث يدعمه المنتج، والتحقق من الأيقونة والـmanifest ومشاركة الروابط.
 
-**Release rule:** no develop→main promotion, main→production-release promotion, Production deploy, database write or data cleanup until each corresponding QA/recovery/security/review gate and separate owner approval is complete.
+### P1 — النشر والتشغيل
+- [ ] التحقق من إعداد Vercel الفعلي: `main` للـPreview فقط، و`production-release` لمصدر Production، ومنع النشر التلقائي غير المقصود.
+- [ ] إثبات عزل Preview عن Production في Supabase وCloudinary وUpstash وTurnstile وAI providers وكل secrets؛ لا تكشف القيم السرية.
+- [ ] إنشاء معاينة خاصة من SHA معتمد، ثم اختبارها على الهاتف ورحلات الأدوار، لا الاكتفاء بأن حالة Deployment هي READY.
+- [ ] إثبات مراقبة أخطاء التطبيق والمهام والخدمات الخارجية، وتنبيهات قابلة للتنفيذ وسجلات منقحة من PII والأسرار.
+- [ ] توثيق الاستجابة للحوادث، التراجع عن إصدار، تدوير الأسرار، واستعادة الخدمة، ومسؤوليات التشغيل والوراثة الإدارية.
+- [ ] تأكيد ملاءمة خطة Vercel للاستخدام التجاري قبل التسويق العام؛ لا تغيير Billing أو اشتراك دون موافقة صريحة.
+
+### P2 — تحسينات ما بعد الإطلاق
+- [ ] تصنيف PRs المتداخلة والقديمة وإغلاق/أرشفة ما ثبت superseded فقط بعد حفظ المرجع.
+- [ ] تحسينات UX صغيرة ومثبتة القيمة؛ لا إعادة تصميم شاملة ولا ميزات إضافية غير مطلوبة.
+- [ ] إزالة artifacts القديمة بعد مراجعة سياسة الاحتفاظ والاحتياجات الأمنية، دون حذف سجلات مطلوبة للتدقيق.
+
+## سياسة التسليم
+
+- كل بند مكتمل يحتاج SHA ورابط تشغيل واختبار ونتيجة قابلة للتحقق.
+- لا تُعتبر قاعدة البيانات أو الاستعادة أو الأدوار جاهزة لأن الاختبارات المصدرية فقط نجحت.
+- لا تُضاف أنشطة حقيقية أو بيانات تجارية مصطنعة. بعد اجتياز البوابة يبدأ Pilot محدود بأنشطة يضيفها المالك بنفسه.
+- لا دمج إلى `main` أو `production-release` ولا نشر Production ولا تعديل بيانات Production إلا بقرار منفصل ومحدد بعد مراجعة خطة التغيير والتراجع.
+- المصطلحات المرئية المعتمدة: الزائر، المستخدم، صاحب النشاط، الإدارة. لا تغيّر أسماء الأدوار التقنية دون مراجعة مستقلة.
+
+**بوابة القرار الحالية: `NO-GO`.** لا يوجد تاريخ إطلاق معتمد إلى أن تغلق الأدلة المذكورة وتُعتمد مراجعة مستقلة للإصدار.
+
+## السجل التاريخي
+المحتوى التالي هو نسخة قائمة الإطلاق التي راجعت الحالة في 24 ديسمبر 2026. تحتفظ به للرجوع التاريخي فقط؛ البنود والـSHAs والتقييمات الواردة فيه لا تمثل الوضع الحالي وقد تم استبدال بعضها بالأدلة أعلاه. راجع `docs/SESSION_STATE.md` و`docs/operations/HOSTING_POLICY.md` و`docs/RELEASE_PROCESS.md` للحالة التشغيلية الحالية.
 
 ---
 
-# EAH — قائمة اعتماد الإطلاق
+# سجل قائمة اعتماد الإطلاق التاريخية — 24 ديسمبر 2026
+
 
 **آخر مراجعة:** 24-12-2026  
 **الحالة:** `NOT READY — P0 BLOCKERS OPEN`  

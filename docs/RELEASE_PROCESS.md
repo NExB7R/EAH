@@ -1,6 +1,6 @@
 # EAH — Release, Environments and User Updates
 
-**Owner-approved operating model:** 24 December 2026  
+**Owner-approved operating model:** 1 January 2027 (read-only state reconciliation)  
 **Applies to:** GitHub, Vercel, Supabase, release tags, in-app release notes and installed PWA updates.
 
 ## 1. One rule to understand the whole project
@@ -21,12 +21,16 @@
 | Vercel | No deployment by default | Preview environment from `main` | Production environment from `production-release` |
 | Supabase | `eah-qa`, ref `qtuiklyvlboazwcgyvoz` | Same isolated QA project only | `EAH`, ref `npmpiivmdksdirrumbmt` |
 | Secrets | QA-only | QA-owned values scoped to Preview/`main` only | Production-only |
-| Users/data | No copied Production data or persisted fake accounts | QA data only; no production traffic | Preserve all existing real-user records |
+| Users/data | No copied Production data or persisted fake accounts | QA data only; no production traffic | Preserve all existing operational records; current account/configuration rows do not prove external user adoption |
 | Release notes | Candidate notes for reviewers | Candidate notes visible only to Preview reviewers | Published Arabic notes visible only to signed-in users after release |
 
-**Current infrastructure gap:** QA is ACTIVE_HEALTHY but has no public application tables and no applied migrations. Its encrypted backup passed integrity verification, but restore and canonical clean-install schema baseline are not verified. Do not deploy a data-backed Preview or run RLS/pgTAP until QA is bootstrapped and verified.
+**Current infrastructure gap:** QA is ACTIVE_HEALTHY on PostgreSQL 17.12 and contains 85 public application tables with RLS enabled, plus the private schema. The live Supabase migration list is empty and supabase_migrations.schema_migrations is absent; the schema's source lineage is therefore unknown. qa-baseline/manifest.json remains NOT_READY, and the isolated restore and reproducible clean-install baseline are not verified. Do not bootstrap, overwrite or migrate the persistent QA project. Use a reviewed, disposable PostgreSQL 17 restore target for catalog/migration tests; do not treat SKIPPED as PASS.
 
-Production currently has 104 recorded migrations and existing application tables. The owner confirms it is already used with real users while public marketing launch is pending. Treat every existing row, account, Storage object and audit record as live operational data. Do not infer that the entire database is synthetic or delete rows by prefix. Production is never a QA target.
+Production currently has 114 recorded migrations (latest recorded version 20261227022707 at the 1 January 2027 read-only review) and existing application tables.
+
+**Default-privilege verification:** live catalog reads show all current public tables owned by `postgres`. `supabase_admin` has platform-managed defaults for future `public` objects; current Supabase documentation describes these as standard platform behavior and clarifies that default grants do not bypass RLS. Still verify the Data API setting **Automatically expose new tables**, explicit Grants for any new object, and the remaining SQL-level privileges (`TRUNCATE`, `REFERENCES`, `TRIGGER`, `MAINTAIN`) on an isolated disposable object. Migration #219 addresses `postgres`-created objects only; do not attempt to mutate `supabase_admin`. Also verify PostgREST's actual exposed schemas: `private` currently grants browser-role USAGE, while no direct HMAC-key table grants were observed.
+
+**QA drill dispatch gate:** PR #225's workflow source now requires `github.ref == refs/heads/main`, matching the `eah-qa-backup` Environment allowlist, and requires a full immutable `source_sha`; it checks out that exact commit and verifies the SHA is reachable from `origin/develop`. The PR still targets `develop`, so the workflow is not available in Actions until separately promoted to default branch `main` through an owner-approved change. The current QA connection still accepts privileged `postgres`; no existing login is safe for schema-only export (`supabase_read_only_user` has `BYPASSRLS` and reads app data; `authenticator` can assume `service_role`; `pgbouncer` lacks grants). A dedicated catalog-only reader with tested inability to read application rows and independent owner approval is required before dispatch. No dispatch is authorized. The Production catalog contains one Auth user/identity and pre-existing account/configuration/audit records; this does **not** establish external customer or business-owner adoption. Preserve every existing row, account, Storage object and audit record; do not infer the database is wholly synthetic or delete by prefix. Production is never a QA target.
 
 ## 3. Git branch rules
 
@@ -47,6 +51,15 @@ Production currently has 104 recorded migrations and existing application tables
 - `dependabot/*`: bot-managed; target `develop`; review each dependency update.
 
 No direct pushes to `develop`, `main` or `production-release`. Protect all three branches against direct pushes, force-push and deletion. Keep each branch focused and delete short-lived branches after merge once GitHub access allows.
+
+**Live GitHub governance check — 2 January 2027 (rechecked after PR #228):** the repository API reports `protected=false` for `main`, `develop` and `production-release`, with an empty Rulesets inventory. There are **29 open PRs: 25 Draft feature/operational PRs and 4 non-Draft Dependabot updates** (#171, #78, #66, #65). Treat them as separate scoped work, not one release queue. PR #228 is merged into `develop` only; #177 remains Draft and targets `main` with a broad, unreviewable batch; #225 remains the QA schema-only restore/security-drill candidate, with its database job NOT RUN. No branch-protection, Vercel or Supabase setting was changed.
+
+### Keep development and public releases separate
+
+- After launch, all experiments, new features, routine maintenance and dependency work start on short-lived branches from `develop` and return through reviewed PRs to `develop`. `develop` is an internal integration/QA branch and must not be mapped to the public domain or deployed automatically.
+- `main` is the stable Preview candidate only. Promote from `develop` only after isolated QA, relevant role journeys, responsive/accessibility review and exact-head CI are accepted. Preview credentials and integrations must remain QA-only and SSO-protected.
+- `production-release` is the only intended Production source. Promote from `main` through a separate owner-approved release PR; the merge changes Git source only. A manual Production deployment is a separate action and must use the exact approved SHA.
+- Urgent Production fixes use a short-lived hotfix branch from `production-release`, then reconcile the accepted fix into `main` and `develop`. Never test experiments, seed data or perform maintenance exercises against Production.
 
 ### Pull Request path
 
@@ -80,7 +93,7 @@ After all gates close, the target repository config is:
 
 Vercel documents that when a branch matches multiple rules, any matching `true` enables deployment. The wildcard blocks every branch except the explicitly enabled main Preview branch; production-release remains false for Git-triggered deployments even though it is the configured Production Branch.
 
-**Current state remains locked:** `web/vercel.json` still sets `git.deploymentEnabled=false`. Do not change the lock or enable Dashboard Git deployments until:
+**Current state remains locked:** `web/vercel.json` still sets `git.deploymentEnabled=false`. Read-only Vercel history on 1 January shows the latest READY deployment from brand/1230-223345 (target metadata null), old main deployments dated 15 November 2026 tagged target: production, and no returned deployment for production-release. This conflicts with the intended mapping but does not identify the current Dashboard setting. Do not change the lock or enable Dashboard Git deployments until:
 - a commercially eligible Vercel plan or written approval for this exact commercial use exists;
 - QA has a verified restore, schema baseline, grants/default ACLs and successful RLS/pgTAP;
 - QA-only Supabase Service Role and third-party Preview credential provenance are verified;
@@ -103,7 +116,7 @@ Merging an approved release PR into production-release updates the release sourc
 
 ### Existing Supabase release_notes table — not used by the current feature
 
-A read-only Production catalog review on 24 December found public.release_notes with an intended authenticated read and super-admin write policy, but authenticated currently has no table SELECT or INSERT privilege. QA has no release_notes table because its application schema is empty. The table has zero records.
+A read-only catalog recheck on 1 January 2027 confirms public.release_notes exists in both QA and Production and has zero rows in both. RLS policies are present, but neither anon nor authenticated has direct table SELECT, and authenticated has no direct INSERT. The current Updates feature remains source-controlled in web/lib/releases/release-notes.ts; do not wire the UI to this table or change its grants as part of launch polish. Any future database-backed authoring workflow needs a separate migration, live QA tests and owner approval.
 
 The current Updates feature does not depend on this table. Its source of truth is the version-controlled catalogue in web/lib/releases/release-notes.ts. Do not connect the app to public.release_notes or change its grants/schema as part of the UI feature. Any future database-backed authoring workflow needs a separate migration, QA/RLS tests and owner approval.
 
