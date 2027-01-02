@@ -22,7 +22,7 @@ const ROLES = [
 function getRoleLabel(role: string): string {
   return (
     ROLES.find((item) => item.value === role)?.label ??
-    (role === 'super_admin' ? 'الأدمن' : 'غير محدد')
+    (role === 'super_admin' ? 'الإدارة' : 'غير محدد')
   )
 }
 

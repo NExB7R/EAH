@@ -146,7 +146,7 @@ export default async function AdminAnalyticsPage({
             الحملات والقياس الآمن ما زالت غير مكتملة.
           </p>
           <p className={styles.growthNote}>
-            <strong>الإيراد:</strong> لا يوجد تحصيل إلكتروني/سجل مدفوعات موصول. موافقة الأدمن على
+            <strong>الإيراد:</strong> لا يوجد تحصيل إلكتروني/سجل مدفوعات موصول. موافقة الإدارة على
             الباقة ليست رقم إيراد، لذلك لن نحسب قيمة مالية غير مثبتة.
           </p>
           <p className={styles.growthNote}>

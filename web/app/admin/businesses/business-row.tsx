@@ -176,7 +176,7 @@ export default function BusinessRow({
             <span
               className={`${styles.sourceChip} ${b.source === 'admin' ? styles.sourceAdmin : ''}`}
             >
-              {b.source === 'admin' ? 'بإدارة الأدمن' : 'بإدارة صاحب النشاط'}
+              {b.source === 'admin' ? 'بإدارة الإدارة' : 'بإدارة صاحب النشاط'}
             </span>
           </div>
         </div>

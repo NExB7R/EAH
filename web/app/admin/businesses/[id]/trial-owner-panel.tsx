@@ -47,7 +47,7 @@ const ROLE_LABEL: Record<string, string> = {
   customer: 'المستخدم',
   merchant: 'صاحب النشاط',
   admin: 'غير محدد',
-  super_admin: 'الأدمن',
+  super_admin: 'الإدارة',
 }
 
 export default function TrialOwnerPanel({
@@ -133,7 +133,7 @@ export default function TrialOwnerPanel({
   }
 
   const handleUnlink = () => {
-    if (!confirm('فك ارتباط النشاط بالحساب الحالي؟ النشاط هيرجع تحت إدارة الأدمن.')) return
+    if (!confirm('فك ارتباط النشاط بالحساب الحالي؟ النشاط هيرجع تحت إدارة الإدارة.')) return
     runAction(() => unlinkBusinessOwner(businessId), 'تم فك الارتباط')
   }
 
@@ -146,7 +146,7 @@ export default function TrialOwnerPanel({
           <span
             className={`${styles.chip} ${source === 'admin' ? styles.chipAdmin : styles.chipMerchant}`}
           >
-            {source === 'admin' ? 'الأدمن' : 'صاحب النشاط'}
+            {source === 'admin' ? 'الإدارة' : 'صاحب النشاط'}
           </span>
         </div>
         <div className={styles.statusItem}>

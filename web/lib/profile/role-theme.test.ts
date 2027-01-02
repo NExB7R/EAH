@@ -3,7 +3,7 @@ import { BADGE_META, ROLE_THEME } from './role-theme'
 
 describe('EAH product role terminology', () => {
   it('keeps the approved Arabic labels aligned with stable role keys', () => {
-    expect(ROLE_THEME.super_admin.label).toBe('الأدمن')
+    expect(ROLE_THEME.super_admin.label).toBe('الإدارة')
     expect(ROLE_THEME.merchant.label).toBe('صاحب النشاط')
     expect(ROLE_THEME.customer.label).toBe('المستخدم')
   })

@@ -209,7 +209,7 @@ const ADMIN_ITEMS: MenuItem[] = [
   { href: '/admin/audit', label: 'سجل التدقيق', Icon: FileTextIcon },
   { href: '/admin/notifications', label: 'الإشعارات', Icon: BellIcon },
   { href: '/admin/settings', label: 'إعدادات المنصة', Icon: SettingsIcon },
-  { href: '/admin/profile', label: 'الملف الشخصي للأدمن', Icon: UserIcon },
+  { href: '/admin/profile', label: 'الملف الشخصي للإدارة', Icon: UserIcon },
 ]
 
 const ADMIN_QA_PREVIEW_ITEMS: MenuItem[] = [
@@ -430,7 +430,7 @@ const ADMIN_GROUPS: MenuGroupDefinition[] = [
   },
   {
     key: 'settings',
-    label: 'إعدادات الأدمن',
+    label: 'إعدادات الإدارة',
     Icon: SettingsIcon,
     items: ADMIN_ITEMS.filter(({ href }) => ['/admin/settings', '/admin/profile'].includes(href)),
   },
@@ -693,7 +693,7 @@ export default function MenuDrawer({
                 )}
               </div>
               <span className={styles.profileRole}>
-                {isAdmin ? 'الأدمن' : isSeller ? 'صاحب النشاط' : 'المستخدم'}
+                {isAdmin ? 'الإدارة' : isSeller ? 'صاحب النشاط' : 'المستخدم'}
               </span>
               {!isAdmin && (
                 <div className={styles.profileStats}>
@@ -710,7 +710,7 @@ export default function MenuDrawer({
         )}
 
         <nav className={styles.nav}>
-          {/* الوجهة العامة — واحدة للزائر والمستخدم وصاحب النشاط والأدمن */}
+          {/* الوجهة العامة — واحدة للزائر والمستخدم وصاحب النشاط والإدارة */}
           <div className={`${styles.sectionLabel} ${styles.desktopPrimarySectionLabel}`}>
             <CompassIcon size={14} />
             <span>الوجهات الرئيسية</span>
@@ -822,13 +822,13 @@ export default function MenuDrawer({
             </>
           )}
 
-          {/* مساحة الأدمن منفصلة عن رحلة المستخدم وصاحب النشاط */}
+          {/* مساحة الإدارة منفصلة عن رحلة المستخدم وصاحب النشاط */}
           {isAdmin && (
             <>
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <ShieldCheckIcon size={14} />
-                <span>إدارة المنصة — الأدمن</span>
+                <span>إدارة المنصة — الإدارة</span>
               </div>
               {ADMIN_GROUPS.map((group) => (
                 <MenuGroup

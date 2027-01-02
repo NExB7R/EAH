@@ -42,7 +42,7 @@ export async function computeLaunchReadiness(): Promise<ReadinessResult> {
         {
           id: 'auth',
           category: 'أساسي',
-          label: 'صلاحيات الأدمن',
+          label: 'صلاحيات الإدارة',
           status: 'blocker',
           detail: 'غير مصرح',
           weight: 3,
