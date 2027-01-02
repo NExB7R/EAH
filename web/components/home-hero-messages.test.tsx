@@ -14,15 +14,15 @@ describe('HomeHeroMessages', () => {
     expect(screen.getByRole('button', { name: 'إيقاف الحكاية' })).toBeInTheDocument()
   })
 
-  it('introduces smart text and voice search as the second chapter', () => {
+  it('introduces Egyptian Arabic text and voice discovery as the second chapter', () => {
     render(<HomeHeroMessages />)
 
     fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
 
     expect(
-      screen.getByRole('heading', { name: 'اكتب اللي في بالك... أو قوله بصوتك.' }),
+      screen.getByRole('heading', { name: 'مش لازم تعرف اسم المكان... اكتب أو قوله بصوتك.' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/بحث ذكي وبحث صوتي/)).toBeInTheDocument()
+    expect(screen.getByText(/تصنيفات وفلاتر/)).toBeInTheDocument()
   })
 
   it('skips the assistant chapter when EAH AI is disabled', () => {
@@ -31,8 +31,23 @@ describe('HomeHeroMessages', () => {
     fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
     fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
 
-    expect(screen.getByRole('heading', { name: 'لقيت حاجة عجبتك؟ اعرفها من كل ناحية.' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'والقريب منك؟ يبقى أقرب وأسهل.' }),
+    ).toBeInTheDocument()
     expect(screen.queryByText('اسأل EAH AI.')).not.toBeInTheDocument()
+  })
+
+  it('skips the QR chapter when the feature is disabled', () => {
+    render(<HomeHeroMessages qrEnabled={false} />)
+
+    for (let index = 0; index < 10; index += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
+    }
+
+    expect(
+      screen.getByRole('heading', { name: 'الثقة مش مجرد رقم... والمساعدة قريبة منك.' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/حمّله PNG/)).not.toBeInTheDocument()
   })
 
   it('lets the visitor pause the finite story and resume it manually', () => {
@@ -46,17 +61,17 @@ describe('HomeHeroMessages', () => {
     )
   })
 
-  it('lets the visitor move back and replay the complete story', () => {
+  it('lets the visitor reach the finale, move back, and replay the complete story', () => {
     render(<HomeHeroMessages />)
 
-    for (let index = 0; index < 6; index += 1) {
+    for (let index = 0; index < 12; index += 1) {
       fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
     }
 
     expect(screen.getByRole('button', { name: 'إعادة الحكاية' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'المشهد السابق' }))
     expect(
-      screen.getByRole('heading', { name: 'التسجيل مجاني... ومفيش عمولة على الطلبات.' }),
+      screen.getByRole('heading', { name: 'الثقة مش مجرد رقم... والمساعدة قريبة منك.' }),
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
     fireEvent.click(screen.getByRole('button', { name: 'إعادة الحكاية' }))
