@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { FileTextIcon, SearchIcon, CloseIcon } from '@/components/icons'
 import OrderRow from './order-row'
 import styles from './orders.module.css'
+import motionStyles from './orders-motion.module.css'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
 type Order = {
@@ -104,7 +105,10 @@ export default function OrderList({ orders, isEnabled }: Props) {
 
   if (orders.length === 0) {
     return (
-      <div className={styles.empty}>
+      <div
+        className={styles.empty + ' ' + motionStyles.emptyScene}
+        data-eah-scene="merchant-orders-empty"
+      >
         <span className={styles.emptyIcon}>
           <FileTextIcon size={36} />
         </span>
@@ -118,13 +122,17 @@ export default function OrderList({ orders, isEnabled }: Props) {
 
   return (
     <>
-      <div className={styles.searchWrap}>
+      <div
+        className={styles.searchWrap + ' ' + motionStyles.searchScene}
+        data-eah-scene="merchant-orders-search"
+      >
         <SearchIcon size={18} className={styles.searchIcon} />
         <input
           type="text"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="ابحث برقم الطلب / اسم / موبايل..."
+          aria-label="البحث برقم الطلب أو اسم صاحب الطلب أو الهاتف"
           className={styles.searchInput}
           dir="rtl"
         />
@@ -140,8 +148,11 @@ export default function OrderList({ orders, isEnabled }: Props) {
         )}
       </div>
 
-      <div className={styles.stickyBar}>
-        <div className={styles.filters}>
+      <div
+        className={styles.stickyBar + ' ' + motionStyles.filtersScene}
+        data-eah-scene="merchant-orders-filters"
+      >
+        <div className={styles.filters} role="group" aria-label="تصفية الطلبات حسب الحالة">
           {FILTERS.map((f) => {
             const count =
               f.key === 'all'
@@ -155,6 +166,7 @@ export default function OrderList({ orders, isEnabled }: Props) {
                 type="button"
                 onClick={() => setFilter(f.key)}
                 className={`${styles.filterBtn} ${filter === f.key ? styles.filterActive : ''}`}
+                aria-pressed={filter === f.key}
               >
                 <span>{f.label}</span>
                 <span className={styles.filterCount}>{count}</span>
@@ -163,13 +175,14 @@ export default function OrderList({ orders, isEnabled }: Props) {
           })}
         </div>
 
-        <div className={styles.dateTabs}>
+        <div className={styles.dateTabs} role="group" aria-label="تصفية الطلبات حسب التاريخ">
           {DATE_RANGES.map((d) => (
             <button
               key={d.key}
               type="button"
               onClick={() => setDateRange(d.key)}
               className={`${styles.dateTab} ${dateRange === d.key ? styles.dateTabActive : ''}`}
+              aria-pressed={dateRange === d.key}
             >
               {d.label}
             </button>
@@ -177,14 +190,42 @@ export default function OrderList({ orders, isEnabled }: Props) {
         </div>
       </div>
 
-      <div className={styles.resultCount}>{filtered.length.toLocaleString('ar-EG')} نتيجة</div>
+      <p
+        className={styles.resultCount + ' ' + motionStyles.countScene}
+        data-eah-scene="merchant-orders-count"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {filtered.length.toLocaleString('ar-EG')} من {orders.length.toLocaleString('ar-EG')} طلب
+      </p>
 
       {filtered.length === 0 ? (
-        <div className={styles.empty}>
-          <p className={styles.emptyTitle}>مفيش طلبات في الفئة دي</p>
+        <div
+          className={styles.empty + ' ' + motionStyles.emptyScene}
+          data-eah-scene="merchant-orders-empty"
+        >
+          <p className={styles.emptyTitle}>مفيش طلبات مطابقة للتصفية الحالية</p>
+          <small className={styles.emptySub}>
+            جرّب تغيّر الحالة أو المدة أو امسح البحث عشان تظهر بقية الطلبات.
+          </small>
+          <button
+            type="button"
+            className={styles.emptyReset}
+            onClick={() => {
+              setFilter('all')
+              setDateRange('all')
+              setQ('')
+            }}
+          >
+            عرض كل الطلبات
+          </button>
         </div>
       ) : (
-        <div className={styles.list}>
+        <div
+          className={styles.list + ' ' + motionStyles.orderQueueScene}
+          data-eah-scene="merchant-orders-queue"
+        >
           {filtered.map((o) => (
             <OrderRow key={o.id} order={o} isHighlighted={highlightId === o.id} />
           ))}

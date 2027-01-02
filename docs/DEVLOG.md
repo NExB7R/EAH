@@ -166,6 +166,25 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-30 — Merchant order workspace mobile and interaction refinement
+
+- Refined the owner order workspace without changing server actions, status transitions, compare-and-set behavior, response deadlines, contact destinations, or notification logic.
+- Improved search/filter/date control names and selected states, live result announcements, and recovery from a no-match search/filter.
+- Confined hover feedback to fine-pointer devices, expanded high-frequency touch controls to 44px or larger, and preserved focus-visible keyboard navigation.
+- Removed the sticky filter's backdrop blur in favor of an opaque token-based surface to reduce recurring paint cost on constrained mobile devices.
+- Added explicit success/error semantics for server-confirmed status updates, plus readable countdown context that does not announce every second.
+- Added focused tests for the order-list filtering/recovery flow and the order-row action outcome states. No database, Auth, Storage, role, permission or deployment behavior changed.
+
+## 2026-12-31 — Add cinematic scenes to merchant order operations
+
+- Added separate scenes for the merchant order workspace, identity, disabled-order-receiving notice, search, status/date filters, result count, empty state and live order queue.
+- Used a restrained identity entrance and distinct gold/purple/teal markers across the control areas; scroll choreography uses progressive CSS view timelines and a static-first fallback.
+- Kept order rows, countdown timers, attachments, contact buttons and primary order-status actions free of scene transforms/opacity animation.
+- Added regression checks for scene identity, action/card non-animation, static-first behavior, reduced motion and the 400ms duration ceiling.
+- Preserved 30-second visible-tab refresh, server-side order expiry/delivery routines, status transitions, role checks and business-scoped data. No database or live record changes.
+- Synchronized this branch with current develop at `0c26acc16dbed74fdf2c39ec1a4a0ba386d41c40`; exact-head CI is pending after synchronization.
+- Authenticated owner visual review, small-screen acceptance and real-device performance checks remain unverified. No Preview or Production deployment was made.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.

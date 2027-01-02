@@ -52,8 +52,10 @@
   transition: background 160ms ease;
 }
 
-.settingsBtn:hover {
-  background: rgba(168, 85, 247, 0.16);
+@media (hover: hover) and (pointer: fine) {
+  .settingsBtn:hover {
+    background: rgba(168, 85, 247, 0.16);
+  }
 }
 
 .settingsLabel {
@@ -81,8 +83,10 @@
   transition: background 160ms ease;
 }
 
-.disabledBanner:hover {
-  background: rgba(253, 186, 116, 0.14);
+@media (hover: hover) and (pointer: fine) {
+  .disabledBanner:hover {
+    background: rgba(253, 186, 116, 0.14);
+  }
 }
 
 .disabledDot {
@@ -134,18 +138,31 @@
 }
 
 .searchInput:focus {
-  outline: none;
   border-color: rgba(199, 125, 255, 0.5);
+}
+
+.searchInput:focus-visible,
+.searchClear:focus-visible,
+.settingsBtn:focus-visible,
+.disabledBanner:focus-visible,
+.filterBtn:focus-visible,
+.dateTab:focus-visible,
+.customerPhone:focus-visible,
+.actionBtn:focus-visible,
+.primaryAction:focus-visible,
+.emptyReset:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
 }
 
 .searchClear {
   position: absolute;
-  inset-inline-end: 8px;
+  inset-inline-end: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-8);
   background: rgba(168, 85, 247, 0.1);
   border: none;
@@ -160,8 +177,8 @@
   z-index: 5;
   padding: 8px 0;
   margin: 0 -4px;
-  background: linear-gradient(180deg, rgba(7, 2, 13, 0.95) 0%, rgba(7, 2, 13, 0.85) 100%);
-  backdrop-filter: blur(8px);
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--purple-2-12);
 }
 
 .filters {
@@ -192,13 +209,21 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  min-height: 40px;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+  min-height: 44px;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
 }
 
-.filterBtn:hover {
-  border-color: rgba(199, 125, 255, 0.4);
-  color: var(--purple-light);
+@media (hover: hover) and (pointer: fine) {
+  .filterBtn:hover {
+    border-color: rgba(199, 125, 255, 0.4);
+    color: var(--purple-light);
+  }
 }
 
 .filterActive {
@@ -243,12 +268,20 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  min-height: 40px;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+  min-height: 44px;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
 }
 
-.dateTab:hover {
-  color: var(--text-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .dateTab:hover {
+    color: var(--text-secondary);
+  }
 }
 
 .dateTabActive {
@@ -282,8 +315,10 @@
   transition: border-color 200ms ease;
 }
 
-.row:hover {
-  border-color: rgba(199, 125, 255, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    border-color: rgba(199, 125, 255, 0.3);
+  }
 }
 
 .rowHighlight {
@@ -391,7 +426,6 @@
   color: #55e7d1;
 }
 
-
 .rowDate {
   font-size: 0.7rem;
   color: var(--text-muted);
@@ -407,13 +441,18 @@
 
 .customerName {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 1rem;
   font-weight: 900;
   color: var(--text-primary);
 }
 
 .customerPhone {
-  display: inline-block;
+  display: inline-flex;
+  min-height: 44px;
+  max-width: fit-content;
+  align-items: center;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono, monospace);
   font-size: 0.85rem;
   font-weight: 700;
@@ -422,8 +461,10 @@
   padding: 2px 0;
 }
 
-.customerPhone:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .customerPhone:hover {
+    text-decoration: underline;
+  }
 }
 
 .message {
@@ -435,7 +476,8 @@
   color: var(--text-secondary);
   font-size: 0.9rem;
   line-height: 1.6;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .notes {
@@ -447,6 +489,7 @@
   color: #e8c79a;
   font-size: 0.82rem;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 /* ─── Actions (contact) ─── */
@@ -468,7 +511,7 @@
   font-weight: 800;
   cursor: pointer;
   border: none;
-  min-height: 40px;
+  min-height: 44px;
   flex: 1;
   transition: background 160ms ease;
   text-decoration: none;
@@ -480,9 +523,11 @@
   color: var(--text-secondary);
 }
 
-.actionContact:hover {
-  background: rgba(168, 85, 247, 0.16);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .actionContact:hover {
+    background: rgba(168, 85, 247, 0.16);
+    color: var(--text-primary);
+  }
 }
 
 /* ─── Primary actions (accept/reject/etc) ─── */
@@ -544,9 +589,17 @@
   background: rgba(85, 231, 209, 0.08);
   border: 1px solid rgba(85, 231, 209, 0.2);
   color: #55e7d1;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  line-height: 1.5;
   text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rowMsgError {
+  background: rgba(252, 165, 165, 0.08);
+  border-color: rgba(252, 165, 165, 0.3);
+  color: var(--red);
 }
 
 /* ─── Empty ─── */
@@ -585,6 +638,25 @@
   font-size: 0.82rem;
   color: var(--text-muted);
   font-weight: 600;
+  line-height: 1.6;
+  max-width: 34rem;
+}
+
+.emptyReset {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  padding: 8px 16px;
+  border: 1px solid var(--purple-2-22);
+  border-radius: var(--radius-full);
+  background: var(--purple-2-08);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 850;
+  cursor: pointer;
 }
 
 /* ─── Reduced motion ─── */
@@ -653,7 +725,6 @@
   }
 }
 
-
 /* Private, contextual buyer evidence shown only inside the seller's order list. */
 .buyerSignals {
   display: flex;
@@ -662,19 +733,22 @@
   gap: 6px;
   margin: 7px 0 2px;
 }
-.buyerSignal, .buyerSignalNeutral {
+.buyerSignal,
+.buyerSignalNeutral {
   display: inline-flex;
+  min-height: 28px;
+  max-width: 100%;
   align-items: center;
   gap: 5px;
-  max-width: 100%;
   padding: 4px 8px;
   border: 1px solid rgba(168, 85, 247, 0.18);
   border-radius: 999px;
   color: var(--text-secondary);
   background: rgba(168, 85, 247, 0.045);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 750;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 .buyerSignalVerified {
   color: #a3f5dc;
@@ -700,5 +774,86 @@
 
   .actionBtn {
     min-height: 44px;
+  }
+}
+
+/* Touch-safe order controls, legible status timing, and stable focus states. */
+@media (max-width: 640px) {
+  .stickyBar {
+    margin-inline: 0;
+    padding-inline: 0;
+    background: var(--bg-base);
+  }
+
+  .filters,
+  .dateTabs {
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 8px;
+  }
+
+  .row {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .rowHead {
+    align-items: flex-start;
+  }
+
+  .rowHeadRight {
+    justify-content: flex-start;
+    row-gap: 8px;
+  }
+
+  .rowActions,
+  .rowPrimaryActions {
+    gap: 8px;
+  }
+
+  .actionBtn {
+    flex: 1 1 120px;
+    min-height: 48px;
+  }
+
+  .primaryAction {
+    min-height: 52px;
+    padding-inline: 10px;
+  }
+
+  .buyerSignal,
+  .buyerSignalNeutral {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .rowHeadRight {
+    width: 100%;
+  }
+
+  .countdown,
+  .countdownUrgent,
+  .countdownExpired,
+  .elapsed {
+    min-height: 28px;
+    font-size: 0.7rem;
+  }
+
+  .primaryAction {
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settingsBtn,
+  .disabledBanner,
+  .searchClear,
+  .filterBtn,
+  .dateTab,
+  .row,
+  .customerPhone,
+  .actionBtn,
+  .primaryAction {
+    transition: none;
   }
 }
