@@ -66,8 +66,13 @@
   color: var(--text-primary);
   background: var(--surface-gradient-soft);
   text-decoration: none;
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
-  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--purple-2-06);
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 
 .card::before {
@@ -82,7 +87,9 @@
 .card:focus-visible {
   transform: translateY(-2px);
   border-color: var(--border-purple);
-  box-shadow: var(--shadow-md), inset 0 1px 0 var(--purple-2-08);
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 var(--purple-2-08);
 }
 
 .card:focus-visible {

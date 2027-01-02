@@ -66,7 +66,9 @@
 .card:hover {
   border-color: var(--border-gold-soft);
   background: var(--surface-gradient-strong);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--gold-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--gold-06);
 }
 
 .card:focus-visible {
@@ -349,7 +351,6 @@
     gap: 20px 28px;
     max-width: 720px;
   }
-
 }
 
 /* Mobile */
@@ -468,7 +469,6 @@
   }
 }
 
-
 /* Mobile navigation: keep all destinations discoverable without a long link wall. */
 .mobileColumns {
   display: none;
@@ -541,7 +541,9 @@
   border-bottom: 1.5px solid var(--text-muted);
   content: '';
   transform: rotate(45deg);
-  transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+  transition:
+    transform 160ms var(--ease),
+    border-color 160ms var(--ease);
 }
 
 .mobileGroup[open] .mobileGroupSummary {
@@ -583,7 +585,6 @@
   }
 }
 
-
 /* Dedicated identity/legal band beneath the navigation footer. */
 .brandBar {
   position: relative;
@@ -611,13 +612,23 @@
   padding: 0;
   border: 0;
 }
-.brandInner .palestine { justify-content: flex-start; }
-.brandInner .signature { justify-content: center; }
-.brandInner .bottom { justify-content: flex-end; }
-.brandInner .copyright { text-align: end; }
+.brandInner .palestine {
+  justify-content: flex-start;
+}
+.brandInner .signature {
+  justify-content: center;
+}
+.brandInner .bottom {
+  justify-content: flex-end;
+}
+.brandInner .copyright {
+  text-align: end;
+}
 
 @media (max-width: 700px) {
-  .contacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .brandInner {
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -631,10 +642,16 @@
     justify-content: center;
     text-align: center;
   }
-  .brandInner .copyright { text-align: center; }
+  .brandInner .copyright {
+    text-align: center;
+  }
 }
 
 @media (max-width: 480px) {
-  .contacts { grid-template-columns: minmax(0, 1fr); }
-  .brandInner { gap: 8px; }
+  .contacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brandInner {
+    gap: 8px;
+  }
 }

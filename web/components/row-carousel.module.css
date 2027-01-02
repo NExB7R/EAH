@@ -57,25 +57,26 @@
     background 220ms var(--ease),
     box-shadow 220ms var(--ease);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
-}@media (hover: hover) and (pointer: fine) {
-.wrapper:hover .arrow {
-  opacity: 1;
-  transform: translateY(-50%) scale(1);
 }
+@media (hover: hover) and (pointer: fine) {
+  .wrapper:hover .arrow {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
 }
 .wrapper:focus-within .arrow {
   opacity: 1;
   transform: translateY(-50%) scale(1);
-}@media (hover: hover) and (pointer: fine) {
-.arrow:hover {
-  background: rgba(255, 255, 255, 0.12);
-  transform: translateY(-50%) scale(1.06);
-  box-shadow:
-    0 4px 22px rgba(0, 0, 0, 0.5),
-    0 0 22px var(--carousel-accent);
 }
+@media (hover: hover) and (pointer: fine) {
+  .arrow:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-50%) scale(1.06);
+    box-shadow:
+      0 4px 22px rgba(0, 0, 0, 0.5),
+      0 0 22px var(--carousel-accent);
+  }
 }
-
 
 .arrow:active {
   transform: translateY(-50%) scale(0.97);

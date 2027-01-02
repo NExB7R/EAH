@@ -16,7 +16,9 @@
   border-radius: var(--radius-22);
   background: var(--surface-gradient-soft);
   border: 1px solid var(--border-purple-soft);
-  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
+  box-shadow:
+    var(--shadow-base),
+    inset 0 1px 0 var(--purple-2-06);
 }
 
 .header {
@@ -65,17 +67,23 @@
   border-radius: var(--radius-full);
   background: var(--purple-soft);
   border: 1px solid var(--purple-line);
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   flex-shrink: 0;
-}@media (hover: hover) and (pointer: fine) {
-.viewAll:hover {
-  background: var(--purple-2-15);
-  border-color: var(--purple-light);
-  transform: translateY(-1px);
-  box-shadow: var(--glow-purple-sm);
 }
+@media (hover: hover) and (pointer: fine) {
+  .viewAll:hover {
+    background: var(--purple-2-15);
+    border-color: var(--purple-light);
+    transform: translateY(-1px);
+    box-shadow: var(--glow-purple-sm);
+  }
 }
-
 
 .neonLine {
   width: 100%;
@@ -125,8 +133,6 @@
   }
 }
 
-
-
 /* ─── Single card — wider when alone in section ─── */
 .singleCard .cardWrap {
   width: 280px;
@@ -147,7 +153,6 @@
     padding-right: 12px;
   }
 }
-
 
 .titleText {
   display: flex;
@@ -188,14 +193,16 @@
   font-size: 0.69rem;
   font-weight: 800;
   cursor: pointer;
-  transition: background 180ms var(--ease), border-color 180ms var(--ease);
-}@media (hover: hover) and (pointer: fine) {
-.locationAction:hover {
-  border-color: rgba(232, 199, 154, 0.55);
-  background: rgba(232, 199, 154, 0.13);
+  transition:
+    background 180ms var(--ease),
+    border-color 180ms var(--ease);
 }
+@media (hover: hover) and (pointer: fine) {
+  .locationAction:hover {
+    border-color: rgba(232, 199, 154, 0.55);
+    background: rgba(232, 199, 154, 0.13);
+  }
 }
-
 
 .locationAction:focus-visible {
   outline: 2px solid var(--gold-light);
@@ -256,6 +263,13 @@
 }
 
 @media (max-width: 400px) {
-  .cardWrap { width: 200px; flex-basis: 200px; }
-  .singleCard .cardWrap { width: 200px; max-width: 200px; flex-basis: 200px; }
+  .cardWrap {
+    width: 200px;
+    flex-basis: 200px;
+  }
+  .singleCard .cardWrap {
+    width: 200px;
+    max-width: 200px;
+    flex-basis: 200px;
+  }
 }
