@@ -166,6 +166,16 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-31 — Add cinematic scenes to merchant offer management
+
+- Added a separate offers page identity scene, offer composer/plan gate scenes, and collection/empty states.
+- The offer workspace now has distinct scenes for status metrics, search, status filters, action feedback, result count, filtered-empty recovery and the results queue.
+- Kept the publish toggle, delete confirmation, create form controls and offer cards free of transforms/opacity animation; only page identity and decorative pseudo-element markers move.
+- Motion is CSS-only, progressive via view timelines, static-first for unsupported browsers, reduced-motion safe and constrained to 280–320ms.
+- Preserved paid-plan entitlement checks, offer creation/publish/delete server actions, optimistic removal rollback, follower-notification preferences and all filtering logic. No database or live offer changes.
+- Synchronized with current develop at `c079fc9a0c1e38b5a048c93ebd007b06227e2e25`; exact-head CI pending.
+- Authenticated owner preview, narrow-screen review and real-device checks remain unverified. No Preview or Production deployment occurred.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.

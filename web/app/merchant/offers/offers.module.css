@@ -11,7 +11,13 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .newBtn:hover {
@@ -68,7 +74,13 @@
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .formClose:hover {
@@ -149,7 +161,13 @@
   font-weight: 800;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .submitBtn {
@@ -290,7 +308,13 @@
   font-size: 0.7rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .miniBtn:hover:not(:disabled) {
@@ -457,7 +481,13 @@
   font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 150ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 150ms var(--ease), opacity 150ms var(--ease);
+  transition:
+    color 150ms var(--ease),
+    background 150ms var(--ease),
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
+    transform 150ms var(--ease),
+    opacity 150ms var(--ease);
 }
 
 .filterTab:hover {
@@ -503,7 +533,6 @@
     transition: none;
   }
 }
-
 
 .locked {
   display: flex;
@@ -583,5 +612,320 @@
   .cardActions > * {
     flex: 1 1 120px;
     justify-content: center;
+  }
+}
+
+.newBtn,
+.formClose,
+.searchClear,
+.filterTab,
+.miniBtn,
+.btnOk,
+.btnWarn,
+.btnDanger,
+.submitBtn,
+.cancelBtn,
+.emptyReset {
+  min-height: 44px;
+}
+
+.newBtn:focus-visible,
+.formClose:focus-visible,
+.searchInput:focus-visible,
+.searchClear:focus-visible,
+.filterTab:focus-visible,
+.miniBtn:focus-visible,
+.btnOk:focus-visible,
+.btnWarn:focus-visible,
+.btnDanger:focus-visible,
+.submitBtn:focus-visible,
+.cancelBtn:focus-visible,
+.emptyReset:focus-visible,
+.input:focus-visible,
+.textarea:focus-visible {
+  outline: 2px solid var(--purple-light);
+  outline-offset: 2px;
+}
+
+.searchWrap {
+  min-height: 48px;
+}
+
+.searchInput {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.searchClear {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+
+.filterTabs {
+  gap: 6px;
+  align-items: center;
+}
+
+.filterTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.filterTab[aria-pressed='true'] {
+  border: 1px solid var(--purple-line);
+}
+
+.cardState {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.cardHead {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.cardTitle,
+.cardDesc {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cardTitle {
+  line-height: 1.5;
+}
+
+.cardDesc {
+  line-height: 1.7;
+}
+
+.cardMeta {
+  line-height: 1.5;
+}
+
+.cardActions {
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.cardActions button {
+  min-width: 88px;
+  padding: 8px 12px;
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.cardActions .btnOk {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.cardActions .btnWarn {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.cardActions .btnDanger {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.cardActions button:disabled,
+.filterTab:disabled,
+.searchClear:disabled,
+.form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.resultSummary {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.msg {
+  margin: 0 0 10px;
+  background: var(--teal);
+  color: var(--bg-base);
+}
+
+.msgError {
+  border: 1px solid rgba(252, 165, 165, 0.4);
+  background: rgba(252, 165, 165, 0.1);
+  color: #fca5a5;
+}
+
+.emptyFiltered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 16px;
+  border: 1px dashed var(--purple-line);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.emptyFiltered p {
+  margin: 0;
+}
+
+.emptyReset {
+  padding: 8px 16px;
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-sm);
+  background: var(--purple-soft);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.formClose {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+
+.formTitle {
+  overflow-wrap: anywhere;
+}
+
+.label {
+  font-size: 0.82rem;
+}
+
+.form input:not([type='checkbox']),
+.form textarea {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.form textarea {
+  min-height: 96px;
+}
+
+.formActions > * {
+  min-height: 44px;
+}
+
+.newBtn {
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    color 180ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .newBtn:hover,
+  .submitBtn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .filterTab:hover:not(:disabled) {
+    background: var(--purple-2-08);
+    color: var(--text-primary);
+  }
+
+  .searchClear:hover:not(:disabled) {
+    background: var(--purple-2-20);
+  }
+
+  .emptyReset:hover:not(:disabled) {
+    border-color: var(--purple-light);
+    color: var(--text-primary);
+  }
+}
+
+@media (max-width: 640px) {
+  .newBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .filterTabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filterTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterTab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .card {
+    align-items: stretch;
+  }
+
+  .cardBody {
+    min-width: 0;
+  }
+
+  .cardActions {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .cardActions > * {
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+
+  .form {
+    padding: 14px;
+  }
+
+  .formActions {
+    flex-wrap: wrap;
+  }
+
+  .formActions > * {
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newBtn,
+  .filterTab,
+  .searchClear,
+  .submitBtn,
+  .cancelBtn,
+  .miniBtn,
+  .btnOk,
+  .btnWarn,
+  .btnDanger,
+  .emptyReset {
+    transition: none;
   }
 }
