@@ -1,109 +1,157 @@
-/* EAH official lamp-and-smoke identity. Artwork remains an unchanged image asset. */
-
 .logo {
   --logo-width: 220px;
   position: relative;
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   max-width: 100%;
   color: inherit;
+  direction: ltr;
   font-family: var(--font-body);
   text-decoration: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.xs {
-  --logo-width: 76px;
-}
-.sm {
-  --logo-width: 148px;
-}
-.md {
-  --logo-width: 220px;
-}
-.lg {
-  --logo-width: min(76vw, 360px);
-}
-.xl {
-  --logo-width: 420px;
-}
+.xs { --logo-width: 76px; }
+.sm { --logo-width: 148px; }
+.md { --logo-width: 220px; }
+.lg { --logo-width: min(76vw, 360px); }
+.xl { --logo-width: min(86vw, 420px); }
 
-.wordmark {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 5px 12px rgba(7, 2, 13, 0.22));
-  animation: eah-logo-rise 280ms ease-out both;
-}
-
-.logo[data-variant='full'] {
+.logo[data-variant='full'],
+.logo[data-variant='compact'] {
   width: var(--logo-width);
-  aspect-ratio: 720 / 515;
+  aspect-ratio: 640 / 458;
   isolation: isolate;
 }
 
-.logo[data-variant='full']::after {
+.logo[data-variant='compact'] { --logo-width: 96px; }
+
+.fullFrame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.fullArtwork {
   position: absolute;
   z-index: 1;
   inset: 0;
-  pointer-events: none;
-  content: '';
-  background: linear-gradient(
-    112deg,
-    transparent 34%,
-    rgba(245, 217, 167, 0.04) 43%,
-    rgba(255, 246, 226, 0.42) 49%,
-    rgba(199, 125, 255, 0.2) 53%,
-    transparent 62%
-  );
-  mix-blend-mode: screen;
-  mask-image: url('/eah-word.webp');
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: 100% 100%;
-  animation: eah-logo-glint 360ms 100ms ease-out both;
-}
-
-.compact {
-  flex-direction: row;
-}
-
-.logo[data-variant='compact'] {
-  width: 98px;
-  height: 46px;
-  gap: 4px;
-}
-
-.lampMark {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.982);
+  transition:
+    opacity 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.compact .lampMark {
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
+.lampArtwork {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 0;
+  display: block;
+  width: 58%;
+  height: auto;
+  object-fit: contain;
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transition:
+    opacity 220ms ease-out,
+    transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.compactWord {
-  color: var(--purple-light);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 950;
-  letter-spacing: 0.015em;
-  line-height: 1;
-  direction: ltr;
+.logo[data-variant='full']:hover .fullArtwork,
+.logo[data-variant='full']:focus-visible .fullArtwork,
+.logo[data-variant='full'][data-active='true'] .fullArtwork,
+.logo[data-variant='compact']:hover .fullArtwork,
+.logo[data-variant='compact']:focus-visible .fullArtwork,
+.logo[data-variant='compact'][data-active='true'] .fullArtwork,
+:global(a:hover) > .logo[data-variant='full'] .fullArtwork,
+:global(a:focus-visible) > .logo[data-variant='full'] .fullArtwork,
+:global(a:hover) > .logo[data-variant='compact'] .fullArtwork,
+:global(a:focus-visible) > .logo[data-variant='compact'] .fullArtwork {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.logo[data-variant='full']:hover .lampArtwork,
+.logo[data-variant='full']:focus-visible .lampArtwork,
+.logo[data-variant='full'][data-active='true'] .lampArtwork,
+.logo[data-variant='compact']:hover .lampArtwork,
+.logo[data-variant='compact']:focus-visible .lampArtwork,
+.logo[data-variant='compact'][data-active='true'] .lampArtwork,
+:global(a:hover) > .logo[data-variant='full'] .lampArtwork,
+:global(a:focus-visible) > .logo[data-variant='full'] .lampArtwork,
+:global(a:hover) > .logo[data-variant='compact'] .lampArtwork,
+:global(a:focus-visible) > .logo[data-variant='compact'] .lampArtwork {
+  opacity: 0;
+  transform: translate3d(-50%, 7px, 0) scale(0.95);
+}
+
+.iconFrame {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(232, 199, 154, 0.34);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(213, 165, 255, 0.3), transparent 59%),
+    linear-gradient(145deg, #4b1676 0%, #271044 52%, #10051f 100%);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 13px rgba(157, 78, 221, 0.2);
+}
+
+.iconArtwork {
+  display: block;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
+  transition: transform 240ms ease-out;
 }
 
 .logo[data-variant='mark'],
 .logo[data-variant='crown'] {
   width: var(--logo-width);
-  aspect-ratio: 560 / 427;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 7%;
+  border: 1px solid rgba(232, 199, 154, 0.34);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 48% 36%, rgba(199, 125, 255, 0.3), transparent 62%),
+    linear-gradient(145deg, #4b1676 0%, #271044 48%, #10051f 100%);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 18px rgba(157, 78, 221, 0.2);
+}
+
+.logo[data-variant='mark'] .iconFrame,
+.logo[data-variant='crown'] .iconFrame {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.logo[data-variant='mark'] .iconArtwork,
+.logo[data-variant='crown'] .iconArtwork {
+  width: 100%;
+  height: 100%;
 }
 
 .logo:focus-visible {
@@ -112,44 +160,27 @@
   border-radius: 12px;
 }
 
-@keyframes eah-logo-rise {
-  from {
-    opacity: 0.55;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes eah-logo-glint {
-  0% {
-    opacity: 0;
-    transform: translateX(-112%);
-  }
-  28% {
-    opacity: 0.72;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(112%);
-  }
-}
-
 @media (max-width: 640px) {
-  .lg {
-    --logo-width: min(78vw, 340px);
-  }
-  .xl {
-    --logo-width: min(86vw, 380px);
-  }
+  .lg { --logo-width: min(82vw, 340px); }
+  .xl { --logo-width: min(88vw, 380px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wordmark,
-  .logo[data-variant='full']::after {
-    animation: none;
+  .fullArtwork,
+  .lampArtwork,
+  .iconArtwork {
+    transition: none;
+  }
+
+  .logo[data-variant='full'] .fullArtwork,
+  .logo[data-variant='compact'] .fullArtwork {
+    opacity: 1;
     transform: none;
+  }
+
+  .logo[data-variant='full'] .lampArtwork,
+  .logo[data-variant='compact'] .lampArtwork {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0);
   }
 }
