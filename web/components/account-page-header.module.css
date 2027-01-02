@@ -1,12 +1,12 @@
 .header {
   position: relative;
   margin-bottom: 20px;
-  padding: 16px 20px;
-  padding-inline-start: 22px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--purple-soft), transparent 78%), var(--surface-gradient-soft);
-  border: 1px solid var(--purple-line);
+  padding: 16px 18px 16px 20px;
   overflow: hidden;
+  border: 1px solid var(--border-purple-soft);
+  border-radius: var(--radius-16);
+  background: var(--surface-gradient-soft);
+  box-shadow: var(--shadow-base), inset 0 1px 0 var(--purple-2-06);
 }
 
 .header::before {

@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { getUserSession } from '@/lib/data/user'
 import { getRoleContext, getRedirectForRole } from '@/lib/auth/roles'
 import styles from './merchant.module.css'
+import PageHeader from '@/components/page-header'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -25,6 +26,7 @@ export default async function MerchantLayout({ children }: { children: React.Rea
       className={styles.page}
       style={{ paddingTop: 'calc(90px + env(safe-area-inset-top))' }}
     >
+      <PageHeader showBack={false} logoSize="md" compact />
       <div className={styles.content}>{children}</div>
     </main>
   )
