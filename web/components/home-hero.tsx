@@ -64,7 +64,7 @@ export default async function HomeHero({
                 {texts.hero_hook_line_2}
               </span>
             </h1>
-            <HomeHeroMessages assistantEnabled={flags.ai_agent_enabled} />
+            <HomeHeroMessages assistantEnabled={flags.ai_agent_enabled} qrEnabled={flags.qr_enabled} />
           </div>
         </div>
 
