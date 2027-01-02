@@ -26,7 +26,7 @@ Production يحتوي بيانات تشغيلية يجب الحفاظ عليها
 - [ ] **هوية PWA والتصميم العام:** راجع PR #233 على المعاينة الحالية: الهيرو القصصي، اللوجو المشترك، الهيدر/الفوتر/القوائم، التباعد، favicon/manifest/maskable، Android/iOS install/share previews، وحالات prefers-reduced-motion عند 320/360/390/414px.
 
 ### P0 — الأمن وسلامة البيانات
-- [ ] **حوكمة Git (P0):** `main`, `develop` and `production-release` remain `protected=false`; repository Rulesets are empty. Current PR inventory: 26 open after PRs #170/#190/#229 were closed as superseded. PR #233 is Draft pending visual/role acceptance; PR #230 remains Draft. Require owner-enabled branch protection, mandatory reviews and CI, and no force-push/deletion before routine release operations.
+- [ ] **حوكمة Git (P0):** `main`, `develop` and `production-release` remain `protected=false`; repository Rulesets are empty. Current PR inventory: 27 open (including documentation PR #235) after PRs #170/#190/#229 were closed as superseded. PR #233 is Draft pending visual/role acceptance; PR #230 remains Draft. Require owner-enabled branch protection, mandatory reviews and CI, and no force-push/deletion before routine release operations.
 
 - [ ] مراجعة تحذيرات Supabase الحية لكل من Production وQA: 5 دوال `SECURITY DEFINER` قابلة لـ`anon` و43 قابلة لـ`authenticated`، وتعطيل Leaked Password Protection؛ لا تسحب EXECUTE جماعيًا. عدد تعدد السياسات المتساهلة (114 في Production و110 في QA) تحذير أداء يحتاج تبسيطًا موجهًا بعد قياس، وليس دليل اختراق بمفرده. فحص Security Issues أعاد صفر Critical في Production، بينما `list_tables` في QA ما زال يعرض RLS-disabled advisory لجدول HMAC الخاص.
 - [ ] تثبيت provenance لمخطط QA وسجل migrations، وبناء baseline قابل لإعادة الإنتاج مع SHA-256 inventory.

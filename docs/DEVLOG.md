@@ -207,3 +207,10 @@
 - PR #225 restore drill remains NOT RUN. Its source connection still uses the privileged QA postgres login; no existing built-in login has been proven to be a safe catalog-only reader. Do not dispatch until a dedicated least-privilege reader and owner approval exist.
 - Vercel remains Hobby with project `live=false`, SSO protects deployment URLs, Git auto-deployment remains locked, and `EAH_2FA_ENCRYPTION_KEY` is absent. No plan, secret, SSO, domain, billing or hosting setting was changed.
 - **Launch decision remains NO-GO.** Outstanding gates include live ACL/default-ACL remediation verified on an isolated restore, QA provenance/baseline and recovery evidence, authenticated user/owner/admin journeys, small-phone/accessibility acceptance, hosting eligibility and branch protection. Source CI and a READY review deployment do not close these gates.
+
+## 2027-01-02 — Canonical handoff and recheck documentation PR
+
+- Opened documentation-only PR [#235](https://github.com/NExB7R/EAH/pull/235) from `docs/launch-readiness-and-visual-handoff-20270102`, head `d2b6514190b68f31d06aed9106f7e0105352ec92`, base `develop` at `b2aea3cdd6397eb0c95ed867427fd83a9e55ade2`.
+- Updated the active snapshot, launch checklist and DEVLOG; added `READ_ONLY_LAUNCH_RECHECK_2027-01-02.md` and `CLAUDE_VISUAL_HANDOFF_2027-01-02.md`. The historical body of `SESSION_STATE.md` from “1. Product and working contract” onward was preserved verbatim.
+- Exact PR #235 Full Git History Secret Scan run `53236441274` passed. PR remains Draft until documentation review; no runtime or database code changes.
+- The open PR count is now 27, including #235. No branch was deleted.
