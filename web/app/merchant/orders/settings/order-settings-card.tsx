@@ -2,13 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  AlertIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  CrownGoldIcon,
-  SettingsIcon,
-} from '@/components/icons'
+import { AlertIcon, CheckCircleIcon, ClockIcon, InfoIcon, SettingsIcon } from '@/components/icons'
 import { setOfflineMode, setDeliveryEta, setOrdersEnabled } from './actions'
 import styles from './settings.module.css'
 
@@ -177,7 +171,7 @@ export default function OrderSettingsCard({ settings, status }: Props) {
               <span>الرد المتأخر ينقص تقييمك (3/يوم = تنبيه، 10/أسبوع = إيقاف 24 ساعة)</span>
             </li>
             <li>
-              <CrownGoldIcon size={13} />
+              <InfoIcon size={13} />
               <span>مش متاح؟ اقفل الاستلام مؤقتاً — بدون عقوبة</span>
             </li>
           </ul>

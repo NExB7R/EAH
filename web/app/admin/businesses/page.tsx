@@ -3,7 +3,7 @@ import {
   CheckCircleIcon,
   PlusIcon,
   AlertIcon,
-  CrownGoldIcon,
+  ShieldCheckIcon,
   CloseIcon,
 } from '@/components/icons'
 import { type BusinessStatus } from '@/lib/data/admin'
@@ -105,7 +105,7 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
         </div>
         <div className={`${styles.statCard} ${styles.statGold}`}>
           <span className={styles.statIcon}>
-            <CrownGoldIcon size={20} />
+            <ShieldCheckIcon size={20} />
           </span>
           <div>
             <span className={styles.statValue}>{counts.adminOwned.toLocaleString('ar-EG')}</span>
@@ -156,8 +156,8 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
 
       {ownerSearchLimited && q && (
         <p className={styles.searchNotice} role="status">
-          البحث في حسابات البايعين المرتبطة واسع أو غير متاح مؤقتًا. ضيّق الاسم أو رقم الهاتف لتحصل على نتائج
-          أدق.
+          البحث في حسابات أصحاب الأنشطة المرتبطة واسع أو غير متاح مؤقتًا. ضيّق الاسم أو رقم الهاتف
+          لتحصل على نتائج أدق.
         </p>
       )}
 

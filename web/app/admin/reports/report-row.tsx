@@ -54,7 +54,7 @@ export default function ReportRow({ report }: Props) {
 
   const handle = (next: string) => {
     if ((next === 'resolved' || next === 'dismissed') && adminNote.trim().length < 3) {
-      setMsg('اكتب سبب قرار الأدمن قبل إغلاق البلاغ')
+      setMsg('اكتب سبب قرار الإدارة قبل إغلاق البلاغ')
       return
     }
     startTransition(async () => {
@@ -104,8 +104,8 @@ export default function ReportRow({ report }: Props) {
             className={styles.adminNoteInput}
             value={adminNote}
             onChange={(event) => setAdminNote(event.target.value)}
-            placeholder="سبب قرار الأدمن (مطلوب عند التأكيد أو الرفض)"
-            aria-label="سبب قرار الأدمن"
+            placeholder="سبب قرار الإدارة (مطلوب عند التأكيد أو الرفض)"
+            aria-label="سبب قرار الإدارة"
             maxLength={500}
             rows={2}
             disabled={pending}

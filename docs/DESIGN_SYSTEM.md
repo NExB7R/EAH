@@ -146,3 +146,12 @@ The detailed product-wide experience contract is maintained in `docs/EAH_EXPERIE
 - Keep the existing identity and use movement only where it communicates state or orientation. CSS-first and reduced-motion-safe remain mandatory.
 - Treat public discovery, activity details, user account, activity-owner workspace, administration, and help/auth/legal as coordinated page families—not isolated redesigns.
 
+
+
+## 11. Iconography and semantic consistency
+
+- Use the existing shared SVG icon library. Do not add emoji, ad-hoc Unicode symbols, or a second icon package for interface controls.
+- Choose icons by meaning, not by visual decoration: `ShieldCheckIcon` for the administration identity, `CrownGoldIcon` for featured/paid/loyalty states, `SparklesIcon` for AI assistance, `HeartIcon` for favorites, `BadgeCheckIcon` for achievements/verified badges, `BroadcastIcon` for platform announcements, `PinIcon` for a primary/pinned branch, and category-specific icons for restaurants, pharmacies and delivery.
+- Keep icon weight, optical size and alignment coherent within each component family. Use 16–20px for compact controls and navigation, 20–24px for prominent section actions, and smaller sizes only for secondary inline status marks.
+- Never shrink a complex icon into a tiny role badge or rotate a semantic symbol for decoration. A badge must have a deliberate anchor point, adequate contrast, a defined hit-independent visual container, and must not collide with a verification marker.
+- Preserve the existing palette and icon library. A semantic correction must not change permissions, role keys, publication state, or business logic.

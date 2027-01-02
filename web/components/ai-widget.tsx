@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname } from 'next/navigation'
 import {
-  CrownGoldIcon,
+  SparklesIcon,
   CloseIcon,
   SendIcon,
   AlertIcon,
@@ -188,11 +188,11 @@ export default function AiWidget() {
         aria-label="فتح EAH AI"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls={open ? "eah-ai-dialog" : undefined}
+        aria-controls={open ? 'eah-ai-dialog' : undefined}
         aria-hidden={menuOpen || undefined}
         tabIndex={open || menuOpen ? -1 : 0}
       >
-        <CrownGoldIcon size={22} />
+        <SparklesIcon size={22} />
         <span className={styles.fabLabel}>EAH AI</span>
       </button>
 
@@ -212,10 +212,12 @@ export default function AiWidget() {
           >
             <header className={styles.header}>
               <span className={styles.headerIcon}>
-                <CrownGoldIcon size={18} />
+                <SparklesIcon size={18} />
               </span>
               <div className={styles.headerText}>
-                <h3 id="eah-ai-title" className={styles.headerTitle}>EAH AI</h3>
+                <h3 id="eah-ai-title" className={styles.headerTitle}>
+                  EAH AI
+                </h3>
                 <p id="eah-ai-description" className={styles.headerSub}>
                   مساعدك الذكي لاكتشاف الأنشطة والخدمات
                 </p>
@@ -249,10 +251,11 @@ export default function AiWidget() {
               {messages.length === 0 && (
                 <div className={styles.empty}>
                   <span className={styles.emptyIcon}>
-                    <CrownGoldIcon size={28} />
+                    <SparklesIcon size={28} />
                   </span>
                   <p className={styles.emptyText}>
-                    أنا EAH AI. أساعدك تلاقي المكان المناسب، تعرف العروض والترند، وتتابع نشاطك داخل المنصة.
+                    أنا EAH AI. أساعدك تلاقي المكان المناسب، تعرف العروض والترند، وتتابع نشاطك داخل
+                    المنصة.
                   </p>
                   <p className={styles.suggestionLabel}>ابدأ بسؤال جاهز</p>
                   <div className={styles.suggestions}>
@@ -284,7 +287,7 @@ export default function AiWidget() {
                 >
                   {m.role === 'assistant' && (
                     <span className={styles.msgAvatar}>
-                      <CrownGoldIcon size={12} />
+                      <SparklesIcon size={12} />
                     </span>
                   )}
                   <div className={styles.bubble}>{m.content}</div>
@@ -294,7 +297,7 @@ export default function AiWidget() {
               {pending && (
                 <div className={`${styles.msg} ${styles.msgAi}`}>
                   <span className={styles.msgAvatar}>
-                    <CrownGoldIcon size={12} />
+                    <SparklesIcon size={12} />
                   </span>
                   <div className={styles.bubble}>
                     <span className={styles.typing} role="status" aria-label="جاري الرد">

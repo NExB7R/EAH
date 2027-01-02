@@ -2,10 +2,12 @@
 
 import {
   StoreIcon,
-  CheckCircleIcon,
-  MapPinIcon,
   GiftIcon,
-  CrownGoldIcon,
+  MapPinIcon,
+  UtensilsIcon,
+  PillIcon,
+  BikeIcon,
+  SettingsIcon,
   PhoneIcon,
   ClockIcon,
   ImageIcon,
@@ -20,10 +22,10 @@ import type { AdminBusiness, BusinessOwnerOption } from '@/lib/data/admin-busine
 // ═══════════════════════════════════════════════════════════
 
 export const TYPES = [
-  { value: 'restaurant', label: 'مطعم', Icon: GiftIcon },
-  { value: 'pharmacy', label: 'صيدلية', Icon: CheckCircleIcon },
-  { value: 'delivery_office', label: 'توصيل', Icon: MapPinIcon },
-  { value: 'misc', label: 'أخرى', Icon: CrownGoldIcon },
+  { value: 'restaurant', label: 'مطعم', Icon: UtensilsIcon },
+  { value: 'pharmacy', label: 'صيدلية', Icon: PillIcon },
+  { value: 'delivery_office', label: 'توصيل', Icon: BikeIcon },
+  { value: 'misc', label: 'أخرى', Icon: StoreIcon },
 ] as const
 
 export const DAYS = [
@@ -87,7 +89,7 @@ export const SECTION_META: Record<SectionKey, { title: string; Icon: typeof Stor
   location: { title: 'الموقع', Icon: MapPinIcon },
   hours: { title: 'أوقات العمل', Icon: ClockIcon },
   branches: { title: 'الفروع', Icon: MapPinIcon },
-  settings: { title: 'الإعدادات والمميزات', Icon: CrownGoldIcon },
+  settings: { title: 'الإعدادات والمميزات', Icon: SettingsIcon },
   notice: { title: 'ملحوظة هامة', Icon: AlertIcon },
   status: { title: 'حالة الفتح الآن', Icon: ClockIcon },
 }

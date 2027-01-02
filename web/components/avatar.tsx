@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { getAvatarImageUrl } from '@/lib/avatar-url'
 import type { AppRole } from '@/lib/data/user'
-import { BadgeCheckIcon, CrownGoldIcon } from './icons'
+import { BadgeCheckIcon, ShieldCheckIcon } from './icons'
 import styles from './avatar.module.css'
 
 type AvatarProps = {
@@ -29,10 +29,8 @@ export default function Avatar({
 }: AvatarProps) {
   // Fallback آمن: لو الاسم فاضي أو مش نص، يرجع '؟' بدل ما يعرض رموز غريبة
   const safeName = (displayName ?? '').toString().trim()
-  const initial = safeName.length > 0 && /[\p{L}\p{N}]/u.test(safeName) 
-    ? safeName.charAt(0) 
-    : '؟'
-  
+  const initial = safeName.length > 0 && /[\p{L}\p{N}]/u.test(safeName) ? safeName.charAt(0) : '؟'
+
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
   const sizeCls = styles[size]
@@ -42,7 +40,9 @@ export default function Avatar({
   const imageSrc = getAvatarImageUrl(avatarUrl, targetWidth)
 
   // تأكد إن URL صالح فعلاً (يبدأ بـ http)
-  const isValidUrl = !!imageSrc && (imageSrc.startsWith('http://') || imageSrc.startsWith('https://') || imageSrc.startsWith('/'))
+  const isValidUrl =
+    !!imageSrc &&
+    (imageSrc.startsWith('http://') || imageSrc.startsWith('https://') || imageSrc.startsWith('/'))
   const showImage = isValidUrl && failedSrc !== imageSrc
 
   return (
@@ -66,7 +66,7 @@ export default function Avatar({
 
       {role === 'super_admin' && (
         <span className={styles.badge} aria-hidden>
-          <CrownGoldIcon size={12} />
+          <ShieldCheckIcon size={11} />
         </span>
       )}
 

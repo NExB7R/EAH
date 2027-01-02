@@ -5,9 +5,9 @@ import {
   BellIcon,
   CheckCircleIcon,
   GiftIcon,
-  EyeIcon,
+  UserIcon,
   MessageCircleIcon,
-  CrownGoldIcon,
+  BroadcastIcon,
 } from '@/components/icons'
 import { savePreferences } from './actions'
 import styles from './preferences.module.css'
@@ -39,7 +39,7 @@ const PREFS: Pref[] = [
     key: 'follow_new',
     label: 'متابعين جدد',
     desc: 'لما حد يتابع نشاطك (للبياعين)',
-    Icon: EyeIcon,
+    Icon: UserIcon,
     defaultOn: true,
   },
   {
@@ -53,7 +53,7 @@ const PREFS: Pref[] = [
     key: 'announcement',
     label: 'رسائل من الإدارة',
     desc: 'إعلانات وميزات جديدة',
-    Icon: CrownGoldIcon,
+    Icon: BroadcastIcon,
     defaultOn: true,
   },
   {

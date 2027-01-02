@@ -3,7 +3,7 @@ import { getUserSession } from '@/lib/data/user'
 import { getBadgeCatalogWithStatus } from '@/lib/data/badges'
 import AccountPageHeader from '@/components/account-page-header'
 import EmptyState from '@/components/empty-state'
-import { CrownGoldIcon } from '@/components/icons'
+import { BadgeCheckIcon } from '@/components/icons'
 import styles from './badges.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -54,7 +54,7 @@ export default async function BadgesPage() {
 
       {badges.length === 0 ? (
         <EmptyState
-          Icon={CrownGoldIcon}
+          Icon={BadgeCheckIcon}
           title="مفيش شارات لسه"
           description="أكمل تفاعلاتك عشان تفتح الشارات"
         />

@@ -10,7 +10,7 @@ import {
   HomeIcon,
   LayoutDashboardIcon,
   MapPinIcon,
-  CrownGoldIcon,
+  SparklesIcon,
   StoreIcon,
   TagIcon,
   UserIcon,
@@ -76,25 +76,29 @@ export default function MobileAppNavigation({ session, aiEnabled = true }: Props
     href: isQaPreview ? `${item.href}?qaPreview=1` : item.href,
   }))
 
-  const activeHref = items
-    .map(({ href }) => href.split('?')[0] ?? href)
-    .filter((href) => {
-      if (href === '/' || href === '/admin' || href === '/merchant') {
-        return pathname === href
-      }
-      return pathname === href || pathname.startsWith(`${href}/`)
-    })
-    .sort((a, b) => b.length - a.length)[0] ?? null
+  const activeHref =
+    items
+      .map(({ href }) => href.split('?')[0] ?? href)
+      .filter((href) => {
+        if (href === '/' || href === '/admin' || href === '/merchant') {
+          return pathname === href
+        }
+        return pathname === href || pathname.startsWith(`${href}/`)
+      })
+      .sort((a, b) => b.length - a.length)[0] ?? null
 
   const navigationLabel = isAdminWorkspace
-    ? 'تنقل الأدمن السريع'
+    ? 'التنقل السريع للإدارة'
     : isSellerWorkspace
-      ? 'تنقل البايع السريع'
+      ? 'تنقل صاحب النشاط السريع'
       : 'التنقل السريع'
 
   return (
     <>
-      <nav className={aiEnabled ? styles.nav : [styles.nav, styles.navWithoutAssistant].join(" ")} aria-label={navigationLabel}>
+      <nav
+        className={aiEnabled ? styles.nav : [styles.nav, styles.navWithoutAssistant].join(' ')}
+        aria-label={navigationLabel}
+      >
         {items.map(({ href, label, Icon }) => {
           const destination = href.split('?')[0] ?? href
           const active = destination === activeHref
@@ -125,7 +129,7 @@ export default function MobileAppNavigation({ session, aiEnabled = true }: Props
             aria-expanded={assistantOpen}
           >
             <span className={styles.iconWrap} aria-hidden="true">
-              <CrownGoldIcon size={21} />
+              <SparklesIcon size={21} />
             </span>
             <span className={styles.label}>EAH AI</span>
           </button>
