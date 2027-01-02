@@ -65,7 +65,7 @@ async function prepareModerationTargets(
     return { ok: false, error: 'بعض الحسابات ليس لها دور مهيأ — أصلح بيانات الحساب أولًا' }
   }
   if (roles.some((item) => item.role === 'super_admin')) {
-    return { ok: false, error: 'لا يمكن الحظر الجماعي أو فك الحظر عن حساب الأدمن' }
+    return { ok: false, error: 'لا يمكن الحظر الجماعي أو فك الحظر عن حساب الإدارة' }
   }
   return { ok: true, admin, ids, roles }
 }
@@ -177,7 +177,7 @@ export async function bulkChangeRole(ids: string[], role: string): Promise<Resul
 
   if (rolesError) return { ok: false, error: 'تعذر التحقق من الأدوار الحالية' }
   if ((existingRoles ?? []).some((item) => item.role === 'super_admin')) {
-    return { ok: false, error: 'لا يمكن تغيير دور الأدمن من التعديل الجماعي' }
+    return { ok: false, error: 'لا يمكن تغيير دور الإدارة من التعديل الجماعي' }
   }
 
   if (parsed.data.role !== 'merchant') {

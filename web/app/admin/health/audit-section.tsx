@@ -41,7 +41,7 @@ const METADATA_LABEL: Record<string, string> = {
   name: 'الاسم',
   title: 'العنوان',
   reason: 'السبب',
-  admin_note: 'ملاحظة الأدمن',
+  admin_note: 'ملاحظة الإدارة',
   days: 'عدد الأيام',
   delta: 'التغيير في نقاط المشاركة',
   from: 'القيمة السابقة',
@@ -72,7 +72,7 @@ const METADATA_LABEL: Record<string, string> = {
 }
 
 const METADATA_VALUE_LABEL: Record<string, string> = {
-  super_admin: 'الأدمن',
+  super_admin: 'الإدارة',
   merchant: 'صاحب النشاط',
   customer: 'المستخدم',
   admin: 'غير محدد',
@@ -88,7 +88,7 @@ const METADATA_VALUE_LABEL: Record<string, string> = {
   disabled: 'معطل',
   true: 'نعم',
   false: 'لا',
-  admin_self: 'من لوحة الأدمن',
+  admin_self: 'من لوحة الإدارة',
   merchant_self: 'من حساب صاحب النشاط',
 }
 

@@ -74,7 +74,7 @@ describe('admin user score and premium actions', () => {
 
     await expect(adjustTrust(TARGET_ID, formData)).resolves.toEqual({
       ok: false,
-      error: 'لا يمكن تنفيذ هذا الإجراء على حساب الأدمن المحمي',
+      error: 'لا يمكن تنفيذ هذا الإجراء على حساب الإدارة المحمي',
     })
 
     expect(profileLookup).toHaveBeenCalledOnce()
@@ -87,7 +87,7 @@ describe('admin user score and premium actions', () => {
 
     await expect(togglePremium(TARGET_ID)).resolves.toEqual({
       ok: false,
-      error: 'لا يمكن تنفيذ هذا الإجراء على حساب الأدمن المحمي',
+      error: 'لا يمكن تنفيذ هذا الإجراء على حساب الإدارة المحمي',
     })
 
     expect(profileLookup).toHaveBeenCalledOnce()

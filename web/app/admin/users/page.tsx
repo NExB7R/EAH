@@ -20,7 +20,7 @@ const TABS: { key: UserFilter; label: string }[] = [
   { key: 'all', label: 'الكل' },
   { key: 'customers', label: 'المستخدمون' },
   { key: 'merchants', label: 'أصحاب الأنشطة' },
-  { key: 'admins', label: 'الأدمن' },
+  { key: 'admins', label: 'الإدارة' },
   { key: 'premium', label: 'مميز' },
   { key: 'banned', label: 'محظورين' },
 ]

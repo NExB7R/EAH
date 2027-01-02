@@ -35,7 +35,7 @@ function timeAgo(date: string) {
 }
 
 function getRoleLabel(role: string) {
-  if (role === 'super_admin') return 'الأدمن'
+  if (role === 'super_admin') return 'الإدارة'
   if (role === 'merchant') return 'صاحب النشاط'
   return 'المستخدم'
 }
