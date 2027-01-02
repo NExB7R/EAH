@@ -15,11 +15,11 @@
 
 ## Visual work and review deployment
 
-- **PR #233 — OPEN / DRAFT:** [visual refresh with the existing hero preserved](https://github.com/NExB7R/EAH/pull/233), head `d4b29b8df97380afbe21ba4f1944e2e40d766c7a`, base `develop`, 80 commits ahead / 0 behind, 47 changed paths (3,909 additions / 622 deletions).
+- **PR #233 — OPEN / DRAFT:** [visual refresh with the existing hero preserved](https://github.com/NExB7R/EAH/pull/233), head `d7b981b1e91f04ab8e34938ad19616560af1dd8b`, base `develop`, 81 commits ahead / 0 behind, 172 changed paths (6,174 additions / 1,999 deletions).
 - Claude's final shared lamp/smoke identity uses one two-layer logo: `eah-crown.webp` (lamp) and `eah-word.webp` (smoke/wordmark). The smoke reveals via opacity/transform on hover, focus and touch. The intermediate engraved-hook treatment and discarded SVG `HeroLamp` were not restored.
 - The current story-led hero, hook/messages, search, marquee, categories and section order remain. Mobile admin prioritizes welcome, priority work, quick controls, KPIs/orders and remaining activity; semantic `aside` remains, with two columns at very narrow widths.
 - Exact-head PR #233 CI: Quality Gate, Public UI Smoke, CodeQL, Invariants and Full Git History Secret Scan **SUCCESS**. RLS/pgTAP and database security companion jobs are **SKIPPED / NOT RUN**, not passed.
-- READY review deployment: `dpl_2ps9KL3KMeDpLxjQAGF7KkgLZ4He`, exact PR #233 head. URL: https://eah-mjrq8hfbe-eah-74a0.vercel.app . SSO protects deployment URLs; this is not a stable `main` preview or Production release. Small-device visual, RTL/accessibility and authenticated role acceptance remain open.
+- READY review deployment: `dpl_DRLmSnHahSzXMvvBo98g5dE7gPLn`, exact PR #233 head `d7b981b`. URL: https://eah-d96vmvkpk-eah-74a0.vercel.app . SSO protects deployment URLs; this is not a stable `main` preview or Production release. Small-device visual, RTL/accessibility and authenticated role acceptance remain open.
 - PRs #170 (19 paths), #190 (26 paths) and #229 were closed as superseded after coverage was checked. PR #190 had 21 byte-identical paths and five deliberate evolutions in #233. PR #229's HomeWishes section/files were already absent from canonical `develop`. Original branches were retained; no refs deleted.
 
 ## Supabase and data-safety checkpoint — read-only
@@ -236,3 +236,39 @@ Never:
 - «صاحب الطلب» صياغة سياقية عند الإشارة إلى طرف طلب بعينه.
 - مفاتيح الأدوار `super_admin` و`merchant` و`customer`، وقيم قاعدة البيانات والمسارات `/merchant` وواجهات API لم تتغير.
 - المرجع الدائم: `docs/PRODUCT_LANGUAGE.md`. أي نص جديد أو تعديل واجهة أو توثيق أو اختبار يجب أن يلتزم به.
+
+## Post-preview source audit — newer design work found on 2 January
+
+The READY PR #233 preview is **not the complete set of later Claude/UI changes**. The following work was found after comparing active refs and pull requests. None of these later features has been merged into PR #233 by this audit.
+
+- Claude final follow-up branch `brand/1230-223345`, head `17107cb563154a61636b2654ad9c471388bc162b`, has 19 commits after the final theme commit `f905d3898f92cce95a6028564729ddb765ddbe9c` and 131 changed web paths relative to that theme. Its READY historical Preview is https://eah-2zi5pas9a-eah-74a0.vercel.app . Do **not** merge the entire branch: it is divergent from the current integration line, reintroduces `HomeWishes`, and replaces the story-led `HomeHeroMessages` hero with the older `HeroBrand` composition. The old PWA manifest also uses a maskable PNG rather than the current separate SVG maskable asset.
+- Selective Claude follow-ups still missing from PR #233: (1) the desktop grouped/searchable `AdminSidebar` in `web/components/admin/*` and its shell in `web/app/admin/layout.tsx`; (2) the final logo first-touch behavior in `web/components/logo.tsx`. The current PR #233 code toggles touch reveal but does not suppress navigation on the first click; Claude's final branch suppresses that click for the 3.2-second reveal window, then allows navigation on the next click. This is a real interaction-contract difference and requires an explicit regression test before porting.
+- Already present in PR #233 and **must not be overwritten with older copies**: the mobile admin hierarchy from commit `72aee684` (welcome → priority → quick controls → metrics/orders → activity, with two-column extra-narrow fallbacks), the story-led hero and `HomeHeroMessages`, the no-`HomeWishes` homepage, and the separate standard PNG plus `icon-512-maskable.svg` PWA manifest/test.
+
+### Additional page-specific PRs — source CI is green, exact current-head rebase is not yet done
+
+The following PR heads each had Quality Gate, Public UI Smoke, CodeQL, Invariants and Full Git History Secret Scan **SUCCESS** on their currently recorded source heads. Their RLS/pgTAP/database checks remain SKIPPED / NOT RUN for UI-only work. Their source bases are 28–31 commits behind the current `develop` at the comparison snapshot, so those results are not a pass on the current base. Rebase/port each separately onto current `develop`, inspect overlap, rerun all five checks on the new exact SHA, then perform authenticated/real-device review before moving beyond Draft.
+
+| PR | Source head | Area | Ahead / behind current develop |
+|---|---|---|---:|
+| [#197](https://github.com/NExB7R/EAH/pull/197) | `7c4c2bc3` | Discovery opening, integrated search/filters and atlas motif | 10 / 28 |
+| [#183](https://github.com/NExB7R/EAH/pull/183) | `bc270c38` | Customer order tracking, filters and accessible feedback dialog | 10 / 28 |
+| [#184](https://github.com/NExB7R/EAH/pull/184) | `046b1e02` | صاحب النشاط order workspace and response flow | 8 / 29 |
+| [#185](https://github.com/NExB7R/EAH/pull/185) | `9bae726c` | Admin moderation, reports and fraud review | 10 / 29 |
+| [#186](https://github.com/NExB7R/EAH/pull/186) | `0bb1c85e` | Admin business operations, filters and queue | 9 / 30 |
+| [#187](https://github.com/NExB7R/EAH/pull/187) | `ec8e4508` | User favorites, following and notifications | 6 / 29 |
+| [#188](https://github.com/NExB7R/EAH/pull/188) | `c94dbd35` | Admin order monitoring and triage | 7 / 29 |
+| [#189](https://github.com/NExB7R/EAH/pull/189) | `00e9a517` | Merchant offers, filters and publishing workflow | 4 / 29 |
+| [#191](https://github.com/NExB7R/EAH/pull/191) | `60204d6b` | Merchant dashboard order-first hierarchy | 8 / 29 |
+| [#206](https://github.com/NExB7R/EAH/pull/206) | `c28acab5` | Activity detail, map/gallery/branches/reviews and accessibility | 12 / 31 |
+
+The PR bodies identify authenticated owner/admin/customer visual acceptance as NOT VERIFIED. Do not merge these PRs as one batch; several share CSS/layout contracts and must be integrated and tested in dependency order.
+
+### Other retained historical sources
+
+- [#177](https://github.com/NExB7R/EAH/pull/177) `batch/1228-134342` is a 413-file Draft targeting `main`, with 9,481 additions / 4,105 deletions and an unfilled template body. Do not merge this broad batch into `develop` or use it as a shortcut around the smaller reviewed PRs.
+- `feature/brand-lamp-motion-preview-2027` ends at `f68761e9` with an explicit revert after an asset upload attempt; treat it as experimental history, not the source of truth.
+- `feature/brand-lamp-smoke-identity-2027` is the older story-led home source represented by the already integrated story hero; do not replay it over PR #233.
+- The final theme source `design/1228-032537` (`f905d389`) has already supplied the 134 CSS files integrated into PR #233. The earlier `design/1228-032033` is not the final design branch.
+
+**Next safe integration order:** first selectively port/test the AdminSidebar and resolve the logo touch contract on the current visual branch; then rebase the page-specific PRs individually in a planned sequence (discovery → activity detail → customer/owner/admin order flows → moderation/business operations → account/offers), resolving overlapping layout/CSS deliberately. Keep #233 Draft until desktop/mobile visual acceptance is recorded. No later branch or PR was merged or deleted in this audit.

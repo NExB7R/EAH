@@ -22,8 +22,8 @@ The merge preserved 33 platform-specific `libc` metadata entries in the npm lock
 - Final brand architecture: shared dual-layer logo using `eah-crown.webp` (lamp) and `eah-word.webp` (smoke/wordmark). The smoke layer reveals through opacity/transform on hover, focus and touch. The intermediate engraved-hook treatment and discarded standalone SVG `HeroLamp` prototype are not the final shared component.
 - The story-led homepage hero, copy/messages, search, marquee, categories and section order were retained. Final Claude motion/identity was restored without replacing the homepage with the earlier stacked hero layout.
 - Mobile admin styling prioritizes welcome, priority work, admin shortcuts, KPIs/orders and remaining activity, with two columns on extra-narrow widths. Semantic `aside` and regression tests cover the intended order.
-- PR #233 is open/Draft on `integration/hero-plus-visual-refresh-20270102`, head `d4b29b8df97380afbe21ba4f1944e2e40d766c7a`, 80 ahead / 0 behind `develop`, 47 changed paths. Exact-head checks: Quality Gate, Public UI Smoke, CodeQL, Invariants and Full Git History Secret Scan **SUCCESS**. RLS/pgTAP and DB security checks are **SKIPPED / NOT RUN**.
-- Review deployment `dpl_2ps9KL3KMeDpLxjQAGF7KkgLZ4He` reached `READY` from the exact PR head. URL: https://eah-mjrq8hfbe-eah-74a0.vercel.app . This is a temporary SSO-protected review artifact; it is not Production. Small-device/real-device visual acceptance, RTL, keyboard/screen-reader and authenticated role UAT remain outstanding.
+- PR #233 is open/Draft on `integration/hero-plus-visual-refresh-20270102`, head `d7b981b1e91f04ab8e34938ad19616560af1dd8b`, 81 ahead / 0 behind `develop`, 172 changed paths. Exact-head checks: Quality Gate, Public UI Smoke, CodeQL, Invariants and Full Git History Secret Scan **SUCCESS**. RLS/pgTAP and DB security checks are **SKIPPED / NOT RUN**.
+- Review deployment `dpl_DRLmSnHahSzXMvvBo98g5dE7gPLn` reached `READY` from the exact PR head. URL: https://eah-d96vmvkpk-eah-74a0.vercel.app . This is a temporary SSO-protected review artifact; it is not Production. Small-device/real-device visual acceptance, RTL, keyboard/screen-reader and authenticated role UAT remain outstanding.
 
 ## 3. Duplicate PR reconciliation
 
@@ -89,3 +89,17 @@ Do not dispatch #225 until a dedicated catalog/schema-only reader is designed, v
 ## 7. Change boundary
 
 This document records read-only evidence plus source-level PR/Preview work. It does not authorize Production/QA writes, live SQL migrations, secret edits, Auth/Storage cleanup, branch protection, Vercel configuration, billing, domain/DNS changes or Production deployment.
+
+## 8. Post-preview UI source audit (2 January 2027)
+
+A read-only follow-up compared the current PR #233 preview with the later Claude and page-specific branches. The results are recorded in detail in `docs/operations/CLAUDE_VISUAL_HANDOFF_2027-01-02.md`.
+
+- Claude branch `brand/1230-223345` ends at `17107cb563154a61636b2654ad9c471388bc162b`, 19 commits beyond final theme `f905d3898f92cce95a6028564729ddb765ddbe9c`. Its READY historical preview is https://eah-2zi5pas9a-eah-74a0.vercel.app . Selective follow-ups: desktop AdminSidebar/navigation and logo first-touch click suppression. Do not wholesale merge: it reintroduces `HomeWishes`, an older hero composition and an older PWA icon manifest.
+- Already in PR #233: current story-led hero, current mobile admin order, shared neon-glass layer, and separate SVG maskable icon/test. Preserve these files rather than copying older versions.
+- Later open Draft page PRs with source CI green: #197, #183, #184, #185, #186, #187, #188, #189, #191 and #206. Their original base points are 28–31 commits behind current `develop`; rebase/port and rerun all checks on each current exact SHA before acceptance. Authenticated/device UAT is still required.
+- Large #177 batch remains a Draft targeting `main` with 413 paths and an unfilled PR template; do not use it as a shortcut. Experimental lamp preview branch `feature/brand-lamp-motion-preview-2027` ends in an explicit revert.
+- No later PR was merged, closed or deleted in this read-only audit.
+
+## 9. Change boundary
+
+This audit made no application, SQL, database, Auth/Storage, secrets, deployment, Vercel settings, billing, domain/DNS, branch ref or PR-state changes.

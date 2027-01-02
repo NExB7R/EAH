@@ -9,7 +9,7 @@ Production يحتوي بيانات تشغيلية يجب الحفاظ عليها
 ## الحالة المعتمدة حاليًا
 
 - **Git:** `develop` = `b2aea3cdd6397eb0c95ed867427fd83a9e55ade2`; PR #234 merged `main` into `develop` with a preserved Merge Commit. `develop` is 75 commits ahead / 0 behind `main`; `main` is 7 commits ahead / 0 behind `production-release`. PR #230 remains Draft. All three long-lived branches remain unprotected; Rulesets is empty.
-- **التصميم:** PR #233 is open/Draft at `d4b29b8df97380afbe21ba4f1944e2e40d766c7a`. Exact-head Quality Gate, Public UI Smoke, CodeQL, Invariants and Full Git History Secret Scan passed. READY review build: https://eah-mjrq8hfbe-eah-74a0.vercel.app . This is not Production; SSO protects deployment URLs. Small-phone/role/accessibility visual acceptance remains open.
+- **التصميم:** PR #233 is open/Draft at `d7b981b1e91f04ab8e34938ad19616560af1dd8b`. Exact-head Quality Gate, Public UI Smoke, CodeQL, Invariants and Full Git History Secret Scan passed. READY review build: https://eah-d96vmvkpk-eah-74a0.vercel.app . This is not Production; SSO protects deployment URLs. Small-phone/role/accessibility visual acceptance remains open.
 - **الهوية والهيرو:** final shared lamp/smoke identity is integrated while retaining the story-led hero and section order. `HomeWishes` is absent from canonical `develop`. PRs #170, #190 and #229 were closed as superseded; original branches remain.
 - **CI:** source-code checks are green. RLS/pgTAP and database security companion jobs are **SKIPPED / NOT RUN**, not PASS.
 - **QA:** `qtuiklyvlboazwcgyvoz` is ACTIVE_HEALTHY/PostgreSQL 17, but contains 85 public application tables and a private table with 0 Supabase migrations recorded. `qa-baseline/manifest.json` is `NOT_READY`; private HMAC table RLS is disabled. Do not apply DDL or restore over persistent QA.
@@ -21,7 +21,7 @@ Production يحتوي بيانات تشغيلية يجب الحفاظ عليها
 
 ## بوابات الإطلاق المطلوبة
 
-- **Current design review build:** Vercel deployment `dpl_2ps9KL3KMeDpLxjQAGF7KkgLZ4He` is `READY` from PR #233 exact head `d4b29b8df97380afbe21ba4f1944e2e40d766c7a`: https://eah-mjrq8hfbe-eah-74a0.vercel.app . This is a temporary SSO-protected review artifact, not the stable `main` preview or Production. Small-phone visual/accessibility and authenticated role acceptance remain outstanding.
+- **Current design review build:** Vercel deployment `dpl_DRLmSnHahSzXMvvBo98g5dE7gPLn` is `READY` from PR #233 exact head `d7b981b1e91f04ab8e34938ad19616560af1dd8b`: https://eah-d96vmvkpk-eah-74a0.vercel.app . This is a temporary SSO-protected review artifact, not the stable `main` preview or Production. Small-phone visual/accessibility and authenticated role acceptance remain outstanding.
 - [ ] **قبول رحلات الأدوار والواجهات:** لا يوجد قبول موثق على Preview/QA موثّق للأدوار الحقيقية. تتطلب PRs #183–#187 جلسات اختبار منفصلة للمستخدم، وصاحب النشاط، والإدارة مع حالة محفوظة فعلية، ثم مراجعة بصرية على أصغر هاتف ولقطات قبل/بعد. Public UI Smoke لا يغطي المصادقة أو قواعد البيانات.
 - [ ] **هوية PWA والتصميم العام:** راجع PR #233 على المعاينة الحالية: الهيرو القصصي، اللوجو المشترك، الهيدر/الفوتر/القوائم، التباعد، favicon/manifest/maskable، Android/iOS install/share previews، وحالات prefers-reduced-motion عند 320/360/390/414px.
 
@@ -183,3 +183,10 @@ Production يحتوي بيانات تشغيلية يجب الحفاظ عليها
 
 الحالات الصحيحة: `OPEN`, `IN PROGRESS`, `FIXED — VERIFY`, `VERIFIED`, `BLOCKED — INFRA`.  
 لا تعتبر `SKIPPED` أو `NO RUN` أو وجود الكود دليل نجاح.
+
+## تحديث اكتشاف الأعمال اللاحقة — 2 يناير 2027
+
+- معاينة PR #233 الحالية مبنية من `d7b981b`، لكنها لا تشمل كل ما وُجد في فرع Claude `brand/1230-223345` ولا دفعات PRs #183–#197 و#206. راجع `docs/operations/CLAUDE_VISUAL_HANDOFF_2027-01-02.md` قبل أي دمج.
+- ناقص من PR #233 حتى الآن: الشريط الجانبي المنظم للإدارة على سطح المكتب، وتطابق سلوك أول لمسة للشعار مع النسخة النهائية من Claude. لا تُعد إدخال `HomeWishes` أو الهيرو الأقدم أو Manifest الأقدم.
+- PRs #183/#184/#185/#186/#187/#188/#189/#191/#197/#206 لها CI ناجح على رؤوسها المصدرية، لكنها متأخرة 28–31 commit عن `develop` الحالي. يلزم دمج انتقائي/إعادة تأسيس ورصد تداخل، ثم CI جديد على كل SHA، ثم UAT للمستخدم وصاحب النشاط والإدارة.
+- [ ] مراجعة روابط معاينات Claude التاريخية والمقارنة البصرية، ثم تسجيل قبول المالك على الكمبيوتر والموبايل. لا دمج تلقائي لأي دفعة ولا حذف فروع المصدر قبل إعادة الفحص.
