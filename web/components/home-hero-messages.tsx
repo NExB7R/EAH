@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import {
   ArrowLeftIcon,
@@ -91,7 +92,7 @@ const SCENES = [
     headline: 'وحسابك يسهّل عليك...',
     accent: 'احفظ وتابع وارجع.',
     description:
-      'ابدأ كزائر واكتشف براحتك؛ ولما تسجّل، اجمع مفضلاتك وتابع الأنشطة واستقبل إشعاراتها واستفيد من النقاط والمكافآت. وراجع طلباتك وقيّم تجربتك بعد اكتمال الطلب.',
+      'التصفح والاكتشاف مجانيين. ابدأ كزائر، ولما تسجّل اجمع مفضلاتك وتابع الأنشطة واستقبل إشعاراتها واستفيد من النقاط والمكافآت، وراجع طلباتك وقيّم تجربتك بعد اكتمال الطلب.',
     Icon: BellIcon,
   },
   {
@@ -109,7 +110,8 @@ const SCENES = [
     headline: 'نشاطك مش موجود؟',
     accent: 'اقترح علينا فكرتك.',
     description:
-      'احكيلنا عن نشاطك أو تخصصك الجديد. نراجع الفكرة ونقيّم أنسب تصنيف أو قسم ليها قبل اعتماد إضافتها للدليل.',
+      'نشاطك أو تخصصك مش موجود؟ ابعتلنا فكرتك من صفحة التواصل. نراجعها ونشوف التصنيف أو القسم الأنسب قبل اعتماد إضافتها للدليل.',
+    link: { href: '/contact', label: 'اقترح نشاطك أو فكرتك' },
     Icon: TagIcon,
   },
   {
@@ -136,7 +138,7 @@ const SCENES = [
     headline: 'الثقة مش مجرد رقم...',
     accent: 'وكل مؤشر له دليل.',
     description:
-      'توثيق الإدارة بعد المراجعة، وتقييمات مرتبطة بطلبات مكتملة ومعتمدة، وعدد تعاملات واضح. موقعك بموافقتك، وخصوصية بياناتك أولوية. ومركز المساعدة يرشدك، وقنوات الدعم الرسمية تظهر عند اعتمادها.',
+      'توثيق الإدارة بعد المراجعة، وتقييمات مرتبطة بطلبات مكتملة ومعتمدة، وسجل تعاملات فعلي؛ كل مؤشر بمعناه من غير رقم ثقة مضلل. موقعك بموافقتك، وبياناتك مش للبيع. ومركز المساعدة ومساعد الدعم يرشدك، وقنوات التواصل الرسمية تظهر عند اعتمادها.',
     Icon: ShieldCheckIcon,
   },
   {
@@ -145,7 +147,7 @@ const SCENES = [
     headline: 'EAH بتكبر معاك...',
     accent: 'والحكاية لسه بتبدأ.',
     description:
-      'ثبّت EAH على الأجهزة والمتصفحات المتوافقة. بنوسّع الأوفلاين ونراجع البحث بالرقم ونطوّر أدوات خرائط أذكى ومساحات إعلانية وقنوات دعم وتواصل مباشر مع الإدارة. بنحسّن السرعة ونراجع الأمان والخصوصية، ومفاجآت جديدة بعد اختبارها. فلسطين في القلب؛ وأي مبادرة دعم هنعلنها بتفاصيل موثقة.',
+      'ثبّت EAH كتطبيق ويب على الأجهزة والمتصفحات المتوافقة. واللي جاي: خريطة أذكى، ومساحات ظهور وإعلانات، وتطوير الأوفلاين، ومراجعة البحث بالرقم، وقنوات تواصل أوضح ومباشرة مع الإدارة. كل إضافة تدخل بعد دراستها واختبارها، مع تحسينات مستمرة للسرعة والأمان والخصوصية. فلسطين في القلب؛ وأي مبادرة دعم هنعلنها بتفاصيل موثقة.',
     Icon: CrownGoldIcon,
   },
 ] as const
@@ -163,8 +165,7 @@ type Props = {
 export default function HomeHeroMessages({ assistantEnabled = true, qrEnabled = true }: Props) {
   const scenes = getScenes(assistantEnabled, qrEnabled)
   const [activeIndex, setActiveIndex] = useState(0)
-  const [isEngaged, setIsEngaged] = useState(false)
-  const [isPaused, setIsPaused] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const safeIndex = Math.min(activeIndex, scenes.length - 1)
   const scene = scenes[safeIndex] ?? SCENES[0]
@@ -172,6 +173,7 @@ export default function HomeHeroMessages({ assistantEnabled = true, qrEnabled = 
   const SecondarySceneIcon = 'SecondaryIcon' in scene ? scene.SecondaryIcon : undefined
   const progress = (safeIndex + 1) / scenes.length
   const replay = safeIndex === scenes.length - 1
+  const sceneLink = 'link' in scene ? scene.link : null
 
   useEffect(() => {
     const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')
@@ -184,18 +186,21 @@ export default function HomeHeroMessages({ assistantEnabled = true, qrEnabled = 
     return () => query.removeEventListener?.('change', updatePreference)
   }, [])
 
-  // Tell the story once, then stop. Never loop indefinitely or compete with reading.
+  // Playback is opt-in; manual browsing never advances while the visitor is reading.
   useEffect(() => {
-    if (isEngaged || isPaused || reducedMotion || replay) return
+    if (!isPlaying || reducedMotion || replay) return
 
     const timeout = window.setTimeout(() => {
-      setActiveIndex((current) => Math.min(current + 1, scenes.length - 1))
+      const nextIndex = Math.min(safeIndex + 1, scenes.length - 1)
+      setActiveIndex(nextIndex)
+      if (nextIndex === scenes.length - 1) setIsPlaying(false)
     }, ROTATION_INTERVAL)
 
     return () => window.clearTimeout(timeout)
-  }, [isEngaged, isPaused, reducedMotion, replay, safeIndex, scenes.length])
+  }, [isPlaying, reducedMotion, replay, safeIndex, scenes.length])
 
   const move = (direction: -1 | 1) => {
+    setIsPlaying(false)
     setActiveIndex((current) => Math.min(Math.max(current + direction, 0), scenes.length - 1))
   }
 
@@ -203,15 +208,8 @@ export default function HomeHeroMessages({ assistantEnabled = true, qrEnabled = 
     <section
       className={styles.showcase}
       aria-label="حكاية EAH"
-      onPointerEnter={() => setIsEngaged(true)}
-      onPointerLeave={() => setIsEngaged(false)}
-      onFocusCapture={() => setIsEngaged(true)}
-      onBlurCapture={(event) => {
-        const nextTarget = event.relatedTarget
-        if (!nextTarget || !event.currentTarget.contains(nextTarget as Node)) {
-          setIsEngaged(false)
-        }
-      }}
+      onPointerEnter={() => setIsPlaying(false)}
+      onFocusCapture={() => setIsPlaying(false)}
     >
       <div className={styles.scene} data-scene={scene.id} key={scene.id}>
         <div className={styles.copy}>
@@ -219,11 +217,22 @@ export default function HomeHeroMessages({ assistantEnabled = true, qrEnabled = 
             <span className={styles.eyebrowDot} />
             {scene.label}
           </span>
-          <h2 className={styles.title} aria-label={`${scene.headline} ${scene.accent}`}>
+          <h2
+            className={styles.title}
+            aria-label={`${scene.headline} ${scene.accent}`}
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <span>{scene.headline}</span>
             <strong>{scene.accent}</strong>
           </h2>
           <p className={styles.description}>{scene.description}</p>
+          {sceneLink && (
+            <Link href={sceneLink.href} className={styles.sceneLink}>
+              {sceneLink.label}
+              <ArrowLeftIcon size={14} />
+            </Link>
+          )}
         </div>
 
         <div className={styles.art} aria-hidden="true">
@@ -255,7 +264,7 @@ export default function HomeHeroMessages({ assistantEnabled = true, qrEnabled = 
           </span>
         </div>
 
-        <div className={styles.actions}>
+        <div className={styles.actions} role="group" aria-label="التحكم في الحكاية">
           <button
             className={styles.controlButton}
             type="button"
@@ -271,19 +280,19 @@ export default function HomeHeroMessages({ assistantEnabled = true, qrEnabled = 
             <button
               className={styles.pauseButton}
               type="button"
-              aria-label={replay ? 'إعادة الحكاية' : isPaused ? 'استكمال الحكاية' : 'إيقاف الحكاية'}
-              aria-pressed={replay ? undefined : isPaused}
-              title={replay ? 'إعادة الحكاية' : isPaused ? 'استكمال الحكاية' : 'إيقاف الحكاية'}
+              aria-label={replay ? 'إعادة الحكاية' : isPlaying ? 'إيقاف الحكاية' : 'تشغيل الحكاية'}
+              aria-pressed={replay ? undefined : isPlaying}
+              title={replay ? 'إعادة الحكاية' : isPlaying ? 'إيقاف الحكاية' : 'تشغيل الحكاية'}
               onClick={() => {
                 if (replay) {
                   setActiveIndex(0)
-                  setIsPaused(false)
+                  setIsPlaying(true)
                 } else {
-                  setIsPaused((paused) => !paused)
+                  setIsPlaying((playing) => !playing)
                 }
               }}
             >
-              {replay || isPaused ? (
+              {!isPlaying ? (
                 <span className={styles.playMark} aria-hidden="true" />
               ) : (
                 <span className={styles.pauseMark} aria-hidden="true">
