@@ -22,12 +22,8 @@ describe('EAH PWA maskable icon contract', () => {
   it('keeps the original artwork inside the maskable safe-zone canvas', () => {
     expect(maskableIcon).toContain('width="512" height="512" viewBox="0 0 512 512"')
     expect(maskableIcon).toContain('<rect width="512" height="512" fill="#07020D"')
-    expect(maskableIcon).toContain(
-      'x="38.4" y="38.4" width="435.2" height="435.2"',
-    )
-    const embeddedPng = maskableIcon
-      .split('href="data:image/png;base64,')[1]
-      ?.split('"')[0]
+    expect(maskableIcon).toContain('x="38.4" y="38.4" width="435.2" height="435.2"')
+    const embeddedPng = maskableIcon.split('href="data:image/png;base64,')[1]?.split('"')[0]
     expect(embeddedPng).toBe(standardIconBase64)
     expect(maskableIcon).not.toContain('xlink:href')
   })
