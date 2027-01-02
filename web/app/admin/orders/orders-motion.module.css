@@ -1,0 +1,208 @@
+/* Admin order monitoring: operational overview, discovery controls, then live results.
+   Result cards and their inline cancellation/ETA panels remain free of transforms. */
+.identityScene {
+  animation: admin-orders-identity 280ms var(--ease-out) both;
+}
+
+.statsScene,
+.searchScene,
+.filtersScene,
+.countScene,
+.queueScene,
+.emptyScene {
+  position: relative;
+  min-width: 0;
+}
+
+@keyframes admin-orders-identity {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.97;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes admin-orders-stats-trace {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.75;
+  }
+}
+
+@keyframes admin-orders-search-marker {
+  from {
+    transform: scaleX(0.14);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes admin-orders-filter-trace {
+  from {
+    transform: scaleX(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes admin-orders-count-marker {
+  from {
+    transform: scaleX(0.16);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+@keyframes admin-orders-results-rail {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes admin-orders-empty-marker {
+  from {
+    transform: scaleX(0.16);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .statsScene::before,
+  .searchScene::after,
+  .filtersScene::after,
+  .countScene::after,
+  .emptyScene::before {
+    position: absolute;
+    height: 2px;
+    border-radius: var(--radius-full);
+    content: '';
+    pointer-events: none;
+    transform-origin: right center;
+  }
+
+  .statsScene::before {
+    inset-block-start: 0;
+    inset-inline: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
+    animation: admin-orders-stats-trace 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+
+  .searchScene::after {
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: min(36%, 160px);
+    background: linear-gradient(90deg, var(--purple-light), var(--gold-light), transparent);
+    animation: admin-orders-search-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 26%;
+  }
+
+  .filtersScene::after {
+    inset-block-end: 0;
+    inset-inline: 0;
+    background: linear-gradient(90deg, transparent, var(--teal), var(--gold-light), transparent);
+    animation: admin-orders-filter-trace 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  .countScene::after {
+    inset-block-end: -3px;
+    inset-inline-start: 0;
+    width: min(24%, 100px);
+    background: linear-gradient(90deg, var(--gold-light), transparent);
+    animation: admin-orders-count-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .queueScene::before {
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold-light),
+      var(--purple-light),
+      transparent
+    );
+    content: '';
+    pointer-events: none;
+    transform-origin: top center;
+    animation: admin-orders-results-rail 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+
+  .emptyScene::before {
+    inset-block-start: 0;
+    inset-inline: 18%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--purple-light),
+      var(--gold-light),
+      transparent
+    );
+    animation: admin-orders-empty-marker 320ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identityScene,
+  .statsScene::before,
+  .searchScene::after,
+  .filtersScene::after,
+  .countScene::after,
+  .queueScene::before,
+  .emptyScene::before {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -166,6 +166,25 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-30 — Refine administration order monitoring experience
+
+- Started feature/ux-admin-orders-2027 from the verified develop baseline 4d581da75279d1f7b07e12cfe52b10e42d4216b7; this remains a short-lived UI-only branch.
+- Improved admin order search/filter semantics: named search landmark, pressed-state filter controls, live result count, distinct no-orders and no-match states, and a direct reset path.
+- Improved order cards with semantic date/time, order identity labels, descriptive contact actions, 44px touch targets, visible keyboard focus, accessible cancellation/extension groups, and server-confirmed success/error announcements.
+- Added focused regression coverage for filter selection, search recovery, empty inventory, cancellation success/error, and selected ETA extension.
+- Kept web/app/admin/orders/actions.ts, web/lib/data/admin-orders.ts, authorization, status transitions, cancellation/extension validation, database operations, notifications and audit behavior unchanged. No SQL, DB, Auth, Storage, permission, secret, deployment, DNS, billing or hosting-setting changes were made.
+- Validation is pending exact-head GitHub Actions. Authenticated visual acceptance and real-device checks remain not verified.
+
+## 2026-12-31 — Add cinematic scenes to admin order monitoring
+
+- Added distinct scene identities for admin order page identity, operational statistics, search, status filters, live result count, true empty inventory and matching order results.
+- Motion is CSS-only and progressive through `animation-timeline: view()`, with static-first behavior for unsupported browsers, `prefers-reduced-motion`, and 280–320ms timings.
+- The order result section receives only a decorative pseudo-element rail. Individual AdminOrderCard surfaces and nested cancellation/ETA extension panels do not receive transforms, opacity animation or layout changes.
+- Added route regression checks for scene identity/order, unique scene treatment, no transform on result ancestors/cards, reduced-motion behavior and the 400ms motion ceiling.
+- Preserved page-load order housekeeping, admin order query/stats, filters/search, cancellation/ETA server actions, validation, authorization, attachments, notifications and audit behavior. No DB/Auth/Storage or live order changes.
+- Synchronized this branch with develop at `f8272ef816bce9167cf4c8d76da3e99e9801902d`, which includes the corrected changed-file Prettier scope guard; exact-head CI pending.
+- Authenticated admin visual review and real-device checks remain unverified. No Preview or Production deployment was made.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.
