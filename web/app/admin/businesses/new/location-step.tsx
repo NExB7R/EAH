@@ -38,7 +38,7 @@ export default function LocationStep({ data, errors, update, onNext }: Props) {
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>الموقع والتواصل</h2>
         <p className={styles.cardHint}>
-          أضف رقم تواصل خاص بالنشاط نفسه — مش رقم المالك الشخصي. ربط حساب البايع اختياري ويمكن
+          أضف رقم تواصل خاص بالنشاط نفسه — مش رقم المالك الشخصي. ربط حساب صاحب النشاط اختياري ويمكن
           إتمامه لاحقًا. المنطقة والعنوان اختياريان لكنهما يساعدان الزوار.
         </p>
       </div>

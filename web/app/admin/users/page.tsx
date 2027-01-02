@@ -18,8 +18,8 @@ type Props = {
 
 const TABS: { key: UserFilter; label: string }[] = [
   { key: 'all', label: 'الكل' },
-  { key: 'customers', label: 'المشترين' },
-  { key: 'merchants', label: 'البايعين' },
+  { key: 'customers', label: 'المستخدمون' },
+  { key: 'merchants', label: 'أصحاب الأنشطة' },
   { key: 'admins', label: 'الأدمن' },
   { key: 'premium', label: 'مميز' },
   { key: 'banned', label: 'محظورين' },
@@ -225,7 +225,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
 
   return (
     <div>
-      <AccountPageHeader title="المستخدمين" description={`${users.length} مستخدم`} />
+      <AccountPageHeader title="المستخدمون" description={`${users.length} مستخدم`} />
 
       {/* Tabs */}
       <nav className={styles.tabs} aria-label="تصفية المستخدمين">

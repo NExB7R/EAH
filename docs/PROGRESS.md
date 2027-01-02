@@ -2,8 +2,8 @@
 
 > **Live operational state:** docs/SESSION_STATE.md. This file is a chronological evidence archive. Older "current truth" sections and dated SHA snapshots below are historical checkpoints and must not be treated as the live state for a new session.
 
-**Latest snapshot checked:** 21 December 2026  
-**Verified GitHub main at snapshot:** 6086c72d9214db824a765a63c8e3627509072ef6  
+**Latest snapshot checked:** 26 December 2026  
+**Verified GitHub main at terminology source checkpoint:** f9614320dcf792dfb9a255a854cb24ff99a167c9  
 **Release decision:** **NO-GO**.
 
 The latest application/source validation checkpoint is 2bca238:
@@ -15,6 +15,14 @@ The latest application/source validation checkpoint is 2bca238:
 The 14 commits after that checkpoint through 6086c72 were documentation-only. Full Git History Secret Scan [50810757157](https://github.com/NExB7R/EAH/actions/runs/50810757157) passed on the current main head.
 
 Quality/build/source gates passed. RLS/pgTAP was **SKIPPED / NOT RUN**; no live database pass is claimed. QA backup/restore and clean schema baseline remain unresolved. Vercel Preview, Production migration, cleanup and launch remain blocked by SESSION_STATE.md.
+
+## Product-language standardization — 26 December 2026
+
+- Owner-approved visible terminology: **الأدمن، صاحب النشاط، المستخدم**. **الزائر** is a visitor/access state, not a fourth role. Use **صاحب الطلب** for an order-specific party when that is the clearer context.
+- Implemented across UI, admin tools, account and order flows, help/legal/public pages, notifications, AI guidance, exports, test fixtures' display text, relevant tests, and developer/product documentation. Canonical rules: `docs/PRODUCT_LANGUAGE.md`.
+- Technical role keys, database schema/policies, permissions, API identifiers and `/merchant` routes were preserved. No migration, database write, Production operation, deployment, DNS, hosting, billing or secret change was made.
+- Initial source checkpoint `f9614320dcf792dfb9a255a854cb24ff99a167c9`: Quality Gate, CodeQL, Invariants, Context Map and Full Git History Secret Scan succeeded. Public UI Smoke initially failed only on a stale `/advertise` assertion expecting «المشترين»; 23 tests passed and that one test failed. The assertion and final wording polish are included in the follow-up commit; verify its rerun before closing this checkpoint.
+- RLS/pgTAP remains **SKIPPED / NOT RUN**. No database validation is claimed. The overall release decision remains **NO-GO** for the existing unrelated launch gates recorded in `docs/SESSION_STATE.md`.
 
 The following historic checkpoints are retained for traceability and should be read only when their specific incident, decision or code change is relevant.
 

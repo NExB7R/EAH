@@ -15,7 +15,7 @@
 | النوع | مثال |
 |-------|------|
 | **مستخدم معين** | إشعار شخصي لـ user_id |
-| **كل العملاء** | role = customer |
+| **كل المستخدمين** | role = customer |
 | **كل الأنشطة** | role = merchant |
 | **كل المستخدمين** | الجميع |
 | **باقة معينة** | subscription = premium / growth / partnership |

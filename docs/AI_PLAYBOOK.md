@@ -186,8 +186,8 @@ gitleaks detect --log-opts="--all"
 
 **Current model:** develop is QA integration; main is the stable Preview source only; production-release is the Vercel Production Branch.
 
-1. Start normal work from develop using a short-lived feature/* or bugfix/* branch.
-2. Open a Pull Request into develop; review the diff and require Quality Gate, CodeQL, Invariants and secret scan.
+1. Start normal work from develop using a short-lived feature/*, bugfix/* or security/* branch.
+2. Open a Pull Request into develop; review the diff and require Quality Gate, CodeQL, Invariants and full-history secret scan.
 3. Test database changes on the isolated QA Supabase project only. RLS/pgTAP must be PASS, not SKIPPED.
 4. Review the stable Vercel Preview from main only after commercial eligibility, QA schema/restore and QA-only secret-scope gates close.
 5. Prepare an Arabic user-facing release summary before a release PR.

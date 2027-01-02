@@ -25,7 +25,7 @@ const INITIAL_REVIEWS: Review[] = [
   { id: 'review-3', name: 'أحمد س.', rating: 4, body: 'تجربة جيدة وسرعة استجابة مناسبة. أتمنى استمرار نفس المستوى.', date: 'منذ أسبوع', reply: null },
 ]
 const INITIAL_COMMENTS: Comment[] = [
-  { id: 'comment-1', name: 'مستخدم تجريبي ١', body: 'هل الخدمة أو الطلب متاح خلال الفترة المسائية؟', date: 'منذ ساعة', likes: 3, replies: ['أيوه، دي معلومة تجريبية للرد من البايع.'] },
+  { id: 'comment-1', name: 'مستخدم تجريبي ١', body: 'هل الخدمة أو الطلب متاح خلال الفترة المسائية؟', date: 'منذ ساعة', likes: 3, replies: ['أيوه، دي معلومة تجريبية للرد من صاحب النشاط.'] },
   { id: 'comment-2', name: 'مستخدم تجريبي ٢', body: 'ياريت يتم إضافة صور أكتر وتحديث المواعيد باستمرار.', date: 'منذ 3 ساعات', likes: 1, replies: [] },
 ]
 const FAKE_PHONE = '0100 XXX XXXX'
@@ -230,7 +230,7 @@ export default function QaBusinessInteractions({ businessName, businessType, gal
                 <Stars value={review.rating} />
               </div>
               <p>{review.body}</p>
-              {review.reply ? <div className={styles.merchantReply}><strong>رد البايع التجريبي</strong><span>{review.reply}</span></div> : <button type="button" className={styles.textAction} onClick={() => setReviews((current) => current.map((item) => item.id === review.id ? { ...item, reply: 'شكرًا على تقييمك. تم اختبار رد البايع داخل المعاينة فقط.' } : item))}>تجربة رد البايع</button>}
+              {review.reply ? <div className={styles.merchantReply}><strong>رد صاحب النشاط التجريبي</strong><span>{review.reply}</span></div> : <button type="button" className={styles.textAction} onClick={() => setReviews((current) => current.map((item) => item.id === review.id ? { ...item, reply: 'شكرًا على تقييمك. تم اختبار رد صاحب النشاط داخل المعاينة فقط.' } : item))}>تجربة رد صاحب النشاط</button>}
             </article>
           ))}
         </div>
