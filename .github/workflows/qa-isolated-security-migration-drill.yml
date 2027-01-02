@@ -1,0 +1,161 @@
+name: EAH QA isolated security migration drill
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eah-qa-isolated-security-drill
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type RUN-EAH-QA-ISOLATED-SECURITY-DRILL to read QA schema and test on a disposable PostgreSQL copy
+        required: true
+        type: string
+      source_sha:
+        description: Exact lowercase 40-character commit SHA to inspect from this repository
+        required: true
+        type: string
+
+jobs:
+  isolated-security-drill:
+    name: Restore schema-only QA snapshot and test reviewed security migrations
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'RUN-EAH-QA-ISOLATED-SECURITY-DRILL'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: eah-qa-backup
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Validate explicit confirmation and QA-only read secret
+        env:
+          EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
+          EAH_QA_DRILL_CONFIRMATION: ${{ inputs.confirmation }}
+          EAH_QA_DRILL_SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "${EAH_QA_DRILL_CONFIRMATION:-}" != "RUN-EAH-QA-ISOLATED-SECURITY-DRILL" ]]; then
+            echo "::error::The isolated QA drill confirmation did not match."
+            exit 1
+          fi
+          if [[ ! "${EAH_QA_DRILL_SOURCE_SHA:-}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::source_sha must be a full lowercase 40-character commit SHA."
+            exit 1
+          fi
+          if [[ -z "${EAH_QA_DATABASE_URL:-}" ]]; then
+            echo "::error::The QA-only read connection secret is missing from eah-qa-backup."
+            exit 1
+          fi
+          echo "Manual confirmation, immutable source SHA and QA-only source secret are present; values were not printed."
+
+      - name: Checkout the immutable reviewed source SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checkout is the exact requested commit
+        env:
+          EAH_QA_DRILL_SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          actual_sha="$(git rev-parse HEAD)"
+          if [[ "$actual_sha" != "$EAH_QA_DRILL_SOURCE_SHA" ]]; then
+            echo "::error::The checked-out commit does not match the reviewed source SHA."
+            exit 1
+          fi
+
+          git fetch --no-tags origin develop
+          if ! git cat-file -e "$EAH_QA_DRILL_SOURCE_SHA^{commit}" 2>/dev/null; then
+            echo "::error::The requested source SHA is not a commit in this repository."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$EAH_QA_DRILL_SOURCE_SHA" FETCH_HEAD; then
+            echo "::error::The requested source SHA is not reachable from the develop integration branch history."
+            exit 1
+          fi
+
+          echo "Verified immutable source SHA $actual_sha is reachable from origin/develop."
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Install pinned Supabase CLI v2
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.122.0
+
+      - name: Install PostgreSQL client
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y postgresql-client
+
+      - name: Start digest-pinned disposable Supabase PostgreSQL 17 container
+        run: |
+          set -euo pipefail
+          image="supabase/postgres:17.12.0.013@sha256:1609fec2bcbc10119c7d67684ac7f8e673c32eab4abdf04e3603bb6cfe844138"
+          docker pull "$image"
+          docker run --detach \
+            --name eah-qa-restore-drill-db \
+            --env POSTGRES_USER=supabase_admin \
+            --env POSTGRES_PASSWORD=restore-only-local \
+            --env POSTGRES_DB=postgres \
+            --publish 127.0.0.1:5432:5432 \
+            "$image" postgres -c config_file=/etc/postgresql/postgresql.conf
+
+          ready=false
+          for attempt in $(seq 1 36); do
+            if docker exec eah-qa-restore-drill-db pg_isready -U supabase_admin -d postgres >/dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            sleep 5
+          done
+          if [[ "$ready" != "true" ]]; then
+            echo "::error::The disposable PostgreSQL 17 container did not become ready."
+            exit 1
+          fi
+          echo "Disposable PostgreSQL 17 is ready on loopback only; no persistent volume is attached."
+
+      - name: Create a fresh disposable restore database
+        env:
+          PGPASSWORD: restore-only-local
+        run: |
+          set -euo pipefail
+          createdb \
+            --host 127.0.0.1 \
+            --port 5432 \
+            --username supabase_admin \
+            --maintenance-db postgres \
+            --template postgres \
+            eah_restore
+          echo "The target database was cloned from the pinned Supabase Postgres template."
+
+      - name: Export only QA schema, restore locally, apply reviewed migrations and run pgTAP
+        working-directory: web
+        env:
+          EAH_QA_DATABASE_URL: ${{ secrets.EAH_QA_DATABASE_URL }}
+          EAH_QA_RESTORE_TARGET_URL: postgresql://supabase_admin:restore-only-local@127.0.0.1:5432/eah_restore?sslmode=disable
+          EAH_QA_RESTORE_ROOT: ${{ github.workspace }}/web/.eah-qa-restore-drill
+        run: |
+          set -euo pipefail
+          umask 077
+          node scripts/qa-restore-drill.mjs
+
+      - name: Remove ephemeral database and all temporary export files
+        if: always()
+        env:
+          EAH_QA_RESTORE_ROOT: ${{ github.workspace }}/web/.eah-qa-restore-drill
+        run: |
+          set +e
+          docker rm --force eah-qa-restore-drill-db >/dev/null 2>&1 || true
+          rm -rf "$EAH_QA_RESTORE_ROOT"
+          echo "Ephemeral PostgreSQL container and temporary schema export removed."

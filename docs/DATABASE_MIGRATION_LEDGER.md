@@ -296,3 +296,19 @@ The owner's explicit prohibition on fake/disposable accounts and generated test 
 - The file has now been converted to an exception-only stub. Executing it stops with an explicit error; it performs no DDL or DML.
 - It is not referenced by the current Quality Gate or curated QA migration sequence. Do not restore its historical DELETE statements or derive a new cleanup list from Git history.
 - Any future QA/Production cleanup must use the current dated inventory, verified backup/restore, exact live target checks and explicit approval.
+
+
+## QA security migrations and restore drill — 31 December 2026
+
+The following changes exist in the source migration tree and are permitted for testing only on a disposable PostgreSQL target:
+
+- `20261231120000_enable_rls_private_phone_search_hmac_keys.sql`: enables RLS on the private phone HMAC key table without FORCE RLS or browser policies.
+- `20261231140000_harden_public_table_and_sequence_privileges.sql`: removes elevated table privileges and hardens future public table/sequence defaults. The current source version contains the approved role/default-ACL preflight.
+
+The phone-key and public ACL migrations are the only migrations in the isolated launch-security drill. The proposed durable health-history feature remains separate in Draft PR #196 and is not part of this launch gate. Git presence is not evidence that either migration has been applied to a database.
+
+**Execution status:** none of these migrations was applied to the persistent QA or Production projects as part of this work. The normal Quality Gate has no live database DDL job and records database security tests as NOT RUN. The separate manual restore drill exports schema only and applies the allow-listed migrations solely to a disposable PostgreSQL 17 target.
+
+The canonical QA manifest remains `NOT_READY`. This drill is not a clean-install migration baseline and does not verify historical migration lineage, Auth recovery, Storage metadata/object bytes, Edge Functions, Vault secrets or project settings. Do not mark the manifest VERIFIED from source tests or a schema-only drill alone.
+
+See `docs/operations/QA_ISOLATED_SECURITY_MIGRATION_DRILL_2026-12-31.md` for the exact execution boundary and evidence requirements.
