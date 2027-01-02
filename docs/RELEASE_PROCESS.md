@@ -52,7 +52,7 @@ Production currently has 114 recorded migrations (latest recorded version 202612
 
 No direct pushes to `develop`, `main` or `production-release`. Protect all three branches against direct pushes, force-push and deletion. Keep each branch focused and delete short-lived branches after merge once GitHub access allows.
 
-**Live GitHub governance check — 2 January 2027 (rechecked after PR #228):** the repository API reports `protected=false` for `main`, `develop` and `production-release`, with an empty Rulesets inventory. There are **29 open PRs: 25 Draft feature/operational PRs and 4 non-Draft Dependabot updates** (#171, #78, #66, #65). Treat them as separate scoped work, not one release queue. PR #228 is merged into `develop` only; #177 remains Draft and targets `main` with a broad, unreviewable batch; #225 remains the QA schema-only restore/security-drill candidate, with its database job NOT RUN. No branch-protection, Vercel or Supabase setting was changed.
+**Live GitHub governance check — 2 January 2027 (after #228/#226 merges and #230 creation):** `main`, `develop` and `production-release` remain `protected=false`, with empty Rulesets. There are **29 open PRs: 25 Draft (including #230) and 4 Dependabot updates** (#171, #78, #66, #65). PR #228 is merged into `develop`; PR #226 is merged as docs-only. PR #230 is an intentionally Draft seven-commit `main → production-release` source proposal: held because `main` lacks the later #228 icon/admin-label correction and the private preview/role/device acceptance is not yet complete. #225 remains the QA schema-only restore/security-drill candidate; its database job is NOT RUN. No branch protection, Vercel or Supabase setting was changed.
 
 ### Keep development and public releases separate
 
