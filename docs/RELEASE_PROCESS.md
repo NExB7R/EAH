@@ -52,7 +52,14 @@ Production currently has 114 recorded migrations (latest recorded version 202612
 
 No direct pushes to `develop`, `main` or `production-release`. Protect all three branches against direct pushes, force-push and deletion. Keep each branch focused and delete short-lived branches after merge once GitHub access allows.
 
-**Live GitHub governance check — 2 January 2027:** the repository API reports `protected=false` for `main`, `develop` and `production-release`, with an empty Rulesets inventory. After closing five superseded/unsafe restore and docs PRs and reconciling the queue, there are **26 open PRs (26 Draft)**. PR #180 is closed as superseded; #177 remains Draft and targets `main` with a broad, unreviewable batch spanning app code, migrations, CI, docs and Vercel config. PR #225 is the current schema-only restore/security-drill candidate, remains Draft, and its database job is NOT RUN. No branch protection or repository setting was changed by this review.
+**Live GitHub governance check — 2 January 2027 (rechecked after PR #228):** the repository API reports `protected=false` for `main`, `develop` and `production-release`, with an empty Rulesets inventory. There are **29 open PRs: 25 Draft feature/operational PRs and 4 non-Draft Dependabot updates** (#171, #78, #66, #65). Treat them as separate scoped work, not one release queue. PR #228 is merged into `develop` only; #177 remains Draft and targets `main` with a broad, unreviewable batch; #225 remains the QA schema-only restore/security-drill candidate, with its database job NOT RUN. No branch-protection, Vercel or Supabase setting was changed.
+
+### Keep development and public releases separate
+
+- After launch, all experiments, new features, routine maintenance and dependency work start on short-lived branches from `develop` and return through reviewed PRs to `develop`. `develop` is an internal integration/QA branch and must not be mapped to the public domain or deployed automatically.
+- `main` is the stable Preview candidate only. Promote from `develop` only after isolated QA, relevant role journeys, responsive/accessibility review and exact-head CI are accepted. Preview credentials and integrations must remain QA-only and SSO-protected.
+- `production-release` is the only intended Production source. Promote from `main` through a separate owner-approved release PR; the merge changes Git source only. A manual Production deployment is a separate action and must use the exact approved SHA.
+- Urgent Production fixes use a short-lived hotfix branch from `production-release`, then reconcile the accepted fix into `main` and `develop`. Never test experiments, seed data or perform maintenance exercises against Production.
 
 ### Pull Request path
 
