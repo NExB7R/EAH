@@ -45,9 +45,22 @@ describe('HomeHeroMessages', () => {
     }
 
     expect(
-      screen.getByRole('heading', { name: 'الثقة مش مجرد رقم... والمساعدة قريبة منك.' }),
+      screen.getByRole('heading', { name: 'الثقة مش مجرد رقم... وكل مؤشر له دليل.' }),
     ).toBeInTheDocument()
     expect(screen.queryByText(/حمّله PNG/)).not.toBeInTheDocument()
+  })
+
+  it('invites a missing activity type or new project to be reviewed', () => {
+    render(<HomeHeroMessages />)
+
+    for (let index = 0; index < 9; index += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
+    }
+
+    expect(
+      screen.getByRole('heading', { name: 'نشاطك مش موجود؟ اقترح علينا فكرتك.' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/نراجع الفكرة ونقيّم أنسب تصنيف أو قسم/)).toBeInTheDocument()
   })
 
   it('lets the visitor pause the finite story and resume it manually', () => {
@@ -64,14 +77,14 @@ describe('HomeHeroMessages', () => {
   it('lets the visitor reach the finale, move back, and replay the complete story', () => {
     render(<HomeHeroMessages />)
 
-    for (let index = 0; index < 12; index += 1) {
+    for (let index = 0; index < 13; index += 1) {
       fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
     }
 
     expect(screen.getByRole('button', { name: 'إعادة الحكاية' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'المشهد السابق' }))
     expect(
-      screen.getByRole('heading', { name: 'الثقة مش مجرد رقم... والمساعدة قريبة منك.' }),
+      screen.getByRole('heading', { name: 'الثقة مش مجرد رقم... وكل مؤشر له دليل.' }),
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
     fireEvent.click(screen.getByRole('button', { name: 'إعادة الحكاية' }))
