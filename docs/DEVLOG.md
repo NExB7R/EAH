@@ -1,3 +1,11 @@
+## 2027-01-02 — Reapply unified visual refresh while preserving the current story-led hero
+
+- Created a separate review candidate from PR #190's exact current head `9a1e015906f00a3c1eacbb5286352d71a280052d`; the original hero/brand branch and PR #170 remain untouched.
+- Reapplied PR #170's UI-only intent over that current base rather than merging its stale, diverged branch. The 18 changed UI files cover account/admin/activity-owner page identity headers, public discovery and offer/trending/new card geometry, shared surfaces and separators, mobile navigation spacing, and the footer's separate identity/legal band.
+- Preserved the current HomeHero, logo, manifest/PWA identity, homepage composition, scroll-scene motion, search/category contracts, business and offer data behavior, and current develop changes. Responsive card widths are aligned at desktop, tablet and narrow-phone sizes; existing container-query and reduced-motion behavior is retained.
+- This is a source-only Draft review candidate. Exact-head CI, browser screenshots at 320–1440px, keyboard focus, reduced-motion and authenticated workspace visual acceptance are pending; no green status is inferred from older PR heads.
+- No database/SQL, Auth/Storage, user data, secrets, Vercel settings, Preview/Production deployment, DNS, billing, long-lived branch or Production operation was changed.
+
 ## 2027-01-02 — Integrate homepage discovery motion with the story-led EAH hero
 
 - Retained the official lamp-and-smoke wordmark, the configured two-line hook and slogan, the 14-chapter manual-first story, the search form, category navigation, and the existing homepage data and route contracts from the story-led hero work.
