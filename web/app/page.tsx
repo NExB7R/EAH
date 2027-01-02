@@ -22,6 +22,7 @@ import SuggestedSection from '@/components/suggested-section'
 import ThreeWorlds from '@/components/three-worlds'
 import AdPlacement from '@/components/ad-placement'
 import ChipScrollHandler from '@/components/chip-scroll-handler'
+import HomeScrollScene from '@/components/home-scroll-scene'
 import {
   getPublishedBusinesses,
   getFeaturedBusinesses,
@@ -300,17 +301,23 @@ async function HomeSections({
         </section>
       )}
       {flags.nearby_enabled && nearby.length > 0 && (
-        <div id="nearby">
-          <NearbyGrid businesses={nearby} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
-        </div>
+        <HomeScrollScene variant="nearby">
+          <div id="nearby">
+            <NearbyGrid businesses={nearby} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
+          </div>
+        </HomeScrollScene>
       )}
       {flags.featured_enabled && featured.length > 0 && (
-        <FeaturedBento businesses={featured} qaPreview={showQaPreview} />
+        <HomeScrollScene variant="featured">
+          <FeaturedBento businesses={featured} qaPreview={showQaPreview} />
+        </HomeScrollScene>
       )}
       {flags.trends_enabled && trending.length >= 2 && (
-        <div id="trending">
-          <TrendingRow businesses={trending} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
-        </div>
+        <HomeScrollScene variant="trending">
+          <div id="trending">
+            <TrendingRow businesses={trending} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
+          </div>
+        </HomeScrollScene>
       )}
       {!isEmpty && homeBannerSlot && (
         <div className={styles.adPlacementWrap}>
@@ -318,9 +325,11 @@ async function HomeSections({
         </div>
       )}
       {flags.offers_enabled && offers.length > 0 && (
-        <div id="offers">
-          <OffersStrip offers={offers} qaPreview={showQaPreview} />
-        </div>
+        <HomeScrollScene variant="offers">
+          <div id="offers">
+            <OffersStrip offers={offers} qaPreview={showQaPreview} />
+          </div>
+        </HomeScrollScene>
       )}
       {!isEmpty && homeFeedSlot && (
         <div className={styles.adPlacementWrap}>
@@ -328,16 +337,22 @@ async function HomeSections({
         </div>
       )}
       {flags.new_enabled && newOnes.length > 0 && (
-        <div id="new">
-          <NewRow businesses={newOnes} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
-        </div>
+        <HomeScrollScene variant="new">
+          <div id="new">
+            <NewRow businesses={newOnes} favoriteIds={favoriteIds} qaPreview={showQaPreview} />
+          </div>
+        </HomeScrollScene>
       )}
       {allRaw.length > 0 && (
-        <div id="suggested">
-          <SuggestedSection />
-        </div>
+        <HomeScrollScene variant="suggested">
+          <div id="suggested">
+            <SuggestedSection />
+          </div>
+        </HomeScrollScene>
       )}
-      <ThreeWorlds />
+      <HomeScrollScene variant="worlds">
+        <ThreeWorlds />
+      </HomeScrollScene>
       {!isEmpty && homeFooterSlot && (
         <div className={[styles.adPlacementWrap, styles.adPlacementFooter].join(' ')}>
           <AdPlacement slot={homeFooterSlot} ads={homeFooter} />
