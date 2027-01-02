@@ -1,3 +1,11 @@
+## 2027-01-02 — Expanded EAH homepage story across the full product journey
+
+- Expanded the hero narrative from a short feature teaser into a visitor, customer, and activity-owner journey: Arabic text/voice discovery, EAH AI, consent-based nearby discovery and map directions, activity details, featured/trending/offers/new projects, contact and sharing, eligible in-platform orders, favorites/following/notifications/reviews, owner presence, basic pricing, owner workspace, QR, trust, help, and the evolving device experience.
+- Kept conditional capabilities conditional: AI and QR chapters are removed when their feature flags are disabled; online ordering is described as available only for activities that enable it; advanced reports remain plan-dependent.
+- Avoided unsupported launch claims: phone lookup, expanded offline behavior, map enhancements, and advertising inventory are framed as under review / future work; no public personal trust score or guaranteed verification is promised. The free statement is limited to the Basic entry and no order commission, not every advanced feature.
+- Preserved the fixed configured hero hook, official lamp/wordmark identity, search form, existing section routes, and visual layout. No database, Auth/Storage, secrets, hosting settings, DNS, billing, or deployments were changed.
+- Added regression coverage for the longer finite story and feature-flag-aware AI/QR chapters. CI evidence is pending for the resulting exact branch head; visual browser review remains separate from automated tests.
+
 ## 2026-12-30 — Activity detail interaction pass and CSS correction
 
 - Extended the UI foundation into the public activity-detail experience: quick-action touch targets, contact links, tab controls, and owner/preview links now meet a consistent touch baseline while keeping contact, WhatsApp, and in-app ordering as separate capabilities.
