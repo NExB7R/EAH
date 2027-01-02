@@ -174,7 +174,9 @@
   background:
     radial-gradient(ellipse at 50% 0%, var(--gold-10), transparent 76%),
     linear-gradient(135deg, rgba(232, 199, 154, 0.07), rgba(168, 85, 247, 0.045));
-  box-shadow: 0 0 18px rgba(232, 199, 154, 0.07), inset 0 0 0 1px var(--gold-06);
+  box-shadow:
+    0 0 18px rgba(232, 199, 154, 0.07),
+    inset 0 0 0 1px var(--gold-06);
 }
 
 .signIcon {
@@ -262,8 +264,6 @@
   }
 }
 
-
-
 .marqueeFallback {
   display: flex;
   width: min(100%, 440px);
@@ -297,7 +297,6 @@
     height: 34px;
   }
 }
-
 
 /* Seasonal home treatment — preserve the EAH logo and core brand. */
 .hero[data-seasonal-edition='ramadan-2027'] .ambient {
@@ -370,7 +369,6 @@
   }
 }
 
-
 /* EAH hero storytelling layout: official lamp identity on the left, product value on the right. */
 .hero {
   min-height: clamp(540px, 72svh, 720px);
@@ -382,11 +380,11 @@
   max-width: 1160px;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "sign"
-    "feature"
-    "search"
-    "marquee"
-    "categories";
+    'sign'
+    'feature'
+    'search'
+    'marquee'
+    'categories';
   align-items: center;
   justify-items: stretch;
   gap: clamp(12px, 1.7vw, 18px);
