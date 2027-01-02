@@ -1,3 +1,14 @@
+## 2027-01-02 — Integrate homepage discovery motion with the story-led EAH hero
+
+- Retained the official lamp-and-smoke wordmark, the configured two-line hook and slogan, the 14-chapter manual-first story, the search form, category navigation, and the existing homepage data and route contracts from the story-led hero work.
+- Integrated the homepage scene choreography into the same branch for seven major discovery sections: nearby, featured, trending, offers, new, suggested, and Three Worlds.
+- Used one CSS view-timeline pattern behind `@supports`, limited to `transform` and `opacity`, with a 320ms range, a complete static-first fallback, and a full `prefers-reduced-motion` override. No JavaScript scroll listener, animation dependency, per-card cascade, or content hiding was added.
+- Kept the hero's own one-shot entrance rather than adding a second outer hero animation; this avoids competing nested entrance effects while preserving the Claude story-led composition.
+- Kept existing homepage section order and IDs, filter/search behavior, ads, feature flags, personalization, QA-preview gating, rankings, and permissions unchanged.
+- Added focused regression coverage for the seven scene markers and the motion constraints. Browser screenshots, authenticated role journeys, physical-device behavior and throttled low-end performance remain separate visual acceptance gates.
+- Integrated source head: `c9d17584b7e48c0a09b492d8bbc503c7a97386a1`. The exact-head GitHub CI run was started; its final result must be recorded against the final documentation commit, not inferred from the preceding code head.
+- No database/SQL, Auth/Storage, production data, secrets, hosting settings, deployment, DNS or billing changes were made.
+
 ## 2027-01-02 — Expanded EAH homepage story across the full product journey
 
 - Expanded the hero from a feature teaser into a 14-chapter journey for visitors, registered users, and activity owners: local discovery, Egyptian Arabic text/voice search, EAH AI, consent-based nearby discovery and directions, activity details, featured/trending/offers/new projects, contact/sharing/eligible online orders, account benefits/rewards, owner presence, activity suggestions, management, QR, trust/help, installation and the future roadmap.
