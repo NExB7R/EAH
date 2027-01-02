@@ -150,7 +150,7 @@ const PUBLIC_ITEMS: MenuItem[] = [
   { href: '/find', label: 'ابحث برقم', Icon: UserIcon },
 ]
 
-// ─── روابط الحساب المشتركة (المشتري والبايع) ───
+// ─── روابط الحساب المشتركة (المستخدم وصاحب النشاط) ───
 const ACCOUNT_ITEMS: MenuItem[] = [
   { href: '/account', label: 'نظرة عامة', Icon: LayoutDashboardIcon },
   { href: '/account/edit', label: 'بياناتي الشخصية', Icon: UserIcon },
@@ -166,7 +166,7 @@ const ACCOUNT_ITEMS: MenuItem[] = [
   { href: '/account/referral', label: 'دعوة أصدقاء', Icon: ShareIcon },
 ]
 
-// ─── مساحة عمل البايع: تطابق الروابط قائمة مساحة العمل ───
+// ─── مساحة عمل صاحب النشاط: تطابق الروابط قائمة مساحة العمل ───
 const SELLER_SECTION: MenuItem[] = [
   { href: '/merchant', label: 'نظرة عامة', Icon: LayoutDashboardIcon, desktopOnly: true },
   { href: '/merchant/business', label: 'بيانات النشاط', Icon: StoreIcon },
@@ -183,7 +183,7 @@ const SELLER_SECTION: MenuItem[] = [
   { href: '/account/notifications', label: 'الإشعارات', Icon: BellIcon },
 ]
 
-// ─── بداية البايع (للزائر أو المشتري الذي ليس لديه نشاط) ───
+// ─── بداية صاحب النشاط (للزائر أو المستخدم الذي ليس لديه نشاط) ───
 const SELLER_ONBOARDING_ITEMS: MenuItem[] = [
   { href: '/merchant/apply', label: 'سجّل نشاطك', Icon: StoreIcon },
   { href: '/pricing', label: 'الباقات', Icon: GiftIcon },
@@ -626,7 +626,7 @@ export default function MenuDrawer({
                 )}
               </div>
               <span className={styles.profileRole}>
-                {isAdmin ? 'الأدمن' : isSeller ? 'البايع' : 'المشتري'}
+                {isAdmin ? 'الأدمن' : isSeller ? 'صاحب النشاط' : 'المستخدم'}
               </span>
               {!isAdmin && (
                 <div className={styles.profileStats}>
@@ -643,7 +643,7 @@ export default function MenuDrawer({
         )}
 
         <nav className={styles.nav}>
-          {/* الوجهة العامة — واحدة للزائر والمشتري والبايع والأدمن */}
+          {/* الوجهة العامة — واحدة للزائر والمستخدم وصاحب النشاط والأدمن */}
           <div className={`${styles.sectionLabel} ${styles.desktopPrimarySectionLabel}`}>
             <CompassIcon size={14} />
             <span>الوجهات الرئيسية</span>
@@ -673,7 +673,7 @@ export default function MenuDrawer({
             onClose={onClose}
           />
 
-          {/* المشتري والبايع المسجلان */}
+          {/* المستخدم وصاحب النشاط المسجلان */}
           {isLoggedIn && !isAdmin && (
             <>
               <div className={styles.divider} />
@@ -698,13 +698,13 @@ export default function MenuDrawer({
             </>
           )}
 
-          {/* البايع الذي يدير نشاطًا منشورًا أو مرتبطًا بحسابه */}
+          {/* صاحب النشاط الذي يدير نشاطًا منشورًا أو مرتبطًا بحسابه */}
           {hasSellerWorkspace && (
             <>
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <StoreIcon size={14} />
-                <span>مساحة البايع</span>
+                <span>لوحة إدارة النشاط</span>
               </div>
               {SELLER_GROUPS.map((group) => (
                 <MenuGroup
@@ -719,7 +719,7 @@ export default function MenuDrawer({
             </>
           )}
 
-          {/* المشتري المسجل الذي يريد بدء نشاط */}
+          {/* المستخدم المسجل الذي يريد بدء نشاط */}
           {canStartSellerOnboarding && (
             <>
               <div className={styles.divider} />
@@ -755,7 +755,7 @@ export default function MenuDrawer({
             </>
           )}
 
-          {/* مساحة الأدمن منفصلة عن رحلة المشتري والبايع */}
+          {/* مساحة الأدمن منفصلة عن رحلة المستخدم وصاحب النشاط */}
           {isAdmin && (
             <>
               <div className={styles.divider} />

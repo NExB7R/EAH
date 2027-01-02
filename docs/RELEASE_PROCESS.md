@@ -5,27 +5,28 @@
 
 ## 1. One rule to understand the whole project
 
-**We develop in QA, test and approve there, then move only the approved code and schema changes to Production.**
+**We develop in QA, accept a stable Preview, then release only an explicitly approved version to Production.**
 
-- QA is for trying code, migrations, new UI, fixes and browser journeys before users are affected.
-- Production is the stable system that serves real users when EAH launches. It is never a test database.
-- A Vercel Preview is only an isolated deployed copy of code; it becomes a real QA environment only when all of its environment variables point to the dedicated QA services.
-- A Git merge, Vercel deployment and Supabase migration are three distinct actions. None silently authorizes the other two.
+- `develop` is the QA integration branch. It is not a Vercel deployment source by default.
+- `main` is the stable Vercel Preview-only source. It is never the Vercel Production Branch.
+- `production-release` is the intended Vercel Production Branch/source. It changes only through a separate owner-approved PR from `main`.
+- A Vercel Preview is an isolated deployed copy of code; it becomes a real QA environment only when every environment variable points to the dedicated QA services.
+- A Git merge, Vercel deployment and Supabase migration are separate actions. None silently authorizes the other two.
 
 ## 2. Environment map
 
-| Layer | Development / QA | Production |
-|---|---|---|
-| Git | `develop` and reviewed feature branches | `main` |
-| Vercel | Preview from `develop` | Manual Production deployment from approved `main` SHA |
-| Supabase | `eah-qa`, ref `qtuiklyvlboazwcgyvoz` | `EAH`, ref `npmpiivmdksdirrumbmt` |
-| Secrets | Dedicated QA credentials only | Production credentials only |
-| Users/data | No copied Production users or data; no persisted fake accounts | Preserve all existing records; no test mutations |
-| Release notes | Draft notes visible only to QA reviewers | Published notes visible to signed-in users after release |
+| Layer | QA integration | Stable Preview | Production |
+|---|---|---|---|
+| Git | `develop` | `main` | `production-release` |
+| Vercel | No deployment by default | Preview from `main` | Manual Production deployment from approved `production-release` SHA |
+| Supabase | `eah-qa`, ref `qtuiklyvlboazwcgyvoz` | Same isolated QA project only | `EAH`, ref `npmpiivmdksdirrumbmt` |
+| Secrets | QA-only credentials | QA-owned values scoped to Preview/`main` | Production-only |
+| Users/data | No copied Production users/data; no persisted fake accounts | No persisted fake accounts or Production data | Preserve all existing records; no test mutations |
+| Release notes | Draft notes visible only to QA reviewers | Published candidate reviewed before release | Published notes visible after approved release |
 
-**Current infrastructure gap:** QA is ACTIVE_HEALTHY but currently has no public application tables and no applied migrations. Its encrypted backup passed integrity verification, but restore and a canonical clean-install schema baseline are not verified. Do not deploy data-backed Preview or run RLS/pgTAP until QA is bootstrapped and verified.
+**Current infrastructure gap:** QA is ACTIVE_HEALTHY but has no EAH application tables or application migrations. Its encrypted backup passed integrity verification, but restore and canonical clean-install schema baseline are not verified. Do not enable data-backed Preview or run RLS/pgTAP until QA is bootstrapped and verified.
 
-Production currently has 104 recorded migrations and existing application tables. The latest read-only inventory showed one profile, 50 business rows and 10 offer rows; the prior read-only classification identified the 50 business rows as synthetic/demo-prefixed. Do not infer that the system has launched or use Production as a substitute QA target. Preserve all current data until a separately approved recovery/cleanup plan exists.
+Production has 104 recorded migrations and existing application tables. Ten timestamped source migrations are not recorded in Production. Do not infer they are safe to batch-apply. Preserve all existing data and verify each reviewed change on QA first.
 
 ## 3. Git branch rules
 
@@ -33,34 +34,34 @@ Production currently has 104 recorded migrations and existing application tables
 
 | Branch | Meaning | Allowed changes |
 |---|---|---|
-| `main` | Stable Production source | Only approved releases and emergency fixes |
-| `develop` | QA integration source | Features/fixes that have passed code review and CI |
+| `develop` | QA integration source | Reviewed feature/fix/security PRs after source CI |
+| `main` | Stable Preview source only | Reviewed `develop → main` promotion after QA acceptance |
+| `production-release` | Intended Production source/Branch | Owner-approved `main → production-release` release PRs and reviewed hotfixes |
 
 ### Short-lived branches
 
-- `feature/<short-description>`: one feature; branch from `develop`; PR back to `develop`.
-- `bugfix/<short-description>`: normal defect fix; branch from `develop`; PR back to `develop`.
-- `hotfix/<short-description>`: urgent Production fix; branch from `main`; PR into `main`, then merge/cherry-pick the approved fix back into `develop`.
-- `security/<short-description>`: only for a separately tracked security fix with its own review and evidence.
+- `feature/<short-description>`, `bugfix/<short-description>`, `security/<short-description>`: branch from `develop`; PR back to `develop`.
+- `hotfix/<short-description>`: branch from `production-release`; reviewed PR into `production-release`, then reconcile the accepted fix to `main` and `develop`.
 - `dependabot/*`: bot-managed; do not rename or manually edit.
 
-No direct pushes to `main`. Do not work on two branches in the same local checkout concurrently. Keep each branch focused and delete it after its PR is merged once GitHub access allows.
+No direct pushes to `develop`, `main` or `production-release`. Protect all three against force-push and deletion. Require PR review and current CI status checks. Require explicit owner approval for `production-release`.
 
 ### Pull Request path
 
 1. Branch from the correct long-lived base.
-2. Open a PR into `develop` (or `main` only for a hotfix).
-3. Wait for Quality Gate, CodeQL, Invariants, secret scan and relevant UI checks.
+2. Open a PR into `develop` (or `production-release` only for a hotfix).
+3. Require Quality Gate, CodeQL, Invariants, full-history secret scan and relevant UI checks.
 4. For database/migration/security changes, QA restore, catalog/grant checks and RLS/pgTAP must be real PASS results, not SKIPPED.
-5. Merge into `develop`; review the Vercel Preview once QA hosting is authorized.
-6. After acceptance, create a release PR from `develop` into `main`. Include the Arabic user-facing summary and the exact migration set.
-7. Merge only after owner approval. Production is deployed manually from the exact approved `main` SHA.
+5. Merge accepted work into `develop`; after QA acceptance, open a reviewed `develop → main` PR.
+6. Review the stable Preview from `main` once hosting is authorized.
+7. Only when the owner requests a Production release, open a separate `main → production-release` PR with the exact code version, migration manifest, version bump and Arabic release summary.
+8. Merge the Production PR only after required branch protection, owner approval and separate database change approvals. The merge updates the Production source; it does not deploy. A separate explicit owner request is required for manual Production deployment.
 
-A failed/blocked/skipped check never counts as approval. Production and QA migrations are run separately and only after their own backup, target and approval checks.
+A failed, blocked or skipped check never counts as approval. Production and QA migrations are run separately and only after their own backup, target and approval checks.
 
 ## 4. Vercel deployment routing
 
-The intended Vercel **Production Branch is `main`**. When eligible and QA is ready, only `develop` should create automatic Preview deployments; pushes to `main` must not trigger automatic Production deployment.
+The intended Vercel **Production Branch is `production-release`**. After every release gate closes, only `main` may create automatic Preview deployments. `develop`, `production-release`, feature branches and all other branches must remain excluded from automatic deployment.
 
 The intended repository config is:
 
@@ -69,22 +70,24 @@ The intended repository config is:
   "git": {
     "deploymentEnabled": {
       "*": false,
-      "develop": true
+      "main": true,
+      "production-release": false
     }
   }
 }
 ```
 
-Vercel documents that a branch matching multiple rules deploys if at least one matching rule is true. Therefore the wildcard blocks all branches and the explicit `develop: true` exception permits only QA Preview.
+Vercel documents that a branch matching multiple rules deploys if at least one matching rule is true. The wildcard therefore blocks all branches except the explicit `main` Preview exception; `production-release` remains excluded from Git-triggered deployment.
 
 **Current state remains locked:** `web/vercel.json` sets `git.deploymentEnabled=false`. Do not change it until:
 - a commercially eligible Vercel plan or written approval exists;
 - QA has a verified restore, schema baseline and RLS/pgTAP;
 - Preview secrets are verified to belong to QA;
-- Dashboard Production Branch is confirmed as `main`;
-- SSO, Root Directory `web/`, build settings and branch-specific Preview URL are verified.
+- Dashboard Production Branch is confirmed as `production-release`;
+- SSO, Root Directory `web/`, build settings and branch-specific Preview URL are verified;
+- GitHub branch protections are active on all three long-lived branches.
 
-Production deployment is a separate manual action from the approved `main` SHA. Never use Production credentials in Preview. Do not use Vercel Hobby for EAH commercial hosting without written approval for the exact usage or an owner-approved Pro plan.
+Production deployment is a separate manual action from the approved `production-release` SHA. Never use Production credentials in Preview. Do not use Vercel Hobby for EAH commercial hosting without written approval for the exact usage or an owner-approved eligible plan.
 
 ## 5. Supabase migration rules
 

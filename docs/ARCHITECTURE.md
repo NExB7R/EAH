@@ -11,7 +11,7 @@ EAH is a single Next.js App Router application housed in `web/`.
 - CSS Modules and shared design tokens; the interface is Arabic-first and RTL.
 - Supabase provides Postgres, Auth, Storage and Realtime.
 - Cloudinary handles activity imagery; Web Push handles browser notifications.
-- Hosting: Vercel only. `main` is the stable Production source branch; `develop` is the QA Preview branch. All Git deployments remain locked until Vercel plan eligibility, isolated QA schema/restore and Dashboard branch tracking are verified. Production deploys manually from an explicitly approved `main` SHA.
+- Hosting: Vercel only. `develop` is QA integration; `main` is the stable Preview-only source; `production-release` is the intended Production Branch/source. All Git deployments remain locked until commercial eligibility, isolated QA schema/restore and Dashboard branch tracking are verified. Production deploys manually from an explicitly approved `production-release` SHA.
 
 There is no separate root-level application package. Run npm commands from `web/`, where `package.json` and `package-lock.json` live.
 
@@ -128,7 +128,7 @@ A service-role query is never proof that RLS works. A server action using the se
 
 These rules are cross-layer invariants, not UI-only conventions:
 
-- Exactly three registered roles: الأدمن (`super_admin`), البايع (`merchant`) and المشتري (`customer`). A visitor is an access state, not a role.
+- The three registered role keys remain `super_admin`, `merchant`, and `customer`. Their user-facing Arabic labels are الأدمن، صاحب النشاط، المستخدم. الزائر حالة وصول فقط وليس دورًا رابعًا. مفاتيح التخزين والمسار `/merchant` ومعرّفات API تظل كما هي؛ راجع `docs/PRODUCT_LANGUAGE.md` قبل تعديل نصوص المنتج.
 - Role, ownership, verification, account standing, subscription and publication are separate facts.
 - The admin may create an activity without an owner. Linking an existing platform user is optional.
 - Only published and eligible activities may appear in public discovery or public detail pages.

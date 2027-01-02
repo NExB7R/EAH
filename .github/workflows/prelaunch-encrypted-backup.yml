@@ -33,6 +33,7 @@ jobs:
 
     steps:
       - name: Check manual owner confirmation
+        working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
           if [[ "${EAH_BACKUP_CONFIRMATION:-}" != "BACKUP-EAH-PRELAUNCH" ]]; then

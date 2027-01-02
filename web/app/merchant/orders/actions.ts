@@ -52,7 +52,7 @@ export async function updateOrderStatus(
   const parsed = statusSchema.safeParse(status)
   if (!parsed.success) return { ok: false, error: 'حالة غير صحيحة' }
 
-  // تأكد إن الطلب لنشاط البايع، وميّز بين عدم الوجود وفشل القراءة.
+  // تأكد إن الطلب لنشاط صاحب النشاط، وميّز بين عدم الوجود وفشل القراءة.
   const { data: order, error: orderLookupError } = await ctx.supabase
     .from('order_requests')
     .select('id, customer_profile_id, order_code, business_id, status, accepted_at')
@@ -121,7 +121,7 @@ export async function updateOrderStatus(
     metadata: { from: currentStatus, to: parsed.data },
   })
 
-  // إشعار للعميل (لو مسجل)
+  // إشعار للمستخدم (لو مسجل)
   if (order.customer_profile_id && STATUS_BODY[parsed.data]) {
     void createNotification({
       userId: order.customer_profile_id,
