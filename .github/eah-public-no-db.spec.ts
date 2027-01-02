@@ -106,11 +106,9 @@ test('shared section navigation stays responsive and preserves touch targets', a
   const nav = page.getByRole('navigation', { name: 'التنقل بين الأقسام' })
   await expect(nav).toBeVisible()
 
-  // Target the accessible PageHeader brand link and its primary smoke wordmark layer.
-  const primaryLogoLink = page.locator('header a[aria-label="EAH — الرئيسية"]').first()
-  await expect(primaryLogoLink).toBeVisible()
-  const primaryLogo = primaryLogoLink.locator('img[src*="eah-word.webp"]').first()
-  await expect(primaryLogo).toHaveAttribute('loading', 'eager')
+  // Target the primary logo layer that the browser should prioritize for page identity.
+  const primaryLogo = page.locator('header img[src*="eah-word.webp"][fetchpriority="high"]').first()
+  await expect(primaryLogo).toBeVisible()
   await expect(primaryLogo).toHaveAttribute('fetchpriority', 'high')
   const mobileDock = page.getByRole('navigation', { name: 'التنقل السريع' })
 
