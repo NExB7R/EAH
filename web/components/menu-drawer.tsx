@@ -828,7 +828,7 @@ export default function MenuDrawer({
               <div className={styles.divider} />
               <div className={styles.sectionLabel}>
                 <ShieldCheckIcon size={14} />
-                <span>إدارة المنصة — الإدارة</span>
+                <span>إدارة المنصة</span>
               </div>
               {ADMIN_GROUPS.map((group) => (
                 <MenuGroup
