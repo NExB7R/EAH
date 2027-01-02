@@ -17,7 +17,7 @@ Production يحتوي بيانات تشغيلية يجب الحفاظ عليها
 - **ACL blocker:** browser roles retain `MAINTAIN` on 75/77 tables respectively and `TRUNCATE`/`TRIGGER` on eight public tables. Default privileges for future objects also need verified remediation. No live ACL migration was applied.
 - **Restore blocker:** PR #225 is source-prepared but NOT RUN. Its QA source credential currently uses privileged `postgres`; no suitable catalog-only login is verified. Do not dispatch.
 - **Hosting:** Vercel team/project is Hobby and reports `live=false`; deployment SSO is enabled, Git deployments remain locked, and `EAH_2FA_ENCRYPTION_KEY` is absent. No hosting settings, billing, DNS or secrets were changed.
-- **Branch cleanup:** 176 remote refs were inventoried. Many branches without open PRs still contain unique commits. No branch was deleted; retain historical/recovery refs until an exact ancestry/content audit and approved removal list.
+- **Branch cleanup:** 177 remote refs are currently present (176 in the original inventory plus this handoff branch). Many branches without open PRs still contain unique commits. No branch was deleted; retain historical/recovery refs until an exact ancestry/content audit and approved removal list.
 
 ## بوابات الإطلاق المطلوبة
 

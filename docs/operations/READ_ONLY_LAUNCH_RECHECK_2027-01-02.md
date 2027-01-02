@@ -33,7 +33,7 @@ The following PRs were closed as superseded after verifying their contents again
 - [#190](https://github.com/NExB7R/EAH/pull/190): all 26 paths are present in #233; 21 are byte-identical, while five are deliberate evolved files (DEVLOG, homepage composition, shared logo component/CSS and logo regression test).
 - [#229](https://github.com/NExB7R/EAH/pull/229): canonical `develop` already has no `HomeWishes` import or component/style files.
 
-Closure comments document the reasons. Original branches were retained; no branch refs were deleted. Remote inventory returned 176 branches and 29 open PRs before those three closures; the current open PR queue is 27, including documentation PR #235. Branches without open PRs were not treated as safe deletion candidates automatically: many still contain unique commits relative to `develop`. A safe branch deletion list remains a separate task after content/ancestry review.
+Closure comments document the reasons. Original branches were retained; no branch refs were deleted. The read-only branch inventory returned 176 branches and 29 open PRs before those three closures. This handoff added one branch ref; current inventory is 177 branches and 27 open PRs, including #235. Branches without open PRs were not treated as safe deletion candidates automatically: many still contain unique commits relative to `develop`. A safe branch deletion list remains a separate task after content/ancestry review.
 
 ## 4. Database and least-privilege findings
 

@@ -11,7 +11,7 @@
 - PR #234 preserved all 33 Linux optional-dependency `libc` metadata entries and corrected the admin trial fallback wording. Its final exact-head Quality Gate, Public UI Smoke, CodeQL, Invariants and Full Git History Secret Scan passed. Database companion jobs were SKIPPED / NOT RUN.
 - Required path remains reviewed feature PR → `develop`; only after isolated QA acceptance a separately approved `develop` → `main`; then a distinct `main` → `production-release` decision; Production deployment is independent.
 - **Protection blocker:** `develop`, `main` and `production-release` all report `protected=false`; repository Rulesets inventory is empty. No branch-protection write capability is available through the connected integration.
-- Remote inventory contained 176 branches and 29 open PRs before the three duplicate PR closures. Current open PR inventory is 27, including new documentation PR #235. No branch was deleted; many old refs still contain unique commits.
+- Remote inventory contained 176 branches before the handoff docs branch was created; current inventory is 177. Current open PR inventory is 27, including documentation PR #235. No branch was deleted; many old refs still contain unique commits.
 
 ## Visual work and review deployment
 
