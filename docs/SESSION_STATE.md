@@ -6,9 +6,9 @@
 
 ## Current Git and release checkpoint
 
-- **develop** — current branch tip: `a30d2ee46674017fdcc55c7d53e1434d13a457d9` (PR #226 documentation reconciliation merged after PR #228); runtime change #228 is `1a9d8e24f4066f359e71d0bf909ed708574f88ff`. PR #228 exact-head CI passed all five workflows (164 test files / 937 tests); on the merge push, Quality Gate, CodeQL, Invariants and Full Git History Secret Scan passed, while Public UI Smoke was still in progress at the last recheck. PR #226 is docs-only; its post-merge Full Git History Secret Scan passed.
+- **develop** — latest documented operational checkpoint: `19811d85629f989d687dbdb9b2dda13ee245d6f6` (PR #231 docs-only); latest runtime code merge remains PR #228 at `1a9d8e24f4066f359e71d0bf909ed708574f88ff`. All five post-merge push workflows on the runtime merge completed **SUCCESS**: Quality Gate, CodeQL, Invariants, Full Git History Secret Scan and Public UI Smoke (no database). PR #226 docs-only merge's Full Git History Secret Scan also completed **SUCCESS**.
 - **main** — stable Preview source: ed47039ed19b940731df2715673eb4a89469d111.
-- Live comparison after PR #226: `develop` is 61 commits ahead of and 7 commits behind `main`; the histories are diverged. Do not merge the full histories or select a winner by branch name alone.
+- Live comparison after PR #231: `develop` is 62 commits ahead of and 7 commits behind `main`; the histories are diverged. Do not merge the full histories or select a winner by branch name alone.
 - **production-release** — intended Production source: f92a5b50b627660ef4036adff4fec152583530bc.
 - Keep the release path separate: reviewed feature PR → develop; after isolated QA acceptance, separately approved develop → main; after a distinct release decision, separately approved main → production-release; Production deployment remains a separate owner action.
 - Do not auto-merge, rebase or deploy long-lived branches.
