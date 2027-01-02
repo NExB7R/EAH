@@ -166,6 +166,24 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-30 — Admin business operations mobile and interaction refinement
+
+- Improved the business operations workspace without changing its query, route, status, authorization, publication, archive, reject, or bulk-action contracts.
+- Added accessible names and search/area landmarks, region semantics for selection tools, live selected-count feedback, and explicit busy/error announcements.
+- Made individual and bulk review/reject actions easier to use from mobile with 44px+ targets, visible keyboard focus and fine-pointer-only hover feedback.
+- Improved long Arabic activity/owner metadata wrapping and selected-state controls.
+- Preserved server-confirmed bulk results, optimistic rollback behavior and the existing native confirmation prompts. No database, Auth, Storage, permissions, or deployment changes.
+
+## 2026-12-31 — Add cinematic scenes to admin business operations
+
+- Added separate scene identities for the page identity, status metrics, create/export actions, status tabs, search/area filters, empty state, business queue and pagination.
+- Used restrained gold/purple/teal scene markers and a short 280ms identity entrance; scroll choreography uses progressive CSS view timelines with a static-first fallback.
+- The interactive BusinessList queue, individual BusinessRow actions and inline reject forms are not transformed or opacity-animated; only a decorative rail is rendered beside the queue.
+- Added regression coverage for scene order, distinct choreography, no queue transforms, reduced motion and the 400ms ceiling.
+- Preserved query/search, pagination, selection, bulk approve/reject/archive, optimistic rollback, authorization and publication status. No data or permissions changed.
+- Synchronized this branch with current develop at `0c26acc16dbed74fdf2c39ec1a4a0ba386d41c40`; exact-head CI pending.
+- Authenticated admin visual acceptance and real-device checks remain unverified. No Preview or Production deployment was made.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.

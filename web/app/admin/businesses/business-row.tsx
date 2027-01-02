@@ -116,6 +116,9 @@ export default function BusinessRow({
 
   return (
     <div
+      role="article"
+      aria-busy={pending}
+      aria-label={`نشاط ${b.name}`}
       className={`${styles.card} ${pending ? styles.pending : ''} ${selected ? styles.cardSelected : ''}`}
     >
       {showCheckbox && (
@@ -215,10 +218,25 @@ export default function BusinessRow({
           </div>
         )}
 
-        {error && <div className={styles.error}>{error}</div>}
+        {error && (
+          <div
+            id="business-row-action-error"
+            className={styles.error}
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+          >
+            {error}
+          </div>
+        )}
 
         {showReject ? (
-          <form onSubmit={handleReject} className={styles.rejectForm}>
+          <form
+            onSubmit={handleReject}
+            className={styles.rejectForm}
+            aria-busy={pending}
+            aria-label={`رفض نشاط ${b.name}`}
+          >
             <textarea
               name="reason"
               required
@@ -228,6 +246,9 @@ export default function BusinessRow({
               placeholder="سبب الرفض (5-300 حرف)..."
               className={styles.rejectInput}
               dir="rtl"
+              aria-label={`سبب رفض نشاط ${b.name}`}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'business-row-action-error' : undefined}
             />
             <div className={styles.rejectActions}>
               <button type="submit" disabled={pending} className={styles.dangerBtn}>
@@ -244,7 +265,7 @@ export default function BusinessRow({
             </div>
           </form>
         ) : (
-          <div className={styles.actions}>
+          <div className={styles.actions} role="group" aria-label={`إجراءات نشاط ${b.name}`}>
             {status === 'pending' && (
               <>
                 <button

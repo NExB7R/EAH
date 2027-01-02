@@ -57,8 +57,8 @@ export default function BusinessFilters({ areas }: Props) {
 
   return (
     <div className={styles.filterWrap}>
-      <div className={styles.searchWrap}>
-        <SearchIcon size={16} className={styles.searchIcon} />
+      <div className={styles.searchWrap} role="search" aria-label="البحث في الأنشطة">
+        <SearchIcon size={16} className={styles.searchIcon} aria-hidden="true" />
         <input
           type="text"
           value={q}
@@ -66,7 +66,8 @@ export default function BusinessFilters({ areas }: Props) {
             isEditingQuery.current = true
             setQ(e.target.value)
           }}
-          placeholder="ابحث بالاسم، المنطقة، البايع المرتبط أو الرقم..."
+          placeholder="ابحث بالاسم، المنطقة، صاحب النشاط المرتبط أو الرقم..."
+          aria-label="البحث باسم النشاط أو المنطقة أو صاحب النشاط المرتبط أو الرقم"
           className={styles.searchInput}
           dir="rtl"
         />
@@ -82,8 +83,8 @@ export default function BusinessFilters({ areas }: Props) {
         )}
       </div>
 
-      <div className={styles.areaSelect}>
-        <LocationIcon size={16} className={styles.searchIcon} />
+      <div className={styles.areaSelect} role="group" aria-label="فلترة حسب المنطقة">
+        <LocationIcon size={16} className={styles.searchIcon} aria-hidden="true" />
         <select
           value={area}
           onChange={(e) => handleArea(e.target.value)}
