@@ -30,7 +30,7 @@
   padding: 16px 18px;
   border-radius: var(--radius-16);
   background: var(--surface-gradient-soft);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -54,7 +54,13 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 180ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  transition:
+    color 180ms var(--ease-out),
+    background 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
 }
 
 .step:disabled {
@@ -70,7 +76,7 @@
   height: 24px;
   border-radius: 50%;
   background: var(--purple-2-12);
-  border: 1.5px solid rgba(168, 85, 247, 0.3);
+  border: 1.5px solid var(--gold-line);
   color: var(--text-tertiary);
   font-size: 0.7rem;
   font-weight: 900;
@@ -130,7 +136,7 @@
   min-height: 480px;
   border-radius: var(--radius-xl);
   background: var(--surface-gradient);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   box-shadow: var(--shadow-base);
   animation: cardIn 240ms var(--ease-out);
 }
@@ -149,7 +155,7 @@
 .cardHead {
   margin-bottom: 20px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--purple-2-12);
+  border-bottom: 1px solid var(--gold-line);
 }
 
 .cardTitle {
@@ -212,7 +218,7 @@
   width: 100%;
   padding: 11px 13px;
   border-radius: 11px;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.65);
   color: var(--text-primary);
   font-family: inherit;
@@ -288,11 +294,17 @@
   padding: 14px 8px;
   border-radius: var(--radius-12);
   background: rgba(10, 7, 20, 0.4);
-  border: 1.5px solid rgba(168, 85, 247, 0.18);
+  border: 1.5px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: inherit;
   cursor: pointer;
-  transition: color 180ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  transition:
+    color 180ms var(--ease-out),
+    background 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
 }
 
 .visuallyHiddenControl {
@@ -313,7 +325,7 @@
 }
 
 .typeCard:hover {
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: var(--gold-line);
   background: var(--purple-2-06);
 }
 
@@ -359,13 +371,19 @@
   padding: 9px 14px;
   border-radius: var(--radius-10);
   background: var(--purple-2-08);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
   font-family: var(--font-body);
   font-size: 0.76rem;
   font-weight: 900;
   cursor: pointer;
-  transition: color 160ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+  transition:
+    color 160ms var(--ease-out),
+    background 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
 }
 
 .gpsBtn:hover:not(:disabled) {
@@ -382,7 +400,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-12);
   background: rgba(168, 85, 247, 0.07);
 }
@@ -394,7 +412,7 @@
   height: 30px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   border-radius: 9px;
   color: var(--purple-light);
   background: var(--purple-2-12);
@@ -444,7 +462,7 @@
   padding: 12px 14px;
   border-radius: var(--radius-10);
   background: rgba(10, 7, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -477,7 +495,7 @@
   padding: 3px 8px;
   border-radius: 6px;
   background: transparent;
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: var(--text-tertiary);
   font-family: var(--font-body);
   font-size: 0.66rem;
@@ -487,7 +505,7 @@
 
 .reviewEdit:hover {
   color: var(--purple-light);
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: var(--gold-line);
 }
 
 .nav {
@@ -497,7 +515,7 @@
   gap: 10px;
   padding-top: 20px;
   margin-top: 20px;
-  border-top: 1px solid var(--purple-2-12);
+  border-top: 1px solid var(--gold-line);
 }
 
 .navRight {
@@ -518,19 +536,25 @@
   font-weight: 900;
   cursor: pointer;
   border: 1px solid;
-  transition: color 180ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  transition:
+    color 180ms var(--ease-out),
+    background 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
   min-height: 44px;
 }
 
 .btnBack {
   background: transparent;
-  border-color: var(--purple-2-25);
+  border-color: var(--gold-line);
   color: var(--text-secondary);
 }
 
 .btnBack:hover:not(:disabled) {
   color: var(--text-primary);
-  border-color: rgba(168, 85, 247, 0.5);
+  border-color: var(--gold-line);
 }
 
 .btnNext,
@@ -779,7 +803,7 @@
   padding: 16px;
   border-radius: var(--radius-12);
   background: rgba(168, 85, 247, 0.04);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 .contactsHeader {
@@ -811,7 +835,7 @@
 .contactKind {
   padding: 10px 12px;
   border-radius: 9px;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.65);
   color: var(--text-primary);
   font-family: inherit;
@@ -829,7 +853,7 @@
 .contactInput {
   padding: 10px 12px;
   border-radius: 9px;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.65);
   color: var(--text-primary);
   font-family: inherit;
@@ -855,7 +879,13 @@
   border: 1px solid rgba(252, 165, 165, 0.3);
   color: #fca5a5;
   cursor: pointer;
-  transition: color 150ms var(--ease-out), background 150ms var(--ease-out), border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
+  transition:
+    color 150ms var(--ease-out),
+    background 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
 }
 
 .contactRemove:hover {
@@ -880,13 +910,19 @@
   padding: 8px 14px;
   border-radius: 9px;
   background: var(--purple-2-08);
-  border: 1px dashed rgba(168, 85, 247, 0.35);
+  border: 1px dashed var(--gold-line);
   color: var(--purple-light);
   font-family: var(--font-body);
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 150ms var(--ease-out), background 150ms var(--ease-out), border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
+  transition:
+    color 150ms var(--ease-out),
+    background 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
 }
 
 .addContactBtn:hover {
@@ -959,7 +995,7 @@
     gap: 8px;
     margin-top: 16px;
     padding: 14px 0 0;
-    border-top: 1px solid var(--purple-2-12);
+    border-top: 1px solid var(--gold-line);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -1052,7 +1088,6 @@
     display: none;
   }
 }
-
 
 .retryOwners {
   display: inline-flex;

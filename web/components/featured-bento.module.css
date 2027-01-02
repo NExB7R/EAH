@@ -14,7 +14,7 @@
   padding: 22px 20px 18px;
   border-radius: var(--radius-22);
   background: var(--surface-gradient-soft);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   box-shadow:
     var(--shadow-base),
     inset 0 1px 0 var(--purple-2-06);
@@ -76,13 +76,12 @@
     opacity 180ms var(--ease);
   flex-shrink: 0;
 }
-@media (hover: hover) and (pointer: fine) {
-  .viewAll:hover {
-    background: rgba(232, 199, 154, 0.18);
-    border-color: var(--gold-light);
-    transform: translateY(-1px);
-    box-shadow: 0 0 14px rgba(232, 199, 154, 0.35);
-  }
+
+.viewAll:hover {
+  background: rgba(232, 199, 154, 0.18);
+  border-color: var(--gold-light);
+  transform: translateY(-1px);
+  box-shadow: 0 0 14px rgba(232, 199, 154, 0.35);
 }
 
 /* ─── Neon Line ─── */
@@ -116,22 +115,6 @@
 .grid > * {
   width: 100%;
   min-width: 0;
-}
-
-/* Desktop editorial Bento: one lead activity, three supporting discoveries. */
-@media (min-width: 1024px) {
-  .grid:not(.gridSingle):not(.gridPair):not(.gridTrio) {
-    grid-auto-rows: minmax(168px, auto);
-  }
-
-  .grid:not(.gridSingle):not(.gridPair):not(.gridTrio) > :first-child {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .grid:not(.gridSingle):not(.gridPair):not(.gridTrio) > :first-child :global(.imageWrap) {
-    aspect-ratio: 4 / 3;
-  }
 }
 
 @media (max-width: 1023px) {
@@ -198,7 +181,7 @@
   justify-content: center;
   padding: 0;
   border-radius: 50%;
-  background: rgba(20, 14, 34, 0.9);
+  background: rgba(20, 14, 34, 0.62);
   border: 1px solid rgba(232, 199, 154, 0.35);
   color: var(--gold-light);
   cursor: pointer;
@@ -211,13 +194,12 @@
     transform 200ms var(--ease),
     opacity 200ms var(--ease);
 }
-@media (hover: hover) and (pointer: fine) {
-  .arrow:hover {
-    background: var(--gold-15);
-    border-color: var(--gold-light);
-    box-shadow: 0 0 18px rgba(232, 199, 154, 0.45);
-    transform: translateY(-50%) scale(1.08);
-  }
+
+.arrow:hover {
+  background: var(--gold-15);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 18px rgba(232, 199, 154, 0.45);
+  transform: translateY(-50%) scale(1.08);
 }
 
 .arrow:active {
@@ -285,12 +267,10 @@
   .arrowNext {
     inset-inline-end: calc(50% - 48px);
   }
-} /* ─── Arrows Hover (تظهر عند الهوفر فقط) ─── */
-@media (hover: hover) and (pointer: fine) {
-  .carousel:hover .arrow {
-    opacity: 1;
-  }
 }
+
+/* ─── Arrows Hover (تظهر عند الهوفر فقط) ─── */
+.carousel:hover .arrow,
 .carousel:focus-within .arrow {
   opacity: 1;
 }

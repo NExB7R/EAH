@@ -38,7 +38,7 @@
   display: flex;
   gap: 0;
   margin-bottom: 20px;
-  border-bottom: 1px solid var(--purple-2-12);
+  border-bottom: 1px solid var(--gold-line);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -165,7 +165,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--purple-2-06);
+  border-bottom: 1px solid var(--gold-line);
   font-size: 0.82rem;
 }
 

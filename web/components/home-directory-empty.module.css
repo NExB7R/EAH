@@ -8,12 +8,9 @@
   position: relative;
   overflow: hidden;
   padding: clamp(22px, 4vw, 38px);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-xl);
-  background:
-    radial-gradient(ellipse at 92% 8%, rgba(168, 85, 247, 0.18), transparent 46%),
-    radial-gradient(ellipse at 8% 100%, rgba(232, 199, 154, 0.08), transparent 42%),
-    linear-gradient(145deg, rgba(24, 15, 37, 0.96), rgba(10, 7, 19, 0.98));
+  background: var(--surface-gradient-soft);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
 }
 
@@ -25,7 +22,9 @@
   height: 210px;
   border: 1px solid rgba(232, 199, 154, 0.12);
   border-radius: 50%;
-  box-shadow: 0 0 0 22px rgba(232, 199, 154, 0.025), 0 0 0 48px rgba(168, 85, 247, 0.025);
+  box-shadow:
+    0 0 0 22px rgba(232, 199, 154, 0.025),
+    0 0 0 48px rgba(168, 85, 247, 0.025);
   pointer-events: none;
   content: '';
 }
@@ -121,17 +120,19 @@
   align-items: flex-start;
   gap: 11px;
   padding: 14px;
-  border: 1px solid rgba(168, 85, 247, 0.15);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-lg);
   color: inherit;
   background: rgba(16, 10, 27, 0.76);
   text-decoration: none;
-  transition: transform 160ms ease, border-color 160ms ease;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
 }
 
 .quickCard:hover {
   transform: translateY(-2px);
-  border-color: var(--border-purple-strong);
+  border-color: var(--gold-line);
 }
 
 .quickCard:focus-visible {
@@ -145,7 +146,7 @@
   height: 40px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-base);
   color: var(--purple-light);
   background: rgba(168, 85, 247, 0.08);
@@ -198,7 +199,7 @@
 .loadingHeader span,
 .loadingGrid span {
   display: block;
-  border: 1px solid rgba(168, 85, 247, 0.12);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-base);
   background: linear-gradient(
     90deg,
@@ -264,156 +265,6 @@
     transform: none;
   }
 }
-
-
-.catalogue {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border-purple-soft);
-}
-
-.catalogueHeader {
-  margin-bottom: 12px;
-}
-
-.catalogueHeader p {
-  margin-top: 5px;
-  color: var(--text-tertiary);
-  font-size: 0.68rem;
-  line-height: 1.6;
-}
-
-.catalogueGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-
-.catalogueCard {
-  display: grid;
-  min-width: 0;
-  min-height: 100px;
-  grid-template-columns: 34px minmax(0, 1fr) 14px;
-  align-items: start;
-  gap: 9px;
-  padding: 12px;
-  border: 1px solid var(--border-purple-soft);
-  border-radius: var(--radius-lg);
-  color: inherit;
-  background:
-    radial-gradient(ellipse at 0% 0%, var(--purple-2-10), transparent 70%),
-    var(--surface-gradient-soft);
-  text-decoration: none;
-  transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
-}
-
-.catalogueCard:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-gold-soft);
-  background: var(--surface-gradient-strong);
-}
-
-.catalogueCard:focus-visible {
-  outline: 2px solid var(--gold-light);
-  outline-offset: 3px;
-}
-
-.catalogueIcon {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 1px solid var(--gold-15);
-  border-radius: 11px;
-  color: var(--gold-light);
-  background: var(--gold-06);
-}
-
-.catalogueCopy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.catalogueCopy strong {
-  color: var(--text-primary);
-  font-size: 0.76rem;
-  font-weight: 900;
-}
-
-.catalogueCopy > span {
-  color: var(--text-tertiary);
-  font-size: 0.63rem;
-  line-height: 1.5;
-}
-
-.catalogueCopy small {
-  margin-top: 3px;
-  color: var(--gold-light);
-  font-size: 0.58rem;
-  font-weight: 750;
-}
-
-.catalogueArrow {
-  align-self: center;
-  color: var(--gold-light);
-}
-
-@media (min-width: 700px) {
-  .catalogueGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .catalogueCard {
-    min-height: 110px;
-    padding: 14px;
-  }
-}
-
-@media (min-width: 1120px) {
-  .catalogueGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 360px) {
-  .catalogueGrid {
-    gap: 7px;
-  }
-
-  .catalogueCard {
-    min-height: 108px;
-    grid-template-columns: 30px minmax(0, 1fr);
-    gap: 7px;
-    padding: 9px;
-  }
-
-  .catalogueIcon {
-    width: 30px;
-    height: 30px;
-  }
-
-  .catalogueArrow {
-    display: none;
-  }
-
-  .catalogueCopy > span {
-    font-size: 0.6rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .catalogueCard {
-    transition: none;
-  }
-
-  .catalogueCard:hover {
-    transform: none;
-  }
-}
-
 
 .qaPreviewBanner {
   display: grid;
@@ -506,7 +357,7 @@
 }
 
 .qaPreviewSecondary {
-  border-color: var(--border-purple-soft);
+  border-color: var(--gold-line);
   color: var(--text-secondary);
   background: rgba(168, 85, 247, 0.06);
 }
@@ -560,7 +411,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
 
 /* Wider phones: prioritize discovery, then pair the two secondary actions. */
 @media (min-width: 390px) and (max-width: 699px) {

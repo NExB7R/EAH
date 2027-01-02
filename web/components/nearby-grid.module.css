@@ -15,7 +15,7 @@
   padding: 22px 20px 18px;
   border-radius: var(--radius-22);
   background: var(--surface-gradient-soft);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   box-shadow:
     var(--shadow-base),
     inset 0 1px 0 var(--purple-2-06);
@@ -76,13 +76,12 @@
     opacity 180ms var(--ease);
   flex-shrink: 0;
 }
-@media (hover: hover) and (pointer: fine) {
-  .viewAll:hover {
-    background: var(--purple-2-15);
-    border-color: var(--purple-light);
-    transform: translateY(-1px);
-    box-shadow: var(--glow-purple-sm);
-  }
+
+.viewAll:hover {
+  background: var(--purple-2-15);
+  border-color: var(--purple-light);
+  transform: translateY(-1px);
+  box-shadow: var(--glow-purple-sm);
 }
 
 .neonLine {
@@ -130,6 +129,13 @@
   }
   .centeredGrid {
     gap: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .cardWrap {
+    width: 200px;
+    flex-basis: 200px;
   }
 }
 
@@ -197,11 +203,10 @@
     background 180ms var(--ease),
     border-color 180ms var(--ease);
 }
-@media (hover: hover) and (pointer: fine) {
-  .locationAction:hover {
-    border-color: rgba(232, 199, 154, 0.55);
-    background: rgba(232, 199, 154, 0.13);
-  }
+
+.locationAction:hover {
+  border-color: rgba(232, 199, 154, 0.55);
+  background: rgba(232, 199, 154, 0.13);
 }
 
 .locationAction:focus-visible {

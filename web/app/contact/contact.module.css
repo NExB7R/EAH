@@ -63,7 +63,13 @@
   border-radius: var(--radius-lg);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.9));
   text-decoration: none;
-  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
+  transition:
+    color 220ms,
+    background 220ms,
+    border-color 220ms,
+    box-shadow 220ms,
+    transform 220ms,
+    opacity 220ms;
 }
 
 .card:hover {
@@ -119,7 +125,7 @@
 }
 
 .channel {
-  border-color: rgba(168, 85, 247, 0.3);
+  border-color: var(--gold-line);
 }
 .channel:hover {
   border-color: var(--purple-primary);
@@ -209,7 +215,9 @@
   background:
     radial-gradient(ellipse at 100% 0%, rgba(168, 85, 247, 0.13), transparent 48%),
     linear-gradient(155deg, rgba(20, 14, 34, 0.88), rgba(10, 7, 20, 0.96));
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), 0 0 20px rgba(168, 85, 247, 0.045);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.18),
+    0 0 20px rgba(168, 85, 247, 0.045);
 }
 
 .helpCopy {
@@ -245,11 +253,14 @@
   border-radius: var(--radius-12);
   font-size: 0.78rem;
   font-weight: 800;
-  transition: background 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+  transition:
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    transform 180ms var(--ease);
 }
 
 .helpLink {
-  border: 1px solid rgba(168, 85, 247, 0.42);
+  border: 1px solid var(--gold-line);
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.3), rgba(168, 85, 247, 0.14));
   color: var(--text-primary);
 }

@@ -10,7 +10,7 @@
   padding: 16px 18px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.75));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 .head {
   display: flex;
@@ -291,7 +291,7 @@
   border-radius: 9px;
   background: transparent;
   color: var(--text-tertiary);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
@@ -339,7 +339,7 @@
   padding: 6px;
   border-radius: var(--radius-lg);
   background: rgba(10, 5, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 .tab {
@@ -357,7 +357,13 @@
   font-weight: 900;
   cursor: pointer;
   text-decoration: none;
-  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
+  transition:
+    color 200ms var(--ease),
+    background 200ms var(--ease),
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    transform 200ms var(--ease),
+    opacity 200ms var(--ease);
 }
 
 .tab:hover {
@@ -430,7 +436,7 @@
   padding: 4px;
   border-radius: var(--radius-12);
   background: rgba(10, 5, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 .filterTab {
@@ -445,7 +451,13 @@
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .filterTab:hover {
@@ -472,12 +484,12 @@
   max-width: 400px;
   border-radius: var(--radius-10);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   transition: border-color 180ms var(--ease);
 }
 
 .searchWrap:focus-within {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
 }
 
 .searchIcon {
@@ -526,13 +538,19 @@
   padding: 8px 14px;
   border-radius: var(--radius-8);
   background: transparent;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .clearAll:hover {

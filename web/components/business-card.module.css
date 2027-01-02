@@ -1,17 +1,14 @@
 /* Activity cards: a consistent image, clear identity, and one honest details action. */
 .card {
   display: flex;
-  container-name: business-card;
-  container-type: inline-size;
   height: 100%;
-  min-width: 0;
   min-height: 100%;
   flex-direction: column;
   overflow: hidden;
-  color: var(--text-primary, #f4f2fa);
+  color: var(--text-primary);
   text-decoration: none;
   background: var(--surface-gradient-soft);
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-xl);
   box-shadow:
     var(--shadow-base),
@@ -22,14 +19,12 @@
     box-shadow 180ms var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-purple);
-    box-shadow:
-      var(--shadow-md),
-      inset 0 1px 0 var(--purple-2-08);
-  }
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-line);
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 var(--purple-2-08);
 }
 
 .card:focus-visible {
@@ -43,16 +38,14 @@
 .teal,
 .pink,
 .blue {
-  border-color: var(--border-purple-soft);
+  border-color: var(--gold-line);
 }
 
 .featured {
   border-color: var(--border-gold-soft);
 }
-@media (hover: hover) and (pointer: fine) {
-  .featured:hover {
-    border-color: var(--border-gold-soft);
-  }
+.featured:hover {
+  border-color: var(--border-gold-soft);
 }
 
 .imageWrap {
@@ -377,16 +370,13 @@
   font-weight: 900;
   line-height: 1.2;
   transition:
-    background-color 160ms var(--ease),
-    border-color 160ms var(--ease),
-    transform 160ms var(--ease);
+    background 180ms ease,
+    border-color 180ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card:hover .cta {
-    background: var(--purple-neon);
-    border-color: var(--purple-light);
-  }
+.card:hover .cta {
+  background: var(--purple-neon);
+  border-color: var(--purple-light);
 }
 
 /* CardImage media fallbacks and the small brand marker. */
@@ -400,13 +390,6 @@
 
 .cover {
   object-fit: cover;
-  transition: transform 220ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card:hover .cover {
-    transform: scale(1.025);
-  }
 }
 
 .logo {
@@ -611,14 +594,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .cover,
   .cta {
     transition: none;
   }
 
-  .card:hover,
-  .card:active,
-  .card:hover .cover {
+  .card:hover {
     transform: none;
   }
 }
@@ -630,7 +610,7 @@
   }
 
   .card:active {
-    transform: scale(0.992);
+    transform: scale(0.985);
   }
 }
 

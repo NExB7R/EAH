@@ -51,7 +51,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 15px;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-16);
   background: var(--surface-gradient-soft);
   color: inherit;
@@ -90,7 +90,7 @@
   flex: 0 0 42px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: 13px;
   background: var(--purple-soft);
   color: var(--purple-light);
@@ -140,7 +140,7 @@
 }
 
 .disabledCard:hover {
-  border-color: var(--border-purple-soft);
+  border-color: var(--gold-line);
   background: var(--surface-gradient-soft);
   box-shadow: none;
 }
@@ -148,7 +148,7 @@
 .disabledStatus {
   flex: 0 0 auto;
   padding: 4px 8px;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-full);
   background: var(--purple-soft);
   color: var(--text-tertiary);
@@ -187,7 +187,7 @@
 }
 
 .shareAction:hover {
-  border-color: var(--border-purple-strong);
+  border-color: var(--gold-line);
   background: var(--purple-soft);
   box-shadow: var(--glow-purple-sm);
 }
@@ -205,7 +205,7 @@
   max-width: 1140px;
   margin: 0 auto;
   padding: 26px 0 28px;
-  border-block: 1px solid var(--border-purple-soft);
+  border-block: 1px solid var(--gold-line);
 }
 
 .col {
@@ -311,7 +311,7 @@
   justify-content: center;
   gap: 8px 14px;
   padding-top: 18px;
-  border-top: 1px solid var(--border-purple-soft);
+  border-top: 1px solid var(--gold-line);
   text-align: center;
 }
 
@@ -329,7 +329,7 @@
   align-items: center;
   min-height: 24px;
   padding: 2px 8px;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-full);
   background: var(--bg-elevated);
   color: var(--text-secondary);
@@ -485,7 +485,7 @@
 .mobileGroup {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-14);
   background: var(--surface-gradient-soft);
 }
@@ -519,7 +519,7 @@
   flex: 0 0 30px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: 10px;
   color: var(--gold-light);
   background: var(--gold-06);
@@ -547,7 +547,7 @@
 }
 
 .mobileGroup[open] .mobileGroupSummary {
-  border-bottom: 1px solid var(--border-purple-soft);
+  border-bottom: 1px solid var(--gold-line);
 }
 
 .mobileGroup[open] .mobileGroupSummary::after {
@@ -575,7 +575,7 @@
     flex-direction: column;
     gap: 8px;
     padding: 20px 0;
-    border-block: 1px solid var(--border-purple-soft);
+    border-block: 1px solid var(--gold-line);
   }
 }
 
@@ -589,7 +589,7 @@
 .brandBar {
   position: relative;
   width: 100%;
-  border-top: 1px solid var(--border-purple-soft);
+  border-top: 1px solid var(--gold-line);
   background: rgba(10, 5, 20, 0.42);
 }
 
@@ -612,15 +612,19 @@
   padding: 0;
   border: 0;
 }
+
 .brandInner .palestine {
   justify-content: flex-start;
 }
+
 .brandInner .signature {
   justify-content: center;
 }
+
 .brandInner .bottom {
   justify-content: flex-end;
 }
+
 .brandInner .copyright {
   text-align: end;
 }
@@ -629,6 +633,7 @@
   .contacts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .brandInner {
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -636,12 +641,14 @@
     gap: 10px;
     padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
   }
+
   .brandInner .palestine,
   .brandInner .signature,
   .brandInner .bottom {
     justify-content: center;
     text-align: center;
   }
+
   .brandInner .copyright {
     text-align: center;
   }
@@ -651,6 +658,7 @@
   .contacts {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .brandInner {
     gap: 8px;
   }

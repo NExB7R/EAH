@@ -4,8 +4,8 @@
   gap: 16px;
   padding: 20px;
   border-radius: var(--radius-18);
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1.5px solid rgba(168, 85, 247, 0.28);
+  background: var(--surface-gradient-soft);
+  border: 1.5px solid var(--gold-line);
   margin-bottom: 20px;
 }
 .bannerOk {
@@ -58,7 +58,7 @@
   padding: 16px 18px;
   border-radius: var(--radius-16);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
 }
 .rowOk {
   border-color: rgba(85, 231, 209, 0.28);
@@ -106,7 +106,7 @@
   font-weight: 900;
   color: var(--text-muted);
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 .rowOk .rowStatus {
   color: #55e7d1;

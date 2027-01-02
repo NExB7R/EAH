@@ -4,7 +4,7 @@
   height: 520px;
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.7), rgba(10, 7, 20, 0.95));
+  background: transparent;
   overflow: hidden;
 }
 
@@ -14,7 +14,7 @@
   gap: 12px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--purple-line);
-  background: linear-gradient(160deg, rgba(35, 22, 45, 0.5), rgba(10, 7, 20, 0.85));
+  background: var(--surface-gradient-soft);
 }
 
 .headerIcon {
@@ -58,7 +58,13 @@
   font-size: 0.7rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .resetBtn:hover {
@@ -131,7 +137,13 @@
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
   font-family: inherit;
 }
 
@@ -204,9 +216,15 @@
   background: var(--purple-light);
 }
 
-.typing span:nth-child(1) { opacity: 0.48; }
-.typing span:nth-child(2) { opacity: 0.72; }
-.typing span:nth-child(3) { opacity: 1; }
+.typing span:nth-child(1) {
+  opacity: 0.48;
+}
+.typing span:nth-child(2) {
+  opacity: 0.72;
+}
+.typing span:nth-child(3) {
+  opacity: 1;
+}
 
 .error {
   display: flex;
@@ -267,7 +285,13 @@
   background: linear-gradient(135deg, var(--purple-primary), var(--purple-neon));
   color: rgb(255, 255, 255);
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .sendBtn:hover:not(:disabled) {

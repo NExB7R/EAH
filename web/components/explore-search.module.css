@@ -11,7 +11,7 @@
   padding: 8px;
   border-radius: var(--radius-lg);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   box-shadow:
     0 20px 40px rgba(0, 0, 0, 0.5),
     0 0 30px rgba(168, 85, 247, 0.1);
@@ -26,7 +26,7 @@
   font-size: 0.72rem;
   font-weight: 800;
   color: var(--text-tertiary);
-  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  border-bottom: 1px solid var(--gold-line);
   margin-bottom: 4px;
 }
 
@@ -41,12 +41,11 @@
   padding: 2px 6px;
   border-radius: var(--radius-sm);
   transition: background 180ms var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .historyClear:hover {
   background: rgba(252, 165, 165, 0.1);
 }
-}
-
 
 .historyList {
   list-style: none;
@@ -81,23 +80,21 @@
   transition:
     background 180ms var(--ease),
     color 180ms var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .historyBtn:hover {
   background: var(--purple-soft);
   color: var(--purple-light);
 }
-}
-
 
 .historyBtn svg {
   color: var(--text-muted);
   flex-shrink: 0;
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .historyBtn:hover svg {
   color: var(--purple-neon);
 }
-}
-
 
 .historyRemove {
   display: inline-flex;
@@ -116,18 +113,16 @@
     opacity 180ms var(--ease),
     color 180ms var(--ease),
     background 180ms var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .historyItem:hover .historyRemove {
   opacity: 1;
 }
-}
-@media (hover: hover) and (pointer: fine) {
+
 .historyRemove:hover {
   color: var(--red);
   background: rgba(252, 165, 165, 0.1);
 }
-}
-
 
 @media (max-width: 480px) {
   .historyBox {

@@ -69,7 +69,7 @@
   padding: 3px 9px;
   border-radius: 999px;
   background: var(--purple-2-12);
-  border: 1px solid rgba(168, 85, 247, 0.28);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
   font-size: 0.66rem;
   font-weight: 900;
@@ -100,7 +100,7 @@
   padding: 12px;
   border-radius: var(--radius-10);
   background: rgba(10, 7, 20, 0.4);
-  border: 1px solid rgba(168, 85, 247, 0.1);
+  border: 1px solid var(--gold-line);
 }
 
 .metaItem {
@@ -129,7 +129,7 @@
   padding: 10px 12px;
   border-radius: var(--radius-10);
   background: rgba(168, 85, 247, 0.04);
-  border-inline-start: 3px solid rgba(168, 85, 247, 0.4);
+  border-inline-start: 3px solid var(--gold-line);
   color: var(--text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
@@ -143,7 +143,7 @@
   flex-direction: column;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid var(--purple-2-12);
+  border-top: 1px solid var(--gold-line);
 }
 
 .actionRow {
@@ -166,12 +166,18 @@
   font-weight: 900;
   cursor: pointer;
   border: 1px solid;
-  transition: color 150ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 150ms var(--ease), opacity 150ms var(--ease);
+  transition:
+    color 150ms var(--ease),
+    background 150ms var(--ease),
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
+    transform 150ms var(--ease),
+    opacity 150ms var(--ease);
 }
 
 .btn {
   background: var(--purple-2-08);
-  border-color: var(--purple-2-25);
+  border-color: var(--gold-line);
   color: var(--text-primary);
 }
 
@@ -249,7 +255,7 @@
   padding: 20px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
-  border: 1.5px solid rgba(168, 85, 247, 0.3);
+  border: 1.5px solid var(--gold-line);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
@@ -281,7 +287,7 @@
 .textarea {
   padding: 9px 11px;
   border-radius: 9px;
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.4);
   color: var(--text-primary);
   font-family: inherit;
@@ -291,7 +297,7 @@
 
 .input:focus,
 .textarea:focus {
-  border-color: rgba(168, 85, 247, 0.5);
+  border-color: var(--gold-line);
   box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
 }
 
@@ -317,13 +323,19 @@
   padding: 9px 14px;
   border-radius: 9px;
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 150ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 150ms var(--ease), opacity 150ms var(--ease);
+  transition:
+    color 150ms var(--ease),
+    background 150ms var(--ease),
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
+    transform 150ms var(--ease),
+    opacity 150ms var(--ease);
 }
 
 .roleBtn:hover:not(:disabled) {
@@ -347,7 +359,7 @@
   padding: 16px;
   border-radius: var(--radius-12);
   background: rgba(10, 7, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 .sectionTitle {
@@ -373,7 +385,7 @@
   padding: 8px 10px;
   border-radius: var(--radius-8);
   background: rgba(168, 85, 247, 0.03);
-  border: 1px solid var(--purple-2-08);
+  border: 1px solid var(--gold-line);
 }
 
 .listLink {
@@ -560,7 +572,6 @@
   }
 }
 
-
 /* ─── User detail page composition ─── */
 .backLink {
   min-height: 40px;
@@ -669,7 +680,7 @@
   justify-content: space-between;
   gap: 14px;
   padding: 11px 4px;
-  border-bottom: 1px solid var(--purple-2-08);
+  border-bottom: 1px solid var(--gold-line);
 }
 
 .auditItem:last-child {

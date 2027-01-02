@@ -12,7 +12,7 @@
 
 .info {
   background: rgba(157, 78, 221, 0.08);
-  border-color: rgba(157, 78, 221, 0.3);
+  border-color: var(--gold-line);
   color: #c77dff;
 }
 

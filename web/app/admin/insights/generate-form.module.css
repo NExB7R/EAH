@@ -34,7 +34,7 @@
   max-width: 440px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.98), rgba(10, 7, 20, 0.99));
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   color: var(--text-primary);
   overflow: hidden;
 }
@@ -44,7 +44,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--purple-2-12);
+  border-bottom: 1px solid var(--gold-line);
 }
 
 .title {
@@ -62,7 +62,7 @@
   height: 32px;
   border-radius: var(--radius-8);
   background: rgba(168, 85, 247, 0.1);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   cursor: pointer;
 }
@@ -90,7 +90,7 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: var(--radius-10);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.5);
   color: var(--text-primary);
   font-family: inherit;
@@ -110,7 +110,7 @@
   font-size: 0.75rem;
   font-weight: 800;
   background: var(--purple-2-06);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   cursor: pointer;
 }
@@ -185,7 +185,7 @@
 .cancel {
   color: var(--text-secondary);
   background: transparent;
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
 }
 
 .cancel:hover:not(:disabled) {
@@ -199,7 +199,7 @@
   padding: 8px 10px;
   border-radius: var(--radius-10);
   background: rgba(168, 85, 247, 0.04);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 .toggleRow {

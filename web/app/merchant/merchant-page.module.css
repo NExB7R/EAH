@@ -29,9 +29,7 @@
   min-width: 0;
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-xl);
-  background:
-    radial-gradient(ellipse at 100% 0%, var(--purple-soft), transparent 52%),
-    var(--surface-gradient);
+  background: var(--surface-gradient-soft);
 }
 
 .heroGlow {
@@ -142,13 +140,12 @@
   transition:
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .viewBtn:hover {
   border-color: var(--gold-light);
   background: rgba(232, 199, 154, 0.18);
 }
-}
-
 
 .viewBtn:focus-visible,
 .alert:focus-visible,
@@ -182,12 +179,11 @@
   font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
-}@media (hover: hover) and (pointer: fine) {
+}
+
 a.sectionHint:hover {
   color: var(--gold-light);
 }
-}
-
 
 .alertsGrid {
   display: grid;
@@ -210,13 +206,12 @@ a.sectionHint:hover {
   transition:
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .alert:hover {
   transform: translateY(-1px);
   border-color: var(--alert-accent, var(--purple-light));
 }
-}
-
 
 .alert_orange {
   --alert-accent: var(--orange);
@@ -311,14 +306,13 @@ a.sectionHint:hover {
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .quickCard:hover {
   transform: translateY(-1px);
   border-color: var(--purple-light);
   background: var(--purple-soft);
 }
-}
-
 
 .quickIcon {
   display: inline-flex;
@@ -375,8 +369,7 @@ a.sectionHint:hover {
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(ellipse at 50% 0%, var(--purple-soft), transparent 58%),
-    var(--surface-gradient);
+    radial-gradient(ellipse at 50% 0%, var(--purple-soft), transparent 58%), var(--surface-gradient);
   text-align: center;
 }
 
@@ -426,13 +419,12 @@ a.sectionHint:hover {
   transition:
     background-color var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .emptyCta:hover {
   border-color: var(--gold-light);
   background: var(--purple-neon);
 }
-}
-
 
 @media (max-width: 1080px) {
   .kpiGrid {
@@ -558,13 +550,12 @@ a.sectionHint:hover {
   .quickCard,
   .emptyCta {
     transition: none;
-  }@media (hover: hover) and (pointer: fine) {
-.alert:hover,
-.quickCard:hover {
+  }
+
+  .alert:hover,
+  .quickCard:hover {
     transform: none;
   }
-}
-
 }
 
 /* Keep seller dashboard status and shortcut copy legible on compact mobile screens. */

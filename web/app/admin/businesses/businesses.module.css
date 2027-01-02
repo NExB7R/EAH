@@ -10,7 +10,7 @@
   padding: 16px;
   border-radius: var(--radius-18);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.75));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   align-items: start;
 }
 .imageWrap {
@@ -111,7 +111,7 @@
   font-weight: 800;
   color: var(--purple-light);
   background: var(--purple-2-08);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   text-decoration: none;
 }
 @media (max-width: 640px) {
@@ -152,7 +152,7 @@
   padding: 4px;
   border-radius: var(--radius-12);
   background: rgba(10, 5, 20, 0.6);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -309,7 +309,7 @@
   cursor: pointer;
   background: transparent;
   color: var(--text-tertiary);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   transition:
     background 180ms ease,
     color 180ms ease;
@@ -465,7 +465,7 @@
 
 .simpleList li {
   padding: 4px 0;
-  border-bottom: 1px dashed var(--purple-2-12);
+  border-bottom: 1px dashed var(--gold-line);
 }
 
 .muted {
@@ -486,7 +486,7 @@
 
 .formWrap {
   background: rgba(168, 85, 247, 0.04);
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-16);
   padding: 20px;
 }
@@ -521,7 +521,7 @@
 .field textarea {
   padding: 10px 12px;
   border-radius: var(--radius-10);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.4);
   color: var(--text-primary);
   font-family: inherit;
@@ -533,7 +533,7 @@
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: rgba(168, 85, 247, 0.5);
+  border-color: var(--gold-line);
   box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
 }
 
@@ -586,7 +586,7 @@
   padding: 8px 14px;
   border-radius: var(--radius-10);
   background: var(--purple-2-15);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  border: 1px solid var(--gold-line);
   color: var(--text-primary);
   font-size: 0.8rem;
   font-weight: 800;
@@ -616,7 +616,7 @@
   letter-spacing: 0.2px;
   color: #c77dff;
   background: rgba(168, 85, 247, 0.1);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
 }
 
 .sourceAdmin {
@@ -649,7 +649,7 @@
   padding: 16px 18px;
   border-radius: var(--radius-14);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.55), rgba(10, 7, 20, 0.75));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 
 .statWarn {
@@ -775,12 +775,12 @@
   min-width: 200px;
   border-radius: var(--radius-12);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   transition: border-color 180ms var(--ease);
 }
 
 .searchWrap:focus-within {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
 }
 
 .searchIcon {
@@ -836,12 +836,12 @@
   min-width: 180px;
   border-radius: var(--radius-12);
   background: rgba(20, 14, 34, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   transition: border-color 180ms var(--ease);
 }
 
 .areaSelect:focus-within {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: var(--gold-line);
 }
 
 .select {
@@ -883,7 +883,7 @@
   margin-bottom: 16px;
   border-radius: var(--radius-14);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 
 .actionsRow {
@@ -984,19 +984,25 @@
   padding: 6px 12px;
   border-radius: var(--radius-8);
   background: transparent;
-  border: 1px solid rgba(168, 85, 247, 0.28);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .bulkToggleAll:hover {
   background: rgba(168, 85, 247, 0.1);
   color: var(--text-primary);
-  border-color: rgba(168, 85, 247, 0.5);
+  border-color: var(--gold-line);
 }
 
 .bulkClear {
@@ -1076,7 +1082,7 @@
   margin-bottom: 8px;
   border-radius: var(--radius-10);
   background: rgba(168, 85, 247, 0.04);
-  border: 1px solid rgba(168, 85, 247, 0.1);
+  border: 1px solid var(--gold-line);
 }
 
 .selectAllLabel {
@@ -1113,14 +1119,20 @@
   height: 26px;
   border-radius: var(--radius-8);
   background: rgba(10, 7, 20, 0.8);
-  border: 1.5px solid rgba(168, 85, 247, 0.3);
+  border: 1.5px solid var(--gold-line);
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .cardCheckbox:hover {
   border-color: rgba(199, 125, 255, 0.6);
-  background: rgba(20, 14, 34, 0.9);
+  background: rgba(20, 14, 34, 0.62);
 }
 
 .cardCheckbox input[type='checkbox'] {
@@ -1198,7 +1210,7 @@
   padding: 12px 16px;
   border-radius: var(--radius-12);
   background: rgba(10, 7, 20, 0.6);
-  border: 1px solid rgba(168, 85, 247, 0.14);
+  border: 1px solid var(--gold-line);
   position: sticky;
   top: 8px;
   z-index: 30;
@@ -1233,7 +1245,7 @@
   padding: 0;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   overflow: hidden;
   min-width: 0;
   width: 100%;
@@ -1327,7 +1339,7 @@
   flex-direction: column;
   gap: 6px;
   padding-top: 12px;
-  border-top: 1px solid rgba(168, 85, 247, 0.1);
+  border-top: 1px solid var(--gold-line);
   font-size: 0.82rem;
   color: var(--text-secondary);
 }
@@ -1351,7 +1363,7 @@
   padding: 6px 10px;
   border-radius: 7px;
   background: rgba(168, 85, 247, 0.05);
-  border: 1px solid rgba(168, 85, 247, 0.1);
+  border: 1px solid var(--gold-line);
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -1366,7 +1378,7 @@
 
 .detailPage .actions {
   padding-top: 14px;
-  border-top: 1px solid rgba(168, 85, 247, 0.1);
+  border-top: 1px solid var(--gold-line);
 }
 
 /* Sidebar — Form */
@@ -1408,7 +1420,7 @@
   padding: 18px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 
 /* Mobile: form تحت */
@@ -1444,7 +1456,7 @@
   gap: 12px;
   margin-top: 18px;
   padding: 12px 14px;
-  border: 1px solid var(--border-purple-soft);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-12);
   background: var(--bg-elevated);
 }
@@ -1481,7 +1493,7 @@
 }
 
 .pageLink:hover {
-  border-color: var(--border-purple-strong);
+  border-color: var(--gold-line);
   background: var(--purple-soft);
 }
 
@@ -1515,7 +1527,7 @@
   padding: 10px 18px;
   border-radius: var(--radius-10);
   background: var(--purple-2-12);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
   font-size: 0.82rem;
   font-weight: 800;
@@ -1540,7 +1552,7 @@
   padding: 10px 16px;
   border-radius: var(--radius-10);
   background: var(--purple-2-06);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.82rem;
@@ -1571,7 +1583,7 @@
   padding: 4px;
   border-radius: var(--radius-10);
   background: rgba(15, 10, 25, 0.98);
-  border: 1px solid var(--purple-2-25);
+  border: 1px solid var(--gold-line);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   z-index: 20;
   display: flex;
@@ -1624,7 +1636,9 @@
   font-weight: 900;
   text-decoration: none;
   flex-shrink: 0;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
   cursor: pointer;
 }
 

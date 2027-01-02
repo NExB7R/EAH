@@ -5,7 +5,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-full);
   background: rgba(7, 2, 13, 0.72);
-  border: 1px solid rgba(168, 85, 247, 0.28);
+  border: 1px solid var(--gold-line);
   color: #f4f2fa;
   font-size: 0.62rem;
   font-weight: 800;
