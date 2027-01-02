@@ -166,6 +166,25 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-30 — Prioritize merchant dashboard order operations
+
+- Started feature/ux-merchant-dashboard-2027 from the verified develop baseline 4d581da75279d1f7b07e12cfe52b10e42d4216b7.
+- Reordered the merchant dashboard so pending/active/today order operations appear before view and engagement analytics, aligning the operational workspace with today's work.
+- Added explicit section naming and a named navigation landmark for the existing merchant shortcuts. Decorative icons are hidden from assistive technology without changing the shared icon component contract.
+- Improved the trial-expiry copy for the one-day case and localized the visible notification count and rating count.
+- Preserved all route destinations, existing data access, publication state, subscription calculation, ownership checks, order eligibility and server actions. No schema, database, Auth, Storage, permissions, secrets, deployment, DNS, billing or provider settings changed.
+- Added focused dashboard tests for order-priority hierarchy, shortcut navigation, and the no-owned-business registration state.
+- Exact-head CI and authenticated/physical-device visual review remain pending.
+
+## 2026-12-31 — Add scene choreography to merchant dashboard
+
+- Added distinct motion identities for the merchant dashboard's activity identity, actionable alerts, order-flow KPIs, performance metrics and management shortcuts.
+- Used CSS view timelines progressively with a static-first fallback; no JavaScript scroll listeners or animation dependencies were added.
+- Kept motion within 280–320ms and added reduced-motion handling plus regression coverage for scene order, unique choreography and no hidden initial content.
+- Preserved all data fetching, permissions, order behavior, route targets and no-owned-activity state.
+- The dashboard branch was synchronized with develop at `4c05d9b80299e5633e6ab71f2fd13386deb7c6ba`; exact-head CI is pending after the synchronization commit.
+- Authenticated visual review and real-device responsive/performance checks remain unverified. No deployment or database operation was performed.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.
