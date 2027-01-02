@@ -6,7 +6,9 @@ import { normalizeAppRole, settledData } from '@/lib/data/session-core'
 // The stored account role is independent from business ownership.
 // ═══════════════════════════════════════════════════════════
 
-export type Role = 'guest' | 'customer' | 'merchant' | 'super_admin'
+import type { Role } from './role-routing'
+export type { Role } from './role-routing'
+export { getRedirectForRole } from './role-routing'
 
 export type RoleContext = {
   role: Role
@@ -88,19 +90,3 @@ export async function getRoleContext(): Promise<RoleContext> {
   }
 }
 
-export function getRedirectForRole(role: Role, pathname: string): string | null {
-  if (role === 'super_admin') {
-    // استثناء: الأدمن يقدر يعدل بروفايله
-    if (pathname.startsWith('/account/edit')) return null
-    if (pathname.startsWith('/account') || pathname.startsWith('/merchant')) {
-      return '/admin'
-    }
-    return null
-  }
-  if (role === 'customer' || role === 'guest') {
-    if (pathname.startsWith('/merchant') && !pathname.startsWith('/merchant/apply')) {
-      return '/merchant/apply'
-    }
-  }
-  return null
-}

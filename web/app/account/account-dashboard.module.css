@@ -49,6 +49,49 @@
   line-height: 1.35;
 }
 
+.activityAction {
+  display: inline-flex;
+  min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-full);
+  background: var(--gold-soft);
+  color: var(--gold-light);
+  font-size: 0.73rem;
+  font-weight: 850;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease);
+}
+
+.activityAction:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.activityCount {
+  display: inline-grid;
+  min-width: 20px;
+  min-height: 20px;
+  place-items: center;
+  padding-inline: 4px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activityAction:hover {
+    border-color: var(--gold-light);
+    background: var(--gold-soft);
+  }
+}
+
 .activityGrid {
   display: grid;
   min-width: 0;
@@ -59,6 +102,13 @@
 @media (max-width: 1080px) {
   .activityGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .activityHeader {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

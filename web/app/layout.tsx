@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Suspense } from 'react'
-import { headers } from 'next/headers'
 import { shouldRenderPublicChrome } from '@/lib/navigation/public-chrome'
 import { tajawal, cairo, greatVibes } from './_fonts'
 import FloatingCapsule from '@/components/floating-capsule'
@@ -25,7 +24,6 @@ import { getAllLiveStats } from '@/lib/data/live-stats'
 import { SITE_URL } from '@/lib/site-config'
 import { isPublicSearchIndexingEnabled } from '@/lib/seo/public-indexing'
 import { getPublicContactSettings } from '@/lib/data/site-settings'
-import { canPreviewQaHomepage } from '@/lib/data/published-business-pool'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -170,20 +168,12 @@ async function TopBar() {
       }
     }),
   ])
-  const requestHeaders = await headers()
-  const qaPreviewAvailable = canPreviewQaHomepage(
-    true,
-    session?.role ?? null,
-    SITE_URL,
-    requestHeaders.get('host'),
-  )
   return (
     <SiteChromeGate>
       <FloatingCapsule
         session={session}
         contactLinks={contactLinks}
         siteUrl={SITE_URL}
-        qaPreviewAvailable={qaPreviewAvailable}
       />
       {flags.announcements_enabled && (
         <Suspense fallback={null}>

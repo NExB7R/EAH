@@ -4,6 +4,7 @@ import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist'
 import { getSupabaseProjectRef } from '../lib/supabase/preview-safety'
 import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist } from 'serwist'
 import {
+  getLegacyPrivateCacheCleanupPlan,
   isCacheablePublicImageUrl,
   resolveSafeNotificationUrl,
   shouldUseNetworkOnly,
@@ -50,7 +51,8 @@ const LEGACY_CACHE_NAMES = new Set([
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
-  skipWaiting: true,
+  // Wait for the user to approve a new version from the in-app update prompt.
+  skipWaiting: false,
   clientsClaim: true,
   navigationPreload: false,
   runtimeCaching: [
@@ -99,8 +101,24 @@ const serwist = new Serwist({
   },
 })
 
-// Remove cache buckets from previous workers. Several contained session-specific HTML,
-// RSC payloads or API responses and must not survive this policy change.
+// A waiting worker cannot clean a cache while the previous worker remains active.
+// If a known legacy private-response bucket exists, make this security migration non-deferrable:
+// remove those buckets during install and activate immediately. Ordinary updates still wait
+// for the user's explicit consent.
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const plan = getLegacyPrivateCacheCleanupPlan(await caches.keys())
+      if (!plan.requiresImmediateActivation) return
+
+      await self.skipWaiting()
+      await Promise.all(plan.cacheNamesToDelete.map((name) => caches.delete(name)))
+    })(),
+  )
+})
+
+// Remove the remaining legacy cache buckets after activation. This includes public/static
+// caches that are safe to leave in place while a normal update waits for user consent.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
