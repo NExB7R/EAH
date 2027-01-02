@@ -16,7 +16,7 @@ type Row = Record<string, unknown>
 
 const YES_NO = (value: unknown) => (value ? 'نعم' : 'لا')
 const BUSINESS_SOURCE_LABEL: Record<string, string> = {
-  admin: 'الأدمن',
+  admin: 'الإدارة',
   merchant: 'صاحب النشاط',
 }
 const SUBSCRIPTION_STATUS_LABEL: Record<string, string> = {
@@ -203,7 +203,7 @@ export async function GET(req: NextRequest) {
       is_premium: YES_NO(row.is_premium),
       role:
         row.role === 'super_admin'
-          ? 'الأدمن'
+          ? 'الإدارة'
           : row.role === 'merchant'
             ? 'صاحب النشاط'
             : row.role === 'customer'
