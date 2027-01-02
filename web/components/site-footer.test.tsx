@@ -42,6 +42,28 @@ beforeEach(() => {
 })
 
 describe('SiteFooter mobile navigation', () => {
+  it('keeps Palestine, the signature, and copyright together in a separate bottom band', async () => {
+    render(await SiteFooter())
+
+    const brandBand = screen.getByTestId('footer-brand-band')
+    expect(within(brandBand).getByTestId('palestine-heart')).toBeInTheDocument()
+    expect(within(brandBand).getByTestId('footer-signature')).toBeInTheDocument()
+    expect(within(brandBand).getByText('حقوق النشر EAH')).toBeInTheDocument()
+  })
+
+  it('keeps the footer visible when public contact settings are unavailable', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    getPublicContactSettingsMock.mockRejectedValueOnce(new Error('contact settings unavailable'))
+
+    render(await SiteFooter())
+
+    expect(screen.getByTestId('footer-brand-band')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'روابط الفوتر' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'قنوات التواصل الرسمية' })).toBeNull()
+
+    errorSpy.mockRestore()
+  })
+
   it('keeps every footer destination available in collapsible mobile groups', async () => {
     render(await SiteFooter())
 
@@ -56,6 +78,13 @@ describe('SiteFooter mobile navigation', () => {
     expect(
       within(buyerGroup as HTMLElement).getByRole('link', { name: 'استكشف الأنشطة' }),
     ).toHaveAttribute('href', '/explore')
+  })
+
+  it('uses the approved label for activity owners', async () => {
+    render(await SiteFooter())
+
+    const mobileNav = screen.getByRole('navigation', { name: 'روابط المنصة' })
+    expect(within(mobileNav).getByText('لأصحاب الأنشطة')).toBeInTheDocument()
   })
 
   it('shows unconfigured channels as disabled placeholders when public contacts are enabled', async () => {

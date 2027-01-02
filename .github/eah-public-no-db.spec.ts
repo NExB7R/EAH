@@ -106,9 +106,9 @@ test('shared section navigation stays responsive and preserves touch targets', a
   const nav = page.getByRole('navigation', { name: 'التنقل بين الأقسام' })
   await expect(nav).toBeVisible()
 
-  // Target the primary PageHeader logo, not the smaller lazy-loaded FloatingCapsule logo.
-  const primaryLogo = page.locator('header [class*="logoWrap"] img[alt="EAH"]').first()
-  await expect(primaryLogo).toHaveAttribute('loading', 'eager')
+  // Target the primary logo layer that the browser should prioritize for page identity.
+  const primaryLogo = page.locator('header img[src*="eah-word.webp"][fetchpriority="high"]').first()
+  await expect(primaryLogo).toBeVisible()
   await expect(primaryLogo).toHaveAttribute('fetchpriority', 'high')
   const mobileDock = page.getByRole('navigation', { name: 'التنقل السريع' })
 

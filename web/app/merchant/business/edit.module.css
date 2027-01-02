@@ -12,7 +12,7 @@
   padding: 18px;
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.85));
+  background: transparent;
 }
 
 .legend {
@@ -116,7 +116,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--purple-line);
-  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
+  transition:
+    color 220ms,
+    background 220ms,
+    border-color 220ms,
+    box-shadow 220ms,
+    transform 220ms,
+    opacity 220ms;
 }
 
 .toggleTrack::after {
@@ -128,7 +134,13 @@
   height: 16px;
   border-radius: 50%;
   background: var(--text-tertiary);
-  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
+  transition:
+    color 220ms,
+    background 220ms,
+    border-color 220ms,
+    box-shadow 220ms,
+    transform 220ms,
+    opacity 220ms;
 }
 
 .checkbox:checked + .toggleTrack {
@@ -205,7 +217,13 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .submit:hover:not(:disabled) {
@@ -249,11 +267,17 @@
 .imageSlot {
   position: relative;
   border-radius: var(--radius-12);
-  border: 1.5px dashed rgba(168, 85, 247, 0.35);
+  border: 1.5px dashed var(--gold-line);
   background: rgba(10, 7, 20, 0.4);
   cursor: pointer;
   overflow: hidden;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -337,7 +361,7 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: var(--radius-10);
-  border: 1px solid rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--gold-line);
   background: rgba(7, 2, 13, 0.4);
   color: var(--text-primary);
   font-family: inherit;
@@ -347,7 +371,7 @@
 }
 
 .select:focus {
-  border-color: rgba(168, 85, 247, 0.5);
+  border-color: var(--gold-line);
 }
 
 .gpsBtn {
@@ -357,13 +381,19 @@
   padding: 8px 14px;
   border-radius: var(--radius-10);
   background: var(--purple-2-08);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
   width: fit-content;
 }
 

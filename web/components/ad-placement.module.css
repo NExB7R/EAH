@@ -128,7 +128,7 @@
 }
 
 .pending {
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   color: var(--text-tertiary);
   background: var(--purple-2-06);
 }
@@ -166,8 +166,8 @@
   .placeholder {
     grid-template-columns: 68px minmax(0, 1fr);
     grid-template-areas:
-      "visual copy"
-      "action action";
+      'visual copy'
+      'action action';
     gap: 12px;
     padding: 12px;
   }

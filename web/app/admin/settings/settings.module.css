@@ -12,7 +12,7 @@
   padding: 18px;
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.85));
+  background: transparent;
 }
 
 .legend {
@@ -108,7 +108,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--purple-line);
-  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
+  transition:
+    color 220ms,
+    background 220ms,
+    border-color 220ms,
+    box-shadow 220ms,
+    transform 220ms,
+    opacity 220ms;
 }
 
 .toggleTrack::after {
@@ -120,7 +126,13 @@
   height: 16px;
   border-radius: 50%;
   background: var(--text-tertiary);
-  transition: color 220ms, background 220ms, border-color 220ms, box-shadow 220ms, transform 220ms, opacity 220ms;
+  transition:
+    color 220ms,
+    background 220ms,
+    border-color 220ms,
+    box-shadow 220ms,
+    transform 220ms,
+    opacity 220ms;
 }
 
 .checkbox:checked + .toggleTrack {
@@ -214,7 +226,13 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .submit:hover:not(:disabled) {
@@ -387,7 +405,7 @@
   margin-bottom: 20px;
   border-radius: var(--radius-16);
   background: linear-gradient(160deg, rgba(168, 85, 247, 0.05), rgba(10, 7, 20, 0.75));
-  border: 1px solid var(--purple-2-15);
+  border: 1px solid var(--gold-line);
 }
 
 .systemInfoHead {
@@ -395,7 +413,7 @@
   align-items: center;
   gap: 10px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--purple-2-12);
+  border-bottom: 1px solid var(--gold-line);
   margin-bottom: 14px;
 }
 
@@ -449,7 +467,7 @@
   padding: 12px 14px;
   border-radius: var(--radius-12);
   background: rgba(20, 14, 34, 0.4);
-  border: 1px solid rgba(168, 85, 247, 0.1);
+  border: 1px solid var(--gold-line);
 }
 
 .infoIcon {

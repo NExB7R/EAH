@@ -1,10 +1,12 @@
+'use client'
+
 import Image from 'next/image'
 import Link from 'next/link'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import styles from './logo.module.css'
 
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 type Variant = 'full' | 'compact' | 'mark' | 'crown'
-
 type LogoProps = {
   size?: Size
   variant?: Variant
@@ -13,6 +15,7 @@ type LogoProps = {
   highPriority?: boolean
 }
 
+/** One source of truth for the original lamp-and-smoke EAH identity. */
 export default function Logo({
   size = 'md',
   variant = 'full',
@@ -20,62 +23,107 @@ export default function Logo({
   href = '/',
   highPriority = false,
 }: LogoProps) {
-  const sizeCls = styles[size]
-  const variantCls = variant === 'crown' ? styles.crownOnly : ''
-  const forceHeroSize = size === 'lg' ? styles.forceMobileHero : ''
-  const cls = [styles.logo, sizeCls, variantCls, forceHeroSize, className].filter(Boolean).join(' ')
+  const isWordmark = variant === 'full' || variant === 'compact'
+  const isCompact = variant === 'compact'
+  const isMark = variant === 'mark'
+  const isCrown = variant === 'crown'
+  const variantClass = isCompact
+    ? styles.compact
+    : isMark
+      ? styles.mark
+      : isCrown
+        ? styles.crown
+        : ''
+  const classNames = [styles.logo, styles[size], variantClass, className].filter(Boolean).join(' ')
+  const resetTimer = useRef<number | null>(null)
+  const [touchActive, setTouchActive] = useState(false)
 
-  const inner = (
-    <>
-      {variant !== 'crown' && <span className={styles.glow} aria-hidden />}
+  useEffect(
+    () => () => {
+      if (resetTimer.current !== null) window.clearTimeout(resetTimer.current)
+    },
+    [],
+  )
 
-      {variant !== 'crown' && (
-        <Image
-          className={styles.word}
-          src="/eah-word.webp"
-          alt="EAH"
-          width={546}
-          height={231}
-          loading={highPriority ? 'eager' : 'lazy'}
-          fetchPriority={highPriority ? 'high' : 'auto'}
-          decoding="async"
-          sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 380px"
-          {...(size === 'lg' ? { elementtiming: 'hero-logo' } : {})}
-        />
-      )}
+  const handlePointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType !== 'touch') return
+    setTouchActive(true)
+    if (resetTimer.current !== null) window.clearTimeout(resetTimer.current)
+    resetTimer.current = window.setTimeout(() => {
+      setTouchActive(false)
+      resetTimer.current = null
+    }, 3200)
+  }
 
+  const imageProps = {
+    priority: highPriority,
+    fetchPriority: highPriority ? ('high' as const) : ('auto' as const),
+    decoding: 'async' as const,
+  }
+
+  const inner = isWordmark ? (
+    <span className={styles.fullFrame} aria-hidden="true">
       <Image
-        className={styles.crown}
+        className={styles.fullArtwork}
+        src="/eah-word.webp"
+        alt=""
+        width={640}
+        height={458}
+        sizes={isCompact ? '(max-width: 380px) 76px, 96px' : '(max-width: 640px) 88vw, 360px'}
+        {...imageProps}
+      />
+      <Image
+        className={styles.lampArtwork}
         src="/eah-crown.webp"
         alt=""
-        aria-hidden
-        width={489}
-        height={264}
-        sizes="(max-width: 640px) 140px, (max-width: 1024px) 160px, 180px"
-        loading={highPriority ? 'eager' : 'lazy'}
-        fetchPriority="auto"
-        decoding="async"
+        width={480}
+        height={365}
+        sizes={isCompact ? '(max-width: 380px) 58px, 74px' : '(max-width: 640px) 58vw, 220px'}
+        {...imageProps}
       />
-
-      {variant === 'full' && (
-        <span className={styles.slogan} aria-hidden>
-          <span>اللى نفسك فيه</span>
-          <span className={styles.punct}>؟</span>
-        </span>
-      )}
-    </>
+    </span>
+  ) : (
+    <span className={styles.iconFrame} aria-hidden="true">
+      <Image
+        className={styles.iconArtwork}
+        src="/eah-crown.webp"
+        alt=""
+        width={480}
+        height={365}
+        sizes="(max-width: 640px) 84px, 120px"
+        {...imageProps}
+      />
+    </span>
   )
+
+  const interactionProps = {
+    onPointerDown: handlePointerDown,
+    'data-active': touchActive,
+  }
 
   if (href) {
     return (
-      <Link href={href} className={cls} aria-label="EAH — اللى نفسك فيه ؟">
+      <Link
+        href={href}
+        className={classNames}
+        data-variant={variant}
+        aria-label="EAH — الرئيسية"
+        {...interactionProps}
+      >
         {inner}
       </Link>
     )
   }
 
   return (
-    <span className={cls} aria-label="EAH — اللى نفسك فيه ؟">
+    <span
+      className={classNames}
+      data-variant={variant}
+      role="img"
+      aria-label="EAH — اللي نفسك فيه"
+      tabIndex={0}
+      {...interactionProps}
+    >
       {inner}
     </span>
   )

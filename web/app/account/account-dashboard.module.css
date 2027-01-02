@@ -117,14 +117,13 @@
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease),
     box-shadow var(--motion-fast) var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .card:hover {
   transform: translateY(-2px);
   border-color: var(--purple-light);
   box-shadow: var(--shadow-base);
 }
-}
-
 
 .card:focus-within {
   border-color: var(--purple-light);
@@ -155,7 +154,7 @@
 /* ─── Level ─── */
 .levelCard {
   padding: 22px;
-  border-color: var(--purple-2-50);
+  border-color: var(--gold-line);
   background:
     radial-gradient(ellipse at 100% 0%, var(--purple-soft), transparent 58%),
     var(--surface-gradient-soft);
@@ -171,7 +170,7 @@
   height: 8px;
   overflow: hidden;
   margin-top: 16px;
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-full);
   background: var(--bg-elevated);
 }
@@ -197,12 +196,11 @@
   font-weight: 800;
   text-decoration: none;
   transition: color var(--motion-fast) var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .levelLink:hover {
   color: var(--gold-light);
 }
-}
-
 
 .levelLink:focus-visible {
   border-radius: var(--radius-sm);
@@ -255,14 +253,13 @@
     transform var(--motion-fast) var(--ease),
     border-color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .badgeItem:hover {
   transform: translateY(-1px);
   border-color: var(--gold-line);
   background: var(--gold-soft);
 }
-}
-
 
 .badgeLabel {
   color: var(--text-secondary);
@@ -351,11 +348,10 @@
   .levelLink,
   .badgeItem {
     transition: none;
-  }@media (hover: hover) and (pointer: fine) {
-.card:hover,
-.badgeItem:hover {
+  }
+
+  .card:hover,
+  .badgeItem:hover {
     transform: none;
   }
-}
-
 }

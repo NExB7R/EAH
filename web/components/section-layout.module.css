@@ -44,28 +44,32 @@
 
 .loadMore {
   display: inline-flex;
-  min-height: 48px;
   align-items: center;
   justify-content: center;
   height: 48px;
   padding: 0 32px;
   border-radius: var(--radius-full);
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.25), var(--purple-2-15));
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  border: 1px solid var(--gold-line);
   color: var(--purple-light);
   font-family: var(--font-body);
   font-size: 0.9rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
+}
+
 .loadMore:hover {
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.4), var(--purple-2-25));
   box-shadow: var(--glow-purple-md);
   transform: translateY(-1px);
 }
-}
-
 
 .counter {
   font-size: 0.75rem;
@@ -94,7 +98,7 @@
   height: 76px;
   border-radius: 50%;
   background: var(--purple-2-08);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
 }
 
 .emptyTitle {
@@ -130,13 +134,12 @@
   transition:
     transform 180ms var(--ease),
     box-shadow 180ms var(--ease);
-}@media (hover: hover) and (pointer: fine) {
+}
+
 .emptyBtn:hover {
   transform: translateY(-1px);
   box-shadow: var(--glow-purple-md);
 }
-}
-
 
 @media (max-width: 640px) {
   .content {

@@ -17,7 +17,7 @@
   padding: 24px;
   border-radius: var(--radius-20);
   background: linear-gradient(160deg, rgba(20, 14, 34, 0.6), rgba(10, 7, 20, 0.8));
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
 }
 
 .cardHeader {
@@ -25,7 +25,7 @@
   flex-direction: column;
   gap: 4px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--purple-2-12);
+  border-bottom: 1px solid var(--gold-line);
 }
 
 .cardTitle {
@@ -156,7 +156,7 @@
   padding: 12px 14px;
   border-radius: var(--radius-12);
   background: rgba(10, 7, 20, 0.6);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 0.88rem;
@@ -201,13 +201,19 @@
   padding: 10px 14px;
   border-radius: var(--radius-12);
   background: rgba(10, 7, 20, 0.5);
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .radioActive {
@@ -231,19 +237,25 @@
   padding: 12px 14px;
   border-radius: var(--radius-12);
   background: rgba(10, 7, 20, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--gold-line);
   text-align: start;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .modeCard:hover {
-  border-color: rgba(168, 85, 247, 0.4);
+  border-color: var(--gold-line);
 }
 
 .modeCardActive {
   background: linear-gradient(135deg, rgba(157, 78, 221, 0.2), rgba(168, 85, 247, 0.1));
-  border-color: rgba(168, 85, 247, 0.6);
+  border-color: var(--gold-line);
   box-shadow: 0 0 14px rgba(168, 85, 247, 0.2);
 }
 
@@ -281,14 +293,20 @@
   padding: 14px;
   border-radius: var(--radius-12);
   background: rgba(10, 7, 20, 0.4);
-  border: 1px solid rgba(168, 85, 247, 0.14);
+  border: 1px solid var(--gold-line);
   text-align: start;
   cursor: pointer;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .toggleRow:hover {
-  border-color: rgba(168, 85, 247, 0.3);
+  border-color: var(--gold-line);
   background: rgba(20, 14, 34, 0.5);
 }
 
@@ -322,8 +340,14 @@
   height: 24px;
   border-radius: 999px;
   background: var(--purple-2-15);
-  border: 1px solid var(--purple-2-25);
-  transition: color 220ms var(--ease), background 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease), transform 220ms var(--ease), opacity 220ms var(--ease);
+  border: 1px solid var(--gold-line);
+  transition:
+    color 220ms var(--ease),
+    background 220ms var(--ease),
+    border-color 220ms var(--ease),
+    box-shadow 220ms var(--ease),
+    transform 220ms var(--ease),
+    opacity 220ms var(--ease);
 }
 
 .toggleSwitchOn {

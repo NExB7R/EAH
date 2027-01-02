@@ -317,7 +317,7 @@
   padding: 4px;
   border-radius: var(--radius-12);
   background: rgba(10, 5, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   margin-bottom: 16px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -342,7 +342,13 @@
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
-  transition: color 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease), opacity 180ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
 }
 
 .periodBtn:hover {
@@ -394,7 +400,7 @@
   padding: 6px;
   border-radius: var(--radius-lg);
   background: rgba(10, 5, 20, 0.5);
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
 }
 
 @media (max-width: 640px) {
@@ -418,7 +424,13 @@
   font-weight: 900;
   cursor: pointer;
   text-decoration: none;
-  transition: color 200ms var(--ease), background 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
+  transition:
+    color 200ms var(--ease),
+    background 200ms var(--ease),
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    transform 200ms var(--ease),
+    opacity 200ms var(--ease);
 }
 
 .tab:hover {
@@ -547,7 +559,6 @@
   }
 }
 
-
 .growthSection {
   display: flex;
   flex-direction: column;
@@ -606,7 +617,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 13px;
-  border: 1px solid var(--purple-2-12);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-md);
   background: rgba(10, 7, 20, 0.42);
 }
@@ -647,7 +658,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid var(--purple-2-12);
+  border-top: 1px solid var(--gold-line);
 }
 
 .growthNote {

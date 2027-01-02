@@ -73,7 +73,7 @@
   gap: 10px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--purple-line);
-  background: linear-gradient(160deg, rgba(35, 22, 45, 0.5), rgba(10, 7, 20, 0.85));
+  background: var(--surface-gradient-soft);
 }
 
 .headerIcon {
@@ -115,7 +115,10 @@
   font-size: 0.66rem;
   font-weight: 800;
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
 }
 
 .newChat:hover {
@@ -154,7 +157,13 @@
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .close:hover {
@@ -263,7 +272,7 @@
   height: 30px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid var(--purple-2-22);
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius-10);
   color: var(--gold-light);
   background: var(--purple-2-08);
@@ -354,9 +363,15 @@
   background: var(--purple-light);
 }
 
-.typing span:nth-child(1) { opacity: 0.48; }
-.typing span:nth-child(2) { opacity: 0.72; }
-.typing span:nth-child(3) { opacity: 1; }
+.typing span:nth-child(1) {
+  opacity: 0.48;
+}
+.typing span:nth-child(2) {
+  opacity: 0.72;
+}
+.typing span:nth-child(3) {
+  opacity: 1;
+}
 
 .error {
   display: flex;
@@ -417,7 +432,13 @@
   background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
   color: #1a0f2e;
   cursor: pointer;
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
 .sendBtn:hover:not(:disabled) {
