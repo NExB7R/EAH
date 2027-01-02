@@ -124,7 +124,7 @@ describe('HomeHeroMessages', () => {
     expect(screen.queryByText(/حمّله PNG/)).not.toBeInTheDocument()
   })
 
-  it('links activity owners to the official contact page to suggest a missing category', () => {
+  it('links activity owners to the official contact channels for a missing category', () => {
     render(<HomeHeroMessages />)
 
     for (let index = 0; index < 9; index += 1) {
@@ -134,7 +134,7 @@ describe('HomeHeroMessages', () => {
     expect(
       screen.getByRole('heading', { name: 'نشاطك مش موجود؟ اقترح علينا فكرتك.' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'اقترح نشاطك أو فكرتك' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'شوف قنوات التواصل' })).toHaveAttribute(
       'href',
       '/contact',
     )
