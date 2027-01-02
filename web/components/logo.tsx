@@ -7,22 +7,43 @@ import styles from './logo.module.css'
 
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 type Variant = 'full' | 'compact' | 'mark' | 'crown'
-type LogoProps = { size?: Size; variant?: Variant; className?: string; href?: string | null; highPriority?: boolean }
+type LogoProps = {
+  size?: Size
+  variant?: Variant
+  className?: string
+  href?: string | null
+  highPriority?: boolean
+}
 
 /** One source of truth for the original lamp-and-smoke EAH identity. */
-export default function Logo({ size = 'md', variant = 'full', className = '', href = '/', highPriority = false }: LogoProps) {
+export default function Logo({
+  size = 'md',
+  variant = 'full',
+  className = '',
+  href = '/',
+  highPriority = false,
+}: LogoProps) {
   const isWordmark = variant === 'full' || variant === 'compact'
   const isCompact = variant === 'compact'
   const isMark = variant === 'mark'
   const isCrown = variant === 'crown'
-  const variantClass = isCompact ? styles.compact : isMark ? styles.mark : isCrown ? styles.crown : ''
+  const variantClass = isCompact
+    ? styles.compact
+    : isMark
+      ? styles.mark
+      : isCrown
+        ? styles.crown
+        : ''
   const classNames = [styles.logo, styles[size], variantClass, className].filter(Boolean).join(' ')
   const resetTimer = useRef<number | null>(null)
   const [touchActive, setTouchActive] = useState(false)
 
-  useEffect(() => () => {
-    if (resetTimer.current !== null) window.clearTimeout(resetTimer.current)
-  }, [])
+  useEffect(
+    () => () => {
+      if (resetTimer.current !== null) window.clearTimeout(resetTimer.current)
+    },
+    [],
+  )
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.pointerType !== 'touch') return
@@ -42,15 +63,36 @@ export default function Logo({ size = 'md', variant = 'full', className = '', hr
 
   const inner = isWordmark ? (
     <span className={styles.fullFrame} aria-hidden="true">
-      <Image className={styles.fullArtwork} src="/eah-word.webp" alt="" width={640} height={458}
-        sizes={isCompact ? '(max-width: 380px) 76px, 96px' : '(max-width: 640px) 88vw, 360px'} {...imageProps} />
-      <Image className={styles.lampArtwork} src="/eah-crown.webp" alt="" width={480} height={365}
-        sizes={isCompact ? '(max-width: 380px) 58px, 74px' : '(max-width: 640px) 58vw, 220px'} {...imageProps} />
+      <Image
+        className={styles.fullArtwork}
+        src="/eah-word.webp"
+        alt=""
+        width={640}
+        height={458}
+        sizes={isCompact ? '(max-width: 380px) 76px, 96px' : '(max-width: 640px) 88vw, 360px'}
+        {...imageProps}
+      />
+      <Image
+        className={styles.lampArtwork}
+        src="/eah-crown.webp"
+        alt=""
+        width={480}
+        height={365}
+        sizes={isCompact ? '(max-width: 380px) 58px, 74px' : '(max-width: 640px) 58vw, 220px'}
+        {...imageProps}
+      />
     </span>
   ) : (
     <span className={styles.iconFrame} aria-hidden="true">
-      <Image className={styles.iconArtwork} src="/eah-crown.webp" alt="" width={480} height={365}
-        sizes="(max-width: 640px) 84px, 120px" {...imageProps} />
+      <Image
+        className={styles.iconArtwork}
+        src="/eah-crown.webp"
+        alt=""
+        width={480}
+        height={365}
+        sizes="(max-width: 640px) 84px, 120px"
+        {...imageProps}
+      />
     </span>
   )
 
@@ -61,14 +103,27 @@ export default function Logo({ size = 'md', variant = 'full', className = '', hr
 
   if (href) {
     return (
-      <Link href={href} className={classNames} data-variant={variant} aria-label="EAH — الرئيسية" {...interactionProps}>
+      <Link
+        href={href}
+        className={classNames}
+        data-variant={variant}
+        aria-label="EAH — الرئيسية"
+        {...interactionProps}
+      >
         {inner}
       </Link>
     )
   }
 
   return (
-    <span className={classNames} data-variant={variant} role="img" aria-label="EAH — اللي نفسك فيه" tabIndex={0} {...interactionProps}>
+    <span
+      className={classNames}
+      data-variant={variant}
+      role="img"
+      aria-label="EAH — اللي نفسك فيه"
+      tabIndex={0}
+      {...interactionProps}
+    >
       {inner}
     </span>
   )
