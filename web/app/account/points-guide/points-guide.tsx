@@ -1,9 +1,9 @@
-import { TRUST_EVENTS } from '@/lib/trust';
-import styles from './points-guide.module.css';
+import { TRUST_EVENTS } from '@/lib/trust'
+import styles from './points-guide.module.css'
 
 export default function PointsGuide() {
-  const earnEvents = Object.entries(TRUST_EVENTS).filter(([_, v]) => v.delta > 0);
-  const penaltyEvents = Object.entries(TRUST_EVENTS).filter(([_, v]) => v.delta < 0);
+  const earnEvents = Object.entries(TRUST_EVENTS).filter(([_, v]) => v.delta > 0)
+  const penaltyEvents = Object.entries(TRUST_EVENTS).filter(([_, v]) => v.delta < 0)
 
   return (
     <div className={styles.container}>
@@ -24,7 +24,10 @@ export default function PointsGuide() {
 
       <div className={`${styles.section} ${styles.dangerSection}`}>
         <h2 className={styles.title}>⚠️ إيه اللي بيقلل الثقة أو النقاط؟ (عشان نحمي المنصة)</h2>
-        <p className={styles.subtitle}>المنصة بتحمي البايعين والمشترين من التلاعب والإساءة. أي مخالفة هتتخصم من نقاطك أو ثقتك.</p>
+        <p className={styles.subtitle}>
+          المنصة بتحمي أصحاب الأنشطة والمستخدمين من التلاعب والإساءة. أي مخالفة هتتخصم من نقاطك أو
+          ثقتك.
+        </p>
         <div className={styles.grid}>
           {penaltyEvents.map(([key, event]) => (
             <div key={key} className={`${styles.ruleCard} ${styles.dangerCard}`}>
@@ -38,5 +41,5 @@ export default function PointsGuide() {
         </div>
       </div>
     </div>
-  );
+  )
 }

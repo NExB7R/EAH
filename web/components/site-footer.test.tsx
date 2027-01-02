@@ -68,7 +68,7 @@ describe('SiteFooter mobile navigation', () => {
     render(await SiteFooter())
 
     const mobileNav = screen.getByRole('navigation', { name: 'روابط المنصة' })
-    const buyerTitle = within(mobileNav).getByText('للمشتري')
+    const buyerTitle = within(mobileNav).getByText('للمستخدمين')
     const buyerGroup = buyerTitle.closest('details')
 
     expect(buyerGroup).not.toBeNull()
@@ -78,6 +78,13 @@ describe('SiteFooter mobile navigation', () => {
     expect(
       within(buyerGroup as HTMLElement).getByRole('link', { name: 'استكشف الأنشطة' }),
     ).toHaveAttribute('href', '/explore')
+  })
+
+  it('uses the approved label for activity owners', async () => {
+    render(await SiteFooter())
+
+    const mobileNav = screen.getByRole('navigation', { name: 'روابط المنصة' })
+    expect(within(mobileNav).getByText('لأصحاب الأنشطة')).toBeInTheDocument()
   })
 
   it('shows unconfigured channels as disabled placeholders when public contacts are enabled', async () => {

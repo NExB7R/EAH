@@ -21,9 +21,7 @@ const banSchema = z.object({
 
 const userIdSchema = z.string().uuid()
 
-type ModerationTargetResult =
-  | { ok: true; role: string }
-  | { ok: false; error: string }
+type ModerationTargetResult = { ok: true; role: string } | { ok: false; error: string }
 
 async function validateModerationTarget(
   admin: ReturnType<typeof createServiceClient>,
@@ -47,7 +45,7 @@ async function validateModerationTarget(
   if (roleError) return { ok: false, error: 'تعذر التحقق من صلاحيات المستخدم' }
   if (!roleRow?.role) return { ok: false, error: 'حساب المستخدم ليس له دور مهيأ داخل النظام' }
   if (roleRow.role === 'super_admin') {
-    return { ok: false, error: 'لا يمكن تنفيذ هذا الإجراء على حساب الأدمن المحمي' }
+    return { ok: false, error: 'لا يمكن تنفيذ هذا الإجراء على حساب الإدارة المحمي' }
   }
   return { ok: true, role: roleRow.role }
 }
@@ -190,7 +188,10 @@ export async function changeUserRole(userId: string, role: string): Promise<Resu
     return { ok: false, error: 'تعذر التحقق من الدور الحالي للمستخدم' }
   }
   if (targetRole?.role === 'super_admin') {
-    return { ok: false, error: 'ده حساب الأدمن المحمي الوحيد؛ ممنوع تغيير دوره من شاشة المستخدمين' }
+    return {
+      ok: false,
+      error: 'ده حساب الإدارة المحمي الوحيد؛ ممنوع تغيير دوره من شاشة المستخدمين',
+    }
   }
 
   const { data: profile, error: profileError } = await admin
@@ -219,7 +220,7 @@ export async function changeUserRole(userId: string, role: string): Promise<Resu
     if (ownedBusiness) {
       return {
         ok: false,
-        error: 'لا يمكن تغيير دور البايع المرتبط بنشاط. انقل ملكية النشاط أو فك ربطه أولًا.',
+        error: 'لا يمكن تغيير دور صاحب النشاط المرتبط بنشاط. انقل ملكية النشاط أو فك ربطه أولًا.',
       }
     }
   }
@@ -430,7 +431,7 @@ export async function manageStandingAction(formData: FormData): Promise<Result> 
     .maybeSingle()
   if (roleError) return { ok: false, error: 'تعذر التحقق من دور المستخدم المستهدف' }
   if (targetRole?.role === 'super_admin') {
-    return { ok: false, error: 'لا يمكن تعديل حالة التزام حساب الأدمن المحمي' }
+    return { ok: false, error: 'لا يمكن تعديل حالة التزام حساب الإدارة المحمي' }
   }
 
   const newStanding: Record<typeof action, string> = {
@@ -462,7 +463,8 @@ export async function manageStandingAction(formData: FormData): Promise<Result> 
 
   const outcome = rpcResult as unknown as { ok?: unknown; error?: unknown } | null
   if (outcome?.ok !== true) {
-    const message = typeof outcome?.error === 'string' ? outcome.error : 'تعذر تأكيد تحديث حالة الالتزام'
+    const message =
+      typeof outcome?.error === 'string' ? outcome.error : 'تعذر تأكيد تحديث حالة الالتزام'
     return { ok: false, error: message }
   }
 

@@ -10,7 +10,7 @@ vi.mock('@/lib/data/contact-availability-utils', () => ({
 const owners: OwnerOption[] = [
   {
     id: 'owner-1',
-    display_name: 'حساب بايع تجريبي',
+    display_name: 'حساب صاحب نشاط تجريبي',
     phone: '01012345678',
     role: 'merchant',
   },
@@ -33,17 +33,10 @@ const data: WizardData = {
 
 describe('admin activity review while owner linking is paused', () => {
   it('does not present a saved draft owner as linked when runtime linking is unavailable', () => {
-    render(
-      <ReviewStep
-        data={data}
-        owners={owners}
-        ownerLinkAvailable={false}
-        goTo={vi.fn()}
-      />,
-    )
+    render(<ReviewStep data={data} owners={owners} ownerLinkAvailable={false} goTo={vi.fn()} />)
 
-    expect(screen.getByText('ربط البايع متوقف مؤقتًا')).toBeInTheDocument()
-    expect(screen.queryByText('حساب بايع تجريبي')).not.toBeInTheDocument()
+    expect(screen.getByText('ربط حساب صاحب النشاط متوقف مؤقتًا')).toBeInTheDocument()
+    expect(screen.queryByText('حساب صاحب نشاط تجريبي')).not.toBeInTheDocument()
     expect(screen.getByText(/بدون مالك مرتبط/)).toBeInTheDocument()
   })
 
@@ -63,15 +56,8 @@ describe('admin activity review while owner linking is paused', () => {
   })
 
   it('shows the selected existing owner when the runtime is available', () => {
-    render(
-      <ReviewStep
-        data={data}
-        owners={owners}
-        ownerLinkAvailable
-        goTo={vi.fn()}
-      />,
-    )
+    render(<ReviewStep data={data} owners={owners} ownerLinkAvailable goTo={vi.fn()} />)
 
-    expect(screen.getByText('حساب بايع تجريبي')).toBeInTheDocument()
+    expect(screen.getByText('حساب صاحب نشاط تجريبي')).toBeInTheDocument()
   })
 })

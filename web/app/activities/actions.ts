@@ -45,11 +45,7 @@ async function toggleActivity(
     .maybeSingle()
 
   if (businessError) return { ok: false, error: 'تعذر التحقق من إتاحة النشاط. حاول مرة أخرى.' }
-  if (
-    !business ||
-    business.slug !== slug ||
-    isQaFixtureBusinessSlug(business.slug)
-  ) {
+  if (!business || business.slug !== slug || isQaFixtureBusinessSlug(business.slug)) {
     return { ok: false, error: 'التفاعل متاح على الأنشطة المنشورة فقط.' }
   }
 
@@ -89,7 +85,7 @@ async function toggleActivity(
     void createNotification({
       userId: business.owner_profile_id,
       type: 'follow_new',
-      title: 'مشتري جديد تابع نشاطك',
+      title: 'مستخدم جديد بدأ متابعة نشاطك',
       body: `حد تابع ${business.name} — أول ما تنزل عرض جديد هيوصله إشعار فوري`,
       deepLink: `/businesses/${slug}`,
       pushTag: 'follow',

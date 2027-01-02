@@ -18,15 +18,19 @@ export async function setOfflineMode(offline: boolean, untilIso?: string): Promi
   let offlineUntil: string | null = null
   if (offline && untilIso) {
     const target = new Date(untilIso).getTime()
-    if (!Number.isFinite(target) || target <= Date.now()) return { ok: false, error: 'وقت غير صحيح' }
+    if (!Number.isFinite(target) || target <= Date.now())
+      return { ok: false, error: 'وقت غير صحيح' }
     const maxAhead = Date.now() + 7 * 24 * 60 * 60 * 1000
     offlineUntil = new Date(Math.min(target, maxAhead)).toISOString()
   }
-  const { error } = await supabase.from('merchant_order_settings').update({
-    offline_mode: offline,
-    offline_until: offline ? offlineUntil : null,
-    updated_at: new Date().toISOString(),
-  }).eq('business_id', biz.id)
+  const { error } = await supabase
+    .from('merchant_order_settings')
+    .update({
+      offline_mode: offline,
+      offline_until: offline ? offlineUntil : null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('business_id', biz.id)
   if (error) return { ok: false, error: 'فشل التحديث' }
   await logAudit(supabase, {
     actorUserId: userId,
@@ -46,10 +50,13 @@ export async function setDeliveryEta(etaMinutes: number): Promise<Result> {
   const { supabase, biz, userId } = ctx
   const safeEta = Math.max(15, Math.min(240, Math.trunc(etaMinutes) || 0))
   if (safeEta < 15) return { ok: false, error: 'حدد مدة التسليم (15-240 دقيقة)' }
-  const { error } = await supabase.from('merchant_order_settings').update({
-    delivery_eta_minutes: safeEta,
-    updated_at: new Date().toISOString(),
-  }).eq('business_id', biz.id)
+  const { error } = await supabase
+    .from('merchant_order_settings')
+    .update({
+      delivery_eta_minutes: safeEta,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('business_id', biz.id)
   if (error) return { ok: false, error: 'فشل التحديث' }
   await logAudit(supabase, {
     actorUserId: userId,
@@ -65,7 +72,7 @@ export async function setDeliveryEta(etaMinutes: number): Promise<Result> {
 
 // ═══════════════════════════════════════════════════════════════════
 // Merchant: toggle order receiving (master switch)
-//   - upsert (لو البايع مش عنده صف، ننشئه)
+//   - upsert (لو صاحب النشاط مش عنده صف، ننشئه)
 //   - لو enabled=true بدون merchant_order_settings → defaults (10/30)
 // ═══════════════════════════════════════════════════════════════════
 
@@ -73,7 +80,6 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
   const ctx = await requireMerchantBusiness()
   if (!ctx.ok) return { ok: false, error: ctx.error }
   const { biz, userId } = ctx
-
 
   // Ownership is checked with the authenticated session above and again below.
   // Only then use the server-only client to pass the DB trigger that prevents
@@ -102,17 +108,17 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
       .eq('business_id', biz.id)
       .eq('is_active', true)
       .limit(25)
-  
+
     if (branchError) {
       return { ok: false, error: 'تعذر التحقق من أرقام تواصل النشاط' }
     }
-  
+
     let hasOrderContact = (activeBranches ?? []).some(
       (branch) =>
         (typeof branch.phone === 'string' && branch.phone.trim().length > 0) ||
         (typeof branch.whatsapp === 'string' && branch.whatsapp.trim().length > 0),
     )
-  
+
     if (!hasOrderContact) {
       const { data: contacts, error: contactsError } = await adminDb
         .from('business_contact_methods')
@@ -120,23 +126,23 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
         .eq('business_id', biz.id)
         .in('method_type', ['phone', 'whatsapp'])
         .limit(15)
-  
+
       if (contactsError) {
         return { ok: false, error: 'تعذر التحقق من أرقام تواصل النشاط' }
       }
-  
+
       hasOrderContact = (contacts ?? []).some(
         (contact) => typeof contact.value === 'string' && contact.value.trim().length > 0,
       )
     }
-  
+
     if (!hasOrderContact) {
       return {
         ok: false,
-        error: 'ضيف رقم هاتف أو واتساب للنشاط نفسه قبل تفعيل استقبال الطلبات. رقم البايع الشخصي غير مطلوب.',
+        error:
+          'ضيف رقم هاتف أو واتساب للنشاط نفسه قبل تفعيل استقبال الطلبات. رقم صاحب النشاط الشخصي غير مطلوب.',
       }
     }
-  
   }
 
   const { data: current, error: currentError } = await adminDb
@@ -151,7 +157,7 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
     const requestedEta =
       typeof etaMinutes === 'number' && Number.isFinite(etaMinutes)
         ? Math.trunc(etaMinutes)
-        : current?.delivery_eta_minutes ?? 30
+        : (current?.delivery_eta_minutes ?? 30)
     const eta = Math.max(15, Math.min(240, requestedEta))
 
     const { error: settingsError } = await adminDb.from('merchant_order_settings').upsert(
@@ -214,19 +220,17 @@ export async function setOrdersEnabled(enabled: boolean, etaMinutes?: number): P
       return { ok: false, error: 'تعذر إيقاف الطلبات العامة — حاول تاني' }
     }
 
-    const { error: settingsError } = await adminDb
-      .from('merchant_order_settings')
-      .upsert(
-        {
-          business_id: biz.id,
-          orders_enabled: false,
-          orders_disabled_at: new Date().toISOString(),
-          deadline_minutes: current?.deadline_minutes ?? 10,
-          delivery_eta_minutes: current?.delivery_eta_minutes ?? 30,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'business_id' },
-      )
+    const { error: settingsError } = await adminDb.from('merchant_order_settings').upsert(
+      {
+        business_id: biz.id,
+        orders_enabled: false,
+        orders_disabled_at: new Date().toISOString(),
+        deadline_minutes: current?.deadline_minutes ?? 10,
+        delivery_eta_minutes: current?.delivery_eta_minutes ?? 30,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'business_id' },
+    )
 
     if (settingsError) {
       await logAudit(adminDb, {

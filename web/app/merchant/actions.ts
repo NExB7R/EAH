@@ -94,7 +94,7 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
     return { ok: false, error: 'تعذر التحقق من صلاحيات الحساب — حاول تاني' }
   }
   if (currentRole.role === 'super_admin') {
-    return { ok: false, error: 'الأدمن ينشئ الأنشطة من لوحة الإدارة' }
+    return { ok: false, error: 'إنشاء الأنشطة متاح من لوحة الإدارة' }
   }
   if (currentRole.role !== 'customer' && currentRole.role !== 'merchant') {
     return { ok: false, error: 'الحساب غير مؤهل لتقديم طلب نشاط' }
@@ -157,10 +157,14 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
   const legacyWhatsapp = formData.get('whatsapp')?.toString().trim() ?? ''
   const phoneNumbers = submittedPhones.values.length
     ? submittedPhones.values
-    : legacyPhone ? [legacyPhone] : []
+    : legacyPhone
+      ? [legacyPhone]
+      : []
   const whatsappNumbers = submittedWhatsapps.values.length
     ? submittedWhatsapps.values
-    : legacyWhatsapp ? [legacyWhatsapp] : []
+    : legacyWhatsapp
+      ? [legacyWhatsapp]
+      : []
 
   const raw = {
     name: formData.get('name')?.toString() ?? '',
@@ -403,8 +407,8 @@ export async function submitMerchantApplication(formData: FormData): Promise<Act
       return {
         ok: false,
         error: rolledBack
-          ? 'تعذر تفعيل حساب البايع؛ تم إلغاء الطلب. حاول تاني'
-          : 'تعذر تفعيل حساب البايع والتراجع التلقائي. تواصل مع الدعم قبل إعادة المحاولة',
+          ? 'تعذر تفعيل حساب صاحب النشاط؛ تم إلغاء الطلب. حاول تاني'
+          : 'تعذر تفعيل حساب صاحب النشاط والتراجع التلقائي. تواصل مع الدعم قبل إعادة المحاولة',
       }
     }
   }

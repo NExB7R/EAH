@@ -15,7 +15,8 @@ const CHECK_GUIDES: Record<string, HealthAlertGuide> = {
   'db-connection': {
     label: 'اتصال قاعدة البيانات',
     meaning: 'تعذر إكمال اختبار الاتصال بقاعدة البيانات.',
-    nextStep: 'راجع حالة خدمة قاعدة البيانات والاتصال من لوحة مزود الخدمة. لا تغيّر مفاتيح البيئة من داخل التنبيه.',
+    nextStep:
+      'راجع حالة خدمة قاعدة البيانات والاتصال من لوحة مزود الخدمة. لا تغيّر مفاتيح البيئة من داخل التنبيه.',
   },
   'critical-tables': {
     label: 'توفر الجداول الأساسية',
@@ -40,7 +41,7 @@ const CHECK_GUIDES: Record<string, HealthAlertGuide> = {
   'stale-orders': {
     label: 'الطلبات التي تنتظر ردًا',
     meaning: 'هناك طلبات مرسلة أو تمت مشاهدتها ولم تتحدث حالتها لأكثر من 24 ساعة، أو تعذر التحقق.',
-    nextStep: 'راجع الطلب وتواصل مع البايع لتحديد الحالة الصحيحة قبل إنهائه أو إلغائه.',
+    nextStep: 'راجع الطلب وتواصل مع صاحب النشاط لتحديد الحالة الصحيحة قبل إنهائه أو إلغائه.',
   },
   counts: {
     label: 'الإحصائيات التشغيلية',
@@ -75,7 +76,8 @@ const CHECK_GUIDES: Record<string, HealthAlertGuide> = {
   'owner-uniqueness': {
     label: 'ارتباط مالكي الأنشطة',
     meaning: 'قد يوجد حساب مرتبط بأكثر من نشاط أو تعذر فحص علاقات الملكية.',
-    nextStep: 'راجع الملكية من لوحة الأنشطة واستخدم مسار ربط المالك المعتمد؛ لا تعدل owner_profile_id مباشرة.',
+    nextStep:
+      'راجع الملكية من لوحة الأنشطة واستخدم مسار ربط المالك المعتمد؛ لا تعدل owner_profile_id مباشرة.',
   },
 }
 
@@ -92,9 +94,9 @@ export function buildAdminHealthAlert(
   if (status === 'ok') return null
 
   const guide = CHECK_GUIDES[checkId] ?? UNKNOWN_GUIDE
-  const title = status === 'error' ? `مشكلة تشغيلية: ${guide.label}` : `مراجعة مطلوبة: ${guide.label}`
-  const body =
-    `الفحص الدوري رصد حالة في «${guide.label}».\nماذا تعني: ${guide.meaning}\nالخطوة الآمنة: ${guide.nextStep}\nلم يغيّر النظام أي بيانات. افتح صحة النظام لمراجعة النتيجة.`
+  const title =
+    status === 'error' ? `مشكلة تشغيلية: ${guide.label}` : `مراجعة مطلوبة: ${guide.label}`
+  const body = `الفحص الدوري رصد حالة في «${guide.label}».\nماذا تعني: ${guide.meaning}\nالخطوة الآمنة: ${guide.nextStep}\nلم يغيّر النظام أي بيانات. افتح صحة النظام لمراجعة النتيجة.`
 
   return { title, body }
 }

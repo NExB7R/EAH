@@ -26,7 +26,7 @@ export async function generateInsight(businessId: string, days = 30): Promise<Ac
   } = await supabase.auth.getUser()
   if (!user || user.is_anonymous) return { ok: false, error: 'لازم تسجل بحساب مسجل الأول' }
 
-  // فحص إن المستخدم هو التاجر المرتبط بالنشاط أو أدمن
+  // فحص إن المستخدم هو صاحب النشاط المرتبط بالحساب أو أدمن
   const { data: biz, error: businessError } = await supabase
     .from('businesses')
     .select('owner_profile_id')
@@ -96,11 +96,7 @@ export async function generateInsight(businessId: string, days = 30): Promise<Ac
   ])
 
   // 2. حلّل
-  const orderMetrics = await getOrderMetricsForBusiness(
-    businessId,
-    period.start,
-    period.end,
-  )
+  const orderMetrics = await getOrderMetricsForBusiness(businessId, period.start, period.end)
 
   const analysis = analyzeBusiness(metrics, comparison)
 

@@ -14,7 +14,7 @@ export default function Error({
       error={error}
       reset={reset}
       homeHref="/merchant"
-      homeLabel="لوحة البايع"
+      homeLabel="لوحة إدارة النشاط"
     />
   )
 }

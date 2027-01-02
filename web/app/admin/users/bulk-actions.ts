@@ -65,7 +65,7 @@ async function prepareModerationTargets(
     return { ok: false, error: 'بعض الحسابات ليس لها دور مهيأ — أصلح بيانات الحساب أولًا' }
   }
   if (roles.some((item) => item.role === 'super_admin')) {
-    return { ok: false, error: 'لا يمكن الحظر الجماعي أو فك الحظر عن حساب الأدمن' }
+    return { ok: false, error: 'لا يمكن الحظر الجماعي أو فك الحظر عن حساب الإدارة' }
   }
   return { ok: true, admin, ids, roles }
 }
@@ -94,7 +94,8 @@ export async function bulkBanUsers(ids: string[], days: number, reason: string):
 
   if (error) return { ok: false, error: 'تعذر حفظ الحظر الجماعي — لم يتم تأكيد أي تغيير' }
   const affectedIds = (updated ?? []).map((item) => item.id)
-  if (affectedIds.length === 0) return { ok: false, error: 'لم يتغير أي سجل — حدّث القائمة وحاول تاني' }
+  if (affectedIds.length === 0)
+    return { ok: false, error: 'لم يتغير أي سجل — حدّث القائمة وحاول تاني' }
 
   await logAudit(prepared.admin, {
     actorUserId: ctx.userId,
@@ -131,7 +132,8 @@ export async function bulkUnbanUsers(ids: string[]): Promise<Result> {
 
   if (error) return { ok: false, error: 'تعذر حفظ فك الحظر الجماعي — لم يتم تأكيد أي تغيير' }
   const affectedIds = (updated ?? []).map((item) => item.id)
-  if (affectedIds.length === 0) return { ok: false, error: 'لم يتغير أي سجل — حدّث القائمة وحاول تاني' }
+  if (affectedIds.length === 0)
+    return { ok: false, error: 'لم يتغير أي سجل — حدّث القائمة وحاول تاني' }
 
   await logAudit(prepared.admin, {
     actorUserId: ctx.userId,
@@ -175,7 +177,7 @@ export async function bulkChangeRole(ids: string[], role: string): Promise<Resul
 
   if (rolesError) return { ok: false, error: 'تعذر التحقق من الأدوار الحالية' }
   if ((existingRoles ?? []).some((item) => item.role === 'super_admin')) {
-    return { ok: false, error: 'لا يمكن تغيير دور الأدمن من التعديل الجماعي' }
+    return { ok: false, error: 'لا يمكن تغيير دور الإدارة من التعديل الجماعي' }
   }
 
   if (parsed.data.role !== 'merchant') {
@@ -191,7 +193,8 @@ export async function bulkChangeRole(ids: string[], role: string): Promise<Resul
     if (ownedBusinesses?.length) {
       return {
         ok: false,
-        error: 'لا يمكن تغيير دور بايع مرتبط بنشاط. انقل ملكية الأنشطة أو فك ربطها أولًا.',
+        error:
+          'لا يمكن تغيير دور صاحب النشاط المرتبط بنشاط. انقل ملكية النشاط أو أزل ارتباطه أولًا.',
       }
     }
   }

@@ -10,11 +10,6 @@ export default function Error({
   reset: () => void
 }) {
   return (
-    <WorkspaceError
-      error={error}
-      reset={reset}
-      homeHref="/account"
-      homeLabel="مساحة المشتري"
-    />
+    <WorkspaceError error={error} reset={reset} homeHref="/account" homeLabel="مساحة المستخدم" />
   )
 }

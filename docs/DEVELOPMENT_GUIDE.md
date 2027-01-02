@@ -16,8 +16,8 @@ EAH is a local Egyptian discovery and activity platform. Its registered roles ar
 | User-facing role | Stored key | Scope |
 |---|---|---|
 | الأدمن | `super_admin` | Platform operations, user moderation and activity management |
-| البايع | `merchant` | Management of the activity linked to the account |
-| المشتري | `customer` | Discovery, orders and permitted customer interactions |
+| صاحب النشاط | `merchant` | Management of the activity linked to the account |
+| المستخدم | `customer` | Discovery, orders and permitted customer interactions |
 
 A visitor is not a role. Role, activity ownership, account standing, verification, subscription, publication and order eligibility must be checked independently. The authoritative rules are in `docs/PRODUCT_SPEC.md` and `docs/ROLES_MATRIX.md`.
 
@@ -179,7 +179,7 @@ The current operating model is defined in `AGENTS.md` and `docs/RELEASE_PROCESS.
 8. Only after an explicit owner release decision, prepare a separate PR from `main` to `production-release`, with the exact approved code/migration set, version bump and Arabic release summary. Merge only after the required branch checks and owner approval. This updates the release source but does not deploy; Production deployment is a separate manual action from the exact approved SHA after a distinct owner request.
 9. For urgent Production fixes, create `hotfix/*` from `production-release`, verify it, merge through a reviewed/approved PR, then reconcile it into `main` and `develop`.
 
-GitHub currently reports `main` and `develop` are unprotected and the repository has no Rulesets. The PR-only process is documented but not technically enforced; owner setup of branch protections is still required.
+GitHub currently reports `develop`, `main` and `production-release` are unprotected and the repository has no Rulesets. The PR-only process is documented but not technically enforced; owner setup of branch protections is still required.
 
 
 ### Rollback and database safety
