@@ -188,7 +188,10 @@ export async function changeUserRole(userId: string, role: string): Promise<Resu
     return { ok: false, error: 'تعذر التحقق من الدور الحالي للمستخدم' }
   }
   if (targetRole?.role === 'super_admin') {
-    return { ok: false, error: 'ده حساب الإدارة المحمي الوحيد؛ ممنوع تغيير دوره من شاشة المستخدمين' }
+    return {
+      ok: false,
+      error: 'ده حساب الإدارة المحمي الوحيد؛ ممنوع تغيير دوره من شاشة المستخدمين',
+    }
   }
 
   const { data: profile, error: profileError } = await admin
