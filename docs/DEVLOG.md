@@ -166,6 +166,24 @@
 - Database companion and RLS/pgTAP remain SKIPPED. PR #81 remains Draft because these checks do not validate the authenticated Updates route or the installed-PWA update-consent flow; a protected Vercel Preview is not available yet.
 - No deployment, database mutation, branch-protection setting, secret, billing, domain or DNS change occurred.
 
+## 2026-12-30 — Customer order journey accessibility and mobile refinement
+
+- Refined the signed-in customer orders journey without changing order status calculations, search matching, feedback eligibility, or server actions.
+- Reworked the mobile progress timeline into a bounded horizontal sequence with readable labels and explicit current-step semantics; added a clear recovery action when the active search/filter returns no orders.
+- Improved accessible names and selected states for order search and filters, live result-count feedback, keyboard focus, fine-pointer-only hover, and minimum 44px targets.
+- Upgraded the order-feedback form to an accessible modal dialog with Escape dismissal, keyboard focus containment and restoration, safe-area sizing, semantic rating/issue controls, and announced server errors.
+- Added focused interaction/accessibility regression tests. No database, Auth, Storage, permissions, hosting, or deployment behavior changed.
+
+## 2026-12-31 — Add cinematic scenes to customer order tracking
+
+- Added separate scenes for customer identity, the order workspace, search, status filters, empty results and the order queue.
+- Used small gold/purple/teal scene markers and one restrained 280ms identity entrance; all scroll-linked movement is progressive CSS view-timeline choreography with a static-first fallback.
+- The order list and its rows are not transformed or opacity-animated. This keeps the nested feedback dialog's fixed positioning and keyboard/focus behavior intact.
+- Added regression checks for scene identity, static-first behavior, reduced motion, motion timing and the absence of card-level animation.
+- Preserved order status, search/filter results, attachment previews, feedback eligibility, server actions and session gating. No data, permission or database changes.
+- Synchronized this branch with current develop at `0c26acc16dbed74fdf2c39ec1a4a0ba386d41c40`; exact-head CI is pending after synchronization.
+- Authenticated visual review and real-device checks remain unverified. No Preview or Production deployment was made.
+
 ## 2026-12-31 — Fix false-green changed-file Prettier gate
 
 - Confirmed the Quality Gate's prior changed-file Prettier step was evaluating the `web/` pathspec from inside `web/`, producing an empty `web/web/` search and a misleading no-files success on PR #190.

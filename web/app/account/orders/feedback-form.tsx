@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { StarIcon, AlertIcon, CheckCircleIcon, CloseIcon } from '@/components/icons'
 import { submitOrderFeedback } from './actions'
@@ -15,6 +15,10 @@ type Props = {
 export default function FeedbackForm({ orderId, businessName }: Props) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const wasOpenRef = useRef(false)
   const [pending, startTransition] = useTransition()
   const [rating, setRating] = useState(0)
   const [hover, setHover] = useState(0)
@@ -23,20 +27,71 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
 
-  const resetAll = () => {
+  const resetAll = useCallback(() => {
     setRating(0)
     setHover(0)
     setIssue(null)
     setText('')
     setError(null)
     setSuccess(false)
-  }
+  }, [])
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     if (pending) return
     resetAll()
     setOpen(false)
-  }
+  }, [pending, resetAll])
+
+  const closeHandlerRef = useRef(handleClose)
+
+  useEffect(() => {
+    closeHandlerRef.current = handleClose
+  }, [handleClose])
+
+  useEffect(() => {
+    if (!open) {
+      if (wasOpenRef.current) triggerRef.current?.focus()
+      wasOpenRef.current = false
+      return
+    }
+
+    wasOpenRef.current = true
+    closeRef.current?.focus()
+
+    const handleDialogKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeHandlerRef.current()
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusable = modalRef.current?.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), textarea:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+      )
+      if (!focusable?.length) {
+        event.preventDefault()
+        modalRef.current?.focus()
+        return
+      }
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const focusIsInside = modalRef.current?.contains(document.activeElement) ?? false
+
+      if (event.shiftKey && (document.activeElement === first || !focusIsInside)) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && (document.activeElement === last || !focusIsInside)) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleDialogKeyDown)
+    return () => document.removeEventListener('keydown', handleDialogKeyDown)
+  }, [open])
 
   const submit = () => {
     if (rating < 1) {
@@ -66,15 +121,37 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={styles.trigger}>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen(true)}
+        className={styles.trigger}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+      >
         <StarIcon size={14} />
         <span>قيّم الطلب</span>
       </button>
 
       {open && (
         <div className={styles.backdrop} onClick={handleClose}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={handleClose} className={styles.close} aria-label="إغلاق">
+          <div
+            ref={modalRef}
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feedback-dialog-title"
+            aria-busy={pending}
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={handleClose}
+              className={styles.close}
+              aria-label="إغلاق"
+            >
               <CloseIcon size={16} />
             </button>
 
@@ -83,16 +160,24 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
                 <span className={styles.successIcon}>
                   <CheckCircleIcon size={36} />
                 </span>
-                <h3 className={styles.successTitle}>شكراً!</h3>
-                <p className={styles.successText}>تقييمك بيساعدنا نتابع جودة تنفيذ الطلب ونحل أي مشكلة.</p>
+                <h3 id="feedback-dialog-title" className={styles.successTitle}>
+                  شكراً!
+                </h3>
+                <p className={styles.successText}>
+                  تقييمك بيساعدنا نتابع جودة تنفيذ الطلب ونحل أي مشكلة.
+                </p>
               </div>
             ) : (
               <>
-                <h3 className={styles.title}>قيّم طلبك من {businessName}</h3>
-                <p className={styles.subtitle}>التقييم ده خاص بتجربة الطلب، ومش بيغيّر نجوم النشاط العامة.</p>
+                <h3 id="feedback-dialog-title" className={styles.title}>
+                  قيّم طلبك من {businessName}
+                </h3>
+                <p className={styles.subtitle}>
+                  التقييم ده خاص بتجربة الطلب، ومش بيغيّر نجوم النشاط العامة.
+                </p>
 
                 {/* Stars */}
-                <div className={styles.stars} role="radiogroup" aria-label="تقييم">
+                <div className={styles.stars} role="group" aria-label="اختار تقييم تجربتك">
                   {[1, 2, 3, 4, 5].map((n) => {
                     const filled = (hover || rating) >= n
                     return (
@@ -105,8 +190,7 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
                         disabled={pending}
                         className={`${styles.star} ${filled ? styles.starFilled : ''}`}
                         aria-label={`${n} من 5`}
-                        aria-checked={rating === n}
-                        role="radio"
+                        aria-pressed={rating === n}
                       >
                         <StarIcon size={32} />
                       </button>
@@ -131,7 +215,7 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
                 {rating > 0 && rating <= 3 && (
                   <div className={styles.issueWrap}>
                     <span className={styles.label}>إيه المشكلة الأساسية؟ (اختياري)</span>
-                    <div className={styles.issueOptions}>
+                    <div className={styles.issueOptions} role="group" aria-label="نوع المشكلة">
                       {(Object.keys(FEEDBACK_ISSUE_LABEL) as FeedbackIssueType[]).map((k) => (
                         <button
                           key={k}
@@ -139,6 +223,7 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
                           onClick={() => setIssue(issue === k ? null : k)}
                           disabled={pending}
                           className={`${styles.issueBtn} ${issue === k ? styles.issueBtnActive : ''}`}
+                          aria-pressed={issue === k}
                         >
                           {FEEDBACK_ISSUE_LABEL[k]}
                         </button>
@@ -162,11 +247,13 @@ export default function FeedbackForm({ orderId, businessName }: Props) {
                     placeholder="قولنا إيه اللي حصل..."
                     dir="rtl"
                     disabled={pending}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'feedback-form-error' : undefined}
                   />
                 </div>
 
                 {error && (
-                  <div className={styles.error}>
+                  <div id="feedback-form-error" className={styles.error} role="alert">
                     <AlertIcon size={12} />
                     <span>{error}</span>
                   </div>

@@ -71,6 +71,10 @@
 
 .biz {
   display: inline-flex;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   font-size: 0.85rem;
@@ -80,8 +84,10 @@
   transition: color 180ms;
 }
 
-.biz:hover {
-  color: var(--purple-light);
+@media (hover: hover) and (pointer: fine) {
+  .biz:hover {
+    color: var(--purple-light);
+  }
 }
 
 .dot {
@@ -139,11 +145,13 @@
 .tlActive .tlDot {
   border-color: var(--orange);
   background: var(--orange);
-  box-shadow: 0 0 0 3px rgba(253, 186, 116, 0.15), 0 0 10px rgba(253, 186, 116, 0.42);
+  box-shadow:
+    0 0 0 3px rgba(253, 186, 116, 0.15),
+    0 0 10px rgba(253, 186, 116, 0.42);
 }
 
 .tlLabel {
-  font-size: 0.6rem;
+  font-size: 0.68rem;
   color: var(--text-muted);
   font-weight: 700;
   text-align: center;
@@ -187,6 +195,10 @@
 }
 
 .repeatBtn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
   font-size: 0.75rem;
   font-weight: 800;
   color: var(--purple-light);
@@ -194,12 +206,20 @@
   padding: 4px 10px;
   border: 1px solid var(--purple-line);
   border-radius: var(--radius-sm);
-  transition: color 180ms, background 180ms, border-color 180ms, box-shadow 180ms, transform 180ms, opacity 180ms;
+  transition:
+    color 180ms,
+    background 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    transform 180ms,
+    opacity 180ms;
 }
 
-.repeatBtn:hover {
-  border-color: var(--purple-primary);
-  background: var(--purple-soft);
+@media (hover: hover) and (pointer: fine) {
+  .repeatBtn:hover {
+    border-color: var(--purple-primary);
+    background: var(--purple-soft);
+  }
 }
 
 @media (max-width: 640px) {
@@ -243,18 +263,22 @@
 }
 
 .searchInput:focus {
-  outline: none;
   border-color: var(--purple-light);
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
 }
 
 .searchClear {
   position: absolute;
-  inset-inline-end: 8px;
+  inset-inline-end: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-8);
   background: var(--purple-soft);
   border: none;
@@ -278,6 +302,7 @@
 
 .filterBtn {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
@@ -291,13 +316,30 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  min-height: 40px;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, opacity 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
 }
 
-.filterBtn:hover {
-  border-color: var(--purple-light);
-  color: var(--purple-light);
+@media (hover: hover) and (pointer: fine) {
+  .filterBtn:hover {
+    border-color: var(--purple-light);
+    color: var(--purple-light);
+  }
+}
+
+.filterBtn:focus-visible,
+.searchClear:focus-visible,
+.biz:focus-visible,
+.repeatBtn:focus-visible,
+.similarLink:focus-visible,
+.emptyReset:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
 }
 
 .filterActive {
@@ -330,13 +372,44 @@
 .emptyFilter p {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-weight: 700;
 }
 
+.emptyFilter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.emptyHint {
+  color: var(--text-tertiary) !important;
+  font-size: 0.78rem !important;
+  line-height: 1.6;
+}
+
+.emptyReset {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid var(--purple-line);
+  border-radius: var(--radius-full);
+  background: var(--purple-soft);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
 .similarLink {
-  display: inline-block;
-  margin-top: 6px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 4px;
   font-size: 0.78rem;
   font-weight: 800;
   color: var(--purple-light);
@@ -368,20 +441,34 @@
     gap: 10px;
   }
   .repeatBtn {
-    min-height: 40px;
-    display: inline-flex;
-    align-items: center;
     padding: 0 14px;
   }
   .timeline {
+    justify-content: flex-start;
+    gap: 0;
     overflow-x: auto;
+    overscroll-behavior-inline: contain;
     scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
   }
   .timeline::-webkit-scrollbar {
     display: none;
   }
+  .tlStep {
+    flex: 0 0 56px;
+    scroll-snap-align: center;
+  }
+  .timeline::before {
+    inset-inline-start: 28px;
+    inset-inline-end: auto;
+    width: 280px;
+  }
   .tlLabel {
-    font-size: 0.6rem;
+    min-width: 0;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    white-space: nowrap;
   }
 }
 
@@ -432,7 +519,7 @@
 /* Buyer order tracking stays readable and touch-friendly on phones. */
 @media (max-width: 640px) {
   .tlLabel {
-    min-width: 54px;
+    min-width: 0;
     font-size: 0.7rem;
     line-height: 1.35;
   }
@@ -467,5 +554,26 @@
     min-height: 44px;
     flex: 0 0 auto;
     white-space: nowrap;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biz,
+  .tlDot,
+  .repeatBtn,
+  .filterBtn {
+    transition: none;
   }
 }

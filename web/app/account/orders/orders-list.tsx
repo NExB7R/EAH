@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { MapPinIcon, ClockIcon, SearchIcon, CloseIcon, StoreIcon } from '@/components/icons'
 import FeedbackForm from './feedback-form'
 import styles from './orders.module.css'
+import motionStyles from './orders-motion.module.css'
 import OrderAttachments from '@/components/order-attachments'
 import type { OrderAttachmentPreview } from '@/lib/types/order-attachments'
 
@@ -112,13 +113,17 @@ export default function OrdersList({ orders }: Props) {
 
   return (
     <>
-      <div className={styles.searchWrap}>
+      <div
+        className={styles.searchWrap + ' ' + motionStyles.searchScene}
+        data-eah-scene="customer-orders-search"
+      >
         <SearchIcon size={16} className={styles.searchIcon} />
         <input
           type="text"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="ابحث برقم الطلب أو اسم النشاط..."
+          aria-label="البحث برقم الطلب أو اسم النشاط"
           className={styles.searchInput}
           dir="rtl"
         />
@@ -127,20 +132,26 @@ export default function OrdersList({ orders }: Props) {
             type="button"
             onClick={() => setQ('')}
             className={styles.searchClear}
-            aria-label="مسح"
+            aria-label="مسح البحث"
           >
             <CloseIcon size={14} />
           </button>
         )}
       </div>
 
-      <div className={styles.filters}>
+      <div
+        className={styles.filters + ' ' + motionStyles.filtersScene}
+        data-eah-scene="customer-orders-filters"
+        role="group"
+        aria-label="تصفية الطلبات"
+      >
         {FILTERS.map((f) => (
           <button
             key={f.key}
             type="button"
             onClick={() => setFilter(f.key)}
             className={`${styles.filterBtn} ${filter === f.key ? styles.filterActive : ''}`}
+            aria-pressed={filter === f.key}
           >
             <span>{f.label}</span>
             <span className={styles.filterCount}>{counts[f.key]}</span>
@@ -148,12 +159,33 @@ export default function OrdersList({ orders }: Props) {
         ))}
       </div>
 
+      <p className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">
+        تم عرض {filtered.length} من {orders.length} طلب
+      </p>
+
       {filtered.length === 0 ? (
-        <div className={styles.emptyFilter}>
-          <p>مفيش طلبات في الفئة دي</p>
+        <div
+          className={styles.emptyFilter + ' ' + motionStyles.emptyScene}
+          data-eah-scene="customer-orders-empty"
+        >
+          <p>مفيش طلبات مطابقة للبحث أو التصفية الحالية</p>
+          <p className={styles.emptyHint}>غيّر الفلتر أو امسح البحث عشان تظهر بقية طلباتك.</p>
+          <button
+            type="button"
+            className={styles.emptyReset}
+            onClick={() => {
+              setFilter('all')
+              setQ('')
+            }}
+          >
+            عرض كل الطلبات
+          </button>
         </div>
       ) : (
-        <ul className={styles.list}>
+        <ul
+          className={styles.list + ' ' + motionStyles.orderQueueScene}
+          data-eah-scene="customer-orders-queue"
+        >
           {filtered.map((order) => {
             const meta: StatusMeta = STATUS_META[order.status] ??
               STATUS_META.sent ?? { label: order.status, tone: 'pending', step: 1 }
@@ -207,13 +239,16 @@ export default function OrdersList({ orders }: Props) {
                 )}
 
                 {!isCancelled && meta.step > 0 && (
-                  <div className={styles.timeline}>
+                  <div className={styles.timeline} role="list" aria-label="مراحل الطلب">
                     {STEPS.map((s) => {
                       const done = meta.step >= s.step
                       const active = meta.step === s.step
                       return (
                         <div
                           key={s.step}
+                          role="listitem"
+                          aria-current={active ? 'step' : undefined}
+                          aria-label={`${s.label} — ${active ? 'المرحلة الحالية' : done ? 'اكتملت' : 'لم تبدأ'}`}
                           className={`${styles.tlStep} ${done ? styles.tlDone : ''} ${active ? styles.tlActive : ''}`}
                         >
                           <span className={styles.tlDot} />
