@@ -5,7 +5,11 @@ import LegalPage, { type LegalSection } from '@/components/legal-page'
 export const metadata: Metadata = {
   title: 'الشروط والأحكام',
   description: 'شروط استخدام منصة EAH — للمستخدمين وأصحاب الأنشطة',
-  ...buildPublicPageSocialMetadata('/terms', 'الشروط والأحكام', 'شروط استخدام منصة EAH — للمستخدمين وأصحاب الأنشطة'),
+  ...buildPublicPageSocialMetadata(
+    '/terms',
+    'الشروط والأحكام',
+    'شروط استخدام منصة EAH — للمستخدمين وأصحاب الأنشطة',
+  ),
 }
 
 export const revalidate = 86400

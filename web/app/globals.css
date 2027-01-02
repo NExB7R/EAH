@@ -647,8 +647,8 @@ html:has(main[data-snap='true']) {
    ═══════════════════════════════════════════════════════════ */
 @media print {
   body {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: #fff !important;
+    color: #000 !important;
   }
 }
 

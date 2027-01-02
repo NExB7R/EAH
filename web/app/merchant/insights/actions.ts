@@ -96,11 +96,7 @@ export async function generateInsight(businessId: string, days = 30): Promise<Ac
   ])
 
   // 2. حلّل
-  const orderMetrics = await getOrderMetricsForBusiness(
-    businessId,
-    period.start,
-    period.end,
-  )
+  const orderMetrics = await getOrderMetricsForBusiness(businessId, period.start, period.end)
 
   const analysis = analyzeBusiness(metrics, comparison)
 

@@ -120,7 +120,8 @@ export function analyzeBusiness(
     weaknesses.push(`سرعة الرد بطيئة (${metrics.avgResponseTimeMin} دقيقة)`)
   if (metrics.mediaCount < 3)
     weaknesses.push(`صور قليلة (${metrics.mediaCount}) — أضف صورًا واضحة للمنتجات أو المكان.`)
-  if (!metrics.hasWhatsapp) weaknesses.push('استقبال الطلبات عبر واتساب غير مفعّل؛ أضف القناة لو مناسبة لطبيعة نشاطك.')
+  if (!metrics.hasWhatsapp)
+    weaknesses.push('استقبال الطلبات عبر واتساب غير مفعّل؛ أضف القناة لو مناسبة لطبيعة نشاطك.')
   if (metrics.uniqueVisitors < 5 && metrics.pageViews > 0)
     weaknesses.push('زيارات قليلة — انشر على السوشيال')
 
@@ -174,7 +175,8 @@ function generateSummary(score: number, metrics: BusinessMetrics, sc: number, wc
   if (metrics.pageViews === 0 && metrics.ordersTotal === 0 && metrics.reviewsTotal === 0) {
     return 'نشاطك جديد — ابدأ بنشر صور، تفعيل الواتساب، ودعوة المستخدمين للتفاعل.'
   }
-  if (score >= 85) return `أداءك ممتاز! عندك ${sc} نقاط قوة مقابل ${wc} نقطة محتاجة تحسين. حافظ على المستوى.`
+  if (score >= 85)
+    return `أداءك ممتاز! عندك ${sc} نقاط قوة مقابل ${wc} نقطة محتاجة تحسين. حافظ على المستوى.`
   if (score >= 70) return `أداءك جيد جداً. عندك ${sc} نقاط قوة، بس ${wc} محتاجة تحسين.`
   if (score >= 50) return `أداءك متوسط. محتاج تركّز على ${wc} نقاط أساسية.`
   return `نشاطك محتاج شغل. ${wc} نقاط محتاجة إصلاح. ابدأ من الأولويات.`
@@ -247,7 +249,8 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
         id: 'slow-response',
         severity: 'critical',
         title: `سرعة الرد بطيئة (${metrics.avgResponseTimeMin} دقيقة)`,
-        description: 'متوسط زمن الرد على الطلبات المسجلة أعلى من ساعة؛ راجع التنبيهات وسرعة المتابعة.',
+        description:
+          'متوسط زمن الرد على الطلبات المسجلة أعلى من ساعة؛ راجع التنبيهات وسرعة المتابعة.',
         action: 'فعّل إشعارات فورية',
       })
     } else if (metrics.avgResponseTimeMin <= 15) {
@@ -336,12 +339,7 @@ function generateInsights(metrics: BusinessMetrics, comparison: ComparisonData |
 
 function calculateTrends(metrics: BusinessMetrics): AnalysisResult['trends'] {
   function totalTrend(current: number, previous: number): 'up' | 'down' | 'flat' {
-    if (
-      !Number.isFinite(current) ||
-      !Number.isFinite(previous) ||
-      current < 0 ||
-      previous <= 0
-    ) {
+    if (!Number.isFinite(current) || !Number.isFinite(previous) || current < 0 || previous <= 0) {
       return 'flat'
     }
 

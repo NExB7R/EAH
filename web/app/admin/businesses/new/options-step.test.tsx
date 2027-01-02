@@ -59,14 +59,7 @@ describe('admin activity owner selection', () => {
 
   it('offers eligible existing accounts only when the runtime allows owner linking', () => {
     const update = vi.fn()
-    render(
-      <OptionsStep
-        data={data}
-        owners={owners}
-        ownerLinkAvailable
-        update={update}
-      />,
-    )
+    render(<OptionsStep data={data} owners={owners} ownerLinkAvailable update={update} />)
 
     const picker = screen.getByRole('combobox', { name: /حساب صاحب النشاط/ })
     expect(picker).toBeEnabled()

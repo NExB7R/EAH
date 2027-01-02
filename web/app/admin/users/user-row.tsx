@@ -187,7 +187,7 @@ export default function UserRow({
               <span>حظر</span>
             </button>
           )}
-  
+
           <button
             type="button"
             onClick={() => setModal('role')}
@@ -197,7 +197,7 @@ export default function UserRow({
             <UserIcon size={14} />
             <span>تغيير الدور</span>
           </button>
-  
+
           <button
             type="button"
             onClick={() => setModal('trust')}
@@ -207,7 +207,7 @@ export default function UserRow({
             <StarIcon size={14} />
             <span>تعديل الثقة</span>
           </button>
-  
+
           <button
             type="button"
             onClick={handlePremium}

@@ -237,9 +237,7 @@ export default async function AuditSection({ q: qRaw, action, actor }: Props) {
           Icon={q || actionFilter || actorFilter ? AlertIcon : FileTextIcon}
           title={logs.length === 0 ? 'مفيش عمليات لسه' : 'مفيش نتائج للفلتر'}
           description={
-            logs.length === 0
-              ? 'أي عملية إدارية هتتسجل هنا تلقائياً'
-              : 'جرّب فلتر تاني أو امسح البحث'
+            logs.length === 0 ? 'أي عملية إدارية هتتسجل هنا تلقائياً' : 'جرّب فلتر تاني أو امسح البحث'
           }
         />
       ) : (

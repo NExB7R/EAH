@@ -53,9 +53,7 @@ export default function ReviewStep({
   ownerLinkAvailable,
   goTo,
 }: Props) {
-  const owner = ownerLinkAvailable
-    ? owners.find((o) => o.id === data.owner_user_id)
-    : undefined
+  const owner = ownerLinkAvailable ? owners.find((o) => o.id === data.owner_user_id) : undefined
   const needsTypeApproval =
     data.business_type === 'misc' && data.custom_business_type.trim().length > 0
   const hasWhatsAppContact = data.contacts.some(
@@ -84,7 +82,8 @@ export default function ReviewStep({
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>مراجعة نهائية</h2>
         <p className={styles.cardHint}>
-          راجع البيانات — الحفظ هنا لا ينشر النشاط. سيظل مسودة حتى تستكمل الصور وساعات العمل وتؤكد النشر.
+          راجع البيانات — الحفظ هنا لا ينشر النشاط. سيظل مسودة حتى تستكمل الصور وساعات العمل وتؤكد
+          النشر.
         </p>
       </div>
 
@@ -119,7 +118,7 @@ export default function ReviewStep({
             ownerLoadError
               ? 'تعذر تحميل حسابات الربط'
               : ownerLinkAvailable
-                ? owner?.display_name ?? null
+                ? (owner?.display_name ?? null)
                 : 'ربط حساب صاحب النشاط متوقف مؤقتًا'
           }
           empty={!owner && ownerLinkAvailable && !ownerLoadError}
@@ -146,11 +145,7 @@ export default function ReviewStep({
         />
         <Item
           label="واتساب للتواصل المباشر"
-          value={
-            hasWhatsAppContact
-              ? 'رقم صالح متاح للتواصل'
-              : 'لم يُضف رقم واتساب'
-          }
+          value={hasWhatsAppContact ? 'رقم صالح متاح للتواصل' : 'لم يُضف رقم واتساب'}
           step={2}
           goTo={goTo}
         />

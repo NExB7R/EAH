@@ -94,7 +94,8 @@ export async function bulkBanUsers(ids: string[], days: number, reason: string):
 
   if (error) return { ok: false, error: 'تعذر حفظ الحظر الجماعي — لم يتم تأكيد أي تغيير' }
   const affectedIds = (updated ?? []).map((item) => item.id)
-  if (affectedIds.length === 0) return { ok: false, error: 'لم يتغير أي سجل — حدّث القائمة وحاول تاني' }
+  if (affectedIds.length === 0)
+    return { ok: false, error: 'لم يتغير أي سجل — حدّث القائمة وحاول تاني' }
 
   await logAudit(prepared.admin, {
     actorUserId: ctx.userId,
@@ -131,7 +132,8 @@ export async function bulkUnbanUsers(ids: string[]): Promise<Result> {
 
   if (error) return { ok: false, error: 'تعذر حفظ فك الحظر الجماعي — لم يتم تأكيد أي تغيير' }
   const affectedIds = (updated ?? []).map((item) => item.id)
-  if (affectedIds.length === 0) return { ok: false, error: 'لم يتغير أي سجل — حدّث القائمة وحاول تاني' }
+  if (affectedIds.length === 0)
+    return { ok: false, error: 'لم يتغير أي سجل — حدّث القائمة وحاول تاني' }
 
   await logAudit(prepared.admin, {
     actorUserId: ctx.userId,
@@ -191,7 +193,8 @@ export async function bulkChangeRole(ids: string[], role: string): Promise<Resul
     if (ownedBusinesses?.length) {
       return {
         ok: false,
-        error: 'لا يمكن تغيير دور صاحب النشاط المرتبط بنشاط. انقل ملكية النشاط أو أزل ارتباطه أولًا.',
+        error:
+          'لا يمكن تغيير دور صاحب النشاط المرتبط بنشاط. انقل ملكية النشاط أو أزل ارتباطه أولًا.',
       }
     }
   }

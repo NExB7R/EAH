@@ -104,7 +104,8 @@ export async function enableOrders(
   if (!hasOrderContact) {
     return {
       ok: false,
-      error: 'ضيف رقم هاتف أو واتساب للنشاط نفسه قبل تفعيل استقبال الطلبات. رقم صاحب النشاط الشخصي مش مطلوب.',
+      error:
+        'ضيف رقم هاتف أو واتساب للنشاط نفسه قبل تفعيل استقبال الطلبات. رقم صاحب النشاط الشخصي مش مطلوب.',
     }
   }
   const { error: updErr } = await adminDb.from('merchant_order_settings').upsert(
@@ -323,7 +324,10 @@ export async function disableOrders(businessId: string): Promise<Result> {
       entityId: businessId,
       metadata: { error: updErr.message },
     })
-    return { ok: false, error: 'زر الطلب اتوقف عن الظهور، لكن تعذر حفظ إعداد الاستلام. راجع الإعدادات وحاول تاني.' }
+    return {
+      ok: false,
+      error: 'زر الطلب اتوقف عن الظهور، لكن تعذر حفظ إعداد الاستلام. راجع الإعدادات وحاول تاني.',
+    }
   }
 
   // Notify merchant with summary

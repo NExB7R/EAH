@@ -38,7 +38,10 @@ export async function requireMerchantBusiness() {
       return { ok: false as const, error: 'تعذر التحقق من دور الحساب' }
     }
     if (businessResult.error) {
-      console.error('[requireMerchantBusiness] ownership lookup failed:', businessResult.error.message)
+      console.error(
+        '[requireMerchantBusiness] ownership lookup failed:',
+        businessResult.error.message,
+      )
       return { ok: false as const, error: 'تعذر التحقق من النشاط المرتبط بحسابك' }
     }
     if (roleResult.data?.role !== 'merchant') {

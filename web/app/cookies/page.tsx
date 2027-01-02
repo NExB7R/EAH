@@ -5,7 +5,11 @@ import LegalPage, { type LegalSection } from '@/components/legal-page'
 export const metadata: Metadata = {
   title: 'سياسة الكوكيز',
   description: 'تفاصيل ملفات الجلسة والتحليلات والتخزين المحلي في منصة EAH.',
-  ...buildPublicPageSocialMetadata('/cookies', 'سياسة الكوكيز', 'تفاصيل ملفات الجلسة والتحليلات والتخزين المحلي في منصة EAH.'),
+  ...buildPublicPageSocialMetadata(
+    '/cookies',
+    'سياسة الكوكيز',
+    'تفاصيل ملفات الجلسة والتحليلات والتخزين المحلي في منصة EAH.',
+  ),
 }
 
 export const revalidate = 86400
@@ -60,10 +64,11 @@ const SECTIONS: LegalSection[] = [
   },
   {
     title: 'التغييرات',
-    body: ['لو أضفنا تقنية تخزين أو تحليلات جديدة، هنراجع السياسة ونوضح الغرض والبيانات التي تعالجها قبل الإطلاق أو التفعيل.'],
+    body: [
+      'لو أضفنا تقنية تخزين أو تحليلات جديدة، هنراجع السياسة ونوضح الغرض والبيانات التي تعالجها قبل الإطلاق أو التفعيل.',
+    ],
   },
 ]
-
 
 export default function CookiesPage() {
   return (

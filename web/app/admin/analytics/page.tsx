@@ -37,16 +37,7 @@ export default async function AdminAnalyticsPage({
   const params = await searchParams
   const days = Math.min(90, Math.max(1, parseInt(params.days ?? '30', 10) || 30))
 
-  const [
-    summary,
-    daily,
-    delta,
-    topPages,
-    topBiz,
-    referrers,
-    devices,
-    growth,
-  ] = await Promise.all([
+  const [summary, daily, delta, topPages, topBiz, referrers, devices, growth] = await Promise.all([
     getAnalyticsSummary(),
     getDailyViews(days),
     getPeriodDelta(days),
@@ -91,9 +82,7 @@ export default async function AdminAnalyticsPage({
           />
           <GrowthMetric
             label="نسبة نشر الأنشطة الجديدة"
-            value={
-              growth.supply.publishedShare === null ? '—' : `${growth.supply.publishedShare}%`
-            }
+            value={growth.supply.publishedShare === null ? '—' : `${growth.supply.publishedShare}%`}
             hint={`${fmt(growth.supply.newPublishedBusinesses)} من ${fmt(growth.supply.newBusinesses)} نشاطًا جديدًا منشور حاليًا`}
             tone="gold"
           />
@@ -149,16 +138,20 @@ export default async function AdminAnalyticsPage({
 
         <div className={styles.growthNotes}>
           <p className={styles.growthNote}>
-            <strong>قياس الزيارات:</strong> تتبع مشاهدات صفحات الأنشطة غير موصول بعد بمصدر أحداث موثوق؛ لن نعرض صفرًا مضللًا أو نحسب معدل تحويل الزيارة إلى تواصل قبل توصيله.
+            <strong>قياس الزيارات:</strong> تتبع مشاهدات صفحات الأنشطة غير موصول بعد بمصدر أحداث
+            موثوق؛ لن نعرض صفرًا مضللًا أو نحسب معدل تحويل الزيارة إلى تواصل قبل توصيله.
           </p>
           <p className={styles.growthNote}>
-            <strong>الإعلانات:</strong> عرض الإعلانات الحالي لا يثبت مرات الظهور أو النقرات؛ دورة الحملات والقياس الآمن ما زالت غير مكتملة.
+            <strong>الإعلانات:</strong> عرض الإعلانات الحالي لا يثبت مرات الظهور أو النقرات؛ دورة
+            الحملات والقياس الآمن ما زالت غير مكتملة.
           </p>
           <p className={styles.growthNote}>
-            <strong>الإيراد:</strong> لا يوجد تحصيل إلكتروني/سجل مدفوعات موصول. موافقة الأدمن على الباقة ليست رقم إيراد، لذلك لن نحسب قيمة مالية غير مثبتة.
+            <strong>الإيراد:</strong> لا يوجد تحصيل إلكتروني/سجل مدفوعات موصول. موافقة الأدمن على
+            الباقة ليست رقم إيراد، لذلك لن نحسب قيمة مالية غير مثبتة.
           </p>
           <p className={styles.growthNote}>
-            <strong>تسجيل الحسابات:</strong> لا نعرض أعداد حسابات أصحاب الأنشطة والمستخدمين حاليًا؛ لا توجد علامة موثوقة تفصل هويات QA عن الحسابات الحقيقية في مصدر الأدوار.
+            <strong>تسجيل الحسابات:</strong> لا نعرض أعداد حسابات أصحاب الأنشطة والمستخدمين حاليًا؛
+            لا توجد علامة موثوقة تفصل هويات QA عن الحسابات الحقيقية في مصدر الأدوار.
           </p>
         </div>
       </section>
@@ -354,11 +347,7 @@ type GrowthMetricProps = {
 
 function GrowthMetric({ label, value, hint, tone = 'purple' }: GrowthMetricProps) {
   const toneClass =
-    tone === 'gold'
-      ? styles.growthValueGold
-      : tone === 'teal'
-        ? styles.growthValueTeal
-        : ''
+    tone === 'gold' ? styles.growthValueGold : tone === 'teal' ? styles.growthValueTeal : ''
 
   return (
     <article className={styles.growthCard}>
