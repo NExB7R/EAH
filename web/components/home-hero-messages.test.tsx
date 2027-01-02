@@ -58,6 +58,36 @@ describe('HomeHeroMessages', () => {
     ).toBeInTheDocument()
   })
 
+  it('keeps manual navigation available when reduced motion is preferred', () => {
+    const originalDescriptor = Object.getOwnPropertyDescriptor(window, 'matchMedia')
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockReturnValue({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    })
+
+    try {
+      render(<HomeHeroMessages />)
+
+      expect(screen.queryByRole('button', { name: 'تشغيل الحكاية' })).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
+      expect(
+        screen.getByRole('heading', {
+          name: 'مش لازم تعرف اسم المكان... اكتب أو قوله بصوتك.',
+        }),
+      ).toBeInTheDocument()
+    } finally {
+      if (originalDescriptor) {
+        Object.defineProperty(window, 'matchMedia', originalDescriptor)
+      } else {
+        Reflect.deleteProperty(window, 'matchMedia')
+      }
+    }
+  })
+
   it('introduces Egyptian Arabic text and voice discovery as the second chapter', () => {
     render(<HomeHeroMessages />)
 
