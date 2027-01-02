@@ -15,12 +15,15 @@ type Props = {
 }
 
 const ROLES = [
-  { value: 'customer', label: 'المشتري' },
-  { value: 'merchant', label: 'البايع' },
+  { value: 'customer', label: 'المستخدم' },
+  { value: 'merchant', label: 'صاحب النشاط' },
 ]
 
 function getRoleLabel(role: string): string {
-  return ROLES.find((item) => item.value === role)?.label ?? (role === 'super_admin' ? 'الأدمن' : 'غير محدد')
+  return (
+    ROLES.find((item) => item.value === role)?.label ??
+    (role === 'super_admin' ? 'الإدارة' : 'غير محدد')
+  )
 }
 
 type Modal = 'ban' | 'role' | 'trust' | null

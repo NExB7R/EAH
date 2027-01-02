@@ -18,9 +18,9 @@ type Props = {
 
 const TABS: { key: UserFilter; label: string }[] = [
   { key: 'all', label: 'الكل' },
-  { key: 'customers', label: 'المشترين' },
-  { key: 'merchants', label: 'البايعين' },
-  { key: 'admins', label: 'الأدمن' },
+  { key: 'customers', label: 'المستخدمون' },
+  { key: 'merchants', label: 'أصحاب الأنشطة' },
+  { key: 'admins', label: 'الإدارة' },
   { key: 'premium', label: 'مميز' },
   { key: 'banned', label: 'محظورين' },
 ]
@@ -78,8 +78,7 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
 
   if (filter === 'customers') users = users.filter((u) => !u.role || u.role === 'customer')
   else if (filter === 'merchants') users = users.filter((u) => u.role === 'merchant')
-  else if (filter === 'admins')
-    users = users.filter((u) => u.role === 'super_admin')
+  else if (filter === 'admins') users = users.filter((u) => u.role === 'super_admin')
   else if (filter === 'premium') users = users.filter((u) => u.is_premium)
   else if (filter === 'banned')
     users = users.filter((u) => u.banned_until && new Date(u.banned_until) > now)
@@ -137,7 +136,10 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
     ]),
   )
   const businessOwners = new Map(
-    (ownedBusinesses ?? []).map((business) => [business.id as string, business.owner_profile_id as string]),
+    (ownedBusinesses ?? []).map((business) => [
+      business.id as string,
+      business.owner_profile_id as string,
+    ]),
   )
   const businessIds = Array.from(businessOwners.keys())
   const activeSubscriptions = businessIds.length
@@ -197,8 +199,10 @@ async function getUsers(filter: UserFilter, q: string): Promise<AdminUser[]> {
     plan: { price_egp?: string | number | null } | null
   }>
   for (const subscription of subscriptions) {
-    if (isActiveRange(subscription.starts_at, subscription.expires_at) &&
-        Number(subscription.plan?.price_egp ?? 0) > 0) {
+    if (
+      isActiveRange(subscription.starts_at, subscription.expires_at) &&
+      Number(subscription.plan?.price_egp ?? 0) > 0
+    ) {
       const ownerId = businessOwners.get(subscription.business_id)
       if (ownerId) paidUserIds.add(ownerId)
     }
@@ -225,7 +229,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
 
   return (
     <div>
-      <AccountPageHeader title="المستخدمين" description={`${users.length} مستخدم`} />
+      <AccountPageHeader title="المستخدمون" description={`${users.length} مستخدم`} />
 
       {/* Tabs */}
       <nav className={styles.tabs} aria-label="تصفية المستخدمين">

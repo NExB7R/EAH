@@ -55,11 +55,11 @@ describe('AdsManager action reliability and URL safety', () => {
 
     render(<AdsManager ads={[{ ...ad, status: 'pending' }]} />)
     fireEvent.click(screen.getByRole('button', { name: 'رفض مع توضيح السبب' }))
-    fireEvent.change(screen.getByLabelText('سبب الرفض (سيظهر للبايع)'), {
+    fireEvent.change(screen.getByLabelText('سبب الرفض (سيظهر لصاحب النشاط)'), {
       target: { value: 'يرجى تعديل الصورة وإعادة الإرسال.' },
     })
 
-    const textarea = screen.getByLabelText('سبب الرفض (سيظهر للبايع)')
+    const textarea = screen.getByLabelText('سبب الرفض (سيظهر لصاحب النشاط)')
     const form = textarea.closest('form')
     if (!form) throw new Error('The rejection form was not rendered.')
     fireEvent.submit(form)
@@ -67,7 +67,7 @@ describe('AdsManager action reliability and URL safety', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'تعذر الاتصال بالخادم؛ لم يتم تأكيد رفض الإعلان.',
     )
-    expect(screen.getByLabelText('سبب الرفض (سيظهر للبايع)')).toBeInTheDocument()
+    expect(screen.getByLabelText('سبب الرفض (سيظهر لصاحب النشاط)')).toBeInTheDocument()
   })
 
   it('does not expose unsafe persisted creative URLs as clickable links', () => {

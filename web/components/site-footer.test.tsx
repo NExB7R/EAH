@@ -7,7 +7,6 @@ const { getPublicContactSettingsMock } = vi.hoisted(() => ({
   getPublicContactSettingsMock: vi.fn(),
 }))
 
-
 vi.mock('next/link', () => ({
   default: ({
     href,
@@ -47,15 +46,16 @@ describe('SiteFooter mobile navigation', () => {
     render(await SiteFooter())
 
     const mobileNav = screen.getByRole('navigation', { name: 'روابط المنصة' })
-    const buyerTitle = within(mobileNav).getByText('للمشتري')
+    const buyerTitle = within(mobileNav).getByText('للمستخدمين')
     const buyerGroup = buyerTitle.closest('details')
 
     expect(buyerGroup).not.toBeNull()
     expect(buyerGroup).not.toHaveAttribute('open')
     fireEvent.click(buyerTitle)
     expect(buyerGroup).toHaveAttribute('open')
-    expect(within(buyerGroup as HTMLElement).getByRole('link', { name: 'استكشف الأنشطة' }))
-      .toHaveAttribute('href', '/explore')
+    expect(
+      within(buyerGroup as HTMLElement).getByRole('link', { name: 'استكشف الأنشطة' }),
+    ).toHaveAttribute('href', '/explore')
   })
 
   it('shows unconfigured channels as disabled placeholders when public contacts are enabled', async () => {

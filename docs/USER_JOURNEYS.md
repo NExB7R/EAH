@@ -39,7 +39,7 @@
 
 ---
 
-## 2. رحلة العميل (Customer — داخل التطبيق)
+## 2. رحلة المستخدم (Customer — داخل التطبيق)
 
 **الهدف:** يطلب من نشاط، يتابع، يقيّم.
 
@@ -54,7 +54,7 @@
    - **يفحص `isInAppOrderOperational`** — النشاط منشور + عنده `accepts_online_orders`
    - **يرفض QA fixture slugs** (`isQaFixtureBusinessSlug`)
    - ينشئ `order_requests` مع `customer_profile_id = auth.uid()`
-   - إشعار للتاجر (`createNotification`)
+   - إشعار لصاحب النشاط (`createNotification`)
 5. يتابع في `/account/orders`
 6. بعد التسليم → `/businesses/[slug]?review=1` → تقييم
 
@@ -70,8 +70,8 @@
 
 ### Success Criteria
 - ✅ كل طلب مربوط بـ `customer_profile_id` (لا guest orders — EAH-005)
-- ✅ التاجر يستلم إشعار في ≤ 5s
-- ✅ العميل يشوف الطلب في `/account/orders`
+- ✅ صاحب النشاط يستلم إشعار في ≤ 5s
+- ✅ المستخدم يشوف الطلب في `/account/orders`
 
 ### الملفات
 - `web/app/businesses/[slug]/order-actions.ts` — Server Action
@@ -204,7 +204,7 @@
 | الرحلة | الحالة | ملاحظات |
 |---|---|---|
 | زائر | ✅ مبني | يستخدم QA preview للاختبار |
-| عميل | ✅ مبني | RLS `order_requests_customer_insert` مغلق (EAH-005) |
+| مستخدم | ✅ مبني | RLS `order_requests_customer_insert` مغلق (EAH-005) |
 | معلن | ✅ مبني | RLS `ads_insert` مغلق (EAH-003) |
 | صاحب نشاط | ✅ مبني | 13 route |
 | أدمن | ✅ مبني | 17 route + APIs |

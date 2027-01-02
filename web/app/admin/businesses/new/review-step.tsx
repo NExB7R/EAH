@@ -53,9 +53,7 @@ export default function ReviewStep({
   ownerLinkAvailable,
   goTo,
 }: Props) {
-  const owner = ownerLinkAvailable
-    ? owners.find((o) => o.id === data.owner_user_id)
-    : undefined
+  const owner = ownerLinkAvailable ? owners.find((o) => o.id === data.owner_user_id) : undefined
   const needsTypeApproval =
     data.business_type === 'misc' && data.custom_business_type.trim().length > 0
   const hasWhatsAppContact = data.contacts.some(
@@ -68,15 +66,15 @@ export default function ReviewStep({
   const draftSummary = ownerLoadError
     ? 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط؛ تعذر التحقق من حسابات الربط، ويمكن إعادة المحاولة قبل ربط أي حساب.'
     : !ownerLinkAvailable
-      ? 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. ربط البايع متوقف مؤقتًا لحماية دورة الاشتراكات، ويمكن استكماله بعد إتاحة المسار الآمن.'
+      ? 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. ربط حساب صاحب النشاط متوقف مؤقتًا لحماية دورة الاشتراكات، ويمكن استكماله بعد إتاحة المسار الآمن.'
       : needsTypeApproval
         ? `هيتحفظ كمسودة غير منشورة في فئة «أخرى» لحد اعتماد النوع المخصص. ${
             owner
-              ? 'حساب البايع المختار هيرتبط بالنشاط.'
+              ? 'حساب صاحب النشاط هيرتبط بالنشاط.'
               : 'مش مطلوب ربط مالك الآن؛ تقدر تختاره لاحقًا من الإدارة.'
           }`
         : owner
-          ? 'هيتحفظ كمسودة غير منشورة ويرتبط بحساب البايع المختار. استكمل الصور وساعات العمل ثم راجع النشر.'
+          ? 'هيتحفظ كمسودة غير منشورة ويرتبط بحساب صاحب النشاط. استكمل الصور وساعات العمل ثم راجع النشر.'
           : 'هيتحفظ كمسودة غير منشورة بدون مالك مرتبط. رقم التواصل هو رقم النشاط، وتقدر تربط مستخدمًا موجودًا لاحقًا من الإدارة.'
 
   return (
@@ -84,7 +82,8 @@ export default function ReviewStep({
       <div className={styles.cardHead}>
         <h2 className={styles.cardTitle}>مراجعة نهائية</h2>
         <p className={styles.cardHint}>
-          راجع البيانات — الحفظ هنا لا ينشر النشاط. سيظل مسودة حتى تستكمل الصور وساعات العمل وتؤكد النشر.
+          راجع البيانات — الحفظ هنا لا ينشر النشاط. سيظل مسودة حتى تستكمل الصور وساعات العمل وتؤكد
+          النشر.
         </p>
       </div>
 
@@ -114,13 +113,13 @@ export default function ReviewStep({
           goTo={goTo}
         />
         <Item
-          label="حساب البايع"
+          label="حساب صاحب النشاط"
           value={
             ownerLoadError
               ? 'تعذر تحميل حسابات الربط'
               : ownerLinkAvailable
-                ? owner?.display_name ?? null
-                : 'ربط البايع متوقف مؤقتًا'
+                ? (owner?.display_name ?? null)
+                : 'ربط حساب صاحب النشاط متوقف مؤقتًا'
           }
           empty={!owner && ownerLinkAvailable && !ownerLoadError}
           step={2}
@@ -133,12 +132,12 @@ export default function ReviewStep({
           value={
             onlineOrdersEnabled
               ? ownerLoadError
-                ? 'تم تحديدها مبدئيًا — يلزم التحقق من حساب البايع قبل تشغيل الطلبات'
+                ? 'تم تحديدها مبدئيًا — يلزم التحقق من حساب صاحب النشاط قبل تشغيل الطلبات'
                 : !ownerLinkAvailable
-                  ? 'تم تحديدها مبدئيًا — يلزم تفعيل ربط البايع قبل تشغيل الطلبات'
+                  ? 'تم تحديدها مبدئيًا — يلزم تفعيل ربط حساب صاحب النشاط قبل تشغيل الطلبات'
                   : owner
                     ? 'تم تحديدها — التفعيل النهائي من إعدادات الطلبات'
-                    : 'تم تحديدها — يلزم ربط بايع وإكمال إعدادات الطلبات'
+                    : 'تم تحديدها — يلزم ربط حساب صاحب النشاط وإكمال إعدادات الطلبات'
               : 'غير مفعّلة'
           }
           step={2}
@@ -146,11 +145,7 @@ export default function ReviewStep({
         />
         <Item
           label="واتساب للتواصل المباشر"
-          value={
-            hasWhatsAppContact
-              ? 'رقم صالح متاح للتواصل'
-              : 'لم يُضف رقم واتساب'
-          }
+          value={hasWhatsAppContact ? 'رقم صالح متاح للتواصل' : 'لم يُضف رقم واتساب'}
           step={2}
           goTo={goTo}
         />

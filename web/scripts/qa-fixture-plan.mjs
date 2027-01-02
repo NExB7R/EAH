@@ -1,6 +1,5 @@
 import { buildFixtureSlug } from './qa-fixture-policy.mjs'
 
-
 export function buildQaAuthIdentity(phone) {
   if (typeof phone !== 'string' || !/^01[0125][0-9]{8}$/.test(phone)) {
     throw new Error('QA login phone must be a valid-format Egyptian mobile number.')
@@ -32,7 +31,9 @@ export function getAnonymousBusinessReadGuardReason(result) {
   if (result.error) {
     const isExpectedPermissionDenied =
       result.error.code === '42501' &&
-      /permission denied for (?:table|relation) businesses/i.test(String(result.error.message ?? ''))
+      /permission denied for (?:table|relation) businesses/i.test(
+        String(result.error.message ?? ''),
+      )
     return isExpectedPermissionDenied ? null : 'read_failed'
   }
   if (result.data) return 'qa_business_visible'
@@ -58,9 +59,12 @@ export function getTrialPlanSkipReason(plan) {
   if (!plan) return 'plan_missing'
   if (plan.code !== 'featured_monthly') return 'wrong_plan'
   if (plan.is_active !== true) return 'plan_inactive'
-  if (!Number.isFinite(Number(plan.price_egp)) || Number(plan.price_egp) <= 0) return 'plan_not_paid'
-  if (!Number.isInteger(plan.trial_days) || plan.trial_days < 1 || plan.trial_days > 365) return 'invalid_trial_duration'
-  if (!Array.isArray(plan.features) || !plan.features.includes('offers_gallery')) return 'offers_feature_missing'
+  if (!Number.isFinite(Number(plan.price_egp)) || Number(plan.price_egp) <= 0)
+    return 'plan_not_paid'
+  if (!Number.isInteger(plan.trial_days) || plan.trial_days < 1 || plan.trial_days > 365)
+    return 'invalid_trial_duration'
+  if (!Array.isArray(plan.features) || !plan.features.includes('offers_gallery'))
+    return 'offers_feature_missing'
   return null
 }
 
@@ -73,7 +77,11 @@ export function parseTrialRpcResult(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return { ok: false, reason: 'invalid_response' }
   }
-  if (value.ok !== true || typeof value.subscription_id !== 'string' || !value.subscription_id.trim()) {
+  if (
+    value.ok !== true ||
+    typeof value.subscription_id !== 'string' ||
+    !value.subscription_id.trim()
+  ) {
     return { ok: false, reason: 'rpc_rejected' }
   }
   return {
@@ -85,16 +93,60 @@ export function parseTrialRpcResult(value) {
 }
 
 export const QA_ACCOUNT_DEFINITIONS = Object.freeze([
-  { key: 'customer', role: 'customer', name: 'مشتري اختبار EAH' },
-  { key: 'merchant_owner', role: 'merchant', name: 'بايع اختبار EAH — مالك' },
-  { key: 'merchant_outsider', role: 'merchant', name: 'بايع اختبار EAH — غير مالك' },
+  { key: 'customer', role: 'customer', name: 'مستخدم اختبار EAH' },
+  { key: 'merchant_owner', role: 'merchant', name: 'صاحب نشاط اختبار EAH — مالك' },
+  { key: 'merchant_outsider', role: 'merchant', name: 'صاحب نشاط اختبار EAH — غير مالك' },
 ])
 
 export const QA_BUSINESS_DEFINITIONS = Object.freeze([
-  { key: 'admin-ownerless-draft', suffix: 'admin-ownerless-draft', name: 'نشاط أدمن تجريبي — مسودة بلا مالك', businessType: 'misc', ownerKey: null, published: false, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
-  { key: 'admin-ownerless-public', suffix: 'admin-ownerless-public', name: 'نشاط أدمن تجريبي — منشور بلا مالك', businessType: 'misc', ownerKey: null, published: true, isOpen: true, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
-  { key: 'merchant-owner-public', suffix: 'merchant-owner-public', name: 'نشاط بايع تجريبي — مالك', businessType: 'restaurant', ownerKey: 'merchant_owner', published: true, isOpen: true, acceptsOrders: true, whatsapp: '+12025550101', ordersEnabled: true },
-  { key: 'merchant-outsider-public', suffix: 'merchant-outsider-public', name: 'نشاط بايع تجريبي — حساب آخر', businessType: 'pharmacy', ownerKey: 'merchant_outsider', published: true, isOpen: false, acceptsOrders: false, whatsapp: null, ordersEnabled: false },
+  {
+    key: 'admin-ownerless-draft',
+    suffix: 'admin-ownerless-draft',
+    name: 'نشاط أدمن تجريبي — مسودة بلا مالك',
+    businessType: 'misc',
+    ownerKey: null,
+    published: false,
+    isOpen: true,
+    acceptsOrders: false,
+    whatsapp: null,
+    ordersEnabled: false,
+  },
+  {
+    key: 'admin-ownerless-public',
+    suffix: 'admin-ownerless-public',
+    name: 'نشاط أدمن تجريبي — منشور بلا مالك',
+    businessType: 'misc',
+    ownerKey: null,
+    published: true,
+    isOpen: true,
+    acceptsOrders: false,
+    whatsapp: null,
+    ordersEnabled: false,
+  },
+  {
+    key: 'merchant-owner-public',
+    suffix: 'merchant-owner-public',
+    name: 'نشاط تجريبي لصاحب النشاط — مالك',
+    businessType: 'restaurant',
+    ownerKey: 'merchant_owner',
+    published: true,
+    isOpen: true,
+    acceptsOrders: true,
+    whatsapp: '+12025550101',
+    ordersEnabled: true,
+  },
+  {
+    key: 'merchant-outsider-public',
+    suffix: 'merchant-outsider-public',
+    name: 'نشاط تجريبي لصاحب النشاط — حساب آخر',
+    businessType: 'pharmacy',
+    ownerKey: 'merchant_outsider',
+    published: true,
+    isOpen: false,
+    acceptsOrders: false,
+    whatsapp: null,
+    ordersEnabled: false,
+  },
 ])
 
 export function buildQaFixturePlan(batchCode, accountIds) {
@@ -267,7 +319,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       businessKey: 'merchant-owner-public',
       customerKey: 'customer',
       orderCode: 'E2E-' + batchCode.toUpperCase() + '-01',
-      customerName: 'مشتري اختبار EAH',
+      customerName: 'مستخدم اختبار EAH',
       customerPhone: '+12025550102',
       customerArea: 'شبين القناطر',
       customerAddress: 'عنوان اختباري — لا تتعامل معه',
@@ -293,7 +345,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       businessKey: 'merchant-owner-public',
       authorKey: 'merchant_owner',
       parentKey: 'comment-root',
-      content: 'رد تجريبي من البايع لاختبار الرد على تعليق المشتري.',
+      content: 'رد تجريبي من صاحب النشاط لاختبار الرد على تعليق المستخدم.',
     },
   ]
 
@@ -307,11 +359,46 @@ export function buildQaFixturePlan(batchCode, accountIds) {
   ]
 
   const media = [
-    { key: 'media-owner-logo', businessKey: 'merchant-owner-public', mediaType: 'logo', storagePath: '/qa/eah-qa-restaurant.svg', altText: 'شعار تجريبي — نشاط مطعم', sortOrder: 0 },
-    { key: 'media-owner-cover', businessKey: 'merchant-owner-public', mediaType: 'cover', storagePath: '/qa/eah-qa-delivery.svg', altText: 'غلاف تجريبي — نشاط مطعم', sortOrder: 0 },
-    { key: 'media-owner-gallery', businessKey: 'merchant-owner-public', mediaType: 'gallery', storagePath: '/qa/eah-qa-misc.svg', altText: 'صورة معرض تجريبية', sortOrder: 1 },
-    { key: 'media-owner-menu', businessKey: 'merchant-owner-public', mediaType: 'menu', storagePath: '/qa/eah-qa-menu.svg', altText: 'قائمة تجريبية — ليست قائمة بيع حقيقية', sortOrder: 1 },
-    { key: 'media-outsider-logo', businessKey: 'merchant-outsider-public', mediaType: 'logo', storagePath: '/qa/eah-qa-pharmacy.svg', altText: 'شعار تجريبي — نشاط صيدلية', sortOrder: 0 },
+    {
+      key: 'media-owner-logo',
+      businessKey: 'merchant-owner-public',
+      mediaType: 'logo',
+      storagePath: '/qa/eah-qa-restaurant.svg',
+      altText: 'شعار تجريبي — نشاط مطعم',
+      sortOrder: 0,
+    },
+    {
+      key: 'media-owner-cover',
+      businessKey: 'merchant-owner-public',
+      mediaType: 'cover',
+      storagePath: '/qa/eah-qa-delivery.svg',
+      altText: 'غلاف تجريبي — نشاط مطعم',
+      sortOrder: 0,
+    },
+    {
+      key: 'media-owner-gallery',
+      businessKey: 'merchant-owner-public',
+      mediaType: 'gallery',
+      storagePath: '/qa/eah-qa-misc.svg',
+      altText: 'صورة معرض تجريبية',
+      sortOrder: 1,
+    },
+    {
+      key: 'media-owner-menu',
+      businessKey: 'merchant-owner-public',
+      mediaType: 'menu',
+      storagePath: '/qa/eah-qa-menu.svg',
+      altText: 'قائمة تجريبية — ليست قائمة بيع حقيقية',
+      sortOrder: 1,
+    },
+    {
+      key: 'media-outsider-logo',
+      businessKey: 'merchant-outsider-public',
+      mediaType: 'logo',
+      storagePath: '/qa/eah-qa-pharmacy.svg',
+      altText: 'شعار تجريبي — نشاط صيدلية',
+      sortOrder: 0,
+    },
   ]
 
   const activities = [
@@ -383,7 +470,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       userKey: 'merchant_owner',
       type: 'follow_new',
       title: 'متابع جديد — إشعار تجريبي',
-      body: 'مشتري اختبار تابع نشاطك التجريبي.',
+      body: 'مستخدم اختبار بدأ متابعة نشاطك التجريبي.',
       deepLink: '/businesses/eah-qa-test-' + batchCode + '-merchant-owner-public',
       readAt: null,
     },
@@ -391,7 +478,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       key: 'notification-buyer-announcement',
       userKey: 'customer',
       type: 'announcement',
-      title: 'إعلان تجريبي للمشتري',
+      title: 'إعلان تجريبي للمستخدم',
       body: 'إعلان اصطناعي لعرض حالة الإشعار غير المقروء.',
       deepLink: '/announcements',
       readAt: null,
@@ -410,7 +497,7 @@ export function buildQaFixturePlan(batchCode, accountIds) {
       userKey: 'merchant_owner',
       type: 'order_new',
       title: 'طلب اختبار جديد',
-      body: 'طلب تجريبي بحالة مرسل — لا تتواصل مع المشتري.',
+      body: 'طلب تجريبي بحالة مرسل — لا تتواصل مع صاحب الطلب.',
       deepLink: '/merchant/orders',
       readAt: null,
     },

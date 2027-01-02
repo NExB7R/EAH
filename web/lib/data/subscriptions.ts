@@ -49,7 +49,8 @@ export function normalizePlanFeatures(code: string, rawFeatures: unknown): PlanF
   const features = Array.isArray(rawFeatures)
     ? rawFeatures.filter(
         (feature): feature is PlanFeatureKey =>
-          typeof feature === 'string' && Object.prototype.hasOwnProperty.call(FEATURE_LABEL, feature),
+          typeof feature === 'string' &&
+          Object.prototype.hasOwnProperty.call(FEATURE_LABEL, feature),
       )
     : []
   const normalized: PlanFeatureKey[] = []
@@ -94,7 +95,10 @@ export async function getAdSlots(): Promise<SlotInventoryResult<AdSlot>> {
     })) as SlotInventoryResult<AdSlot>
 
     if (!result.ok) {
-      console.error('[subscriptions] active ad slot read failed:', query.error?.message ?? 'unknown error')
+      console.error(
+        '[subscriptions] active ad slot read failed:',
+        query.error?.message ?? 'unknown error',
+      )
     }
 
     return result
@@ -112,7 +116,7 @@ export const FEATURE_LABEL: Record<PlanFeatureKey, string> = {
   basic_listing: 'صفحة نشاط كاملة',
   whatsapp_orders: 'استقبال طلبات على واتساب',
   online_orders: 'استقبال طلبات أونلاين داخل EAH',
-  reply_to_reviews: 'رد على تقييمات المشترين',
+  reply_to_reviews: 'رد على تقييمات المستخدمين',
   public_stats: 'إحصائيات أساسية عامة',
   featured_badge: 'شارة "مميز"',
   verified_badge: 'إظهار حالة التوثيق بعد اعتماد النشاط',

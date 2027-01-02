@@ -16,8 +16,8 @@ type Row = Record<string, unknown>
 
 const YES_NO = (value: unknown) => (value ? 'نعم' : 'لا')
 const BUSINESS_SOURCE_LABEL: Record<string, string> = {
-  admin: 'الأدمن',
-  merchant: 'البايع',
+  admin: 'الإدارة',
+  merchant: 'صاحب النشاط',
 }
 const SUBSCRIPTION_STATUS_LABEL: Record<string, string> = {
   pending: 'قيد المراجعة',
@@ -180,8 +180,7 @@ export async function GET(req: NextRequest) {
 
     if (status === 'merchants') rows = rows.filter((r) => r.role === 'merchant')
     else if (status === 'customers') rows = rows.filter((r) => r.role === 'customer')
-    else if (status === 'admins')
-      rows = rows.filter((r) => r.role === 'super_admin')
+    else if (status === 'admins') rows = rows.filter((r) => r.role === 'super_admin')
     else if (status === 'premium') rows = rows.filter((r) => r.is_premium)
     else if (status === 'banned') {
       const now = Date.now()
@@ -204,11 +203,11 @@ export async function GET(req: NextRequest) {
       is_premium: YES_NO(row.is_premium),
       role:
         row.role === 'super_admin'
-          ? 'الأدمن'
+          ? 'الإدارة'
           : row.role === 'merchant'
-            ? 'البايع'
+            ? 'صاحب النشاط'
             : row.role === 'customer'
-              ? 'المشتري'
+              ? 'المستخدم'
               : 'غير محدد',
     }))
 
@@ -280,7 +279,10 @@ export async function GET(req: NextRequest) {
       .order('featured_order', { ascending: true })
       .limit(1000)
 
-    let rows: Row[] = (data ?? []).map((row) => ({ ...row, featured_pin: YES_NO(row.featured_pin) }))
+    let rows: Row[] = (data ?? []).map((row) => ({
+      ...row,
+      featured_pin: YES_NO(row.featured_pin),
+    }))
     if (q)
       rows = rows.filter((r) =>
         String(r.name ?? '')
@@ -422,7 +424,13 @@ export async function GET(req: NextRequest) {
     }
     rows = rows.map((row) => ({
       ...row,
-      severity: ({ critical: 'حرج', error: 'خطأ', warning: 'تحذير', info: 'معلومة' } as Record<string, string>)[String(row.severity)] ?? 'غير محدد',
+      severity:
+        (
+          { critical: 'حرج', error: 'خطأ', warning: 'تحذير', info: 'معلومة' } as Record<
+            string,
+            string
+          >
+        )[String(row.severity)] ?? 'غير محدد',
       source: String(row.source ?? 'مصدر غير محدد'),
       path: String(row.path ?? ''),
       message: String(row.message ?? 'لا توجد تفاصيل'),

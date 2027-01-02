@@ -24,10 +24,10 @@ type Props = {
 }
 
 const ROLE_LABEL: Record<string, string> = {
-  customer: 'المشتري',
-  merchant: 'البايع',
+  customer: 'المستخدم',
+  merchant: 'صاحب النشاط',
   admin: 'غير محدد',
-  super_admin: 'الأدمن',
+  super_admin: 'الإدارة',
 }
 
 const ROLES = ['customer', 'merchant'] as const
@@ -167,7 +167,7 @@ export default function UserRow({
       {u.role === 'super_admin' ? (
         <div className={styles.protectedNotice} role="note">
           <ShieldCheckIcon size={15} />
-          <span>حساب الأدمن الوحيد — حساب محمي لا يمكن حظره أو تغيير دوره من هنا.</span>
+          <span>حساب الإدارة الوحيد — حساب محمي لا يمكن حظره أو تغيير دوره من هنا.</span>
         </div>
       ) : (
         <div className={styles.actions}>
@@ -187,7 +187,7 @@ export default function UserRow({
               <span>حظر</span>
             </button>
           )}
-  
+
           <button
             type="button"
             onClick={() => setModal('role')}
@@ -197,7 +197,7 @@ export default function UserRow({
             <UserIcon size={14} />
             <span>تغيير الدور</span>
           </button>
-  
+
           <button
             type="button"
             onClick={() => setModal('trust')}
@@ -207,7 +207,7 @@ export default function UserRow({
             <StarIcon size={14} />
             <span>تعديل الثقة</span>
           </button>
-  
+
           <button
             type="button"
             onClick={handlePremium}

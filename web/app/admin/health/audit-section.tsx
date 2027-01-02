@@ -41,7 +41,7 @@ const METADATA_LABEL: Record<string, string> = {
   name: 'الاسم',
   title: 'العنوان',
   reason: 'السبب',
-  admin_note: 'ملاحظة الأدمن',
+  admin_note: 'ملاحظة الإدارة',
   days: 'عدد الأيام',
   delta: 'التغيير في نقاط المشاركة',
   from: 'القيمة السابقة',
@@ -53,7 +53,7 @@ const METADATA_LABEL: Record<string, string> = {
   total: 'عدد المستهدفين',
   notified: 'تم إرسال إشعار',
   ids: 'عدد الحسابات المحددة',
-  owner_profile_id: 'حساب البايع المرتبط',
+  owner_profile_id: 'حساب صاحب النشاط المرتبط',
   business_id: 'النشاط المرتبط',
   business_type_status: 'حالة تصنيف النشاط',
   offline_until: 'موعد انتهاء التوقف',
@@ -72,9 +72,9 @@ const METADATA_LABEL: Record<string, string> = {
 }
 
 const METADATA_VALUE_LABEL: Record<string, string> = {
-  super_admin: 'الأدمن',
-  merchant: 'البايع',
-  customer: 'المشتري',
+  super_admin: 'الإدارة',
+  merchant: 'صاحب النشاط',
+  customer: 'المستخدم',
   admin: 'غير محدد',
   pending: 'قيد المراجعة',
   approved: 'معتمد',
@@ -88,8 +88,8 @@ const METADATA_VALUE_LABEL: Record<string, string> = {
   disabled: 'معطل',
   true: 'نعم',
   false: 'لا',
-  admin_self: 'من لوحة الأدمن',
-  merchant_self: 'من حساب البايع',
+  admin_self: 'من لوحة الإدارة',
+  merchant_self: 'من حساب صاحب النشاط',
 }
 
 const FIELD_LABEL: Record<string, string> = {
@@ -237,9 +237,7 @@ export default async function AuditSection({ q: qRaw, action, actor }: Props) {
           Icon={q || actionFilter || actorFilter ? AlertIcon : FileTextIcon}
           title={logs.length === 0 ? 'مفيش عمليات لسه' : 'مفيش نتائج للفلتر'}
           description={
-            logs.length === 0
-              ? 'أي عملية إدارية هتتسجل هنا تلقائياً'
-              : 'جرّب فلتر تاني أو امسح البحث'
+            logs.length === 0 ? 'أي عملية إدارية هتتسجل هنا تلقائياً' : 'جرّب فلتر تاني أو امسح البحث'
           }
         />
       ) : (

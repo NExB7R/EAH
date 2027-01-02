@@ -27,7 +27,7 @@ import { getPublicContactSettings } from '@/lib/data/site-settings'
 const COLUMNS = [
   {
     key: 'customers',
-    title: 'للمشتري',
+    title: 'للمستخدمين',
     Icon: TargetIcon,
     links: [
       { href: '/', label: 'الرئيسية', Icon: TargetIcon },
@@ -41,7 +41,7 @@ const COLUMNS = [
   },
   {
     key: 'merchants',
-    title: 'للبايع',
+    title: 'لأصحاب الأنشطة',
     Icon: StoreIcon,
     links: [
       { href: '/merchant/apply', label: 'سجّل نشاطك', Icon: StoreIcon },
@@ -114,7 +114,7 @@ export default async function SiteFooter() {
       tone: styles.whatsapp,
       external: true,
     },
-]
+  ]
 
   return (
     <footer className={styles.footer}>
@@ -126,45 +126,41 @@ export default async function SiteFooter() {
 
       <div className={styles.container}>
         {contacts.enabled && (
-          <div
-            className={styles.contacts}
-            role="group"
-            aria-label="قنوات التواصل الرسمية"
-          >
-          {contactCards.map(({ key, href, title, description, Icon, tone, external }) => {
-            const className = [styles.card, tone, !href && styles.disabledCard]
-              .filter(Boolean)
-              .join(' ')
-            const content = (
-              <>
-                <span className={styles.cardIcon}>
-                  <Icon size={22} />
-                </span>
-                <span className={styles.cardBody}>
-                  <strong className={styles.cardTitle}>{title}</strong>
-                  <small className={styles.cardSub}>{description}</small>
-                </span>
-              </>
-            )
+          <div className={styles.contacts} role="group" aria-label="قنوات التواصل الرسمية">
+            {contactCards.map(({ key, href, title, description, Icon, tone, external }) => {
+              const className = [styles.card, tone, !href && styles.disabledCard]
+                .filter(Boolean)
+                .join(' ')
+              const content = (
+                <>
+                  <span className={styles.cardIcon}>
+                    <Icon size={22} />
+                  </span>
+                  <span className={styles.cardBody}>
+                    <strong className={styles.cardTitle}>{title}</strong>
+                    <small className={styles.cardSub}>{description}</small>
+                  </span>
+                </>
+              )
 
-            return href ? (
-              <a
-                key={key}
-                href={href}
-                target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
-                className={className}
-              >
-                {content}
-                <ArrowLeftIcon size={14} className={styles.cardArrow} />
-              </a>
-            ) : (
-              <div key={key} className={className} aria-disabled="true">
-                {content}
-                <span className={styles.disabledStatus}>قريبًا</span>
-              </div>
-            )
-          })}
+              return href ? (
+                <a
+                  key={key}
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className={className}
+                >
+                  {content}
+                  <ArrowLeftIcon size={14} className={styles.cardArrow} />
+                </a>
+              ) : (
+                <div key={key} className={className} aria-disabled="true">
+                  {content}
+                  <span className={styles.disabledStatus}>قريبًا</span>
+                </div>
+              )
+            })}
           </div>
         )}
 
