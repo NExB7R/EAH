@@ -1,9 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import HomeHeroMessages from './home-hero-messages'
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe('HomeHeroMessages', () => {
-  it('opens the EAH story with a clear local promise and accessible controls', () => {
+  it('opens the EAH story without starting playback automatically', () => {
+    vi.useFakeTimers()
     render(<HomeHeroMessages />)
 
     expect(screen.getByRole('region', { name: 'حكاية EAH' })).toBeInTheDocument()
@@ -11,7 +16,46 @@ describe('HomeHeroMessages', () => {
       screen.getByRole('heading', { level: 2, name: 'من قلب شبين القناطر... بدأت الحكاية.' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'المشهد التالي' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'إيقاف الحكاية' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'تشغيل الحكاية' })).toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(30_000)
+    })
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'من قلب شبين القناطر... بدأت الحكاية.' }),
+    ).toBeInTheDocument()
+  })
+
+  it('plays only after an explicit request and stops when the visitor navigates manually', () => {
+    vi.useFakeTimers()
+    render(<HomeHeroMessages />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'تشغيل الحكاية' }))
+    expect(screen.getByRole('button', { name: 'إيقاف الحكاية' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(5200)
+    })
+    expect(
+      screen.getByRole('heading', { name: 'مش لازم تعرف اسم المكان... اكتب أو قوله بصوتك.' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'المشهد التالي' }))
+    expect(
+      screen.getByRole('heading', { name: 'محتار تبدأ منين؟ اسأل EAH AI.' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'تشغيل الحكاية' })).toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(20_000)
+    })
+    expect(
+      screen.getByRole('heading', { name: 'محتار تبدأ منين؟ اسأل EAH AI.' }),
+    ).toBeInTheDocument()
   })
 
   it('introduces Egyptian Arabic text and voice discovery as the second chapter', () => {
@@ -50,7 +94,7 @@ describe('HomeHeroMessages', () => {
     expect(screen.queryByText(/حمّله PNG/)).not.toBeInTheDocument()
   })
 
-  it('invites a missing activity type or new project to be reviewed', () => {
+  it('links activity owners to the official contact page to suggest a missing category', () => {
     render(<HomeHeroMessages />)
 
     for (let index = 0; index < 9; index += 1) {
@@ -60,17 +104,9 @@ describe('HomeHeroMessages', () => {
     expect(
       screen.getByRole('heading', { name: 'نشاطك مش موجود؟ اقترح علينا فكرتك.' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/نراجع الفكرة ونقيّم أنسب تصنيف أو قسم/)).toBeInTheDocument()
-  })
-
-  it('lets the visitor pause the finite story and resume it manually', () => {
-    render(<HomeHeroMessages />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'إيقاف الحكاية' }))
-
-    expect(screen.getByRole('button', { name: 'استكمال الحكاية' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    expect(screen.getByRole('link', { name: 'اقترح نشاطك أو فكرتك' })).toHaveAttribute(
+      'href',
+      '/contact',
     )
   })
 
@@ -91,5 +127,6 @@ describe('HomeHeroMessages', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'من قلب شبين القناطر... بدأت الحكاية.' }),
     ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'إيقاف الحكاية' })).toBeInTheDocument()
   })
 })
