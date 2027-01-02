@@ -3,11 +3,16 @@
 import { useEffect, useState } from 'react'
 import {
   ArrowLeftIcon,
+  BellIcon,
   CheckCircleIcon,
   CrownGoldIcon,
   MapPinIcon,
   MicIcon,
+  NavigationIcon,
+  QrCodeIcon,
   SearchIcon,
+  ShareIcon,
+  ShieldCheckIcon,
   StoreIcon,
   TagIcon,
 } from '@/components/icons'
@@ -19,18 +24,18 @@ const ROTATION_INTERVAL = 5200
 const SCENES = [
   {
     id: 'beginning',
-    label: 'الفصل الأول · البداية',
+    label: 'الفصل الأول · الحكاية',
     headline: 'من قلب شبين القناطر...',
     accent: 'بدأت الحكاية.',
-    description: 'EAH دليل محلي بيقرّب لك الأنشطة والخدمات اللي حواليك، ويجمعها في مكان واحد.',
+    description: 'EAH دليل محلي بيجمع الأنشطة والخدمات والمشروعات في مكان واحد، ويقرّب لك كل اللي حواليك.',
     Icon: MapPinIcon,
   },
   {
     id: 'search',
     label: 'اكتشف بطريقتك',
-    headline: 'اكتب اللي في بالك...',
-    accent: 'أو قوله بصوتك.',
-    description: 'بحث ذكي وبحث صوتي يساعدوك توصل للأنشطة والخدمات اللي بتدور عليها من غير لفّ كتير.',
+    headline: 'مش لازم تعرف اسم المكان...',
+    accent: 'اكتب أو قوله بصوتك.',
+    description: 'بحث يفهم تعبيرات مصرية شائعة، مع تصنيفات وفلاتر تساعدك توصل للي بتدور عليه.',
     Icon: SearchIcon,
     SecondaryIcon: MicIcon,
   },
@@ -39,51 +44,108 @@ const SCENES = [
     label: 'مش لازم تدور لوحدك',
     headline: 'محتار تبدأ منين؟',
     accent: 'اسأل EAH AI.',
-    description: 'مساعدك الذكي يساعدك تكتشف الأنشطة والعروض والترند، وتسأل عن اللي يهمك.',
+    description: 'المساعد الذكي يساعدك تكتشف الأنشطة والعروض والترند، وتسأل عن التفاصيل اللي تهمك قبل ما تختار.',
     Icon: CrownGoldIcon,
+  },
+  {
+    id: 'nearby',
+    label: 'المكان الأقرب ليك',
+    headline: 'والقريب منك؟',
+    accent: 'يبقى أقرب وأسهل.',
+    description: 'بموافقتك على الموقع، نرتّب الأنشطة القريبة حسب المسافة ونساعدك تفتح اتجاهات الوصول على الخريطة.',
+    Icon: NavigationIcon,
   },
   {
     id: 'details',
     label: 'اختار على بيّنة',
-    headline: 'لقيت حاجة عجبتك؟',
-    accent: 'اعرفها من كل ناحية.',
-    description: 'شوف تفاصيل النشاط وصوره وموقعه ووسائل التواصل المتاحة قبل ما تختار.',
+    headline: 'قبل ما تختار...',
+    accent: 'اعرف النشاط من كل ناحية.',
+    description: 'شوف الصور والخدمات أو المنيو، مواعيد العمل، الفروع، العنوان، ووسائل التواصل المتاحة في صفحة واحدة.',
     Icon: StoreIcon,
+  },
+  {
+    id: 'discovery',
+    label: 'كل يوم فرصة جديدة',
+    headline: 'عروض ومميز وترند...',
+    accent: 'ومشروعات لسه بتبدأ.',
+    description: 'اكتشف الأنشطة المميزة، والعروض السارية، والترند، والمشروعات الجديدة المنشورة والمعتمدة.',
+    Icon: TagIcon,
+  },
+  {
+    id: 'connect',
+    label: 'تواصل بطريقتك',
+    headline: 'لقيت اللي يناسبك؟',
+    accent: 'تواصل أو شارك أو اطلب.',
+    description: 'اتصل أو افتح واتساب وشارك صفحة النشاط بسهولة. ولو فعّل الطلب أونلاين، اطلب من EAH وتابع حالته.',
+    Icon: ShareIcon,
+  },
+  {
+    id: 'account',
+    label: 'تجربتك مستمرة',
+    headline: 'وحسابك يسهّل عليك...',
+    accent: 'احفظ وتابع وارجع.',
+    description: 'اجمع مفضلاتك، تابع الأنشطة اللي تهمك، استقبل تحديثاتها، وراجع طلباتك وقيّم تجربتك بعد اكتمال الطلب.',
+    Icon: BellIcon,
   },
   {
     id: 'owners',
-    label: 'وصاحب النشاط؟',
-    headline: 'مكانك في الحكاية...',
-    accent: 'خلّي الناس تعرفك.',
-    description: 'اعرض نشاطك وخدماتك وعروضك، وتابع شغلك من مساحة مخصصة لصاحب النشاط.',
+    label: 'لصاحب النشاط كمان',
+    headline: 'نشاطك يستحق يتشاف...',
+    accent: 'ومكانه وسط أهل منطقته.',
+    description: 'اعرض صورك وخدماتك وفروعك ومواعيدك. البداية الأساسية مجانية بلا رسوم تسجيل أو عمولة على الطلبات؛ ولو نوعك مش موجود، ابعت اقتراحك لمراجعته.',
     Icon: StoreIcon,
   },
   {
-    id: 'free',
-    label: 'البداية من غير تكلفة',
-    headline: 'التسجيل مجاني...',
-    accent: 'ومفيش عمولة على الطلبات.',
-    description: 'الباقة الأساسية مجانية، والباقات الإضافية اختيارية حسب احتياج نشاطك.',
+    id: 'management',
+    label: 'إدارة ونمو',
+    headline: 'كل شغلك في مكان واحد...',
+    accent: 'تابع وطور بوضوح.',
+    description: 'من لوحة صاحب النشاط، نظّم بياناتك وفروعك وعروضك وطلباتك، وتابع الإشعارات ومؤشرات الزيارات والتواصل. التقارير المتقدمة حسب الباقة.',
     Icon: CheckCircleIcon,
   },
   {
-    id: 'finale',
-    label: 'الفصل الأخير · البداية الجديدة',
-    headline: 'من أول ما تدور...',
-    accent: 'لحد ما تلاقي اللي يناسبك.',
-    description: 'ابدأ من البحث اللي تحت، واكتشف منطقتك بشكل جديد. حكاية EAH لسه بتبدأ.',
-    Icon: TagIcon,
+    id: 'qr',
+    label: 'خلّي الناس توصل لك',
+    headline: 'رابطك وQR في إيدك...',
+    accent: 'اطبع وشارك بسهولة.',
+    description: 'أنشئ رمز نشاطك، حمّله PNG، اطبعه على الواجهة أو المنيو، وشارك رابط صفحتك على واتساب أو من جهازك.',
+    Icon: QrCodeIcon,
+  },
+  {
+    id: 'trust',
+    label: 'الثقة والمساعدة',
+    headline: 'الثقة مش مجرد رقم...',
+    accent: 'والمساعدة قريبة منك.',
+    description: 'توثيق الإدارة بعد المراجعة، وتقييمات مرتبطة بطلبات مكتملة ومعتمدة. ومع مركز المساعدة وقنوات الدعم المتاحة، نراعي خصوصية بياناتك.',
+    Icon: ShieldCheckIcon,
+  },
+  {
+    id: 'future',
+    label: 'الفصل الأخير · اللي جاي',
+    headline: 'EAH بتكبر معاك...',
+    accent: 'والحكاية لسه بتبدأ.',
+    description: 'ثبّت EAH على الأجهزة المتوافقة. بنراجع توسيع الأوفلاين والبحث بالرقم والخرائط ومساحات الظهور، مع إضافات جديدة خطوة بخطوة. وفلسطين في القلب، وأي مبادرة دعم بتفاصيل موثقة.',
+    Icon: CrownGoldIcon,
   },
 ] as const
 
-const SCENES_WITHOUT_ASSISTANT = SCENES.filter((scene) => scene.id !== 'assistant')
+const getScenes = (assistantEnabled: boolean, qrEnabled: boolean) =>
+  SCENES.filter(
+    (scene) =>
+      (assistantEnabled || scene.id !== 'assistant') &&
+      (qrEnabled || scene.id !== 'qr'),
+  )
 
 type Props = {
   assistantEnabled?: boolean
+  qrEnabled?: boolean
 }
 
-export default function HomeHeroMessages({ assistantEnabled = true }: Props) {
-  const scenes = assistantEnabled ? SCENES : SCENES_WITHOUT_ASSISTANT
+export default function HomeHeroMessages({
+  assistantEnabled = true,
+  qrEnabled = true,
+}: Props) {
+  const scenes = getScenes(assistantEnabled, qrEnabled)
   const [activeIndex, setActiveIndex] = useState(0)
   const [isEngaged, setIsEngaged] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
