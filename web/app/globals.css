@@ -526,7 +526,13 @@ html {
   border: 1px solid rgba(168, 85, 247, 0.4);
   flex-shrink: 0;
   text-decoration: none;
-  transition: color 180ms cubic-bezier(0.4, 0, 0.2, 1), background 180ms cubic-bezier(0.4, 0, 0.2, 1), border-color 180ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1), transform 180ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    background 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
 }
 
@@ -744,7 +750,6 @@ article li {
   }
 }
 
-
 /* ═══════════════════════════════════════════════════════════
    EAH — Design Tokens (2026-11-09)
    استخدمها بدل الأرقام اليدوية (مثلاً var(--purple-2-20))
@@ -753,39 +758,39 @@ article li {
   /* purple scale */
   --purple-2-06: rgba(168, 85, 247, 0.06);
   --purple-2-08: rgba(168, 85, 247, 0.08);
-  --purple-2-10: rgba(168, 85, 247, 0.10);
+  --purple-2-10: rgba(168, 85, 247, 0.1);
   --purple-2-12: rgba(168, 85, 247, 0.12);
   --purple-2-15: rgba(168, 85, 247, 0.15);
   --purple-2-18: rgba(168, 85, 247, 0.18);
-  --purple-2-20: rgba(168, 85, 247, 0.20);
+  --purple-2-20: rgba(168, 85, 247, 0.2);
   --purple-2-22: rgba(168, 85, 247, 0.22);
   --purple-2-25: rgba(168, 85, 247, 0.25);
-  --purple-2-30: rgba(168, 85, 247, 0.30);
+  --purple-2-30: rgba(168, 85, 247, 0.3);
   --purple-2-35: rgba(168, 85, 247, 0.35);
-  --purple-2-40: rgba(168, 85, 247, 0.40);
-  --purple-2-50: rgba(168, 85, 247, 0.50);
-  --purple-2-60: rgba(168, 85, 247, 0.60);
+  --purple-2-40: rgba(168, 85, 247, 0.4);
+  --purple-2-50: rgba(168, 85, 247, 0.5);
+  --purple-2-60: rgba(168, 85, 247, 0.6);
 
   /* gold scale */
   --gold-06: rgba(232, 199, 154, 0.06);
   --gold-08: rgba(232, 199, 154, 0.08);
-  --gold-10: rgba(232, 199, 154, 0.10);
+  --gold-10: rgba(232, 199, 154, 0.1);
   --gold-15: rgba(232, 199, 154, 0.15);
-  --gold-20: rgba(232, 199, 154, 0.20);
+  --gold-20: rgba(232, 199, 154, 0.2);
   --gold-25: rgba(232, 199, 154, 0.25);
-  --gold-30: rgba(232, 199, 154, 0.30);
-  --gold-40: rgba(232, 199, 154, 0.40);
-  --gold-50: rgba(232, 199, 154, 0.50);
+  --gold-30: rgba(232, 199, 154, 0.3);
+  --gold-40: rgba(232, 199, 154, 0.4);
+  --gold-50: rgba(232, 199, 154, 0.5);
 
   /* teal scale */
   --teal-06: rgba(85, 231, 209, 0.06);
-  --teal-10: rgba(85, 231, 209, 0.10);
+  --teal-10: rgba(85, 231, 209, 0.1);
   --teal-12: rgba(85, 231, 209, 0.12);
   --teal-15: rgba(85, 231, 209, 0.15);
-  --teal-20: rgba(85, 231, 209, 0.20);
-  --teal-30: rgba(85, 231, 209, 0.30);
+  --teal-20: rgba(85, 231, 209, 0.2);
+  --teal-30: rgba(85, 231, 209, 0.3);
   --teal-32: rgba(85, 231, 209, 0.32);
-  --teal-40: rgba(85, 231, 209, 0.40);
+  --teal-40: rgba(85, 231, 209, 0.4);
 
   /* radius scale */
   --radius-8: 8px;
@@ -797,7 +802,6 @@ article li {
   --radius-20: 20px;
   --radius-22: 22px;
 }
-
 
 /* ═══════════════════════════════════════════════════════════
    EAH — Unified Motion System (2026)
@@ -866,12 +870,24 @@ article li {
   animation: eah-motion-enter-y 220ms var(--eah-motion-ease) both;
 }
 
-.eah-motion-stagger > :nth-child(1) { animation-delay: 0ms; }
-.eah-motion-stagger > :nth-child(2) { animation-delay: 16ms; }
-.eah-motion-stagger > :nth-child(3) { animation-delay: 32ms; }
-.eah-motion-stagger > :nth-child(4) { animation-delay: 48ms; }
-.eah-motion-stagger > :nth-child(5) { animation-delay: 64ms; }
-.eah-motion-stagger > :nth-child(6) { animation-delay: 80ms; }
+.eah-motion-stagger > :nth-child(1) {
+  animation-delay: 0ms;
+}
+.eah-motion-stagger > :nth-child(2) {
+  animation-delay: 16ms;
+}
+.eah-motion-stagger > :nth-child(3) {
+  animation-delay: 32ms;
+}
+.eah-motion-stagger > :nth-child(4) {
+  animation-delay: 48ms;
+}
+.eah-motion-stagger > :nth-child(5) {
+  animation-delay: 64ms;
+}
+.eah-motion-stagger > :nth-child(6) {
+  animation-delay: 80ms;
+}
 
 @media (hover: hover) and (pointer: fine) {
   .eah-motion-lift:hover,
@@ -896,7 +912,6 @@ article li {
     transform: none !important;
   }
 }
-
 
 /* Keep anchor targets visible between the fixed app bar and mobile dock. */
 @media (max-width: 768px) {

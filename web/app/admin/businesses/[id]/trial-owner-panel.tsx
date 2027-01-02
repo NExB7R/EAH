@@ -133,7 +133,7 @@ export default function TrialOwnerPanel({
   }
 
   const handleUnlink = () => {
-    if (!confirm('فك ارتباط النشاط بالحساب الحالي؟ النشاط هيرجع تحت إدارة الإدارة.')) return
+    if (!confirm('فك ارتباط النشاط بالحساب الحالي؟ النشاط هيرجع تحت إدارة المنصة.')) return
     runAction(() => unlinkBusinessOwner(businessId), 'تم فك الارتباط')
   }
 
