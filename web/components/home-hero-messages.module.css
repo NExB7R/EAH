@@ -182,6 +182,33 @@
   }
 }
 
+
+.sceneLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: var(--gold-light);
+  font-size: 0.78rem;
+  font-weight: 850;
+  line-height: 1.5;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.sceneLink:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sceneLink:hover {
+    text-decoration: underline;
+  }
+}
+
 [data-scene='beginning'] .artIcon,
 [data-scene='assistant'] .artIcon,
 [data-scene='trust'] .artIcon,
